@@ -1511,6 +1511,23 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      oc.cls, out.identity, reachedModel);
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
             if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
+            // MG-1373: a valid reply gets its receipt before the record is rewritten (never the prompt, the reply or a credential).
+            const Json& kept = rec;  // read only: [] on the record itself would add keys
+            if (oc.cls == "ok" && !heldUnsaved && (state == "replied" || state == "held") && kept["reply_sha256"].isString()) {
+                Json receipt(JsonObject{{"schema", Json(kReplyReceiptSchema)}, {"cell", Json(cell->number)}, {"attempt", Json(attempt)},
+                                        {"request_sha256", kept["request_sha256"]}, {"reply_sha256", kept["reply_sha256"]},
+                                        {"state", Json(state)}, {"route_actual", Json(rt.name())}, {"mock", Json(rt.isMock())},
+                                        {"model_served", Json(resp.model)},
+                                        {"usage", Json(JsonObject{{"reported", Json(resp.usage.reported)},
+                                                                  {"input_tokens", Json(resp.usage.inputTokens)},
+                                                                  {"output_tokens", Json(resp.usage.outputTokens)}})},
+                                        {"written_at", Json(ended)}, {"written_at_utc", Json(iso(ended))}});
+                if (!runId.empty()) receipt["run_id"] = Json(runId);
+                if (kept["joined"]["resolved"].asBool(false) && kept["joined"]["sha256"].isString())
+                    receipt["joined_sha256"] = kept["joined"]["sha256"];
+                if (opt.failReceiptWrite || !saveJson(dir / kReplyReceiptFile, receipt).ok())
+                    appendEvent(run, now(), "receipt_unsaved", cell->number, attempt, "sending", "factory.io");
+            }
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }

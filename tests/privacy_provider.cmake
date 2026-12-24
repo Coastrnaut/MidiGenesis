@@ -85,6 +85,14 @@ mg_apply_flags(provider_limits_check)
 add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
 add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
 set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
+# MG-1373 (CAP-0087 AC-1): a reply saved before the runner ended is checked against its receipt and kept, never resent;
+# a crash before any reply stays uncertain at its bound; stale or mismatched replies are refused by name.
+mg_test_program(mg_core_tests factory_reply_recovery_check core_standalone/factory_reply_recovery_check.cpp)
+target_link_libraries(factory_reply_recovery_check PRIVATE mg_core)
+mg_apply_flags(factory_reply_recovery_check)
+add_test(NAME backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r COMMAND mg_core_tests factory_reply_recovery_check)
+set_tests_properties(backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r PROPERTIES
+    PASS_REGULAR_EXPRESSION "factory_reply_recovery_check: OK" TIMEOUT 300)
 # MG-1362 (CAP-0076 AC-2 core): the retirement date from the model list, kept only when stated, and its six screen lines.
 add_test(NAME backlog.cap_0076.ac02_core_retirement_metadata COMMAND mg_core_tests provider_limits_check cap0076_ac02)
 set_tests_properties(backlog.cap_0076.ac02_core_retirement_metadata PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)

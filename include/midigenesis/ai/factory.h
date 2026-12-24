@@ -43,6 +43,10 @@ struct Liveness {
     std::string host;  // default: this host's name
 };
 inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3675: recovery is a new file
+// MG-1373: a small receipt per attempt with a valid reply, written after the reply and before the record is rewritten, so
+// a runner that ends between the two leaves a reply that can be checked and kept when the folder is opened again.
+inline constexpr const char* kReplyReceiptSchema = "mg.factory.reply_receipt/1";
+inline constexpr const char* kReplyReceiptFile = "reply-receipt.json";
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
@@ -340,6 +344,7 @@ struct RunOptions {
     std::filesystem::path quietDir;
     int quietPollMs = 30000;
     int failWriteAt = 0;
+    bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;
     std::string pinLockSha256;
@@ -565,6 +570,9 @@ void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& o
 // Is runner.lock held by a live runner (this host: process and heartbeat; another host: heartbeat)? nullopt: no lock.
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
+// MG-1373: empty when the attempt's saved reply may be adopted; else the first failed check: receipt_unreadable | run_id |
+// cell | attempt | request_hash | reply_hash | joined_hash | route. Reads only.
+std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, int attempt, const Json& record);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).

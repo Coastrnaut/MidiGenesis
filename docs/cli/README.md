@@ -986,7 +986,11 @@ midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
-resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
+resent, only `factory rerun --cell N` sends it again. A valid reply gets a receipt (`reply-receipt.json`,
+`mg.factory.reply_receipt/1`: run, cell, attempt, request and reply sha256, route; no text) before its record is
+rewritten; when the runner ended between the two, the next start checks the receipt and the saved reply and keeps it
+(`factory.recovered_from_disk`, not resent), or names why not (`receipt_refused`). Its spend stays counted at the
+worst case (`spend: unknown_at_bound`) (MG-1373). `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
 detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
