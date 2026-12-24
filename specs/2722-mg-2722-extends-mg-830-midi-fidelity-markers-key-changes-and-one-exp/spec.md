@@ -21,6 +21,10 @@ establish every MIDI export surface and overlap diagnostics. Tests backlog.r8_44
 - Q: Does a duplicated note warning change the counts of unmatched or dangling notes? → A: no; it is an extra warning only.
 - Q: Which ids does the split propose? → A: new ids for the lead to allocate: lock guard by event identity on reimport; unresolved matches in the merge report; AI mark on production song.mid; every-surface export report comparison.
 
+### Session 2026-12-23
+
+- Q: Which planted files prove SC-001, and is there a duplicate-note file with no duplicate? → A: (reader acac, import.md CHK010) the two positive and five negative key fixtures are named in SC-001, and a file that strikes one pitch on two channels and again after its note-off gives no import.duplicate_note.
+
 ## Scope and split
 
 The ledger item bundles six asks and is estimated well over 3 hours, so this feature builds the standalone part and
@@ -107,8 +111,12 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 
 ### Measurable Outcomes
 
-- **SC-001**: For the planted files, import.key_untrusted appears exactly when the rule of FR-002 holds (2 positive, 3
-  negative fixtures) and import.duplicate_note counts equal the planted duplicates.
+- **SC-001**: For the planted files, import.key_untrusted appears exactly when the rule of FR-002 holds and
+  import.duplicate_note counts equal the planted duplicates. The two positive key fixtures are an E major tune of 21
+  notes under a C major signature (share 42%) and the same tune cut to 16 notes, the minimum (share 43%); the five negative
+  ones are a C major tune, the E major tune with an mg:key text, the E major tune of 15 notes, the E major tune without a
+  signature, and 16 C major notes beside 21 off-key drum hits. A file that strikes one pitch on two channels and again
+  after its note-off gives no import.duplicate_note.
 - **SC-002**: No export golden changes. The four import expectations of export.smf_contract whose fixture strikes pitch 64
   again while it sounds (t4, t5, g14_plain, g14_running) gain one line "warning import.duplicate_note tick 100"; their notes
   are unchanged, and the independent oracle is compared without that product-only warning.
