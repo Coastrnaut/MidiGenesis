@@ -1,8 +1,8 @@
 # Outside converge: MG-2457
 
 - date 2026-12-24
-- commit fc642405e1
-- batch batch-01
+- commit 8d6b3e0d23
+- batch groups-1378-g7 (outside converge, decision 446 A3, 5b; re-read on 8d6b3e0d23: every file:line above re-checked in this copy; results from join-r1-product.log)
 - outcome converged (0 gaps)
 
 A tests-only feature (FR-011): it proves existing MG-347/348/349 backup and restore code. Product chains used below:
