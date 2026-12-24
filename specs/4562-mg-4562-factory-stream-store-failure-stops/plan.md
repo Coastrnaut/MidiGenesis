@@ -12,7 +12,7 @@ today. Every other worker's `gate()` then returns kStop before its next send.
 
 **Language/Version**: C++20; `mg_core` only (src/ai/factory), Qt-free.
 **Primary Dependencies**: none new.
-**Storage**: run folder as today; the `reply_unsaved` event moves earlier.
+**Storage**: run folder as today; one new event kind `reply_unsaved` in `events.log` (today the code reaches `events.log` only in the cell's `end` event, :1493).
 **Testing**: `core.factory_run` extended (planted subscription route: `usesSubscriptionGuard()` true, a slow `opt.usage` for the after-send read);
 `cli.factory_unsaved_two_jobs` (new, mg_qt_tests over `midigenesis_ws` and the fake Claude program, registered like `cli.factory_auto_usage`,
 tests/cli/CMakeLists.txt:2878-2890).
@@ -27,9 +27,20 @@ tests/cli/CMakeLists.txt:2878-2890).
 
 1. After `store`/stream save (:1168): `if (!unsaved.empty()) { lock; apply MG-3930's rule (:1548: halt empty, paused or model_limit -> stopped/reply_unsaved);
    appendEvent(run, now(), "reply_unsaved", cell, attempt, "stopped", file); }`.
-2. The block at :1548-1551 stays as a no-op guard (the halt is already set), so the priority of a later spend stop (:1498-1505) is unchanged.
+2. The block at :1548-1551 stays as a no-op guard (the halt is already set).
+2a. Spend codes keep their rank (spec FR-005): the spend block (:1498) today runs only while `halt` is empty or paused, so after the early stop a weekly, credit
+   or login refusal of the same cell would lose its code. The block's condition therefore also accepts `haltCode == "factory.reply_unsaved"` set by this same cell
+   (a local flag `ownUnsavedStop`); then the codes `factory.weekly_limit`, `factory.credit_limit`, `factory.login`, `factory.claude_check` and
+   `factory.spend_refusal` replace it, while the pause branches (session limit, network, overload, rate limit, MG-3910 waits) and `factory.model_limit` leave
+   `factory.reply_unsaved` in place (README.md:1162). A stop set before by another worker is never replaced. Test: T003a.
 3. The after-send read (:1464-1476) runs as today for the held cell.
 4. Fake program: the planted usage report fixture gains a delay field (test seam in tests/ only).
+
+## Code places (from the spec's gap)
+
+The unsaved files are collected right after the send (src/ai/factory/factory_run.cpp:1160-1167, `stream.jsonl` at :1164). The stop today is set at
+:1548-1551, under the lock, after the record is built (:1383-1389) and after the after-send usage read (:1464-1476), which runs outside the lock. Other
+workers ask `gate()` (:981-1080, :1095-1100). The existing two-job test: tests/core_standalone/factory_run_check.cpp:1093-1112 (mock route, no reading).
 
 ## Same place, other ids
 

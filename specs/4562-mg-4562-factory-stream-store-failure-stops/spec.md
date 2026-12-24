@@ -9,14 +9,14 @@
 **Input**: MG-4562 (audit list 13, MONEY): "A factory run whose stream.jsonl can't be stored stops before any further paid send, also with 2+ jobs while the after-send
 usage read waits up to 300 s (MG-3930 FR-003)". Ledger AC-1: with two jobs and a slow usage read no paid send follows a failed store [planted].
 
-**The gap in this version** (read in the code at e38055a034, not reproduced; the ledger's line numbers are of an older revision):
+**The gap in this version** (read in the code at e38055a034, not reproduced; the ledger's line numbers are of an older revision; code places in plan.md, "Code places"):
 
-- The files of a reply that could not be stored are collected in `unsaved` right after the send (`src/ai/factory/factory_run.cpp:1160-1167`; `stream.jsonl` at :1164).
-- The run is told to stop only much later, at :1548-1551 (`factory.reply_unsaved`), under the lock, after the record is built (:1383-1389) and after the after-send
-  usage read of the subscription routes (:1464-1476). That read runs outside the lock and may take as long as the usage reader takes (Claude Code's `/usage`).
-- With `--jobs 2` or more, another worker's `gate()` (:1095-1100, :981-1080) sees no halt meanwhile and starts the next paid send. MG-3930 FR-003 ("the run MUST stop before
-  the next send") holds today only with one job, or when the read is quick.
-- The existing two-job test (`tests/core_standalone/factory_run_check.cpp:1093-1112`) uses the mock route, which takes no after-send reading, so it cannot show this.
+- The factory knows right after the send that a file of the reply could not be stored.
+- The run is told to stop only much later: after the song's record is built and after the usage reading that a subscription route takes after each song. That
+  reading may take as long as Claude Code's `/usage` takes.
+- With `--jobs 2` or more, another job sees no stop meanwhile and starts the next paid song. MG-3930 FR-003 ("the run MUST stop before the next send") holds today
+  only with one job, or when the reading is quick.
+- The existing two-job test uses the mock route, which takes no reading after the song, so it cannot show this.
 
 ## Clarifications
 
@@ -24,7 +24,7 @@ usage read waits up to 300 s (MG-3930 FR-003)". Ledger AC-1: with two jobs and a
 
 Autonomous run: each answer is the writer's careful default, not an answer of the owner.
 
-- Q: Is the stop set for any unsaved file, or only for `stream.jsonl`? → A: For any file of the reply (reply, joined, stream), as MG-3930 collects them; the stream is the case the audit found, the rule is the same.
+- Q: Is the stop set for any unsaved file, or only for `stream.jsonl`? → A: For any file of the reply (`reply.txt`, `joined.txt`, each `reply-N.txt`, `stream.jsonl`), as MG-3930 collects them (docs/cli/README.md:1156-1158); the stream is the case the audit found, the rule is the same.
 - Q: Does the after-send usage read still run for the held cell? → A: Yes, after the stop is set: the receipt is settled as today, so the spend is known; only new sends are stopped.
 - Q: How does the binary test make the after-send read slow? → A: Through the fake Claude program's planted usage report (the fixtures of `cli.factory_auto_usage`) with a test-only delay of 5 s; never the real `claude` or the network. A test seam only; no product option.
 - Q: Does a cell whose send started after the failure but before the old stop count as "under way"? → A: No such cell may exist after this feature; the test counts it as the fault.
@@ -48,7 +48,7 @@ sends already under way when the store failed (cells 1 and 2) are made; cell 3 i
 
 ### User Story 2 - The stop is said at once (Priority: P2)
 
-**Independent Test**: the same run: the `reply_unsaved` event is in `events.jsonl` before the after-send usage read of cell 1 ends.
+**Independent Test**: the same run: the new `reply_unsaved` event is in the run's `events.log` before the after-send usage read of cell 1 ends.
 
 **Acceptance Scenarios**:
 
@@ -78,7 +78,11 @@ TEST      core.factory_run (extended), gate tier; this one calls the runner, the
 ### Edge Cases
 
 - The record itself cannot be written either: the stop of today (:1490, "the record could not be rewritten") still holds.
-- A spend stop, a weekly stop or a login stop arrives at the same time: that code is kept (MG-3930 FR-003).
+- A weekly, credit or login stop of the same cell (its reply refused for that reason and a file unsaved): the run stops at once with the unsaved stop, and when the
+  cell's refusal is read the run's code becomes that stop's own code (`factory.weekly_limit`, `factory.credit_limit`, `factory.login`), as MG-3930 and
+  docs/cli/README.md:1162-1163 say. No send starts in between: the run is stopped from the first moment.
+- A session-limit or model-limit refusal of the same cell: the code stays `factory.reply_unsaved` (README.md:1162).
+- A weekly, credit or login stop set before by another job: it is kept; the unsaved stop does not replace it.
 - A pause set by another worker: the unsaved stop wins, as today (:1548).
 - An interleaved plan: it stops with the same code (MG-3930).
 - The reply came without text: nothing is unsaved; nothing changes.
@@ -87,14 +91,18 @@ TEST      core.factory_run (extended), gate tier; this one calls the runner, the
 
 ### Functional Requirements
 
-- **FR-001**: As soon as a reply's file could not be stored, the runner MUST set the run's stop (`factory.reply_unsaved`, exit code 5) under the lock, before the
-  record is finished and before any after-send usage read.
-- **FR-007**: The rule MUST hold for every file of a reply that MG-3930 collects (reply, joined, stream); the after-send read of the held cell still settles its receipt after the stop is set.
+- **FR-001**: As soon as a file of a reply could not be stored, the factory MUST stop the run (`factory.reply_unsaved`, exit code 5) at once, so that every job sees
+  the stop, before the song's record is finished and before the usage reading after the song.
+- **FR-007**: The rule MUST hold for every file of a reply that MG-3930 collects (`reply.txt`, `joined.txt`, each `reply-N.txt`, `stream.jsonl`); the usage reading
+  after the held song still settles its receipt after the stop is set.
 - **FR-002**: No send MAY start after FR-001, whatever the number of jobs and however long the after-send read takes.
 - **FR-003**: Sends already under way MUST finish and be stored as today; the held cell's text stays in its record (MG-3930).
-- **FR-004**: The stop MUST be written as an event before the after-send read starts; the printed line and the record are those of MG-3930.
-- **FR-005**: The codes of a stop that ends every arm keep their priority, as MG-3930 FR-003 says.
-- **FR-006**: With one job the records and events MUST be as today, except that the event comes earlier.
+- **FR-004**: The stop MUST be written as a new event kind `reply_unsaved` (cell, attempt, state `stopped`, the file) in `events.log` before the usage reading after
+  the song starts; the printed line and the record are those of MG-3930. Today the code reaches `events.log` only in the cell's `end` event.
+- **FR-005**: A weekly, credit or login stop keeps its own code, as MG-3930 FR-003 says: when the same cell's refusal is one of these, its code replaces
+  `factory.reply_unsaved` once it is read (the run stays stopped throughout); one set before by another job is never replaced.
+- **FR-006**: With one job `record.json`, `status.tsv` and the printed lines MUST be as today; `events.log` gains one `reply_unsaved` line before the cell's `end`
+  line, and nothing else changes.
 
 ### Tests and planted faults
 
@@ -103,22 +111,28 @@ TEST      core.factory_run (extended), gate tier; this one calls the runner, the
 | FR-001, FR-002 | `cli.factory_unsaved_two_jobs` (new), gate, binary with the fake program, 5 s after-send read | the late stop of today (cell 3 sent) |
 | FR-001, FR-002 | `core.factory_run` (extended), gate: planted subscription route, slow reading | the late stop of today |
 | FR-003 | same tests: cell 2 stored, state replied | the going send cut |
-| FR-004 | event order in `events.jsonl` | event after the read |
-| FR-005 | `core.factory_run`: weekly stop at the same time keeps its code | the unsaved code overwrites it |
-| FR-006 | existing `core.factory_run` unsaved cases (one job) unchanged | records changed |
+| FR-004 | `core.factory_run` (extended): `reply_unsaved` line in `events.log` before the reading ends | event after the read |
+| FR-005 | `core.factory_run` (extended): the same cell unsaved and refused for the weekly limit ends with `factory.weekly_limit`; a weekly stop of another job before it is kept | the early unsaved code stays and hides the weekly stop |
+| FR-006 | existing `core.factory_run` unsaved cases (one job) unchanged except the one new `events.log` line | records changed |
+| FR-007 | `core.factory_run` (extended): `reply.txt` blocked instead of the stream gives the same early stop; the held cell's receipt settled | the early stop for the stream only |
+| SC-001 | `cli.factory_unsaved_two_jobs`: 2 sends, no cell 3 | as FR-002 |
+| SC-002 | `core.factory_run` (extended): event order | as FR-004 |
+| SC-003 | existing `core.factory_run` one-job cases | as FR-006 |
 
 ### Key Entities
 
-- **Unsaved stop**: halt `stopped`, code `factory.reply_unsaved`, exit 5, event `reply_unsaved` (as MG-3930).
+- **Unsaved stop**: the run stopped, code `factory.reply_unsaved`, exit 5 (as MG-3930), and the new `reply_unsaved` event.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the planted two-job run, 0 sends start after the store failure (2 sends in all, cell 3 never started).
-- **SC-002**: The stop event comes before the end of cell 1's after-send read in 1 of 1 runs.
-- **SC-003**: One-job runs: the existing MG-3930 cases pass unchanged.
+- **SC-001**: In the planted two-job run, 0 sends start after the store failure (2 sends in all, cell 3 never started; test `cli.factory_unsaved_two_jobs`).
+- **SC-002**: The stop event comes before the end of cell 1's after-send read in 1 of 1 runs (test `core.factory_run`).
+- **SC-003**: One-job runs: the existing MG-3930 cases pass unchanged (test `core.factory_run`).
 
 ## Assumptions
 
 - MG-3930 (passed) is not edited; this feature makes its FR-003 hold with several jobs.
 - Same place, other ids: MG-4573 (usage headroom in the same gate), MG-4574, MG-4462 (part F), MG-4563 (Run page cost column), MG-3912.
-- Promise texts for converge (A8): none new; the factory guide's sentence that a run stops when a file cannot be stored names `cli.factory_unsaved_two_jobs`.
+- Public page: docs/cli/README.md:1156-1163 ("A reply that cannot be stored (MG-3930)": "The run stops before the next send ...; a weekly, credit or login stop
+  keeps its own code") already promises this; the page is not changed. This feature makes the sentence true with several jobs.
+- Promise texts for converge (A8): none new; the sentence at docs/cli/README.md:1162 names `cli.factory_unsaved_two_jobs`.
