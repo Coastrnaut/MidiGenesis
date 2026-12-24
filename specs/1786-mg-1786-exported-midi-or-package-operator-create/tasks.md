@@ -33,8 +33,8 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 ## Phase 4: User Story 2 - The parity map tells the truth (P2)
 
 - [X] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with the plan's reason (format-level pair; `export`'s seam is exporter::exportBundle; known gap, never counted as parity, MG-1786)
-- [ ] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
-- [ ] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
+- [X] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
+- [X] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
 - [ ] T011 [US2] Split MG-1786b (studio window slot): add `exporter::defaultProductionOptions(` to the two entries' `gui[].calls` (file src/gui/mainwindow.cpp) in tests/cli/studio/parity/parity-map.json, keep `kind: divergent`, regenerate the report
 
 ## Phase 5: Polish
