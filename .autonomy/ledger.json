@@ -156885,13 +156885,46 @@
       "spec_path": "specs/2369-mg-2369-extends-mg-201-mcp-end-to-end",
       "scope": "Rule-8 addition to the passed MG-201 (a change to a passed feature gets a new id). Class rule-8. Source R8-096; source units: P-E-0143; codex-wave-009:106. Start: owner-start",
       "acceptance": "AC-1: show same result cli mcp @ cli-mgl-validate-output [extension]. Test backlog.r8_096.ac01 [fail: planted: MG-201 behaviour reverted to its passed state, so this ask fails] | AC-2: show bar once through paging @ mcp-tool-reply [extension]. Test backlog.r8_096.ac02 [fail: planted: MG-201 behaviour reverted to its passed state, so this ask fails] | AC-3: midigenesis_ws_mcp --grant-propose; absence of shell/file/network/approve/merge/lock tools; Claude Code as planner and critic [r8_covered R-IDEA-6300]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:38:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.r8_096\\.ac01|backlog\\.r8_096\\.ac02|mcp\\.end_to_end|mcp\\.ws_stdio_flow|unit\\.r6_mcp_validate_matches_cli)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.r8_096\\.ac01|backlog\\.r8_096\\.ac02|mcp\\.end_to_end|mcp\\.ws_stdio_flow|unit\\.r6_mcp_validate_matches_cli)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.r8_096\\.ac01|backlog\\.r8_096\\.ac02|mcp\\.end_to_end|mcp\\.ws_stdio_flow|unit\\.r6_mcp_validate_matches_cli)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -156900,7 +156933,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G134 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 02, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (research CONV-02, conv-r/outcome-02.tsv): CONVERGED; judge B: 0 open boxes; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -227169,14 +227203,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:38:39+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "re-check of MG-3578, 2026-12-22",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONVERGED (conv-r/outcome-07.tsv) and judge B all right, but the spec folder has no converge.md; recorded after one is written on a later gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -227368,20 +227403,54 @@
       "spec_path": "specs/4140-mg-4140-lane-export-pressure-follows-map",
       "scope": "When a lane's note map moves a note, its key pressure stays on the old key (lane_export.cpp:270-289, 410-432), so the file presses a key that does not sound",
       "acceptance": "AC-1: with 36=24 the pressure of key 36 is written on 24 [planted: today's order] | AC-2: a map, a range and a key switch together are exported by the command and by MCP, and the .mid is read back | AC-3: without a map the bytes are as today",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:38:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.lanes\\.export|core\\.lane_export|core\\.lane_note_maps|core\\.lane_pressure_follows_map|mcp\\.lanes_pressure)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.lanes\\.export|core\\.lane_export|core\\.lane_note_maps|core\\.lane_pressure_follows_map|mcp\\.lanes_pressure)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.lanes\\.export|core\\.lane_export|core\\.lane_note_maps|core\\.lane_pressure_follows_map|mcp\\.lanes_pressure)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "re-check of passed features, rows 79-85, 2026-12-22",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-07.tsv, decision 450): CONVERGED; judge B: 0 open boxes; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229576,20 +229645,54 @@
       "spec_path": "specs/4200-mg-4200-send-without-output-is-named",
       "scope": "By research on build c1605ffea8 with a stand-in: 1 of about 1,000 starts on an overloaded computer never wrote a line; the lane showed running until the time limit, which is 4 hours for real songs. The cause is unknown",
       "acceptance": "AC-1: when a send has written nothing at all for 5 minutes, the status and the run's output say so with the time since the start [planted: a stand-in that starts and writes nothing] | AC-2: one that writes its first line after 4 minutes gives no message | AC-3: only a message: no automatic stop and no resend, since it is not known whether the request went out; the state stays sending | AC-4: the message goes away when output comes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": "2026-12-23T03:46:01+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:38:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|core\\.factory_run|docs\\.jargon_check)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|core\\.factory_run|docs\\.jargon_check)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|core\\.factory_run|docs\\.jargon_check)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research check of build c1605ffea8, 2026-12-22",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 00, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-07.tsv, decision 450): CONVERGED; judge B: 0 open boxes; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241253,7 +241356,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T23:31:43+00:00",
+  "updated_utc": "2026-12-24T23:39:12+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
