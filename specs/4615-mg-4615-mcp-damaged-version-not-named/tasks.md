@@ -15,7 +15,7 @@
 **Independent Test**: run the MCP server on the planted songs, call `song.merge` and `song.history` or `song.read` on the older revision (whichever T001 finds reads that object), read answers and standard error.
 
 - [ ] T003 [US1] New slot `mcpNonHeadDamageWithheld`: `song.merge` on the merge-base case answers `private.refused` with its standard text, `isError` true, and the answer holds no damage code, hash, version id, date, names or part; see it red (FR-001, SC-001)
-- [ ] T004 [US1] Same slot: the server's standard error names the damage once with code, hash and the MG-4114 words (FR-002, SC-002)
+- [ ] T004 [US1] Same slot: the server's standard error names the damage once with code, hash and the MG-4114 words (FR-002, SC-002), and the line holds nothing else of the withheld error or the call (no tool arguments, no song or answer text); standard output, which the client reads, holds none of it
 - [ ] T005 [US1] New slot `mcpOlderRevisionDamageWithheld`: the older-revision case gives the same as T003 and T004
 - [ ] T006 [US1] New slot `mcpOtherErrorsUnchanged`: a stale revision token and a locked track answer as today (FR-003)
 - [ ] T007 [US1] Register the three slots beside `backlog.mg_4114.*` in tests/cli/CMakeLists.txt (:2260-2267) as `backlog.mg_4615.<slot>`
@@ -26,7 +26,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T012 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4615-context-back.patch (the helper adds the damage context to the client text again); only T003 and T005 slots turn red (SC-003)
+- [ ] T012 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4615-context-back.patch: the helper returns the damage error as before, with the damage context in its text and `withheld` left empty (a plant that sets `withheld` would still be answered `private.refused` and catch nothing); the T003 and T005 slots, which read the tool text the client gets, turn red and no other test (SC-003); keep the CTest log beside it
+- [ ] T016 Second plant planted-4615-log-leaks.patch: the server's damage log line also prints the tool's arguments; the T004 check turns red; keep its CTest log
 - [ ] T013 Add a line to the MG-4114 amendment's reader page in docs/guides (the MCP damage paragraph, found by searching "cannot be read" in docs/guides/ai-composer.md) only if it says the client is told the version; otherwise no doc change
 - [ ] T014 Run `ctest --preset agent-ninja-release -R "backlog.mg_4114|backlog.mg_4615|mcp" -j 8` with QT_QPA_PLATFORM=offscreen through the test token, and the product guards (tests/ changed); tick from that log only
 - [ ] T015 Converge table (FR/SC to file:line and registered test) for the outside converge

@@ -90,7 +90,8 @@ and the log.
   "Owner decisions" section at the end of this spec.md, with date, time in EST, the owner's words verbatim and the relaying session,
   and named in the ledger notes; until then nothing of this feature is built.)
 - **FR-002**: The server log MUST name each damaged object once per server run with the code, the hash and the MG-4114 words
-  (Clarifications).
+  (Clarifications), and nothing else of the withheld error or the call (no tool arguments, no song or answer text); the log goes to
+  standard error only, never to the client.
 - **FR-003**: Errors that are not damage MUST be answered as today.
 - **FR-004**: The command line and the studio MUST be unchanged.
 - **FR-005**: A test MUST plant damage in a non-head object (merge base, and an older revision) and check the answer and the log. Its
@@ -105,8 +106,11 @@ and the log.
 
 - **SC-001**: In the planted cases, 0 answers to the client hold the damaged version's id, date, names or part (today every one does).
 - **SC-002**: 100% of the planted cases are named in the log.
-- **SC-003**: The planted fault (the damage context added again) turns exactly the FR-005 test's new slots red and no other test; the
-  CTest log is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4615-ctest.log).
+- **SC-003**: The planted fault (the tools answer the damage error as before, damage context in the text and `withheld` left empty)
+  turns exactly the FR-005 test's new slots red, which read the tool text the client gets, and no other test. A second plant (the log
+  line also prints the tool's arguments) turns the log check of tasks T004 red. Each CTest log is kept outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4615-<plant>.log). (Reader T1R, 2026-12-24, after research R171/R172: a plant that
+  only adds the context while `withheld` is set would still be answered `private.refused` and catch nothing.)
 
 ## Assumptions
 
