@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria — met: Traceability maps every FR to a story
+- [ ] All functional requirements have clear acceptance criteria (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
 - [x] User scenarios cover primary flows — met: the four ledger acceptance items are Stories 1-4
 - [x] Feature meets measurable outcomes defined in Success Criteria — met: SC-001..SC-004 cover AC-1..AC-4 and safety
 - [x] No implementation details leak into specification — met: no function, class or file names in the spec
