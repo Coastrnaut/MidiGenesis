@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md names commands, fields and window texts only; the code places stand in research.md.
 - [x] Focused on user value and business needs -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:16-18 and 47: a part plays in the file although it is muted, and nothing says so.
 - [x] Written for non-technical stakeholders -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): The four stories (spec.md:41-118) are in the words of a person who exports.
-- [ ] All mandatory sections completed -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): US3 lacked "Why this priority", US4 that and an Independent Test; added as SS wrote them; open for a second look
+- [ ] All mandatory sections completed -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): US3 lacked "Why this priority", US4 that and an Independent Test; added as SS wrote them; open for a second look -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 308): repaired with its sentence; open until a reader has seen the repair
 
 ## Requirement Completeness
 
