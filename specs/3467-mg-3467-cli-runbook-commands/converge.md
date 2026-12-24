@@ -9,7 +9,7 @@ registered in tests/evidence/cli_backend/cli_backend.cmake:29-39. Gate tests (la
 
 | Item | (a) path | (b) gate test | Gap |
 |---|---|---|---|
-| FR-001 preflight and `--backend cli` lines | docs/lab/engineering/runs/cli-backend runbook page, checked by runbook.cmake | docs.cli_runbook | no |
+| FR-001 preflight and `--backend cli` lines | docs/lab/engineering/runs/cli-backend-runbook.md (cli_backend.cmake:33), checked by runbook.cmake | docs.cli_runbook | no |
 | FR-002 `--help` lists each command and its options, reads and sends nothing | real_validation.cpp:9874 | docs.cli_runbook | no |
 | FR-003 unknown command or option fails | runbook.cmake mg_real_run compare | docs.cli_runbook_selftest | no |
 | FR-004 planted unknown option, unknown command, good fixture | fixtures beside runbook.cmake | docs.cli_runbook_selftest | no |
