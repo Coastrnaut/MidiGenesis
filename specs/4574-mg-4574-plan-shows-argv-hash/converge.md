@@ -41,3 +41,12 @@ interleave`, the Run page and the Ask view plan new folders at version 1 (pinned
 factory_run.cpp planSha256 and planRun, factory_cells.cpp poolPlanVersion, factory_spec.cpp parsePool, factory_brief.cpp poolToJson,
 factory_batch_cli.cpp. Test: `core.factory_run` (old hash exactly as before, version-2 hash covers argv, a folder keeps its version,
 another version refused). Plant: planted-4574-version-dropped.patch (every plan hashes its command lines).
+
+Every path (lead, decision 449, second note): `factory interleave` (factory_interleave.cpp, the loader in factory_batch_cli.cpp),
+the Run page (factory_run_page.cpp) and the batch CLI plan a new folder with the pool's plan_version; the Ask view plans its own new
+pool as version 2 (factory_ask_plan.cpp, factory_ask_view.cpp). A pool file without plan_version (a pool from before) still plans
+as version 1 on every path, because MG-4204 AC-4 and its recorded hashes (`cli.factory_compound_tempo`, fresh folders over an old
+pool) must hold; `factory import` writes plan_version 2 into every new pool. Tests: `cli.factory_plan_versions` (factory plan and
+factory interleave), `test_factory_panel` runPagePlanVersions, `test_factory_ask` planPilotRelease. The version-dropped plant turns
+plan_versions, compound_tempo, test_factory_panel and core.factory_run red; test_factory_ask stays green (an Ask plan is version 2
+either way): 4574-plants-run-2026-12-24/planted-4574-version-dropped-paths.log.
