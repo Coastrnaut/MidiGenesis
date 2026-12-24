@@ -83,6 +83,7 @@ STORED    the session record holds the shown line, written before the scripted p
 KILL      the provider is set to hold request 1; close the window then: the record holds the line, the provider has request 1 only as dispatched (uncertain on
           reopen, never resent)
 NOT       the same model: no line
+KILL      (second case) close the window before Start is pressed: nothing recorded, the scripted provider's request count 0
 TEST      backlog.mg_4558.ac02 (test_composer_session modelChangeShownBeforeSend, new), gate tier, offscreen
 ```
 
