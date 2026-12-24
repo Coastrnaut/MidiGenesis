@@ -232,3 +232,14 @@ C06-R2. Variolite and Verdant (read 12-23) are not about C04 to C06. Unread: Mus
 Llano and McCormack 2025 (arXiv 2509.25834, open, not fetched); neither could move a verdict as judged from titles. Proposed: optional one-line
 limit in the C06 note (Sterman et al. 2022, sec. 4.2). RP-390 can close once a person opens Music You Can Point At or the lead accepts it as
 stated unread evidence. Work files: C:/GIT/MidiGenesis-tmp/research-r/R189/.
+
+2026-12-24 (18:54 EST, R202): Krol, Llano and McCormack 2025, *Supporting Creative Ownership through Deep Learning-Based Music
+Variation* (arXiv 2509.25834v2, register S457), was fetched from arXiv by its identifier into
+C:/GIT/MidiGenesis-tmp/research-r/R202/ (sha256 aa209f7f3cbf67dda1cd25f9abbc44e3221abfd0c5afb0e76e1dca09c0970cfd, 7 pages) and
+read in full. It is a qualitative four-week ecological evaluation of one variation tool (Rhapsody Refiner, MusicBERT masked
+prediction) with 8 practising musicians, journals, logs and interviews coded by thematic analysis; it reports themes of
+ownership and "moments" rather than measurements. It is not about C04 (no agents, roles, plans or budget comparison), not
+about C05 (no inspection tools, diagnoses or validators) and not about C06 (no check or revision loop; the musician is the
+critic, and quality was not measured, sec. 6). No paper sentence changes. With this, both Krol et al. 2025 texts are read;
+of the HCI and version-control texts named for C04-C06 only *Music You Can Point At* stays unread (publisher refuses
+automated reading). The list in literature-left-1223.md can move S457 from unread to read.
