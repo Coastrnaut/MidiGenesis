@@ -129,7 +129,9 @@ You choose a mode for each song session. The run policy panel shows exactly what
 
 In every mode locks apply, agents never write main, and nothing is sent without consent where consent is required.
 Run policy changes apply to future tasks only. The session controls are **Start**, **Pause**, **Resume**, **Cancel
-run** and **Save & close**, each reachable by keyboard. Reopening never starts or resumes anything by itself.
+run** and **Save & close**, each reachable by keyboard. Pause and Save & close
+keep what you typed (the brief, the provider and the plan text), also when the program stops afterwards. Reopening never
+starts or resumes anything by itself.
 
 ## Routing roles to providers
 
@@ -409,7 +411,8 @@ keep the policy they started under. Applying a policy never sends a request, sta
 The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
 not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
-still open. Reopening never starts or resumes anything by itself: you resume explicitly.
+still open. Pause and Save & close keep what you typed (the brief, the provider and the plan text), also when the program stops
+afterwards. Reopening never starts or resumes anything by itself: you resume explicitly.
 
 While the composer's run is going, Run controls name it, whichever session the tab showed before, and the buttons act on that run.
 **Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the

@@ -1147,6 +1147,16 @@ Result<std::vector<RevisionSummary>> WorkspaceService::historyFrom(std::string_v
 
 Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
                                                       const Actor& caller, std::optional<SessionId> session) {
+    return writeCheckpoint(branch, reason, std::move(draft), false, caller, std::move(session));
+}
+
+Result<CheckpointRecord> WorkspaceService::checkpointKeepingDraft(std::string_view branch, CheckpointReason reason, const Actor& caller,
+                                                                  std::optional<SessionId> session) {
+    return writeCheckpoint(branch, reason, std::nullopt, true, caller, std::move(session));
+}
+
+Result<CheckpointRecord> WorkspaceService::writeCheckpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft,
+                                                           bool keepDraft, const Actor& caller, std::optional<SessionId> session) {
     using R = Result<CheckpointRecord>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (caller.kind == ActorKind::Agent) return R::fail("ws.service.not_permitted", "agents do not checkpoint the person's drafts");
@@ -1166,6 +1176,10 @@ Result<CheckpointRecord> WorkspaceService::checkpoint(std::string_view branch, C
         auto put = w.writeBlobs().put(BlobKind::Draft, *draft);
         if (!put.ok()) return put.error();
         rec.draftHash = put->ref.hash;
+    } else if (keepDraft) {  // MG-4387: only its name; the text isn't read, so damaged text can't stop the record
+        const auto newest = w.latestCheckpoint(b->id);
+        if (!newest.ok()) return newest.error();
+        if (newest.value()) rec.draftHash = newest.value()->draftHash;
     }
     if (auto s = w.insertCheckpoint(rec); !s.ok()) return s.error();
     EventRecord ev{evtId.value(), "checkpoint.created", rec.id.str(),

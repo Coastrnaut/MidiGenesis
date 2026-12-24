@@ -387,8 +387,12 @@ public:
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
     Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)
+    qint64 checkpointInterval() const;                // MG-4387: ms between two attempts; 0 without a song folder
     Status checkpointStage();                         // writes a stage checkpoint now
     Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
+    // MG-4387: stores typed text that no checkpoint holds yet, before a run writes its own record. Nothing to store, a
+    // read-only song or no song folder: ok, nothing is written. After a failure the text stays marked and the timer tries again.
+    Status keepDraftsNow();
     const ws::CheckpointView* checkpointView() const;  // attached only, else null
 
     // ---- MG-344 journal maintenance (writable attached workspace only) ----

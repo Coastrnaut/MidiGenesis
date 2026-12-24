@@ -1456,6 +1456,15 @@ Status StudioDocument::checkpointClose() {
     return r.ok() ? okStatus() : Status(r.error());
 }
 
+qint64 StudioDocument::checkpointInterval() const { return ws_ ? ws_->checkpoints->options().intervalMs : 0; }
+
+Status StudioDocument::keepDraftsNow() {
+    if (!ws_ || ws_->bridge->readOnly() || !ws_->checkpoints->nextDue()) return okStatus();
+    auto r = ws_->checkpoints->saveNow(clock_.elapsed());
+    emit saveStateChanged();
+    return r.ok() ? okStatus() : Status(r.error());
+}
+
 const ws::CheckpointView* StudioDocument::checkpointView() const { return ws_ ? &ws_->checkpoints->view() : nullptr; }
 
 bool StudioDocument::requestJournalMaintenance() {
@@ -1856,11 +1865,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     // The person's work on the leaving branch stays there: transient preview dropped, pending edit stored, drafts kept.
     cancelPreview();
     if (!flushKeeping(error)) return false;
-    if (!ws_->bridge->readOnly() && ws_->checkpoints->nextDue()) {
-        auto saved = ws_->checkpoints->saveNow(clock_.elapsed());
-        emit saveStateChanged();
-        if (!saved.ok()) return fail(qs(saved.error().code), qs(saved.error().message), error);
-    }
+    if (auto saved = keepDraftsNow(); !saved.ok()) return fail(qs(saved.error().code), qs(saved.error().message), error);
     auto bridge = ws::DocumentBridge::attach(*ws_->service, target->branch.id.str());
     if (!bridge.ok()) return fail(qs(bridge.error().code), qs(bridge.error().message), error);
     auto cps = ws::CheckpointScheduler::create(*ws_->service, target->branch.id.str(), &ws_->tracker, ws_->checkpoints->options(),

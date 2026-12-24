@@ -159,12 +159,7 @@ Result<PauseState> PauseControl::settle(const ws::SessionId& session) {
         st.phase = PausePhase::Pausing;
         return st;
     }
-    // MG-4749: with the drafts kept until now. Without them a program that is ended while paused loses the record of the run.
-    auto latest = song_->latestCheckpoint(v.record.branch.str());
-    if (!latest.ok()) return latest.error();
-    std::optional<std::string> draft;
-    if (latest.value()) draft = latest.value()->draft;
-    auto cp = song_->checkpoint(v.record.branch.str(), ws::CheckpointReason::Stage, std::move(draft), ws::Actor::user());
+    auto cp = song_->checkpointKeepingDraft(v.record.branch.str(), ws::CheckpointReason::Stage, ws::Actor::user());  // MG-4387
     if (!cp.ok()) return cp.error();
     if (auto s = sessions_->pause(session, TaskActor::user()); !s.ok()) return s.error();
     Json j = Json::object();
