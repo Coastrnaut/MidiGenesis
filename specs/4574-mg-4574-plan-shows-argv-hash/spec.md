@@ -19,6 +19,18 @@ sent." Ledger AC-1: each planned call shows its argv hash and a send with anothe
   effort or flag set between consent and send is not refused. The run label's `flags` field reads `flags_sha256`, which the route never fills
   (`factory_run.cpp:1779`; `CliRoute::identity`, factory_cli_route.cpp:122-127).
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: Does the plan print every cell's full command line, or only cell 1's? → A: Cell 1's in full and every cell's hash. The lines differ only by the system text when a pool has several profiles; a hash per cell keeps the output short, and the full line of each is in `run.json`.
+- Q: Is the mismatch refusal a pause or a stop? → A: A pause with "approve again" (`factory.argv_mismatch`), like `consent.stale`: the person reads the new plan and approves it; nothing is resent by itself.
+- Q: Are the program's own path and prefix arguments hashed? → A: No. The program file is pinned already (`program_sha256`, MG-4116); the hash covers the arguments after the program, the same bytes as the recorded `argv_sha256`.
+- Q: Is the MCP config path part of the hash? → A: Factory calls pass no tools and no MCP config; if a later arm passes one, its path is part of the arguments and so of the hash.
+- Q: What happens to a run folder planned before this feature? → A: Refused for a Claude Code arm with `factory.plan_without_argv` and "plan again"; nothing is rewritten in the old folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person approves the command line too (Priority: P1)
@@ -81,7 +93,7 @@ TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws bi
   prefix arguments) and pin its SHA-256 per cell in `run.json`; the plan hash MUST cover it.
 - **FR-002**: The plan output MUST show `argv_sha256` on each cell line and print cell 1's command line in full.
 - **FR-003**: Right before the program starts, the route MUST compare the hash of the command line built then with the planned one and refuse a difference with
-  `factory.argv_mismatch` (nothing started, run paused, both hashes named).
+  `factory.argv_mismatch` (nothing started, run paused, both hashes named, nothing resent by itself); a new consent to the new plan is the only way on.
 - **FR-004**: A plan without argv hashes MUST be refused for a Claude Code arm with `factory.plan_without_argv` before any program starts.
 - **FR-005**: The run label's `flags` field MUST name the planned argv hash of cell 1 instead of an empty value.
 - **FR-006**: The text sent to the AI MUST NOT change; mock runs MUST be as today.
