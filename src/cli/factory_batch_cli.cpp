@@ -280,7 +280,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
                                                  "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
@@ -610,8 +610,23 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     if (const int n = mg::factory::oldTempoTexts(doc.value()); n > 0)
                         out << "note: " << n << (n == 1 ? " brief" : " briefs") << " in 6/8, 9/8 or 12/8 " << (n == 1 ? "gives" : "give")
                             << " only the felt tempo; make or import the pool again for the text with the TEMPO number to write\n";
+        // MG-4574: each cell's planned command line hash beside its request hash, and cell 1's command line itself
+        std::map<int, std::string> argvSha;
+        JsonArray argv1;
+        if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
+            if (auto planned = Json::parse(text.value()); planned.ok())
+                for (const auto& row : planned.value()["cells"].asArray()) {
+                    argvSha[static_cast<int>(row["number"].asInt())] = row["argv_sha256"].asString("-");
+                    if (row.contains("argv") && argv1.empty()) argv1 = row["argv"].asArray();
+                }
         for (const auto& c : pool.value())
-            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
+            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << " argv_sha256 "
+                << (argvSha.count(c.number) ? argvSha[c.number] : std::string("-")) << "  " << c.title << "\n";
+        if (!argv1.empty()) {
+            out << "cell " << pool.value().front().number << " command line (arguments after the program, between the lines):\n-----\n";
+            for (const auto& a : argv1) out << a.asString() << "\n";
+            out << "-----\n";
+        }
         if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request
             out << "cell " << pool.value().front().number << " system text (exact bytes, between the lines):\n-----\n" << r.cell1System
                 << "\n-----\n";

@@ -286,6 +286,9 @@ public:
     // MG-4200: the route calls it with false once when nothing has come for kNoOutputSeconds since the start, and with true once at the
     // first output after that. A route that does not see its output while it arrives never calls it.
     std::function<void(bool outputCame)> onNoOutput;
+    // MG-4574: the planned argv_sha256 of the cell being sent (set by the runner before each send; "" = none planned). A route
+    // that builds a command line refuses with factory.argv_mismatch, before the program starts, when its line hashes otherwise.
+    std::string plannedArgvSha256;
 };
 class Route {
 public:

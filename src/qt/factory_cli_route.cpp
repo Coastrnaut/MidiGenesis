@@ -49,10 +49,16 @@ public:
         cfg.run.noOutputMs = f_.noOutputMs;       // MG-4200
         cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
-        cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
+        if (f_.program.fake) cfg.run.testExtraArgs = f_.testExtraArgs;  // MG-4574 test seam: the fake program only
+        cfg.run.beforeStart = [offline = f_.offline, planned = plannedArgvSha256](const std::vector<std::string>& args, const std::string&) {
             // MG-4227: Offline chosen after the check above; the last look before the program starts
-            auto off = offlineRefusal(offline);
-            return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
+            if (auto off = offlineRefusal(offline)) return makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            // MG-4574: the command line must be the one the person approved in the plan
+            if (const std::string now = cliArgvSha256(args); !planned.empty() && now != planned)
+                return makeFailure(FailureKind::PolicyRefused, "factory.argv_mismatch",
+                                   "the command line differs from the approved plan (planned " + planned + ", now " + now +
+                                       "); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+            return ProviderFailure{};
         };
         cfg.model = QString::fromStdString(f_.model);
         cfg.allowModelAlias = true;  // MG-3909: a factory arm may name opus, sonnet or haiku (checked by the arm parser)

@@ -298,6 +298,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
     // MG-4116: Claude Code changed during the run and the check before the song refused it. The next song would meet the same
     // refusal, so the run stops with the songs that are left untouched.
+    // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
+    if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -373,6 +375,22 @@ static Status checkKeptDialect(const fs::path& runDir, const std::string& given,
     return saveJson(runDir / kRunDialectFile, Json(JsonObject{{"schema", Json("mg.factory.run_dialect/1")}, {"dialect", Json(given)}, {"kept_at_utc", Json(iso(now))}}));
 }
 
+// MG-4574: the command line a cli cell will get, built as the route builds it (the arm's model, effort and the cell's system
+// text; the flags a send passes are confirmed by the program's help before each song, so they are taken as named here).
+Result<std::vector<std::string>> plannedCliArgs(const Arm& arm, const std::string& system) {
+    CliInvocation inv;
+    inv.model = arm.model;
+    inv.allowModelAlias = true;  // MG-3909: as the factory route
+    inv.systemPrompt = system;
+    inv.effort = arm.effort;
+    inv.support.effort = true;
+    inv.support.maxTurns = true;
+    inv.support.helpNotAsked = true;
+    const CliArgsResult built = buildCliArgs(inv);
+    if (!built.args) return Result<std::vector<std::string>>::fail(built.failure.code, built.failure.message + " (cell command line, at the plan)");
+    return built.args->args;
+}
+
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
@@ -394,6 +412,18 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                             {"brief_sha256", Json(sha256Hex(c.brief))}, {"request_sha256", Json(sha256Hex(t.value()))}});
         if (!c.system.empty()) row["system_sha256"] = Json(sha256Hex(c.system));  // MG-3654 amendment 006
         if (!c.anchor.isNull()) row["anchor"] = c.anchor;  // MG-3686: part of the plan the person approves
+        if (arm.route == "cli") {  // MG-4574: the command line is part of the plan the person approves
+            auto a = plannedCliArgs(arm, c.system);
+            if (!a.ok()) return Result<Json>(a.error());
+            row["argv_sha256"] = Json(cliArgvSha256(a.value()));
+            if (rows.empty()) {
+                JsonArray argv;
+                for (const auto& x : a.value()) argv.push_back(Json(x));
+                row["argv"] = Json(std::move(argv));
+            }
+        } else {
+            row["argv_sha256"] = Json("-");
+        }
         rows.push_back(std::move(row));
     }
     Json pin(JsonObject{{"schema", Json(kRunSchema)}, {"label", Json(arm.label)}, {"arm", arm.json},
@@ -422,6 +452,12 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
     }
     const fs::path p = runDir / "run.json";
     if (auto old = loadJson(p)) {
+        // MG-4574: a cli plan from before command lines were pinned is never extended or sent.
+        if (arm.route == "cli")
+            for (const auto& row : (*old)["cells"].asArray())
+                if (!row.contains("argv_sha256"))
+                    return Result<Json>::fail("factory.plan_without_argv", "this run folder was planned before command lines were pinned; plan again in "
+                                                                           "a new run folder; nothing was sent");
         // MG-3690 amendment 001: an interleaved folder never changes its purpose; naming another one is refused.
         if (purposeGiven && old->contains("interleave") && (*old)["purpose"].asString() != purpose)
             return Result<Json>::fail("factory.purpose_changed", "this interleaved run is planned as purpose " + (*old)["purpose"].asString() +
@@ -848,7 +884,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
                        opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect);
-    if (!pin.ok()) return R(pin.error());
+    if (!pin.ok()) {
+        if (pin.error().code == "factory.plan_without_argv") {  // MG-4574: a pause (exit 4), as consent.stale; nothing starts
+            RunResult res;
+            res.state = "paused";
+            res.code = pin.error().code;
+            res.message = pin.error().message;
+            res.exitCode = 4;
+            return res;
+        }
+        return R(pin.error());
+    }
     const std::string dialect = runDialect(pin.value(), opt);  // MG-4210
     // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
     std::map<int, Json> orderStamp;
@@ -1235,6 +1281,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                          : who + "Claude Code has written nothing for " + minutes +
                                                " min since its start. The request may have gone out; nothing is sent again by itself.");
             };
+            sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
+            for (const auto& row : pin.value()["cells"].asArray())
+                if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
@@ -1628,6 +1677,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "cli.login") {
                     halt = "stopped"; haltCode = "factory.login";
                     haltMessage = at + "; the run stops; log in again" + stays;
+                } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
+                    halt = "paused"; haltCode = code;
+                    haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
@@ -1887,7 +1939,9 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
     label["model"] = Json(arm.model);
     label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));
     label["effort"] = Json(arm.effort);
-    label["flags"] = Json(routeIdentity["flags_sha256"].asString());
+    // MG-4574: the planned command line of cell 1 (CliRoute::identity never filled flags_sha256)
+    label["flags"] = Json(arm.route == "cli" && !(*pin)["cells"].asArray().empty() ? (*pin)["cells"].asArray().front()["argv_sha256"].asString()
+                                                                                   : routeIdentity["flags_sha256"].asString());
     // MG-3654 amendment 006: a pinned sheet names its sha256 in the label (create-v1 stays the bare name).
     label["format_version"] = Json(arm.sheetSha256.empty() ? arm.sheet : arm.sheet + " sha256:" + arm.sheetSha256);
     label["judge_version"] = Json("none");

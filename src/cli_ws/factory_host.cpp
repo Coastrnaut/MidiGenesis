@@ -70,6 +70,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
                     return R::fail("cli.usage", "--fake-wall-limit-ms is a number of milliseconds");
                 }
             }
+            // MG-4574 test seam (the fake only): one argument added to the command line after consent, so a test sees the send refused.
+            if (const auto t = opt.find("--fake-extra-arg"); t != opt.end()) f.testExtraArgs = {t->second};
             if (const auto t = opt.find("--fake-no-output-ms"); t != opt.end()) {  // MG-4200: the same seam for the silent start
                 try {
                     f.noOutputMs = std::clamp(std::stoi(t->second), 100, 600000);

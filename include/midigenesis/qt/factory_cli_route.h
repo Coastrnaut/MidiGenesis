@@ -25,6 +25,8 @@ struct FactoryCliRouteFacts {
     // MG-4227, MG-4279: set by the studio (its stored network mode is Offline or "Local only"); each send is then refused
     // (net.offline, net.local_only) before any program starts. Unset (the command line): no check.
     NetworkCheck offline;
+    // MG-4574 test seam: arguments added to the command line of a send through the fake program only (never the product route).
+    std::vector<std::string> testExtraArgs;
 };
 
 // MG-4116: may the factory use this program for an arm that names `armVersion` (none: the arm is made from the program as it
