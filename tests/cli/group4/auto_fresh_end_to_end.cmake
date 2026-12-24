@@ -4,9 +4,9 @@
 # phase only (equal to the same run without fresh samples). Stored: `auto log --run N` in a new process shows the run's
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
+# without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
 # KILL: the same run is killed at five points (execute_process TIMEOUT); every stored run keeps an intact chain and is
 # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
-# without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
 # Inputs: -DWS= -DSCRIPTS= (the MG-758 mock scripts) -DFIXTURES= -DWORK=
 cmake_minimum_required(VERSION 3.25)
