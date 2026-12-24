@@ -1117,6 +1117,12 @@ if(TARGET midigenesis_ws AND TARGET mg_core_tests)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_midi_import_e2e" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/midi_import_part_e2e.cmake")
     set_tests_properties(cli.g16_midi_import_e2e PROPERTIES PASS_REGULAR_EXPRESSION "midi_import_part_e2e: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-1607 US1: a zip archive is refused on the import with what to do; nothing is created or changed.
+    add_test(NAME backlog.cap_0222.ac01_unsupported_zip_actionable
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_import_zip" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/import_zip_refused.cmake")
+    set_tests_properties(backlog.cap_0222.ac01_unsupported_zip_actionable PROPERTIES PASS_REGULAR_EXPRESSION "import_zip_refused: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # Group 16 part B (generate and export: MG-2116, ...): generate through midigenesis, the visible answer, the written files
 # against the bytes of before, and a generate killed while it writes over an earlier file.

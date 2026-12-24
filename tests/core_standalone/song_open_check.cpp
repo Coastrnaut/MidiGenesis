@@ -14,8 +14,11 @@
 #include "midigenesis/arrange/harmony_lane.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/validate.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/evolution/mutation_catalog.h"
+#include "midigenesis/export/audio.h"
+#include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
@@ -819,6 +822,46 @@ int format0Split() {
     CHECK(lines == 1);
     return 0;
 }
+// MG-1607 US5: a limit error gives the value and the limit with units (render length, event count, MusicXML bars). The
+// project-file case (256 MiB) is not run and is reviewed in the diff.
+int limitValues() {
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Keys";
+    for (int i = 0; i < 16; ++i) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = i * 480;
+        n.duration = 240;
+        n.pitch = 60;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    audio::RenderOptions ro;
+    ro.maxSeconds = 1;
+    auto frames = audio::renderFrames(c, ro);
+    CHECK(!frames.ok() && frames.error().code == "audio.too_long");
+    std::printf("render: %s\n", frames.error().message.c_str());
+    CHECK(frames.error().message.rfind("render lasts ", 0) == 0 && frames.error().message.find(" seconds, limit 1 seconds") != std::string::npos);
+    ValidationOptions vo;
+    vo.maxEvents = 2;
+    bool named = false;
+    for (const auto& d : validateComposition(c, vo))
+        if (d.code == "score.too_many_events") {
+            std::printf("validate: %s\n", d.message.c_str());
+            named = d.message.find(" 2 events") != std::string::npos && d.message.find("event count ") == 0 && d.message.find("limit") != std::string::npos;
+        }
+    CHECK(named);
+    std::string xml = "<?xml version=\"1.0\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>A</part-name></score-part></part-list><part id=\"P1\">";
+    for (int m = 1; m <= 10001; ++m) xml += "<measure number=\"" + std::to_string(m) + "\"></measure>";
+    xml += "</part></score-partwise>";
+    auto score = exporter::readMusicXml(xml);
+    CHECK(!score.ok() && score.error().code == "musicxml.too_large");
+    std::printf("musicxml: %s\n", score.error().message.c_str());
+    CHECK(score.error().message.find("10000 bars, limit 10000 bars") != std::string::npos);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
@@ -833,10 +876,16 @@ MG_TEST_MAIN_ARGS(song_open_check, int argc, char** argv) {
     else if (name == "release") failed = releaseNamed();
     else if (name == "left_out") failed = leftOut();
     else if (name == "format0_split") failed = format0Split();
+    else if (name == "limit_values") failed = limitValues();
     else if (name == "write_format0" && argc > 3)  // for cli.import_part_g16: the file, and "change" for a mid-song instrument change
         failed = writeFileAtomic(argv[2], format0Song(std::string(argv[3]) == "change" ? 48 : -1, -1)) ? 0 : 1;
     else if (name == "write_left_out" && argc > 3)  // for cli.small_messages: the file and how many tracks its header names
         failed = writeFileAtomic(argv[2], leftOutSong(std::string(argv[3]) == "2" ? 2 : 4)) ? 0 : 1;
+    else if (name == "write_zip" && argc > 3) {  // MG-1607 for cli.g16_import_zip: a zip local header, or an empty archive of 22 bytes
+        std::vector<std::uint8_t> z = std::string(argv[3]) == "empty" ? std::vector<std::uint8_t>{'P', 'K', 5, 6} : std::vector<std::uint8_t>{'P', 'K', 3, 4, 20, 0};
+        z.resize(std::string(argv[3]) == "empty" ? 22 : 64, 0);
+        failed = writeFileAtomic(argv[2], z) ? 0 : 1;
+    }
     else if (name == "write_low_keys" && argc > 2) failed = writeFileAtomic(argv[2], lowKeys()) ? 0 : 1;  // for cli.open_notes
     else std::fprintf(stderr, "unknown case '%s'\n", name.c_str());
     if (failed == 0) std::printf("song_open_check: %s OK\n", name.c_str());

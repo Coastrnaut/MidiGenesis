@@ -194,7 +194,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
         case LegacyFormat::Project: {
             auto text = readText(path, kMaxProjectFileBytes);
             if (!text.ok() && text.error().code == "io.too_large")  // MG-2445: name the limit, no path
-                return R::fail("ws.import.too_large", "The project file is larger than " +
+                return R::fail("ws.import.too_large", "The project file is " + std::to_string([&] { std::error_code ec; const auto n = std::filesystem::file_size(pathFromUtf8(path), ec); return ec ? std::uintmax_t{0} : n; }()) + " bytes, larger than " +
                                                           std::to_string(kMaxProjectFileBytes / (1024u * 1024u)) +
                                                           " MiB, the most a project file may hold; nothing was imported.");
             if (!text.ok()) return readFail<LegacyRead>(text.error());
