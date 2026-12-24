@@ -7,6 +7,8 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <algorithm>
+#include <chrono>
+#include <thread>
 #include <QFile>
 #include <QtTest>
 
@@ -74,6 +76,30 @@ CliRunnerOptions runnerOptions(const char* scriptName) {
     o.extraEnv["ANTHROPIC_API_KEY"] = "planted-not-a-key";  // must never reach the child
     o.extraArgs = {"--bare"};                                // must never reach the child
     return o;
+}
+
+// MG-4433: a runner that is busy for 2.5 s after every look at the bridge, so a program that ends meanwhile has surely ended
+// before the runner looks again (the order is forced, not left to load).
+class SlowPumpInvoker : public CliInvoker {
+public:
+    CliRun run(const CliInvocation& inv, const std::function<void()>& pump) override {
+        runs.push_back(inner.run(inv, [&pump] {
+            pump();
+            std::this_thread::sleep_for(std::chrono::milliseconds(2500));
+        }));
+        return runs.back();
+    }
+    ProcessCliInvoker inner;
+    std::vector<CliRun> runs;
+};
+
+// A session script of the test's own, written into `dir` (synthetic).
+std::string writeScript(const QTemporaryDir& dir, const char* name, const char* json) {
+    const QString path = dir.filePath(QString::fromLatin1(name));
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return {};
+    f.write(json);
+    return path.toStdString();
 }
 
 // The same session through the API loop: one tool_use answer per scripted turn, then end_turn.
@@ -280,6 +306,47 @@ private slots:
         QCOMPARE(viaApi(script("unknown_tool.json"), {}).failure.code, std::string("tool.unknown"));
         QCOMPARE(refused.result.toolCallsExecuted, 0);
         QVERIFY(refused.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4433 (reader SS, fault 2): a tool use of Claude Code's own that never reaches the bridge (here a denied Bash) must
+    // not let a later call through: with a budget of 2 the call of turn 3 arrives before the line that ends turn 2, and it
+    // never runs. Only turn 2's call runs.
+    void toolUseWithoutBridgeCallLetsNoLaterCallThrough() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const std::string path = writeScript(dir, "denied.json",
+            R"({"session":"s-denied","turns":[{"calls":[{"name":"Bash","input":{"command":"dir"},"bridge":false}]},)"
+            R"({"calls":[{"name":"read_track","input":{"track":"bass"}}]},{"calls":[{"name":"read_track","input":{"track":"drums"}}]}],"final":"{}"})");
+        QVERIFY(!path.empty());
+        ToolLoopOptions opts;
+        opts.maxIterations = 2;
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = path;
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+        QVERIFY(inv.runs[0].endedByCaller);
+        QCOMPARE(out.result.toolCallsExecuted, 1);
+        QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+        QVERIFY(out.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4433 (reader SS, fault 1): a held call never runs after the program has ended. The program writes the line that
+    // shows its call and ends at once, while the call waits; the runner looks again only after it has surely ended.
+    void heldCallNeverRunsAfterTheProgramEnded() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const std::string path = writeScript(dir, "gone.json",
+            R"({"session":"s-gone","exit_after_call":true,"turns":[{"calls":[{"name":"read_track","input":{"track":"bass"}}]}],"final":"{}"})");
+        QVERIFY(!path.empty());
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = path;
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "1000";
+        SlowPumpInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY(!inv.runs[0].endedByCaller);
+        QCOMPARE(out.result.toolCallsExecuted, 0);
+        QVERIFY(out.record["calls_held"].asInt(0) > 0);
     }
     // MG-4116: the final turn needs --resume. Not confirmed: refused by name, nothing more starts. Confirmed: its line carries
     // the isolation flags, and --max-turns only when that is confirmed too.

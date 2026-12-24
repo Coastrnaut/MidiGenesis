@@ -80,3 +80,10 @@ the branch, one commit per step.
 ## Phase 7: Convergence
 
 - [ ] T020 After T013: run every test that uses the changed host server and runner, not only test_cli_tool_loop: `ctest -R "^(test_cli_tool_loop|test_cli_bridge_host|test_cli_bridge_server|test_cli_tool_census|test_real_validation_cli)$"` through the test token (`-DPOOL=test` before `-P`), all green; log mg4433-tests-1.log (replaces T014's regex) per SC-003, US2/AC1 (partial)
+
+## Phase 8: Amendment 001 (reader SS faults)
+
+- [ ] T021 Tests for both faults in tests/qt/test_cli_tool_loop.cpp (stand-in keys `bridge` false and `exit_after_call` in tests/tools/cli_bridge/bridge_fake_cli.cpp). No red run on the code before the repair (lead 2026-12-23, as for MG-4379): it is replaced by the two caught plants of T024, which take the repair out again; each test counts once its plant has made it red
+- [ ] T022 Repair in tests/tools/cli_bridge/cli_tool_loop.cpp: no bridge service once the program has ended (parent-enforced limit); TurnLimit::claim matches a call to an unclaimed bridge tool use of the same name without a result
+- [ ] T023 The five test targets green after the repair; log mg4433-ss-green.log
+- [ ] T024 One planted fault per repair, kept as a patch outside the repository, each taking its repair out again (mg4433-plants/ss1-serve-after-the-program-ended.patch, ss2-any-tool-use-lets-a-call-through.patch); each makes its test red in the warm integ/gate-2 tree (this replaces T021's red run); logs mg4433-ss-plant-1.log and mg4433-ss-plant-2.log
