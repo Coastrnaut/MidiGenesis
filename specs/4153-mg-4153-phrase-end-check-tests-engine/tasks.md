@@ -29,7 +29,7 @@ feature. Nothing is built or run now (the combined build runs T009).
 ## Phase 5: Polish
 
 - [X] T008 Register `core.mg4153_phrase_end_engine.{direct,planted,ignoring}` in tests/generators/CMakeLists.txt after the backlog.r8_441 entries (mg_test_program, link mg_core, mg_apply_flags, PASS_REGULAR_EXPRESSION per case)
-- [ ] T009 Combined build: run `-R "mg4153|r8_441"` through the test pool and record the log
+- [X] T009 Combined build: run `-R "mg4153|r8_441"` through the test pool and record the log (2026-12-24, slot-6 at c93af93fd8: the five core.mg4153_phrase_end_engine cases and backlog.r8_441.ac02/ac03 Passed, C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log)
 
 ## Dependencies
 
@@ -46,10 +46,10 @@ Both P1, landed together.
 - [X] T011 [US3] Case `half` in tests/core_standalone/phrase_end_engine_check.cpp: plan `I | IV | I | V; CADENCE HALF`, expected targets {G, D} from the rule (and the handed-over targets must equal them); planted engine mg4153_tonic (real engine, then the latest note of each cadence chord moved to the nearest C and held) reported at 4 of 4 ends per seed
 - [X] T012 [US3] Case `lastbar` in tests/core_standalone/phrase_end_engine_check.cpp: plan `I | IV | I | V I; CADENCE AUTHENTIC`; 8 x 5 close 4 of 4; at least one end closed only by the lengthening of src/generators/phrase_architecture.cpp:546 (planted: the closed note read with the engine's own duration)
 - [X] T013 Register `half` and `lastbar` in the core.mg4153_phrase_end_engine foreach in tests/generators/CMakeLists.txt
-- [ ] T014 Build and run with T009 (`-R "mg4153|r8_441"`)
+- [X] T014 Build and run with T009 (`-R "mg4153|r8_441"`)
 
 ## Phase 6: Lead and research ruling 2026-12-23 (variant B: the aim stays, the result stands beside it)
 
 - [X] T015 [US3] tests/core_standalone/phrase_end_engine_check.cpp: case `lastbar` names each engine's open ends exactly (kOpenAtHalfBar), the same for each seed, all with the reason "no note in the cadence chord"
 - [X] T016 [US3] kOpenAtHalfBar confirmed by the test's own run (mg_core_tests of c8dd57bfd3, 2026-12-23) and the list entered in SC-005 of spec.md
-- [ ] T017 [US3] Case `lastbar` also reads a 2/4 plan, where `phrase_elision` needs the lengthening (3 ends counted in compiled notes with an earlier build): run it
+- [X] T017 [US3] Case `lastbar` also reads a 2/4 plan, where `phrase_elision` needs the lengthening (3 ends counted in compiled notes with an earlier build): run it (core.mg4153_phrase_end_engine.lastbar Passed, group-logs/g5/t2.log)
