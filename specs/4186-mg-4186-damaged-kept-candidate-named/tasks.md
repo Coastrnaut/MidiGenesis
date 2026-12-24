@@ -42,7 +42,7 @@ MVP: T001-T006.
 ## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
 - [ ] T014 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
-- [ ] T015 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
+- [X] T015 (2026-12-24, group-logs/g4/mg4186-t015-contract.log: contract line 8 and the code agree; Assumptions hold the wording note and no internal names; the checklist boxes stay for the reader) contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
 
 ## Phase 8: Convergence
 
