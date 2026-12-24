@@ -2000,6 +2000,11 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # Group 19 (studio window) journey: Check status booked, the studio killed, the song reopened (nothing sent or booked twice),
+    # the Cost and tokens note, an oversized view refused (tests/gui/test_group19_studio_journey.cpp; gate tier).
+    if(TEST test_group19_studio_journey)
+        set_tests_properties(test_group19_studio_journey PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    endif()
     # MG-4049: the studio does not save into a damaged song folder (tests/gui/test_mg4049_damaged_song_guard.cpp, offscreen;
     # the test damages its own song folder in a temporary directory).
     target_link_libraries(test_mg4049_damaged_song_guard PRIVATE mg_workspace_qt Qt6::Sql)
