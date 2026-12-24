@@ -21,7 +21,7 @@
 - [ ] Edge cases are identified
 - [ ] Scope is clearly bounded
 - [ ] Dependencies and assumptions identified
-- [ ] Which public page names this behaviour, and does it change with this feature?
+- [x] Which public page names this behaviour, and does it change with this feature? -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): docs/guides/build.md:417-428 says it
 
 ## Feature Readiness
 
