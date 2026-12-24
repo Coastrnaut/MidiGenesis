@@ -51,3 +51,7 @@ T008 (test program) can be drafted beside T005–T007; T011 (CMake) beside T009.
 ## Implementation strategy
 
 MVP = US1 (both routes, rates). Then US2 (oracle judging and the planted runner).
+
+## Phase 6: Convergence
+
+- [ ] T014 Assert in tests/core_standalone/lab_propose_fuzz_check.cpp that a probe run opens 0 network connections and starts 0 programs (for example a network-access and process-start guard around runProposeFuzz, as the other offline checks use), not only is_mock and usd 0, per SC-004 (partial)
