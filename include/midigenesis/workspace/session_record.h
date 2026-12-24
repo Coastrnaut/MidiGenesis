@@ -57,6 +57,9 @@ struct SessionRecord {
     std::vector<SessionTask> tasks;
     std::vector<SessionProposalRecord> proposals;
     std::string note;              // last decision outcome
+    // MG-4558: the model change lines shown at Start (orch::announceRoleModelChanges, one per role, in role order), recorded
+    // before the first request. JSON "model_changes" only when not empty, so earlier records are unchanged.
+    std::vector<std::string> modelChanges;
 };
 
 Json sessionRecordToJson(const SessionRecord& r);
