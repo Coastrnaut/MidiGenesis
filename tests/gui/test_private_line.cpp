@@ -37,7 +37,7 @@ struct State {
 std::vector<State> states() {
     return {{"none", pc::song(), "No part of this song is marked private."},
             {"parts", pc::withParts(), "Not sent: parts of this song are marked private"},
-            {"whole", pc::whole(), "Not sent: this song is private as a whole."},
+            {"whole", pc::whole(), "Not sent: this song is private as a whole. Remove the mark in \"Private parts\" if an AI may see it."},
             {"unreadable", pc::unreadable(), "Not sent: the private marks of this song can't be read"}};
 }
 

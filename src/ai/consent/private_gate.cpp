@@ -29,7 +29,7 @@ std::optional<Error> privateRefusal(const PrivateMarks& marks) {
         case PrivateState::Some:
             return Error{"private.part", "Not sent: parts of this song are marked private, and AI features can't use such a song yet. "
                                          "Remove the marks in \"Private parts\" if an AI may see them."};
-        case PrivateState::Whole: return Error{"private.whole_song", "Not sent: this song is private as a whole."};
+        case PrivateState::Whole: return Error{"private.whole_song", "Not sent: this song is private as a whole. Remove the mark in \"Private parts\" if an AI may see it."};
         case PrivateState::Unsettled:
             return Error{"private.unsettled", "Not sent: a private part of this song lost its place, so the whole song counts as private. "
                                               "Open \"Private parts\" to settle it."};
