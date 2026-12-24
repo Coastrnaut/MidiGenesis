@@ -9,6 +9,20 @@
 the reuse check fails for entries the killed run had finished, their E-NN folders are deleted and run again, and the
 summary says rerun_all false. Repair: on --resume, take rerun_all from the run folder's plan.json."
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: Should a resume refuse whenever its plan differs from the stopped run's plan? → A: No. Only when it cannot read
+  the stopped run's `rerun_all` choice (FR-004); a changed registry keeps MG-971's JRS-013 re-run (FR-005), because
+  that contract belongs to a gated feature (lead's brief, autonomous default, reported to the lead).
+- Q: When is plan.json read on resume, and what may happen before a refusal? → A: Right after the arguments, the
+  shared preflight and the spend-stream lock, before the plan is made and before the journal is opened; a refusal
+  removes no `.tmp` file and writes no journal record, resume.json, run.log line or summary.
+- Q: What counts as "the first entry finished" in the stop-and-resume test? → A: The run is stopped at the test
+  pause point that follows the first entry's `done` journal record (found from an uninterrupted reference run's
+  list of pause points), so that entry has a `done` record and its folder is complete.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A resumed full rerun keeps the entries it already finished (Priority: P1)
