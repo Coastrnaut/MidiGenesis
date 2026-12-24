@@ -6,6 +6,8 @@ Groups R126 and R133, 2026-12-23. Paper: `docs/lab/paper/technical-report.md`. T
 with "failures 0". 434 rows read a page, an audit file or a ledger entry: they show that the text was copied correctly, not that the
 source is right. The others read result data, code or a file made from them.
 
+**After the move of 2026-12-23.** Text from the main paper came in with its number rows. The table now has 3,751 rows: 3,559 match, 192 were only compared with a report. The counts in the other paragraphs describe the table before the move.
+
 **Second pass (group R133).** 256 rows are new: result numbers that had none, method settings, the acceptance table of MG-621 and the merged
 baseline. 63 old rows of the merged baseline have another source now. They had been compared with an older copy of the same text, which
 proves nothing; they now read the pinned code, catalogue, ledger or hand-off page. None of them was wrong.

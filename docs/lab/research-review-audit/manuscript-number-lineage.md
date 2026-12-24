@@ -4,6 +4,8 @@
 (Sections 7.1 and 7.2) of `docs/lab/paper/manuscript.md` has a row that reads it again from a source. No number of the paper differs
 from its source today. Four places differed at first; they were corrected on 2026-12-23 (below).
 
+**After the move of 2026-12-23.** Much of the main paper went to the technical report, and each number row went with its text. This table now has 991 rows (833 match, 158 compared with a report); 28 rows of the old Section 10.3 are in `candidate-studies-number-lineage.tsv`. The counts below describe the table before the move.
+
 The table is `manuscript-number-lineage.tsv`: one row for each number and place, 1,873 rows, in the form of `rp289-number-lineage.tsv`.
 1,589 match and 284 were only compared with a report. Checked on the paper of commit `91d5fca1da`.
 
