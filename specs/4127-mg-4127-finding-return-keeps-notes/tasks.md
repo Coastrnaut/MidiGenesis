@@ -57,3 +57,8 @@ US1 first (the reported fault), US2 next; both in one build.
 - [ ] T017 Name a log of core.view_history on this branch for the rested-place and forward-and-back checks (view_history_check.cpp:56-58), per FR-007 and edge case 2 (partial)
 - [ ] T018 tests/gui/test_finding_audition.cpp: a second finding opened from the first, then Alt+Left twice: each return selects what was selected before that step, per edge case 3 (partial)
 - [ ] T019 tests/gui/test_finding_audition.cpp: the track of the remembered notes deleted while the finding is shown: Alt+Left selects none of them, the view returns as MG-3113 says, per edge case 4 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T020 tests/gui/test_finding_audition.cpp returnFromFinding: count the undo steps (not only canRedo and the song JSON) before opening the finding and after Alt+Left, and require them equal, per FR-005 and SC-004 (partial)
+- [ ] T021 Add a check that the remembered notes are never stored: the saved view session (captureViewSession / ViewSession JSON) after opening a finding and returning names no notes, per FR-006 (partial)
