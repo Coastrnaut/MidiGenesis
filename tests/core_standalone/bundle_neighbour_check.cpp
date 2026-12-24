@@ -3,6 +3,7 @@
 // explicit clip list with both names is refused as duplicate name. Offline; writes only under its scratch folder.
 // Usage: mg_core_tests bundle_neighbour_check <scratch dir>
 #include "mg_test_main.h"
+#include <algorithm>
 
 #include <filesystem>
 #include <fstream>
@@ -139,10 +140,9 @@ void checkNeighbours(const fs::path& scratch) {
     const Neighbours n = makeNeighbours(parent);
 
     int points = 0;
+    // MG-3924 (FR-001): every written file is a fault point, manifest.json (written last, before the swap) included.
+    expect(std::find(files.begin(), files.end(), "manifest.json") != files.end(), "the bundle lists manifest.json");
     for (const auto& file : files) {
-        // manifest.json lists the hashes of the others and is written after them, outside the per-file test switch;
-        // the step after it is the swap, which failAfterSwap covers below.
-        if (file == "manifest.json") continue;
         auto opt = quick();
         opt.replace = true;
         opt.failAfterFile = file;
