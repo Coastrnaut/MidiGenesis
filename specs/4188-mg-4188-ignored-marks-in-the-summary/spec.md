@@ -83,6 +83,9 @@ its record are the same, and no extra send or event of another kind is recorded.
    and the run's counts of finished, held and failed songs are unchanged.
 2. **Given** a run with `--strict-warnings` or any other export option the factory already uses, **When** a song has
    a remark, **Then** the factory's outcome for that song is the same as today.
+3. **Given** a song held for another reason whose chart has a remark, **When** it is posted, **Then** the entry is written and
+   the only reasons are its own.
+4. **Given** a filed song with an entry, **When** it is rebuilt from a chart without the mark, **Then** the song list shows none.
 
 ---
 
@@ -91,7 +94,7 @@ its record are the same, and no extra send or event of another kind is recorded.
 A song whose chart has none of these remarks gets no new event and no new field in its record, and older records are
 read as before.
 
-**Why this priority**: ledger AC-3; approved and filed songs, their hashes and checkRecord must not change.
+**Why this priority**: ledger AC-3; approved and filed songs, their hashes and the check of a record must not change.
 
 **Independent Test**: file mock songs without remarks with the feature; post.json and the events carry no "remarks"
 field and no new event, and each song's state, reasons and counts equal those of its twin with a remark.
@@ -117,12 +120,16 @@ field and no new event, and each song's state, reasons and counts equal those of
 - Notes (`chart.note.over_kit`, `chart.note.layer_skipped`) are not unplayed controls; they are not listed by this
   feature (a later entry may add them).
 - At most one entry per code, so a song has at most 5 entries; all are kept and all are shown.
+- A song filed under check rules before MG-4187 (/3 to /9) is proved again without entries, so the proof finds no difference.
+- The summary of marks with no effect does not cover `late_at` (MG-4187) and `louder_hit_lost` (MG-4221): they are not in
+  FR-001's list.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: When a factory song is finished, the factory MUST collect the chart check's unplayed-control warnings
+- **FR-001**: When the post step has checked a song's chart and found no error, whether the song is then ready or held, the
+  factory MUST collect the chart check's unplayed-control warnings
   of the filed chart: `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only`,
   `chart.control.outside` and `chart.control.ramp_past_end` (the same list the export's `unplayed_controls` counts).
 - **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on,
@@ -158,7 +165,8 @@ field and no new event, and each song's state, reasons and counts equal those of
 ### Measurable Outcomes
 
 - **SC-001**: For each of at least 5 made-up mock songs, each with a different one of the codes in FR-001, the record
-  and the summary name the song, the code and the exact count the test chart was written to produce (5 of 5).
+  and the summary name the song, the code and the exact count the test chart was written to produce (5 of 5), and no entry holds more than code, lines,
+  count and unit.
 - **SC-002**: The planted fault "entry not written" and the planted fault "summary drops the entry" each make the test
   fail (2 of 2).
 - **SC-003**: For a mock song with a remark and its twin without, the song's state and the run's counts are equal
@@ -171,7 +179,7 @@ field and no new event, and each song's state, reasons and counts equal those of
 ## Assumptions
 
 - Base is the joint factory tip 35f57f9111 (agent acd7d6cb6add149d6); its changes in the factory and chart code are
-  the starting point. factory_run.cpp is touched only after agreeing the change with that agent.
+  the starting point.
 - The run's summary is the existing listing (see Clarifications); MG-4253 in that base shows the pattern this
   feature follows for its drum-row remarks.
 - Counts come from the chart check of the filed chart (the same check midi-export runs); no new chart reading.

@@ -4112,7 +4112,7 @@ midigenesis factory takes DIR [--json]
   `factory notes` and the studio's song list show it. reply.txt keeps the row as it came. A reply joined from several parts is
   held for such a row (`factory.check.error`), because text may be lost at the join. `factory reprove` reads an older record
   by the rule it was made with.
-- Marks and options that have no effect (the unplayed-control warnings of `chart lint`, MG-4188) never hold the song and
+- Marks and options that have no effect (the unplayed-control remarks of `chart lint`, MG-4188) never hold the song and
   add no reason; they are notes, never warnings. `post` prints `note <code>: <count> notes|controls on line(s) L, ...`,
   one line per code; `post.json` lists them under `remarks` {code, lines, count, unit, message} after the drum-row
   remarks, the `scores` step event and a `rebuild` event carry `<code>: <message>`, `rebuild` prints them as `note`
