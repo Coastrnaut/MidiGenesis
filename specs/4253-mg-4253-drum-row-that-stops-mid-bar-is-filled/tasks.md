@@ -68,7 +68,7 @@
 - [X] T025 [US3] Tests: `tests/cli/kick_lock.cmake` (planted fault: the warning not printed), `tests/cli/chart_filled_row.cmake` part 5 (planted fault: the warning left out of one command), `tests/mcp/chart_cli_parity_check.cpp`, `tests/mgl/chart_patch_check.cpp`, `tests/core/test_proof_e_flow.cpp`, `tests/gui/test_proof_e_gui.cpp` (planted fault: the line left out of the window)
 - [X] T026 [US4] The two join cases that only asked whether the song is held ask for the reason word for word in `tests/core_standalone/factory_filled_row_check.cpp` (FR-012)
 - [X] T027 [US3] Describe it in `docs/cli/README.md` (FR-014)
-- [ ] T028 [US3] FR-006 names the format preview and the refresh from the score too, FR-019 no longer says that they never refused; test both in `tests/mgl/chart_filled_row_check.cpp` (SC-005)
+- [X] T028 [US3] FR-006 names the format preview and the refresh from the score too, FR-019 no longer says that they never refused; test both in `tests/mgl/chart_filled_row_check.cpp` (SC-005) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: core.chart_filled_row #3954 passed; chart_filled_row_check.cpp:100-118 holds the format preview and the refresh from the score (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 
 ## Dependencies & Execution Order
 
