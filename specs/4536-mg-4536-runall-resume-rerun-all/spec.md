@@ -72,8 +72,9 @@ the message and that the first entry's files are all still there with the same s
 2. **Given** a run folder whose plan.json is missing or is not JSON, **When** the operator resumes it, **Then** the
    resume is refused the same way and nothing is removed.
 3. **Given** a stopped run whose experiment registry changed afterwards, **When** it is resumed, **Then** the resume
-   follows MG-971's existing contract (governance.r6_journal_resume, JRS-013): the plan stage's inputs differ, every
-   stage runs again and resume.json names them; MG-4536 does not change this.
+   follows MG-971's existing contract (JRS-013 of tests/r6/pipeline/resume/journal_resume.cpp, whose test is no
+   longer registered): the plan stage's inputs differ, every stage runs again with exit 0 and resume.json names them;
+   MG-4536 does not change this, and its own test checks it again.
 
 ### Edge Cases
 
@@ -121,7 +122,8 @@ the message and that the first entry's files are all still there with the same s
 - **SC-002**: In the damaged-plan test, the resume exits 7 and 0 files of the finished entry are removed or changed.
 - **SC-003**: With the old behaviour planted back (the resume plans with `rerun_all` false), the test fails on
   SC-001's checks.
-- **SC-004**: The existing run-all resume and kill-point tests pass unchanged.
+- **SC-004**: The registered run-all tests (`governance.r6_pipeline_*`, `evidence.run_all_*`) pass unchanged, and
+  the registry-change case of the new test shows MG-971's JRS-013 behaviour (exit 0, every stage run again).
 
 ## Assumptions
 
