@@ -53,12 +53,6 @@ target_link_libraries(midi_recording_core_check PRIVATE mg_core)
 mg_apply_flags(midi_recording_core_check)
 add_test(NAME core.midi_recording_standalone COMMAND mg_core_tests midi_recording_core_check)
 set_tests_properties(core.midi_recording_standalone PROPERTIES PASS_REGULAR_EXPRESSION "midi_recording_check: OK")
-# MG-1636 (CAP-0229 AC1): overdub latency offset and overdub or replace kept as one change (Qt-free).
-mg_test_program(mg_core_tests overdub_latency_check core_standalone/overdub_latency_check.cpp)
-target_link_libraries(overdub_latency_check PRIVATE mg_core)
-mg_apply_flags(overdub_latency_check)
-add_test(NAME backlog.cap_0229.ac01_overdub_latency_compensated COMMAND mg_core_tests overdub_latency_check)
-set_tests_properties(backlog.cap_0229.ac01_overdub_latency_compensated PROPERTIES PASS_REGULAR_EXPRESSION "overdub_latency_check: OK" TIMEOUT 300)
 # MG-523: Qt-free external MIDI output schedule and safe reset check, every preset.
 mg_test_program(mg_core_tests midi_output_core_check core_standalone/midi_output_check.cpp)
 target_link_libraries(midi_output_core_check PRIVATE mg_core)

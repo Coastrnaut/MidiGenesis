@@ -62,23 +62,4 @@ std::vector<Note> quantizePreview(const std::vector<Note>& notes, Tick grid, int
 // Appends `notes` to `track` with fresh ids. Refusals leave `c` unchanged.
 Status applyTake(Composition& c, StableId track, const std::vector<Note>& notes);
 
-// MG-1636 (CAP-0229 AC1): overdub against the click with latency compensation; overdub or replace as one change.
-// A recording offset is a stated number of whole milliseconds, 0..kMaxRecordOffsetMs, default 0; it is a recording
-// setting, never stored in a song or project.
-enum class TakeMode { Overdub, Replace };
-inline constexpr int kMaxRecordOffsetMs = 500;
-struct KeepResult {
-    std::size_t added = 0, removed = 0;
-};
-// Moves every captured note earlier by `offsetMs`: on = max(0, on - offset); off = max(on + 1, off - offset); order is
-// kept; offset 0 returns an equal vector. It is applied after capture, so the count-in drop rule (MG-1573) still reads
-// the raw arrival time. Refusal: record.offset_range (outside 0..500; never clamped).
-Result<std::vector<CapturedNote>> compensate(const std::vector<CapturedNote>& take, int offsetMs);
-// Keeps a placed take as ONE change of `c`. Overdub: the same song as applyTake (removed 0). Replace: the unlocked
-// notes of the armed track whose start lies in [spanStart, spanEnd) (the take's start tick to the tick where recording
-// stopped) are removed, then the take is added. Refusals (the song unchanged): record.no_track, edit.locked (the track
-// is locked, a locked note starts in the span, or the result changes material of a note or region lock; checked on the
-// take itself for workspace and classic songs alike), record.empty, record.range, record.span (spanEnd < spanStart).
-Result<KeepResult> applyTakeMode(Composition& c, StableId track, const std::vector<Note>& notes, TakeMode mode, Tick spanStart, Tick spanEnd);
-
 }  // namespace mg::midi::recording
