@@ -855,7 +855,7 @@ void ProviderStudio::refresh() {
             const QString e = QString::fromStdString(emails[i]);
             accounts_->addItem(QString("%1 (%2)").arg(e, i < masks.size() ? QString::fromStdString(masks[i]) : QString()), e);
         }
-        if (models_->hasApiKey()) accounts_->addItem(tr("Windows Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (models_->hasApiKey()) accounts_->addItem(ModelManager::storedKeyName(), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
     }

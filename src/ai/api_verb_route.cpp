@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <locale>
 #include <map>
+#include <random>
 #include <set>
 #include <sstream>
 
@@ -84,6 +85,35 @@ std::optional<Json> readConsent(const fs::path& file) {
     return j.value();
 }
 
+constexpr const char* kAccountChanged = "route.api.account_changed";
+constexpr const char* kAccountChangedText = "the Claude account changed; nothing was sent; prepare the change again";
+
+// MG-4337: the account fields of a consent. The key hides the name in the sum, and a new salt with every yes keeps two songs from
+// showing that the same account pays for them.
+std::string newSalt() {
+    std::random_device source;
+    std::string out;
+    while (out.size() < 32) {
+        char part[9];
+        std::snprintf(part, sizeof part, "%08x", static_cast<unsigned>(source()));
+        out += part;
+    }
+    return out;
+}
+std::string accountSum(const std::string& salt, const PayingAccount& a) {
+    std::string all;
+    for (const std::string* part : {&salt, &a.name, &a.key}) all += std::to_string(part->size()) + ":" + *part;
+    const std::string sum = sha256Hex(all);
+    wipeString(all);
+    return sum;
+}
+// A stand-in without a key has no account; for a real key both fields have to be there and fit.
+bool accountFits(const Json& consent, const Payer& payer) {
+    if (!payer) return consent["account_salt"].isNull() && consent["account_sha256"].isNull();
+    const std::string salt = consent["account_salt"].asString();
+    return salt.size() == 32 && consent["account_sha256"].asString() == accountSum(salt, *payer);
+}
+
 // Nothing took this consent back. `song`: the folder name of the song.
 bool stillStands(const fs::path& consentStore, const Json& consent, const std::string& song) {
     const auto after = afterOf(consent);
@@ -145,7 +175,7 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
 }
 
 std::string consentText(const Preview& p, const std::string& song) {
-    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + p.keyLabel + "\nCost limit: " + usd(p.capMicros) +
+    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + (p.accountName.empty() ? p.keyLabel : p.accountName) + "\nCost limit: " + usd(p.capMicros) +
            "\nWorst case of this request: " + usd(p.worstMicros) +
            "\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
 }
@@ -208,12 +238,46 @@ Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
 
 fs::path ApiVerbRoute::projectDir(const std::string& projectId) const { return o_.folder / "projects" / projectKey(projectId); }
 
+bool SendKey::hold(const std::string& key) {
+    std::lock_guard<std::mutex> l(m_);
+    if (!key_.empty()) return false;
+    key_ = key;
+    return true;
+}
+void SendKey::clear() {
+    std::lock_guard<std::mutex> l(m_);
+    wipeString(key_);
+}
+std::optional<std::string> SendKey::key() const {
+    std::lock_guard<std::mutex> l(m_);
+    return key_.empty() ? std::nullopt : std::optional<std::string>(key_);
+}
+
+Result<Payer> ApiVerbRoute::payerNow() const {
+    if (!o_.account) return Payer{};
+    PayingAccount a = o_.account();
+    if (a.key.empty()) return bad("claude.credential_missing", "no Claude API key is available; nothing was sent");
+    return Payer{std::move(a)};
+}
+
+std::optional<ProviderFailure> ApiVerbRoute::payerProblem(const Payer& payer) const {
+    const auto now = payerNow();
+    if (!now.ok()) return makeFailure(FailureKind::CredentialMissing, now.error().code, now.error().message);
+    if (now.value() == payer) return std::nullopt;
+    return makeFailure(FailureKind::ConsentRequired, kAccountChanged, kAccountChangedText);
+}
+
 bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
+    const auto now = payerNow();
+    return now.ok() && consentCovers(projectId, now.value());
+}
+
+bool ApiVerbRoute::consentCovers(const std::string& projectId, const Payer& payer) const {
     const auto stored = readConsent(projectDir(projectId) / "consent.json");
     if (!stored) return false;
     const Json& c = *stored;
     return c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros && c["key_label"].asString() == o_.keyLabel &&
-           c["wording_sha256"].asString() == wordingOf(o_) && stillStands(o_.consentStore, c, projectKey(projectId));
+           c["wording_sha256"].asString() == wordingOf(o_) && accountFits(c, payer) && stillStands(o_.consentStore, c, projectKey(projectId));
 }
 
 std::optional<int> countConsents(const fs::path& folder, const fs::path& consentStore, const std::string& model) {
@@ -241,6 +305,11 @@ Status removeConsents(const fs::path& folder, const std::string& model) {
 }
 
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
+    const auto now = payerNow();
+    return now.ok() ? grantConsent(projectId, now.value()) : Status(now.error());
+}
+
+Status ApiVerbRoute::grantConsent(const std::string& projectId, const Payer& payer) {
     const fs::path file = projectDir(projectId) / "consent.json";
     const auto before = readConsent(file);
     const auto record = ws::ConsentWithdrawals::at(o_.consentStore);
@@ -254,6 +323,11 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["cap_micros"] = Json(o_.capMicros);
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
+    if (payer) {  // MG-4337: how the same account is recognised; neither its name nor its key
+        const std::string salt = newSalt();
+        c["account_salt"] = salt;
+        c["account_sha256"] = accountSum(salt, *payer);
+    }
     c["at"] = Json(nowMs());
     if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before
     auto s = writeTextAtomic(file.string(), c.dump() + "\n", false);
@@ -306,6 +380,13 @@ bool ApiVerbRoute::retired() const {
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
+    return sendFor(projectId, text, content, nullptr);
+}
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, const Payer& asked) {
+    return sendFor(projectId, text, content, &asked);
+}
+
+SendOutcome ApiVerbRoute::sendFor(const std::string& projectId, const std::string& text, const SongContent& content, const Payer* asked) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -340,10 +421,25 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
     // MG-4314: a text that is too long is refused before the consent, the reservation and the call record.
     if (const auto refusal = refusalBeforeSend(text)) return refuse(refusal->code, refusal->message);
-    if (!consentCovers(projectId))
+    // MG-4337: read once. This account's consent is compared, and only its key goes to the provider.
+    const auto payer = payerNow();
+    if (!payer.ok()) return refuse(payer.error().code, payer.error().message);
+    if (asked && payer.value() != *asked) return refuse(kAccountChanged, kAccountChangedText);
+    if (!consentCovers(projectId, payer.value()))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
+    if (const auto changed = payerProblem(payer.value())) return refuse(changed->code, changed->message);
+    struct KeyOfThisSend {
+        std::shared_ptr<SendKey> held;
+        ~KeyOfThisSend() {
+            if (held) held->clear();
+        }
+    } keyOfThisSend;
+    if (payer.value() && o_.sendKey) {
+        if (!o_.sendKey->hold(payer.value()->key)) return refuse("route.api.busy", "another send of the Claude API route is running; nothing was sent");
+        keyOfThisSend.held = o_.sendKey;
+    }
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     std::error_code ec;

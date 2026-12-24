@@ -71,6 +71,9 @@ public:
         mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
         bool mock = false;
         bool oneRequest = false;  // MG-1291: an accepted cloud offer: the provider lets one request through
+        // MG-4337, AI verbs over the Claude API only: who would pay now, and where a send puts that account's key for the provider.
+        std::function<mg::ai::PayingAccount()> account;
+        std::shared_ptr<mg::ai::apiroute::SendKey> sendKey;
     };
     // MG-1291: shows the cloud offer after the model on this computer could not be reached; true = accepted.
     using CloudOfferAsk = std::function<bool(const mg::ai::CloudOffer&)>;

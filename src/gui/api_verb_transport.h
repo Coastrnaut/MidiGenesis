@@ -2,7 +2,7 @@
 // MG-3655: the verb panel's transport over the Claude API route (mg::ai::apiroute::ApiVerbRoute), the "api" verb route
 // beside the MG-3588 "cli" route. The panel shows the exact outbound text and asks the person to confirm before send();
 // before the first send of a song this transport asks the person, on the GUI thread, to allow the Claude API for that song
-// (naming the model, the key label and the cap). One attempt; nothing is resent; no other key, AI or offline path runs in
+// (naming the model, the account that pays and the cap; MG-4337: a yes counts for that account and key only). One attempt; nothing is resent; no other key, AI or offline path runs in
 // its place. Tests pass a consent runner and a scripted mock provider; nothing reaches a real model or the network.
 #include <QString>
 
@@ -47,7 +47,7 @@ private:
     std::string projectId_;
 };
 
-// The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.
+// The default consent question (modal, GUI thread): model, account, cap and this request's worst case; true = allowed.
 bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songName);
 
 // The "api" verb route: chosen() says the person chose the Claude API; route() returns the current route session

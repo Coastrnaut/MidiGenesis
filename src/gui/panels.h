@@ -253,6 +253,10 @@ public:
     bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
     QString chosenAccountProblem() const;
     qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
+    // MG-4337: the same choice with the name that the window shows, read in one go; callable from the thread that sends. Without a
+    // usable key the key is empty.
+    std::function<mg::ai::PayingAccount()> chosenAccount(qt::CredentialSource credentialManager) const;
+    static QString storedKeyName();  // the name of the one key that is stored on this computer
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }

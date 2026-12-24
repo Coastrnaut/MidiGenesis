@@ -87,26 +87,44 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    if (!route_->stopped() && !route_->consentCovers(project)) {
+    ai::apiroute::Payer payer;  // MG-4337: the account whose consent is checked here is the only one that may pay below
+    const bool checked = !route_->stopped();
+    if (checked) {
+        const auto now = route_->payerNow();
+        if (!now.ok()) {
+            out.failureCode = now.error().code;
+            out.failureText = now.error().message;
+            return out;
+        }
+        payer = now.value();
+    }
+    if (checked && !route_->consentCovers(project, payer)) {
         auto pv = route_->preview(request.text);
         if (!pv.ok()) {
             out.failureCode = pv.error().code;
             out.failureText = pv.error().message;
             return out;
         }
+        ai::apiroute::Preview question = pv.value();
+        if (payer) question.accountName = payer->name;  // shown in the question, stored nowhere
         bool allowed = false;
-        if (!qApp || QThread::currentThread() == qApp->thread()) allowed = askConsent(pv.value());
-        else QMetaObject::invokeMethod(qApp, [this, &allowed, &pv] { allowed = askConsent(pv.value()); }, Qt::BlockingQueuedConnection);
+        if (!qApp || QThread::currentThread() == qApp->thread()) allowed = askConsent(question);
+        else QMetaObject::invokeMethod(qApp, [this, &allowed, &question] { allowed = askConsent(question); }, Qt::BlockingQueuedConnection);
         if (!allowed) {
             out.failureCode = "route.api.consent_declined";
             out.failureText = "the Claude API was not allowed for this song; nothing was sent";
             return out;
         }
-        if (auto s = route_->grantConsent(project); !s.ok()) {
+        if (auto s = route_->grantConsent(project, payer); !s.ok()) {
             out.failureCode = s.error().code;
             // MG-4365: a record of withdrawals that can't be read says so; a yes would not count then.
             out.failureText = s.error().code.rfind("ws.consent.", 0) == 0 ? s.error().message + "; nothing was sent"
                                                                           : std::string("the consent could not be saved; nothing was sent");
+            return out;
+        }
+        if (const auto changed = route_->payerProblem(payer)) {  // while the question was open; the yes stays for the named account
+            out.failureCode = changed->code;
+            out.failureText = changed->message;
             return out;
         }
     }
@@ -119,7 +137,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
+    const ai::apiroute::SendOutcome o = checked ? route_->send(project, request.text, request.content, payer) : route_->send(project, request.text, request.content);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;

@@ -1,7 +1,7 @@
 // MG-3655: the Claude API route for the AI verbs (Create first), beside the MG-3588 Claude Code CLI route.
 //
 // One route session wraps one model provider (the studio's Claude API chain) and one pinned key. Before each send, in
-// this order: the stop state, the busy state, the person's consent for this song (model, cap, key label and text), a
+// this order: the stop state, the busy state, the person's consent for this song (model, cap, key label, text and account), a
 // worst-case reservation in an MG-1079 budget journal, and an open (uncertain) call record. Then exactly one provider
 // call with one user turn and no tools, the journal settlement and the closing line of the record. A spend refusal
 // stops the session; nothing is ever resent, and nothing switches to another key, provider, the CLI or offline.
@@ -11,6 +11,7 @@
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
@@ -30,6 +32,20 @@ inline constexpr const char* kConsentSchema = "mg.studio_api_consent/1";
 inline constexpr const char* kDefaultSheet = "create-v1";  // until MG-3654 builds the versioned prompt sheet
 inline constexpr const char* kPot = "create";
 
+// MG-4337: the only way by which a key reaches the provider of a route. A send puts in the key of the account whose consent it has
+// just compared, and takes it out again; at every other time there is none.
+class SendKey {
+public:
+    bool hold(const std::string& key);  // false: another send holds one
+    void clear();
+    std::optional<std::string> key() const;
+    ~SendKey() { clear(); }
+
+private:
+    mutable std::mutex m_;
+    std::string key_;
+};
+
 struct Options {
     std::string model;                  // sent and recorded
     std::string keyLabel;               // the pinned key's label, never the key
@@ -41,7 +57,14 @@ struct Options {
     std::vector<std::string> chainLayers;  // the provider chain's layer names; a `key_ring` layer is refused
     // MG-4365: the shared consent file whose record of withdrawals this route obeys; empty: consent-store.json beside `folder`.
     std::filesystem::path consentStore;
+    // MG-4337: the account that would pay now, asked anew for each send (from any thread; an empty key: there is none that can be
+    // used). Empty function: a stand-in that needs no key. With an account, `sendKey` feeds the provider.
+    std::function<PayingAccount()> account;
+    std::shared_ptr<SendKey> sendKey;
 };
+
+// MG-4337: the account of one send; nothing: a stand-in without a key.
+using Payer = std::optional<PayingAccount>;
 
 // `<route>/<sheet>/<model>`, e.g. api/create-v1/<model id>.
 std::string armLabel(const std::string& route, const std::string& sheet, const std::string& model);
@@ -58,6 +81,7 @@ struct Preview {
     std::string armLabel;
     std::int64_t worstMicros = 0;
     std::int64_t capMicros = 0;
+    std::string accountName;  // MG-4337: for the question only, never stored; empty: keyLabel stands in its place
 };
 
 // The question that asks for the consent of one song. The studio shows exactly this text, and a yes counts only for it (MG-4437).
@@ -114,13 +138,22 @@ public:
     // Per-song consent: covers a send only when model, cap, key label and the text of the question all match. The amount of the
     // single request and the song's name differ from send to send and are not compared (MG-4437). MG-4365: and no later
     // withdrawal covers it; the record of withdrawals is read at every call.
+    // MG-4337: and it was given for this account and key. Without `payer`: for the account that would pay now.
     bool consentCovers(const std::string& projectId) const;
+    bool consentCovers(const std::string& projectId, const Payer& payer) const;
     // Errors: ws.consent.withdrawals_unreadable, ws.consent.withdrawal_not_stored (nothing is stored then), io.*.
     Status grantConsent(const std::string& projectId);
+    Status grantConsent(const std::string& projectId, const Payer& payer);  // for the account that the question named
+    // MG-4337: who would pay now. An error (claude.credential_missing): no key can be read.
+    Result<Payer> payerNow() const;
+    // route.api.account_changed when another account than `payer` would pay now, or the reason why none can.
+    std::optional<ProviderFailure> payerProblem(const Payer& payer) const;
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
+    // MG-4337: `asked`: the account that the person was asked about or that was checked; another one by now sends nothing.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
+    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, const Payer& asked);
     void cancel();
     // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
@@ -141,6 +174,7 @@ public:
 
 private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
+    SendOutcome sendFor(const std::string& projectId, const std::string& text, const SongContent& content, const Payer* asked);
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
 

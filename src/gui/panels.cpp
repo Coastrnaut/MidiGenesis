@@ -1359,6 +1359,17 @@ qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credent
     };
 }
 
+QString ModelManager::storedKeyName() { return tr("Windows Credential Manager key"); }
+
+std::function<mg::ai::PayingAccount()> ModelManager::chosenAccount(qt::CredentialSource credentialManager) const {
+    return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager), stored = storedKeyName().toStdString()] {
+        const ClaudeKeyChoice now = *choice;
+        if (now == ClaudeKeyChoice::KeyFile) return pool->activeAccount().value_or(mg::ai::PayingAccount{});
+        const auto key = now == ClaudeKeyChoice::CredentialManager && credentialManager ? credentialManager() : std::nullopt;
+        return key ? mg::ai::PayingAccount{stored, key->trimmed().toStdString()} : mg::ai::PayingAccount{};
+    };
+}
+
 bool ModelManager::reloadKeyFile() {
     keyFileIssues_.clear();
     if (prov_.keyFilePath.isEmpty()) {

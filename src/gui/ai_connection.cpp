@@ -329,7 +329,19 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             return r;
         }
         const qt::CredentialSource stored = qt::makeCredentialSource(store_, {});
-        o.claude = qt::claudeConfigFrom(ps, net, accounts ? accounts->chosenAccountKey(stored) : stored, qt::consentCheckFor(w->consentStore(), req));
+        qt::CredentialSource keySource = accounts ? accounts->chosenAccountKey(stored) : stored;
+        if (verb) {  // MG-4337: the AI verbs compare the account with the song's consent, and only that key is used
+            r.account = accounts ? accounts->chosenAccount(stored) : [stored]() -> mg::ai::PayingAccount {
+                const auto k = stored();
+                return k ? mg::ai::PayingAccount{ModelManager::storedKeyName().toStdString(), k->trimmed().toStdString()} : mg::ai::PayingAccount{};
+            };
+            r.sendKey = std::make_shared<mg::ai::apiroute::SendKey>();
+            keySource = [held = r.sendKey]() -> std::optional<QString> {
+                const auto k = held->key();
+                return k ? std::optional<QString>(QString::fromStdString(*k)) : std::nullopt;
+            };
+        }
+        o.claude = qt::claudeConfigFrom(ps, net, std::move(keySource), qt::consentCheckFor(w->consentStore(), req));
         o.consentStore = &w->consentStore();
         o.consentRequest = req;
     } else {
@@ -1226,7 +1238,9 @@ QString StudioAiConnection::buildVerbApiRoute() {
         return verbApiProblem_ = QString::fromStdString(mg::ai::limitsUnconfirmedText(qt::lostLimitsText(prefs).toStdString()));
     mg::ai::apiroute::Options o;
     o.model = r.model.toStdString();
-    o.keyLabel = "studio";  // the studio's chosen Claude account (MG-4281); the key itself is never written
+    o.keyLabel = "studio";  // what records hold in place of an account's name; the key itself is never written
+    o.account = r.account;  // MG-4337: the chosen Claude account (MG-4281), read at each send
+    o.sendKey = r.sendKey;
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);
