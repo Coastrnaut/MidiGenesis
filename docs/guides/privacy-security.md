@@ -50,7 +50,9 @@ Each request then passes these layers, outermost first:
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
 5. **Consent.** Revoking cancels the request in flight and queued ones.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
-7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
+7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists. When the connection
+   check in the provider window is refused this way, it shows the reason and what to do in plain words with the
+   refusal code, never the address it was sent to (test_redirect_recovery_text).
 
 **Settings that are lost or damaged.** What you once set to protect yourself is never treated as "not set". If the network
 mode cannot be read, the studio stays offline, Claude Code too; a song batch that was started from the command line goes on.
