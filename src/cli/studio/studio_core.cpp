@@ -241,6 +241,7 @@ int exitCodeFor(std::string_view codeView) {
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
                                                   // RP-179 C07-R3 / C07 #6 lock refusals
                                                   "ws.service.lock_override_required", "ws.service.lock_change_content",
+                                                  "ws.service.ai_notes_protected",  // MG-4378: a rule of the song refused, as a lock does
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",

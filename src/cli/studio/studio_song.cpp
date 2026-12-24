@@ -42,6 +42,7 @@
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -367,6 +368,21 @@ void copySwaps(const Json& record, Json& answer) {
         if (record.contains(key)) answer[key] = record[key];
 }
 
+// MG-4378: the refusal of a call that would write over notes an AI wrote, before anything is asked, booked or saved.
+R refusedByAiNotes(Invocation& inv, const std::string& draft, const Json& rec) {
+    Json er = Json::object();
+    er["draft"] = draft;
+    er["step"] = rec["reached"].isString() ? rec["reached"].asString() : std::string();
+    er["calls"] = 0;
+    inv.errorResult = er;
+    std::string message = "this song holds notes that an AI wrote, and this command would write over them; nothing was sent, booked or changed. "
+                          "Start a new song folder, name a line without AI notes with --branch, or use the AI song flow in the studio, where each "
+                          "change waits for your approval.";
+    if (rec["source"].isString() && rec["source"].asString() == orch::kPlanSourceModel)
+        message += " The plan of this flow is kept on " + draft + ": write it to a file with --until review --plan-out FILE --resume; nothing is sent.";
+    return fail(ws::chartproj::kProtectedCode, message);
+}
+
 R cmdSongCreate(Invocation& inv) {
     if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const Json& prm = inv.params;
@@ -453,24 +469,33 @@ R cmdSongCreate(Invocation& inv) {
     const std::string target = inv.branch();
     std::optional<Json> record;
     const auto placesOk = [&]() -> Status {  // MG-4834: before a draft is stored or a provider is asked
-        if (untilIdx < stepIndex("generate")) return okStatus();
-        if (!outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
+        if (untilIdx < stepIndex("review")) return okStatus();
+        const bool makesFiles = untilIdx >= stepIndex("generate");  // MG-4378: with --until review only the plan's file is written
+        if (makesFiles && !outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
             return Status::fail("studio.usage.same_output", "--out and --plan-out name the same file; give each its own name; nothing was changed");
-        for (const std::string& path : {outPath, planOutPath})
+        for (const std::string& path : {makesFiles ? outPath : std::string(), planOutPath})
             if (!path.empty())
                 if (auto place = inv.checkOutputPlace(path, true); !place.ok()) return place;
         return okStatus();
     };
-    if (auto existing = findBranch(svc, draft)) {
+    const auto existing = findBranch(svc, draft);
+    if (existing) {
         auto rec = loadFlow(svc, draft);
         if (!rec.ok()) return R(rec.error());
         record = rec.value();
         if (record && !resume)
             return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
                                                   "; add --resume to continue it (nothing was changed)");
-        if (auto place = placesOk(); !place.ok()) return R(place.error());
-    } else {
-        if (auto place = placesOk(); !place.ok()) return R(place.error());
+    }
+    const int reachedBefore = record && (*record)["reached"].isString() ? stepIndex((*record)["reached"].asString()) : -1;
+    // MG-4378: the plan is asked for and booked before the song is made, so a song that can't be made is refused first.
+    if (const bool asksForPlan = prov.provider && reachedBefore < stepIndex("plan") && untilIdx >= stepIndex("plan"),
+        makesSong = reachedBefore < stepIndex("generate") && untilIdx >= stepIndex("generate");
+        asksForPlan || makesSong)
+        if (auto start = svc.snapshot(existing ? draft : target); start.ok() && ws::chartproj::holdsAiNotes(start->envelope.score))
+            return refusedByAiNotes(inv, draft, record.value_or(Json::object()));
+    if (auto place = placesOk(); !place.ok()) return R(place.error());
+    if (!existing) {
         auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }
@@ -483,7 +508,6 @@ R cmdSongCreate(Invocation& inv) {
     }
     // MG-1965 (new songs only): a flow record without the field was made before the marks and keeps its request text.
     promptOptions.markDefaults = rec["plan_defaults"].isString() && rec["plan_defaults"].asString() == "marked";
-    const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
     if (!accept.empty() && reachedBefore >= 3)
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "
                                                       "--accept-plan-value cannot change it; nothing was changed");
@@ -913,7 +937,14 @@ R cmdSongCreate(Invocation& inv) {
         rec["plan_value_decisions"] = out["plan"]["decisions"];
         if (auto s = saveRec(reachedBefore < 2 ? std::string("review") : rec["reached"].asString()); !s.ok()) return R(s.error());
     }
-    if (untilIdx == 2) return finish("review", "reached");
+    if (untilIdx == 2) {
+        if (!planOutPath.empty()) {  // MG-4378: "after review", as the help says; before, only generate wrote it
+            auto w = inv.writeOutput(planOutPath, genText.value(), "mgl");
+            if (!w.ok()) return w;
+            out["plan_output"] = w.value();
+        }
+        return finish("review", "reached");
+    }
 
     // ---- 4. generate: adopt (durable Guided session on the draft) and compile with --seed on the draft ----
     std::uint64_t generateSeed = inv.seed.value_or(1);

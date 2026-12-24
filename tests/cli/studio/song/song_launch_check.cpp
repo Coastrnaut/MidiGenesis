@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -164,6 +165,24 @@ const char* kBadPlan =
     "MGL 1\nCOMPOSITION \"Refused\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION VERSE1 8 BARS { TYPE VERSE; HARMONY main }\n"
     "HARMONY main { Am | F | C | G }\nTRACK LEAD { ENGINE no_such_engine_mg2870; ROLE LEAD }\n";
 
+// MG-4378: a song folder whose song an AI wrote as an MG Chart (the writer is recorded).
+std::string aiProject(const std::string& name) {
+    const std::string dir = (g_work / name).string();
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    auto opened = openWorkspaceDirectory(dir, "studio_song_launch");
+    std::ifstream in(g_root / "tests/fixtures/chart/industrial-035.mgchart", std::ios::binary);
+    std::ostringstream text;
+    text << in.rdbuf();
+    bool made = false;
+    if (opened.ok() && !opened->readOnly)
+        if (auto svc = WorkspaceService::create(*opened->store, "ai song"); svc.ok())
+            made = chartproj::importChart(svc.value(), "main", text.str(), mg::chart::Dialect::Industrial, "claude-test-writer", Actor::user()).ok();
+    EXPECT(made, "AI song " + name);
+    return dir;
+}
+
 void dryRuns() {
     Json reply = Json::object();
     reply["mgl"] = kBadPlan;
@@ -192,6 +211,11 @@ void dryRuns() {
     EXPECT(b.code == 9, "no budget exits 9: " + describe(b));
     EXPECT(prereqs(b.result()["prerequisites"]) == "brief=ok,provider=ok,consent=ok,budget=refused", "budget refused: " + prereqs(b.result()["prerequisites"]));
     EXPECT(!hasSongBranch(nb), "no budget: no branch");
+    // MG-4378: a dry run answers whether the call would work, so in a song with AI notes it refuses like the call itself.
+    const std::string ai = aiProject("dry-ai-song");
+    auto n = ws(create(ai, brief("01"), "plan", {"--provider", "mock:" + script, "--dry-run"}));
+    EXPECT(n.code == 7 && n.errCode() == "ws.service.ai_notes_protected" && n.result()["calls"].asInt() == 0, "AI notes, dry run: " + describe(n));
+    EXPECT(!hasSongBranch(ai), "AI notes: no branch");
 }
 
 void refusedPlan() {
