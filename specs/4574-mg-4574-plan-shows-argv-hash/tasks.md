@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T010 [P] (log: t1.log docs.factory_plan_argv_text passed) Paragraph (FR-007) in docs/cli/README.md, section "Song factory (MG-3656)"; `docs.factory_plan_argv_text` (new)
-- [ ] T011 Run the targeted tests and `cli.factory_cli_route`, `cli.factory_cli_effort`, `cli.factory_auto_usage`, `core.factory_run` (request bytes and mock runs unchanged, FR-006)
+- [X] T011 (log: t1-build-logs/final-targeted.log cli.factory_plan_argv, cli.factory_argv_mismatch, cli.factory_cli_route, cli.factory_cli_effort, cli.factory_ask passed; reset-wait4.log core.factory_run passed; auto-usage3.log cli.factory_auto_usage passed) Run the targeted tests and `cli.factory_cli_route`, `cli.factory_cli_effort`, `cli.factory_auto_usage`, `core.factory_run` (request bytes and mock runs unchanged, FR-006)
 
 ## Dependencies
 

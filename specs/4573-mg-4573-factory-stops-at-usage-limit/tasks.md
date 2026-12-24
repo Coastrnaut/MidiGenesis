@@ -35,7 +35,7 @@
 ## Phase 5: Polish
 
 - [X] T013 [P] (log: t1.log docs.factory_usage_headroom_text passed) Paragraph (FR-007) in docs/cli/README.md, section "Song factory: automatic usage readings (MG-3769)"; `docs.factory_usage_headroom_text` (new) checks the sentence
-- [ ] T014 Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_reset_wait`, `core.factory_run` (unchanged below the limit, FR-006)
+- [X] T014 (log: t1-build-logs/final-targeted.log cli.factory_usage_headroom, core.factory_usage_estimate, cli.factory_reset_wait passed; reset-wait4.log core.factory_reset_wait, core.factory_usage_estimate, core.factory_run passed; auto-usage3.log cli.factory_auto_usage passed) Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_reset_wait`, `core.factory_run` (unchanged below the limit, FR-006)
 
 ## Dependencies
 

@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [X] T010 [P] (log: 4462-t2.log docs.factory_hold_before_start_text passed; the sentence is at README.md:1032) Sentence of spec FR-008 at docs/cli/README.md:1016; `docs.factory_hold_before_start_text` (new, CI docs) checks it; it names `cli.factory_hold_before_start` in the promise list (A8)
-- [ ] T011 Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_cli_route`, `core.factory_run`, the studio-route usage tests (unchanged without a hold, FR-006)
+- [X] T011 (log: t1-build-logs/final-targeted.log cli.factory_hold_before_start, cli.factory_cli_route, test_claude_cli_studio_route, test_claude_cli_usage_reader, test_factory_panel passed; reset-wait4.log core.factory_run passed; auto-usage3.log cli.factory_auto_usage passed) Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_cli_route`, `core.factory_run`, the studio-route usage tests (unchanged without a hold, FR-006)
 
 ## Dependencies
 

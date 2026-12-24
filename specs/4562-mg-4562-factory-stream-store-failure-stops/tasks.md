@@ -25,7 +25,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T008 Run the targeted tests and the existing MG-3930 cases of `core.factory_run` (one job unchanged except the event's place, FR-006), `cli.factory_auto_usage`, `cli.factory_cli_route`
+- [X] T008 (log: t1-build-logs/final-targeted.log cli.factory_unsaved_two_jobs, cli.factory_cli_route passed; reset-wait4.log core.factory_run passed; auto-usage3.log cli.factory_auto_usage passed) Run the targeted tests and the existing MG-3930 cases of `core.factory_run` (one job unchanged except the event's place, FR-006), `cli.factory_auto_usage`, `cli.factory_cli_route`
 - [X] T009 [P] (no page text changed; the promise is held by cli.factory_unsaved_two_jobs, t1.log) The sentence of docs/cli/README.md:1162 ("The run stops before the next send") names `cli.factory_unsaved_two_jobs` in the promise list (A8); no new page text
 
 ## Dependencies

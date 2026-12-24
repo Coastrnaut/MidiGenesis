@@ -20,9 +20,9 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 [P] docs/cli/README.md:3889 (`studio keys import` row) and its command catalog entry: no key text is shown, "masked last 4 at most" removed (spec FR-008); new CI docs test `docs.mg_4535_keys_text`
+- [X] T007 [P] (log: t1-build-logs/final-targeted.log docs.mg_4535_keys_text passed; the catalog entry renewed in 802c779158) docs/cli/README.md:3889 (`studio keys import` row) and its command catalog entry: no key text is shown, "masked last 4 at most" removed (spec FR-008); new CI docs test `docs.mg_4535_keys_text`
 - [X] T007a (log: t1.log) The window's clock seam (plan Design 2): optional `now` in src/gui/keys_panel.h; `backlog.mg_4535.ac01` covers a time before and after the stop date
-- [ ] T008 Run `backlog.mg_4535.*`, `backlog.mg_4060.*`, the keys CLI checks and the key ring core test; no change in caps or sends (FR-006)
+- [X] T008 (log: t1-build-logs/final-targeted.log backlog.mg_4535.ac01/ac02, all 12 backlog.mg_4060.*, cli.r6_studio_keys, cli.r6_studio_keys_import, cli.r6_studio_keys_redaction and the 6 core.r6_multikey_* passed) Run `backlog.mg_4535.*`, `backlog.mg_4060.*`, the keys CLI checks and the key ring core test; no change in caps or sends (FR-006)
 
 ## Dependencies
 
