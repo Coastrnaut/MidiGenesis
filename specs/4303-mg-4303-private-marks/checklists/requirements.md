@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 against the clarification, and the AI definition left out an approved server on another computer of the network (providersettings.cpp:376-381); both repaired (lead 2026-12-23); open for a second look
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
 - [ ] Edge cases are identified
 - [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [ ] Dependencies and assumptions identified -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): stage 2's needs differed at spec.md:435 and :439; repaired as CHK030; open for a second look
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-029 had no scenario or criterion and could not be seen in stage 1; FR-029 split by stage (lead); open for a second look
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; no private.* test in gate 1's log
 - [ ] No implementation details leak into specification
 
 ## Notes

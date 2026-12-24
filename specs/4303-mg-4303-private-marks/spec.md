@@ -20,7 +20,8 @@ it.
 
 - **Mark**: the person's statement "no AI may see this part".
 - **Marked part**: all music and text that a mark covers.
-- **AI**: any language model that MidiGenesis sends text to, on the internet or on this computer, and any assistant
+- **AI**: any language model that MidiGenesis sends text to, on the internet, on another computer of your network (an approved
+  server) or on this computer, and any assistant
   program that is connected to MidiGenesis over MCP.
 - **Route**: one way by which song content can reach an AI. The routes are numbered R1 to R12 as in research's list.
 - **Cleaned copy**: a copy of the song from which every marked part has been taken out. It exists only in memory.
@@ -234,7 +235,8 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 
 **In stage 1 (built now) every row that uses a song of the person refuses, for every kind of mark.** R3, R4 and R5 refuse as well when they are
 asked from inside a marked song: the sentence and the brief belong to that song and are stored in it. R10 and R11 go on as before, because they send
-nothing of the song; R10 refuses a text that comes from a marked song. The table shows the goal of stage 2.
+nothing of the song; R10 refuses a text that comes from a marked song. **New song with AI** started for a new song beside a marked song, not from
+inside it, sends only what is typed there and is not refused. The table shows the goal of stage 2.
 
 "Part" is a mark on a track, section or bars. A mark on the whole song, and a mark that can't be read, make every route
 that uses the song refuse. The table is the goal. A route whose "leave out" isn't built and tested yet refuses for every song with
@@ -256,6 +258,8 @@ a mark (owner question O3).
 | R12 MCP servers | Whatever the assistant asks for | **Leave out** in answers with notes, names or numbers. **Refuse** whole score, chart text, plan text, exports, and changes to marked places. |
 | Any route not in this list | - | **Refuse** until it says what song content it sends. |
 
+The reason for each "refuse" is given in research.md D9.
+
 Not routes, checked in the code of the joint branch: looking for a model on this computer, connecting a key, the model list and the version and help
 questions to Claude Code hold no song. The hand-over preview, stored prompts and the exported draft package stay on this computer. Drafts
 joined from several AI answers, AI answers kept in a file and the roles of the Composer send through the routes above and have no way of their own.
@@ -268,9 +272,13 @@ joined from several AI answers, AI answers kept in a file and the roles of the C
 | Every route with song content refuses a song with any mark (FR-020 to FR-024, FR-029, FR-031 to FR-033) | Route after route leaves marked parts out |
 | The line before the send says that nothing is marked, or why nothing is sent (FR-025) | The line names what was left out; the question about a marked name in the person's words (FR-026) |
 | An answer of an AI that was asked for before the mark can't change a marked part (FR-027); texts from before the mark aren't used (FR-028) | Answers beside marked parts |
-| Earlier sends are named (FR-030); public texts (FR-034, FR-036, FR-037); tests (FR-035) | Changed texts and tests |
+| Earlier sends are named (FR-030); public texts (FR-034, FR-036, FR-037); tests (FR-035) | Changed texts and tests; the record counts what was left out (FR-029) |
 
 In stage 1 a sentence of the person can't leak a marked name, because a song with a mark sends no sentence either. FR-026 and AC-21 therefore belong to stage 2.
+
+Stages of the criteria: AC-4, the second half of SC-007 (the tracks and bars left out) and SC-008's same request text belong to stage 2;
+in stage 1 SC-008 holds because both songs are refused with the same sentence. Every other SC and AC belongs to stage 1, where a refusal sends
+nothing.
 
 ## Requirements *(mandatory)*
 
@@ -283,7 +291,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
   plain words with its bars and tracks.
 - **FR-002**: Marks MUST be visible in the track list, the section view, the piano roll and the list of private parts, with a
   sign and a text for screen readers, not by colour alone.
-- **FR-003**: Only a person's own act MUST set, change or remove a mark. An AI answer, a role, an assistant, an autonomous
+- **FR-003**: Only a person's own act MUST change, remove or settle a mark. Setting one is also allowed to a command in an
+  assistant's session and to the program when it protects copies or lost places, because it only protects more. An AI answer, a role, an assistant, an autonomous
   run or a merge can never remove or shrink one. In the window, removing asks once and names what AI features can see
   afterwards. On the command line, removing needs its own confirming word, and the record says who ran it. Setting and
   removing act on the whole song in one step: every branch of the person gets the change, and drafts that wait for a decision follow it without
@@ -296,7 +305,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 - **FR-005**: A mark covers:
   - all notes that sound in its place, also partly, and the controller and text events in it;
   - the name and the settings of a marked track; the name, kind, energy and tension of a marked section;
-  - chord symbols, tempo changes and text in bars marked on all tracks, and chord symbols wherever a marked track sounds;
+  - tempo changes and text in bars marked on all tracks; chord symbols in every bar marked on any track, and wherever a
+    marked track sounds;
   - everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords, chart and
     plan text, engine records, locks and their reasons, version reasons and scopes, stored critiques and summaries,
     comments and text events.
@@ -347,8 +357,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 
 - **FR-020**: Every route MUST behave as in the table "What each route does". Until its "leave out" is built and tested, it
   refuses every song with a mark.
-- **FR-021**: Each route MUST ask for the marks before it asks for consent, books cost or uses the network, and one common check MUST run directly before each send, on every route, for models on the internet and on this
-  computer alike. It refuses a request that doesn't say which song content it holds and from which song, whose song can't be found, or whose marks differ from the
+- **FR-021**: Each route MUST ask for the marks before it asks for consent, books cost or uses the network, and one common check MUST run directly before each send, on every route, for models on the internet, on another computer of
+  the network and on this computer alike. It refuses a request that doesn't say which song content it holds and from which song, whose song can't be found, or whose marks differ from the
   present marks of the song. A new route that forgets to say it is refused.
 - **FR-022**: The same check MUST run for saved requests, waiting role tasks, resumed runs, retries, repeats of an uncertain
   request and batches, at the moment of the send. A saved request made before a mark was set is refused, stays saved and
@@ -366,7 +376,9 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
   the full song (for example a clash with a private part) is shown to the person only, never sent back to the AI.
 - **FR-028**: Stored critiques, summaries, candidates and AI answers used in a later request MUST have been made with the
   same marks; otherwise they are left out and the person is told.
-- **FR-029**: The local record of each send MUST say how many parts were left out and under which marks, without their content.
+- **FR-029**: In stage 1 the local record of each refused send MUST say that it was refused because of marks, without their
+  content. In stage 2 (leave out only the marked parts, MG-4343 to MG-4345) it MUST say how many parts were left out and under
+  which marks, without their content.
 - **FR-030**: When a part is marked, the program MUST say that earlier sends can't be called back and name the recorded sends of
   this song (date, route), or say that none is recorded.
 
@@ -385,7 +397,8 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 **Proof and texts**
 
 - **FR-035**: For every route R1 to R12, both servers and every role tool, one automatic test with canary material MUST show that
-  nothing of a marked part reaches the stand-in model or the answer, and one planted fault MUST make that test fail.
+  nothing of a marked part reaches the stand-in model or the answer, and one planted fault MUST make that test fail; this holds for every route added later too. Every caller that
+  states "no song" is on a named list, and a test fails when a caller states it but sends song content.
 - **FR-036**: The public pages, the settings text and the consent question MUST describe exactly this behaviour, and only from
   the version on in which all routes obey the marks. Until then they say that parts can't be marked.
 - **FR-037**: The setting of marks MUST NOT be offered to people before every route obeys them. A route that refuses every
@@ -431,13 +444,13 @@ In stage 1 a sentence of the person can't leak a marked name, because a song wit
 
 ## Assumptions
 
-- "AI" includes models on this computer (owner question O2).
-- Stage 1 needs neither MG-4323 (shown text is the sent text) nor MG-4314 nor MG-4315: a song with a mark sends no text at all. They are needed for stage 2.
+- "AI" includes models on this computer (owner question O2) and an approved server on another computer of the network.
+- Stage 1 needs neither MG-4323 (shown text is the sent text) nor MG-4314 nor MG-4315: a song with a mark sends no text at all. Stage 2 needs MG-4314, MG-4315 and MG-4323, and for assistants MG-4322.
 - One thing can't be stopped: Claude Code continues an answer by itself inside one started request. A mark set meanwhile stops the next request, not this one.
 - MidiGenesis protects what it sends itself. It can't protect a file that a person gives away or that another program reads.
 - The faults in MG-4314 (nothing cut silently), MG-4315 (names and title follow their settings), MG-4322 (whole score over
-  MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. Stage 2 needs MG-4323 and
-  MG-4315; this feature doesn't repeat them.
+  MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. Stage 2 needs MG-4314, MG-4315 and
+  MG-4323, and for assistants MG-4322; this feature doesn't repeat them.
 - The existing unused functions for a limited context and its list of excluded bars aren't used. They look only at where a note
   starts, and they send chords and section names of marked bars. They go when the public texts change.
 - Single notes can't be marked; a range of bars on one track is the smallest part.

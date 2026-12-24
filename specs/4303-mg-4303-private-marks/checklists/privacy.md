@@ -13,17 +13,17 @@
 
 ## What a mark is
 
-- [ ] CHK004 Is it defined for each kind (track, section, bars, whole song) exactly which music and which text it covers? [Clarity, Spec §FR-005]
+- [ ] CHK004 Is it defined for each kind (track, section, bars, whole song) exactly which music and which text it covers? [Clarity, Spec §FR-005] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): chord symbols in bars marked on only some tracks were undefined; FR-005 now makes them private in every bar marked on any track (lead 2026-12-23); open for a second look
 - [x] CHK005 Is the treatment of notes that only partly sound in a marked range defined? [Edge Case, Spec §FR-005] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-005 (spec.md:296) and the edge case spec.md:206 settle notes that sound into a marked range
 - [x] CHK006 Is everything named that is worked out from a marked part, including chart text, locks, history, motifs, counts and fingerprints? [Completeness, Spec §FR-005, §FR-006] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-006 (spec.md:300-305) names chart text, locks, history, motifs, counts, fingerprints
-- [ ] CHK007 Is what an AI may still learn written as a closed list? [Clarity, Spec §FR-008]
+- [ ] CHK007 Is what an AI may still learn written as a closed list? [Clarity, Spec §FR-008] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-008's closed list leaves out the version handles and times that FR-032 and SC-008 allow; asked a263 whether the program sends them (lead: name the place, do not guess); FR-008 unchanged until the answer; open
 
 ## Life of a mark
 
 - [x] CHK008 Are requirements defined for saving, undo, redo, restore, branches, merges, export and import, each with its result? [Coverage, Spec §FR-010 to §FR-016] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-010 (spec.md:316) to FR-016 (spec.md:332) give each action with its result
 - [x] CHK009 Is it defined what happens if the marked place can't be found again after a rebuild? [Edge Case, Spec §FR-015] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-015 (spec.md:330): a place that can't be found again leaves the whole song marked
 - [x] CHK010 Are copies, moves and variations of marked music covered? [Coverage, Spec §FR-014] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-014 (spec.md:327) names copies, moves and variations
-- [ ] CHK011 Is it clear who may set and remove a mark, for the window, the command line, assistants and automatic runs? [Clarity, Spec §FR-003]
+- [ ] CHK011 Is it clear who may set and remove a mark, for the window, the command line, assistants and automatic runs? [Clarity, Spec §FR-003] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 said only a person sets a mark, against the clarification, docs/cli/README.md:3445-3472 and the data model; FR-003 now: only a person changes, removes or settles a mark, an assistant's command and the program may set one (lead 2026-12-23); open for a second look
 - [x] CHK012 Is the protection of older versions and other branches defined? [Coverage, Spec §FR-013] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-013 (spec.md:325) covers older versions and other branches
 
 ## Missing, damaged, old
@@ -34,7 +34,7 @@
 ## Routes
 
 - [x] CHK015 Does the table hold every route of research's list, with one result for each mark state? [Completeness, Spec §What each route does] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): R1 to R12 each have a row (spec.md:245-257), whole/unreadable :239, stage 1 :235; provider entry points in include/midigenesis/qt/provider_factory.h:49-63 match; research's own list is not in my copy
-- [ ] CHK016 Is it explained for each "refuse" why leaving out isn't possible? [Clarity, Spec §What each route does]
+- [ ] CHK016 Is it explained for each "refuse" why leaving out isn't possible? [Clarity, Spec §What each route does] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): refuse cells R1 (chosen section), R6, R9, R10, R12 had no reason; a line under the table points to research.md D9; open for a second look
 - [x] CHK017 Are roles with tools, Claude Code, local models, assistants over MCP and critique each named? [Coverage, Spec §What each route does, §FR-021] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): roles with tools R7, Claude Code R2, local models R8, MCP R12, critique R8/R9 stand in the table
 - [x] CHK018 Is a route that nobody has thought of closed by the requirements? [Coverage, Spec §FR-021] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:257 and FR-021 (:350-352): a request that states nothing is refused
 - [x] CHK019 Do the requirements for the first stage (refuse everywhere) and for the goal (leave out) agree with each other? [Consistency, Spec §Clarifications O3, §FR-020, §FR-037] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): clarification O3, FR-020 (spec.md:348), FR-037 (spec.md:391) give one order: refuse everywhere first, leave out later
@@ -49,7 +49,7 @@
 
 ## Proof
 
-- [ ] CHK025 Is one test and one planted fault required for each route, and can a new tool or route escape them? [Measurability, Spec §FR-035, §SC-001, §SC-002]
+- [ ] CHK025 Is one test and one planted fault required for each route, and can a new tool or route escape them? [Measurability, Spec §FR-035, §SC-001, §SC-002] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-035 caught no later route that wrongly states "no song"; FR-035 now covers later routes and asks for a named list of the callers that state "no song" with a test (lead; a263 builds it); open for a second look
 - [x] CHK026 Can "nothing derived leaks" be measured without a list of words to look for? [Measurability, Spec §SC-008] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): SC-008 (spec.md:428): two songs that differ only in marked parts give the same request
 - [x] CHK027 Is it required that songs without marks stay the same, and is it measurable? [Measurability, Spec §FR-018, §SC-004] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-018 (spec.md:342), SC-004 (0 changed bytes)
 
@@ -57,7 +57,7 @@
 
 - [x] CHK028 Is it clear at the top what the owner's yes covers and what isn't built now? [Clarity, Spec §top] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:3-5
 - [x] CHK029 Are the owner's questions separate from the defaults, each with a recommendation? [Completeness, Spec §Clarifications] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): questions O1 to O8 each with a recommendation, apart from the defaults
-- [ ] CHK030 Are the neighbouring ids (MG-4314, 4315, 4322, 4323, 4324) named with what is theirs and what is needed first? [Dependency, Spec §Assumptions]
+- [ ] CHK030 Are the neighbouring ids (MG-4314, 4315, 4322, 4323, 4324) named with what is theirs and what is needed first? [Dependency, Spec §Assumptions] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:435 and :439 named different needs for stage 2; both now say MG-4314, MG-4315, MG-4323 and for assistants MG-4322, as tasks.md:100 and research.md D12; open for a second look
 
 ## Points added after the critical reading of 2026-12-23
 
@@ -65,7 +65,7 @@
 - [x] CHK032 Are drafts that wait for a decision covered without breaking their approval? [Coverage, Spec §Clarifications] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): clarification (~spec.md:47)
 - [x] CHK033 Are branches, files and songs made from an older version covered? [Coverage, Spec §FR-012] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-012 (spec.md:322)
 - [x] CHK034 Is it stated that an assistant can't remove a mark, on any way? [Coverage, Spec §FR-003, §Clarifications] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 (spec.md:286-290)
-- [ ] CHK035 Is each requirement clearly in stage 1 or in stage 2? [Clarity, Spec §What stage 1 builds]
+- [ ] CHK035 Is each requirement clearly in stage 1 or in stage 2? [Clarity, Spec §What stage 1 builds] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-029 was stage 1 in the table, stage 2 in converge.md; AC-4, SC-007 second half and SC-008 had no stage; FR-029 split (stage 1 refuse, stage 2 MG-4343 to MG-4345, lead) and a stage line for the criteria added; open for a second look
 - [x] CHK036 Which public page names this behaviour, and does it change with this feature? (Table "Public texts"; built in MG-4342) [Completeness, Spec §FR-036] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): as CHK001: the pages in the table already carry the text
 
 ## Notes
