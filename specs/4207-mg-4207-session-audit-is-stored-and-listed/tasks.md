@@ -97,12 +97,12 @@ One commit per phase; no build now.
 
 ## Phase 10: The record without text (independent reading of 2026-12-22, AC-2 to AC-4)
 
-- [ ] T034 [US4] CS `removingRecordsTakesBothKindsAndNoMusic` (planted faults: only transcripts go; a number is given twice; music goes with them) and ST `recordsWithoutTextAreToldAndDeleted` (planted fault: the window neither tells nor deletes) (FR-013, FR-014, SC-008)
-- [ ] T035 [US3] tests/workspace_qt/test_workspace_portable_transcripts.cpp: the finished default archive holds no record (planted fault: today's archive does; control: the protected one), `archiveMadeEarlierStillOpens`, `deletingRecordsOnAFileKeepsEveryVersion`; ST `portableArchiveLeavesTranscriptsOut` looks into the finished file (FR-008, SC-007)
-- [ ] T036 [US3] `kExchangeRecordsExclusion` in include/midigenesis/workspace/backup.h, src/workspace/backup.cpp, src/workspace/archive.cpp and src/workspace_qt/sqlite_store.cpp; the report line in src/workspace/archive_open_report.cpp and src/cli_ws/ws_cli.cpp; the export message in src/gui/mainwindow.cpp (FR-008)
-- [ ] T037 [US4] `eraseProviderAudit` in src/workspace/store.cpp and src/workspace_qt/sqlite_store.cpp; `exchangeRecords` and `removeRecords` in src/workspace/transcripts.cpp (FR-014)
-- [ ] T038 [US2] Label and button in src/gui/transcript_controls.cpp; tab order case in tests/gui/test_transcript_controls.cpp (FR-013, FR-014)
-- [ ] T039 docs/guides/privacy-security.md, docs/guides/ai-composer.md, docs/cli/README.md (FR-008, FR-014)
+- [X] T034 (2026-12-24, group 2: both passed, group-logs/g2/test-3.log; plants run: only transcripts go (g2-a) and the window neither tells nor deletes (g2-c), both red; "a number given twice" and "music goes with them" not planted, see converge.md) [US4] CS `removingRecordsTakesBothKindsAndNoMusic` (planted faults: only transcripts go; a number is given twice; music goes with them) and ST `recordsWithoutTextAreToldAndDeleted` (planted fault: the window neither tells nor deletes) (FR-013, FR-014, SC-008)
+- [X] T035 (2026-12-24, group 2: test_workspace_portable_transcripts and test_mg4207_session_record passed, test-3.log; plant g2-b (the default archive keeps the records) turned defaultArchiveCarriesNoTranscript and portableArchiveLeavesTranscriptsOut red) [US3] tests/workspace_qt/test_workspace_portable_transcripts.cpp: the finished default archive holds no record (planted fault: today's archive does; control: the protected one), `archiveMadeEarlierStillOpens`, `deletingRecordsOnAFileKeepsEveryVersion`; ST `portableArchiveLeavesTranscriptsOut` looks into the finished file (FR-008, SC-007)
+- [X] T036 (2026-12-24, group 2: code on main, built and run with T035) [US3] `kExchangeRecordsExclusion` in include/midigenesis/workspace/backup.h, src/workspace/backup.cpp, src/workspace/archive.cpp and src/workspace_qt/sqlite_store.cpp; the report line in src/workspace/archive_open_report.cpp and src/cli_ws/ws_cli.cpp; the export message in src/gui/mainwindow.cpp (FR-008)
+- [X] T037 (2026-12-24, group 2: code on main, built and run with T034) [US4] `eraseProviderAudit` in src/workspace/store.cpp and src/workspace_qt/sqlite_store.cpp; `exchangeRecords` and `removeRecords` in src/workspace/transcripts.cpp (FR-014)
+- [X] T038 (2026-12-24, group 2: test_transcript_controls passed, test-3.log) [US2] Label and button in src/gui/transcript_controls.cpp; tab order case in tests/gui/test_transcript_controls.cpp (FR-013, FR-014)
+- [X] T039 docs/guides/privacy-security.md, docs/guides/ai-composer.md, docs/cli/README.md (FR-008, FR-014) (2026-12-24, by reading: privacy-security.md:367, :381, :611, :637, :673; ai-composer.md:1371-1372; docs/cli/README.md:3427)
 
 ## Phase 11: The second reading (2026-12-23)
 
