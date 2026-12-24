@@ -45,6 +45,9 @@ Lead decisions, reversible.
   becomes uncertain at the next open.
 - Q: What does the person see after a crash? → A: The existing recovery list shows the request as uncertain, with its task and the time it
   was sent; nothing is resent (MG-341: a retry is the person's explicit new attempt).
+- Q: Which studio paths are task sends? → A: Every studio path that sends to a provider for a session task, found at implement time;
+  at the copy's commit that includes the variant job panel (src/gui/variant_generation_panel.cpp:287, `setTask`), and the
+  "run assigned task" path has no caller (MG-4603). The implementer lists them in tasks.md T001 before writing code.
 - Q: What if the intent cannot be saved? → A: Nothing is sent; new requests pause (`ws.journal.persistence`), as the guide says; the
   reservation is released.
 
