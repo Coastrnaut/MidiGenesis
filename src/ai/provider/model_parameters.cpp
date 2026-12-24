@@ -92,7 +92,7 @@ std::string utcDateOf(std::int64_t epochSeconds) {
     const std::int64_t d = doy - (153 * mp + 2) / 5 + 1;
     const std::int64_t m = mp < 10 ? mp + 3 : mp - 9;
     const std::int64_t y = yoe + era * 400 + (m <= 2 ? 1 : 0);
-    char buf[16];
+    char buf[64];  // room for any int64 year, so GCC sees no truncation (format-truncation)
     std::snprintf(buf, sizeof buf, "%04lld-%02lld-%02lld", static_cast<long long>(y), static_cast<long long>(m), static_cast<long long>(d));
     return buf;
 }
