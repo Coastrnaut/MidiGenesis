@@ -34,6 +34,8 @@ test_provider_factory.cpp, test_claude_cli_provider.cpp, test_pairwise_judge_cha
   below validation, so a denied call's usage is still booked (MG-489).
 - **Denial mark**: validation sets a new response field, `isolationDenied = true`, on the response it builds (:41-50). A field is used
   rather than matching code prefixes, because `provider.malformed` is also used by other layers.
+- **Pre-send refusal** (spec FR-008): validation also marks a refusal from `validateRequest` (:34), for example `refusedBeforeSend =
+  true`; both record layers then write the failure fields and no transcript.
 - **Builder**: `keptTranscript` leaves `responseText`, `partText` and `toolCalls` empty when `isolationDenied` is set; the request side,
   stop reason and usage stay. `redactionAltered` stays false for it.
 - **Audit record**: with the record layer outside, a denial arrives as `r.ok == false`, so the record takes the failure fields

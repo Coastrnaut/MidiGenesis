@@ -76,7 +76,10 @@ transcript.
 ### Edge Cases
 
 - A denied tool call: its arguments are not kept either.
-- A request refused by validation before sending (`validateRequest`): no answer exists; the record is as today.
+- A request refused by validation before sending (`validateRequest`, provider_factory.cpp:34): no answer exists and nothing was sent.
+  (Reader T1R, 2026-12-24: "the record is as today" could not hold, because today validation is outermost and no record layer sees the
+  refusal, while with the new order both record layers do.) With the new order the audit records it as a failed call with its code
+  and no response hash, and no kept transcript is written for it (chain or song), because nothing was sent (FR-008).
 - The budget still books the denied call's usage (MG-489 rule), whatever the layer order.
 
 ## Requirements *(mandatory)*
@@ -94,6 +97,10 @@ transcript.
   sentence "A denied response's content is not used, sent on or recorded".
 - **FR-007**: tests/qt/test_response_isolation_chain.cpp MUST cover transcripts on: a denied answer with no kept text (chain and song),
   and a clean one kept byte-identically.
+- **FR-008**: A request refused by validation before it is sent MUST be recorded as a failed call (code, kind, no response hash) and MUST
+  NOT produce a kept transcript, chain or song (Edge Cases).
+- **FR-009**: Nothing sent to an AI changes, nothing is resent, and no route or provider is switched; this feature changes only what is
+  recorded.
 
 ### Key Entities
 
@@ -104,7 +111,10 @@ transcript.
 
 - **SC-001**: With transcripts on, 0 of the seven denial codes (six `response.*` and `provider.malformed`) leave answer text in any kept transcript (today all seven do).
 - **SC-002**: Clean-answer transcripts are byte-identical before and after on the existing fixtures.
-- **SC-003**: Each planted fault (old layer order; part text kept for a denial) turns the FR-007 test red.
+- **SC-003**: The planted "part text kept for a denial" fault turns exactly the FR-007 test red. The planted "old layer order" fault
+  turns the FR-007 test red and, as expected, the layer-order tests of FR-005 (tests/qt/test_provider_factory.cpp,
+  test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp), and no other test. Both CTest logs are kept outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4612-*.log).
 
 ## Assumptions
 
