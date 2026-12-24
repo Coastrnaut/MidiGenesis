@@ -1,5 +1,5 @@
 #pragma once
-// MG-3602 (proof E): one sentence to a kept song, Qt-free (mg_core). A run works on a draft branch "brief/<run>" of the
+// MG-3602 (proof E): one sentence to a kept  | cut_off (MG-4619)song, Qt-free (mg_core). A run works on a draft branch "brief/<run>" of the
 // person's project: the interpreter send (sentence -> brief, optional), the writer send (approved brief -> MG Chart song,
 // MG-3589 Create request with a BRIEF section), the chart imported there as AI-written notes, chart check (F1, MG-3593),
 // the F2 repair loop (MG-3596/MG-3597) on errors, and the kept chart. The run never sends by itself: each step is

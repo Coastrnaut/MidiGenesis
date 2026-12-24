@@ -490,6 +490,61 @@ int caseOffline() {
 }
 
 // The timing bound (plan): brief, chart check and comparison on a 300-bar chart in under 1 s.
+// MG-4619 FR-007, FR-012 (cutOffWriteNeverOnDraft): a write reply cut before END OF SONG never reaches the draft, is never
+// repaired or resent; a write send refused as cut off commits nothing; a chart with an error and its end line still repairs
+// (caseFlow); a brief cut in half is refused and not resent. Planted fault P7: the cutOff refusal removed.
+int caseCutOff() {
+    const br::Brief b = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+    {  // (a) END OF SONG removed, no stop reason
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        std::string reply = fixture("write_funk_clean.txt");
+        const auto end = reply.find("END OF SONG");
+        CHECK(end != std::string::npos);
+        reply = reply.substr(0, end);
+        const std::string head0 = p.svc->snapshot(r.branch).value().token.str();
+        Captured cap;
+        cap.replies = {ok(reply), ok(fixture("repair_industrial.txt"))};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        CHECK(pw.ok());
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        int asked = 0;
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [&](const std::string&) { return ++asked > 0; });
+        CHECK(CODE(rec, "proof_e.reply_cut_off"));
+        CHECK(rec.error().message == "the reply's song is cut off (no END OF SONG line, or its reading stopped); nothing was kept on the draft and nothing was sent again");
+        CHECK(r.outcome == "cut_off" && r.code == "proof_e.reply_cut_off" && !r.songOnDraft && r.chart.empty());
+        CHECK(r.sends == 1 && cap.requests.size() == 1 && asked == 0);
+        CHECK(p.svc->snapshot(r.branch).value().token.str() == head0);
+    }
+    {  // (b) the write send itself fails (route.cli.reply_cut_off at the transport): no commit, one send
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const std::string head0 = p.svc->snapshot(r.branch).value().token.str();
+        Captured cap;
+        cap.replies = {cp::Dispatch{cp::DispatchStatus::Failed, {}}};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [](const std::string&) { return true; });
+        CHECK(!rec.ok() && r.sends == 1 && cap.requests.size() == 1 && !r.songOnDraft);
+        CHECK(p.svc->snapshot(r.branch).value().token.str() == head0);
+    }
+    {  // (d) a brief cut in half: the strict one-object reading refuses it; nothing is stored and nothing is resent
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const std::string whole = fixture("brief_funk.json");
+        Captured cap;
+        cap.replies = {ok(whole.substr(0, whole.size() / 2))};
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        CHECK(pb.ok());
+        auto sent = se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport());
+        CHECK(!sent.ok() && cap.requests.size() == 1 && !r.briefStored);
+    }
+    return 0;
+}
+
 int caseTiming() {
     std::string chart = chartOf(fixture("write_funk_clean.txt"));
     chart = chart.substr(0, chart.find("SECTION \"Intro\""));
@@ -520,6 +575,7 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseApply()) return rc;
     if (int rc = caseOffline()) return rc;
     if (int rc = caseTiming()) return rc;
+    if (int rc = caseCutOff()) return rc;  // MG-4619
     std::printf("proof_e_flow_check: OK\n");
     return 0;
 }

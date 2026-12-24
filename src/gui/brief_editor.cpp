@@ -729,7 +729,9 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
             self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
             self->modelNote_->show();
         }
-        return {cp::DispatchStatus::Ok, r.reply};
+        cp::Dispatch d{cp::DispatchStatus::Ok, r.reply};
+        d.stopReported = !r.stopReasonInferred;  // MG-4619 FR-008
+        return d;
     };
 }
 

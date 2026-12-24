@@ -577,6 +577,7 @@ private slots:
     void cliCutOffReplyNotUsed();     // MG-4619
     void cliEmptyReplyNotDeclined();  // MG-4619
     void askNoStopReasonMarked();     // MG-4619
+    void cutOffWriteNotResent();      // MG-4619
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
@@ -2198,6 +2199,34 @@ void TestVerbReplyKept::askNoStopReasonMarked() {
         QCOMPARE(code.route->programStarts(), 1);
     }
 }
+
+// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, and Claude
+// Code started once. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
+void TestVerbReplyKept::cutOffWriteNotResent() {
+    QTemporaryDir tmp;
+    Song s(false);
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/write_funk_clean.txt", std::ios::binary);
+    std::ostringstream text;
+    text << f.rdbuf();
+    const std::string whole = text.str();
+    const std::string reply = whole.substr(0, whole.find("END OF SONG"));
+    Cli code(tmp, *s.svc, reply, "max_tokens.jsonl");
+    QVERIFY(code.ok);
+    const std::string before = dumpOf(*s.svc);
+    ProofEPanel panel(*s.svc);
+    panel.setTransport(code.transport);
+    panel.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
+    QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    panel.setRepairConfirm([](const QString&) { return true; });
+    QVERIFY(!panel.confirmSend());
+    const QString status = panel.statusText();
+    QVERIFY2(status.contains("did not complete") && status.contains("the AI reply was cut at the output limit and was not used"), qPrintable(status));
+    QCOMPARE(code.route->programStarts(), 1);
+    QVERIFY(panel.run() && !panel.run()->songOnDraft);
+    QCOMPARE(dumpOf(*s.svc), before);
+}
+
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
 #include "test_verb_reply_kept.moc"
