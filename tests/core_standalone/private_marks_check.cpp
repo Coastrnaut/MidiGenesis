@@ -1,5 +1,5 @@
 // MG-4303: private marks stay with their music (Qt-free). One case for each argument; see specs/4303-mg-4303-private-marks.
-//   life     save, copy, move, insert, delete, undo, merge, take over a draft: no step loses a mark
+//   life     save, copy, move, insert, delete, undo, merge (also by the merge command), take over a draft: no step loses a mark
 //   damage   marks that can't be read count as "the whole song is private"
 //   old      songs without marks keep every byte; a song with marks can't be opened by an older program
 //   history  a mark holds on every branch, also where a version from before it is the newest one
@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
@@ -189,6 +190,34 @@ int life() {
     auto next = s.changePrivateMarks(adding(pc::barsMark(plain, 20, 21, {}, "")), Actor::user());
     CHECK(next.ok() && next->mark == "pm8");
     CHECK(find(marksAt(s, "main"), "pm8") && find(marksAt(s, "Other"), "pm8"));
+    // 8. The person's merge command (`midigenesis_ws merge`, ws_cli.cpp cmdMergeOrPromote -> runMergeAction -> stageMerge ->
+    // the selective merge): a branch whose only change is a mark that another computer wrote is merged, the report names the
+    // mark as taken and the merged version keeps it. The service's commit alone (step 6) would join the marks anyway.
+    {
+        CHECK(s.createBranch("Third", BranchKind::Alternative, "main", Actor::user()).ok());
+        auto third = songAt(s, "Third");
+        auto marks = privateMarksOf(third).marks;
+        marks.push_back(pc::barsMark(plain, 5, 6, {lead}, "pm9"));
+        CHECK(setPrivateMarks(third, marks).ok());
+        CHECK(s.commit(request(s, "Third", third), Actor::user()).ok());
+        CHECK(!find(marksAt(s, "main"), "pm9"));
+        MergeActionRequest m;
+        m.into = "main";
+        m.from = "Third";
+        auto staged = runMergeAction(s, m);  // without --apply: the report only
+        CHECK(staged.ok() && staged.report);
+        bool named = false;
+        for (const Json& t : (*staged.report)["taken"].asArray()) named = named || t.asString() == "private_mark:pm9";
+        CHECK(named);
+        CHECK(!(*staged.report)["nothing_taken"].asBool());
+        m.apply = true;
+        m.baseToken = s.snapshot("main")->token.str();
+        m.label = "Merge from Third";
+        auto applied = runMergeAction(s, m);
+        if (!applied.ok()) std::fprintf(stderr, "merge refused: %s %s\n", applied.error->code.c_str(), applied.error->message.c_str());
+        CHECK(applied.ok() && applied.committed);
+        CHECK(find(marksAt(s, "main"), "pm9") && find(marksAt(s, "main"), "pm8"));
+    }
     std::puts("private_marks_check life: OK");
     return 0;
 }

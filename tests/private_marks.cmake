@@ -56,7 +56,12 @@ mg_private_file_test(private.marks.other_song private_marks_edits_check other "$
 mg_private_file_test(private.export.text private_export_check text "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl"
     "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/chart/industrial-035.mgchart")
 mg_private_file_test(private.export.import private_export_check import "${CMAKE_CURRENT_BINARY_DIR}/private_import")
-mg_private_file_test(private.export.cli private_routes_cli_check export "${CMAKE_CURRENT_BINARY_DIR}/private_export_cli")
+# The built midigenesis program too: its export of a marked song warns (src/cli/main.cpp main -> sayPrivateParts).
+if(TARGET midigenesis)
+    mg_private_file_test(private.export.cli private_routes_cli_check export "${CMAKE_CURRENT_BINARY_DIR}/private_export_cli" $<TARGET_FILE:midigenesis>)
+else()
+    mg_private_file_test(private.export.cli private_routes_cli_check export "${CMAKE_CURRENT_BINARY_DIR}/private_export_cli")
+endif()
 
 # MG-4341: the command line. The markers say who runs the command, whoever runs the tests.
 mg_test_program(mg_core_tests private_marks_cli_check cli/studio/private_marks_cli_check.cpp)
