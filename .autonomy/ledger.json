@@ -107890,7 +107890,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-11T01:41:47+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:58:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -107905,7 +107905,8 @@
         "full review a RR22-0004: residual on pending MG-1160 (no new id)",
         "full review a CX014-0146: residual on pending MG-1160 (no new id)",
         "full review 2026-12-12: full review b_id R-C-0013 (full-review-b-verify:351; full-review-b:9): amend_ac; added AC: Contradicts current behaviour: content-following edits across a meter change are refused (section_edit.cpp:388, asserted section_edit_check.cpp:346) and MG-1160 FR-011 (spec.md:136) keeps section.meter_varies. Needs a new AC. || full review b_id RR05-0039 (full-review-b-verify:353; full-review-b:29): amend_ac; added AC: Same conflict as R-C-0013: current refusal (section_edit.cpp:388) is kept by MG-1160 FR-011. New AC needed. || full review b_id codex-wave-009:309 (full-review-b-verify:354; full-review-b:114): already_met; covered by MG-1160 tests/core_standalone/section_edit_check.cpp:346 (move across a meter change refused with section.meter_varies, song unchanged) ; caller tests/arrangement.cmake:9 (core.section_edit) || full review b_id codex-wave-009:347 (full-review-b-verify:355; full-review-b:115): fits; covered by MG-1160 proposed: swapping a 4-bar and 6-bar section keeps controller events and markers with their bars; undo restores the revision hash || full review b_id CX012-0128 (full-review-b:135): amend_ac; added AC: Counterexample crossing to another section: onset-based move can relocate sustain; explicit policies for melody vs chord timing should be visible. Compare split timing across displayed zoom, check act || full review b_id CX013-0192 (full-review-b-verify:356; full-review-b:150): amend_ac; added AC: Conflicts with section.meter_varies (section_edit.cpp:388) which MG-1160 FR-011 keeps; carrying the metre map needs a new AC. || full review pending_amend P-E-0111 (full-review-b-verify:357; full-review-b:534): fits; covered by MG-1160 proposed: a locked-track refusal leaves undo entry count unchanged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONVERGED and judge D all right, but no converge.md in the folder; recorded after one is written on a later gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -136260,13 +136261,46 @@
       "spec_path": "specs/1787-mg-1787-exported-midi-or-package-operator-guard",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact exported MIDI or package; class product; drafted by eng. Source CAP-0300; source units: P-E-0021. Nearest: MG-498. Start: owner-start",
       "acceptance": "AC-1: refuse export format not matching file extension: mismatched extension exits 2; target absent. Test backlog.cap_0300.ac01_refuse_export_format_not_matching_fi [fail: planted: cli-ws-export-output where the refuse export format not matching file extension step is skipped, so \"mismatched extension exits 2; target absent\" does not hold]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:58:04+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0300\\.ac01_refuse_export_format_not_matching_fi)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0300\\.ac01_refuse_export_format_not_matching_fi)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0300\\.ac01_refuse_export_format_not_matching_fi)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -136276,7 +136310,8 @@
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. Its code is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (research CONV-01, conv-r/outcome-01.tsv, decision 450): CONVERGED; judge D: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -137729,7 +137764,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:58:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -137739,7 +137774,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G042 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: Removing a worktree deletes song files that are in no index. Before removing any worktree, list the .mid, .mgl and .mgchart files that git does not know. Releasing a slot is safe.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONVERGED and judge D all right, but no converge.md in the folder; recorded after one is written on a later gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163857,7 +163893,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:58:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -163866,7 +163902,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-274 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-505 (pass). Full review: not_covered (r8-full-review-2:11)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G034 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONVERGED and judge D all right, but no converge.md in the folder; recorded after one is written on a later gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241528,7 +241565,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T23:54:00+00:00",
+  "updated_utc": "2026-12-24T23:58:35+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
