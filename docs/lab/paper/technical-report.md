@@ -2788,6 +2788,160 @@ following the pinned build instructions could not build or run it. Of the planne
 statement only the Linux step has been completed and reviewed, and none is this same-binary test: step W and Linux Track A use the same host, and the macOS
 A-ind leg uses its own unpatched build with cross-architecture tolerances.
 
+### 9.8 The main paper's list of limitations (its Section 8.2)
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+Beyond the threats above (full list of the earlier limitations in technical report Section 9.2):
+1. **One machine and one build;** X8's cross-build identity covers two builds of one project, 10 changed core files
+   apart.
+2. **No language model was run in X1-X8;** X8 replays one recorded, accepted answer per cell (Section 5.8). Models were
+   called only in the RC1 paid lines and the later exploratory studies (Section 6).
+3. **The prose parser** caused the X2 ceiling, mapped 18 of 23 non-default genres to one preset and, in X8, missed keys
+   in two phrasing classes; on the pinned build an unrecognised genre name fell back to the default preset without notice (later builds announce it, Section 3.1).
+4. **Metrics:** our plan gave two to the wrong test, one failed velocity invariance, two were gameable in the earlier metric study, and 71
+   of 110 (gap fill among them) could not be reached from the command line on the pinned build (a later build reports all, technical report Table T2).
+5. **X4** has one principal, sequential command-line edits and no false-refusal measure, which SeraEdit's R1 manuscript
+   reports (RC1 entry E06 measured one narrow case on the later build: 0 of 300 allowed edits refused, Section 6.2); unchanged state after a refusal follows from the design (technical report Section 9.2).
+6. **X5 and X8 roundtrips** use compile, decompile and compile only; MIDI export and re-import was not run.
+7. **Unrealised constructs:** 79 of 183 recorded plans carry constructs the compiler validates but does not generate. Our examples used both kinds, so another reference could give another count.
+8. **Untested:** the direct-notes path, the musical work of 11 of 20 roles (E36 only checked, with mocks, what the 17 roles that have tools may change) and every human-facing property; some inventory counts come from
+   an unpinned binary (technical report Section 2.1), and much of the design rationale is literature by analogy (technical report Section 3).
+9. **Musical scope:** the 52 genre profiles are Western popular, art and jazz idioms; scales are twelve-tone
+   equal-tempered pitch-class sets; the key and chord-tone metrics assume functional tonality; the pinned build has no tuning table or microtonal engine (a later build can bend the notes of the MIDI file to a named tuning, technical report Table T2). Results and metrics say nothing about other traditions.
+10. **Platform dependence of determinism:** the Gaussian sampler, the four chaotic maps and at least six further
+   generator files call the C math library (for example `log`, `exp`, `pow`, `sin`, `cos`), whose results can differ between runtime versions; these calls reach default humanisation and
+   `contour_wave`, so X1's `generate` pairs and X8's plans depend on them. X1's identity holds for one machine at
+   one update level.
+11. **Lock authority:** locks bind roles, not authenticated callers; on the evaluated builds every command-line call acts as the person, who may unlock, so an agent with shell access can clear a lock. On main (4ed0625108, read on 2026-12-22) a non-interactive call clears a lock only with `--allow-lock-override`, and the history records whether a person, a script or an agent session used it. An agent with shell access can still pass that option.
+12. **No cost or energy accounting** for the language-model stage beyond the recorded spend of exploratory runs.
+13. **Selection toward typical output:** guard bands, a reviser that rejects guarded regressions and ranking on the same
+   measures favour output close to the band, typical within the style; no novelty or surprise measure balances them, and
+   this selection pressure is only partly measured. In one exploratory run on a later build (a9fe87a1e0, not gated; RP-567), songs evolved for 836
+   evaluations beat random picks on the score in 10 of 12 cells and left the usual range on 6 of 12 unscored measures (random picks: 2). Songs edited as
+   often without score-based survival moved nearly as far, so the cause is open. Whether accepted repairs make songs less novel was not measured.
+14. **How much the plan determines** the music was not measured on the pinned or the RC1 build. Two later exploratory runs looked at it. Two plans for a brief differed about six times as much as two seeds of one plan (Section 5.8). When one plan field was changed at a fixed seed in 28 plans, its own measure moved more than with another seed, for all five fields tried (`research-review-audit/rp601-rp606-rp214-seed-spread.md`). Both used averages over whole songs; neither says what a listener hears.
+15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links, at 026197f34 and ce69d9197). A link counted when an
+   independent review read it in full and judged that it supports its reason. Whether it bears directly or by analogy
+   was recorded but did not decide the count, so 196 of the 392 are indirect. Ranked by the number of reasons with at least two direct works, then by distinct
+   direct works (REV-09 Section 3), the weakest claims are C07, C09, C08, C19 and C03. C12's direct evidence all comes
+   from outside music (general LLM systems and other fields), and C10 and C11 have no direct evidence from music at all. 8 of the 80 reasons have no direct work: C03-R4, C07-R3, C09-R1, C09-R4, C12-R2,
+   C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. One reason, C14-R1, has two counted works (both direct), below the planned three. The plan aimed at 2-3
+   works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
+   rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
+   link count is therefore not a measure of support. Every proposed link now has a review for the reason it sits
+   under (2026-12-22); 109 links stay uncounted, five of them only because no archived copy was recorded. The literature audit read every counted link at its cited source and
+   checked all 535 contrary entries (58 of them had no copy in the archive then; 7 of the 534 of 2026-12-23 have none); it did not read the other archive PDFs in
+   full, so unread works may hold contrary evidence. A second screening looked at a 10% sample (1,815 titles, 2026-12-22), by the same kind of model. The two agreed on 94.2% of rows, but only weakly beyond chance (kappa 0.34). The second one kept 12 works that the first had marked irrelevant. Six of these could bear on a claim. When read, two narrowed the wording of C05 and C06, two had no effect, one was already counted, and one was available only as an abstract. The first screening therefore probably missed works in the other 90% too. A title search then picked 33 more works. Eight were read in their main text, and seven of those asked for or backed narrower wording in C05 and C06. It is not independent human screening. `search-design.md` lists, per claim, the main relevant works that
+   were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
+   afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
+   (2026-12-22), so the register then held 533; it holds 534 since that evening.
+16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
+   sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the registry at that commit (153 on main at 39b9708ea, 2026-12-22; 110 in the unpinned
+   inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
+   and X6. In an exploratory check of 2026-12-22 a later build (d68d11025a) was tried on 19 made-up pairs, one planned change per metric
+   (`research-review-audit/rp211-metric-falsification-residue.md`): 18 metrics moved as planned. `arrangement.section_contrast` did not, because it compares
+   only section averages and misses changes inside a section. One pair each shows a reaction, not validity. Apart from these made-up pairs and a few songs written by hand for later exploratory checks (RP-401, RP-640, RP-641), every metric check so far used the system's own outputs, with no outside reference material. On the pinned and the RC1 build our MIDI export does not write the chord
+   map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
+   lose or change their input after export and re-import. On the pinned build a re-imported file has no sections, and the energy-fit metric is unknown. On the RC1 build every section has the default planned
+   energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
+   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run. The owner's one blind session (protocol O amendments O4 and O8) has not been held, and none is planned before the 400 USD study (owner, 2026-12-12).
+   The session cannot start until its listening packet tool exists and passes its own tests (rulings §66, §67). If it runs, it
+   gives one listener's counts and validates no metric.
+17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
+   X8's committed counts stand as recorded but cannot be recomputed. The Claude part of the repair-turn split and of the
+   tool-call counts was re-checked from a committed copy. The Qwen part, and the reasons for the 37 Qwen
+   failures without a diagnostic, cannot be re-verified. A regenerated
+   corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
+18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
+   It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
+   L01, `research-review-audit/rev11-limitations-register.md:546` at 550fa93f6). On 2026-12-12 the owner
+   decided not to have the archive's 807 PDFs audited, so this narrower scope stays. The first literature searches logged only the works that were considered, not every hit, so hit rates exist only for the later red-team searches. Of eleven further leads for the budget claim (C12), five were read on 2026-12-12, four only as abstracts, and two could not be opened; none is counted (`research-review-audit/rp542-c12-leads.md`).
+   The search rules call for a retraction check when a work is a candidate (`search-design.md`). On 2026-12-12 the identifiers of the whole source register (693 works) were looked up once in Crossref, DataCite and arXiv (RP-285). No work found there was marked as retracted or withdrawn. Two have a published correction: one concerns two misprinted figures, the other the analysis of a study that we do not count. Not covered on 2026-12-12: 27 works without a DOI or arXiv number, one DOI that neither index holds, and any retraction that the indexes do not record. A second check on 2026-12-22 (RP-285, `research-review-audit/rp285-citation-health.md`) found an index record with is_retracted false for every work without an identifier except four: the Bernstein, Hadzilacos and Goodman book, the MEC 2019 extended abstract, Metastable Failures in the Wild (OSDI 2022) and X7, a repository experiment rather than literature. For those four there is still no retraction answer. For six works read in an older copy the published edition was open; every number we use is the same there (2026-12-22, `research-review-audit/literature-leftovers-1222.md`). The other texts were not compared with newer versions.
+  Of the 501 recorded links, 111 name a published work that was read in an arXiv copy without saying so in the record
+  (`validation-report.md`). Whether those copies differ from the published texts was not checked.
+19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
+    RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
+    `research-review-audit/xc13-role-truncation.md`).
+    *The larger limit.* In these songs the model wrote the plan and, at most, short comments. After the plan, all
+    note edits came from offline rules: 303 edits in 133 songs. No edit proposed by the model was kept. This is how
+    the route works. So arm C is "a model-written plan with model comments, edited by offline rules". This paper
+    does not call its songs written by several model roles, and it does not claim that model roles improved the
+    notes.
+    *Cut answers.* In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
+    notice. These answers are comments and change no notes. In total 462 answers were cut and none was retried. The
+    wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
+    *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
+    says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
+    announced. On the main branch MG-1141 (2026-12-12), after the evidence build,
+    records and announces such a fallback per role.
+    *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
+    content was not stored, so it is not known whether any was the start of an edit.
+    *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
+    these answers were not traced to their causes. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
+    `src/orchestration/theorist.cpp:444-462` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
+    called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
+    validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
+20. **Limits that appeared only in the RC1 run outputs (Slot J).**
+    (a) Several results that met their criterion reach less than their names suggest (Section 6.2). E04's motif
+    finder has high recall but flags most songs without a planted copy. E08 counts 1,000 histories, of which 595 had
+    a process killed. E42 measures agreement between paraphrases, not correct reading. E48's checker rejected about
+    half of the rule-based critic's own sentences. The pass values of E11 cannot differ by construction, and only 14 of its 48 pools had more than one metric that varied.
+    (b) The checks behind the interpretation guards of E10 and E59 were not computed in the runs (a later exploratory count on common metrics stands in E59's row), so neither result has a
+    direction reading. E17's check with the second cadence option off is missing as well.
+    (c) E10 and E17 had almost nothing to compare: 3 of 24 and 0 of 24 songs differed between arms. A difference of
+    zero here shows little about the methods.
+    (d) Some entries reached less than planned: E49 counted 40,010 of 80,000 cases and made 2,110 of 20,000 wrong texts, E41 did not run its part on 24 songs, E51 compared 5 of 24 songs, E50 got 1,308 items from 2,075 tries, E36 had 131 of at most 200 cases, E39 covered 5 of 17 contrasts (8
+    expected), E46's benchmark stages failed, and E52 had 10 clusters where its method needs 12. E65 covered 56
+    presets where its registration says 23.
+    (e) E51's deliberately weak checker passed on all 9 rules, so the agreement test could not fail. The cause, found
+    on 2026-12-22, is a fault in our analysis: it looked for the label "negative", while the 240 passages per rule built
+    to catch false alarms are labelled "hard_negative", so it counted none of them. The outcome stays not estimable.
+    A corrected analysis would be a new, exploratory entry. E51's count of undetermined cases was not written.
+    (f) Recorded source files were missing: four entries had no result and parts of six more were not estimable or
+    not run (item 42).
+    (g) E15's evidence bundle could not be written because of its size, and engineering load overlapped its last
+    attempt from 00:46 to 02:40 EST on 2026-12-12 (item 65).
+    (h) The runner marked eleven check entries as failing its self-check, because it asked for an interval on plain
+    counts. Research ruled that the results stand (rulings §173); the tool's fault remains.
+    (i) Withdrawn 2026-12-12: an earlier version said the song indexes of seven offline entries were missing and E02's
+    was partial. The originals were kept in another folder, and each matches its entry's manifest (rulings §203).
+    (j) For keys 2 to 5 the spend ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
+    Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed. One cause is known: the key
+    ledger books an answer that was cut off at the length limit before any text as free, although the provider bills
+    it. Over the evidence lines, 39 such answers and two requests booked at their
+    maximum cost explain the whole difference of 1.752356 USD between share and key ledger (rulings §20.5). For the
+    other lines the rest has not been itemised. Key 1 differs by 0.000454 USD. The wire total is the record, but not an
+    independent check: at the frozen commit a failed write to the request log, the checkpoint or the spend file goes
+    unnoticed, so a line could be missing, although nothing found suggests it. The records alone do not prove that
+    the spending limits held (rulings §225). This is a different measure from the gap in Section
+    8.3, item 23 (rulings §183).
+    (k) E02 meets its criterion, but removing the section blocks also changed the evenness of the note density beyond the registered margin, which its registration lists under "contrary". So the role of the section blocks is in question: E02 backs only that full plans score above flat ones on form. E47 meets its criterion, but it also keeps naming places after the fault is gone (161 of 213), which its registration lists under "contrary". So C04-R3 is narrowed: E47 backs only that the critic names a planted place more often than a random locator, not that it tells a faulty song from a repaired one. The count of six stays, because its rule asks only for the main test. E50 meets its criterion and its falsifier at once, because the registration did not say which one governs,
+    and its measure is narrower than registered (Section 6.2, Slot E).
+21. **RC1 was a dry run.** By the owner's decision of 2026-12-09, the freeze and the RC1 runs tested the machinery and
+   the MIDI production system to develop a strategy for later research. Its registered entries give exploratory
+   estimates only, and what RC1 changed in later designs is feasibility and mechanics, not expected answers.
+22. **Owner listening is one listener.** No session was held, and none is planned before the 400 USD study (Section 6.4, Slot L).
+   The design was one blind session of at most 60 minutes by the owner, counts only. The owner built the system and knows that two builds are compared, and 45 s
+   excerpts do not test form, endings or whole-song structure. It cannot show quality, generalise to other listeners or validate any metric.
+23. **Lane O ran beside the frozen lines.** By the owner's choice, the exploratory O line ran in parallel with the
+   frozen paid lines, on its own run lock, key 5 only, under a joint credit gate, and never inside the quiet window
+   (rulings §64). The two lanes competed for the same host, network and provider, so timing, provider errors and
+   retries in either lane may reflect that load. Each O row logs the other lane's line, so the overlap is known per
+   row, but its effect is not measured. This is a disclosed limit, not a deviation.
+24. **Checks that need a person or a device were not observed.** These are: a person using Narrator, and contrast themes
+   during playback (MG-540, MG-315); other screen-reader checks (MG-308, MG-477, MG-481, MG-525, MG-590); a real power
+   cut (MG-351; the fault tests only kill processes, MG-561, MG-562); editing over Remote Desktop during playback
+   (MG-429, MG-549); notes on a real MIDI output device (MG-523); transfer to another machine and account (MG-567) and a
+   first start on a clean machine (MG-579); and whether people recognise the icons (MG-403). Automated tests in these
+   areas are not passes for these checks.
+25. **User and listening questions are unmeasured.** No person was observed using the product. We do not know task times,
+   discovery, learning or differences between novices and experts; whether an overview, zoom or several views at once
+   help; or how people understand ownership and changes made by a model. No listener was asked whether candidates sound
+   varied, whether variants are preferred to revision, whether album order or a returning hook is noticed, or whether
+   production texture and arrangement contrast are heard. Step counts are predictions from a model (MG-303). Opening any
+   of these questions needs the owner's decision.
+
 ---
 
 ## 10. Simulated review waves and fact audit
@@ -3725,7 +3879,7 @@ use rates), not as confirmatory comparisons.
 - MG-287 human correlation / Krippendorff alpha: tooling verified on synthetic data only.
 - Owner informal ratings mentioned in `docs/lab/songs/TRIAL.md` ("owner's first ratings, pairs 01-04") and listening
   sets in `out/`: informal, excluded.
-- MG-119 and MG-070..075: not applicable by owner decision. The checks in manuscript Section 8.2, item 24 were not observed; MG-609 owner visual review pending.
+- MG-119 and MG-070..075: not applicable by owner decision. The checks in Section 9.8, item 24 were not observed; MG-609 owner visual review pending.
 - MG-606 "scripted journeys" are labelled scripted, not human usability: may be cited only as automated UI checks.
 
 ##### 4.5 Literature state
