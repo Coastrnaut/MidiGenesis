@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <tuple>
 
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -367,6 +368,46 @@ Result<VersionDiff> diffVersions(WorkspaceService& service, std::string_view fro
     auto b = resolveVersionRef(service, to);
     if (!b.ok()) return b.error();
     return diffEnvelopes(a->envelope, b->envelope);
+}
+
+std::vector<BarMatch> barMatches(const Composition& from, const Composition& to) {
+    using Key = std::tuple<StableId, Tick, int>;  // track id, onset tick, pitch
+    const TimeMap& map = to.timeMap;
+    auto barOf = [&](Tick t) { return map.positionAt(t < 0 ? 0 : t).bar + 1; };
+    std::map<int, std::map<Key, std::size_t>> fromBars, toBars;
+    int last = 0;
+    for (const auto& tr : from.tracks)
+        for (const auto& n : tr.notes) {
+            const int bar = barOf(n.start);
+            ++fromBars[bar][Key{tr.id, n.start, n.pitch}];
+            last = std::max(last, bar);
+        }
+    for (const auto& tr : to.tracks)
+        for (const auto& n : tr.notes) {
+            const int bar = barOf(n.start);
+            ++toBars[bar][Key{tr.id, n.start, n.pitch}];
+            last = std::max(last, bar);
+        }
+    const Tick end = to.endTick();
+    if (end > 0) last = std::max(last, barOf(end - 1));
+    std::vector<BarMatch> rows;
+    rows.reserve(static_cast<std::size_t>(last));
+    for (int bar = 1; bar <= last; ++bar) {
+        BarMatch m;
+        m.bar = bar;
+        const auto& a = fromBars[bar];
+        const auto& b = toBars[bar];
+        for (const auto& [k, n] : a) m.fromNotes += n;
+        for (const auto& [k, n] : b) {
+            m.toNotes += n;
+            const auto it = a.find(k);
+            if (it != a.end()) m.matched += std::min(n, it->second);
+        }
+        const std::size_t total = m.fromNotes + m.toNotes;
+        m.f1 = total == 0 ? 1.0 : 2.0 * static_cast<double>(m.matched) / static_cast<double>(total);
+        rows.push_back(m);
+    }
+    return rows;
 }
 
 }  // namespace mg::ws
