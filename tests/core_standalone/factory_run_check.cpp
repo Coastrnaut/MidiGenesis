@@ -1193,6 +1193,23 @@ MG_TEST_MAIN(factory_run_check) {
         check(stopAt != std::string::npos && endAt != std::string::npos && stopAt < endAt && events.find("\tstart\t3\t") == std::string::npos,
               "MG-4562 (" + blocked + "): the event comes before cell 1's end line; no start of cell 3 after it");
     }
+    {  // MG-4574 FR-004: a route that finds the command line changed since the plan refuses before the start; the run pauses
+        Runner a;
+        a.run = root / "argv-mismatch";
+        a.planted.answer = [&](int) {
+            return failed(FailureKind::PolicyRefused, "factory.argv_mismatch",
+                          "the command line differs from the approved plan (planned aaaa, now bbbb); read the plan and approve it again with "
+                          "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+        };
+        RunOptions one;
+        one.jobs = 1;
+        const auto ar = a.go(mockArm(root), pool(3), one);
+        check(ar.ok() && ar.value().code == "factory.argv_mismatch" && ar.value().state == "paused" && ar.value().exitCode == 4 && a.planted.sends == 1 &&
+                  ar.value().message.rfind("cell 1: the command line differs from the approved plan", 0) == 0,
+              "MG-4574: factory.argv_mismatch pauses the run (exit 4) and no further song is sent (" + (ar.ok() ? ar.value().code : std::string("error")) + ")");
+        const Json pin = readJson(a.run / "run.json");
+        check(pin["cells"].asArray().front()["argv_sha256"].asString() == "-", "MG-4574: a mock arm pins argv_sha256 -");
+    }
     {  // MG-4562 FR-005, FR-006: codes after the early stop (one job: the records of MG-3930, one more events.log line)
         auto refusedUnsaved = [](FailureKind k, const std::string& code) {
             SendOutcome o = failed(k, code, "planted " + code);

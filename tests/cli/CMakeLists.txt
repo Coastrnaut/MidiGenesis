@@ -2967,6 +2967,24 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_cli_effort COMMAND mg_qt_tests factory_cli_effort)
     set_tests_properties(cli.factory_cli_effort PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_effort: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4574 cli.factory_plan_argv, cli.factory_argv_mismatch: the plan shows each cell's command-line hash and cell 1's command
+    # line; a send whose command line differs from the approved plan starts nothing (the fake route's test-only extra argument).
+    mg_test_program(mg_qt_tests factory_plan_argv cli/factory/test_factory_plan_argv.cpp)
+    target_link_libraries(factory_plan_argv PRIVATE Qt6::Core)
+    target_compile_definitions(factory_plan_argv PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_plan_argv)
+    add_dependencies(factory_plan_argv midigenesis_ws)
+    foreach(_mg4574 plan mismatch)
+        if(_mg4574 STREQUAL "plan")
+            set(_mg4574_name cli.factory_plan_argv)
+        else()
+            set(_mg4574_name cli.factory_argv_mismatch)
+        endif()
+        add_test(NAME ${_mg4574_name} COMMAND mg_qt_tests factory_plan_argv ${_mg4574})
+        set_tests_properties(${_mg4574_name} PROPERTIES PASS_REGULAR_EXPRESSION "factory_plan_argv: OK ${_mg4574}" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4369 cli.factory_cli_retries: Claude Code's own repeats are counted in the record by error and status, the program
     # gets CLAUDE_CODE_MAX_RETRIES=0 (a value of the person's own is not passed and is named), a network fault is its own
     # class and says what had come back. Made-up streams and the fake claude only; never the real claude or the network.
