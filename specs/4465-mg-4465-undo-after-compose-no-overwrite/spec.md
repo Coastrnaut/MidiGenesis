@@ -1,131 +1,114 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Undo back from a composer session's song never saves into the new song's file
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-parts` (part S, MG-4465)
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4465 (T1 lost work; follow-up of MG-4457, its Assumptions): "Undo to the earlier song then Save never writes into the new song's file."
+Ledger AC-1: Undo to the earlier song then Save never writes into the new song's file [planted: path kept].
+
+## Words
+
+- **Composer session's song**: the song a composer session started from a brief puts in the window at its first approval (`bringsOwnSong_`,
+  `src/gui/composer_session.cpp:654`). For Undo and private marks it stays the same song as the one before it (MG-4457 Assumptions), because a running
+  session reads that song's private marks.
+- **File of the song shown**: the project file that Save writes without asking (MG-4457 Key Entities).
+
+**The gap in this version** (read in the code at e38055a034, not reproduced):
+
+- The first approval drops the file once (`composer_session.cpp:826`, `doc_->detachPath()`).
+- Save As then gives the session's song its own file (`document.cpp:831`, `path_ = path`).
+- Undo back past that approval goes through `stepClassic` (`document.cpp:797-810`). The session's song counts as the same song, so `path_` is kept:
+  File > Save writes the earlier song into the session song's file. The session song's work in that file is lost.
+- In a song folder (the workspace), `path_` is never set by Save (`document.cpp:825-827` returns first); this gap is the classic project file only. The test
+  still runs both modes (FR-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Save As, Undo, Save: the new song's file is kept (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The person opens old.mgproj, starts a composer session from a brief, approves its song, saves it as new.mgproj, undoes back to the old song and presses
+Save. Today the old song is written into new.mgproj.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: it loses the composed song without a question (T1 lost work).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: offscreen, offline composer session (the session test's offline engine): after Undo, Save asks for a place; new.mgproj byte for byte
+as saved; old.mgproj byte for byte as opened.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the session's song saved as new.mgproj, **When** the person undoes back past the first approval and saves, **Then** Save asks for a place and
+   new.mgproj is unchanged.
+2. **Given** the same, **When** the person then redoes to the session's song and saves, **Then** Save asks for a place again (nothing is written without being
+   asked, MG-4457 FR-003), and both files are unchanged.
+3. **Given** the person cancels the place window, **Then** nothing is written and the song stays unsaved.
 
----
+### User Story 2 - Edits inside the session's song keep its file (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: after Save As new.mgproj, an edit, Undo of that edit, Redo, Save: written into new.mgproj without a question each time.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the session's song with new.mgproj, **When** an edit is undone or redone that does not cross the first approval, **Then** Save writes new.mgproj
+   as today.
+2. **Given** later approvals of the same session, **Then** they are edits of the session's song (no file dropped).
 
----
+### User paths (B13.6)
 
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+```
+PATH      window: studio (offscreen) > File > Open old.mgproj > Composer > start from a brief (offline engine) > Approve > File > Save As new.mgproj
+          > Edit > Undo (past the approval) > File > Save
+INPUT     the Undo crosses the session's first approval
+SEES      Save asks for a place; the suggested name is neither new.mgproj nor old.mgproj
+STORED    new.mgproj and old.mgproj byte for byte as before
+KILL      close the window at the place window: both files unchanged; the recovery journal holds the shown song
+NOT       Undo of an edit after the approval: Save writes new.mgproj without a question
+TEST      backlog.mg_4465.ac01 (test_composer_session sessionSongUndoAsksForAPlace, new), gate tier, offscreen, offline
+```
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Several Undo steps at once (the Edit menu's history): any step that lands before the first approval drops the file.
+- A session started from the plan of the open song (origin not "brief"): its approvals are edits; the file stays (MG-4457 FR-005).
+- The session is still running when the person undoes: the session's song is no longer shown; the session is not stopped (MG-4457 FR-006).
+- Save As over old.mgproj: allowed only by the person choosing that file (MG-4457 FR-002).
+- A second session from a brief later: its first approval drops the file again.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio MUST remember the point in Undo where a composer session's song took the place of the song before it.
+- **FR-002**: When Undo or Redo crosses that point, the song shown MUST count as a song without a file: Save, and Save in the question at close, File > New and
+  MG-4349, MUST ask for a place, suggesting no name of either song's file.
+- **FR-003**: Undo or Redo that does not cross that point MUST keep the file, as today.
+- **FR-004**: No file MUST be written, renamed or deleted unless the person chooses that very file.
+- **FR-005**: The song folder (workspace) mode MUST behave as today; the test runs it too.
+- **FR-006**: No AI request, resend or provider switch comes from this feature; the session is not stopped.
 
-*Example of marking unclear requirements:*
+### Tests and planted faults
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+| Req | Test (where it runs) | Planted fault |
+|-----|------|------|
+| FR-001, FR-002 | `backlog.mg_4465.ac01` sessionSongUndoAsksForAPlace (new, tests/gui/test_composer_session.cpp), gate, offscreen | path kept on Undo (today) |
+| FR-002 | same test: Redo back and Save, and cancel | path given back on Redo |
+| FR-003 | `backlog.mg_4465.ac02` sessionSongEditsKeepTheFile (new) | file dropped on every Undo |
+| FR-005 | ac01 rows for both modes | |
+| FR-004, FR-006 | `backlog.mg_4457.ac01..03` unchanged | |
 
-### Key Entities *(include if feature involves data)*
+### Key Entities
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **File boundary**: the Undo position of the composer session's first approval; the file belongs only to positions after it.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the user path, both files are byte for byte unchanged in 3 of 3 endings (Save asks and is cancelled, Save to a third file, close).
+- **SC-002**: Edits after the approval keep the file in 3 of 3 steps (edit, Undo, Redo).
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-4457 (on main, cac1767b43) stays; its Assumptions name this gap. Its spec is not edited by this feature.
+- Same place, other ids: MG-4457, MG-4349, MG-4434, MG-4303 (marks across another song), MG-4459 (recovery journal).
+- Promise texts for converge (A8): the quickstart's "Where your song is" names the composer session too; test backlog.mg_4465.ac01.
