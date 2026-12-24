@@ -784,6 +784,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                                  ai::SongContent::of(base, song_->privateMarksSource()),
                                  req.count, req.seed};
         call.material = ai::sendrights::materialOf(&base, edit::canonicalEventHash(base), song_->info().id.str());  // MG-4036
+        call.songTracks = ai::songTrackAliases(base);  // MG-611
         // MG-4048: each answer is judged and stored as it arrives, before the seam sends the next request, so an answer
         // already paid for survives a later failure or a stop of the program. A store error stops the sending.
         std::optional<Error> storeError;

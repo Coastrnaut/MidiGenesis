@@ -17,6 +17,8 @@
 //   - standInClosesWithoutQuestion: a stand-in model isn't a paid one.
 //   - unstoredAnswerKeepsItOpen: the song can't be written when the answer arrives: the window stays open and says so.
 //   - noSendWithoutConsentOrNetwork: No at the consent question sends nothing; after the switch to Offline nothing more is sent.
+//   - trackNamesAreWithheld: the request of each action holds "bass 2" in place of the track's name, and the answer's "bass 2" changes
+//     that track.
 // The model is a stand-in server on 127.0.0.1 behind the studio's real transport. No request can leave the computer.
 #include "mg_test_main.h"
 #include <QApplication>
@@ -80,10 +82,10 @@ QByteArray modelList() {
                       R"("format":"gguf","capabilities":{"vision":false,"trained_for_tool_use":true}}]})")
         .replace("MODEL", kModel);
 }
-// A chat answer: one Bass note of `pitch` is added in bar 5.
-QByteArray answer(int pitch) {
+// A chat answer: one note of `pitch` is added to `track` in bar 5.
+QByteArray answer(int pitch, const char* track = "Bass") {
     NotePatch p;
-    p.add = {NoteAdd{"Bass", pitch, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+    p.add = {NoteAdd{track, pitch, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
     Json message = Json::object();
     message["role"] = Json("assistant");
     message["content"] = Json(roleResultDocument("stand-in answer", {}, p).dump());
@@ -124,6 +126,8 @@ struct Studio {
     ContextAiActions* acts = nullptr;
     MainWindow::Options o;
     int holdFrom = 1000;  // from this request on the model takes the request and doesn't answer
+    Composition first = mgtest::modeSong();
+    std::string marked = "Bass";  // the track whose notes are marked
     qt::AdapterBuilder standIn;  // set: this stand-in answers in place of the server
 
     void setOptions() {
@@ -150,7 +154,7 @@ struct Studio {
         w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         w->show();
         QVERIFY(QTest::qWaitForWindowExposed(w.get()));
-        w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        w->document()->setComposition(first, QStringLiteral("seed"));
         QString why;
         QVERIFY2(w->document()->flushAutosave(&why), qPrintable(why));
 
@@ -173,7 +177,7 @@ struct Studio {
         const auto snap = song().snapshot("main");
         QVERIFY(snap.ok());
         for (const auto& t : snap.value().envelope.score.tracks)
-            if (t.name == "Bass")
+            if (t.name == marked)
                 for (const auto& n : t.notes)
                     if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
         QVERIFY(!bass.empty());
@@ -353,6 +357,7 @@ class TestMg4443ActionsReachTheModel : public QObject {
 private slots:
     void actionsReachTheModel();
     void sameWayWithoutTheThread();
+    void trackNamesAreWithheld();
     void composeReachesTheModel();
     void oneRequestPerPress();
     void cancelStopsTheRest();
@@ -378,6 +383,46 @@ void TestMg4443ActionsReachTheModel::sameWayWithoutTheThread() {
     QVERIFY(!jobs::onUiThread());
     Studio s;
     eachAction(s);
+}
+
+// "Share track names" is off, as the settings page has it from the start.
+void TestMg4443ActionsReachTheModel::trackNamesAreWithheld() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.marked = "Quibblewort Drone";
+    Track second = s.first.tracks[0];
+    second.id = s.first.allocateId();
+    second.name = s.marked;
+    for (Note& n : second.notes) n.id = s.first.allocateId();
+    s.first.tracks.push_back(second);
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    int n = 0;
+    QStringList faults;
+    for (const ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+        const QString name = QString::fromStdString(std::string(contextActionName(kind)));
+        ++n;
+        s.model.body = answer(40 + n, "bass 2");
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg);
+        dlg->wordsBox()->setPlainText(QStringLiteral("a busier Quibblewort Drone"));
+        QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(name + ": " + dlg->statusText()));
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        (void)QTest::qWaitFor([&] { return s.asked() == n && s.waiting() == n; }, 2000);
+        QCOMPARE(s.asked(), n);
+        const QByteArray sent = s.model.requests.back();
+        if (sent.toLower().contains("quibblewort")) faults << name + ": the request holds the track's name";
+        if (!sent.contains("a busier bass 2")) faults << name + ": the request doesn't hold \"bass 2\"";
+        if (s.waiting() != n) faults << name + " stored nothing: " + dlg->statusText();
+        dlg->close();
+    }
+    SessionService sessions(s.song().store());
+    const auto inbox = buildApprovalInbox(s.song(), sessions);
+    QVERIFY(inbox.ok());
+    for (const auto& i : inbox.value().items)
+        if (i.kind == InboxItemKind::Patch && i.tracks != std::vector<std::string>{s.marked})
+            faults << QStringLiteral("a change is on ") + (i.tracks.empty() ? QStringLiteral("no track") : QString::fromStdString(i.tracks.front()));
+    QVERIFY2(faults.isEmpty(), qPrintable(faults.join(QStringLiteral("; "))));
 }
 
 void TestMg4443ActionsReachTheModel::composeReachesTheModel() {

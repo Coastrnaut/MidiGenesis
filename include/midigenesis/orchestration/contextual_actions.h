@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -170,6 +171,9 @@ struct ContextProviderCall {
     // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
     // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
     ai::sendrights::Material material;
+    // MG-611: set by the service from the base version. The seam puts them on every request it sends, so that the privacy
+    // layer can withhold the track names and give an answer its real names back. Never sent.
+    std::vector<ai::TrackAlias> songTracks;
 };
 inline constexpr const char* kContextCancelled = "ctx.cancelled";  // MG-4443: not asked for, because the person had cancelled
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.

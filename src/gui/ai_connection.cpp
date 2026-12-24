@@ -637,6 +637,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // MG-4036 send-rights: material: the region's song travels with each request; the provider chain refuses an
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
+        req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
