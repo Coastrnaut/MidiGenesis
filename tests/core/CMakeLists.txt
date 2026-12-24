@@ -1731,15 +1731,15 @@ target_link_libraries(r6_studio_song_flow_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_song_flow_check)
 add_test(NAME core.r6_studio_song_flow COMMAND mg_core_tests r6_studio_song_flow_check flow "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
-set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 add_test(NAME core.r6_studio_song_fallback_announced COMMAND mg_core_tests r6_studio_song_flow_check fallback "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
-set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 # MG-4205: core.mg4205.cut_reply. A reply cut at the output limit is refused as studio.provider.reply_cut and kept, in song
 # create and provider send; every reply's stop reason is named; one code fence around a plan is taken off.
 add_test(NAME core.mg4205.cut_reply COMMAND mg_core_tests r6_studio_song_flow_check cut "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
-set_tests_properties(core.mg4205.cut_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+set_tests_properties(core.mg4205.cut_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 # MG-4363: core.mg4363.*. From the moment a provider answer has arrived, no way song create or provider send ends loses it:
 # shown (received / marker lines) or kept as the song's plan, booked once, the exit code tells, nothing resent. Modes
 # throw, sweep (every store write N fails or throws), out (--out), prose (a reply that is not JSON), stdout (a failed
