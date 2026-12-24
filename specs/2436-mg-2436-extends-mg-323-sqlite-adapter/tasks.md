@@ -28,7 +28,7 @@
   Note (2026-12-23, group 2; started under the owner's 19:19 "start agents building all the prewritten features"):
   T001-T005 and T007 written in the code copy (tests/qt/sqlite_unicode_migration_check.cpp, registered in tests/qt/CMakeLists.txt
   after test_workspace_sqlite), not yet built or run, so their boxes stay open. T006 depends on the first run. The planted case is
-  the test's own slot plantedLossyTitleRejected (FR-003); a product plant is not needed for it.
+  the test's own slot plantedLossyTitleRejected (FR-003); the product plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-2436-title-read-latin1.patch (the title read back through Latin-1) must turn titleSurvivesUpgrade red.
 - [ ] T007 Register in tests/qt/CMakeLists.txt after the MG-323 block (~131): `mg_add_backlog_qtest(backlog.r8_163.ac01_unicode_title_after_migration sqlite_unicode_migration_check qt/sqlite_unicode_migration_check.cpp)` and `target_link_libraries(sqlite_unicode_migration_check PRIVATE mg_workspace_qt Qt6::Sql)`; save the source as UTF-8; re-configure; build through the build token; run `^backlog\.r8_163\.` and `^test_workspace_sqlite$`
 
 ## Dependencies
