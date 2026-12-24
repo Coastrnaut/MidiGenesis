@@ -1,6 +1,6 @@
 # Converge (first look, the group 4 builder): MG-2715
 
-Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: OUTCOME. The converge that counts is the outside reader's (group brief 5b).
+Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: no gap found at this look (FR-011's repeated fresh revision is not provoked by a case: research R179 'can't tell'). The converge that counts is the outside reader's (group brief 5b).
 
 Entry point (ENTRY): `midigenesis_ws studio auto run --stop JSON --budget JSON` src/cli/studio/studio_auto.cpp:356 stopFrom
 (:215-239: fixed_point, revision_cap, fresh_samples; validateStopRules src/orchestration/autonomy/autonomy_stop.cpp:40-42) ->
@@ -24,6 +24,6 @@ tests/cli/CMakeLists.txt, the group's end-to-end through the binary).
 | FR-009 tests ac01..ac03 | - | backlog.r8_442.ac01..ac03 pass | none |
 | FR-010 no CHART or metric change | no metric file in the diff | - | none |
 | SC-001..SC-004 | as FR-001, FR-003, FR-004, FR-007 | as above | none |
-| KILL (brief 3b) | ENTRY killed at five points | E: every stored run intact and finished or named unfinished, run 1's log unchanged, the next run gives the reference answer pass | none |
+| KILL (brief 3b) | ENTRY killed at six points; at least one kill must come after the run was stored (d3281ab8ab, research R179) | E: every stored run intact and finished or named unfinished, run 1's log unchanged, the next run gives the reference answer, every stored log unchanged after the restart: pass (test-r179-2.log: 2 kills, 6 runs stored, 1 unfinished and named); plant planted-2715-kill-unfinished-unnamed.patch red (C01-red.log) | none |
 
-Plants (C:/GIT/MidiGenesis-tmp/spec-handover/planted-2715-*.patch, red logs in 2715-plants-run-2026-12-24/): PLANTS.
+Plants (C:/GIT/MidiGenesis-tmp/spec-handover/planted-2715-*.patch, red logs in 2715-plants-run-2026-12-24/): cap-ignored B01, default-phase B02b, fixed-point-never B03, fresh-ignores-cancel B04, fresh-skipped B05, last-kept B06, outcome-end-only B07b, fresh-seconds-ignored B21 (T014), kill-unfinished-unnamed C01: all red.
