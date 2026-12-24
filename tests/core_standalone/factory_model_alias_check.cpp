@@ -35,6 +35,10 @@ using namespace mg;
 using namespace mg::ai;
 using namespace mg::ai::factory;
 
+// MG-4369 FR-013: an empty or "unknown" program sum never matches the consent, so a guarded test run names one sum, in its
+// options and in its consent (as the other core.factory_* checks do).
+const std::string kTestProgramSha256(64, 'e');
+
 void writeFile(const fs::path& p, const std::string& s) {
     fs::create_directories(p.parent_path());
     std::ofstream o(p, std::ios::binary);
@@ -110,6 +114,7 @@ struct Runner {
         o.dryRun = dry;
         o.rerunCell = rerun;
         o.clock = [this] { return clock; };
+        o.programSha256 = kTestProgramSha256;
         o.usage = [this] {
             UsageReading r;
             r.fiveHourPercent = 10;
@@ -169,6 +174,7 @@ MG_TEST_MAIN(factory_model_alias_check) {
         auto refused = buildCliArgs(inv);
         check(refused.failure.code == "cli.model_invalid", "without the opt-in opus is refused (studio path unchanged)");
         inv.allowModelAlias = true;
+        inv.support.helpNotAsked = true;  // MG-4116: a unit test of the command line says openly that it read no help
         auto passed = buildCliArgs(inv);
         bool hasModel = false;
         if (passed.args)
@@ -206,11 +212,18 @@ MG_TEST_MAIN(factory_model_alias_check) {
         r.planted.modelOf = [](int cell) { return cell == 1 ? std::string("claude-opus-5-5") : std::string("claude-opus-5-6"); };
         auto planned = r.go(arm, pool(3), true);
         check(planned.ok() && readJson(r.run / "run.json")["arm"]["model_alias"].asString() == "opus", "the plan pins the alias");
-        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "consent for the alias plan");
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "consent for the alias plan");
         check(!readJson(r.run / "consent.json").contains("model_boundaries_accepted"), "a first consent has no boundary field");
         auto first = r.go(arm, pool(3));
-        check(first.ok() && first.value().code == kModelChangedCode && first.value().exitCode == 4, "the change pauses the run (exit 4)");
-        check(r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003"), "cell 3 was not sent after the change");
+        check(first.ok() && first.value().code == kModelChangedCode && first.value().exitCode == 4,
+              "the change pauses the run (exit 4); got " + (first.ok() ? first.value().state + " " + first.value().code + " exit " +
+                                                                std::to_string(first.value().exitCode) + ": " + first.value().message
+                                                          : first.error().code + ": " + first.error().message));
+        // The plan writes every cell's frozen request into cells/NNN before any send (MG-3654), so an unsent cell is one with no
+        // attempt folder.
+        check(r.planted.sends == 2 && r.planted.sendsPerCell[3] == 0 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "cell 3 was not sent after the change; sends " + std::to_string(r.planted.sends) + ", cell 3 attempt folder " +
+                  (fs::exists(r.run / "cells" / "003" / "attempt-1") ? "exists" : "absent"));
         const Json rec1 = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         const Json rec2 = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
         check(rec1["model_alias"].asString() == "opus" && rec1["model_resolved"].asString() == "claude-opus-5-5" && !rec1.contains("model_boundary"),
@@ -229,7 +242,7 @@ MG_TEST_MAIN(factory_model_alias_check) {
         check(again.ok() && again.value().code == kModelChangedCode && r.planted.sends == 2, "a new run start with the boundary pending sends nothing");
         auto rerun = r.go(arm, pool(3), false, 1);
         check(rerun.ok() && rerun.value().code == kModelChangedCode && r.planted.sends == 2, "a rerun with the boundary pending sends nothing");
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "a new consent");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "a new consent");
         const Json consent = readJson(r.run / "consent.json");
         check(consent["model_boundaries_accepted"].size() == 1 &&
                   consent["model_boundaries_accepted"].asArray()[0]["to"].asString() == "claude-opus-5-6",
@@ -240,7 +253,7 @@ MG_TEST_MAIN(factory_model_alias_check) {
         auto resumed = r.go(arm, pool(3));
         check(resumed.ok() && resumed.value().state == "done" && r.planted.sends == 3, "after consent the run sends cell 3 only");
         check(r.planted.sendsPerCell[1] == 1 && r.planted.sendsPerCell[2] == 1 && r.planted.sendsPerCell[3] == 1, "no cell was resent");
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok() &&
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok() &&
                   !readJson(r.run / "consent.json").contains("model_boundaries_accepted"),
               "a consent with nothing pending writes no boundary field");
     }
@@ -252,7 +265,7 @@ MG_TEST_MAIN(factory_model_alias_check) {
         const Arm arm = cliArm(root, "claude-opus-5-5");
         r.planted.modelOf = [](int) { return std::string("claude-opus-5-5"); };
         auto planned = r.go(arm, pool(2), true);
-        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "fixed: consent");
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "fixed: consent");
         auto res = r.go(arm, pool(2));
         const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         check(res.ok() && res.value().state == "done" && !fs::exists(r.run / kModelResolvedFile) && !rec.contains("model_alias") &&

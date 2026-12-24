@@ -3,6 +3,7 @@
 // sent again. The person's way: the AI verbs panel (question and section edit) and the sentence-to-song window, each through
 // the real send preview and route. The stand-in program only (planted streams), never the real one; no key; no network.
 #include "mg_test_main.h"
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -82,11 +83,17 @@ struct Bench {
         p.timeoutMs = 20000;
         p.idleTimeoutMs = 10000;
         route->setProgram(p);
+        // The guard takes a usage reading only when it is newer than the last start (cli_send_guard.cpp, readingFresh). The
+        // dialog stamps a reading with the wall clock in whole seconds and the fake answers at once, so the second ask could
+        // fall into the second of the first start (cli.usage.unknown, nothing sent). The route's clock runs one second behind
+        // the wall clock: a reading entered after a start is then always newer than it, with no wait and the guard unchanged.
+        route->setClock([] { return QDateTime::currentSecsSinceEpoch() - 1; });
         if (!route->recordConsent(svc->info().id.str()).ok()) return false;
         transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
-            (void)dlg.pressSend();
+            const QString shown = dlg.pressSend();
+            if (!dlg.outcome()) qWarning("nothing sent; Send gave %s: %s", qPrintable(shown), qPrintable(dlg.statusText()));
             return dlg.outcome();
         });
         panel = std::make_unique<AiVerbPanel>(*svc, "main");
