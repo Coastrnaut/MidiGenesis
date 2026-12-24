@@ -416,17 +416,17 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         // MG-4616 FR-002, SC-002: the record cannot be written (a folder of that name): send.rights_record_failed, nothing sent
         {
             const fs::path aside = store.parent_path() / "send-rights.jsonl.aside";
-            std::error_code ec;
-            fs::rename(rightsFile, aside, ec);
-            fs::create_directories(rightsFile, ec);
+            std::error_code moveEc;
+            fs::rename(rightsFile, aside, moveEc);
+            fs::create_directories(rightsFile, moveEc);
             const int requests = static_cast<int>(server.requests.size()), conns = server.connections;
             const auto blocked = runWs(exe, args2({"--send-rights-confirmed"}), store);
             EXPECT(errCode(blocked) == "send.rights_record_failed" && blocked.code != 0, "MG-4616: a failed record refuses " + describe(blocked));
             EXPECT(static_cast<int>(server.requests.size()) == requests && server.connections == conns, "MG-4616: zero requests and connections");
             EXPECT(!blocked.env["result"]["provenance"]["send_rights"].isObject(), "MG-4616: no send_rights in the result");
             std::printf("MG-4616 failed record: exit %d\n", blocked.code);
-            fs::remove_all(rightsFile, ec);
-            fs::rename(aside, rightsFile, ec);
+            fs::remove_all(rightsFile, moveEc);
+            fs::rename(aside, rightsFile, moveEc);
         }
         ownSongLines = rightsLines(rightsFile);
     }
