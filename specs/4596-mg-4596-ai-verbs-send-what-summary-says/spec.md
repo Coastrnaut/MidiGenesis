@@ -57,6 +57,10 @@ Lead decisions, recorded as reversible; FR-003 and FR-005 wait for the owner's y
   becomes the role name. The rest of the chart text, its comments included, is sent as it is today; the summary says comments inside a
   chart text are sent (FR-005, as ai-composer.md:1196 already says). (Reader T1R, 2026-12-24: the earlier wording "the chart text is
   sent as it is today" let the chart title and lane names through and contradicted FR-001/FR-002.)
+- Q: Does the summary's "Not sent: file names and locations, author and comment metadata." (privacy_summary.cpp:63) contradict the
+  chart comments that are sent? → A: It names the project's author and comment fields, which are not sent, and stays. Because a reader
+  could take "comment metadata" to cover chart comments, the FR-005 sentence names the chart comments as sent, and T008 fails when a
+  chart comment is sent while no statement says so (reader T1R, 2026-12-24, after research R171/R172).
 - Q: Is a track whose name is already a role name (for example "Bass") renamed? → A: No. As in MG-611 (`effectiveTrackAliases`,
   privacy.h:78-79), a role name says nothing private and is left as it is; every other name is replaced.
 
@@ -144,9 +148,13 @@ are sent.
 - **FR-010**: This feature changes no send rule: a verb is sent once, on the route the person chose, after the preview and consent of
   today; it is never resent by itself and never switched to another route or provider, and the offline path is unchanged.
 - **FR-008**: A test MUST compare, for each route, the captured outbound text with the summary shown before the send, and fail when the
-  summary says "Not sent" for the title or a track name that the text holds. This one test per route (in
-  tests/gui/test_api_verb_route.cpp and tests/gui/test_ai_verbs_gui.cpp) is also the measurement of SC-001 and SC-002; no other test
-  searches the outbound text for the title or the names.
+  summary says "Not sent" for the title or a track name that the text holds. This test is tasks.md T008 in
+  tests/unit/test_privacy.cpp: it builds the verb request text (which both routes send byte for byte, plan) for the song in its MGL form
+  (no chart: the decompiler path, src/mgl/decompiler.cpp:101) and in its chart form, and compares it with the summary for each route's
+  provider. It also fails when the summary's "Not sent" metadata statement or the `score_context` statement contradicts a comment written
+  in the chart text being sent. The route tests T003 (tests/gui/test_api_verb_route.cpp) and T004 (tests/gui/test_ai_verbs_gui.cpp)
+  measure SC-001 on the captured outbound text of each route, in both song forms. (Reader T1R, 2026-12-24, after research R171/R172:
+  the earlier wording named the two route files as the FR-008 test, which disagreed with T008.)
 
 ### Key Entities
 
@@ -159,9 +167,14 @@ are sent.
 - **SC-001**: In 100% of AI verb runs with both settings off (each verb, both routes), the title and every track name are absent from the
   outbound text.
 - **SC-002**: For each route, every "Not sent" statement of the summary is true of the captured outbound text.
-- **SC-003**: A planted fault (the title left in the song text while the summary says withheld) turns exactly the FR-008 test red (its
-  row on each route) and no other test; the run's CTest log is kept as the evidence
-  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4596-ctest.log, outside the repository).
+- **SC-003**: Each planted fault turns red exactly the tests named for it and no other test; each run's CTest log is kept as the
+  evidence, outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4596-<plant>.log):
+  - title left in the MGL song text (decompiler path) while the summary says withheld: T003, T004 and T008;
+  - title or a lane `name=` left in the chart text: T003, T004 and T008;
+  - a track name left in the locks text: T003, T004 and T008;
+  - a reply's role name not mapped back to its track: T005;
+  - the name map written into the call record: T005;
+  - the comments clause dropped from the `score_context` sentence while a chart comment is sent: T008.
 - **SC-004**: Replies that use role names are applied to the right tracks in 100% of the test cases.
 
 ## Assumptions

@@ -36,7 +36,7 @@ every box open (group brief, rules 5 and 8).
 ## Acceptance Criteria Quality
 
 - [x] CHK015 - Can SC-001 and SC-002 be measured from captured outbound text without a network or a `claude` process? [Measurability, Spec §Assumptions] (reader T1R, 2026-12-24: right; the API route test records requests through a stand-in, test_api_verb_route.cpp:119, and the verbs GUI test uses stand-ins, test_ai_verbs_gui.cpp:152)
-- [x] CHK016 - Does the planted fault of SC-003 turn exactly one named check red? [Measurability, Spec §SC-003, §FR-008] (reader T1R, 2026-12-24: right, after the fix: the SC-001 search would also have gone red; FR-008 now makes it the same test, names its files and SC-003 names the log)
+- [x] CHK016 - Does the planted fault of SC-003 turn exactly one named check red? [Measurability, Spec §SC-003, §FR-008] (reader T1R, 2026-12-24: right, after the fix: the route tests T003/T004 also go red, so SC-003 now names, per plant, exactly which tests turn red, and its logs; FR-008 and T008 agree on tests/unit/test_privacy.cpp; plants added for the MGL path, chart names, locks, role-name replies, the name map and the comments clause, tasks T011 and T015)
 - [x] CHK017 - Are the acceptance scenarios written with concrete inputs (title, track names) and outcomes? [Acceptance Criteria, Spec §User Story 1] (reader T1R, 2026-12-24: right; "Winter Letters", "Anna's bass", "Lead")
 
 ## Scenario and Edge Case Coverage
