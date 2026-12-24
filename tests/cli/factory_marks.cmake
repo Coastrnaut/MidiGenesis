@@ -128,6 +128,11 @@ expect("status --json lists the totals: ${out}" NOT noMarks AND totals EQUAL 2)
 
 # A rebuild from the twin without the marks clears the song's entries (reader V 4188-6): status names none for 002.
 file(WRITE "${run}/songs/002/attempt-1/twin.mgchart" "${twoTwin}")
+# A chart that no event names is refused; recorded as a person's edit it is a chart of the song.
+run(factory rebuild "${run}/songs/002" --chart attempt-1/twin.mgchart --midi twin.mid ${rebuild})
+must("an unrecorded chart is not rebuilt: ${status} ${err}" NOT status EQUAL 0 AND err MATCHES "not a recorded file of this song")
+run(factory record event "${run}/songs/002" --kind hand_edit --author-kind person --author dev --reason "the marks taken out" --file attempt-1/twin.mgchart)
+must("record the twin: ${status} ${err}" status EQUAL 0)
 run(factory rebuild "${run}/songs/002" --chart attempt-1/twin.mgchart --midi twin.mid ${rebuild})
 must("rebuild 002 from its twin: ${status} ${err}" status EQUAL 0)
 run(factory status --run "${run}")

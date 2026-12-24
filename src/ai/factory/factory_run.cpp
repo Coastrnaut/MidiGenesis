@@ -1324,13 +1324,28 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         j.resolved = false;
                         j.unresolvedNote = why;
                     }
+                std::string heldByCheck;  // MG-4251: why a named check holds the joined song
+                Json checks;              // what the checks found in a song that was put together from several texts
+                if (j.resolved && j.joined && !j.seams.empty()) {
+                    const JoinSigns looked = joinSigns(j, dialect);
+                    JsonArray list;
+                    for (const auto& s : looked.signs) {
+                        const bool holds = std::find(arm.joinChecks.begin(), arm.joinChecks.end(), s.check) != arm.joinChecks.end();
+                        if (holds) heldByCheck += (heldByCheck.empty() ? "a line may be missing or doubled at the cut (join check " : "; (join check ") + s.check + ", line " + std::to_string(s.line) + "): " + s.note;
+                        list.push_back(Json(JsonObject{{"check", Json(s.check)}, {"line", Json(s.line)}, {"note", Json(s.note)}, {"held", Json(holds)}}));
+                    }
+                    const char* note = !looked.checked ? "not checked: the text does not read as a chart" : list.empty() ? "no sign of a lost line was found; some losses cannot be seen from the text alone" : "";
+                    checks = Json(JsonObject{{"version", Json(kJoinChecksVersion)}, {"checked", Json(looked.checked)}, {"signs", Json(std::move(list))}});
+                    if (*note) checks["note"] = Json(note);
+                }
                 if ((turns.size() > 1 || !signs.empty()) && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
                         state = "held";
                         code = "factory.seam_unresolved";
                         rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(j.unresolvedNote)}});
                     } else {
-                        store("joined.txt", j.text);
+                        const std::string file = heldByCheck.empty() ? "joined.txt" : "joined-held.txt";
+                        store(file, j.text);
                         JsonArray seams;
                         for (const auto& s : j.seams) {
                             Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
@@ -1344,11 +1359,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                             }
                             seams.push_back(std::move(seam));
                         }
-                        rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
-                                                        {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
-                                                        {"actor", Json(actor)}});
-                        if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
+                        if (!heldByCheck.empty()) {  // MG-4251: joined, and kept for a person to look at
+                            state = "held";
+                            code = "factory.seam_unresolved";
+                            rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(heldByCheck)},
+                                                            {"held_text", Json(JsonObject{{"file", Json(file)}, {"sha256", Json(sha256Hex(j.text))}, {"seams", Json(seams)}})}});
+                        } else {
+                            rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
+                                                            {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
+                                                            {"actor", Json(actor)}});
+                            if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
+                        }
                     }
+                    if (!checks.isNull()) rec["joined"]["checks"] = checks;
                     if (j.barRuleVersion > 0) rec["joined"]["bar_rule_version"] = Json(j.barRuleVersion);  // MG-4250
                 }
             }

@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -1298,6 +1299,27 @@ MG_TEST_MAIN(factory_run_check) {
         check(parseArm(j, root).ok() && parseArm(j, root).value().allowContinuation && parseArm(j, root).value().label != plain, "the setting is part of the label");
         j["allow_continuation"] = Json(false);
         check(!parseArm(j, root).ok(), "false is refused: leave it out");
+        // --- MG-4251: the arm names the checks that hold a joined song
+        j["allow_continuation"] = Json(true);
+        const std::string allowed = parseArm(j, root).value().label;
+        const auto names = [](std::initializer_list<const char*> list) {
+            JsonArray a;
+            for (const char* n : list) a.push_back(Json(n));
+            return Json(a);
+        };
+        for (const auto& good : {names({"part_length"}), names({"drum_rows", "line_twice"}), names({"part_length", "unplaced_part", "drum_rows", "empty_bar", "line_twice"})}) {
+            j["join_checks"] = good;
+            const auto a = parseArm(j, root);
+            check(a.ok() && a.value().joinChecks.size() == good.asArray().size() && a.value().label != allowed, "the checks are part of the label: " + good.dump());
+        }
+        for (const auto& bad : {names({}), names({"line_twice", "drum_rows"}), names({"drum_rows", "drum_rows"}), names({"complete"}), Json("part_length"), Json(true), Json()}) {
+            j["join_checks"] = bad;
+            const auto a = parseArm(j, root);
+            check(!a.ok() && a.error().message.find("join_checks is a list") != std::string::npos, "refused with the rule: " + bad.dump());
+        }
+        j["join_checks"] = names({"part_length"});
+        j.mutObject().erase("allow_continuation");
+        check(!parseArm(j, root).ok() && parseArm(j, root).error().message.find("join_checks needs") != std::string::npos, "refused where no song is joined");
         Json m(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}, {"allow_continuation", Json(true)}});
         check(!parseArm(m, root).ok(), "only for the cli route");
     }
@@ -1988,6 +2010,104 @@ END OF SONG
                 check(joinContinued(pieces(fourBars, "BAR 4", 0, false), d).resolved && !joinContinued(pieces(bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, false), d).resolved,
                       std::string("counted alike for the dialect \"") + d + "\"");
         }
+        // --- MG-4251: five signs that a line was lost or doubled at a cut (made-up songs; planted: each check switched off)
+        const auto sheet = [](const std::string& parts, const std::string& places, int bars = 4) {
+            return "SONG \"Signs\"\nTEMPO 100\nMETRE 4/4\n\n" + parts + "\nSECTION \"A\" bars=" + std::to_string(bars) + "\n" + places + "\n\nEND OF SONG\n";
+        };
+        const std::string b1 = "BAR 1\nM @90 A1 16\n", b2 = "BAR 2\nM @88 C2 16\n", b3 = "BAR 3\nM @92 D2 16\n", b4 = "BAR 4\nM @86 E2 16\n", bass = "PAT bassA BASS\n";
+        const std::string kick = "kick  X... .... ..x. .... | X... .... ..x. ....\n", snare = "snare .... x... .... x... | .... x... .... x...\n";
+        struct Signs {
+            const char* what;
+            std::string song, marker;
+            std::size_t off;
+            std::string want;  // the checks found, in order; "" = none
+        };
+        const std::string threeBars = sheet(bass + b1 + b2 + b3, "1-4 bassA");
+        const std::string neverPlaced = sheet(bass + b1 + b2 + "\nPAT spare BASS\n" + b1, "1-4 bassA");
+        const std::string shortRow = sheet("PAT kitA KIT\n" + kick + "snare .... x... .... x...\n", "1-4 kitA");
+        const std::string emptyBar = sheet(bass + b1 + "BAR 2\n" + b3 + b4, "1-4 bassA");
+        const std::string noteTwice = sheet(bass + "BAR 1\nN 1:4:A1:90\nN 1:4:A1:90\n" + b2, "1-4 bassA");
+        const std::vector<Signs> alone{{"3 bars on 4 bars", threeBars, "BAR 2", 0, "part_length"},
+                                       {"a part that is never placed", neverPlaced, "BAR 2", 0, "unplaced_part"},
+                                       {"rows of 32 and 16 steps", shortRow, "snare", 0, "drum_rows"},
+                                       {"BAR 2 with nothing under it", emptyBar, "BAR 4", 0, "empty_bar"},
+                                       {"the same N line twice", noteTwice, "BAR 2", 0, "line_twice"}};
+        const std::vector<Signs> others{
+            {"the last of 4 bars is lost at the end of its part", threeBars, "SECTION", 0, "part_length"},
+            {"the last 2 of 4 bars are lost: 2 is a usual length", sheet(bass + b1 + b2, "1-4 bassA"), "SECTION", 0, ""},
+            {"3 bars on 3 bars", sheet(bass + b1 + b2 + b3, "1-3 bassA", 3), "BAR 2", 0, ""},
+            {"3 bars on 4 and on 6 bars", sheet(bass + b1 + b2 + b3, "1-4 bassA\n5-10 bassA", 10), "BAR 2", 0, ""},
+            {"3 bars with BARS", sheet(bass + "BARS 3\n" + b1 + b2 + b3, "1-4 bassA"), "BAR 2", 0, ""},
+            {"3 bars, only a loop", sheet(bass + b1 + b2 + b3, "1-4 bassA loop"), "BAR 2", 0, ""},
+            {"3 bars with a metre of its own", sheet("PAT bassA BASS metre=4/4\n" + b1 + b2 + b3, "1-4 bassA"), "BAR 2", 0, ""},
+            {"3 bars, placed once", sheet(bass + b1 + b2 + b3, "1-4 bassA once"), "BAR 2", 0, ""},
+            {"3 bars, placed from bar 2", sheet(bass + b1 + b2 + b3, "1-4 bassA from=2"), "BAR 2", 0, ""},
+            {"3 bars, placed without bar 2", sheet(bass + b1 + b2 + b3, "1-4 bassA skip=2"), "BAR 2", 0, ""},
+            {"3 bars that another part copies", sheet(bass + b1 + b2 + b3 + "\nPAT copy = bassA\n", "1-4 bassA\n5-8 copy", 8), "BAR 2", 0, ""},
+            {"3 bars away from the cut", sheet(bass + b1 + b2 + b3 + "\nPAT kitA KIT\n" + kick + snare, "1-4 bassA, kitA"), "snare", 0, ""},
+            {"the part at the cut is never placed", neverPlaced, "PAT spare BASS\nBAR 1", 21, ""},
+            {"the part that is never placed is copied", sheet(bass + b1 + b2 + "\nPAT spare BASS\n" + b1 + "\nPAT copy = spare\n", "1-4 bassA\n5-8 copy", 8), "BAR 2", 0, ""},
+            {"rows of the same length", sheet("PAT kitA KIT\n" + kick + snare, "1-4 kitA"), "snare", 0, ""},
+            {"a row with a repeat in brackets", sheet("PAT kitA KIT\nkick  X... .... ..x. ....\nhat   (x.x.)x4\nsnare .... x... .... x...\n", "1-4 kitA"), "snare", 0, ""},
+            {"rows of other bars", sheet("PAT kitA KIT\nBAR 1\nkick X... .... ..x. ....\nBAR 2\n" + kick + "BAR 4\nkick X... .... ..x. ....\n", "1-4 kitA"), "BAR 2", 0, ""},
+            {"a comment, then the bar", sheet(bass + b1 + "BAR 2\n# lower\nM @88 C2 16\n" + b3 + b4, "1-4 bassA"), "BAR 4", 0, ""},
+            {"the empty BAR line twice at the cut", sheet(bass + b1 + "BAR 2\nBAR 2\nM @88 C2 16\n", "1-4 bassA"), "BAR 2\nBAR 2", 8, ""},
+            {"two equal M lines", sheet(bass + "M @90 A1 16\nM @90 A1 16\n" + b3 + b4, "1-4 bassA"), "BAR 4", 0, ""},
+            {"two N lines that differ", sheet(bass + "BAR 1\nN 1:4:A1:90\nN 5:4:A1:90\n" + b2, "1-4 bassA"), "BAR 2", 0, ""},
+            {"one drum in two rows of the same bars", sheet("PAT kitA KIT\n" + kick + snare + kick, "1-4 kitA"), "snare", 0, "line_twice"},
+            {"a cut in the header", threeBars, "TEMPO", 0, ""},
+            {"a cut inside a section", threeBars, "1-4 bassA", 0, ""},
+            {"a copied part at the cut", sheet(bass + b1 + b2 + b3 + "\nPAT copy = bassA\n", "1-4 bassA\n5-8 copy", 8), "SECTION", 0, ""},
+            {"the same place twice at the cut", sheet(bass + b1 + b2 + b3 + b4, "1-4 bassA\n1-4 bassA"), "1-4 bassA\n1-4 bassA", 10, "line_twice"},
+            {"a cut in the header, a part never placed", neverPlaced, "TEMPO", 0, "unplaced_part"},
+            {"three signs", sheet(bass + b1 + "BAR 2\n" + b3 + "\nPAT spare BASS\n" + b1, "1-4 bassA"), "BAR 3", 0, "part_length unplaced_part empty_bar"}};
+        const auto found = [](const JoinSigns& s) {
+            std::string all;
+            for (const auto& one : s.signs) all += (all.empty() ? "" : " ") + one.check;
+            return s.checked ? all : std::string("not checked");
+        };
+        for (const auto* list : {&alone, &others})
+            for (const Signs& w : *list) {
+                const Join cut = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
+                const JoinSigns s = joinSigns(cut, "funk");
+                check(cut.resolved && cut.text == w.song && found(s) == w.want, std::string("signs: ") + w.what + ": \"" + found(s) + "\", not \"" + w.want + "\" " + cut.unresolvedNote);
+                check(found(joinSigns(cut, "mixed")) == w.want, std::string("the same in a mixed run: ") + w.what);
+            }
+        const auto lineOf = [](const std::string& t, const std::string& s) { return static_cast<int>(1 + std::count(t.begin(), t.begin() + static_cast<std::ptrdiff_t>(t.find(s)), '\n')); };
+        for (const auto& [i, at] : {std::pair{0, "PAT bassA"}, std::pair{1, "PAT spare"}, std::pair{2, "snare"}, std::pair{3, "BAR 2"}}) {
+            const Signs& w = alone[static_cast<std::size_t>(i)];
+            const JoinSigns s = joinSigns(joinContinued(pieces(w.song, w.marker, 0, false), "funk"), "funk");
+            check(s.signs.size() == 1 && s.signs[0].line == lineOf(w.song, at), std::string("the sign names the line of ") + at);
+        }
+        {  // the same sign twice in one part: the first place and the number of the others
+            const JoinSigns s = joinSigns(joinContinued(pieces(sheet(bass + b1 + "BAR 2\nBAR 3\n" + b4, "1-4 bassA"), "BAR 4", 0, false), "funk"), "funk");
+            check(s.signs.size() == 1 && s.signs[0].check == "empty_bar" && s.signs[0].note == "BAR 2 of part bassA has nothing under it; 1 more in this part",
+                  "two empty bars are one sign: " + (s.signs.empty() ? found(s) : s.signs[0].note));
+        }
+        {  // three answers: every cut is looked at, not only the first or the last
+            const std::string both = sheet(bass + b1 + b2 + b3 + "\nPAT kitA KIT\n" + kick + "snare .... x... .... x...\n", "1-4 bassA, kitA");
+            std::vector<StreamReply> three(3);
+            const std::size_t one = both.find("BAR 2"), other = both.find("snare");
+            three[0].text = both.substr(0, one);
+            three[1].text = both.substr(one, other - one);
+            three[2].text = both.substr(other);
+            const Join cut = joinContinued(three, "funk");
+            const JoinSigns s = joinSigns(cut, "funk");
+            check(cut.resolved && cut.seams.size() == 2 && found(s) == "part_length drum_rows", "a sign at each of two cuts: " + found(s) + " " + cut.unresolvedNote);
+        }
+        {  // a mixed run with a part that only the industrial dialect knows
+            const std::string song = sheet("PAT padA PAD\n" + b1 + b2 + b3, "1-4 padA");
+            const Join cut = joinContinued(pieces(song, "BAR 2", 0, false), "mixed");
+            check(cut.resolved && found(joinSigns(cut, "mixed")) == "part_length" && found(joinSigns(cut, "")) == "part_length" && found(joinSigns(cut, "funk")) == "not checked",
+                  "read as industrial in a mixed run: " + found(joinSigns(cut, "mixed")) + " " + cut.unresolvedNote);
+        }
+        {
+            Join broken = joinContinued(pieces(threeBars, "BAR 2", 0, false), "funk");
+            broken.text = swap(broken.text, "M @90 A1 16", "M @90 A1 sixteen");
+            const JoinSigns s = joinSigns(broken, "funk");
+            check(!s.checked && s.signs.empty(), "a text that does not read as a chart is not checked");
+        }
+
         // through the runner: replied with the reading in the record, its own group in status, nothing sent again
         Arm carm = mockArm(root / "one-reading-arm");
         carm.allowContinuation = true;
@@ -2068,6 +2188,102 @@ END OF SONG
         const auto accepted = acceptJoin(run.run, 1, sha256Hex(base), "Person", 1);
         check(accepted.ok() && completionLine(completion(run.run).value()) == whole && runStatus(run.run).value()["completion"]["joined_not_accepted"].asInt(-1) == 0,
               "after a person accepted it the line is as for any other song: " + (accepted.ok() ? completionLine(completion(run.run).value()) : accepted.error().message));
+
+        // --- MG-4251: a sign is recorded and holds a song only when the arm names its check
+        const Json& looked = rec["joined"]["checks"];
+        check(looked["version"].asInt() == kJoinChecksVersion && looked["checked"].asBool() && looked["signs"].isArray() && looked["signs"].size() == 0 &&
+                  looked["note"].asString().rfind("no sign of a lost line was found", 0) == 0 && rec["joined"].dump().find("complete") == std::string::npos,
+              "a song without a sign: an empty list, and nothing says that it is complete: " + looked.dump());
+        const auto noSign = songText(run.run / "cells" / "001" / "attempt-1", rec);
+        check(noSign.ok() && !noSign.value().warnings.empty() &&
+                  std::none_of(noSign.value().warnings.begin(), noSign.value().warnings.end(), [](const std::string& w) { return w.find("complete") != std::string::npos; }),
+              "no warning of a joined song without a sign says that it is complete");
+        const std::vector<std::string> allChecks(std::begin(kJoinChecks), std::end(kJoinChecks));
+        for (std::size_t i = 0; i < alone.size(); ++i) {
+            const std::string name = alone[i].want, song = alone[i].song;
+            const auto two = pieces(song, alone[i].marker, alone[i].off, false);
+            for (const std::string setting : {"none", "all", "others"}) {
+                Arm chosen = carm;
+                if (setting != "none") chosen.joinChecks = allChecks;
+                if (setting == "others") chosen.joinChecks.erase(chosen.joinChecks.begin() + static_cast<std::ptrdiff_t>(i));
+                Runner made;
+                made.run = root / ("sign-" + name + "-" + setting);
+                made.planted.answer = [&](int) {
+                    SendOutcome x = ok(two[1].text);
+                    x.response.stopReason = StopReason::EndTurn;
+                    x.rawStream = line("a", two[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" + line("b", two[1].text) +
+                                  R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                    return x;
+                };
+                (void)made.go(chosen, pool(1), o);
+                const fs::path at = made.run / "cells" / "001" / "attempt-1";
+                const std::string stored = readFile(at / "record.json");
+                const Json r = readJson(at / "record.json"), sign = r["joined"]["checks"]["signs"].size() == 1 ? r["joined"]["checks"]["signs"].asArray()[0] : Json();
+                const bool held = setting == "all";
+                const std::string what = "sign " + name + ", setting " + setting + ": ";
+                check(sign["check"].asString() == name && sign["held"].isBool() && sign["held"].asBool() == held && sign["line"].asInt() > 0, what + "recorded: " + r["joined"].dump());
+                check(r["state"].asString() == (held ? "held" : "replied") && readFile(at / (held ? "joined-held.txt" : "joined.txt")) == song &&
+                          fs::exists(at / "stream.jsonl") && fs::exists(at / "reply.txt") && fs::exists(at / "joined.txt") != held,
+                      what + (held ? "held; the joined text and both answers are kept" : "taken with the same text"));
+                const auto warned = [&](const Result<SongText>& s) {
+                    return s.ok() && std::any_of(s.value().warnings.begin(), s.value().warnings.end(),
+                                                 [&](const std::string& w) { return w.rfind("join check " + name + ", line " + std::to_string(sign["line"].asInt()), 0) == 0; });
+                };
+                if (!held) {
+                    check(warned(songText(at, r)), what + "the song has the warning");
+                    continue;
+                }
+                check(r["code"].asString() == "factory.seam_unresolved" && !r["joined"]["resolved"].asBool(true) &&
+                          r["joined"]["note"].asString().rfind("a line may be missing or doubled at the cut (join check " + name + ", line ", 0) == 0,
+                      what + "the note names the check: " + r["joined"]["note"].asString());
+                made.planted.sends = 0;
+                (void)made.go(chosen, pool(1), o);
+                check(made.planted.sends == 0, what + "nothing is sent again after the hold");
+                const auto offer = offerJoin(made.run, 1);
+                check(offer.ok() && offer.value().text == song && offer.value().why == r["joined"]["note"].asString() && offer.value().seams.size() == 1,
+                      what + "the person sees the held text and why: " + (offer.ok() ? offer.value().why : offer.error().message));
+                check(!acceptJoin(made.run, 1, std::string(64, 'a'), "Person", 1).ok() && acceptJoin(made.run, 1, sha256Hex(song), "Person", 1).ok() &&
+                          readFile(at / "joined.txt") == song && readFile(at / "record.json") == stored,
+                      what + "accepted as it was shown; the record stays");
+                const auto after = songText(at, readJson(at / "record.json"));
+                check(warned(after) && after.value().text == song && std::any_of(after.value().warnings.begin(), after.value().warnings.end(),
+                                                                                [](const std::string& w) { return w.find("accepted by Person") != std::string::npos; }),
+                      what + "after the acceptance the sign is still named, beside the person");
+            }
+        }
+        {  // a changed held text is never offered
+            const fs::path at = root / "sign-empty_bar-all" / "cells" / "001" / "attempt-1";
+            fs::remove(at / "acceptance.json");
+            fs::resize_file(at / "joined-held.txt", 10);
+            check(!offerJoin(root / "sign-empty_bar-all", 1).ok(), "a changed joined-held.txt is not offered");
+        }
+        {  // a song in one piece has no such entry
+            Runner single;
+            single.run = root / "sign-one-piece";
+            single.planted.answer = [&](int) { return ok(threeBars); };
+            Arm chosen = carm;
+            chosen.joinChecks = allChecks;
+            (void)single.go(chosen, pool(1), o);
+            const Json r = readJson(single.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(r["state"].asString() == "replied" && !r.contains("joined"), "a song in one piece is not checked");
+        }
+        {  // the last answer is the whole song: it stands alone and was not joined
+            Runner again;
+            again.run = root / "sign-last-answer";
+            again.planted.answer = [&](int) {
+                SendOutcome x = ok(threeBars);
+                x.response.stopReason = StopReason::EndTurn;
+                x.rawStream = line("a", threeBars.substr(0, threeBars.find("BAR 2"))) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                              line("b", threeBars) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return x;
+            };
+            Arm chosen = carm;
+            chosen.joinChecks = allChecks;
+            (void)again.go(chosen, pool(1), o);
+            const Json r = readJson(again.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(r["state"].asString() == "replied" && !r.contains("joined") && r["continuation"]["rule"].asString() == "last_alone",
+                  "a last answer that is the whole song is not checked: " + r["state"].asString() + " " + r["continuation"]["rule"].asString());
+        }
 
 
         // --- reading Claude Code's cell record leaves it as it is, with and without a stream

@@ -70,6 +70,9 @@ struct Arm {
     // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
     // for the cli route; part of the label only when set.
     bool allowContinuation = false;
+    // MG-4251: `"join_checks": [names of kJoinChecks, in that order]`; a sign of one of them holds a joined song. Only with
+    // allow_continuation; part of the label only when set. Empty: signs are recorded and hold nothing.
+    std::vector<std::string> joinChecks;
     int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
     std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
     std::string mockSha256;       // filled by readArm
@@ -159,6 +162,21 @@ struct Join {
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
     std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
 };
+// MG-4251: signs that a line was lost or doubled at a seam. They find about half of such losses: no sign never means that the
+// song is complete. The names are also the values of the arm's join_checks.
+inline constexpr int kJoinChecksVersion = 1;
+inline constexpr const char* kJoinChecks[] = {"part_length", "unplaced_part", "drum_rows", "empty_bar", "line_twice"};
+struct JoinSign {
+    std::string check;  // one of kJoinChecks
+    int line = 0;       // in the joined text, from 1
+    std::string note;   // a sentence for a person
+};
+struct JoinSigns {
+    bool checked = false;  // false: the text does not read in the dialect (without one, in either), so nothing was looked for
+    std::vector<JoinSign> signs;
+};
+// Reads a resolved join with the chart reader (contracts/join-checks.md of MG-4251). Changes nothing.
+JoinSigns joinSigns(const Join& j, std::string_view dialect);
 // The texts of the assistant messages of a stream-json run that carry text, in order.
 std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
 // Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
@@ -173,6 +191,7 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect);
 struct JoinOffer {
     std::string text, sha256;
     std::vector<Seam> seams;  // each note shows its line with the seam marked
+    std::string why = {};     // MG-4251: the note of a song that a join check holds
 };
 Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
 Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);

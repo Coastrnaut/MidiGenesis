@@ -44,8 +44,9 @@ A task is ticked only when a test result shows it.
 - [x] T027 [US2] Every line that is written again counts as a line at the cut in src/ai/factory/factory_join.cpp (FR-015)
 - [x] T028 [US2] Planted faults, each alone: the lines written again don't count (the code before T027); lines are compared without regard to case; the
   tests of T026 fail; put back
-- [ ] T029 [US3] A `BARS` line between two equal `BAR` lines at the cut is not "nothing": test in tests/core_standalone/factory_run_check.cpp, red without the repair, then the
-  repair in src/ai/factory/factory_join.cpp (FR-013)
+- [x] T029 [US1] A `BARS` line between two equal `BAR` lines at the cut is not "nothing": test in tests/core_standalone/factory_run_check.cpp, red without the repair, then the
+  repair in src/ai/factory/factory_join.cpp (FR-013). Red on 7e579c279d with this case alone (red-4250-bars-between-7e579c279d.log); core.factory_run
+  passed in gate 1 (MG-1807/20261223T204027Z, test-release.log)
 
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
 

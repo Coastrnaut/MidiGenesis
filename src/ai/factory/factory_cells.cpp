@@ -134,6 +134,12 @@ Result<Offered> offered(const fs::path& run, int cell) {
             if (!want.empty() && (i >= facts.replies.size() || sha256Hex(facts.replies[i].text) != want))
                 return no("stream.jsonl does not hold reply " + std::to_string(i + 1) + " of the record");
         }
+    if (const Json& held = r["joined"]["held_text"]; held.isObject()) {  // MG-4251: the runner's own text, held by a join check
+        auto whole = platform::readLimited(o.dir / "joined-held.txt", std::size_t{16} << 20);
+        if (!whole.ok() || sha256Hex(whole.value()) != held["sha256"].asString()) return no("joined-held.txt is missing or is not the text that the runner joined");
+        o.offer = JoinOffer{whole.value(), held["sha256"].asString(), runnerSeams(whole.value(), held["seams"]), r["joined"]["note"].asString()};
+        return o;
+    }
     const Join j = joinExactly(facts.replies);
     if (!j.joined) return no("stream.jsonl holds fewer than two texts");
     if (byRunner && sha256Hex(j.text) != r["joined"]["sha256"].asString()) {
@@ -284,8 +290,11 @@ Json withAcceptedJoin(const fs::path& dir, Json r) {
     }
     auto a = loadJsonFile(dir / "acceptance.json");
     if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
+    const Json& before = r;  // read only: [] on a changeable object would add the key
+    const Json checks = before["joined"]["checks"];
     r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
                                   {"seams", a.value()["seams"]}, {"accepted_by", a.value()["author"]}});
+    if (checks.isObject()) r["joined"]["checks"] = checks;  // MG-4251: the signs stay beside the person's name
     if (r["state"].asString() == "held") r["state"] = Json("replied");
     return r;
 }
@@ -346,6 +355,9 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
             const std::string where = at == std::string::npos ? "" : " " + std::to_string(1 + std::count(s.text.begin(), s.text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
             s.warnings.push_back("joined inside line" + where + who);
         }
+        if (joined["checks"]["signs"].isArray())  // MG-4251
+            for (const auto& sign : joined["checks"]["signs"].asArray())
+                s.warnings.push_back("join check " + sign["check"].asString() + ", line " + std::to_string(sign["line"].asInt()) + who + ": " + sign["note"].asString());
     }
     return s;
 }

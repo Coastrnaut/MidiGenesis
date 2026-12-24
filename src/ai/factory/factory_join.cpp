@@ -7,6 +7,9 @@
 // held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
 #include <algorithm>
 #include <cctype>
+#include <iterator>
+#include <map>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <string_view>
@@ -692,6 +695,168 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect) {
                                                : "line " + std::to_string(first->line) + ": " + first->reason;
     return "the joined text cannot be read as " + as + "; " + where +
            (atSeam ? " (at a seam: the join made this line)" : " (away from every seam: the model's own text)");
+}
+
+namespace {
+bool readsAsChart(const chart::ChartDocument& doc) {  // as joinedChartProblem reads it
+    if (!doc.fatal.empty()) return false;
+    return std::none_of(doc.problems.begin(), doc.problems.end(), [](const chart::Diagnostic& p) {
+        return p.severity == chart::Severity::Error && p.phase == chart::Phase::Read && !p.songLevel && p.span.line > 0;
+    });
+}
+std::string andMore(int more) { return more > 0 ? "; " + std::to_string(more) + " more in this part" : std::string(); }
+
+// The checks drum_rows, empty_bar and line_twice read the lines `from`..`to` (from 1, both counted) of one part.
+void partSigns(const std::vector<std::string>& lines, const std::string& part, int from, int to, chart::Dialect dialect, std::vector<JoinSign>& signs) {
+    std::optional<JoinSign> rows, empty, twice;  // the first place of each
+    int moreRows = 0, moreEmpty = 0, moreTwice = 0;
+    const auto found = [](std::optional<JoinSign>& first, int& more, JoinSign s) {
+        if (first) ++more;
+        else first = std::move(s);
+    };
+    struct Row {
+        std::string drum;
+        int steps = 0;
+    };
+    std::optional<Row> length;     // the first drum row of these bars whose steps can be counted
+    std::set<std::string> drums;   // the drums that have a row in these bars
+    std::string lastNotes;         // the line before, when it is an N line
+    int openBar = 0, openLine = 0;  // a BAR line with nothing under it so far
+    const auto closeBar = [&](int next) {
+        if (openLine > 0 && openBar != next) found(empty, moreEmpty, {"empty_bar", openLine, "BAR " + std::to_string(openBar) + " of part " + part + " has nothing under it"});
+        openLine = 0;
+    };
+    for (int n = from; n <= to; ++n) {
+        std::string line = lines[static_cast<std::size_t>(n - 1)];
+        while (!line.empty() && isSpace(line.back())) line.pop_back();
+        const std::string word = firstWord(line);
+        if (word.empty() || word[0] == '#') continue;
+        if (word == "BAR") {
+            std::istringstream words(line);
+            std::string next;
+            words >> next >> next;
+            const int bar = barNumber(line);
+            closeBar(bar);
+            if (!(words >> next) || next[0] == '#') openBar = bar, openLine = n;
+            length.reset();
+            drums.clear();
+            lastNotes.clear();
+            continue;
+        }
+        openLine = 0;
+        if (word == "N" && line == lastNotes) found(twice, moreTwice, {"line_twice", n, "the same N line stands twice in a row in part " + part});
+        lastNotes = word == "N" ? line : std::string();
+        if (!chart::dialectInfo(dialect).drum(word)) continue;
+        if (!drums.insert(word).second) found(twice, moreTwice, {"line_twice", n, "the drum " + word + " has two rows in the same bars of part " + part});
+        if (line.find('(') != std::string::npos) continue;  // a repeat in brackets: the characters are not the steps
+        const int steps = drumShape(line.substr(0, line.find('#'))).second;
+        if (steps == 0) continue;
+        if (!length) length = Row{word, steps};
+        else if (length->steps != steps)
+            found(rows, moreRows, {"drum_rows", n, "the drum rows " + length->drum + " and " + word + " of part " + part + " have " + std::to_string(length->steps) + " and " +
+                                                       std::to_string(steps) + " steps in the same bars"});
+    }
+    closeBar(0);
+    for (auto* s : {&rows, &empty, &twice})
+        if (*s) {
+            (*s)->note += andMore(s == &rows ? moreRows : s == &empty ? moreEmpty : moreTwice);
+            signs.push_back(**s);
+        }
+}
+}  // namespace
+
+JoinSigns joinSigns(const Join& j, std::string_view dialect) {
+    JoinSigns out;
+    std::optional<chart::ChartDocument> read;
+    for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
+        if (read || ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d))) continue;
+        chart::ChartDocument doc = readAtJoin(j.text, d);
+        if (readsAsChart(doc)) read = std::move(doc);
+    }
+    if (!read) return out;
+    out.checked = true;
+    const chart::ChartDocument& doc = *read;
+    const auto lines = splitLines(j.text);
+    const int count = static_cast<int>(lines.size());
+    const auto text = [&](int n) -> const std::string& { return lines[static_cast<std::size_t>(n - 1)]; };
+
+    // Which part each line belongs to, and the lines of each part.
+    struct Part {
+        int from = 0, to = 0;
+        bool judged = true;  // no BARS line, no metre or unit of its own, no copy: its length is what its lines write
+    };
+    std::map<std::string, Part> parts;
+    std::vector<std::string> partOf(lines.size() + 1);
+    std::string part;
+    for (int n = 1; n <= count; ++n) {
+        std::istringstream words(text(n));
+        std::string word, name;
+        words >> word;
+        if (word == "SECTION" || word == "END") part.clear();
+        if (word == "PAT" && words >> name) {
+            part = name;
+            parts[part] = Part{n, n, true};
+            for (std::string more; words >> more;)
+                if (more == "=" || more.rfind("metre=", 0) == 0 || more.rfind("unit=", 0) == 0) parts[part].judged = false;
+        }
+        if (part.empty()) continue;
+        partOf[static_cast<std::size_t>(n)] = part;
+        parts[part].to = n;
+        if (word == "BARS") parts[part].judged = false;
+    }
+
+    // The parts at a seam: those of the last line with text before it and of the first one after it.
+    std::set<std::string> atSeam;
+    std::vector<int> sameLine;  // both lines at the seam are equal: the second one
+    for (std::size_t i = 0; i < j.seams.size(); ++i) {
+        const Seam& s = j.seams[i];
+        const int line = s.line > 0 ? s.line : i < j.seamLines.size() ? j.seamLines[i] : 0;
+        if (line < 1 || line > count) continue;
+        int before = line, after = line;
+        if (!(s.kind == "cut_line" || s.reading == "as_sent")) {  // the next text begins on this line
+            for (--before; before > 1 && blank(text(before));) --before;
+            while (after < count && blank(text(after))) ++after;
+        }
+        for (const int n : {before, after})
+            if (n >= 1 && !partOf[static_cast<std::size_t>(n)].empty()) atSeam.insert(partOf[static_cast<std::size_t>(n)]);
+        const std::string word = firstWord(text(after));
+        if (before >= 1 && before != after && !word.empty() && text(before) == text(after) && !isBarOfNotes(text(after)) && word != "BAR") sameLine.push_back(after);
+    }
+
+    std::set<std::string> copiedFrom;
+    std::map<std::string, int> uses;                      // every place
+    std::map<std::string, std::set<int>> plain;           // the lengths of the places without once, loop, from= and skip=
+    for (const auto& p : doc.patterns)
+        if (!p.copiedFrom.empty()) copiedFrom.insert(p.copiedFrom);
+    for (const auto& section : doc.sections)
+        for (const auto& u : section.uses) {
+            ++uses[u.pattern];
+            if (!u.once && !u.loop && u.start == 0 && u.skip.empty()) plain[u.pattern].insert(u.b - u.a + 1);
+        }
+
+    static const std::set<int> kUsual{1, 2, 4, 8, 12, 16, 24, 32};
+    for (const auto& p : doc.patterns) {  // part_length
+        const auto known = parts.find(p.name);
+        if (atSeam.count(p.name) == 0 || known == parts.end() || !known->second.judged || copiedFrom.count(p.name) || kUsual.count(p.bars) || p.bars < 1) continue;
+        const std::set<int>& places = plain[p.name];
+        if (places.empty() || std::any_of(places.begin(), places.end(), [&](int bars) { return bars % p.bars == 0; })) continue;
+        std::string all;
+        for (int bars : places) all += (all.empty() ? "" : ", ") + std::to_string(bars);
+        out.signs.push_back({"part_length", known->second.from, "part " + p.name + " is " + std::to_string(p.bars) + " bars long and fits none of its places (" + all + " bars)"});
+    }
+    for (const auto& p : doc.patterns)  // unplaced_part
+        if (atSeam.count(p.name) == 0 && uses.count(p.name) == 0 && copiedFrom.count(p.name) == 0)
+            out.signs.push_back({"unplaced_part", p.line, "part " + p.name + " is written and never placed"});
+    std::vector<JoinSign> inParts;
+    for (const auto& [name, p] : parts)
+        if (atSeam.count(name)) partSigns(lines, name, p.from + 1, p.to, doc.dialect, inParts);
+    for (const int n : sameLine)
+        if (std::none_of(inParts.begin(), inParts.end(), [&](const JoinSign& s) { return s.check == "line_twice" && s.line == n; }))
+            inParts.push_back({"line_twice", n, "the two lines at the cut are the same"});
+    for (const char* check : kJoinChecks)
+        for (auto& s : inParts)
+            if (s.check == check) out.signs.push_back(s);
+    return out;
 }
 
 Join joinExactly(const std::vector<StreamReply>& replies) {

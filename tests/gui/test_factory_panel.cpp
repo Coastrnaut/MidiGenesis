@@ -29,6 +29,7 @@
 #include "factory_run_page.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_post.h"
@@ -410,6 +411,13 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
                  panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(carried)) &&
                  panel.notesText().contains(QString::fromStdString(row9)),
              qPrintable(panel.notesText()));
+
+    // The person reads a sentence, not only a code, and each remark once. Planted: a code without its sentence.
+    for (const auto& code : mg::chart::unplayedControlCodes()) QVERIFY2(!mg::chart::unplayedControlSentence(code).empty(), code.c_str());
+    for (const char* code : {"chart.mark.short_ignored", "chart.velocity.not_carried"}) {
+        QVERIFY2(panel.notesText().contains(QString::fromStdString(mg::chart::unplayedControlSentence(code))), qPrintable(panel.notesText()));
+        QCOMPARE(panel.notesText().count(QString::fromLatin1(code)), 1);
+    }
 
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
