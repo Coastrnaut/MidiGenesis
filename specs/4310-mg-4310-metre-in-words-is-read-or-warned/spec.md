@@ -17,6 +17,18 @@ Read in this version (420db9ac30), not run:
 - Every stored request keeps the number of the reading it was made with (MG-3948), so an old song replays unchanged. New words
   therefore need a new reading number.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked; each answer is the careful default, chosen by the writer of this specification.
+
+- Q: Does an unresolved metre in the brief editor stop the writing of the song? → A: Yes, as every unresolved value does today. The
+  person sets the metre once; a song in a guessed metre costs more.
+- Q: Is "in seven" read as 7/8 or 7/4? → A: Neither. It is named. Only a pair of words or a fixed name gives a metre.
+- Q: May the new words count for requests that are already stored with reading 3? → A: No. They need reading 4, so that a stored song
+  replays unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The words give the metre, on both routes (Priority: P1)
