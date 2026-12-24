@@ -11,14 +11,14 @@
 - [x] CHK001 - Is the limit for each window (five-hour, weekly) named with its source (arm field, owner decision)? [Completeness, Spec §FR-001, Assumptions] (reader a718, 2026-12-24: right)
 - [x] CHK002 - Is the estimate defined for each window separately, with what counts as one song's use? [Completeness, Spec §FR-002] (reader a718, 2026-12-24: right)
 - [x] CHK003 - Is the behaviour before any settled song defined, with and without the arm's planned figure? [Completeness, Spec §FR-002, US2-2] (reader a718, 2026-12-24: right)
-- [ ] CHK004 - Are the halt codes, run states and exit codes all named? [Completeness, Spec §FR-003, contracts]
+- [x] CHK004 - Are the halt codes, run states and exit codes all named? [Completeness, Spec §FR-003, contracts] (reader a718, 2026-12-24: right)
 - [x] CHK005 - Are all three places where the person reads the reason named? [Completeness, Spec §FR-004, SC-003] (reader a718, 2026-12-24: right)
 
 ## Requirement Clarity
 
 - [x] CHK006 - Is "reaches the limit" exact (at or above) and the same for both windows? [Clarity, Spec §FR-001] (reader a718, 2026-12-24: right)
-- [ ] CHK007 - Is "started, unsettled sends" defined so a reviewer can count them with 2+ jobs? [Clarity, Spec §FR-001, Edge Cases]
-- [ ] CHK008 - Is the message text given word for word, with each figure's place? [Clarity, Spec §US2-1, contracts]
+- [x] CHK007 - Is "started, unsettled sends" defined so a reviewer can count them with 2+ jobs? [Clarity, Spec §FR-001, Edge Cases] (reader a718, 2026-12-24: right)
+- [x] CHK008 - Is the message text given word for word, with each figure's place? [Clarity, Spec §US2-1, contracts] (reader a718, 2026-12-24: right)
 
 ## Requirement Consistency
 
@@ -37,14 +37,14 @@
 
 - [x] CHK016 - Does each user path name a real entry point (the binary, or the Run page offscreen), not an inner function? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
 - [x] CHK017 - Does each path give INPUT that would show the fault, and a NOT control? [Coverage, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK018 - Does each FR and SC name its test and where it runs (gate, CI docs)? [Traceability, Spec §Tests and planted faults]
+- [x] CHK018 - Does each FR and SC name its test and where it runs (gate, CI docs)? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 - [x] CHK019 - Is the window path's dependency on the offscreen runner (MG-4572) stated? [Dependency, Spec §User paths] (reader a718, 2026-12-24: right)
 
 ## Dependencies and promise texts
 
 - [x] CHK020 - Are the neighbouring ids of part F named, with what this feature leaves to them? [Dependency, Spec §Assumptions] (reader a718, 2026-12-24: right)
 - [x] CHK021 - Is each promise text listed for converge with its test? [Traceability, Spec §Assumptions, FR-007] (reader a718, 2026-12-24: right)
-- [ ] CHK022 - Which public page names this behaviour, and does it change with this feature? [Gap]
+- [x] CHK022 - Which public page names this behaviour, and does it change with this feature? [Gap] (reader a718, 2026-12-24: right)
 
 ## Notes
 
