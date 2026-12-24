@@ -240292,9 +240292,91 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4612",
+      "name": "A denied answer is never kept",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4207"
+      ],
+      "slug": "mg-4612-denied-answer-never-kept",
+      "spec_path": "specs/4612-mg-4612-denied-answer-never-kept",
+      "scope": "T1 PRIVACY. With transcripts on, a response that the validation layer denies is still kept raw: the denying layer (provider_factory.cpp:501) sits outside the audit layer (:500), so the audit records the reply before the denial (audit.cpp:615), while ai-composer.md:1240 says a denied answer is not recorded. Default: swap the layers so a denied answer is never kept; the other choice (name the opt-in case in the text) is the owner's. Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: with transcripts on, a stand-in provider reply that validation denies leaves no copy of its text in the audit or transcript store, and an accepted reply is kept as before; tests/qt/test_response_isolation_chain.cpp extended to the transcripts-on case [planted: audit layer back outside validation]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T15:33:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "decision 446, dialogue B; research R158 at fc642405e1 (provider_factory.cpp:500-501, src/ai/consent/audit.cpp:615, ai-composer.md:1240); alloc-after-q.md:825"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4613",
+      "name": "A local server token can be stored",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-178"
+      ],
+      "slug": "mg-4613-local-server-token-can-be-stored",
+      "spec_path": "specs/4613-mg-4613-local-server-token-can-be-stored",
+      "scope": "localserver.cpp:111 reads compatible-token/<host>:<port>, but nothing writes it and no settings field exists, while ai-composer.md:1093 says the token can be set. Either add a settings field that stores the token in the credential store for that host and port, or fix the text. A new stored credential path needs its own FR. Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: a token entered in the Models panel for a loopback server is stored in the credential store under compatible-token/<host>:<port>, read back by localserver.cpp and sent only to that server; or the page no longer promises a field [planted: token not written]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T15:33:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "decision 446, dialogue B; research R158 at fc642405e1 (src/qt/localserver.cpp:111, ai-composer.md:1093); alloc-after-q.md:826"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4614",
+      "name": "Tests for artist names, project files and the key ring",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4614-tests-artist-names-project-files-key-ring",
+      "spec_path": "specs/4614-mg-4614-tests-artist-names-project-files-key-ring",
+      "scope": "Tests only: the outbound request carries no artist names (R158 rows 308/374; llm_song_plan.cpp:1024) and project files never reach a prompt (row 270); fix the key-ring wording (row 228, multikey_check.cpp:184); lab retry exit 7 unconfirmed (no --provider). Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: registered tests show that a request built from a brief naming an artist carries no artist name and that no project file content reaches a prompt; the key-ring wording matches multikey_check.cpp; lab retry exit 7 confirmed by a test or closed with a note [planted: one per new test]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T15:33:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "decision 446, dialogue B; research R158 rows 228, 270, 308, 374 at fc642405e1; alloc-after-q.md:827"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T15:17:09+00:00",
+  "updated_utc": "2026-12-24T15:35:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -240570,7 +240652,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3325,
+    "count": 3328,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
