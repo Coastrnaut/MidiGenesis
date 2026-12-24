@@ -24,6 +24,18 @@
 - The tool loop already has the guard for this (MG-1954: `ToolLoopOptions::outputBudgetTokens` and `minToolCallTokens`, `include/midigenesis/ai/toolloop.h:80-87`):
   below the minimum it sends the request without tools. No product path sets them (only `src/ai/provider/toolloop.cpp` reads them).
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: How many tokens must be left for a tool round? → A: The role's turn allowance (its per-request output tokens after the provider's cap): a tool round may not be cut shorter than one normal turn. No new setting.
+- Q: Which code does the person see when the budget is used up? → A: `budget.tokens`, as today: the role maps the loop's `tool.budget_exhausted` to it, so words, records and the existing row stay the same.
+- Q: Does a request sent without tools still ask for the role's answer schema? → A: Yes; it is the same request with the tools removed, so the answer is parsed as any role answer.
+- Q: Is the minimum also applied to the final turn without tools (MG-1101)? → A: That turn has no tools; only its `maxTokens` is capped to what is left, as MG-1954 does.
+- Q: Does this change the paid factory or the CLI route? → A: No; only the role tool path of the studio and its sessions; no paid route sets these options today and none starts to.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Too little left: the role answers without tools (Priority: P1)
@@ -81,6 +93,7 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 - **FR-003**: When nothing is left, nothing MUST be sent and the role MUST fail with `budget.tokens` as today.
 - **FR-004**: The role's record MUST note that tools were withheld.
 - **FR-005**: With enough budget, the requests MUST be byte for byte as today.
+- **FR-007**: The tool-round minimum MUST be the role's turn allowance; `tool.budget_exhausted` MUST be shown as `budget.tokens`; the request without tools MUST keep the answer schema.
 - **FR-006**: No resend, no switch of provider, no change of caps.
 
 ### Tests and planted faults
