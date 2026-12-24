@@ -168,6 +168,16 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
                "the message has the field, the text and examples: " + r.describe());
         EXPECT(songBranches(name) == 0, "nothing was saved");
     }
+    // MG-3986 FR-005: an empty or blank key.value is refused in the same way (a brief that leaves the key open leaves
+    // the field out); the message names the field and shows the trimmed text.
+    for (const char* key : {"", "   "}) {
+        const std::string name = "blank" + std::to_string(i++);
+        const auto r = create(name, key, mg::pathToUtf8(plan));
+        EXPECT(r.code == 5 && r.errCode() == "studio.validation.brief", std::string("blank key '") + key + "' is refused: " + r.describe());
+        EXPECT(r.errMessage().find("key.value: \"\" can't be read as a key; write it like F#m, F# minor or E; nothing was saved") != std::string::npos,
+               "the message names key.value for a blank key: " + r.describe());
+        EXPECT(songBranches(name) == 0, "nothing was saved for a blank key");
+    }
     {  // two sections of one name: the plan's own sections stay, and the warning says why
         const auto r = create("same_names", "D minor", mg::pathToUtf8(plan), {"Verse", "Chorus", "Verse"});
         const std::string warnings = r.env["warnings"].dump();
