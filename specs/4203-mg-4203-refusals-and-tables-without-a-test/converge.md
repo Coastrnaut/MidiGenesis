@@ -261,3 +261,25 @@ These were taken out by other commits, or renamed; which commit was not looked u
 - `governance.r8_spec_lifecycle_delete`
 - `governance.r8_spec_lifecycle_merge`
 - `governance.r8_spec_lifecycle_refusal`
+
+## Group 9 build, 2026-12-24 (first look by the building agent, branch feat/group-9-build-tests-docs)
+
+- FR-005, SC-003 (the table's text had no test): closed. `governance.dispositions_note` (tests/governance/dispositions_note.cmake,
+  registered in tests/repo_check/batches/mg-4203.cmake, gate tier, labels `governance,tier_fast,tier_gate`) checks the
+  note and the two rows and refuses two planted copies. It passed on 2026-12-24. It has its own row in the table.
+- FR-006, SC-004 (the comparison list was missing): closed. The list is in this file (section above). The table's note
+  now points here and names what changed since 2026-12-22 (T011).
+- SC-002 (no log of the plants named): closed. The section above names the lines (T012).
+- FR-001..FR-004, SC-001 (no product caller): open, T013, after MG-4231.
+
+```
+PATH      command: cmake -DTABLE=tests/governance/dispositions.json -DWORK=<dir> -P tests/governance/dispositions_note.cmake   (as the gate test runs it)
+INPUT     the table; two planted copies (the note without "nothing replaced it", a row that says keep)
+SEES      "dispositions_note: OK (note and 2 rows truthful; 2 planted copies refused)"
+STORED    the two planted copies under the build folder only
+KILL      n/a (nothing paid or stored)
+NOT       a note that claims a check: exit 1, "the note does not say 'nothing replaced it'"
+TEST      governance.dispositions_note (gate tier)
+```
+
+Plant: spec-handover/planted-MG-4203-note-claims-a-check.patch; red logs in spec-handover/MG-4203-plants-run-2026-12-24/.
