@@ -9,6 +9,7 @@
 //          the test fails when the host was not killed. Restarted on the same folder: main's head is the promoted
 //          version, the version count is the same, and the same apply sent again is refused as stale (not stored twice)
 //   NOT    the refused apply writes nothing: branch heads, sequence, events and decisions are unchanged
+#include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
 #include <QProcess>
@@ -211,12 +212,14 @@ private slots:
         QCOMPARE(h1.versions, h0.versions + 1);
         const std::string afterKill = stateOf(dir);
 
-        // Restart: the same apply again is refused (its base is no longer main's newest); nothing is stored twice.
+        // Restart: the same apply again is refused, naming why (the candidate is already part of main), and nothing is
+        // stored twice.
         auto again = std::make_unique<Host>();
         QVERIFY2(again->start(dir), "the host did not restart");
         auto resent = again->call("song.promote", args(h0.token));
         QVERIFY2(isError(resent), resent.dump().c_str());
-        QVERIFY2(text(resent).find("ws.service.stale") != std::string::npos, text(resent).c_str());
+        QVERIFY2(text(resent).find("ws.merge.nothing") != std::string::npos && text(resent).find("already part of branch 'main'") != std::string::npos,
+                 text(resent).c_str());
         again->p.closeWriteChannel();
         QVERIFY(again->p.waitForFinished(20000));
         QCOMPARE(stateOf(dir), afterKill);
