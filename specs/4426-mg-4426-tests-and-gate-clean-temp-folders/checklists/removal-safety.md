@@ -41,6 +41,6 @@ who did not write the spec.
 
 ## Dependencies & Assumptions
 
-- [ ] CHK018 Is the assumption that all registered C++ tests use the shared start checked against the build files? [Assumption] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the Assumption that all C++ tests share the start was unchecked and wrong (tests/evidence/CMakeLists.txt:580-585 register tests with their own main); now names the exception tests/evidence (lead); open for a second look
+- [ ] CHK018 Is the assumption that all registered C++ tests use the shared start checked against the build files? [Assumption] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the Assumption that all C++ tests share the start was unchecked and wrong (tests/evidence/CMakeLists.txt:580-585 register tests with their own main); now names the exception tests/evidence (lead); open for a second look -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 229): repaired with its sentence; open until a reader has seen the repair
 - [x] CHK019 Is it said what happens to the folders made before this feature? [Assumption] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): assumption spec.md:191-192
 
