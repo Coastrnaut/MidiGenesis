@@ -37,7 +37,7 @@
 ## Phase 6: Polish
 
 - [ ] T011 Extend the paragraph on the metre in docs/cli/README.md: the words that are read, the line, reading 4
-- [ ] T012 Planted faults, one build each, noted in plan.md "Results": the reader left out of `localBrief` (only `read` red), the line left out (only `named` and its CLI test red), the words read under reading 3 (only `stored` red)
+- [ ] T012 Planted faults, one build each, noted in plan.md "Results": `localBrief` drops the metre found and keeps the line (only `read` red), the line left out (only `named` and its CLI test red), the words read under reading 3 (only `stored` red)
 - [ ] T013 Run `metre_words|prompt_words|plan_length|adherence_reading|brief|request_metre`
 
 ## Dependencies

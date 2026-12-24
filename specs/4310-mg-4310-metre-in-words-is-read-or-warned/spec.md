@@ -100,7 +100,7 @@ A person writes "a slow funk waltz" or "in six eight" and gets 3/4 or 6/8, in th
 ### Measurable Outcomes
 
 - **SC-001**: For a table of at least 20 sentences both routes give the expected metre and agree in 20 of 20, among them the ledger's three.
-  Planted fault that must turn exactly this test red: words ignored on the route of the brief editor.
+  Planted fault that must turn exactly this test red: the brief editor drops the metre that the reader found (and keeps its line).
 - **SC-002**: 6 of 6 sentences with words that aren't understood give exactly one line, and 6 of 6 sentences without such words give none.
   Planted fault: the line left out.
 - **SC-003**: Stored requests with readings 1 to 3 and metre words give the same plan as before. Planted fault: the words read under
