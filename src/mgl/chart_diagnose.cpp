@@ -520,6 +520,18 @@ bool isUnplayedControlCode(std::string_view code) {
     return false;
 }
 
+std::string unplayedControlSentence(std::string_view code) {
+    if (code == "chart.control.outside")
+        return "The control starts after the last notes of its pattern or outside its bar, so it is never played. Move its line above the notes it shapes.";
+    if (code == "chart.control.ramp_past_end") return "The ramp runs past the end of its pattern. Make the ramp shorter or the pattern longer.";
+    if (code == "chart.velocity.not_carried")
+        return "These notes play at 100, because an @ on an earlier line lasts only to the end of that line. Start each line with its own @.";
+    if (code == "chart.velocity.rest_only") return "The @ is on a line with only rests. Put it at the start of the next line that has notes.";
+    if (code == "chart.mark.short_ignored")
+        return "The mark ' for a short note does nothing on a G or S line. Set len= on the PAT, or write the notes on an M line.";
+    return {};
+}
+
 std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags) {
     const auto rank = [](const std::string& code) {
         const auto& codes = unplayedControlCodes();

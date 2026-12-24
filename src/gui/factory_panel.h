@@ -75,6 +75,7 @@ signals:
     void runDirChanged(const QString& dir);
 
 private:
+    static QString markSentence(const std::string& remark);  // MG-4188: the remark of the record and what to write instead
     QWidget* makeBriefsPage();
     QWidget* makeSheetsPage();
     QWidget* makeSongsPage();

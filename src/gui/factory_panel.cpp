@@ -25,6 +25,7 @@
 
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_notes.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
@@ -536,9 +537,18 @@ void FactoryPanel::songSelected() {
     QString text = n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message);
     for (const auto& r : s.filledRows)  // MG-4253: the notes list the remarks of the scores; a ready song or a rebuild shows them here
         if (!text.contains(qs(r))) text += QLatin1Char('\n') + qs(r);
-    for (const auto& r : s.ignoredMarks)  // MG-4188: marks and options of the chart that had no effect
-        if (!text.contains(qs(r))) text += QLatin1Char('\n') + tr("Mark with no effect: %1").arg(qs(r));
+    // MG-4188: marks and options of the chart that had no effect. The notes text names them by code alone and is compared with
+    // the stored notes file, so the sentence is put in here, where a person reads it.
+    for (const auto& r : s.ignoredMarks) {
+        const QString line = QStringLiteral("\n  - ") + qs(r) + QLatin1Char('\n'), said = markSentence(r);
+        if (text.contains(line)) text.replace(line, QStringLiteral("\n  - ") + said + QLatin1Char('\n'));
+        else text += QLatin1Char('\n') + said;
+    }
     notes_->setPlainText(text);
+}
+
+QString FactoryPanel::markSentence(const std::string& remark) {
+    return tr("Mark with no effect: %1. %2").arg(qs(remark), qs(chart::unplayedControlSentence(remark.substr(0, remark.find(": ")))));
 }
 
 QString FactoryPanel::notesText() const { return notes_->toPlainText(); }
@@ -629,7 +639,7 @@ bool FactoryPanel::rebuildMidi() {
     refreshSongs();
     QString done = tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after));
     for (const auto& row : r.value().filledRows) done += tr(" Warning: %1.").arg(qs(row));  // MG-4253: the notes field keeps them
-    for (const auto& u : r.value().unplayed) done += tr(" Mark with no effect: %1.").arg(qs(u));  // MG-4188
+    for (const auto& u : r.value().unplayed) done += QLatin1Char(' ') + markSentence(u);  // MG-4188
     post(done);
     return true;
 }

@@ -143,6 +143,8 @@ std::string diagnosticLine(const Diagnostic& d);
 // chart.velocity.rest_only, chart.mark.short_ignored. The chart export's summary and `chart lint` both count with this.
 const std::vector<std::string>& unplayedControlCodes();
 bool isUnplayedControlCode(std::string_view code);
+// MG-4188: one sentence for a person about what the mark does not do and what to write instead; "" for any other code.
+std::string unplayedControlSentence(std::string_view code);
 // The warnings of `diags` with an unplayed-control code, sorted by line, then by the code's place in the list.
 std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags);
 
