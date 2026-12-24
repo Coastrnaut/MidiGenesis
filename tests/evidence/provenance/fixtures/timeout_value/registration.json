@@ -1,0 +1,1 @@
+{"note": "synthetic dev fixture for MG-1833", "mock": true, "model_requested": "mock-model-a", "model_pinned": "mock-model-a-20261201", "effort": "high", "timeout_s": 90}
