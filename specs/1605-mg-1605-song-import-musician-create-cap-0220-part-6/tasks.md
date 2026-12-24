@@ -25,9 +25,9 @@ uncommitted; reverted before any commit.
 
 **Independent test**: the planted fault swings the test pass -> fail -> pass.
 
-- [ ] T005 [US2] Apply `planted-one-section` in src/analysis/import_estimate.cpp, rebuild `song_open_check`, run the regex; expect fail at the 3-section check
-- [ ] T006 [US2] Revert with `git checkout -- src/analysis/import_estimate.cpp`, rebuild, rerun the regex; expect pass; `git status` shows no change under src/, tests/ or CMake files
-- [ ] T007 [US2] Write the swing result (fail line, pass after revert) into specs/1605-mg-1605-song-import-musician-create-cap-0220-part-6/quickstart.md under "Result"
+- [x] T005 [US2] Apply `planted-one-section` in src/analysis/import_estimate.cpp, rebuild `song_open_check`, run the regex; expect fail at the 3-section check
+- [x] T006 [US2] Revert with `git checkout -- src/analysis/import_estimate.cpp`, rebuild, rerun the regex; expect pass; `git status` shows no change under src/, tests/ or CMake files
+- [x] T007 [US2] Write the swing result (fail line, pass after revert) into specs/1605-mg-1605-song-import-musician-create-cap-0220-part-6/quickstart.md under "Result"
 
 ## Phase 5: Polish
 

@@ -20,8 +20,8 @@
 ## Phase 1: Setup
 
 - [ ] T001 Record the default outputs before any change: run `studio screen` on `tests/fixtures/screen_modes/` (the cases used by `tests/cli/studio/screen/screen_modes.cmake`) and `score.screen` through `r6_mcp_screen_check`, and keep their bytes as literal expected values in `tests/core_standalone/screen_part2_check.cpp` (byte identity, FR-006)
-- [ ] T002 Create `tests/core_standalone/screen_part2_check.cpp` with a mode switch (`conflict`, `scope`, `terms`, `uncertainty`, `planted`) and synthetic material built in code (an exact copy, a re-rhythmed copy, unrelated music, a 32-bar two-track song with the copied phrase in lead bars 9-12); no files read except the source texts of T020
-- [ ] T003 Register `screen_part2_check` in `tests/originality_screen.cmake` with `mg_test_program(mg_core_tests screen_part2_check core_standalone/screen_part2_check.cpp)`, `target_link_libraries(... PRIVATE mg_studio_cli)` and the five tests `backlog.r8_361.ac01_conflict_observable`, `ac02_selected_scope`, `ac03_surface_terminology`, `ac05_error_uncertainty`, `ac01_planted`, each with PASS `screen_part2_check <mode>: OK`; re-run `cmake --preset windows-msvc-ninja`
+- [x] T002 Create `tests/core_standalone/screen_part2_check.cpp` with a mode switch (`conflict`, `scope`, `terms`, `uncertainty`, `planted`) and synthetic material built in code (an exact copy, a re-rhythmed copy, unrelated music, a 32-bar two-track song with the copied phrase in lead bars 9-12); no files read except the source texts of T020
+- [x] T003 Register `screen_part2_check` in `tests/originality_screen.cmake` with `mg_test_program(mg_core_tests screen_part2_check core_standalone/screen_part2_check.cpp)`, `target_link_libraries(... PRIVATE mg_studio_cli)` and the five tests `backlog.r8_361.ac01_conflict_observable`, `ac02_selected_scope`, `ac03_surface_terminology`, `ac05_error_uncertainty`, `ac01_planted`, each with PASS `screen_part2_check <mode>: OK`; re-run `cmake --preset windows-msvc-ninja`
 
 ## Phase 2: Foundational
 
@@ -42,9 +42,9 @@
 
 - [ ] T009 [US1] Create `include/midigenesis/analysis/detector_comparison.h` and `src/analysis/detector_comparison.cpp` (Qt-free; picked up by the `mg_core` glob): `Result<Json> detectorComparisonJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold)`; expose the anonymous `referenceSong` of `src/analysis/originality_screen.cpp` line 66 as `Composition screenReferenceSong(const ScreenSource&)` in `originality_screen.h` (the old helper calls it) and read every reference through it with per-source entries `{subsystem, detector, version, score, verdict, rule, reason}`, verdict one of match | no_match | unknown | not_applicable
 - [ ] T010 [US1] In `detector_comparison.cpp`, one entry per subsystem with its own existing rule: `near_literal_screen` (the source's outcome from the screen), `invariant_fingerprint` (`compareFingerprints` in `include/midigenesis/analysis/diversity.h`, match when `similarity` >= 0.8, unknown when `known` is false), `representation.interval`, `representation.contour`, `representation.onset` (`compareRepresentations` in `include/midigenesis/analysis/similarity_representations.h`, containment >= threshold as `src/analysis/originality_screen.cpp` lines 589-593), `reference_guard_run` (match when `sharesGuardRun` is true, score null; add `bool sharesGuardRun(const Composition& candidate, const Composition& reference)` to `include/midigenesis/analysis/reference_guard.h` and `src/analysis/reference_guard.cpp` over the existing `sortedKeys`/`windowKey`, the same 16-note per-track rule as `runGuard`'s `reference_run`, which stays unchanged), `factory_likeness` (not_applicable, reason "compares with the factory catalogue through a judge profile"); too few notes gives unknown with a reason
-- [ ] T011 [US1] Conflict per source: `conflict` true when at least one match and one no_match; `match_side` and `no_match_side` list subsystems; unknown and not_applicable take neither side
-- [ ] T012 [US1] With `options.compareDetectors` add key `detector_comparison` to the report in `src/analysis/originality_screen.cpp`; otherwise no key
-- [ ] T013 [US1] Mode `conflict` in `screen_part2_check.cpp`: exact copy all match, no conflict; re-rhythmed copy conflict with `near_literal_screen` on the no_match side and `invariant_fingerprint`, `representation.interval` on the match side; unrelated all no_match
+- [x] T011 [US1] Conflict per source: `conflict` true when at least one match and one no_match; `match_side` and `no_match_side` list subsystems; unknown and not_applicable take neither side
+- [x] T012 [US1] With `options.compareDetectors` add key `detector_comparison` to the report in `src/analysis/originality_screen.cpp`; otherwise no key
+- [ ] T013 [US1] Mode `conflict` in `screen_part2_check.cpp`: exact copy all match, no conflict; re-rhythmed copy conflict with `near_literal_screen` on the no_match side and `invariant_fingerprint`, `representation.interval` on the match side; unrelated all no_match (partial: built and passing, but on the re-rhythmed copy the invariant fingerprint and the interval steps say no_match, since both keep the rhythm; the contour representation and the all_voice and combined screens are the match side; needs a spec wording note)
 
 ## Phase 5: User Story 2 - Screen a chosen part of the song (P2, split MG-2634c)
 
@@ -61,13 +61,13 @@
 
 **Independent test**: `backlog.r8_361.ac03_surface_terminology`
 
-- [ ] T020 [US3] Mode `terms` in `screen_part2_check.cpp`: collect the `studio screen` catalog description and a `cmdScreen` report (in process, as `tests/cli/studio/parity/parity_check.cpp`), the `score.screen` tool row description and a report, a bundle `originality_screen.json` written with the originality screen option, and the `tr("...")` literals of `src/gui/originality_panel.cpp` read as source text (no Qt linked)
+- [ ] T020 [US3] Mode `terms` in `screen_part2_check.cpp`: collect the `studio screen` catalog description and a `cmdScreen` report (in process, as `tests/cli/studio/parity/parity_check.cpp`), the `score.screen` tool row description and a report, a bundle `originality_screen.json` written with the originality screen option, and the `tr("...")` literals of `src/gui/originality_panel.cpp` read as source text (no Qt linked) (partial: every surface but the score.screen report, which is built by the same report code)
 - [ ] T021 [US3] In the same mode require: reports, bundle file and panel contain `kScreenStatement`; descriptions contain "near-literal" and "not a judgement"; no surface contains any of plagiarism-free, plagiarism free, safe to release, legally, cleared, guaranteed original, copyright-free, no infringement (case-insensitive); a failure names the surface
-- [ ] T022 [US3] If a surface fails on main, fix only its wording in that source file (no behaviour change) and note it in the commit
+- [x] T022 [US3] If a surface fails on main, fix only its wording in that source file (no behaviour change) and note it in the commit (the `studio screen` summary did not say "not a judgement"; fixed in bf22827320)
 
 ## Phase 7: Polish
 
-- [ ] T023 Mode `planted` in `screen_part2_check.cpp`: apply the six planted faults above to in-memory copies and print `screen_part2_check planted: OK (6 rejected)` only when each is rejected
+- [ ] T023 Mode `planted` in `screen_part2_check.cpp`: apply the six planted faults above to in-memory copies and print `screen_part2_check planted: OK (6 rejected)` only when each is rejected (partial: faults 1, 2, 4 and 5 are in mode `planted` and as code plants outside the repository; 3 and 6 stay in modes `scope` and `uncertainty`)
 - [ ] T024 Build through the build token and run `ctest -R "^backlog\.r8_361\."` (6 pass) and the regression regex (green); run `ctest --preset agent-ninja-product` because tests/ and CMake files changed
 - [ ] T025 Update `docs/cli/README.md` (screen options) and the ledger notes through the lead; no metric, registry row or CHART input changes
 
