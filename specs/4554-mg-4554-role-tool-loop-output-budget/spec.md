@@ -1,131 +1,108 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: A role's tool loop starts no tool round it cannot afford
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-parts` (part M, MG-4554)
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4554 (MONEY). Ledger AC-1: with too little budget left no tool round is started.
+
+## Words
+
+- **Tool round**: one request to the model that offers the role's tools, so the model may answer with tool calls instead of the role's answer.
+- **Loop output budget**: the output tokens a role's whole tool loop may use (`ProviderBudget::maxLoopOutputTokens`, `include/midigenesis/orchestration/role.h:59`;
+  0 = the per-request allowance times the turns left).
+- **Turn allowance**: the per-request output tokens of the role (`maxOutputTokens`, after the provider's own cap).
+
+**The gap in this version** (read in the code at e38055a034, not reproduced):
+
+- The role tool path (`src/orchestration/roles/role.cpp:475-482`) computes the loop's tokens and gives them only to `LoopBudgetGuard` (:48-100). The guard
+  refuses a send only when nothing is left (`budget.tokens`, :78) and otherwise caps `maxTokens` to what is left (:82), still offering the tools.
+- So with, say, 40 tokens left a tool round is sent: the model starts a tool call, is cut off (`MaxTokens`, counted as truncated), the tokens are paid and the
+  role ends with no answer.
+- The tool loop already has the guard for this (MG-1954: `ToolLoopOptions::outputBudgetTokens` and `minToolCallTokens`, `include/midigenesis/ai/toolloop.h:80-87`):
+  below the minimum it sends the request without tools. No product path sets them (only `src/ai/provider/toolloop.cpp` reads them).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Too little left: the role answers without tools (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+**Why this priority**: a cut-off tool round is paid for and yields nothing.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: core, scripted provider: a role with a loop budget smaller than one turn allowance: the first request offers no tools; the role's
+answer comes from it; one request sent.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a loop budget left below the turn allowance, **When** the role's next request would be sent, **Then** it is sent without tools (one "tools
+   withheld" note in the role's record) and its `maxTokens` is the budget left.
+2. **Given** nothing left, **Then** nothing is sent and the role fails with `budget.tokens` as today.
+3. **Given** a reply that reported no usage, **Then** later requests of that loop are sent without tools (MG-1954 rule).
 
----
+### User Story 2 - Enough left: unchanged (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+**Independent Test**: the existing `core.role_tool_use` rows pass unchanged; a loop budget of several turns runs its tool rounds as today.
 
-[Describe this user journey in plain language]
+### User paths (B13.6)
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+```
+PATH      binary: mg_core_tests role_tool_use_check (core.role_tool_use), new rows with the scripted provider
+INPUT     loop budget 40 tokens, turn allowance 1024; then a budget that runs out after the first tool round
+SEES      the role's answer from a request without tools; record notes "tools withheld"; truncated count 0
+STORED    the role's provenance: calls 1 (or 2), toolCalls as executed, usage summed
+KILL      not applicable (in-memory role call; the durable loop's resume is covered by the plan's durable row)
+NOT       a loop budget of 4 turns: tools offered on every turn (today's rows)
+TEST      core.role_tool_use, gate tier (core)
+```
+```
+PATH      window: studio (offscreen) > composer session with the scripted remote (MockRemote in test_composer_session) and a session budget below one turn
+INPUT     the session's remaining output tokens below the role's turn allowance
+SEES      the session shows the role's answer; no "cut off" note
+STORED    the session's records show the request without tools
+KILL      close at the answer: the record is on disk (MG-494 journal) and reopening does not resend
+NOT       an ample budget: tools offered
+TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswersWithoutTools, new), gate tier, offscreen
+```
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The durable tool loop (`include/midigenesis/workspace/durable_tool_loop.h:60`) on resume: the budget counts replayed turns (as role.cpp does today).
+- A provider without tool use: no change (no tool path).
+- The final turn without tools (MG-1101) is also capped to what is left.
+- The study arms in `src/mcp/studio/studio_roles.cpp` and the tool-safety probes keep their own options (out of scope).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The role tool path MUST give the tool loop its output budget (the same tokens the guard has) and a minimum per tool round.
+- **FR-002**: When the budget left is below that minimum, the request MUST be sent without tools, its `maxTokens` capped to the budget left.
+- **FR-003**: When nothing is left, nothing MUST be sent and the role MUST fail with `budget.tokens` as today.
+- **FR-004**: The role's record MUST note that tools were withheld.
+- **FR-005**: With enough budget, the requests MUST be byte for byte as today.
+- **FR-006**: No resend, no switch of provider, no change of caps.
 
-*Example of marking unclear requirements:*
+### Tests and planted faults
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+| Req | Test (where it runs) | Planted fault |
+|-----|------|------|
+| FR-001, FR-002, FR-004 | `core.role_tool_use` new rows (tests/core_standalone/role_tool_use_check.cpp), core | options not set (today): tools offered with 40 left |
+| FR-003 | the existing row at :330-340 (`budget.tokens`, 1 call) | the loop's own code shown instead |
+| FR-005 | the existing rows unchanged | minimum set above the turn allowance |
+| FR-002 | `backlog.mg_4554.ac01` (test_composer_session, new), offscreen | |
 
-### Key Entities *(include if feature involves data)*
+### Key Entities
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Tool-round minimum**: the output tokens a tool round needs at least.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: With 40 tokens left and a 1024 turn allowance, 0 requests offer tools and 0 replies are cut off.
+- **SC-002**: All existing `core.role_tool_use` rows pass unchanged.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- MG-1954's loop rules are used as built; this feature only wires them into the role path.
+- Same place, other ids: MG-611, MG-1954, MG-1101, MG-1141, MG-832, MG-4535, MG-4558 (part M).
+- Promise texts for converge (A8): none in the user guide today; the role budget note in the AI guide, if any, names `core.role_tool_use`.
