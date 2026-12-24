@@ -44,6 +44,14 @@ mg_apply_flags(merge_song_parts_check)
 add_test(NAME ws.merge_song_parts COMMAND mg_core_tests merge_song_parts_check)
 set_tests_properties(ws.merge_song_parts PROPERTIES PASS_REGULAR_EXPRESSION "merge_song_parts_check: OK")
 
+# MG-1626 (CAP-0227 AC-1): a region merge names every changed note, chord and section that starts before the region and
+# sounds or lasts into it (partial_overlap); items starting inside are taken whole.
+mg_test_program(mg_core_tests partial_overlap_check core_standalone/partial_overlap_check.cpp)
+target_link_libraries(partial_overlap_check PRIVATE mg_core)
+mg_apply_flags(partial_overlap_check)
+add_test(NAME backlog.cap_0227.ac01_partial_overlap_detected COMMAND mg_core_tests partial_overlap_check)
+set_tests_properties(backlog.cap_0227.ac01_partial_overlap_detected PROPERTIES PASS_REGULAR_EXPRESSION "partial_overlap_check: OK" TIMEOUT 300)
+
 # MG-385: three-way conflict contract - rows with base/current/incoming text and allowed options, deterministic over
 # repeats and seeded merges, every choice applied exactly, invalid resolution sets refused, locked rows keep current,
 # no rows without a common ancestor (pure call and a separate-root branch), resolving writes nothing, merge commit.

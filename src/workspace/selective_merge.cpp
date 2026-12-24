@@ -255,6 +255,10 @@ Status applyMergeValue(RevisionEnvelope& e, MergeItemKind kind, const std::strin
 namespace {
 
 bool inRegion(const MergeScope& sc, Tick t) { return !sc.begin || (t >= *sc.begin && t < *sc.end); }
+// MG-1626: starts before the region and still sounds (or lasts) into it; such an item is not taken, it is named.
+bool overlapsRegion(const MergeScope& sc, Tick start, Tick length) {
+    return sc.begin && start < *sc.begin && start + std::max<Tick>(length, 1) > *sc.begin;
+}
 bool trackInScope(const MergeScope& sc, StableId id) {
     return sc.tracks.empty() || std::find(sc.tracks.begin(), sc.tracks.end(), id) != sc.tracks.end();
 }
@@ -823,7 +827,16 @@ Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnve
                                       (std::find(removeTracks.begin(), removeTracks.end(), b.noteTrack) != removeTracks.end() ||
                                        (wholeTracks.count(b.noteTrack) && !C.tracks.count(b.noteTrack)));
         if (!in && leftRemovedTrack) leftBehind.insert(id);
-        if (!in && !leftRemovedTrack) continue;
+        if (!in && !leftRemovedTrack) {
+            // MG-1626: a changed note that starts before the region and sounds into it is named, never cut or taken.
+            if (!(i == c)) {
+                bool partial = false;
+                for (const MergeValue* v : {&b, &c, &i})
+                    if (v->note && trackInScope(scope, v->noteTrack) && overlapsRegion(scope, v->note->start, v->note->duration)) partial = true;
+                if (partial) out.leftOut.push_back({"note:" + std::to_string(id), "partial_overlap"});
+            }
+            continue;
+        }
         // MG-3557: a note that is in a whole track there comes with that track. Here it stays, unless it is another note with that number.
         if (i.note && wholeTracks.count(i.noteTrack)) continue;
         if (c.note && wholeTracks.count(c.noteTrack)) continue;
@@ -858,7 +871,12 @@ Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnve
         for (Tick t : keys) {
             const MergeValue b = chordValue(B, t), c = chordValue(C, t), i = chordValue(I, t);
             if (!(scope.chords || wholeSong) || !inRegion(scope, t)) {
-                outsideScope(MergeItemKind::Chord, std::to_string(t), b, c, i);
+                bool partial = false;  // MG-1626: a chord in scope that starts before the region and lasts into it
+                if (scope.chords && !(i == c))
+                    for (const MergeValue* v : {&b, &c, &i})
+                        if (v->chord && overlapsRegion(scope, v->chord->start, v->chord->duration)) partial = true;
+                if (partial) out.leftOut.push_back({"chord:" + std::to_string(t), "partial_overlap"});
+                else outsideScope(MergeItemKind::Chord, std::to_string(t), b, c, i);
                 continue;
             }
             const bool locked = (c.chord && c.chord->locked) || locks.regionCovers(0, t, kRegionChords);
@@ -872,7 +890,16 @@ Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnve
         for (int bar : keys) {
             const MergeValue b = sectionValue(B, bar), c = sectionValue(C, bar), i = sectionValue(I, bar);
             if (!(scope.sections || wholeSong) || !inRegion(scope, current.score.timeMap.barToTick(bar))) {
-                outsideScope(MergeItemKind::Section, std::to_string(bar), b, c, i);
+                bool partial = false;  // MG-1626: a section in scope that starts before the region and lasts into it
+                if (scope.sections && !(i == c))
+                    for (const MergeValue* v : {&b, &c, &i})
+                        if (v->section) {
+                            const Tick from = current.score.timeMap.barToTick(v->section->startBar);
+                            const Tick to = current.score.timeMap.barToTick(v->section->startBar + v->section->bars);
+                            if (overlapsRegion(scope, from, to - from)) partial = true;
+                        }
+                if (partial) out.leftOut.push_back({"section:" + std::to_string(bar), "partial_overlap"});
+                else outsideScope(MergeItemKind::Section, std::to_string(bar), b, c, i);
                 continue;
             }
             if (auto s = decide(MergeItemKind::Section, std::to_string(bar), b, c, i, c.section && c.section->locked); !s.ok()) return s.error();
