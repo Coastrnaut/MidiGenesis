@@ -61,6 +61,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(backlog.r8_027.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
+    # MG-1310 (CAP-0024 AC-1): after "Delete words" and a close, the deleted request's words are only in the song's stored
+    # drafts (byte scan of the database and its write-ahead log); a planted UI-only delete must be caught.
+    mg_test_program(mg_studio_tests mg1310_erase_bytes "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg1310_erase_bytes_test.cpp")
+    target_link_libraries(mg1310_erase_bytes PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Sql)
+    set_target_properties(mg1310_erase_bytes PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg1310_erase_bytes)
+    add_test(NAME backlog.cap_0024.ac01_erased_words_absent_db_wal COMMAND mg_studio_tests mg1310_erase_bytes)
+    set_tests_properties(backlog.cap_0024.ac01_erased_words_absent_db_wal PROPERTIES PASS_REGULAR_EXPRESSION "mg1310_erase_bytes: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
     # MG-2562 (extends MG-545) backlog.r8_289.ac01: panning a dense chord passage (real wheel events, real paint path) stays
     # within the 100 ms budget at p95; writes mg2562_pan_dense_chord.json into the working folder. RUN_SERIAL: it times.
     mg_test_program(mg_studio_tests mg2562_pan_dense_chord "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2562_pan_dense_chord_test.cpp")
