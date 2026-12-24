@@ -57,6 +57,9 @@ Lead decisions, reversible; the shown text waits for the owner's yes.
   (as today for a paid unsaved answer). After a crash the musical result is there; the raw text is not.
 - Q: With transcripts on? → A: The answer, redacted, goes into the encrypted transcript store tied to its call record. The raw stream is
   not kept in either case (it holds the same text and more).
+- Q: The AI verbs panel names the file that holds a kept answer (keptReplyPlace, src/gui/ai_verb_panel.cpp:384). What does it say now?
+  → A: Its existing "the text is only in this window" sentence (ai_verb_panel.h:66), never a file; with transcripts on, that it is kept
+  encrypted. No new sentence beyond FR-007.
 - Q: What about files already written by earlier versions? → A: They are not deleted by this feature (deleting a person's files is the
   owner's call). The privacy page names the folder so the person can delete them; a later id may offer removal.
 
