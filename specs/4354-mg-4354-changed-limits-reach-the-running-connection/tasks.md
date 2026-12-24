@@ -30,7 +30,7 @@
 
 - [ ] T007 [US1] tests/gui/test_mg4354_limits_at_once.cpp: `loweredRequestLimitHoldsAtOnce`, `loweredTokenLimitHoldsAtOnce`, `limitLoweredWhileASongIsMade`, `raisedLimitSendsAgain`, `aiVerbFollowsTheLoweredLimit`, and the first again for Compose and for the composer's session; each reads the message too (FR-001 to FR-003)
 - [ ] T008 [US1] tests/gui/test_mg4354_limits_at_once.cpp: `raisedOutputLimitWaitsForTheNextSong`, `changedLimitAsksNoConsent`, `stricterOfTwoRequestLimitsHolds` (FR-003a, FR-003b, FR-004)
-- [ ] T009 [US1] include/midigenesis/qt/consent.h, src/qt/consent.cpp: with a source no request count of its own; the output limit of one request is the smaller of the song's start and now; the check of the grant and of a withdrawn consent unchanged (FR-005); tests/qt/test_consent_gate.cpp stays green without a source
+- [ ] T009 [US1] src/qt/provider_factory.cpp: with a source the consent check gets no request limit and no output limit of its own; the budget layer checks both (src/ai/keys/budget.cpp); the check of the grant and of a withdrawn consent unchanged (FR-005); tests/qt/test_consent_gate.cpp stays green without a source
 - [ ] T010 [US1] src/gui/ai_connection.cpp: source and count for the Create page and the AI verbs
 - [ ] T011 [US1] src/gui/mainwindow.cpp: source for Compose (both ways) and the composer's session; the request check of its own in `composeWithProvider` goes, the check of a withdrawn consent stays
 - [ ] T012 [US1] src/gui/mainwindow.cpp, src/gui/ai_connection.cpp: the sentence for a lowered output limit, contracts/limits-at-once.md row 3
@@ -68,9 +68,9 @@
 
 **Independent Test**: test_provider_parameters, test_provider_parameters_panel.
 
-- [ ] T019 [US5] tests/qt/test_provider_parameters.cpp and tests/gui/test_provider_parameters_panel.cpp: `contextRefusedForAChosenLimit`, `automaticLimitIsNamed`, `applyLeavesTheOtherLimits`, `appliedOnlyWhenStored`; tests/gui/test_ai_connection_wiring.cpp: `connectingNamesTheChangedLimits` (FR-008, FR-013 to FR-016)
+- [ ] T019 [US5] tests/qt/test_provider_parameters.cpp and tests/gui/test_provider_parameters_panel.cpp: `contextRefusedForAChosenLimit`, `automaticLimitIsNamed`, `applyLeavesTheOtherLimits`, `appliedOnlyWhenStored`; tests/gui/test_mg4354_limits_at_once.cpp: `connectingNamesTheChangedLimits` (FR-008, FR-013 to FR-016)
 - [ ] T020 [US5] include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp: the refusal; the list of changed limits (name, old, new) in the result of applying and of connecting
-- [ ] T021 [US5] src/gui/provider_parameters_panel.cpp, src/gui/connect_claude_dialog.cpp, src/gui/ai_connection.cpp: the messages of contracts/limits-at-once.md
+- [ ] T021 [US5] src/gui/provider_parameters_panel.cpp, src/qt/claude_connect_service.cpp, src/gui/ai_connection.cpp, src/gui/ai_settings_page.cpp: the messages of contracts/limits-at-once.md
 
 ## Phase 8: Polish
 

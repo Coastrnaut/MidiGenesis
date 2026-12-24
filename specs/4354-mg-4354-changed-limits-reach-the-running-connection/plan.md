@@ -60,7 +60,7 @@ specs/4354-mg-4354-changed-limits-reach-the-running-connection/
 ```text
 include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp   a source of limits read before each request; a count shared with the window
 include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   both handed through the chain options
-include/midigenesis/qt/consent.h, src/qt/consent.cpp      no count and no request limit of its own where a source exists
+src/qt/provider_factory.cpp                                the consent check gets no limits of its own where a source exists
 src/gui/mainwindow.cpp, mainwindow.h                      the one function that reads all limits; Compose and the composer's session use it
 src/gui/ai_connection.cpp, ai_connection.h                window counts for the Create page and the AI verbs; the comparison of a kept connection
 include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp   the refusal and the notices about changed limits
