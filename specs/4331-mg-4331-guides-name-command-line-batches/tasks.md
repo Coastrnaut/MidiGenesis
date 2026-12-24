@@ -35,8 +35,8 @@ None.
 
 ## Phase 5: Polish
 
-- [ ] T005 Planted fault `planted-4331-sentence-missing.patch`: exactly `docs.command_line_batches` fails, docs/guides/privacy-security.md
-- [ ] T006 Planted fault `planted-4331-command-line-follows-mode.patch`: exactly the rows of T004 fail, src/cli_ws/factory_host.cpp
+- [X] T005 Planted fault `planted-4331-sentence-missing.patch`: exactly `docs.command_line_batches` fails, docs/guides/privacy-security.md (reader PL, 2026-12-24: plant log spec-handover/MG-4331-plants-run-2026-12-24/planted-4331-sentence-missing.log: only docs.command_line_batches fails; baseline-3ad58188.log 2 of 2 passed)
+- [X] T006 Planted fault `planted-4331-command-line-follows-mode.patch`: exactly the rows of T004 fail, src/cli_ws/factory_host.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4331-plants-run-2026-12-24/planted-4331-command-line-follows-mode.log: only cli.factory_auto_usage fails, on its four MG-4331 offline and local rows; baseline-3ad58188.log 2 of 2 passed)
 - [ ] T007 The tests of the changed areas and of lists, guides and rules pass with current programs; no file under src/, include/ or tools/ changed for this feature (FR-003, FR-005), tests/song_album_guide.cmake
 
 ## Dependencies & Execution Order

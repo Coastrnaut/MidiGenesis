@@ -37,10 +37,10 @@ None.
 
 ## Phase 5: Polish
 
-- [ ] T009 Planted fault `planted-4438-page-old-promise.patch` (the old sentences without a provider): exactly `receiverFollowsTheProvider` and `backlog.r8_082.ac01` fail, src/ai/consent/
+- [X] T009 Planted fault `planted-4438-page-old-promise.patch` (the old sentences without a provider): exactly `receiverFollowsTheProvider` and `backlog.r8_082.ac01` fail, src/ai/consent/ (reader PL, 2026-12-24: plant log spec-handover/MG-4438-plants-run-2026-12-24/planted-4438-page-old-promise-2026-12-24.log (the valid rerun of the corrected copy): only backlog.mg_4318.receiver_follows_the_provider and backlog.r8_082.ac01 fail; baseline-b0ed34b1.log 3 of 3 passed)
 
-- [ ] T003 Planted fault `planted-4438-old-promise.patch` (the old text of **Offline**): exactly T001's case fails, src/gui/panels.cpp
-- [ ] T004 Planted fault `planted-4438-local-only-silent.patch` (**Local only** without the sentence): exactly T001's case fails, src/gui/panels.cpp
+- [X] T003 Planted fault `planted-4438-old-promise.patch` (the old text of **Offline**): exactly T001's case fails, src/gui/panels.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4438-plants-run-2026-12-24/planted-4438-old-promise.log: only tooltipsNameTheBatchThatGoesOn fails; baseline-b0ed34b1.log 3 of 3 passed)
+- [X] T004 Planted fault `planted-4438-local-only-silent.patch` (**Local only** without the sentence): exactly T001's case fails, src/gui/panels.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4438-plants-run-2026-12-24/planted-4438-local-only-silent.log: only tooltipsNameTheBatchThatGoesOn fails; baseline-b0ed34b1.log 3 of 3 passed)
 - [X] T005 The tests of the changed areas and of lists, guides and rules pass with current programs; the change of the program holds only texts (FR-003, SC-003), tests/gui/test_unchosen_network_mode.cpp (reader tick02, 2026-12-24: gate 2 test-product.log, test_unchosen_network_mode, test_mg4318_settings_keep_newer, backlog.r8_082.ac01, core.privacy_summary, test_privacy, governance.provider_privacy and docs.guide_privacy_security Passed)
 
 ## Dependencies & Execution Order

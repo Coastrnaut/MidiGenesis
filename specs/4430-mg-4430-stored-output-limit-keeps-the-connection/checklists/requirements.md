@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 to FR-007 each have a scenario (spec.md:50-55, 70-74, 91-97); FR-008 has SC-004, FR-009 is a named page.
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Keeping, telling, saving other settings (spec.md:38-97).
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; no mg4430 test in gate 1's log (converge.md:19-23 open)
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; no mg4430 test in gate 1's log (converge.md:19-23 open) (reader R167, 2026-12-24: right; SC-001..004 passed in gate 2 per converge.md:23-27, 6 plants each red in spec-handover/MG-4430-plants-run-2026-12-24/results.tsv:2-7)
 - [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): As the first box; `docs/guides/ai-composer.md` is a public page, not a detail of the code.
 
 ## Notes
