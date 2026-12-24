@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/metrics_batch.h"
 
 #include <algorithm>
+#include <map>
 #include <atomic>
 #include <ostream>
 #include <set>
@@ -240,6 +241,70 @@ std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::stri
         out += "\n";
     }
     return out;
+}
+
+// ---------------------------------------------------------------- MG-2998 coverage report
+
+std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*>& rows) {
+    const auto& registry = metricRegistry();
+    std::vector<CoverageLine> out;
+    out.reserve(registry.size());
+    for (std::size_t i = 0; i < registry.size(); ++i) {
+        CoverageLine line;
+        line.metric = registry[i].id;
+        line.failureCondition = registry[i].unknownWhen;
+        std::map<std::string, std::uint64_t> reasons;
+        for (const BatchRow* r : rows) {
+            if (!r->ok()) {
+                ++line.notScored;
+            } else if (i < r->statuses.size() && r->statuses[i] == "known") {
+                ++line.eligible;
+            } else {
+                ++line.missing;
+                ++reasons[i < r->statuses.size() ? r->statuses[i] : std::string("not scored")];
+            }
+        }
+        for (const auto& [reason, count] : reasons)  // map order: the smaller text wins a tie
+            if (count > line.topReasonCount) {
+                line.topReason = reason;
+                line.topReasonCount = count;
+            }
+        out.push_back(std::move(line));
+    }
+    return out;
+}
+
+std::string metricsBatchCoverageText(const std::vector<CoverageLine>& lines, const std::string& scorerSha256, std::uint64_t rows,
+                                     std::string_view unit) {
+    std::string out = std::string("# ") + kMetricsBatchCoverageSchema + "\n# scorer_sha256 " + scorerSha256 + "\n# rows " +
+                      std::to_string(rows) + " " + std::string(unit) + "\n";
+    out += "metric\teligible\tmissing\tnot_scored\tfailure_condition\ttop_reason\ttop_reason_count\n";
+    for (const auto& l : lines)
+        out += cell(l.metric) + "\t" + std::to_string(l.eligible) + "\t" + std::to_string(l.missing) + "\t" + std::to_string(l.notScored) +
+               "\t" + cell(l.failureCondition) + "\t" + cell(l.topReason) + "\t" + std::to_string(l.topReasonCount) + "\n";
+    return out;
+}
+
+Status validateCoverage(const std::vector<CoverageLine>& lines, const std::vector<const BatchRow*>& rows) {
+    const auto& registry = metricRegistry();
+    const auto expected = metricsBatchCoverage(rows);
+    if (lines.size() != registry.size())
+        return Status::fail("coverage.lines", std::to_string(lines.size()) + " lines for " + std::to_string(registry.size()) + " metrics");
+    const std::uint64_t n = rows.size();
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        const auto& l = lines[i];
+        if (l.metric != registry[i].id) return Status::fail("coverage.order", "line " + std::to_string(i) + " is " + l.metric + ", not " + registry[i].id);
+        if (l.eligible + l.missing + l.notScored != n)
+            return Status::fail("coverage.sum", l.metric + ": eligible + missing + not scored is not " + std::to_string(n));
+        const auto& e = expected[i];
+        if (l.eligible != e.eligible || l.missing != e.missing || l.notScored != e.notScored)
+            return Status::fail("coverage.recount", l.metric + ": the counts disagree with the table's rows");
+        if (l.failureCondition.empty() || l.failureCondition != e.failureCondition)
+            return Status::fail("coverage.condition", l.metric + ": the failure condition is blank or not the registry's");
+        if (l.topReason != e.topReason || l.topReasonCount != e.topReasonCount)
+            return Status::fail("coverage.reason", l.metric + ": the top reason disagrees with the rows");
+    }
+    return okStatus();
 }
 
 // ---------------------------------------------------------------- MG-3708 drum-part mode

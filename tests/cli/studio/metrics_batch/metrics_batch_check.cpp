@@ -8,6 +8,9 @@
 //   mg_core_tests metrics_batch_check fixture <dir>                      (writes the synthetic songs kit.mgproj, bass.mgproj, short.mgproj)
 //   mg_core_tests metrics_batch_check extract <song> <dir> [<map>] [<bars>]  (each part-mode extract saved as <dir>/<k>.mgproj;
 //                                                                         prints "extracts K partial P dropped D")
+//   MG-2998 coverage report:
+//   mg_core_tests metrics_batch_check coverage-units <dir>    (five entries: three songs with chords, one without, one missing)
+//   mg_core_tests metrics_batch_check coverage-planted <dir>  (four planted reports, each rejected by validateCoverage)
 // A part-mode table (header column 5 is `part`) is checked by `table` too; its expect lines may name the window:
 // `<file cell><TAB><window><TAB><json>`.
 // expect.tsv lines: `<file cell><TAB><analyze --all JSON path>` for a scored row, or `<file cell><TAB>error: <reason>` for a
@@ -418,6 +421,144 @@ void descriptives() {
     std::printf("descriptives: done\n");
 }
 
+// ---------------------------------------------------------------- MG-2998 coverage report
+
+// A C-major song of four bars with a melody and a bass, and a chord map (C, F, G, C) when `chords`.
+Composition coverageSong(bool chords) {
+    Composition c;
+    c.title = chords ? "MG-2998 with chords" : "MG-2998 without chords";
+    c.timeMap = TimeMap(480);
+    c.timeMap.setTempo(0, 100.0);
+    Track mel;
+    mel.id = c.allocateId();
+    mel.name = "Melody";
+    mel.role = TrackRole::Lead;
+    Track bass;
+    bass.id = c.allocateId();
+    bass.name = "Bass";
+    bass.role = TrackRole::Bass;
+    bass.channel = 1;
+    const int roots[] = {0, 5, 7, 0};
+    const int mels[] = {64, 65, 67, 72, 69, 71, 74, 72};
+    for (int bar = 0; bar < 4; ++bar) {
+        for (int k = 0; k < 4; ++k) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = Tick(bar) * 1920 + Tick(k) * 480;
+            n.duration = 480;
+            n.pitch = mels[(bar * 4 + k) % 8];
+            n.velocity = 90;
+            mel.notes.push_back(n);
+        }
+        Note b;
+        b.id = c.allocateId();
+        b.start = Tick(bar) * 1920;
+        b.duration = 1920;
+        b.pitch = 36 + roots[bar];
+        b.velocity = 80;
+        bass.notes.push_back(b);
+        if (chords) {
+            ChordEvent ch;
+            ch.start = Tick(bar) * 1920;
+            ch.duration = 1920;
+            ch.root = roots[bar];
+            ch.pitchClasses = {roots[bar], (roots[bar] + 4) % 12, (roots[bar] + 7) % 12};
+            ch.symbol = bar == 1 ? "F" : bar == 2 ? "G" : "C";
+            c.chords.push_back(ch);
+        }
+    }
+    c.tracks.push_back(mel);
+    c.tracks.push_back(bass);
+    return c;
+}
+
+std::vector<mg::analysis::BatchRow> coverageRows(const std::string& dir) {
+    using namespace mg::analysis;
+    std::filesystem::create_directories(dir);
+    std::vector<BatchEntry> entries;
+    for (int k = 1; k <= 3; ++k) {
+        const std::string name = "with" + std::to_string(k) + ".mgproj";
+        EXPECT(saveProject(dir + "/" + name, coverageSong(true)).ok(), "write " + name);
+        entries.push_back({name, std::filesystem::path(dir) / name});
+    }
+    EXPECT(saveProject(dir + "/without.mgproj", coverageSong(false)).ok(), "write without.mgproj");
+    entries.push_back({"without.mgproj", std::filesystem::path(dir) / "without.mgproj"});
+    entries.push_back({"missing.mgproj", std::filesystem::path(dir) / "missing.mgproj"});
+    std::vector<BatchRow> rows;
+    for (const auto& e : entries) rows.push_back(scoreBatchEntry(e, ""));
+    return rows;
+}
+
+std::vector<const mg::analysis::BatchRow*> pointers(const std::vector<mg::analysis::BatchRow>& rows) {
+    std::vector<const mg::analysis::BatchRow*> out;
+    for (const auto& r : rows) out.push_back(&r);
+    return out;
+}
+
+void coverageUnits(const std::string& dir) {
+    using namespace mg::analysis;
+    const auto rows = coverageRows(dir);
+    const auto ptrs = pointers(rows);
+    EXPECT(rows.size() == 5 && !rows[4].ok(), "the missing file's row failed");
+    const auto lines = metricsBatchCoverage(ptrs);
+    const auto& registry = metricRegistry();
+    EXPECT(lines.size() == registry.size(), "one line per registered metric");
+    bool seen = false;
+    for (std::size_t i = 0; i < lines.size() && i < registry.size(); ++i) {
+        const auto& l = lines[i];
+        EXPECT(l.metric == registry[i].id, "registry order at " + std::to_string(i));
+        EXPECT(l.eligible + l.missing + l.notScored == 5, l.metric + ": the counts add up to 5");
+        EXPECT(l.notScored == 1, l.metric + ": the missing file is not scored");
+        EXPECT(!l.failureCondition.empty() && l.failureCondition == registry[i].unknownWhen, l.metric + ": failure condition verbatim");
+        EXPECT((l.missing == 0) == (l.topReason.empty() && l.topReasonCount == 0), l.metric + ": top reason empty exactly when nothing is missing");
+        if (l.metric == "harmony.chord_tone_duration") {
+            seen = true;
+            EXPECT(l.eligible == 3 && l.missing == 1 && l.notScored == 1,
+                   "chord_tone_duration: eligible " + std::to_string(l.eligible) + " missing " + std::to_string(l.missing) + " not scored " +
+                       std::to_string(l.notScored) + " (want 3 1 1)");
+            EXPECT(l.failureCondition == "no chord map, or no pitched note overlaps a chord", "chord_tone_duration condition: " + l.failureCondition);
+            EXPECT(l.topReason.find("no chord map") != std::string::npos && l.topReasonCount == 1, "chord_tone_duration reason: " + l.topReason);
+        }
+    }
+    EXPECT(seen, "harmony.chord_tone_duration is registered");
+    EXPECT(validateCoverage(lines, ptrs).ok(), "the real report is valid");
+    const std::string text = metricsBatchCoverageText(lines, "abc", 5, "songs");
+    EXPECT(text.rfind("# mg.metrics_batch.coverage/1\n# scorer_sha256 abc\n# rows 5 songs\n"
+                      "metric\teligible\tmissing\tnot_scored\tfailure_condition\ttop_reason\ttop_reason_count\n", 0) == 0,
+           "the report's header lines");
+    std::size_t lineCount = 0;
+    for (char ch : text) lineCount += ch == '\n';
+    EXPECT(lineCount == 4 + registry.size(), "one text line per metric");
+    std::printf("coverage-units: %zu metrics\n", lines.size());
+}
+
+void coveragePlanted(const std::string& dir) {
+    using namespace mg::analysis;
+    const auto rows = coverageRows(dir);
+    const auto ptrs = pointers(rows);
+    const auto real = metricsBatchCoverage(ptrs);
+    EXPECT(validateCoverage(real, ptrs).ok(), "the real report is valid");
+    std::size_t target = 0;  // the chord-tone metric: eligible and missing differ there
+    for (std::size_t i = 0; i < real.size(); ++i)
+        if (real[i].metric == "harmony.chord_tone_duration") target = i;
+    std::vector<std::vector<CoverageLine>> planted(4, real);
+    planted[0][target].eligible += 1;                                            // a sum off by one
+    std::swap(planted[1][target].eligible, planted[1][target].missing);          // counts disagree with the rows
+    planted[2][target].failureCondition.clear();                                 // a blank failure condition
+    planted[3].erase(planted[3].begin() + static_cast<std::ptrdiff_t>(target));  // a dropped metric line
+    int rejected = 0;
+    for (std::size_t k = 0; k < planted.size(); ++k) {
+        const auto v = validateCoverage(planted[k], ptrs);
+        if (!v.ok()) {
+            ++rejected;
+            std::printf("planted %zu rejected: %s\n", k + 1, v.error().code.c_str());
+        } else {
+            fail("planted report " + std::to_string(k + 1) + " was accepted");
+        }
+    }
+    if (!failures) std::printf("metrics_batch_check: OK coverage-planted (%d rejected)\n", rejected);
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
@@ -436,9 +577,14 @@ MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
         fixture(argv[2]);
     } else if (mode == "extract" && argc >= 4 && argc <= 6) {
         extract(argv[2], argv[3], argc > 4 ? argv[4] : "", argc > 5 ? argv[5] : "");
+    } else if (mode == "coverage-units" && argc == 3) {  // MG-2998
+        coverageUnits(argv[2]);
+        if (!failures) std::printf("metrics_batch_check: OK coverage-units\n");
+    } else if (mode == "coverage-planted" && argc == 3) {
+        coveragePlanted(argv[2]);
     } else {
         std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>] | part-units |"
-                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>]\n");
+                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>] | coverage-units <dir> | coverage-planted <dir>\n");
         return 2;
     }
     if (failures) {

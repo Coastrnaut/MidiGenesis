@@ -5,6 +5,7 @@
 // changes no metric. Values are diagnostics, never quality judgements. Qt-free; file reads only (the song loader).
 // Contract: specs/3703-mg-3703-studio-metrics-batch/contracts/cli.md.
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -75,6 +76,24 @@ std::string metricsBatchScorerSha256();
 
 // The tab-separated table (header and one line per row, '\n' line ends; tab, CR and LF inside a cell become spaces).
 std::string metricsBatchTable(const std::vector<BatchRow>& rows, const std::string& scorerSha256);
+
+// MG-2998: the per-metric coverage report of a batch (`--coverage FILE`, schema mg.metrics_batch.coverage/1). Each row
+// (a song, or a window in drum-part window mode) counts once per registered metric: eligible (a known value), missing
+// (scored, value unknown; its explanation tallied) or not scored (the row failed). The failure condition is the
+// registry's recorded unknown condition, verbatim. Read-only over the rows: the table is unchanged.
+inline constexpr const char* kMetricsBatchCoverageSchema = "mg.metrics_batch.coverage/1";
+struct CoverageLine {
+    std::string metric;
+    std::uint64_t eligible = 0, missing = 0, notScored = 0;
+    std::string failureCondition, topReason;  // topReason: most frequent explanation, ties by the smaller text; "" when missing is 0
+    std::uint64_t topReasonCount = 0;
+};
+std::vector<CoverageLine> metricsBatchCoverage(const std::vector<const BatchRow*>& rows);
+std::string metricsBatchCoverageText(const std::vector<CoverageLine>& lines, const std::string& scorerSha256, std::uint64_t rows,
+                                     std::string_view unit);
+// Refuses a report whose lines do not follow the registry order one per metric, whose counts do not add up to the row
+// count or disagree with a recount from the rows, or whose failure condition is blank or not the registry's.
+Status validateCoverage(const std::vector<CoverageLine>& lines, const std::vector<const BatchRow*>& rows);
 
 // ---------------------------------------------------------------- MG-3708 drum-part mode
 // Contract: specs/3708-mg-3708-groove-drum-reference/contracts/batch-part-mode.md. Reporting only: the extract is scored

@@ -2246,6 +2246,13 @@ target_link_libraries(metrics_batch_check PRIVATE mg_core)
 mg_apply_flags(metrics_batch_check)
 add_test(NAME core.metrics_batch_units COMMAND mg_core_tests metrics_batch_check units)
 set_tests_properties(core.metrics_batch_units PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK" TIMEOUT 300)
+# MG-2998: the per-metric coverage report of a batch (counts, failure condition, top reason; four planted reports).
+add_test(NAME backlog.mg_2998.ac01_eligible_missing_condition
+         COMMAND mg_core_tests metrics_batch_check coverage-units "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_units")
+set_tests_properties(backlog.mg_2998.ac01_eligible_missing_condition PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-units" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.ac01_planted
+         COMMAND mg_core_tests metrics_batch_check coverage-planted "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_planted")
+set_tests_properties(backlog.mg_2998.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-planted [(]4 rejected[)]" TIMEOUT 300)
 # Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
 #   core.r7_smf_dump core.r7_smf_write
 mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write
