@@ -133,7 +133,9 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 
 ## Assumptions
 
-- MG-1954's loop rules are used as built; this feature only wires them into the role path.
+- MG-1954's rule withholds tools also after any reply without usage, and today it has no switch for that. The plan therefore adds one option to the tool loop
+  (default as today, so every other caller keeps MG-1954 unchanged). For the role path only, this changes MG-1954's behaviour: a reply without usage no
+  longer withholds the tools; only tokens left below one turn do.
 - Same place, other ids: MG-611, MG-1954, MG-1101, MG-1141, MG-832, MG-4535, MG-4558 (part M).
 - Promise texts for converge (A8): the sentence of FR-008 in the AI guide's "Budgets" note (docs/guides/ai-composer.md:964-968); tests `docs.mg_4554_budget_text`
   and `core.role_tool_use`.
