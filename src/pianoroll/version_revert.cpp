@@ -123,6 +123,10 @@ Result<RevertResult> revertVersion(DocumentBridge& bridge, std::string_view base
         if (code == "pianoroll.track_locked" || code == "pianoroll.note_locked") return refusal("ws.service.locked", undone.error().message);
         return undone.error();
     }
+    // The service does not check region locks for a person's edit (the editing tools do), so the revert checks them
+    // itself against the current song: material inside a region lock is never changed (spec Edge Cases and the locked refusal of the FRs).
+    if (const auto hit = regionLockViolations(bridge.score(), undone->song); !hit.empty())
+        return refusal("ws.service.locked", "the revert would change material inside " + hit.front());
     auto committed = bridge.edit(std::move(undone->song), label + " (" + rec.id.str() + ")");
     if (!committed.ok()) return committed.error();
     RevertResult out;
