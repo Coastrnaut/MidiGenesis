@@ -1068,8 +1068,6 @@ void takenUpMode() {
         store.fault = Fault::None;
         EXPECT(r.code != 0 && waits(name) == w.id && attempts(name).size() == 1, name + ": the plan goes on waiting: " + describe(r));
 
-        const auto dry = run(again(name, "plan", {"--dry-run"}));
-        EXPECT(dry.code == 0 && dry.result()["plan"]["taken_up"].asBool() && waits(name) == w.id, name + ": --dry-run shows it and stores nothing: " + describe(dry));
         const auto prompt = run(again(name, "plan", {"--provider", mockScript(name, {otherPlan()}), "--plan-prompt", "4"}));
         EXPECT(prompt.code == 2 && prompt.errCode() == "studio.usage.plan_prompt" && waits(name) == w.id, name + ": --plan-prompt can't change it: " + describe(prompt));
         EXPECT(run(again(name, "brief")).code == 0 && waits(name) == w.id, name + ": --until brief takes nothing up");
@@ -1077,6 +1075,13 @@ void takenUpMode() {
         EXPECT(fresh.code == 7 && fresh.errCode() == "studio.song.exists" && waits(name) == w.id, name + ": without --resume as before: " + describe(fresh));
         EXPECT(attempts(name).size() == 1, name + ": none of these sent anything");
         expectTakenUp(run(again(name, "plan")), name, w.id, 1);
+    }
+    {  // A dry run shows the same (the program gives it a scratch copy of the song; here it has a song of its own).
+        const std::string name = "taken-dry";
+        const auto w = waitingSong(name);
+        const auto dry = run(again(name, "plan", {"--dry-run"}));
+        EXPECT(dry.env["dry_run"].asBool(), name + ": a dry run: " + dry.out);
+        expectTakenUp(dry, name, w.id, 1);
     }
     {  // A refused plan that the person repaired in the studio is a stored plan now.
         const std::string name = "taken-repaired";
