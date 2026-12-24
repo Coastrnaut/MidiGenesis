@@ -3,7 +3,7 @@
 **Answer: I would not accept it yet; I would ask for a major revision.** The work under it is careful and unusually open about its faults. But the
 abstract promises more than the results show, and the paper is still a project log. What matters most:
 
-1. **The main number has a cause that the paper does not name.** 1,766 of 3,376 control lines had no effect, in a simulation. Our guides did
+1. **The main number may be partly our own doing, and the paper does not say so.** 1,766 of 3,376 control lines had no effect, in a simulation. Our guides did
    not tell the model where such a line must stand, and our own example chart for the industrial songs shows one in a place where it is lost. (2)
 2. **The metric audit says how often, not how much.** The planned measure of size is missing. The median change is +0.24 of 100 points for the
    velocity edit and -0.01 for the octave move, and no edited chart passes 90. (3)
@@ -74,7 +74,7 @@ not define 17 of the 50 kinds of directive.
 - The list of what is not claimed (103-110), and failed rows counted as failures; C5 gets "no verdict", not 0%.
 - The no-op edit as a noise check (996 of 996 rows exactly zero), and one plain sentence for each edit that could not run.
 - Named counts for the first replies (Table 1) and every known intervention by song (Table 2).
-- The 400 songs rebuilt on a gated build with equal bytes, and the open list of silent cases (180).
+- The 400-song comparison repeated on a gated build with the same result, the one refused song named, and the open list of silent cases (180).
 - The hook result (0 of 97 kept), and the lock after a failed cell called an exception to our own rule (843).
 - The design-only parts: 5.4 and 6 say in the heading that nothing has run, and Section 6 gives no result. I saw no table whose numbers contradict its text (finding 9 is about a line below Table 3).
 
