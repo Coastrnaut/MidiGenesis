@@ -1,7 +1,7 @@
 # Converge: MG-3986
 
-Read on 2026-12-23 at the commit that adds this file. Judged by reading the code and the assertion. Nothing was built or run for it; T019 and
-T020 are open. PE = `tests/core_standalone/plan_edit_check.cpp`, BK = `tests/cli/studio/song/brief_key_check.cpp`, FT =
+Read on 2026-12-23 at the commit that adds this file. Judged by reading the code and the assertion. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. T020 and
+the outcomes box are open. PE = `tests/core_standalone/plan_edit_check.cpp`, BK = `tests/cli/studio/song/brief_key_check.cpp`, FT =
 `tests/gui/test_ai_song_flow.cpp` (`editedKeyAndNameAreUsedOrRefused`), ET = `tests/gui/test_plan_editor_panel.cpp`
 (`renamedSectionKeepsItsOrigin`), FL = `src/composer/ai_song_flow.cpp`, ED = `src/orchestration/plan_editing.cpp`.
 
