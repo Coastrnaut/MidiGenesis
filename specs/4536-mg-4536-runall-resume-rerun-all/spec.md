@@ -1,0 +1,114 @@
+# Feature Specification: Resume a killed run-all --rerun-all without losing finished entries
+
+**Feature Branch**: `feat/group-8-evidence-tools`
+**Feature id**: MG-4536 (repairs MG-950's resume of `mg_evidence run-all`)
+**Created**: 2026-12-23
+**Status**: Draft
+**Input**: "A killed `mg_evidence run-all --rerun-all` is resumed without repeating or deleting finished entries. Today
+--resume refuses --rerun-all, so the resume plans with rerun_all false; plan.json's rerun_all and the plan hash change,
+the reuse check fails for entries the killed run had finished, their E-NN folders are deleted and run again, and the
+summary says rerun_all false. Repair: on --resume, take rerun_all from the run folder's plan.json."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A resumed full rerun keeps the entries it already finished (Priority: P1)
+
+An operator starts a full rerun of every offline evidence entry (`run-all --rerun-all`). The run is stopped part way, by
+a crash, a power cut or the operator. The operator resumes it with `run-all --resume <run folder>`. Every entry the
+stopped run had finished is kept as it is and is not run again; only the entries that had not finished start; the
+summary still says the run is a full rerun.
+
+**Why this priority**: today the resume silently deletes finished results and runs them again, so hours of work are
+lost and the run's own record says it was not a full rerun. This is the whole feature.
+
+**Independent Test**: a planted pipeline root with two entries; a `--rerun-all` run is stopped right after the first
+entry finishes and is resumed; the test compares the first entry's files before and after the resume and reads
+resume.json and the summary.
+
+**Acceptance Scenarios**:
+
+1. **Given** a `run-all --rerun-all` run stopped after its first entry finished, **When** the operator runs
+   `run-all --resume <run folder>`, **Then** the first entry is reported reused (it is not in resume.json's `removed`
+   or `rerun` lists), each of its files has the same sha256 as before the resume, and only the unfinished entries
+   start.
+2. **Given** the same resume, **When** it ends, **Then** the run summary says `rerun_all: true` and plan.json is the
+   plan the stopped run wrote (same bytes).
+3. **Given** a run started without `--rerun-all` and stopped after its first entry, **When** it is resumed, **Then**
+   the summary says `rerun_all: false` and the finished entry is reused as before (no change for ordinary runs).
+
+---
+
+### User Story 2 - A resume that cannot keep its plan deletes nothing (Priority: P2)
+
+The run folder's plan no longer matches what a resume would plan for another reason (the experiment registry or the
+entry list changed since the run started). The resume says so and stops, and every finished entry's folder stays on
+disk unchanged.
+
+**Why this priority**: the repair must not trade one silent loss for another; a changed plan is the case where the
+old code deleted folders.
+
+**Independent Test**: the stopped run of Story 1, then a change to the planted registry, then `--resume`; the test
+checks the exit, the message and that the first entry's files are all still there with the same sha256.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stopped `--rerun-all` run whose registry was changed afterwards, **When** the operator resumes it,
+   **Then** the resume is refused with exit 7 and a message naming the changed plan, and no E-NN folder is removed or
+   changed (every file keeps its sha256, resume.json lists nothing removed).
+2. **Given** a run folder whose plan.json is missing or cannot be read, **When** the operator resumes it, **Then** the
+   resume is refused with exit 7 naming plan.json and nothing is removed.
+
+### Edge Cases
+
+- `--resume` given together with `--rerun-all` stays a usage error (exit 2): the run folder decides, not the option.
+- A plan.json that has no `rerun_all` field (written before this field existed) is read as `rerun_all: false`, the
+  value those runs used.
+- A plan.json whose `rerun_all` is not true or false is refused (exit 7) and nothing is removed.
+- A resume stopped again and resumed a second time keeps the same value and the same reused entries.
+- Temporary `.tmp` files left by the stop are still removed on resume (unchanged behaviour); entry folders are not.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: On `--resume`, run-all MUST take the full-rerun choice from the run folder's own plan.json (`rerun_all`)
+  and plan with it, so the resumed plan equals the stopped run's plan when nothing else changed.
+- **FR-002**: An entry the stopped run had finished (a `done` journal record whose outputs are on disk unchanged) MUST
+  be reused on resume: its folder is not removed, its files are not rewritten, and it is not started again.
+- **FR-003**: The resumed run's summary MUST report the `rerun_all` value read from plan.json.
+- **FR-004**: When the resumed plan differs from the run folder's plan for any reason, the resume MUST be refused
+  with exit 7 and code `evidence.refused.plan_changed`, naming plan.json, before any entry folder is removed; the
+  folder stays as the stopped run left it (apart from the `.tmp` files the resume already removes).
+- **FR-005**: A missing or unreadable plan.json, or a `rerun_all` that is not a boolean, MUST be refused with exit 7
+  before anything is removed; a missing `rerun_all` field means false.
+- **FR-006**: `--resume` with `--rerun-all` MUST remain a usage error (exit 2) with the existing message.
+- **FR-007**: Runs that are not resumed, and resumes of runs started without `--rerun-all`, MUST behave exactly as
+  before (same plan bytes, same journal records, same summary).
+
+### Key Entities
+
+- **Run folder**: the folder of one run-all; holds plan.json, journal.jsonl, resume.json, run.log and one E-NN folder
+  per entry.
+- **plan.json**: the plan the run started with; its `rerun_all` field records whether every entry was to run again.
+- **resume.json**: the resume record; lists the journal records read, the files and folders removed and the stages
+  run again.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the stop-and-resume test, 1 of 1 finished entries is reused with 0 files changed (sha256 equal) and
+  the summary says `rerun_all: true`.
+- **SC-002**: In the changed-plan test, the resume exits 7 and 0 files of the finished entry are removed or changed.
+- **SC-003**: With the old behaviour planted back (the resume plans with `rerun_all` false), the test fails on
+  SC-001's checks.
+- **SC-004**: The existing run-all resume and kill-point tests pass unchanged.
+
+## Assumptions
+
+- The test uses the planted pipeline root and the existing test pause point (`--test-pause-file`, `--test-pause-at`)
+  to stop the run after the first entry's `done` record; no registered entry of the repository runs, and no provider
+  is called.
+- "The plan changed for another reason" is tested with a registry change, the most common real cause.
+- A resume of a run folder written before MG-4536 keeps working (missing field means false, the value it was written
+  with in practice, because such runs refused `--rerun-all` on resume anyway).
