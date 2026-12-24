@@ -508,6 +508,8 @@ backlog.mg_2975.ac02_invalid_proposals	same test, same sources, runs in test-rel
 backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
+backlog.mg_3024.ac01_flat_response_flagged	same test, same sources, runs in test-release	yes
+backlog.mg_3024.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_other_album_id_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_same_album_id	same test, same sources, runs in test-release	yes
 backlog.mg_3039.ac01_every_planned_place	same test, same sources, runs in test-release	yes

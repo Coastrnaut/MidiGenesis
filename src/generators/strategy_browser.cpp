@@ -94,6 +94,118 @@ Result<StrategyPreview> previewStrategy(const PreviewRequest& r, const Context& 
     return out;
 }
 
+// MG-3024: the strategy response (see the header).
+std::string strategyResponseVerdict(const std::vector<ResponseLine>& lines) {
+    bool failed = false;
+    for (const auto& l : lines) {
+        if (l.outcome == "changed") return "responsive";
+        if (l.outcome == "failed") failed = true;
+    }
+    return failed ? "unknown" : "flat";
+}
+
+Result<StrategyResponse> strategyResponse(const std::string& id, const Context& ctx, int bars, const GeneratorRegistry& reg) {
+    using R = Result<StrategyResponse>;
+    PreviewRequest base;
+    base.strategy = id;
+    base.bars = bars;
+    auto def = previewStrategy(base, ctx, reg);
+    if (!def) return R(def.error());
+    auto info = reg.info(id);
+    if (!info) return R(info.error());
+    StrategyResponse out;
+    out.strategy = id;
+    out.version = info.value().version;
+    out.role = def.value().role;
+    out.bars = bars;
+    // One run against the default run: "changed", "unchanged" or the failure's code.
+    const auto compare = [&](const PreviewRequest& r, ResponseLine& line) {
+        if (line.outcome == "failed" || line.outcome == "changed") return;
+        auto run = previewStrategy(r, ctx, reg);
+        if (!run) {
+            line.outcome = "failed";
+            line.code = run.error().code;
+        } else if (run.value().fingerprint != def.value().fingerprint) {
+            line.outcome = "changed";
+        }
+    };
+    for (const ParamSpec& p : info.value().params) {
+        ResponseLine line;
+        line.name = p.name;
+        const auto value = [&](double v) { return p.integer ? std::round(v) : v; };
+        if (p.optIn) line.tried = {value(p.max)};
+        else if (p.min == p.max) line.tried = {};
+        else line.tried = {value(p.min), value(p.max)};
+        line.tried.erase(std::remove(line.tried.begin(), line.tried.end(), p.def), line.tried.end());
+        if (line.tried.empty()) {
+            line.outcome = "single_value";
+            out.lines.push_back(line);
+            continue;
+        }
+        line.outcome = "unchanged";
+        for (double v : line.tried) {
+            PreviewRequest r = base;
+            r.params[p.name] = v;
+            compare(r, line);
+        }
+        out.lines.push_back(line);
+    }
+    ResponseLine seed;
+    seed.name = "seed";
+    seed.tried = {2, 3, 4};
+    if (info.value().seedPolicy == SeedPolicy::Independent) {
+        seed.outcome = "by_design";
+    } else {
+        seed.outcome = "unchanged";
+        for (std::uint64_t k : {2u, 3u, 4u}) {
+            PreviewRequest r = base;
+            r.seed = k;
+            compare(r, seed);
+        }
+    }
+    out.lines.push_back(seed);
+    out.verdict = strategyResponseVerdict(out.lines);
+    return out;
+}
+
+Json strategyResponseJson(const StrategyResponse& r) {
+    Json j = Json::object();
+    j["schema"] = kStrategyResponseSchema;
+    j["strategy"] = r.strategy;
+    j["version"] = r.version;
+    j["role"] = roleName(r.role);
+    j["bars"] = r.bars;
+    j["start_bar"] = 0;
+    j["verdict"] = r.verdict;
+    Json lines = Json::array();
+    for (const auto& l : r.lines) {
+        Json x = Json::object();
+        x["name"] = l.name;
+        Json tried = Json::array();
+        for (double v : l.tried) tried.push(v == std::floor(v) && std::abs(v) < 1e15 ? Json(static_cast<std::int64_t>(v)) : Json(v));
+        x["tried"] = tried;
+        x["outcome"] = l.outcome;
+        if (!l.code.empty()) x["code"] = l.code;
+        lines.push(x);
+    }
+    j["lines"] = lines;
+    return j;
+}
+
+Status validateStrategyResponse(const StrategyResponse& r, const GeneratorRegistry& reg) {
+    auto fresh = strategyResponse(r.strategy, catalogFixtureContext(), r.bars, reg);
+    if (!fresh) return fresh.error();
+    const StrategyResponse& f = fresh.value();
+    if (r.verdict != f.verdict) return Status::fail("response.mismatch", r.strategy + ": verdict " + r.verdict + ", measured " + f.verdict);
+    if (r.lines.size() != f.lines.size())
+        return Status::fail("response.mismatch", r.strategy + ": " + std::to_string(r.lines.size()) + " line(s), measured " + std::to_string(f.lines.size()));
+    for (std::size_t i = 0; i < f.lines.size(); ++i)
+        if (!(r.lines[i] == f.lines[i]))
+            return Status::fail("response.mismatch", r.strategy + ": line " + f.lines[i].name + " is " + r.lines[i].name + " " + r.lines[i].outcome + ", measured " + f.lines[i].outcome);
+    if (r.role != f.role || r.version != f.version) return Status::fail("response.mismatch", r.strategy + ": role or version differs");
+    return okStatus();
+}
+
 Composition previewComposition(const StrategyPreview& p, const Composition& base) {
     Composition c;
     c.title = "Preview " + p.request.strategy;
