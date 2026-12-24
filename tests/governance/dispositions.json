@@ -1,6 +1,6 @@
 {
   "schema": "mg.r8.dispositions/1",
-  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Not checked by anything since 2026-12-15: commit cf1b87619f retired governance.r8_dispositions, which compared this table with the registered tests, on purpose, and nothing replaced it (MG-4203). No registered test, gate step or CI step reads this file; only the unregistered tools under tools/repo_check do. Rows and registered tests differ since then; the last comparison is in specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/dispositions-comparison.md.",
+  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Not checked by anything since 2026-12-15: commit cf1b87619f retired governance.r8_dispositions, which compared this table with the registered tests, on purpose, and nothing replaced it (MG-4203). No registered test, gate step or CI step reads this file; only the unregistered tools under tools/repo_check do. Rows and registered tests differ since then; the last comparison (2026-12-22, at 9ad061f557) is in specs/4203-mg-4203-refusals-and-tables-without-a-test/converge.md, section \"Comparison of the table with the registered governance tests\". Since then rows were added for governance.dispositions_note (MG-4203), and governance.r8_docs_count_selftest and governance.r8_docs_spec_absence_fixture run again (MG-1053).",
   "rows": [
     {
       "test": "governance.accessibility_claims",
@@ -265,6 +265,17 @@
       "mutation_group": "none",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.dispositions_note",
+      "invariant": "MG-4203 (FR-005, SC-003): this table says that nothing checks it since cf1b87619f, and the rows of governance.r8_dispositions and its self-test say they are not run",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted note and row copies in tests/governance/dispositions_note.cmake",
+      "disposition": "keep",
+      "reason": "keeps a statement of this table about its own check truthful (test honesty)"
     },
     {
       "test": "governance.distribution",
@@ -3702,8 +3713,8 @@
         "ci"
       ],
       "mutation_group": "governance.r8_docs_count_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases still run in governance.r8_docs_count_selftest (MG-1053 converge T021)"
     },
     {
       "test": "governance.r8_docs_count_selftest",
@@ -4094,8 +4105,8 @@
         "ci"
       ],
       "mutation_group": "governance.r8_python_census_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1083, 2026-12-24)"
     },
     {
       "test": "governance.r8_python_census_selftest",
@@ -5105,8 +5116,20 @@
         "label:governance"
       ],
       "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/ (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id)",
+      "disposition": "retire-candidate",
+      "reason": "not run since 2026-12-15: retired on purpose by commit cf1b87619f (historical checks), nothing replaced it; its planted cases run in the gate again (MG-1163, 2026-12-24)"
+    },
+    {
+      "test": "governance.test_audit_planted",
+      "invariant": "MG-1163 (OD-R8-15): test-audit --write and --check give the expected exit, output and table on 16 planted censuses and tables (missing and duplicate pair, duplicate id, empty column, unsigned, bad disposition and sign-off, missing dispositions row, unknown tier id, slowest order)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "16 planted cases in tests/governance/repo_structure/test_audit/",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; the planted part of the retired governance.test_audit_complete, registered again on 2026-12-24 (MG-1163, group 9)"
     },
     {
       "test": "governance.test_audit_selftest",

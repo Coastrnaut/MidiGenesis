@@ -31,3 +31,20 @@ registered); the ledger note says the acceptance must be amended before MG-2780 
 Minor observation: a matrix list label such as `[macos-26, ubuntu-latest]` is not treated as UNREADABLE (only `$`
 expressions are); no such label exists today, and in ac01 a build job with it would still be refused (does not start
 with `macos-`).
+
+## Group 9 build, 2026-12-24 (first look by the building agent, branch feat/group-9-build-tests-docs)
+
+No code change. `backlog.r8_507.ac01` and `backlog.r8_507.ac03` (labels `governance,tier_gate`) passed on 2026-12-24 in
+slot-2b (group-logs/g9/test-2.log). Plant: spec-handover/planted-MG-2780-name-not-checked.patch (the top-level name of
+macos-ci.yml is not compared, so the planted `name: mac` is accepted); red log in spec-handover/MG-2780-plants-run-2026-12-24/.
+Owner item, unchanged: AC-2 and AC-4 moved to MG-3891; the ledger acceptance must be amended before this is recorded.
+
+```
+PATH      command: cmake -DROOT=<repo> -DWORK=<dir> -DPART=ac01 -P tests/governance/portability/ci_workflow_separation_test.cmake
+INPUT     .github/workflows of the checkout; 4 (ac01) and 3 (ac03) planted copies
+SEES      "... OK (<n> workflows named by file ...; 4 planted refused)"
+STORED    planted copies under the build folder only
+KILL      n/a
+NOT       macos-ci.yml removed, renamed or with a job on ubuntu-latest: "FAIL ac01: planted '<label>' was accepted" never shows
+TEST      backlog.r8_507.ac01, backlog.r8_507.ac03 (gate tier)
+```
