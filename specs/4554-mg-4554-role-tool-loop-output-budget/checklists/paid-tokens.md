@@ -31,18 +31,18 @@
 ## Non-functional
 
 - [x] CHK011 - Is it stated that no resend, provider switch or cap change follows? [Money, Spec §FR-006] (reader a718, 2026-12-24: right)
-- [ ] CHK012 - Is it stated that no paid route starts using these options? [Money, Spec §Clarifications]
+- [x] CHK012 - Is it stated that no paid route starts using these options? [Money, Spec §Clarifications] (reader a718, 2026-12-24: right)
 
 ## User paths (B13.6)
 
 - [x] CHK013 - Does the user path name a binary and a window path with a NOT control? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
 - [x] CHK014 - Is the KILL step's absence for the in-memory call justified and covered by the window path? [Coverage, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults]
+- [x] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 
 ## Dependencies and promise texts
 
-- [ ] CHK016 - Are the promise texts for converge listed, or their absence stated? [Traceability, Spec §Assumptions]
-- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap]
+- [x] CHK016 - Are the promise texts for converge listed, or their absence stated? [Traceability, Spec §Assumptions] (reader a718, 2026-12-24: right)
+- [x] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap] (reader a718, 2026-12-24: right)
 
 ## Notes
 
