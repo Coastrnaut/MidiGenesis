@@ -37,6 +37,7 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: Do saved settings raise a limit of the run? → A: No. The lowest of all limits holds: the role's, the run's and the connection's.
 - Q: Do the first values change? → A: No. 8,192 stays; a higher one would make a run dearer without a question.
 - Q: Does the Session tab get a second field for the length of an answer? → A: No. That field exists in Role settings; it only has to work.
+- Q: Is it certain that no other way starts a role with a real AI? → A: No. The command line was read at the places that create a session; the tools for assistants were not read one by one (Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,9 +114,9 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 
 ## Assumptions
 
-- Read in the code on 2026-12-23: the command line and the tools for assistants start no role with a real AI. `studio auto` refuses every provider but "offline" and "mock"; `studio song`, the album run, the plan editor and the actions on a selection
-  only create the session with its tasks. So the two ways in SC-001 are all the ways to a role in a run. An AI action that the person starts on a selection, or a variant, is a request of its own and no role's run.
-
+- Other ways to a role, as far as they were checked on 2026-12-23, by reading and not by a run: `studio auto` refuses every provider but "offline" and "mock". At the places read in `studio song`, the album run, the plan editor and the
+  actions on a selection, a session with its tasks is created and no role is started. A text search of the program's source found saved role settings used only in the studio's windows. The tools for assistants were not read one by one, so a way to
+  a role there is not ruled out. SC-001 speaks of the two ways of this spec only.
 - "Apply to unfinished tasks" in Role settings stays as it is; it concerns the tasks of a session, not a run.
 - No command line starts such a run; the builder checks this against the parity map.
 - Whether 8,192 is a good first value for "Compose with AI steps" is a question for the owner.
