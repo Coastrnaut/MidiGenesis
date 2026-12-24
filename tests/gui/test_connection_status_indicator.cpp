@@ -223,11 +223,14 @@ void TestConnectionStatusIndicator::uncertainCountShown() {
             wiring->refreshUncertainCount();
             QCOMPARE(ind->text(), QString("AI: offline") + two);
             QCOMPARE(int(attemptsOf(*w.document()).size()), 2);
-            // FR-002: another song folder without uncertain attempts: today's text
-            const auto other = w.document()->attachWorkspace(dir.filePath("other"), QStringLiteral("Other"));
-            QVERIFY2(other.ok(), other.ok() ? "" : (other.error().code + ": " + other.error().message).c_str());
-            QCOMPARE(ind->text(), QString("AI: offline"));
         }
+    }
+    {  // FR-002: another song folder without uncertain attempts (a window holds one folder): today's text
+        mg::gui::MainWindow w(windowOptions(dir));
+        QVERIFY(w.document()->attachWorkspace(dir.filePath("other"), QStringLiteral("Other")).ok());
+        auto* ind = w.statusBar()->findChild<ConnectionStatusIndicator*>("aiConnectionStatus");
+        QVERIFY(ind);
+        QCOMPARE(ind->text(), QString("AI: offline"));
     }
 }
 
