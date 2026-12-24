@@ -37,12 +37,12 @@
 ## User paths (B13.6)
 
 - [x] CHK014 - Does the user path run the real window offscreen with the offline engine, with a NOT control and a KILL step? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults]
+- [x] CHK015 - Does each FR and SC name its test and planted fault? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 
 ## Dependencies and promise texts
 
-- [ ] CHK016 - Are the promise texts for converge listed with their test? [Traceability, Spec §Assumptions]
-- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap]
+- [x] CHK016 - Are the promise texts for converge listed with their test? [Traceability, Spec §Assumptions] (reader a718, 2026-12-24: right)
+- [x] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap] (reader a718, 2026-12-24: right)
 
 ## Notes
 
