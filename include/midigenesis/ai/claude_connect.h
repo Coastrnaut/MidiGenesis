@@ -54,6 +54,8 @@ struct ListedClaudeModel {
     std::string createdAt;        // RFC 3339 as given
     std::int64_t createdEpoch = 0;  // UTC seconds; 0 when missing, unparsable or the documented epoch placeholder
     std::string lifecycle = "active";  // active | deprecated | retired
+    std::string retiresAt;        // MG-1362: the scheduled retirement as given (RFC 3339), at most 64 characters; empty when null or absent
+    std::int64_t retiresEpoch = 0;  // MG-1362: UTC seconds of retiresAt; 0 when empty or unreadable
     std::string line;             // e.g. opus, sonnet, haiku; empty when null or absent
     bool lineKnown = false;       // true when the response carries a "line" key (even null)
     std::int64_t maxInputTokens = 0;  // 0 = not reported

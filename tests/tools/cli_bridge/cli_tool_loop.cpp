@@ -276,6 +276,7 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
                 p.waitForFinished(5000);
                 break;
             }
+            p.waitForFinished(0);  // reading the last lines doesn't notice that the program has ended; this asks once
         }
         // MG-4433 (reader SS, fault 1): with the runner's own turn limit, the bridge is served only while the program runs;
         // a call held when it ends is never run, even when the last lines read show its tool use.

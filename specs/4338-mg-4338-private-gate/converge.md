@@ -1,27 +1,28 @@
-# Converge: MG-4338 one gate before each send
+# Outside converge: MG-4338 (no AI request with a marked song: one gate before each send)
+Date: 2026-12-24. Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z). Batch: batch-02 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (4)
+The rule and the two provider layers are in place, and each route R1 to R11 asks the rule from its studio window action or command. All `private.gate.*` and `private.route.*` tests (labels private,tier_gate) passed in gate 2. Missing: no test shows that the statement leaves the request bytes and fingerprint of an unmarked song unchanged (FR-001, FR-007, SC-003), and the planted-fault runs (SC-004, T020) are not in the gate. The tasks.md boxes are all still unticked, although the tests they name now pass. Ticking them is the caller's job.
 
-Read at af83ffc220, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
-a row says where the code and the test that will show it are, or names the gap. The patches of the planted faults are
-`C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch` (MG-4303, contracts/route-tests.md).
+Names. gate = src/ai/consent/private_gate.cpp; prov = src/ai/provider/provider.cpp; fac = src/qt/provider_factory.cpp; PG = tests/core_standalone/private_gate_check.cpp (private.gate.rule); QG = tests/qt/test_private_gate.cpp (private.gate.saved/running/retry/other_song/no_fallback, private.route.r10_batch/r11_check/unknown); GR = tests/gui/test_private_routes.cpp (private.route.r1_ask..r7_window, new_song_window, pasted_text); RC = tests/core_standalone/private_roles_check.cpp (private.route.r7_roles_text, r7_role_tools); CC = tests/cli/studio/private_routes_cli_check.cpp (private.route.r8_critique, r9_plan_file). All are registered in tests/private_marks.cmake:20-99 and Passed in gate 2. GR drives the real studio window (MainWindow, AiVerbPanel, buttons) with a stand-in receiver, and CC runs the `midigenesis_ws studio` commands.
+Provider layers (LAYERS): every chain built by fac gets `private_gate` (fac:464, before privacy, consent, budget and network) and `private_check` (fac:398, before each attempt). Both are PrivateGateProvider::send prov:262 -> prov:246 privateFailure -> gate:47 privateRefusal.
 
-| Item | Code | Test | State |
-|---|---|---|---|
-| FR-001 | include/midigenesis/ai/private_gate.h:21, include/midigenesis/ai/provider.h:92 | `private.gate.rule`, `private.route.unknown` | in the code; not run |
-| FR-002, US2/AC2, US2/AC3 | src/ai/provider/provider.cpp:245, src/qt/provider_factory.cpp:376, src/qt/provider_factory.cpp:439 | `private.gate.running`, `private.gate.retry`, `private.route.unknown` | in the code; not run |
-| FR-003, US2/AC4 | src/ai/consent/private_gate.cpp:47, src/ai/consent/private_gate.cpp:26 | `private.gate.rule`, `private.gate.other_song` | in the code; not run |
-| FR-004, US1/AC1, SC-001 | src/ai/verbs.cpp:597, src/ai/api_verb_route.cpp:242, src/gui/api_verb_transport.cpp:71, src/gui/ai_verb_transport.h:65, src/gui/cli_verb_transport.cpp:45, src/qt/cli_studio_route.cpp:460, src/qt/cli_studio_route.cpp:601, src/gui/ai_song_flow.cpp:176, src/orchestration/llm_song_plan.cpp:849, src/orchestration/contextual_actions.cpp:543, src/gui/ai_connection.cpp:483, src/gui/composer_session.cpp:579, src/orchestration/full_song_workflow.cpp:508, src/orchestration/pairwise_judge.cpp:746, src/cli/studio/studio_critique.cpp:186, src/cli/studio/studio_critique_s5a.cpp:127, src/cli/studio/studio_provider.cpp:359, src/ai/factory/factory_run.cpp:311, src/ai/provider/batch_send.cpp:320 | `private.route.r1_ask`, `private.route.r1_edit`, `private.route.r2_cli`, `private.route.r6_region`, `private.route.r7_roles_text`, `private.route.r7_role_tools`, `private.route.r7_window`, `private.route.r8_critique`, `private.route.r9_plan_file` | in the code; not run |
-| R3 to R5 from inside a marked song | src/gui/mainwindow.cpp:1986, src/gui/ai_song_flow.cpp:176 | `private.route.r3_create`, `private.route.r4_compose`, `private.route.r5_generate` | in the code; not run |
-| US1/AC3 (R10, R11, a new song) | src/gui/provider_studio.cpp:655, src/gui/panels.cpp:1021 | `private.route.r10_batch`, `private.route.r11_check` | in the code; not run. US1/AC3 names "a new song from a sentence": in stage 1 this holds only without an open marked song (MG-4303, Clarifications) |
-| FR-005, US3/AC1 | src/ai/provider/provider.cpp:285, src/ai/provider/structured.cpp:497 | `private.gate.no_fallback` | in the code; not run |
-| FR-006, US2/AC1 | src/ai/provider/batch_send.cpp:320, src/qt/cli_studio_route.cpp:601 | `private.gate.saved`, `private.gate.retry`, `private.route.r10_batch` | in the code; not run |
-| FR-007, US1/AC2, SC-003 | the statement isn't part of the request's text or hash | the unmarked song in each route test; the existing request-text tests | in the code; not run |
-| FR-008 | src/ai/consent/private_gate.cpp:26 | canary words in each route test | in the code; not run |
-| SC-002 | src/qt/provider_factory.cpp:439 | `private.route.unknown` | in the code; not run |
-| SC-004 | patches `gate-*`, `route-r1` to `route-r11` | each patch names its test | written; not applied to a build |
+| Item | (a) Caller from a product entry point | (b) Gate test (labels, result) | (c) Promise texts, checked by | Gap |
+|---|---|---|---|---|
+| FR-001 | statement `StructuredRequest::content` include/midigenesis/ai/provider.h:93, set by each route (src/ai/verbs.cpp:594-596, src/ai/factory/factory_run.cpp:75, src/gui/provider_studio.cpp:678, src/gui/panels.cpp:1043 ...); not part of the text | private.gate.rule (private,tier_gate, Passed): PG:42 (no statement refused); private.route.unknown (Passed): QG:138 | "Not sent: this request doesn't say whether it holds a part of a song.", checked by code QG:138 | partial: no test shows that the statement leaves the fingerprint unchanged |
+| FR-002 | LAYERS: `private_check` fac:398 runs before every attempt, for every entry point | private.route.unknown (Passed): QG:122-146 (each entry has both layers once); private.gate.retry (Passed): QG:251-268 | none | none |
+| FR-003 | gate:47-52 (no statement), gate:20-24 (no source / unreadable), gate:26-40 (any mark) | private.gate.rule (Passed): PG:42-57; private.gate.other_song (Passed): QG:272-287 | texts gate:29-39, codes checked PG:46-53 | none |
+| FR-004 | R1 AI verb panel -> src/gui/api_verb_transport.cpp:72 and src/ai/api_verb_route.cpp:271; R2 Claude Code src/gui/cli_verb_transport.cpp:45, src/qt/cli_studio_route.cpp:486, :628; R3-R5 src/gui/mainwindow.cpp:2217, :2328, src/gui/ai_song_flow.cpp:181, src/orchestration/llm_song_plan.cpp:929; R6 src/orchestration/contextual_actions.cpp:559; R7 src/orchestration/coordinator.cpp:992 and full_song_workflow.cpp:624; R8 `studio critique run` src/cli/studio/studio_critique.cpp:184-186, s5a studio_critique_s5a.cpp:130; R9 `studio provider send` / `song create` / `role run` src/cli/studio/studio_provider.cpp:364-365; all ask before consent, record, preview and send | private.route.r1_ask, r1_edit, r2_cli, r3_create, r4_compose, r5_generate, r6_region, r7_window (Passed): GR:274-291 (no call, no consent question, nothing booked), GR:303-308; r7_roles_text, r7_role_tools (Passed): RC:93; r8_critique, r9_plan_file (Passed): CC:112-154, CC:164-197 | window texts "Nothing was sent" and the reason words, checked GR:287, GR:360-362 | none |
+| FR-005 | prov:262 (PolicyRefused, failedBeforeSending); prov:298 no fallback after a private refusal; batch src/ai/provider/batch_send.cpp:326, :377 | private.gate.no_fallback (Passed): QG:291-318 (no consent notice, no call, 0 requests booked); private.gate.retry (Passed) | refusal code "private.part" (not "consent is missing"), checked QG:314 | none |
+| FR-006 | `private_check` per attempt fac:398; batch offer and send batch_send.cpp:326, :377; Claude Code after preview cli_studio_route.cpp:628; present marks read anew src/workspace/service.cpp:373, src/gui/document.cpp:517 | private.gate.saved (Passed): QG:203-224; private.gate.running (Passed): QG:228-247; private.gate.retry (Passed): QG:251-268; private.route.r10_batch (Passed): QG:176-199; GR:369-380 (a mark set after the preparation) | none | none |
+| FR-007 | the statement is a separate field (provider.h:93), not written into the text | GR:276-279 only shows that an unmarked song reaches the stand-in; no test compares its request bytes with those of before | none | not tested byte for byte |
+| FR-008 | gate:26-40 fixed sentences; text refusal gate:54-60 | private.gate.rule (Passed): PG:82 (`foundIn(message)` empty); r1..r7: GR:581; r8/r9: CC:154, CC:197; roles: RC:93 | refusal sentences of gate:29-39, checked PG:82 that no canary word appears | none |
+| SC-001 | as FR-004 | as FR-004 (all Passed) | as FR-004 | none |
+| SC-002 | LAYERS for every ProviderEntryPoint | private.route.unknown (Passed): QG:124-146 loops over every entry point; the Claude Code entry is covered by private.route.r2_cli (Passed) | none | none |
+| SC-003 | as FR-007 | none compares the request texts of unmarked songs | none | not tested |
+| SC-004 | planted faults are patches outside the repository (planted-4303-*.patch), T020 open | the gate runs only the unplanted build | none | not in the gate |
 
 ## Gaps
-
-- T013 names `src/qt/factory_cli_route.cpp`: no change was needed, its requests come from `factory_run.cpp`.
-- T001 names the case "changed": stage 1 has no such case, any present mark refuses.
-- `private.route.r11_check` tests the provider chain with the statement of the check, not the button in the window.
-- `private.gate.running` and `private.gate.other_song` have no patch of their own; `planted-4303-gate-saved.patch` (marks read once) is the fault for them.
+- FR-001: no test shows that the statement of content never changes the request's fingerprint.
+- FR-007: no test compares the request bytes of an unmarked song with those of before.
+- SC-003: same as FR-007; no compared request texts.
+- SC-004: the planted-fault runs are by hand, not in the gate (T020 open).

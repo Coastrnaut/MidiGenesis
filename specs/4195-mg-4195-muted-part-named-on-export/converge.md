@@ -1,32 +1,26 @@
-# Converge: MG-4195 (fix/export-key-muted, written 2026-12-23, not yet built or run)
+# Outside converge: MG-4195 (the export says when a muted part is written)
 
-Outcome: converged on the written code; no task appended. Updated 2026-12-23 after the independent reading
-(`export SONG --out`, T012-T014). Still open:
-- Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. T001-T013 are ticked from that run.
-- T010 (the run from the drop, naming any other test that compares the whole output) and T011 are open.
-- Checklists export.md (20 items) and requirements.md (16 items) are open for the reviewer.
+Date: 2026-12-24. Commit: fc642405e1. Batch: batch-04 (outside converge, decision 446 A3, 5b).
+Outcome: converged (0 gaps).
 
-What changes for a person: songs with muted parts get one `muted_part:` line per muted part in the output of `export`
-(also through `batch`) and `midi-export`. No written file changes.
+Entry point: `midigenesis` (src/cli/main.cpp dispatch :3840 `export` -> cmdExport :1411; :3843 `midi-export` -> cmdMidiExport :3160).
+Chains: bundle `export --dir` cmdExport :1412-1441 -> exportOne :1249 -> :1265 `muted_part:` lines (leftOut = --exclude-muted);
+`export SONG --out` cmdExport :1412 -> cmdExportPlanned :1336 -> :1406 (no option hint, before `wrote`);
+`midi-export` cmdMidiExport :3160 -> preview returns early :3202 -> :3222. Wording: exporter::mutedPartLines src/export/package.cpp:1519-1528.
+Tests (both tier_gate, both Passed in gate 2): core.mg4195.muted_part (tests/core_standalone/mg4195_muted_part_check.cpp),
+cli.mg4195.muted_part (tests/cmake/mg4195_muted_part_cli.cmake: export, midi-export, export --out, with and without --exclude-muted,
+byte comparison, PF-1 silent).
 
-| Item | Where it is met | Test (planted fault) |
-|---|---|---|
-| FR-001 one line per muted part, song order, number, name or role name | src/export/package.cpp:1386 mutedPartLines; include/midigenesis/export/package.h; src/cli/main.cpp:1252 (export --dir), :1393 (export --out), :3245 (midi-export) | core.mg4195.muted_part inFiles(), leftOut() (unnamed part named by its role; three parts in order); cli.mg4195.muted_part (both commands) |
-| FR-002 in the files or left out, count wording, a part with no notes not said to play | src/export/package.cpp:1388-1389 | inFiles() and leftOut() exact lines; cli driver exact lines in both states |
-| FR-003 files unchanged | no writer change (only printing lines added) | cli driver: without the option every .mid equals the song with nothing muted, PF-2 a changed file refused (:121, :129); with the option it rests on the unchanged writer and the existing `--exclude-muted` tests |
-| FR-004 no line without muted parts | the loop gives nothing when no track is muted | none() (solo not read); cli driver "plain" (:119). Other lines unchanged: only additions in main.cpp (diff), no comparison against the earlier output |
-| SC-001 exactly two lines, both commands, both states | as FR-001/002 | cli driver lines_ok (count 2, order, place) |
-| SC-002 0 differing bytes | as FR-003 | cli driver same_midi |
-| SC-003 the check fails on the earlier output | - | cli driver PF-1 (:113); core check count 2 (:56) |
-| SC-004 export --out: the lines without the hint, before `wrote`; OUT.mid unchanged | src/cli/main.cpp:1393; optionHint in src/export/package.cpp:1386 | core noHint() (:80); cli driver `--out` case (PF-1 :147, --exclude-muted refused, same_midi); planted-4195-out-silent.patch |
-| AC-1 export and midi-export name each muted part and whether it is in the file [planted: silent] | as FR-001/002, SC-004 | PF-1 in the cli driver (bundle, midi-export, --out) and the core check; planted patches planted-4195-out-silent.patch and planted-4195-bundle-midi-export-silent.patch |
-| AC-2 bytes as today unless the person asks to leave muted parts out | as FR-003 | same_midi and PF-2 |
-| Edge: --preview, refused export, .mid input | lines are printed after a successful write only; a .mid has no mute flag | not tested separately: --preview returns before the print, and a refused export returns before its lines |
+| Item | Caller from entry point | Gate test | User-facing text | Gap |
+|---|---|---|---|---|
+| FR-001 one line per muted part, track order, number, name or role | main.cpp:1265, :1406, :3222 -> package.cpp:1519 | core.mg4195.muted_part, cli.mg4195.muted_part Passed | `muted_part: track 2 'Pad' ...`; checked by both | none |
+| FR-002 in / left out wording, counts, no hint for --out | package.cpp:1528; :1406 passes optionHint false | core (noHint) and cli Passed | "is in the MIDI files with its 1 note, so it plays there (--exclude-muted leaves it out)", "is left out of the MIDI files (1 note)", "with no notes"; checked | none |
+| FR-003 files byte for byte unchanged | only printing added; writers untouched | cli.mg4195.muted_part byte comparison (PF-2) Passed | none | none |
+| FR-004 no muted part, no line | package.cpp:1519 empty result | core and cli (unmuted song) Passed | none | none |
+| SC-001 two lines each command, both options | as FR-001/002 | cli.mg4195.muted_part Passed | checked | none |
+| SC-002 0 differing bytes | as FR-003 | cli.mg4195.muted_part Passed | none | none |
+| SC-003 check fails on silent output | PF-1 inside the cli test | cli.mg4195.muted_part Passed (its PF-1 step) | none | none |
+| SC-004 export --out: two lines before `wrote`, no hint, same file | main.cpp:1406 | cli.mg4195.muted_part Passed | checked | none |
 
-## Regex
-
-`^core\.mg4195\.|^cli\.mg4195\.|^cli\.midi_export|^cli\.export|^governance\.r6_test_honesty$|^docs\.jargon_check$|^governance\.r6_cli_docs$|^docs\.r6_cli_cookbook_runs$|^cli\.export_ports$|^backlog\.cap_0564\.ac01_|^cli\.midi_value_limits$|^cli\.midi_checks_seen$`
-
-A new configure is needed (two new tests in tests/core/CMakeLists.txt and tests/generators/CMakeLists.txt).
-
-Other MIDI writers that write a muted part and name nothing (outside AC-1): research.md R4.
+No gaps. Note: T014 (red runs with the two planted patches) is open; the in-test PF-1 already shows the check fails on silent
+output. docs/cli/README.md:2740 and :2743 carry the user text.

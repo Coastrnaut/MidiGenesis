@@ -84,3 +84,8 @@ plus, for the touched areas, `^(cli\.mgl_|mcp\.)` and `^governance\.(interface_i
 ## Implementation strategy
 
 MVP is US1 (silent span) plus US2 (parity), the two P1 stories; US3 and US4 follow, and are the proposed split ids.
+
+## Phase 8: Convergence
+
+- [ ] T025 Extend ai.plan_brief_precheck (or a studio song test) to generate the song with the default decision and read its key (D minor), and with `--accept-plan-value key` (C major), through the studio route (src/cli/studio/studio_song.cpp:422 or src/gui/ai_song_flow.cpp:466); today the test checks only the draft's key per US3/AC1, SC-003 (partial)
+- [ ] T026 Register CLI cases for `mgl validate PLAN --brief BRIEF` with a tempo and a metre contradiction (exit 5, `mgl.sem.brief_tempo_mismatch` / `mgl.sem.brief_metre_mismatch`); only the key case cli.mgl_validate_brief_values is registered per SC-003, US3/AC3 (partial)

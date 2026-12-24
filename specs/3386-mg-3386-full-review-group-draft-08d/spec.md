@@ -26,10 +26,20 @@ incomplete and completed takes" (CX004-0004, CX014-0045, CX015-0114, CX016-0058,
 Autonomous run; each answer is the recorded default (reversible lead-level choice, spec ahead).
 
 - Q: What does a run with incomplete cells end with? → A: as for other open cells: state `incomplete`, code
-  `factory.uncertain`, exit 3; the message counts "pending, uncertain, failed or incomplete" cells.
+  `factory.uncertain`, exit 3; the message is "N cells are pending, uncertain, refused, failed or incomplete; rerun them
+  only with `factory rerun`" (refused counts since MG-4047).
 - Q: Is the reply's sha256 checked on every status read, or only its presence? → A: both on every read; replies are
   small text files, and a changed file must not pass as complete.
 - Q: Does a cell a live runner is sending now change? → A: no; it has no reply yet and stays `live` (MG-3772).
+
+### Session 2026-12-23
+
+Independent reader's repairs (reader acc0, 2026-12-23), recorded as answers of this autonomous run.
+
+- Q: Which end message does a run with open cells give, now that refused cells count as open too? → A: "N cells are
+  pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`"; US2 AS1 names it.
+- Q: Why are both stories P1? → A: a cell shown finished without its reply hides a lost song while the run reports
+  done (US1); a restart that sends again pays twice for a request whose fate is unknown (US2).
 - Q: Do the parity counts (`factory parity`) change? → A: no; they read the records, not the files, and keep their
   output. Showing incomplete cells there is a later item if wanted.
 - Q: Which readers show the new state? → A: every reader of the shared cell states: `factory status`, the cells
@@ -46,6 +56,8 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A missing reply is shown incomplete (Priority: P1)
+
+**Why this priority**: a cell shown finished without its reply hides a lost song, and the run reports done.
 
 **Independent Test**: a run folder made with the scripted mock route; cell 1 replied; its `reply.txt` is deleted.
 `factory status` (and the cells list) shows cell 1 as `incomplete` with code `factory.reply_missing` and the advice
@@ -65,6 +77,9 @@ Autonomous run; each answer is the recorded default (reversible lead-level choic
 
 ### User Story 2 - Reopening sends nothing (Priority: P1)
 
+**Why this priority**: a restart that sends an open cell again may pay twice for a request whose fate is unknown; only
+a person's `factory rerun` makes a new attempt.
+
 **Independent Test**: the same folder with one `uncertain` cell (attempt left sending), one `incomplete` cell and
 one completed cell; the runner is started again on the folder with the scripted mock. The mock counts zero sends,
 the three cells keep their attempt numbers, and the run ends `incomplete` naming the two open cells. Planted fault
@@ -73,8 +88,9 @@ the three cells keep their attempt numbers, and the run ends `incomplete` naming
 **Acceptance Scenarios**:
 
 1. **Given** the reopened folder, **When** `factory run` starts again, **Then** no send happens for uncertain,
-   incomplete or completed cells; the run result keeps its message with the count of open cells, and the status of
-   each open cell names `factory rerun --cell N`.
+   incomplete or completed cells; the run result gives the message "N cells are pending, uncertain, refused, failed or
+   incomplete; rerun them only with `factory rerun`" with N the count of open cells, and the status of each open cell
+   names `factory rerun --cell N`.
 
 ### Edge Cases
 

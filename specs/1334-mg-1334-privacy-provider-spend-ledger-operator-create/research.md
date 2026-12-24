@@ -1,7 +1,7 @@
 # Research: MG-1334
 
 ## R1 Where streams live and who creates them
-- Decision: `mg_evidence stream create --streams DIR --lane L --key LABEL --cap-usd C --approval TEXT [--clock T]`
+- Decision: `mg_evidence stream create --streams DIR --lane L --key-label LABEL --cap-usd C --approval TEXT [--clock T]`
   writes `DIR/L/stream.json`, `DIR/L/cap.json` and `DIR/L/ledger.jsonl` (BudgetJournal::create with kappa 1/1, global cap
   = C in micros, one pot named after the lane) in a temporary sibling folder and renames it into place, so a failure
   leaves nothing half-made.

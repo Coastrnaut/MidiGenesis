@@ -12,6 +12,7 @@
 //         its lineage (candidate as second parent, a promote decision naming the candidate's hash) after reopening.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <exception>
 #include <functional>
@@ -24,6 +25,7 @@
 #include "midigenesis/ai/context_scope.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/orchestration/harmony_specialist.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/service.h"
@@ -103,6 +105,7 @@ std::map<std::string, std::int64_t> walkScoped(const Json& ctx) {
     if (ctx["song"]["otherTracks"].size()) m["track_summaries"] = static_cast<std::int64_t>(ctx["song"]["otherTracks"].size());
     const std::int64_t w = ctx["withheld"]["privateTracks"].asInt() + ctx["withheld"]["privateNotes"].asInt();
     if (w) m["withheld"] = w;
+    if (ctx["withheld"]["harmony"].isObject()) m["harmony"] = ctx["withheld"]["harmony"]["chords"].asInt();  // MG-1306
     return m;
 }
 
@@ -168,6 +171,184 @@ int compareAll(const Preview& preview) {
         for (const auto& n : t["notes"].asArray()) CHECK(n.asArray()[0].asInt() >= 2);  // no note of bars 1-2 (0-based 0..1)
     std::printf("summary-only:\n%sselected bars, private region:\n%s", sharedFieldsText(preview(Json(), summary, false)).c_str(),
                 sharedFieldsText(preview(withRegion->context, std::string(), true)).c_str());
+    return 0;
+}
+
+// ---- MG-1306 (backlog.cap_0020.ac01 / ac02) ----
+
+// SC-005 (FR-007) is checked here by shape: a request without a private harmony bar has no harmony key and every chord;
+// the code adds bytes only under withheld.harmony and leaves out chords only for a withheld bar.
+bool hasChordClaimInBars(const Json& ctx, int fromBar, int toBar) {  // 0-based bars, [from, to)
+    for (const auto& ch : ctx["chords"].asArray()) {
+        const std::int64_t bar = ch["bar"].asInt();
+        if (bar >= fromBar && bar < toBar) return true;
+    }
+    return false;
+}
+
+// 8 bars; BASS (shared) every bar; PADS with a unique name, notes in bars 1-4 (0-based 0..3); PIANO notes in bar 2 only
+// (0-based 1); a chord per bar.
+mg::Composition harmonySong(bool withPiano) {
+    mg::Composition c = song();  // Bass + Keys (piano) every bar
+    c.title = "Harmony fixture";
+    c.tracks.pop_back();          // drop Keys
+    mg::Track pads;
+    pads.id = c.allocateId();
+    pads.name = "Zorblax Warm Pads";
+    pads.role = mg::TrackRole::Pad;
+    for (int beat = 0; beat < 16; ++beat) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = beat * 480;
+        n.duration = 400;
+        n.pitch = 64 + beat % 3;
+        n.velocity = 70;
+        pads.notes.push_back(n);
+    }
+    c.tracks.push_back(pads);
+    if (withPiano) {
+        mg::Track piano;
+        piano.id = c.allocateId();
+        piano.name = "Piano";
+        piano.role = mg::TrackRole::Piano;
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = 1920;
+        n.duration = 1800;
+        n.pitch = 60;
+        n.velocity = 70;
+        piano.notes.push_back(n);
+        c.tracks.push_back(piano);
+    }
+    return c;
+}
+
+// The pieces a planted fault may change: the statement may be dropped or a chord claim may come back beside the count.
+int harmonyChecks(const Json& ctx, const ScopedContext& sc) {
+    const Json& h = ctx["withheld"]["harmony"];
+    CHECK(h.isObject());
+    CHECK(h["bars"].asString() == "1-4");
+    CHECK(h["statement"].asString() == "Harmony of bars 1-4 is not shared: the harmony track is private. Do not assume chords for these bars.");
+    CHECK(h["chords"].asInt() == 4 && sc.withheldChords == 4);
+    CHECK(!hasChordClaimInBars(ctx, 0, 4));  // no symbol or numeral for bars 1-4
+    for (const char* claim : {"\"C\"", "\"F\"", "\"I\"", "\"IV\""})
+        CHECK(std::count_if(ctx["chords"].asArray().begin(), ctx["chords"].asArray().end(),
+                            [&](const Json& ch) { return ch["bar"].asInt() < 4 && ch.dump().find(claim) != std::string::npos; }) == 0);
+    return 0;
+}
+
+int cap0020ac01() {
+    PrivacyPolicy policy;
+    // Fixture 1 (SC-001): the only harmony track (PADS) is private; the request selects BASS, bars 1-8.
+    const mg::Composition c = harmonySong(false);
+    const mg::StableId bass = c.tracks[0].id, pads = c.tracks[1].id;
+    ContextScope s;
+    s.tracks = {bass};
+    s.privateTracks = {pads};
+    auto r = buildScopedContext(c, s, policy);
+    CHECK(r.ok());
+    if (harmonyChecks(r->context, r.value())) return 1;
+    CHECK(r->context["chords"].size() == 4);  // bars 5-8 have no harmony track: shared as today (FR-004)
+    CHECK(r->context["music"]["key"].isString());  // the key stays (Clarifications)
+    const auto rows = byField(scopedContextFields(r->context));
+    CHECK(rows == walkScoped(r->context));
+    CHECK(rows.at("harmony") == 4);
+    CHECK(sharedFieldsText(scopedContextFields(r->context)).find("harmony: Harmony of bars 1-4 is not shared") != std::string::npos);
+    // Planted (SC-002): the true count beside an invented chord claim for bar 1 must fail the same checks.
+    Json planted = r->context;
+    Json chord = Json::object();
+    chord["bar"] = 0;
+    chord["symbol"] = "C";
+    chord["roman"] = "I";
+    planted["chords"].push(chord);
+    std::fprintf(stderr, "(planted invented harmony claim follows: one CHECK failure is expected)\n");
+    CHECK(harmonyChecks(planted, r.value()) != 0);
+
+    // Fixture 2 (FR-004, AS3): a shared PIANO sounds in bar 2: bar 2's chord is shared, bars 1, 3 and 4 are withheld.
+    const mg::Composition c2 = harmonySong(true);
+    ContextScope s2 = s;
+    s2.privateTracks = {c2.tracks[1].id};
+    auto r2 = buildScopedContext(c2, s2, policy);
+    CHECK(r2.ok());
+    CHECK(r2->context["withheld"]["harmony"]["bars"].asString() == "1, 3-4");
+    CHECK(hasChordClaimInBars(r2->context, 1, 2) && !hasChordClaimInBars(r2->context, 0, 1) && !hasChordClaimInBars(r2->context, 2, 4));
+    CHECK(r2->withheldChords == 3);
+
+    // A private region of the PADS over bars 1-2 only: bars 1-2 withheld, bars 3-4 shared.
+    ContextScope s3;
+    s3.tracks = {bass};
+    s3.privateRegions = {PrivateRegion{pads, 0, 2}};
+    auto r3 = buildScopedContext(c, s3, policy);
+    CHECK(r3.ok());
+    CHECK(r3->context["withheld"]["harmony"]["bars"].asString() == "1-2" && r3->withheldChords == 2);
+    CHECK(hasChordClaimInBars(r3->context, 2, 4));
+
+    // SC-005 (FR-007): without a private harmony bar, no harmony key and the same chords as before.
+    ContextScope s4;
+    s4.tracks = {bass};
+    auto r4 = buildScopedContext(c, s4, policy);
+    CHECK(r4.ok());
+    CHECK(!r4->context["withheld"].contains("harmony") && r4->withheldChords == 0 && r4->context["chords"].size() == 8);
+    CHECK(r4->text.find("harmony") == std::string::npos && r4->text.find("Harmony") == std::string::npos);
+    ContextScope s5 = s4;
+    s5.privateTracks = {bass};  // a private non-harmony track: no harmony statement
+    s5.tracks = {pads};
+    auto r5 = buildScopedContext(c, s5, policy);
+    CHECK(r5.ok() && !r5->context["withheld"].contains("harmony") && r5->context["chords"].size() == 8);
+
+    // T008: the file-local role list equals the harmony specialist's rule for every role.
+    for (int k = 0; k <= static_cast<int>(mg::TrackRole::Other); ++k) {
+        const auto role = static_cast<mg::TrackRole>(k);
+        mg::Composition one = harmonySong(false);
+        one.tracks[1].role = role;
+        auto rr = buildScopedContext(one, s, policy);
+        CHECK(rr.ok());
+        CHECK(rr->context["withheld"].contains("harmony") == mg::orch::isHarmonyRole(role));
+    }
+    return 0;
+}
+
+int cap0020ac02() {
+    PrivacyPolicy policy;
+    policy.shareTrackNames = true;  // even with names shared, a private track's name never reaches the request
+    const mg::Composition c = harmonySong(false);
+    const mg::StableId bass = c.tracks[0].id, pads = c.tracks[1].id;
+    ContextScope s;
+    s.tracks = {bass};
+    s.privateTracks = {pads};
+    s.widerContext = true;
+    const auto markers = localExclusionMarkers(c, s);
+    CHECK(markers.size() == 1 && markers[0] == "Private track 'Zorblax Warm Pads': not sent (16 notes)");
+    auto r = buildScopedContext(c, s, policy);
+    CHECK(r.ok());
+    auto countIn = [](const std::string& hay, const std::string& needle) {
+        int n = 0;
+        for (auto at = hay.find(needle); at != std::string::npos; at = hay.find(needle, at + 1)) ++n;
+        return n;
+    };
+    std::string preview;
+    for (const auto& m : markers) preview += m + "\n";
+    CHECK(countIn(preview, "Zorblax") == 1);           // SC-003: once per private track locally
+    CHECK(countIn(r->text, "Zorblax") == 0);           // ... and never in the sent bytes
+    CHECK(r->text.find("not sent (") == std::string::npos && r->text.find("Private track") == std::string::npos);
+    for (const auto& n : c.tracks[1].notes) {          // none of its notes (pitch and start pair)
+        for (const auto& t : r->context["tracks"].asArray())
+            for (const auto& row : t["notes"].asArray()) CHECK(!(row.asArray()[3].asInt() == n.pitch && row.asArray()[1].asInt() == n.start % 1920 &&
+                                                                 t["role"].asString() == "pad"));
+    }
+    // A region marker; no private choice gives no markers.
+    ContextScope s2;
+    s2.tracks = {bass};
+    s2.privateRegions = {PrivateRegion{pads, 0, 2}};
+    const auto rm = localExclusionMarkers(c, s2);
+    CHECK(rm.size() == 1 && rm[0] == "Private part of 'Zorblax Warm Pads', bars 1-2: not sent (8 notes)");
+    ContextScope none;
+    none.tracks = {bass};
+    CHECK(localExclusionMarkers(c, none).empty());
+    // Planted (SC-004): a marker copied into the request is caught by the same check.
+    const std::string planted = r->text + markers[0];
+    std::fprintf(stderr, "(planted marker copy follows: one check is expected to catch it)\n");
+    CHECK(countIn(planted, "Zorblax") != 0);
     return 0;
 }
 
@@ -311,8 +492,12 @@ MG_TEST_MAIN_ARGS(shared_fields_preview_check, int argc, char** argv) {
             if (ac01()) return 1;
         } else if (part == "ac02") {
             if (ac02()) return 1;
+        } else if (part == "cap0020_ac01") {
+            if (cap0020ac01()) return 1;
+        } else if (part == "cap0020_ac02") {
+            if (cap0020ac02()) return 1;
         } else {
-            std::fprintf(stderr, "usage: shared_fields_preview_check ac01|ac02\n");
+            std::fprintf(stderr, "usage: shared_fields_preview_check ac01|ac02|cap0020_ac01|cap0020_ac02\n");
             return 2;
         }
     } catch (const std::exception& e) {

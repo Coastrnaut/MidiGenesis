@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): No source file, function or class in spec.md:1-137; `document frequency` (:102) is explained in the same bracket.
 - [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :47-49 and :31-32: a hit says whether it is a common pattern or a near-copy, and where the pattern is held.
 - [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): US1 (:47-49) is plain; "6-note sequence" is explained in :27-28.
-- [ ] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 122): repaired with its sentence; open until a reader has seen the repair
+- [x] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 122): repaired with its sentence; open until a reader has seen the repair (reader tick02, 2026-12-24: right)
 
 ## Requirement Completeness
 
@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 131): repaired with its sentence; open until a reader has seen the repair
+- [x] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 131): repaired with its sentence; open until a reader has seen the repair (reader tick02, 2026-12-24: right)
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Common pattern, near-copy, no hit; SC-005 the command with a declared background.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; core/cli.screen_common_label not in gate 1's log
 - [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box; labels and keys are report content.

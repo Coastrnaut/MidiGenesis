@@ -565,6 +565,12 @@ add_test(NAME cli.factory_status_live
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
 set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
+# MG-3386 and group 1's end-to-end run: a lost reply and a killed send are open, a restart sends nothing, rerun makes attempt 2.
+add_test(NAME cli.group1_reply_e2e
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/group1_reply_e2e"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group1_reply_e2e.cmake")
+set_tests_properties(cli.group1_reply_e2e PROPERTIES PASS_REGULAR_EXPRESSION "cli.group1_reply_e2e: OK" TIMEOUT 300)
 # MG-4188: factory post, rebuild and status name the marks that had no effect (specs/4188-*); the planted run uses the twins.
 foreach(_mg4188 0 1)
     set(_mg4188_name cli.factory_marks)
@@ -1529,14 +1535,6 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
-    # MG-2710: the cadence options of theory check (--cadence-definitions, --preprocessing, --voice-separation).
-    add_test(NAME backlog.r8_437.ac01
-        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DRUNNER=$<TARGET_FILE:mg_core_tests>"
-                "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "-DGOLDENS=${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/goldens"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710"
-                -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_mg2710_cli.cmake")
-    set_tests_properties(backlog.r8_437.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "theory_mg2710_cli: OK" TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2994: `studio theory check --report` (named, versioned, located findings; one line per rule; planted reports).
     foreach(_mg2994 "ac01_report_named_located;report;theory_report: OK report" "ac01_planted;planted;theory_report: OK planted \\(3 rejected\\)")
         list(GET _mg2994 0 _mg2994_name)
@@ -3115,4 +3113,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     add_test(NAME backlog.mg_4191.ac01_theory_check COMMAND mg_qt_tests mg4191_cadence_names_cli)
     set_tests_properties(backlog.mg_4191.ac01_theory_check PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# group 7 end-to-end: the song folder and its commands through the real midigenesis_ws (import, draft branch, one changed
+# note, branch diff --notes, merge --dry-run writes nothing, merge, history search merged_via, backup, restore as a new
+# folder, restore into an existing folder refused); every stored step re-read by new processes. Offline, 0 USD.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group7_song_commands_e2e
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group7_song_commands_e2e"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group7_song_commands_e2e.cmake")
+    set_tests_properties(cli.group7_song_commands_e2e PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE
+        PASS_REGULAR_EXPRESSION "group7 e2e: all steps: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()

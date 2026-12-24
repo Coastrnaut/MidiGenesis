@@ -68,4 +68,5 @@ US1 first (the reported fault with the planted song), then US2, then US3's invar
 
 ## Phase 8: Convergence
 
-- [ ] T019 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)
+- [ ] T019 Apply each planted fault once (crossing not told apart, held note taken for a parallel, repeat judged by the next note, counted places dropped) to src/analysis/metric_voice_findings.cpp, record which backlog.mg_4190.* tests fail with a log path, and commit the patches or their text where quickstart.md names them (no planted-4190-*.patch file exists in the tree) per SC-005, FR-009, US1/AC4, US2/AC4 (partial)
+- [ ] T020 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)

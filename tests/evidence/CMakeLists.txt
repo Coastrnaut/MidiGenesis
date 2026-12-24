@@ -856,3 +856,58 @@ foreach(_mg_bp IN ITEMS "ac01;ac01_mark_compatible_endpoint_model_unver" "ac02;a
     set_tests_properties(backlog.cap_0068.${_mg_name} PROPERTIES LABELS evidence TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "bench present ${_mg_case}: OK")
 endforeach()
+
+# MG-1350 (CAP-0064): cap-prefix checks that a capped run sent the uncapped run's requests unchanged up to its cap point.
+add_test(NAME backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0064_prefix"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/cap_prefix/cap_prefix.cmake")
+set_tests_properties(backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "cap prefix: OK")
+
+# MG-1833 (CAP-0328 part 2): provenance-check compares a run's calls with its frozen plan and its models, effort and
+# timeout with the registration, on synthetic fixtures; any drift is not_run provenance_mismatch.
+add_test(NAME evidence.provenance_check
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/provenance"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/provenance_check" -P "${CMAKE_CURRENT_LIST_DIR}/provenance/provenance.cmake")
+set_tests_properties(evidence.provenance_check PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "provenance_check: OK")
+
+# MG-1326 (CAP-0040): job timing keeps queue, provider and write time apart (injected clock); job-timing check, record and
+# show refuse provider time copied from the job total (planted records only, no provider).
+add_executable(mg_evidence_job_timing_test "${CMAKE_CURRENT_LIST_DIR}/job_timing/test_job_timing.cpp")
+target_link_libraries(mg_evidence_job_timing_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_job_timing_test)
+add_test(NAME backlog.cap_0040.ac01_job_interval_contains_provider COMMAND mg_evidence_job_timing_test ac01)
+add_test(NAME backlog.cap_0040.ac02_provider_source_distinct_when_unavailable COMMAND mg_evidence_job_timing_test ac02)
+add_test(NAME backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0040"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/job_timing/check.cmake")
+set_tests_properties(backlog.cap_0040.ac01_job_interval_contains_provider
+                     backlog.cap_0040.ac02_provider_source_distinct_when_unavailable
+                     backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider
+                     PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "job timing: OK")
+
+# MG-1334 (CAP-0048 AC-1): one spend stream per paid lane on planted streams, profiles and the stand-in CLI; passes on its
+# exit code.
+add_test(NAME backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/spend_stream" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/spend_stream"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/spend_stream/spend_stream.cmake")
+set_tests_properties(backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg PROPERTIES LABELS evidence TIMEOUT 900)
+
+# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; four planted reconcilers caught.
+add_executable(mg_evidence_spend_reconcile_test "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/test_spend_reconcile.cpp")
+target_link_libraries(mg_evidence_spend_reconcile_test PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_spend_reconcile_test)
+foreach(_mg_sr ac01_cache_batch_billing_vs_tariff ac02_reconcile_billed_booked_held ac03_unanswered_apart_replay_neutral
+               ac04_per_lane_sets_subtotals)
+    string(SUBSTRING "${_mg_sr}" 0 4 _mg_sr_case)
+    add_test(NAME backlog.cap_0050.${_mg_sr}
+             COMMAND mg_evidence_spend_reconcile_test ${_mg_sr_case} "${CMAKE_BINARY_DIR}/evidence/cap_0050_${_mg_sr_case}")
+    set_tests_properties(backlog.cap_0050.${_mg_sr} PROPERTIES LABELS evidence TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "spend_reconcile_test ${_mg_sr_case}: OK")
+endforeach()
+add_test(NAME evidence.spend_reconcile_cli
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/spend_reconcile"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/spend_reconcile_cli" -P "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/cli.cmake")
+set_tests_properties(evidence.spend_reconcile_cli PROPERTIES LABELS evidence TIMEOUT 300)

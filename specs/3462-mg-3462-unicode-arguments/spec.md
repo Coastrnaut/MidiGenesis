@@ -25,6 +25,15 @@ as UTF-8. midigenesis_ws already reads the full command line; mg_repo_check alre
   special: such versions are not supported (Windows 10 1903 or later is), and the test fails there as it would show the
   fault.
 
+### Session 2026-12-23
+
+- Q: What exactly does "byte-identical for ASCII paths" compare (independent reader aa4d)? → A: The same input in an ASCII
+  folder and in the planted folder: midi-export writes byte-identical files and validate gives the same exit code and
+  output (plan Test design steps 2 and 3).
+- Q: How is FR-004 ("every program's output stays as before") checked (independent reader aa4d)? → A: For ASCII paths the
+  exit codes and outputs of the six runs of SC-001 stay as before; the test compares validate and midi-export in an ASCII
+  folder with the planted folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song folder with a non-English name works in the command-line program (Priority: P1)
@@ -91,8 +100,8 @@ its own output naming the folder, or by its normal answer for that input) and no
   including names with letters outside the system code page.
 - **FR-003**: mg_repo_check MUST keep the same behaviour (it already reads arguments as UTF-8) and be covered by the
   same test.
-- **FR-004**: For arguments made only of ASCII characters, every program's output and exit code MUST stay byte-for-byte
-  as before.
+- **FR-004**: For ASCII paths, the exit codes and outputs of the six runs of SC-001 MUST stay as before; the test compares
+  validate and midi-export in an ASCII folder with the planted folder.
 - **FR-005**: Other programs are out of scope (Clarifications); midigenesis_ws, which already reads the full command line, MUST stay unchanged.
 - **FR-006**: A CTest MUST plant a temporary folder whose name holds Polish and Japanese letters under the build tree,
   run validate, generate --out and midi-export --dir of midigenesis, midigenesis_mcp --root, midigenesis_visualhost and
@@ -112,7 +121,8 @@ its own output naming the folder, or by its normal answer for that input) and no
 - **SC-001**: 6 of 6 program runs against the planted folder (validate, generate, midi-export, MCP root, visual host,
   repository checker) give the expected exit code; today at least the four midigenesis/MCP/visual-host runs fail.
 - **SC-002**: 0 runs print "No mapping for the Unicode character".
-- **SC-003**: For an ASCII folder the outputs of validate and midi-export are byte-identical before and after the change.
+- **SC-003**: For the same input in an ASCII folder and in the planted folder, midi-export writes byte-identical files and
+  validate gives the same exit code and output (plan Test design steps 2 and 3).
 
 ## Assumptions
 

@@ -24,6 +24,12 @@ journal helper files; the next save is reported as saved and is lost. Shown on L
 - Q: How is the left-over index helper file removed safely after a close compaction? → A: While the program still holds the song to itself: after the switch out of write-ahead logging, the connection takes an exclusive lock, removes the left-over index file if no journal file exists, then releases and closes; a writer that wants to open in between waits for the lock (FR-006).
 - Q: What does the lock check do on Windows, where closing a handle does not drop locks? → A: It is skipped with the stated reason "Windows locks are not dropped by closing another handle"; the checks of the order and of the open-songs list run on every system (FR-008).
 
+### Session 2026-12-23
+
+- Q: What does the lock check answer with the planted order on each system (independent reader aa4d)? → A: With
+  `headerReadFirstForTest` the "after" answer is no lock on Linux (planted fault caught); on macOS the lock is held in
+  both orders (Apple's SQLite); Windows skips. The contract row `backlog.mg4167.ac01` says the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A save made while the song is also looked at read-only is kept (Priority: P1)

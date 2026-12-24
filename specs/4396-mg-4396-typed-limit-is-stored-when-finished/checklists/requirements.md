@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] User scenarios cover primary flows (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests) (reader tick01, 2026-12-24: right)
 - [x] No implementation details leak into specification (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 
 ## Notes

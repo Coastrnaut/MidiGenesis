@@ -109,3 +109,23 @@ set_tests_properties(backlog.r8_208.ac02 PROPERTIES TIMEOUT 300
 add_test(NAME backlog.r8_208.ac02_planted COMMAND mg_core_tests promotion_view_check lineage-planted)
 set_tests_properties(backlog.r8_208.ac02_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "promotion_view_check: OK planted \\(lineage-planted caught\\)")
+
+# MG-2011 (CAP-0436 AC-1): a rejected candidate cannot be promoted - staging and accepting (whole or limited, staged before
+# the rejection) refused with ws.promote.rejected and nothing stored; keep-as-alternative unchanged (MG-509); reinstated
+# promotes; planted F1 (the check on a never-rejected candidate's promotion reports it). In memory, offline.
+mg_test_program(mg_core_tests rejected_promotion_check core_standalone/rejected_promotion_check.cpp)
+target_link_libraries(rejected_promotion_check PRIVATE mg_core)
+mg_apply_flags(rejected_promotion_check)
+add_test(NAME backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o COMMAND mg_core_tests rejected_promotion_check)
+set_tests_properties(backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o PROPERTIES PASS_REGULAR_EXPRESSION "rejected_promotion_check: OK" TIMEOUT 300)
+# end MG-2011
+
+# MG-3359 (AC-1): the verse of one candidate and the chorus of another accepted together - one preview equal to an oracle,
+# one version and one approve decision naming both parts; overlap, wrong hash, stale head, too long a record and part counts
+# refused with nothing written; one part = the MG-508 preview; undo restores the exact previous version. In memory.
+mg_test_program(mg_core_tests combined_acceptance_check core_standalone/combined_acceptance_check.cpp)
+target_link_libraries(combined_acceptance_check PRIVATE mg_core)
+mg_apply_flags(combined_acceptance_check)
+add_test(NAME backlog.mg_3359.ac01_verse_and_chorus_together COMMAND mg_core_tests combined_acceptance_check)
+set_tests_properties(backlog.mg_3359.ac01_verse_and_chorus_together PROPERTIES PASS_REGULAR_EXPRESSION "combined_acceptance_check: OK" TIMEOUT 300)
+# end MG-3359

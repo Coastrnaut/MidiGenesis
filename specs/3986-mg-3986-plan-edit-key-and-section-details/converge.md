@@ -1,40 +1,32 @@
-# Converge: MG-3986
+# Outside converge: MG-3986 (plan edit of the key or a section name is used in full or refused)
+Date: 2026-12-24. Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z). Batch: batch-02 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (3)
+The key field, the brief file's key, the section renames and the result table are reached from the studio window (Plan editor, Approve plan) and from `studio song create --brief`, and their gate tests passed. Missing: a test for an empty or blank `key.value` in a brief file, and any test of the guide texts (FR-008 table, FR-013 key texts).
 
-Read on 2026-12-23 at the commit that adds this file. Judged by reading the code and the assertion. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. T020 and
-the outcomes box are open. PE = `tests/core_standalone/plan_edit_check.cpp`, BK = `tests/cli/studio/song/brief_key_check.cpp`, FT =
-`tests/gui/test_ai_song_flow.cpp` (`editedKeyAndNameAreUsedOrRefused`), ET = `tests/gui/test_plan_editor_panel.cpp`
-(`renamedSectionKeepsItsOrigin`), FL = `src/composer/ai_song_flow.cpp`, ED = `src/orchestration/plan_editing.cpp`.
+Paths: GUI = Approve button src/gui/ai_song_flow.cpp:784 -> AiSongFlowPanel::triggerPrimary :876/:880 -> AiSongFlow::approvePlan :424 -> composer::generationPlanText :476 -> src/composer/ai_song_flow.cpp:230. CLI = `studio song create` registered src/cli/studio/studio_song.cpp:1166 -> cmdSongCreate :369 -> readBriefFile :438 -> :100. PE = tests/core_standalone/plan_edit_check.cpp, BK = tests/cli/studio/song/brief_key_check.cpp, FT = tests/gui/test_ai_song_flow.cpp, ET = tests/gui/test_plan_editor_panel.cpp. Gate 2 results: ai.plan_edit_key, ai.plan_edit_section, ai.brief_key_text, test_ai_song_flow, test_plan_editor_panel, core.plan_editing: all tier_gate, all Passed.
 
-| Item | Code | Test | Verdict |
-|---|---|---|---|
-| FR-001, FR-002 key in every known way, a note alone is major | ED:310 | PE:88 (24 texts) | met |
-| FR-003 unreadable key refused, field, text, examples | ED:310, FL:235 | PE:107; FT (`H sharp-ish`: message, no event stored) | met |
-| FR-004 empty field keeps the plan's key | FL:234 | PE:115 | met |
-| FR-005 key of a brief file, before a plan is asked for | `src/cli/studio/studio_song.cpp:125` | BK (`H sharp-ish`, `E and dark`: refused, no song branch) | met |
-| FR-006 a renamed section keeps its details, tracks follow | FL:169 | PE:203 to PE:222 | met |
-| FR-007 origin kept through rename, move, save and open | ED:543, ED:591, `src/gui/plan_editor_panel.cpp:28` | ET; PE:185 | met |
-| FR-008 result table | FL:150, FL:169 | PE:199 to PE:277, at least one case for each row; a third row beside the plan's own `Verse` and `VERSE`: PE:263 | met |
-| FR-009 an allowed, unused name for a new row | FL:212, `src/gui/plan_editor_panel.cpp:473` | PE:279; ET | met |
-| FR-010 unedited plans keep their bytes | FL:229 | PE:167 (every example plan against the function as it was) | met |
-| FR-011 stored plans without a rename keep their bytes | ED:543 | PE:187 | met |
-| FR-012 the reason when the approved plan can't be shown | `src/gui/ai_song_flow.cpp:541` | FT, after opening again | met |
-| FR-013 guide and brief file say which key texts are read | `docs/guides/ai-composer.md:1391`, `docs/cli/README.md:3302` | none, text | met |
-| FR-014 the report compares keys as read | `src/orchestration/plan_report.cpp:87` | PE:121 (9 pairs); BK (4 keys: "kept", with the person's text) | met |
-| SC-001 | as FR-001 to FR-003 | PE:88, PE:107 | met |
-| SC-002 | as FR-006, FR-008 | PE:199 | met |
-| SC-003 | as FR-010 | PE:167 | met |
-| SC-004 nothing stored after a refusal, no AI asked | FL:229 is called before the plan is adopted | FT (number of events is equal); BK | met |
-| US1 AC1 to AC3 | as FR-001 | PE:88, FT (`F#m`) | met |
-| US1 AC4 | as FR-003 | FT | met |
-| US1 AC5 | as FR-004, FR-010 | PE:115, PE:167 | met |
-| US2 AC1, AC2, AC4 | as FR-006 | PE:203 to PE:212 | met |
-| US2 AC3 same bytes after opening again | as FR-007 | PE:192 (the stored form is read back equal) | met |
-| US3 AC1 to AC5 | as FR-008 | PE:214, PE:218, PE:241, PE:224, PE:227 | met |
-| US4 AC1, AC2 | as FR-005 | BK | met |
-| US4 AC3 | as FR-005 | BK | met |
-| US4 AC4 `D minor` keeps its bytes | FL:234 writes the same note and mode as before | PE:167 (function); BK reads note and mode only | met |
-| Edge case: a brief file with two sections of one name | `src/cli/studio/studio_song.cpp:703` | BK (`same_names`), written after this check as T023 | met by reading |
+| Item | (a) Caller from a product entry point | (b) Gate test (labels, result) | (c) Promise texts, checked by | Gap |
+|---|---|---|---|---|
+| FR-001 | GUI -> generationPlanText :235-238 -> planKeyFromText src/orchestration/plan_editing.cpp:315 | ai.plan_edit_key (tier_gate, Passed), 23 texts PE:99, PE:104; FT `F#m` | none | None |
+| FR-002 | same, noteAndMode in planKeyFromText :323 | ai.plan_edit_key (Passed), `E`, `e`, `Bb`, `in the key of E` -> major, PE:91-95 | guide "A note alone is a major key" ai-composer.md:1540-1541, unchecked | None |
+| FR-003 | planKeyFromText :326, wrapped "the key field: " ai_song_flow.cpp:237; window "Not approved: %1" src/gui/ai_song_flow.cpp:478 | ai.plan_edit_key (Passed) PE:110; test_ai_song_flow (Passed) FT:405, nothing stored FT:407 | "the key field: "H sharp-ish" can't be read as a key; write it like F#m, F# minor or E", checked PE:110, FT:405 | None |
+| FR-004 | generationPlanText :235 (empty keeps doc.key) | ai.plan_edit_key (Passed) PE:117 | guide "If you empty the field, the plan's key stays", unchecked | None |
+| FR-005 | CLI -> readBriefFile studio_song.cpp:125-128 (planKeyFromText before plan or save) | ai.brief_key_text (tier_gate, Passed) BK:165-169 for `H sharp-ish`, `E and dark`; empty or blank `key.value` not tested | "key.value: ... can't be read as a key; write it like F#m, F# minor or E; nothing was saved", checked BK:166 | Empty/blank key.value untested |
+| FR-006 | GUI -> generationPlanText -> applySections / track rename ai_song_flow.cpp:169-210 | ai.plan_edit_section (tier_gate, Passed) PE:207, PE:212, PE:222 | none | None |
+| FR-007 | Plan editor tab src/gui/studio_shell.cpp:1229-1234 -> PlanEditorPanel draft src/gui/plan_editor_panel.cpp:264, setDraft :292-299; stored `from` plan_editing.cpp (read/write) | test_plan_editor_panel (tier_gate, Passed) renamedSectionKeepsItsOrigin ET:80-107 (rename, move, save, open); ai.plan_edit_section PE:194 | none | None |
+| FR-008 | GUI -> sectionNameProblem ai_song_flow.cpp:151, refusal :174; matching :169-210 | ai.plan_edit_section (Passed): each table row PE:224-256, own Verse/VERSE PE:262-276 | refusal messages checked PE:241-251 (expectSections); guide table ai-composer.md:1545-1555 not checked by any test | Guide table unchecked |
+| FR-009 | Plan editor add row PlanEditorPanel::addSection plan_editor_panel.cpp:466-476 -> composer::allowedSectionName | ai.plan_edit_section (Passed) PE:279-283; test_plan_editor_panel (Passed) ET:92-95 | none | None |
+| FR-010 | generationPlanText ai_song_flow.cpp:230 | ai.plan_edit_section (Passed): every example plan against the old function PE:175-178 | none | None |
+| FR-011 | planDraftToJson writes `from` only when renamed (plan_editing.cpp) via Plan editor save | ai.plan_edit_section (Passed) PE:188, PE:190 | none | None |
+| FR-012 | window plan view src/gui/ai_song_flow.cpp:612 | test_ai_song_flow (Passed) FT:450 | "The approved plan can't be shown: %1", checked FT:450 | None |
+| FR-013 | guide docs/guides/ai-composer.md:1539-1541; CLI doc docs/cli/README.md:3643 | none checks these texts | key texts in the guide and the brief-file description, unchecked | Doc text has no test |
+| FR-014 | CLI -> plan report comparedKey src/orchestration/plan_report.cpp:87-95 | ai.plan_edit_key (Passed) 9 pairs PE:121-125; ai.brief_key_text (Passed) BK:159 ("kept", person's text) | report row "kept", checked BK:159 | None |
+| SC-001 | as FR-001..FR-003 | ai.plan_edit_key (Passed) PE:99, PE:110 | as FR-003 | None |
+| SC-002 | as FR-006, FR-008 | ai.plan_edit_section (Passed) PE:224-256 (one section's details to one row only PE:236) | none | None |
+| SC-003 | as FR-010 | ai.plan_edit_section (Passed) PE:175-178 (at least 10 example plans) | none | None |
+| SC-004 | GUI approvePlan checks the text :476 before adopting :494; CLI refuses in readBriefFile before any plan | test_ai_song_flow (Passed) FT:407 (event count unchanged); ai.brief_key_text (Passed) BK:169 (no song branch), built-in planner only BK:3 | "nothing was saved", checked BK:166 | None |
 
-Ledger: AC-1 = US1, AC-2 = US2, AC-3 = US3, AC-4 = FR-010 and FR-011, AC-5 = US4 and FR-014.
-
-Outcome: one task appended (T023). Open besides it: the run (T019) and the planted faults (T020).
+## Gaps
+- FR-005: no test for an empty or blank `key.value` in a brief file.
+- FR-008: the guide's result table is not checked by any test.
+- FR-013: the guide and brief-file key texts are not checked by any test.

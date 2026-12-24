@@ -93,7 +93,7 @@ set(MG_GATE_GOVERNANCE
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy
-    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts panels_docked panels_docked_selftest
+    offline_probe_negative song_backup_guard_selftest offline_probe_selftest oracle_independence owner_scripts panels_docked panels_docked_selftest
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
     portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest qt_forward_decl
     qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate
@@ -119,7 +119,7 @@ set(MG_GATE_GOVERNANCE
     release_readiness_negative repo_check_skip repo_search_selftest rng_draw_order rng_draw_order_selftest screenshot_inventory
     screenshot_inventory_selftest threat_model threat_model_negative workspace_access
     workspace_access_negative workspace_access_negative_sql workspace_adr workspace_adr_negative
-    workspace_envelope_oracle workspace_fault_oracle workspace_schema_oracle workspace_sqlite_oracle
+    workspace_envelope_oracle workspace_fault_oracle workspace_fault_oracle_cold workspace_schema_oracle workspace_sqlite_oracle
     workspace_sqlite_oracle_native workspace_sqlite_oracle_native_planted_corrupt
     workspace_sqlite_oracle_native_planted_schema r6_injection_corpus_manifest r6_role_subset_census
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference

@@ -98,3 +98,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 - [X] T039 A locked track of the song below the plan is no swap: its rows leave the list, the number and the warnings in src/mgl/compiler.cpp; test: case `locked_track` in tests/core_standalone/engine_that_played_check.cpp, registered in tests/workspace_bridges.cmake. Written, not yet built or run; per FR-002, FR-016 (partial) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: core.engine_that_played.locked_track #4288 passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [ ] T040 The planted fault planted-4274-locked-track-named.patch makes the case `locked_track` fail, and the two faults made again for the merged studio_auto.cpp (winner-silent, zero-without-look) make `cli.auto_engine_swaps` fail, per FR-002, FR-005, FR-014 (partial)
+
+## Phase 13: Convergence
+
+- [ ] T041 Give the offline benchmark report (bench::runBenchmark, src/evolution/comparative_benchmark.cpp:873) a product entry point, or record why the cells are written only by the test program tests/tools/compare_tool.cpp, per FR-008, SC-001 (partial)

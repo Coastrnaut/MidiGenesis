@@ -1,32 +1,34 @@
-# Converge draft (writer): MG-2704 (first look by the group-6 build agent)
+# Outside converge: MG-2704 (album near-duplicate guard controls, extends MG-746)
 
-Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T014, T015: plants as patches; no product gap found by reading). Not yet built or run on this
-commit: the test column names what the registered tests check; the binding converge is the one the lead names.
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-04 (outside converge, decision 446 A3, 5b)
+Outcome: converged · Gaps: 0
 
-Entry point for every row: `studio album duplicates --project P [--album TOKEN] --controls --json`
-(midigenesis_ws -> src/cli/studio/studio_album_duplicates.cpp:28 cmdAlbumDuplicates -> :60 albumDuplicates ->
-:69-72 albumDuplicateControls / albumDuplicateControlsJson in src/analysis/album/album_duplicate_controls.cpp).
-Input: a project with an album whose tracks hold songs. Visible result: the JSON envelope's `controls` object.
-Stored: nothing (read-only command, sideEffect read; head token and order unchanged, checked by cli.album_dup_controls).
+Entry point (CLI): `studio album duplicates --controls`, registered by addAlbumDuplicatesCommand
+src/cli/studio/studio_album_duplicates.cpp:98 (flag :103, param schema :81, output schema :86) -> cmdAlbumDuplicates :29
+-> MG-746 guard :60 -> `if (params["controls"])` :69 -> analysis::albumDuplicateControls :70
+(src/analysis/album/album_duplicate_controls.cpp:320) -> albumDuplicateControlsJson :72 (cpp:383). Call chain = "chain".
+K = src/analysis/album/album_duplicate_controls.cpp.
 
-| Item | Code | Test (ctest name, labels: default product tier) |
-|---|---|---|
-| FR-001 default output unchanged | studio_album_duplicates.cpp:69 (controls only when the flag is set) | cli.album_dup_controls (default run has no controls, equals a rerun) |
-| FR-002 controls object, schema, statement, outcome unchanged | album_duplicate_controls.cpp albumDuplicateControlsJson; cli :69-72 | cli.album_dup_controls, core.album_dup_controls (schema, statement) |
-| FR-003 palette | album_duplicate_controls.cpp palette rows (overlap :115-116) | core.album_dup_controls (built pair 1/3, null overlap) |
-| FR-004 baseline and margins | dupBaseline (:262 clear pairs only) | core.album_dup_controls; plant planted-2704-baseline-flagged.patch |
-| FR-005 probes, miss rates | dupProbe :218, dupProbeRow | core.album_dup_controls (12 probes, rates = missed/4); plant planted-2704-probe-unchanged.patch |
-| FR-006 probe_unchanged, not_applicable | dupProbeRow | core.album_dup_controls (identity probe; drums-only song) |
-| FR-007 mask rows, unrelated copy | dupMaskRow :298; unrelatedCopy :126-200 | core.album_dup_controls (20/20, caught); plants planted-2704-mask-exact.patch, planted-2704-unrelated-masked.patch |
-| FR-008 read-only | command sideEffect read | cli.album_dup_controls (head token and order before = after) |
-| FR-009 deterministic, guard only | no new matcher; rerun | core and cli rerun byte-identical |
-| FR-010 MG-746 unchanged, Qt-free | src/analysis (mg_core) | core.r6_album_dup_guard, core.r6_album_dup_mask, cli.r6_album_duplicates; governance.qt_free_core |
-| SC-001 | | core.album_dup_controls (transpose, time_scale caught; mode_change rate printed) |
-| SC-002 | | cli.album_dup_controls |
-| SC-003 | | core.album_dup_controls with the four plants above |
-| SC-004 | | core and cli reruns |
-| SC-005 | | core.album_dup_controls (< 60 s) |
+Tests: CC = core.album_dup_controls (tests/r6/autonomy/album_duplicates/album_dup_controls_check.cpp; tier_gate; Passed);
+CL = cli.album_dup_controls (album_dup_controls.cmake, real midigenesis_ws; tier_gate; Passed); MG-746: core.r6_album_dup_guard,
+core.r6_album_dup_mask, cli.r6_album_duplicates (tier_gate; Passed).
 
-Plants (outside the repository): C:/GIT/MidiGenesis-tmp/spec-handover/planted-2704-{probe-unchanged,baseline-flagged,mask-exact,unrelated-masked}.patch;
-each must turn core.album_dup_controls red; to be run after the build.
+| Item | Caller from entry point | Gate test | User-facing text | Gap |
+|---|---|---|---|---|
+| FR-001 --controls; default byte-identical | studio_album_duplicates.cpp:69 (key only when set) | CL (no `controls`, two default runs equal); cli.r6_album_duplicates | MG-746 output; checked by CL | none |
+| FR-002 controls object, statement, outcome unchanged | chain; K:383, statement K:27, :484 | CL (schema, statement present, outcome unchanged) | statement "Controls are advice about this guard on this album ..."; CL checks presence, not wording | none |
+| FR-003 palette | chain; K:96, :330 | CC (hand-checked small album) | JSON fields | none |
+| FR-004 baseline + margins | chain; K:258, :333, :412-431 | CC (planted flagged pair in baseline fails) | JSON fields | none |
+| FR-005 probes transpose / time_scale / mode_change | chain; K:218-237, :302 | CC (transpose, time_scale 100% caught, mode_change rate printed); CL (3 kinds) | JSON fields | none |
+| FR-006 probe_unchanged, not_applicable | K:308, :342 | CC (identity probe, drums-only song) | outcome strings; checked by CC | none |
+| FR-007 mask rows + unrelated copy | chain; K:280, K:126 (not_applicable K:133, :200) | CC (extra masked note -> mask_exact false; masked-away copy -> missed) | JSON fields | none |
+| FR-008 read-only | chain (reads revision only) | CL (album head token and order equal before/after, cmake:78-131) | none | none |
+| FR-009 MG-746 library only, deterministic | K uses analysis::albumDuplicates | CC, CL (rerun byte-identical) | none | none |
+| FR-010 MG-746 unchanged, Qt-free | core part in mg_core | core.r6_album_dup_guard, core.r6_album_dup_mask; governance.qt_free_core (Passed) | none | none |
+| SC-001 fixture probes caught | chain | CC | miss rate printed in the test log | none |
+| SC-002 default byte-identical | :69 | CL | none | none |
+| SC-003 planted faults rejected | n/a | CC | none | none |
+| SC-004 rerun byte-identical | chain | CL; CC | none | none |
+| SC-005 under 60 s | chain | CC (timer, check.cpp:101-106) | none | none |
+
+No gaps. Not on MCP or in the studio window (spec names only the CLI command). tasks.md unchanged.

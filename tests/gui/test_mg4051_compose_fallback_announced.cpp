@@ -177,7 +177,7 @@ private slots:
 
     // T013 (US1 AC2): Claude answers with text that is not a plan; the bounded repair may ask again, then the song is
     // made offline. One notice names the rejected plan with its code, the requests really sent, the offline making and
-    // that nothing was sent again after that. MG_PLANT_MG4051 (no notice) fails it.
+    // that nothing was sent again after that. The MG-4051 plant (no notice) fails it.
     void claudeNotAPlanAnnounced() {
         QTemporaryDir d;
         MainWindow w(opts(d));

@@ -62,3 +62,8 @@ T001-T003 → T004-T005 → US1 (T006-T010) and US2 (T011-T012) in parallel → 
 ## Implementation strategy
 
 MVP is US1 + US2 (the tally and the pinned resend rule); US3 adds the held mark on top.
+
+## Phase 7: Convergence
+
+- [ ] T019 [US1] Call tallyBatch from the product's batch collection (src/gui/provider_studio.cpp reads BatchCollected but never builds the tally) and show the six groups with the planned denominator; today tallyOutcomes and tallyBatch (src/ai/provider/outcome_tally.cpp, src/ai/provider/batch_send.cpp:537) have no caller outside tests per FR-001, FR-003, FR-004, SC-001 (missing)
+- [ ] T020 [US3] Add a product-route test that a held failure's text (kHeldSuffix, include/midigenesis/ai/resilience.h:40) reaches the person through the studio chain built by ProviderFactory::build (src/qt/provider_factory.cpp:437); backlog.r8_081.ac02 checks BudgetedProvider in isolation per FR-006 (partial)

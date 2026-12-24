@@ -3,10 +3,14 @@
 ## R1 Inputs
 - Decision: recorded calls = attempts.jsonl lines with `"kind": "call"` and `program`, `config`, `args`, `exit`
   (op_verbs.cpp:205-222); plan = the plan JSON's `steps` (each `argv`, `expected_exit`); registration = JSON with
-  `model_requested`, `model_pinned` (served must equal it), `effort`, `timeout_s`; wire log = JSONL lines with
-  `attempt_id`, `model_requested`, `model_served`, `effort` (lines with `announce` skipped, as kit fidelity does).
-- Open: the wire-log field names for served model and effort follow the kit fidelity record names; research confirms
-  them against a real wire log before implement (named as a ruling in the report).
+  `model_requested`, `model_pinned` (served must equal it), `effort`, `timeout_s`; attempt records = JSONL lines with
+  `attempt_id` and a `context` object with `model_requested`, `model_served` (list) and `effort`
+  (tools/evidence/kit/records/fidelity.cpp:166-174); wire log = JSONL lines with `attempt_id` (kit,
+  fidelity.cpp:317-324) or `request_id` (studio, src/orchestration/fullsong_records.cpp:465-485), lines with `announce`
+  skipped, used only to join; or a legacy paid-lane wire log (src/analysis/corpus.cpp:311-326), lines with `event`
+  `dispatch` (`id`, `model` = requested) and `result` (`id`, `response_model` = served), no effort.
+- Correction (research through the lead, 2026-12-23, code at dbccf0228a): the first version of R1 put
+  `model_requested`, `model_served` and `effort` on wire-log lines; no wire log carries them.
 
 ## R2 Comparison order
 - Decision: count first (both counts reported), then pairwise by position: command line equality, exit within

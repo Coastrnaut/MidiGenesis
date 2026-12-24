@@ -34,6 +34,13 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: What is the exact upper-bound sentence? → A: "Upper bound: output tokens and the output part of the cost (calls x
   maximum output). Estimate only: input tokens and the input part of the cost; later turns add tool results."
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: What acceptance scenario does User Story 2 test? → A: Given a dry run with no session and no prices, When it is
+  made in JSON and in text, Then both carry the upper-bound sentence above.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Worst case of the whole role run (Priority: P1)
@@ -66,6 +73,11 @@ turns add tool results). It is present whether or not a session or prices are gi
 
 **Independent Test**: The line is present in the JSON and in the text for every case (session or not, prices or not);
 the planted fault that drops it fails the test.
+
+**Acceptance Scenarios**:
+
+1. **Given** a dry run with no session and no prices, **When** it is made in JSON and in text, **Then** both carry the
+   upper-bound sentence of the Clarifications (and the cost is 0 USD).
 
 ### Edge Cases
 

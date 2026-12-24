@@ -133,7 +133,8 @@ foresaw. The run does not mark one cell after the other as failed.
   with error rate_limit and api_error_status 429, and an error result with the same words. It MUST be recorded as
   `cli.weekly_limit` with the reset time from the event's resetsAt (never from the words), never as `cli.model_swap`; the
   text that came before the limit MUST be kept as reply-N.txt and named incomplete in the record and its next step; the run
-  pauses until the reset (with its wait setting) or stops with the reset time named, and sends nothing again by itself. A
+  stops with the reset time named (FR-005); waiting for the reset is MG-3910's and applies only when its wait setting is
+  on; it sends nothing again by itself. A
   429 with a rejected window is that limit; a 429 without one, with the words of a temporary server limit, is
   `cli.rate_limited` (FR-017).
 
@@ -156,7 +157,7 @@ foresaw. The run does not mark one cell after the other as failed.
 
 ## Assumptions
 
-- The page says nothing about runs without a terminal. The feature takes the wordings to be the same there. No real example of a limit answer exists yet; if one comes, it is added as a synthetic fixture with its exact error words.
+- The page says nothing about runs without a terminal. The feature takes the wordings to be the same there. No real example existed when the page was read; FR-018 records the first one, a weekly limit, and it is kept as a fixture.
 - A person decides about limits that cost money; the program never turns on extra usage.
 - All runs of one interleave use one login.
 - Automatic waiting for a reset is not part of this feature; it is MG-3910.
@@ -171,3 +172,12 @@ foresaw. The run does not mark one cell after the other as failed.
 - Q: Is "Server is temporarily limiting requests (not your usage limit)" a limit? → A: No; the run pauses, as for a rejected request (429). (lead, 2026-12-22: "the temporary limit is a pause")
 - Q: What are the Fable messages, which name both a limit and usage credits? → A: A limit of that model family, because other models can go on. (lead, 2026-12-22: "is right")
 - Q: What happens with an ended login, an overload and errors nobody foresaw? → A: Login stops, overload pauses, and two cells in a row with the same unknown error stop the run. (lead, 2026-12-22)
+
+### Session 2026-12-23
+
+Independent reader's repairs (reader acc0, 2026-12-23), recorded as answers of this autonomous run.
+
+- Q: Does a weekly limit stop the run or pause it until the reset? → A: It stops with the reset time named (FR-005);
+  waiting for the reset is MG-3910's and applies only when its wait setting is on (FR-018 and contracts/limits.md agree).
+- Q: Is there a real example of a limit answer? → A: Not when the page was read; FR-018 records the first one, a weekly
+  limit, kept as a fixture (Assumptions).

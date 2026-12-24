@@ -47,3 +47,12 @@ T003 beside T004-T006 (different files).
 ## Strategy
 
 MVP = Phase 3; one group commit after T008, then the planted-fault run.
+
+## Phase 5: Convergence
+
+- [ ] T011 Announce every committed layered-roll edit (keyboard, pointer, expression) politely with its undo label: add an `editCommitted` signal to LayeredRollEditor emitted after `doc_->apply` succeeds, and post it to the AlertCenter in StudioShell and AuxWindow per FR-001 (missing)
+- [ ] T012 Add the repeat-free RollEdit (or reuse Edit) kind for committed edits so nudge, nudge gives two announcements per FR-003 (missing)
+- [ ] T013 Announce the roll's scoped undo (Ctrl+Alt+Z) result, "No active track to undo in." and its refusal through the AlertCenter per FR-004 (missing)
+- [ ] T014 Connect the extra roll window's (AuxWindow) `editRefused` to the AlertCenter so its refusals are announced assertively, like the main roll's MG-2522 hook in mainwindow.cpp per FR-002 (partial)
+- [ ] T015 Add slot `announcesEdits` to tests/gui/test_layered_roll_gate.cpp covering SC-001 (5 edit kinds, one alert each), SC-002 (one assertive refusal, none without a client), SC-003 and FR-005 (song bytes and revision unchanged, workspace and classic kinds), and register it as backlog.r8_228.ac01 in tests/qt/CMakeLists.txt per FR-006 (missing)
+- [ ] T016 Run the planted faults PF-1..PF-4 against backlog.r8_228.ac01 and record each failure per FR-006 (missing)

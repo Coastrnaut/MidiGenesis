@@ -50,6 +50,7 @@ src/midi/smf_located.cpp	1	other	-	asks the writer what it would change, no file
 src/midi/tuning_table.cpp	1	other	-	counts channels, no file
 src/orchestration/candidates/candidate_export.cpp	2	silent	-	the studio's export of a candidate version
 src/orchestration/candidates/reimport_candidate.cpp	2	other	-	comparison, no file
+src/orchestration/durable_critique.cpp	2	other	-	hash only
 src/orchestration/fullsong_records.cpp	3	silent	-	song.mid of an experiment record. its sidecar names shortened overlaps only
 src/workspace/archive_check.cpp	2	other	-	comparison, no file
 src/workspace/archive_renders.cpp	2	silent	-	the MIDI file inside a portable archive: its notes file holds the number of shortened overlaps only

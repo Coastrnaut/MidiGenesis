@@ -94,8 +94,10 @@ public:
                                const std::optional<BranchId>& origin = std::nullopt, std::string scope = "merge");
     // MG-388: the person's acceptance of a staged candidate promotion: like merge (kind merge, the candidate version as
     // the additional parent) but recorded with a `promote` decision whose rationale names the candidate's content hash.
+    // MG-2547: `provider` is the candidate version's provider label; the promoted version keeps it (model credit).
     Result<CommitResult> promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
-                                 const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin = std::nullopt);
+                                 const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin = std::nullopt,
+                                 const std::optional<ProviderRef>& provider = std::nullopt);
 
     // MG-508: the person's acceptance of PART of a candidate (a previewed selection): kind approval, ONE parent (the candidate
     // is not a merge parent, so its other changes stay mergeable), an approve decision whose rationale names the candidate
@@ -112,6 +114,21 @@ public:
                                        const std::string& candidateHash, const std::string& selection, std::string label,
                                        const std::optional<BranchId>& origin = std::nullopt,
                                        const std::optional<ProviderRef>& provider = std::nullopt);
+    // MG-3359: one part of a combined acceptance (a candidate version, its content hash, the selection text).
+    struct PartRecord {
+        RevisionId candidate;
+        std::string candidateHash;
+        std::string selection;
+    };
+    // MG-3359: the person's acceptance of parts of several candidates together (orch::acceptCombined): like acceptPartial,
+    // kind approval with ONE parent (no candidate is a merge parent), prepared against `baseToken` on the `origin` branch,
+    // with ONE approve decision whose rationale names every part ("combined partial: <candidate> <hash> (<selection>); ...:
+    // <label>"). A rationale over 2000 bytes is refused with cand.combined.too_long before anything is written (never
+    // shortened). `provider`: the label all parts share, if any. Errors: cand.combined.too_long, ws.bridge.branch,
+    // ws.bridge.token, ws.bridge.noop, ws.service.*.
+    Result<CommitResult> acceptCombined(RevisionEnvelope proposed, std::string_view baseToken, const std::vector<PartRecord>& parts,
+                                        std::string label, const std::optional<BranchId>& origin = std::nullopt,
+                                        const std::optional<ProviderRef>& provider = std::nullopt);
 
     // MG-386: appends a version equal to `target` (a verified snapshot of any retained version) as the person, kind
     // restore with the target recorded and a restore decision, prepared against this bridge's observed head.

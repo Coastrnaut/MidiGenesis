@@ -62,3 +62,7 @@ MVP: US1 (family recorded + gate-evidence acceptance) lets the lead record a Nin
 
 - [ ] T018 Lead run: one batch gate with `-DGATE_PRESET_FAMILY=windows-msvc-ninja` that passes all six default steps and whose manifest names the family, per SC-001 and the ledger acceptance (missing)
 - [ ] T019 Lead run: `cmake/gate_family_parity.cmake` over that Ninja run and a Visual Studio gate run of the same commit, with `family-parity: PASS` and 0 differences, per SC-002 (missing)
+
+## Phase 8: Convergence
+
+- [X] T020 Add the two negatives of SC-003 that had none of their own to tests/governance/gate_family_parity_test.cmake: N13 a golden test not passed in both, N14 a property-check test that ran in one gate only; run governance.gate_family_parity (10 of 10 classes), per SC-003 and US2/AC4 (partial) (run 2026-12-24 in slot-2b at e184ec5595: governance.gate_family_parity passed, "PASS N13 ...", "PASS N14 ...", "gate_family_parity: OK (21 checks)", C:/GIT/MidiGenesis-tmp/group-logs/g3/test-1202-parity-verbose.log; the five MG-1202 governance tests passed, test-1202.log)

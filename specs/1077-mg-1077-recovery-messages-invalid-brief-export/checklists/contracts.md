@@ -12,7 +12,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 - [x] CHK001 - Is every refusal and failure code covered by the catalogue listed explicitly? [Completeness, Spec §FR-001]
 - [x] CHK002 - Are all five routes that show messages named? [Completeness, Spec §FR-002]
 - [x] CHK003 - Are the four fault kinds and the per-case record fields specified, including where the record is written? [Gap, Spec §FR-006]
-- [x] CHK004 - Is the generic message for unknown or internal codes specified? [Completeness, Spec §US3, contract]
+- [ ] CHK004 - Is the generic message for unknown or internal codes specified? [Completeness, Spec §US3, contract] (reader ae11, 2026-12-23: wrong; repaired in spec.md US3 and Clarifications 2026-12-23, for a second look)
 
 ## Requirement Clarity
 

@@ -1,22 +1,37 @@
-# Converge draft (writer): MG-4190 (first look by the group-6 build agent)
+# Outside converge: MG-4190
 
-Date: 2026-12-23. Commit: the group-6 branch commit that adds this file (feat/group-6-evaluation, from integ/gate-2 50da34ec22).
-Outcome (writer's draft; the outside converge after the build decides): tasks_appended (T019: the T001 baseline on the pre-merge commit). By reading, the code of T002-T005, T008, T016
-(checkers.h:141-149 CountedPlace; checkers_voice.cpp:1044 `counted` only when non-empty; metric_voice_findings.cpp:31,
-:49, :111-124 crossed parts, :194-230 repeated leading tone), T011 (voice_consistency_check.cpp:7, :81) and T014
-(studio_theory.cpp:305-307 rule selection; docs/cli/README.md:4035) is in the tree; boxes stay open until a build and
-test log shows them (T015). The voice rate values do not change: (findings + counted) / observations equals the
-version-1 raw value (core.r6_theory_voice_consistency), so no frozen metric value moves (lock r2).
+- date 2026-12-24
+- commit fc642405e1
+- batch batch-01
+- outcome gaps (1)
 
-Entry point: `studio theory check --input SONG --rules voice.parallel_fifths,voice.leading_tone --json` (midigenesis_ws
--> studio_theory.cpp -> metric_voice_findings.cpp). Input: a song where two parts cross (parallel by pitch, not by part)
-or where the leading tone repeats then resolves. Visible result: no finding at that place; the metric family lists the
-place under `counted` with mark crossed_parts / repeated_then_resolved / repeated. Stored: nothing (read).
+Entry point E: `midigenesis_ws studio theory check --input SONG --rules ... [--json]`: src/cli_ws/ws_cli.cpp:2752 `studio::run`
+-> src/cli/studio/studio_theory.cpp:842-844 (`theory check` row) -> `cmdTheoryCheck` :199 -> :286 `checkVoiceLeadingMetric`
+-> src/analysis/metric_voice_findings.cpp:79 (parallels :91-128, `crossedNotParallel` :49-60 called at :121; leading tones
+:209-235) -> rule selection of findings and counted places studio_theory.cpp:287-292 -> `reportToJson`
+src/theory/checkers_voice.cpp:1037-1056 (`counted` only when non-empty).
+Other readers of the findings (FR-006, no own change): merge `voiceFindings` src/workspace/merge_conflicts.cpp:373-375;
+`leadingToneUse` src/analysis/voice_details.cpp:117-119 (reached by `theory check --details`).
 
-| Item | Test (registered, no history/full label) | Plant (outside the repository; `git apply --check` clean) |
-|---|---|---|
-| AC-1 crossed parts | backlog.mg_4190.ac01_theory_check, backlog.mg_4190.ac01_held_note | planted-4190-cross.patch, planted-4190-held.patch |
-| AC-2 repeated leading tone | backlog.mg_4190.ac02_theory_check | planted-4190-repeat.patch |
-| AC-3 real faults still found | backlog.mg_4190.ac03_octave_through_crossing, ac03_unresolved_leading_tone | planted-4190-drop.patch |
-| rates unchanged | core.r6_theory_voice_consistency | |
-| readers' goldens | T001 tests before/after (T013, T019) | |
+| Item | (a) caller from entry point (file:line chain) | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| FR-001 | E -> metric_voice_findings.cpp:85-89 addCounted keeps every v1 place; observations unchanged | backlog.mg_4190.ac04_values_kept; core.r6_theory_voice_consistency (voice_consistency_check.cpp:81-86 findings+counted); tier_gate; Passed | n/a | no |
+| FR-002 | E -> :121-125 -> crossedNotParallel :49-60 (held part :57) | backlog.mg_4190.ac01_crossed_parts, .ac01_theory_check, .ac01_held_note; tier_gate; Passed | mark `crossed_parts`, witness `crossed: true`, both tracks; yes | no |
+| FR-003 | E -> crossedNotParallel :55 returns false when parts cannot be told apart | backlog.mg_4190.ac03_true_parallels ((d) one track, mg4190_findings_check.cpp:134-135); tier_gate; Passed | n/a | no |
+| FR-004 | E -> :221-231 (run to first other pitch; +1 -> repeated_then_resolved else repeated) | backlog.mg_4190.ac02_repeated_leading_tone, .ac02_theory_check, .ac03_unresolved_leading_tone (finding at tick 960); tier_gate; Passed | marks `repeated_then_resolved`, `repeated`; yes | no |
+| FR-005 | E (unchanged branches :126-127) | backlog.mg_4190.ac03_true_parallels, .ac03_octave_through_crossing, .ac01_theory_check (true fifths, studio test :106-111); cli.r6_theory_check (goldens unchanged); tier_gate; Passed | n/a | no |
+| FR-006 | E -> checkers_voice.cpp:1043-1052 `counted` beside `findings`; merge_conflicts.cpp:375 and voice_details.cpp:119 read `.findings` only | backlog.mg_4190.ac01_crossed_parts (JSON counted :110-114); core.r6_semantic_merge, core.voice_details; tier_gate; Passed | `counted` entries with schema `mg.theory.metric_counted/1`; yes | no |
+| FR-010 | E text form prints the result document | backlog.mg_4190.ac01_theory_check (test_mg4190_theory_check_cli.cpp:101-104 text has `"counted"` and `crossed_parts`); tier_gate; Passed | yes | no |
+| FR-007 | E -> checkers_voice.cpp:1043 (no key when empty) | backlog.mg_4190.ac04_values_kept (no key); .ac01_theory_check (:111 `counted` null); tier_gate; Passed | n/a | no |
+| FR-008 | n/a (doc/process only): plan.md:42-52 readers table | n/a | n/a | no |
+| FR-009 | tests on the person's way exist (theory check through midigenesis_ws, 5 cases); planted runs not recorded | the backlog.mg_4190.* studio tests; tier_gate; Passed | n/a | see SC-005 |
+| SC-001 | E (as FR-002) | backlog.mg_4190.ac01_crossed_parts, .ac01_held_note; tier_gate; Passed | yes | no |
+| SC-002 | E (as FR-004) | backlog.mg_4190.ac02_*, .ac03_unresolved_leading_tone; tier_gate; Passed | yes | no |
+| SC-003 | E (as FR-001) | core.r6_theory_voice_consistency, backlog.mg_4190.ac04_values_kept; tier_gate; Passed | n/a | no |
+| SC-004 | E (as FR-005) | backlog.mg_4190.ac03_*, cli.r6_theory_check; tier_gate; Passed | n/a | no |
+| SC-005 | planted builds: the assertions would fail on the old reading (e.g. ac01 expects 0 where today gives 1), but no planted-4190-*.patch file is in the tree and no log of a planted run exists (T015 open) | none recorded | n/a | yes: planted runs not shown |
+
+## Gaps
+
+1. SC-005 / FR-009 / US1 AC4 / US2 AC4: no planted-fault run is recorded and the named patches are not in the tree
+   (tasks.md T019).

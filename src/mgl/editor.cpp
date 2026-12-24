@@ -10,6 +10,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
@@ -395,6 +396,10 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
                 out.preview->ok = false;
             }
         }
+        // MG-1972: a REGISTER that the track's engine refuses, as a warning.
+        auto registerFits = checkRegisterFit(*out.document, gen::GeneratorRegistry::builtin());
+        locateAtTokens(*out.document, registerFits);
+        for (auto& d : registerFits) out.preview->diagnostics.push_back(std::move(d));
         // MG-1970: invisible code points in the title and reserved names, as warnings (ok and exit codes unchanged).
         for (auto& d : nameDiagnostics(nameFindings(*out.document))) out.preview->diagnostics.push_back(std::move(d));
         out.diagnostics.insert(out.diagnostics.end(), out.preview->diagnostics.begin(), out.preview->diagnostics.end());

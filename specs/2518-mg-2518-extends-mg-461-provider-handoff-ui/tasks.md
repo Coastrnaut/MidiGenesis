@@ -54,3 +54,7 @@ src/gui/composer_session.cpp), need a new id in the studio window slot.
 ## Phase 6: Convergence
 
 - [ ] T016 In src/cli/studio/studio_provider.cpp `handoff show` add, for every moved task of each approval, `results`: its stored candidates (orch::listCandidates) as record hash plus the provenance block of candidateRecordToJson, read-only; extend tests/cli/studio/handoff_show/handoff_show_check.cpp with a stored stamped result whose handoff block equals the approval and whose provenance has no old profile, plus a planted result without the stamp that the check rejects; regenerate the catalog, CLI reference and interface index per FR-012 (partial)
+
+## Phase 7: Convergence
+
+- [ ] T017 Call `orch::launchAssignedTask` (src/orchestration/task_launch.cpp:52) from every product session continuation (the studio's continuation in src/gui/composer_session.cpp and any CLI/MCP continuation), so a moved task is sent only on its current route, done and in-progress tasks are refused, consent is rechecked and the result is stamped; add a gate test that drives that entry point after a handoff, per FR-001, FR-002, FR-003, FR-004, FR-006, FR-007, FR-008, SC-001, SC-002, SC-003 (missing)

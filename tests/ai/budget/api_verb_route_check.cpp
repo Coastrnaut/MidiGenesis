@@ -448,6 +448,61 @@ void retireCase() {
     EXPECT(capThenCancel.cancelled && capThenCancel.failureCode == "route.api.cancelled" && p5->seen.size() == 1);
 }
 
+// MG-1364 (backlog.cap_0078.ac01): an uncertain call is resent only with its saved key, only while its record is open, and
+// only once; each refusal sends nothing; a resend passes consent and the reservation like a first send and is a new call.
+void keyedResendCase() {
+    const fs::path d = freshDir("keyed_resend");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("first"), okReply("again"), okReply("answered")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
+    r->failNextCloseForTest();  // the first call stays open: uncertain
+    const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(first.providerCalled && p->seen.size() == 1);
+    std::string key;
+    for (const auto& l : lines(calls))
+        if (l["event"].asString() == "open" && l["id"].asString() == first.callRecordId) key = l["resend_key"].asString();
+    EXPECT(key.size() == 32 && key.find_first_not_of("0123456789abcdef") == std::string::npos);
+    EXPECT(readAll(calls).find(key) != std::string::npos && p->seen[0].turns.front().text.find(key) == std::string::npos);
+    // No key, a wrong key: refused, nothing sent.
+    const SendOutcome noKey = r->resend(kProject, first.callRecordId, "", kText, mg::ai::SongContent::noSong());
+    EXPECT(noKey.failureCode == "route.api.resend_no_key" && !noKey.providerCalled && p->seen.size() == 1);
+    const SendOutcome wrong = r->resend(kProject, first.callRecordId, std::string(32, '0'), kText, mg::ai::SongContent::noSong());
+    EXPECT(wrong.failureCode == "route.api.resend_no_key" && p->seen.size() == 1);
+    // A resend without consent gets the consent refusal and keeps the key unused.
+    auto other = make(p, options(d, 4'000'000));  // another cap: the song's consent does not cover it
+    const SendOutcome noConsent = other->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(noConsent.failureCode == "route.api.consent_required" && p->seen.size() == 1);
+    // The keyed resend: one request, a resend line before a new open line that names resend_of.
+    const SendOutcome again = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(again.ok && again.providerCalled && p->seen.size() == 2 && again.callRecordId != first.callRecordId);
+    int resendAt = -1, openAt = -1, i = 0;
+    for (const auto& l : lines(calls)) {
+        if (l["event"].asString() == "resend" && l["resend_of"].asString() == first.callRecordId) resendAt = i;
+        if (l["event"].asString() == "open" && l["id"].asString() == again.callRecordId && l["resend_of"].asString() == first.callRecordId) openAt = i;
+        ++i;
+    }
+    EXPECT(resendAt >= 0 && openAt == resendAt + 1);
+    // The same key again: refused, nothing sent.
+    const SendOutcome twice = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(twice.failureCode == "route.api.resend_used" && !twice.providerCalled && p->seen.size() == 2);
+    // A closed (answered) call and an unknown call: not uncertain, nothing sent.
+    std::string againKey;
+    for (const auto& l : lines(calls))
+        if (l["event"].asString() == "open" && l["id"].asString() == again.callRecordId) againKey = l["resend_key"].asString();
+    const SendOutcome closed = r->resend(kProject, again.callRecordId, againKey, kText, mg::ai::SongContent::noSong());
+    EXPECT(closed.failureCode == "route.api.resend_not_uncertain" && p->seen.size() == 2);
+    const SendOutcome unknown = r->resend(kProject, "api-call-999", key, kText, mg::ai::SongContent::noSong());
+    EXPECT(unknown.failureCode == "route.api.resend_not_uncertain" && p->seen.size() == 2);
+    // An open line written before this feature (no resend_key) is never resendable by key.
+    std::ofstream(calls, std::ios::binary | std::ios::app)
+        << R"({"at":1,"call":77,"event":"open","id":"api-call-77","key_label":"studio","model":"claude-test-model","project":"x","schema":"mg.studio_api_call/1"})"
+        << "\n";
+    const SendOutcome old = r->resend(kProject, "api-call-77", key, kText, mg::ai::SongContent::noSong());
+    EXPECT(old.failureCode == "route.api.resend_no_key" && p->seen.size() == 2);
+}
+
 void poolCase() {
     Json api = Json::object();
     api["schema"] = kCallSchema;
@@ -477,8 +532,10 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         replyIsNotStoredCase();
         retireCase();
         poolCase();
+    } else if (which == "keyed_resend") {
+        keyedResendCase();
     } else {
-        std::printf("usage: api_verb_route_check all\n");
+        std::printf("usage: api_verb_route_check all|keyed_resend\n");
         return 2;
     }
     if (g_fail) return 1;

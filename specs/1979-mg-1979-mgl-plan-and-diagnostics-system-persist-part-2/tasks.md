@@ -14,9 +14,9 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Create tests/fixtures/mgl/mg1979/ with at least 8 LF plans with planted diagnostics: a lexer error
+- [X] T001 [P] Create tests/fixtures/mgl/mg1979/ with at least 8 LF plans with planted diagnostics: a lexer error
   (unterminated string), a parser error (unclosed block, which offers a fix), a missing header (offers a fix), a semantic
-  error, a semantic warning, a lint error, a lint warning, a diagnostic on the last line without a line ending
+  error, a semantic warning, a lint error, a lint warning, a diagnostic on the last line without a line ending (reader tick02, 2026-12-24: tests/fixtures/mgl/mg1979/, 9 plans)
 - [ ] T002 Create tests/core_standalone/mgl_crlf_compile_equal_check.cpp skeleton: forms LF, CRLF ("every `\n` -> `\r\n`"),
   CR ("every `\n` -> `\r`"), mixed ("line i ends with `\n`, `\r\n`, `\r` in turn (i mod 3)"); register
   `mgl.crlf_compile_equal` in tests/mgl/CMakeLists.txt (args: tests/fixtures/mgl/compile, valid, mg1979 and
@@ -25,37 +25,37 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 
 ## Phase 2: Foundational
 
-- [ ] T003 In src/mgl/fixits.cpp make `lineStart` count a break at `\r\n`, `\n`, and `\r` not followed by `\n`, and
-  `lineEnd` return the offset of the first `\r` or `\n` that starts a break (so a CRLF line end excludes the `\r`)
-- [ ] T004 In src/mgl/fixits.cpp add a helper giving the text's line ending ("`\r\n` when the edited text's first line
-  break is `\r\n`, else `\n`") and use it for the inserted lines in `fixUnclosed` and `fixMissingHeader`
+- [X] T003 In src/mgl/fixits.cpp make `lineStart` count a break at `\r\n`, `\n`, and `\r` not followed by `\n`, and
+  `lineEnd` return the offset of the first `\r` or `\n` that starts a break (so a CRLF line end excludes the `\r`) (reader tick02, 2026-12-24: src/mgl/fixits.cpp:48-60)
+- [X] T004 In src/mgl/fixits.cpp add a helper giving the text's line ending ("`\r\n` when the edited text's first line
+  break is `\r\n`, else `\n`") and use it for the inserted lines in `fixUnclosed` and `fixMissingHeader` (reader tick02, 2026-12-24: src/mgl/fixits.cpp:72, :320, :358)
 
 ## Phase 3: User Story 1 - same song (P1) MVP
 
 **Independent test**: `mgl.crlf_compile_equal` cases song, format, ai_reply
 
-- [ ] T005 [US1] Case song: for every valid plan in the corpus (at least 12) and every form, `parseAny` then `compile`
+- [X] T005 [US1] Case song: for every valid plan in the corpus (at least 12) and every form, `parseAny` then `compile`
   with seed 1; `compositionSha256` and `writeSmf` bytes equal the LF form's; the case fails unless at least 12 plans compiled (SC-001); JSON plans in
-  tests/fixtures/mgl/valid take part in this case only (their diagnostics carry pointers, not lines)
-- [ ] T006 [US1] Case format: `formatText` of every form equals that of LF (LF output)
-- [ ] T007 [US1] Case ai_reply: `orch::extractMgl` on a fixed reply string (fenced and header-line forms) in each line
-  ending gives text that compiles to the LF song; the extracted text keeps its carriage returns (stored text unchanged)
+  tests/fixtures/mgl/valid take part in this case only (their diagnostics carry pointers, not lines) (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
+- [X] T006 [US1] Case format: `formatText` of every form equals that of LF (LF output) (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
+- [X] T007 [US1] Case ai_reply: `orch::extractMgl` on a fixed reply string (fenced and header-line forms) in each line
+  ending gives text that compiles to the LF song; the extracted text keeps its carriage returns (stored text unchanged) (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
 
 ## Phase 4: User Story 2 - same diagnostics and fixes (P1)
 
 **Independent test**: cases diagnostics, fixes, fix_line_ending
 
-- [ ] T008 [US2] Case diagnostics: `checkPlan` plus `lintPlan` on every mg1979 plan in each form; (code, severity,
-  message, line, column) lists are equal to LF; the case fails unless at least 8 planted plans gave diagnostics (SC-002)
-- [ ] T009 [US2] Case fixes: for each offered fix, applying it to each form and then making the endings LF equals the LF result
-- [ ] T010 [US2] Case fix_line_ending: the CRLF form with a fix applied contains no bare `\n`; the LF form's fixed text is
-  byte-equal to the result before this feature (golden string in the test)
+- [X] T008 [US2] Case diagnostics: `checkPlan` plus `lintPlan` on every mg1979 plan in each form; (code, severity,
+  message, line, column) lists are equal to LF; the case fails unless at least 8 planted plans gave diagnostics (SC-002) (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
+- [X] T009 [US2] Case fixes: for each offered fix, applying it to each form and then making the endings LF equals the LF result (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
+- [X] T010 [US2] Case fix_line_ending: the CRLF form with a fix applied contains no bare `\n`; the LF form's fixed text is
+  byte-equal to the result before this feature (golden string in the test) (reader tick02, 2026-12-24: mgl.crlf_compile_equal Passed)
 
 ## Phase 5: Polish
 
 - [ ] T011 Run the existing fix tests (`mgl\.fix_.*`, `cli\.r6_mgl_validate_fix_json`) and the version corpus to show LF
   results unchanged (SC-003); planted faults F1-F3, recorded and reverted
-- [ ] T012 Run the feature regex and touched-area tests through the test token
+- [X] T012 Run the feature regex and touched-area tests through the test token (reader tick02, 2026-12-24: gate 2 test-product.log, mgl.crlf_compile_equal, mgl.fix_*, cli.r6_mgl_validate_fix_json, core.r6_mgl_version_corpus Passed)
 
 ## Dependencies
 

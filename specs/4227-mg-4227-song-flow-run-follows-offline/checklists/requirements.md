@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
+- [ ] No implementation details (languages, frameworks, APIs) (reader ae11, 2026-12-23: wrong, the lead's decisions and FR-009 named files, a function, a branch and commits; moved to plan.md, FR-009 in the reader's sentence; for a second look)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] No implementation details leak into specification (reader ae11, 2026-12-23: wrong, as the first box; repaired, for a second look)
 
 ## Notes
 

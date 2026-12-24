@@ -95,7 +95,7 @@ bool same(const evo::NoteDelta& d, const Counts& c) {
 }
 
 int checkTrace() {
-    const int G = 8;
+    const int G = 16;
     const auto rep = evo::evolve(request(), config(G), rugged);
     // trace entries are exactly the generations whose best improved
     std::vector<int> improvedAt;

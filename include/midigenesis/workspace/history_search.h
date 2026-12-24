@@ -20,6 +20,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/section_move_detect.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
@@ -40,6 +41,14 @@ struct TouchedSection {
     bool operator==(const TouchedSection&) const = default;
 };
 
+// MG-1642 (AC-1): a merge that carried a version into another branch. Merge M recorded on branch T carries version V
+// when V is reachable from M's second (or later) parent and not from M's first parent.
+struct MergeLink {
+    std::uint64_t sequence = 0;  // the merge version's sequence
+    BranchId targetBranch;       // the branch the merge was recorded on
+    bool operator==(const MergeLink&) const = default;
+};
+
 struct HistoryEntry {
     std::uint64_t sequence = 0;
     RevisionId revision;
@@ -54,7 +63,11 @@ struct HistoryEntry {
     std::vector<TouchedTrack> tracks;       // by id
     std::vector<TouchedSection> sections;   // by start bar, then label
     std::vector<DecisionKind> decisions;    // sorted, unique
-    std::string summary;                    // MG-383 change summary against the first parent
+    std::string summary;                    // MG-383 change summary against the first parent; MG-1643: a section move is
+                                            // named once ("Moved section ..."), then the changes it does not explain
+    std::vector<SectionMove> sectionMoves;  // MG-1643: sections moved by this version (empty: not a section reorder)
+    std::vector<MergeLink> mergedVia;       // MG-1642: merges that carried this version, ascending sequence; empty for
+                                            // versions never merged (derived by the index, refreshed by extend)
     bool recorded = false;                  // MG-378 metadata recorded (false: derived)
     bool operator==(const HistoryEntry&) const = default;
 };
@@ -109,6 +122,10 @@ private:
     std::vector<std::pair<std::int64_t, std::uint64_t>> times_;        // (time ms, sequence), sorted
     std::uint64_t last_ = 0;
 };
+
+// MG-1642: how a search result names a branch: "<name>", "<name> (archived)", or "<id> (removed)" when the song no
+// longer has the branch (removed by history cleanup).
+std::string branchLabel(const std::vector<BranchRecord>& branches, const BranchId& id);
 
 // Reference scan: tests every entry against the query directly (no lookup lists). Same validation and errors as query.
 Result<HistoryPage> scanHistory(const std::vector<HistoryEntry>& entries, const std::vector<BranchRecord>& branches,

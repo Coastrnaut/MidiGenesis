@@ -21,6 +21,12 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 - Q: Where does the person see why Send is unavailable after a failed check? → A: In the section's message, and the
   same text is the Send button's tooltip; the inspector's top line about the destination stays unchanged.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-011 (keyboard, name, description)? → A: User Story 1 scenario 4.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which bars stay on this computer before approving a send (Priority: P1)
@@ -45,6 +51,8 @@ private track, one private region) and read the listed rows and the summary line
    the request uses and its bars.
 3. **Given** any listing, **When** the inspector opens, **Then** its rows are the core listing's rows for the same song,
    scope and privacy choices, in the same order and count, and the summary line is the core's text word for word.
+4. **Given** the open inspector, **When** Tab is pressed through it, **Then** the list takes the focus and is
+   announced as 'Bars left out of this request' with the summary as its description.
 
 ---
 

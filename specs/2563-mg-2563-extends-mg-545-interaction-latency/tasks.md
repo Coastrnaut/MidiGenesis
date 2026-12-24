@@ -66,3 +66,9 @@ description: "Task list for MG-2563 Extends MG-545 Interaction latency"
 ## Implementation strategy
 
 MVP = Phases 1-4 (2563a). Then Phase 5 (2563b).
+
+## Phase 7: Convergence
+
+- [ ] T015 Write the zoom interaction with no_effect counting and the `kind` field, and bump the bench report to `mg.interaction.latency.v3` in tests/tools/interaction_latency_bench.cpp per FR-001, FR-002, FR-003, FR-007, SC-001 (missing)
+- [ ] T016 Add backends[], undock/redock rows through the studio's actionOpenEditorWindow and the parity block with --plant-parity-offset to the bench per FR-005, FR-006, SC-003, SC-004 (missing)
+- [ ] T017 Register backlog.r8_290.ac01 and backlog.r8_290.ac02 (tier_gate, RUN_SERIAL, offscreen) running the v3 smoke and the planted faults per SC-005 (missing)

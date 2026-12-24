@@ -11,17 +11,9 @@ switch no file is written.
 
 ## AC-1 decision (by reading main at 9562ff2ffb)
 
-No later feature makes the session audit reachable for the person:
-- MG-490 (workspace provider audit rows) is added to a provider chain only when the chain's options carry a persistent
-  audit port (src/qt/provider_factory.cpp:422-432); no product code sets one.
-- The opt-in audit transcript (MG-180 FR-003) is switched on only by the `auditTranscript` option
-  (src/qt/provider_factory.cpp:440-441); no product code sets it.
-- MG-491 (encrypted workspace transcripts) has no writer in the product (no call of TranscriptVault::save,
-  src/workspace/transcripts.cpp:54, in src/), so MG-492's Tools > Transcripts lists an empty
-  vault.
-- MG-180's audit file store (save, purge, delete) and the accepted score hash (AuditStore, src/qt/auditstore.cpp:105, 127,
-  137 and 142; markAccepted, src/ai/consent/audit.cpp:116,
-  line 137 since this feature) have no caller in src/.
+No later feature makes the session audit reachable for the person: no product code switches the audit on (the reading,
+with its file and line evidence, is in research.md R0). The person's flow (switch on, see, delete, retention) is
+MG-4207 (part B); this part A has no person's flow of its own.
 
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives
@@ -53,6 +45,9 @@ After an independent reader's finding. Autonomous run: reversible defaults, not 
   access_token, refresh_token, auth_token, api_token, id_token, bearer_token, session_token, password, passwd, secret,
   client_secret, authorization. A plain `token` is a revision token of the product and stays.
 - Q: What is kept for a number, list or object under a credential name? → A: `[secret]`, as for text. Only null stays.
+- Q: Where does the AC-1 code evidence live, and whose is the person's flow? (reader acc0, 2026-12-23) → A: The
+  evidence (internal file, class and function names) moves to research.md R0; the spec keeps only "no product code
+  switches the audit on". The person's flow is MG-4207; this part has none.
 
 ## User Scenarios & Testing *(mandatory)*
 

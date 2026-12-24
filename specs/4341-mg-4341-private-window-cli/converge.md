@@ -1,21 +1,27 @@
-# Converge: MG-4341 private parts in the window and on the command line
+# Converge MG-4341
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
+Outcome: converged
+Reader: outside converge reader, batch 05
 
-Read at af83ffc220, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
-a row says where the code and the test that will show it are, or names the gap. The patches of the planted faults are
-`C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch` (MG-4303, contracts/route-tests.md).
+Paths are under `src/` unless named otherwise. Every test named below is registered (`tests/private_marks.cmake`) with the labels
+`private,tier_gate` and Passed in `.autonomy/evidence/MG-1807/20261224T082002Z/test-product.log`; none is in the gate's skip list.
+Command-line chain: `midigenesis_ws studio ...` → `cli_ws/ws_cli.cpp:2752` `studio::run` → `cli/studio/studio_commands.cpp:252`
+`addPrivateCommands` → `cli/studio/studio_private.cpp:188-212`.
 
-| Item | Code | Test | State |
-|---|---|---|---|
-| FR-001, US1/AC1, SC-001 | src/gui/mainwindow.cpp:1007, src/gui/private_marks_panel.cpp:157 | `private.window.marks` | in the code; not run |
-| FR-002 | src/gui/track_manager_panel.cpp:169, src/gui/section_edit_panel.cpp:182, src/gui/pianoroll_accessible.cpp:79 | `private.window.marks` | in the code; not run |
-| FR-003, US1/AC2 | src/gui/private_marks_panel.cpp:182 | `private.window.marks` | in the code; not run |
-| FR-004, US1/AC3 | src/gui/private_marks_panel.cpp:145, src/workspace/private_present.cpp:171 | `private.window.marks`, `private.window.sent_before` | in the code; not run |
-| FR-005, US2/AC1, US2/AC2, SC-002 | src/gui/private_line.cpp:11, src/gui/ai_verb_panel.cpp:149, src/gui/brief_editor.cpp:374, src/gui/brief_panel.cpp:137, src/gui/context_action_dialog.cpp:125, src/gui/revision_request_panel.cpp:120, src/gui/composer_session.cpp:1558 | `private.window.line` | in the code; not run |
-| FR-006, US3/AC1, US3/AC3 | src/cli/studio/studio_private.cpp:62, src/cli/studio/studio_private.cpp:93, src/cli/studio/studio_private.cpp:134, src/cli/studio/studio_private.cpp:150 | `private.cli.person` | in the code; not run |
-| FR-007, US3/AC2 | src/cli/studio/studio_private.cpp:65 | `private.cli.assistant` | in the code; not run |
-| FR-008 | src/shell/levels.cpp:101, src/shell/palette.cpp:300, the lists in resources/ and tests/ | the parity, `ux.*` and catalogue tests | lists kept by hand are done; the generated ones are made after the build |
-| SC-003 | patches `cli-*`, `window-marks`, `window-sent-before`, `window-line` | each patch names its test | written; not applied to a build |
+| ID | Entry-point caller (file:line chain) | Gate test (labels, result) | User-facing promise text (checked by) | Gap |
+|----|----|----|----|----|
+| FR-001 | Studio Edit > Private parts... `gui/mainwindow.cpp:1161-1166` → `PrivateMarksDialog` (`gui/private_marks_panel.cpp`); track list offers it for the chosen track | `private.window.marks` (private,tier_gate, Passed; mouse and keyboard) | status tip "Mark tracks, bars, sections or the whole song as private: AI features and connected assistants then don't get this song" (`private.window.marks`) | - |
+| FR-002 | track list `gui/track_manager_panel.cpp:161-169`; section list `gui/section_edit_panel.cpp:182-187`, `gui/editors.cpp:57-59`; note view `gui/pianoroll_raster.cpp:642-648`, accessible names `gui/pianoroll_accessible.cpp:162`, :205-215 | `private.window.marks` (private,tier_gate, Passed) | the word "private" / ", private" in track, section and note texts (`private.window.marks`) | - |
+| FR-003 | dialog Remove `gui/private_marks_panel.cpp:75`, question :199 (preset keeps the mark) | `private.window.marks` (private,tier_gate, Passed) | "Remove this private mark?" with what becomes visible (`private.window.marks`) | - |
+| FR-004 | dialog Set → notice `workspace/private_present.cpp:155` `earlierSends`, :185-189 | `private.window.marks`, `private.window.sent_before` (private,tier_gate, Passed) | "AI features and connected assistants of MidiGenesis no longer get this part. ... The file isn't encrypted ... What was sent earlier can't be called back."; "No earlier send of this song is recorded." (`private.window.sent_before`) | - |
+| FR-005 | `PrivateLine` at each AI place: `gui/ai_verb_panel.cpp:152`, `gui/brief_editor.cpp:379`, `gui/brief_panel.cpp:137`, `gui/context_action_dialog.cpp:135`, `gui/revision_request_panel.cpp:120`, `gui/composer_session.cpp:1656`, New song wizard `gui/mainwindow.cpp:2147` → `gui/panels.cpp:150`; text `ai/consent/private_gate.cpp:44` | `private.window.line` (private,tier_gate, Passed; every place) | "No part of this song is marked private." or the refusal reason (`private.window.line`) | - |
+| FR-006 | `private list`/`add`/`remove`/`settle` `cli/studio/studio_private.cpp:192-212` (`cmdList` :62, `cmdAdd` :93, `cmdRemove` :134, `cmdSettle` :150); actor recorded `cli/studio/studio_private.cpp:65` (`Actor::cli`, `detectedCliDriver`) | `private.cli.person` (private,tier_gate, Passed) | refusal without the word: "... Give --confirm-visible-to-ai if you want that; nothing was changed" (`private.cli.person`) | - |
+| FR-007 | `cli/studio/studio_private.cpp:65` → `workspace/private_present.cpp:255-261` | `private.cli.assistant` (private,tier_gate, Passed) | "an assistant's session can't remove or settle a private mark; do it yourself" (`private.cli.assistant`) | - |
+| FR-008 | action lists `shell/levels.cpp:102`, :120; palette `shell/palette.cpp:300`; `resources/ux/ia-catalogue.json`; generated `tests/resources/generated/reference/cli/command-catalog.md`, `cli-reference.md`, `parity-report.md`, `studio-action-audit.*`, `interfaces/interface-index.json`, `engineering/rounds/round3/ux/inventory.md` all name the commands or `actionPrivateParts` | `governance.interface_index`, `governance.r6_cli_reference_complete`, `governance.ia_catalogue`, `ux.inventory_drift`, `governance.r6_studio_action_audit` (tier_gate, Passed) | - | - |
+| SC-001 | as FR-001 | `private.window.marks` (private,tier_gate, Passed) | - | - |
+| SC-002 | as FR-005 | `private.window.line` (private,tier_gate, Passed) | - | - |
+| SC-003 | planted fault patches of MG-4303 (window, command line); each names its test | `private.window.*`, `private.cli.*` (private,tier_gate, Passed on the real code) | - | - |
+| SC-004 | as FR-008 | the list checks of FR-008 (tier_gate, Passed) | - | - |
 
 ## Gaps
-
-- The generated lists (inventory, command catalogue, action audit, interface index, threat model) can only be made with the built programs.
+None

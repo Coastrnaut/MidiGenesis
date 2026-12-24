@@ -82,7 +82,7 @@ MG-4227 is recorded only when both layers are gated.
 
 ## Phase 7: Convergence
 
-- [ ] T018 Build fix/mg-4227-layer2 and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing)
+- [X] T018 Build fix/mg-4227-layer2 and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing) (run 2026-12-24 on the group branch, slot-2b at e184ec5595, where layer 2 is on main: green in group-logs/g3/test-green-1.log; red with the live source not read (planted-4227-layer2-2026-12-24): runningCallStoppedByOffline, runningListingStoppedByOffline and 3 more slots fail, spec-handover/4227-plants-run-2026-12-24/test-plantA.log)
 - [x] T019 Add a Run page case to tests/gui/test_offline_stops_claude_code.cpp: a send of the studio_shell.cpp resolver's route after Offline is refused net.offline per FR-006 (partial)
 - [X] T020 Add a resumed-run case (resumeRun with a handed-in provider, then Offline) to tests/gui/test_running_work_follows_offline.cpp per FR-001 (partial)
 
@@ -102,8 +102,11 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
 - [X] T023 [US2] Tests in tests/gui/test_studio_chain_live_network.cpp: runningCallStoppedByOffline,
   runningListingStoppedByOffline, runningCallKeepsGoingWhenUnchanged (written, not built)
 - [X] T024 [US3] Test factoryRunningProgramEndedByOffline in tests/gui/test_offline_stops_claude_code.cpp (written, not built)
-- [ ] T025 Planted fault: MidiGenesis-tmp/spec-handover/planted-4227-layer2.patch (`MG_PLANT_4227_RUNNING_OPEN`, both
-  watches off); applied only in the slot for the planted run, never committed (SC-008)
+- [X] T025 Planted fault: MidiGenesis-tmp/spec-handover/planted-4227-layer2.patch (`MG_PLANT_4227_RUNNING_OPEN`, both
+  watches off); applied only in the slot for the planted run, never committed (SC-008) (2026-12-24: the old patch no longer
+  applies to the layer-2 code on main; its successor planted-4227-layer2-2026-12-24.patch turns both watches off without a
+  switch; applied in slot-2b only and reverted: test_studio_chain_live_network (5 slots) and test_offline_stops_claude_code
+  (factoryRunningProgramEndedByOffline and 3 more factory slots) fail, spec-handover/4227-plants-run-2026-12-24/test-plantA.log)
 - [X] T026 Build mg_studio_tests and mg_qt_tests (targets only) after the gate on Q is through; green run, red run with the
   planted patch, logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/ (also closes T016 and T018)
 - [X] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check (done: decided: the Claude batch route and the key check get a live source (T028, lead decision 1); the loopback detection when the AI settings are opened while Offline was chosen stays as MG-589 requires and goes to a new id (C:/GIT/MidiGenesis-tmp/alloc-after-q.md (i), T034))

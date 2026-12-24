@@ -25,6 +25,12 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 - Q: Can the person decide an uncertain task (retry or abandon) inside the resume choice? → A: No; the choice only shows
   and resumes. Uncertain tasks keep their existing decision flow and are never resent by the choice.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-009 (accessible names, keyboard, Not now as default)? → A: User Story 1 scenario 4.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what Resume will continue before choosing it (Priority: P1)
@@ -48,6 +54,8 @@ finished task; press Resume; read the resume choice offscreen.
    actual state (not one picture for all), and changing the planted state of a task changes its mark.
 3. **Given** a session with no resumable item, **When** the person presses Resume, **Then** no resume choice opens and the
    bar says there is nothing to resume.
+4. **Given** the open choice, **When** Enter is pressed at once, **Then** Not now is taken; and Tab reaches both
+   buttons, and each thumbnail's accessible name is '<name>: <state>'.
 
 ---
 

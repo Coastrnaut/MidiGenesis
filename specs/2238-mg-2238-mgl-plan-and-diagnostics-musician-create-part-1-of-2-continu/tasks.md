@@ -112,3 +112,8 @@ T003 and T009 touch different files; T012 can be written beside T006.
 
 US1 and US2 are the MVP (the musician-facing parts); US3 ships the mechanism with an empty table; US4 is a proof over the
 corpus. Studio window splits (import dialog, problem list quotes, Ctrl+Z) are not tasks here.
+
+## Phase 8: Convergence
+
+- [ ] T016 Build the role table mechanism (`roleInstrumentRules()` with no rows, `checkRoleInstruments`, error `mgl.arr.instrument_role_forbidden`, registry row) and register `backlog.cap_0597.ac03_compile_refuses_role_incompatible_instrument` with a planted row, once the ruling in Notes allows it, per FR-005, SC-003 (missing)
+- [ ] T017 Add the `quote` key to `mgl compile --json` diagnostics (src/cli/mgl_cli.cpp:820 calls `diagnosticsJson(r.diagnostics)` without the text), settle with the owner of MG-2369 whether plain `mgl validate --json` may carry it, and extend cli.mgl_validate_quote to check the `mgl compile` and `mgl validate --lint` text quotes, per FR-004 (partial)

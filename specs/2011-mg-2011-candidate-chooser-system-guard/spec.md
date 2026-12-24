@@ -15,6 +15,13 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 - Q: What does the refusal say? → A: One code for both steps, and the message "version <id> was rejected; reinstate it before promoting it".
 - Q: Should staging a rejected candidate return a preview with a warning instead? → A: No; staging is refused too, so no merge is ever offered for a rejected candidate.
 
+### Session 2026-12-23
+
+- Q: Which code and message does the refusal give (independent reader aa4d)? → A: `ws.promote.rejected` with the message
+  "version <id> was rejected; reinstate it before promoting it".
+- Q: Does the guard contact any provider (independent reader aa4d)? → A: No: the guard runs offline, with no provider or
+  network call.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Promotion of a rejected candidate is refused (Priority: P1)
@@ -45,7 +52,7 @@ The person rejected a candidate (the rejection keeps its material, and can be wi
 
 ### Functional Requirements
 
-- **FR-001**: Both promotion steps into a branch (stage a promotion, accept a staged promotion) MUST refuse a candidate whose current disposition is rejected, with one refusal code and a message naming the candidate and the way to reinstate it.
+- **FR-001**: Both promotion steps into a branch (stage a promotion, accept a staged promotion) MUST refuse a candidate whose current disposition is rejected with `ws.promote.rejected` and the message "version <id> was rejected; reinstate it before promoting it".
 - **FR-002**: On accept, the disposition MUST be read in the same save as the promotion, so no rejection saved earlier can be bypassed.
 - **FR-003**: A refusal MUST store nothing: main, all branches, decisions, records and names are unchanged.
 - **FR-004**: The check MUST not depend on who asks (person, CLI, MCP, script or system); refusals of non-person callers that exist today stay first.
@@ -66,3 +73,4 @@ The person rejected a candidate (the rejection keeps its material, and can be wi
 - Rejection records are the existing reject-and-retain records (MG-509); this feature adds no new record kind.
 - The studio's disabled Promote action for rejected candidates is a split for the studio window slot (MG-2011 part 2, src/gui); this feature is the core guard.
 - About 1.5 hours. No metric registry rows; nothing the CHART reads.
+- The guard runs offline: no provider or network call.

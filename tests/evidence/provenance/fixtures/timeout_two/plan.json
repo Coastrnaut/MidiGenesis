@@ -1,0 +1,5 @@
+{"note": "synthetic dev fixture for MG-1833", "steps": [
+  {"step": 1, "program": "midigenesis_cli", "config": "Release", "argv": ["midigenesis_cli", "studio", "generate", "--seed", "11", "--timeout", "60", "--timeout=90"], "expected_exit": [0]},
+  {"step": 2, "program": "midigenesis_cli", "config": "Release", "argv": ["midigenesis_cli", "studio", "evaluate", "--input", "song.mid", "--timeout", "60"], "expected_exit": [0]},
+  {"step": 3, "program": "midigenesis_cli", "config": "Release", "argv": ["midigenesis_cli", "studio", "export", "--format", "midi", "--timeout=60"], "expected_exit": [0, 4]}
+]}
