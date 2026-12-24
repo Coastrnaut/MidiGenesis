@@ -1014,7 +1014,7 @@ std::optional<bool> measureSeedSensitivity(const GeneratorRegistry& reg, const s
 namespace {
 // MG-1557: the pitches of all notes in (start, pitch) order; timing, length and velocity are left out.
 std::vector<int> pitchSequence(std::vector<Note> notes) {
-    std::sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; });
     std::vector<int> out;
     out.reserve(notes.size());
     for (const Note& n : notes) out.push_back(n.pitch);

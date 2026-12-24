@@ -269,7 +269,10 @@ MG_TEST_MAIN(motif_continuity_check) {
             for (const auto& n : d.tracks.front().notes)
                 if (n.start == b - 480) lastPitch = n.pitch;
             CHECK(lastPitch == 62);
-            CHECK(ok.value().finalBeatRetargeted == 1);  // the report counts the final-beat move (FR-005, FR-007)
+            // Here MG-1061's context step (region_context.cpp, final-beat retarget) already moved the note to a chord
+            // tone inside the narrowed range, so the MG-1062 step finds nothing to move and counts 0 (FR-005 counts only
+            // its own move; the direct case above counts 1).
+            CHECK(ok.value().finalBeatRetargeted == 0);
             std::printf("us2: full-path control [60,67] -> last-beat pitch %d\n", lastPitch);
             // An unknown strategy through the same registry is refused and changes nothing.
             Composition u = fixture();

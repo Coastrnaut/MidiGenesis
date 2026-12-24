@@ -109,15 +109,25 @@ Result<StrategyResponse> strategyResponse(const std::string& id, const Context& 
     PreviewRequest base;
     base.strategy = id;
     base.bars = bars;
-    auto def = previewStrategy(base, ctx, reg);
-    if (!def) return R(def.error());
+    if (auto p = previewPipeline(base, reg); !p) return R(p.error());  // unknown or disabled id, bad bars: refused
     auto info = reg.info(id);
     if (!info) return R(info.error());
     StrategyResponse out;
     out.strategy = id;
     out.version = info.value().version;
-    out.role = def.value().role;
     out.bars = bars;
+    auto def = previewStrategy(base, ctx, reg);
+    if (!def) {  // the default run itself fails on the fixture: one failed line, verdict unknown (FR-004, FR-005)
+        out.role = info.value().roles.empty() ? TrackRole::Lead : info.value().roles.front();
+        ResponseLine line;
+        line.name = "default";
+        line.outcome = "failed";
+        line.code = def.error().code;
+        out.lines.push_back(line);
+        out.verdict = strategyResponseVerdict(out.lines);
+        return out;
+    }
+    out.role = def.value().role;
     // One run against the default run: "changed", "unchanged" or the failure's code.
     const auto compare = [&](const PreviewRequest& r, ResponseLine& line) {
         if (line.outcome == "failed" || line.outcome == "changed") return;

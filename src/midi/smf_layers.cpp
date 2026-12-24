@@ -195,7 +195,7 @@ LayerReport layers(const Doc& a, const Doc& b, bool bytesIdentical) {
     std::vector<NoteKey> keys;
     for (const auto& [k, v] : na) keys.push_back(k);
     for (const auto& [k, v] : nb) keys.push_back(k);
-    std::sort(keys.begin(), keys.end());
+    std::stable_sort(keys.begin(), keys.end());  // equal keys are the same key (unique below)
     keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
     static const std::vector<Item> none;
     for (const NoteKey& k : keys) {
