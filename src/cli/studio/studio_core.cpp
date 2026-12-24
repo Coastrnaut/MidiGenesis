@@ -127,6 +127,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.attempts_failed", kExitValidation},  // MG-5330: no attempt of the plan gave a song
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
+        {"studio.song.plan_stored", kExitRefused}, // MG-4416: a paid plan waits, or none with the given ID
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
         {"studio.report.false", kExitValidation},  // MG-3039, MG-2992, MG-3048: a report that does not match the song is not shown
@@ -170,7 +171,7 @@ int exitCodeFor(std::string_view codeView) {
         if (code == "studio.internal" || startsWith(code, "studio.registry.")) return kExitInternal;
         if (code == "studio.output.exists" || code == "studio.output.inside_project" || code == "studio.host.no_persistent_store" ||
             code == "studio.replay.start" || code == "studio.replay.build" || code == "studio.provider.unavailable_in_cli" || code == "studio.song.uncertain" ||
-            code == "studio.song.exists" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
+            code == "studio.song.exists" || code == "studio.song.plan_stored" || code == "studio.host.no_key_store" || code == "studio.keys.combined_cap_fixed" ||
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
@@ -615,6 +616,14 @@ std::string ArrivedReplies::blocks() const {
     return o;
 }
 
+std::string ArrivedReplies::storedNote() const {
+    return storedPlan.empty() ? "" : "; the plan made from it is stored in the song on " + storedPlan + ": --resume takes it up and sends nothing";
+}
+
+std::string ArrivedReplies::returnedNote() const {
+    return "; the provider's reply is returned with this error" + (storedPlan.empty() ? std::string(" and is not stored in the song") : storedNote());
+}
+
 std::string ArrivedReplies::arrivedNote() const {
     if (replies.empty()) return "";
     const bool several = replies.size() > 1;
@@ -622,7 +631,7 @@ std::string ArrivedReplies::arrivedNote() const {
         return std::string("the plan made from the provider's ") + (several ? "replies" : "reply") + " is kept in the song on draft branch " + keptDraft +
                "; it was booked once and nothing was resent";
     return std::string("the provider's ") + (several ? "replies had arrived and are" : "reply had arrived and is") +
-           " returned with this error; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
+           " returned with this error; " + (several ? "each was" : "it was") + " booked once and nothing was resent" + storedNote();
 }
 
 std::string ArrivedReplies::lostNote() const {
@@ -631,7 +640,7 @@ std::string ArrivedReplies::lostNote() const {
     for (const auto& r : replies) facts += (facts.empty() ? "" : "; ") + std::to_string(r.text.size()) + " bytes, SHA-256 " + r.sha256;
     const bool several = replies.size() > 1;
     return std::string("; the provider's ") + (several ? "replies (" : "reply (") + facts + ") could not be shown anywhere and " +
-           (several ? "are" : "is") + " not stored; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
+           (several ? "are" : "is") + " not stored; " + (several ? "each was" : "it was") + " booked once and nothing was resent" + storedNote();
 }
 
 // ---------------- run ----------------
@@ -798,7 +807,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
     if (o.error) {
         std::string message = o.error->message;
         if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
-            message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+            message += a->returnedNote();  // MG-4363
         err << "error: " << o.error->code << ": " << message << "\n";
         if (!json && a && !a->keptDraft.empty() && !a->replies.empty())  // MG-4363 FR-013
             err << "the plan made from the provider's reply is kept in the song on draft branch " << a->keptDraft << "; studio song status shows it\n";
@@ -814,7 +823,7 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
             e["code"] = o.error->code;
             std::string message = o.error->message;
             if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
-                message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+                message += a->returnedNote();  // MG-4363
             e["message"] = message;
             j["error"] = e;
             if (result) j["result"] = *result;  // MG-690: details of a refusal (the merge conflict report); MG-4363: received
@@ -1087,6 +1096,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("approve")) params["approve"] = true;
             if (p.has("resume")) params["resume"] = true;
             if (p.has("abandon-uncertain")) params["abandon_uncertain"] = true;
+            if (p.has("abandon-stored-plan")) params["abandon_stored_plan"] = p.get("abandon-stored-plan");  // MG-4416
             if (p.has("accept-plan-value")) {  // MG-1279: song create, one field per flag, repeatable
                 Json fields = Json::array();
                 for (const auto& v : p.all["accept-plan-value"]) fields.push(v);

@@ -191,7 +191,7 @@ bool AiSongFlow::begin() {
     const QString before = std::exchange(attempt_, {});
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
-    if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
+    if (s.latest && s.step != composer::AiFlowStep::Plan && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
         orch::LlmPlanOutcome o;
         o.status = s.latest->status;
@@ -208,6 +208,7 @@ bool AiSongFlow::begin() {
     composer::AiFlowStep step = s.step;
     if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
         step = composer::AiFlowStep::Approve;
+    if (step == composer::AiFlowStep::Review && !proposal_) step = composer::AiFlowStep::Plan;  // MG-4416: nothing to review
     setStep(step);
     emit planValueChoicesChanged();
     switch (step) {

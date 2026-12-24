@@ -2820,6 +2820,11 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_ai_answer_in_ai_song PROPERTIES TIMEOUT 900)
     set_tests_properties(backlog.mg_4378.ac01 backlog.mg_4378.ac03 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4416: the AI song page doesn't offer a stored plan that can't be read (tests/gui/test_ai_song_flow.cpp, offscreen).
+    target_link_libraries(test_ai_song_flow PRIVATE Qt6::Sql)
+    add_test(NAME backlog.mg_4416.ac04 COMMAND mg_studio_tests test_ai_song_flow damagedPlan)
+    set_tests_properties(backlog.mg_4416.ac04 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song
