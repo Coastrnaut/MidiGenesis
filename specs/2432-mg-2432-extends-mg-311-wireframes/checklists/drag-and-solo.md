@@ -12,7 +12,7 @@
 - [x] CHK004 - Is the song size of the test (13 tracks) stated and tied to a success criterion? [Measurability, Spec §SC-001] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): US1 and SC-001 (13 of 13)
 - [x] CHK005 - Is it stated what may shorten at the compact size and what never may? [Edge Case, Spec §Edge Cases] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): edge spec.md:65
 - [x] CHK006 - Is the planted copy described concretely enough that it fails only because Solo is out of view? [Clarity, Spec §US1-4, plan §Design 3] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): US1/AC4 and plan Design 3 (Track column 600 px wider)
-- [ ] CHK007 - Is the "test only unless it fails" rule stated, with where its result is recorded? [Assumption, Spec §Assumptions]
+- [ ] CHK007 - Is the "test only unless it fails" rule stated, with where its result is recorded? [Assumption, Spec §Assumptions] -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): "recorded at implement" named no place; now "recorded in converge.md"; open for a second look
 
 ## AC-2: held drag
 

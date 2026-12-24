@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; backlog.r8_159.* not in gate 1's log, and whether Solo is in sight at 1280x720 only the built studio shows
 - [ ] No implementation details leak into specification
 
 ## Notes
