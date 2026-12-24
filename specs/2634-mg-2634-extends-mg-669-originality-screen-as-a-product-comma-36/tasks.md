@@ -25,15 +25,15 @@
 
 ## Phase 2: Foundational
 
-- [ ] T004 [P] Add `mg_screen_mode_test(backlog.r8_361.ac04 weighted)` to `tests/screen_modes_core.cmake` (AC-4 is met on main by MG-1242; no source change, FR-004)
+- [x] T004 [P] Add `mg_screen_mode_test(backlog.r8_361.ac04 weighted)` to `tests/screen_modes_core.cmake` (AC-4 is met on main by MG-1242; no source change, FR-004)
 - [ ] T005 Add to `ScreenOptions` in `include/midigenesis/analysis/originality_screen.h`: `bool uncertainty = false;`, `ScreenScope scope;` (`tracks` names, may be empty = all; `firstBar..lastBar` 1-based inclusive, 0..0 = whole song) and `bool compareDetectors = false;`; defaults leave every report unchanged
 
 ## Phase 3: User Story 4 - Error rates with their uncertainty (P3, split MG-2634a)
 
 **Independent test**: `backlog.r8_361.ac05_error_uncertainty`
 
-- [ ] T006 [US4] Change `errorRatesJson(ScreenMode mode, double threshold)` to `errorRatesJson(ScreenMode mode, double threshold, bool uncertainty = false)` in `include/midigenesis/analysis/originality_error_rates.h` and `src/analysis/originality_error_rates.cpp`; with `uncertainty` each rate object gains `rate` (count/of), `low`, `high`, `level` 0.95 and `rule` "wilson" (z = 1.959964, formula of plan.md), and the block gains `labelled_set` naming the planted pairs of `originality_error_rates_check`; counts unchanged
-- [ ] T007 [US4] Pass `options.uncertainty` to `errorRatesJson` in `src/analysis/originality_screen.cpp`
+- [x] T006 [US4] Change `errorRatesJson(ScreenMode mode, double threshold)` to `errorRatesJson(ScreenMode mode, double threshold, bool uncertainty = false)` in `include/midigenesis/analysis/originality_error_rates.h` and `src/analysis/originality_error_rates.cpp`; with `uncertainty` each rate object gains `rate` (count/of), `low`, `high`, `level` 0.95 and `rule` "wilson" (z = 1.959964, formula of plan.md), and the block gains `labelled_set` naming the planted pairs of `originality_error_rates_check`; counts unchanged
+- [x] T007 [US4] Pass `options.uncertainty` to `errorRatesJson` in `src/analysis/originality_screen.cpp`
 - [ ] T008 [US4] Mode `uncertainty` in `screen_part2_check.cpp`: combined false hits 9/100 give 0.0481..0.1623 to 1e-3; every interval equals the formula to 1e-9; 0/n and n/n have intervals with 0 <= low <= rate <= high <= 1; without the request the block equals the T001 literal
 
 ## Phase 4: User Story 1 - See where the detectors disagree (P1, split MG-2634b)
@@ -50,8 +50,8 @@
 
 **Independent test**: `backlog.r8_361.ac02_selected_scope`
 
-- [ ] T014 [US2] In `src/analysis/originality_screen.cpp`, before screening, copy the candidate keeping only the named tracks and the notes whose onset lies in bars [first, last]; add `scope` {tracks, bars [first, last]} only when a scope was given; a scope with no notes gives outcome `not_screened` with a reason
-- [ ] T015 [US2] Refusals in `src/analysis/originality_screen.cpp`: a track name not in the song or bars outside the song raise `[screen.scope]`, nothing screened
+- [x] T014 [US2] In `src/analysis/originality_screen.cpp`, before screening, copy the candidate keeping only the named tracks and the notes whose onset lies in bars [first, last]; add `scope` {tracks, bars [first, last]} only when a scope was given; a scope with no notes gives outcome `not_screened` with a reason
+- [x] T015 [US2] Refusals in `src/analysis/originality_screen.cpp`: a track name not in the song or bars outside the song raise `[screen.scope]`, nothing screened
 - [ ] T016 [US2] In `src/cli/studio/studio_screen.cpp` (`cmdScreen`, `screenCatalog` lines 121-170) add params `compare_detectors`, `tracks`, `bars`, `uncertainty`; malformed `--bars` text or first > last gives `studio.usage.bars` exit 2; `[screen.scope]` maps to `studio.validation.source` exit 3 (contract)
 - [ ] T017 [US2] In `src/mcp/tools/inspection_tools.cpp` (`screen` line 464, tool row line 628) add the same optional fields to `score.screen`
 - [ ] T018 [US2] Mode `scope` in `screen_part2_check.cpp`: hit for "lead, bars 9-12", clear for "bass" and "bars 1-8"; refusal for track "nope" and bars 40-50 on the 32-bar song; reports without scope equal the T001 literals for CLI and MCP
