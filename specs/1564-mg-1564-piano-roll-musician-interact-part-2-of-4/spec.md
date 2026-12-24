@@ -7,18 +7,18 @@
 
 ## What is there at 5a4c65af3e (refute first)
 
-- AC-1/AC-2: met elsewhere. backlog.cap_0192.ac03_roll_uses_system_contrast_palette is registered (tests/qt/CMakeLists.txt:985, `mg_studio_tests test_theme_tokens systemContrastPairs`). Nothing to build; only its pass is cited.
+- AC-1/AC-2: met elsewhere. backlog.cap_0192.ac03_roll_uses_system_contrast_palette is registered. Nothing to build; only its pass is cited.
 - AC-3: no initial-axis drag option exists in the roll. Open.
-- AC-4: the keyboard note cursor walks only the edit scope's editable notes (include/midigenesis/pianoroll/select.h:31-39). Locked notes are skipped, so in a passage with locked notes some notes cannot be reached. None of the three new tests is registered. Open.
-- AC-5: opening a finding from the roll's voice-leading findings list (MG-1565, src/gui/pianoroll_raster.cpp:1822-1857) selects the finding's notes, but it refuses when a note is outside the edit scope, never makes the finding's track active, and does not scroll. Open.
+- AC-4: the keyboard note cursor walks only the notes that can be edited. Locked notes are skipped, so in a passage with locked notes some notes cannot be reached. None of the three new tests is registered. Open.
+- AC-5: opening a finding from the roll's voice-leading findings list (MG-1565) selects the finding's notes, but it refuses when a note is outside the edit scope, never makes the finding's track active, and does not scroll. Open.
 
 ## Clarifications
 
 ### Session 2026-12-23
 
-- Q: How does the initial-axis option decide the axis? → A: A roll option "Keep the first drag direction" (in the roll's More menu, off at each start; like snap and "Hear notes while dragging them" it is not saved). With it on, a move-drag locks to the axis of the first 6 pixels of travel: mostly horizontal keeps every note's pitch, mostly vertical keeps every start. A tie (equal) locks to time. With it off, today's behaviour is unchanged: a free drag, and Shift held limits the move to the axis with the larger displacement so far, re-evaluated on every move (MG-421, include/midigenesis/pianoroll/gesture.h:89-91), which is how pitch can drift today.
+- Q: How does the initial-axis option decide the axis? → A: A roll option "Keep the first drag direction" (in the roll's More menu, off at each start; like snap and "Hear notes while dragging them" it is not saved). With it on, a move-drag locks to the axis of the first 6 pixels of travel: mostly horizontal keeps every note's pitch, mostly vertical keeps every start. A tie (equal) locks to time. With it off, today's behaviour is unchanged: a free drag, and Shift held limits the move to the axis with the larger displacement so far, re-evaluated on every move (MG-421), which is how pitch can drift today.
 - Q: How do the option and Shift combine? → A: With the option on, every move drag is locked to its first-6-px axis for the whole drag, with or without Shift; the axis is never re-evaluated. Resizes are not affected (as for Shift today).
-- Q: What does "reach" mean for a locked note? → A: The note cursor stops on locked notes in the same order as other notes (start, pitch, id), the status line and accessible text say "locked", and the selection stays empty on that stop, so every edit key is refused with the existing refusals (`pianoroll.empty_selection` for selection edits; `pianoroll.note_locked` or `pianoroll.track_locked`, src/pianoroll/edit.cpp:169-170, for keys aimed at the cursor note); the song is unchanged. The scope's other rules (hidden tracks, other tracks outside a multi-track edit) are unchanged.
+- Q: What does "reach" mean for a locked note? → A: The note cursor stops on locked notes in the same order as other notes (start, pitch, id), the status line and accessible text say "locked", and the selection stays empty on that stop, so every edit key is refused with the existing refusals (`pianoroll.empty_selection` for selection edits; `pianoroll.note_locked` or `pianoroll.track_locked` for keys aimed at the cursor note); the song is unchanged. The scope's other rules (hidden tracks, other tracks outside a multi-track edit) are unchanged.
 - Q: Which track becomes active when a finding spans two tracks? → A: The track of the finding's first note (the one the cursor lands on today). The other note is selected too when it is in the new edit scope; otherwise only the first track's note is selected and the status line names the other track (replacing today's refusal of the whole finding).
 
 - Q: How does a musician get the findings list of the roll? → A: Today not at all: nothing in the studio fills it (MG-1565
@@ -29,6 +29,10 @@
 
 ### User Story 1 - Drag along one axis (Priority: P2)
 
+A musician drags notes sideways and wants their pitch to stay, even when the hand slips up or down.
+
+**Why this priority**: a slip of the hand changes notes that should only move in time; the person can still use Shift today.
+
 **Independent Test**: cap_0197.ac03 on the roll through the main window.
 
 1. **Given** the option on and a selection of three notes, **When** a drag goes 40 px right and 5 px down and then on to 40 px right and 60 px down, **Then** every note's pitch is unchanged and the starts moved.
@@ -38,6 +42,10 @@
 
 ### User Story 2 - Reach every note from the keyboard (Priority: P1)
 
+A musician without a mouse wants to reach every note, locked ones too.
+
+**Why this priority**: with locked notes skipped, a person who works by keyboard can't hear or check them.
+
 **Independent Test**: cap_0197.ac04 on a dense chord passage (four bars of five-note chords, one chord's notes locked, the last bar's notes late in the bar).
 
 1. **When** the musician presses Ctrl+Right from the first note to the end, **Then** the cursor visits every note once, locked ones included, in (start, pitch, id) order.
@@ -46,6 +54,10 @@
 4. **Given** a planted order that skips locked notes (today's), **Then** scenario 1 fails on the count.
 
 ### User Story 3 - Open a finding in the roll (Priority: P1)
+
+A musician opens a finding and wants to see its notes at once.
+
+**Why this priority**: a finding that can't be opened where it is can't be checked or repaired.
 
 **Independent Test**: cap_0197.ac05 through the main window: a finding on another track, in a bar outside the view.
 
@@ -71,7 +83,8 @@
 
 - **FR-001**: The roll MUST offer the initial-axis option; with it on a move-drag keeps the axis of its first 6 px.
 - **FR-002**: The keyboard note cursor MUST reach locked notes as read-only stops; edits on them are refused.
-- **FR-003**: Opening a finding MUST make its first note's track active, show its bar and select its notes.
+- **FR-003**: Opening a finding MUST make its first note's track active, show its bar and select those of its notes that can be edited there;
+  a note left out MUST be named in the status line, and a first note on a track that is hidden or not editable MUST be refused.
 - **FR-004**: Each AC MUST have a test on the user's way and a planted fault that fails it. Planted faults are patch files
   outside the repository, never a switch in the code or a copy in the test.
 - **FR-005**: The guide (docs/guides/professional.md, the piano roll and its cursor keys) MUST name the option, say that
@@ -84,6 +97,7 @@
 
 - **SC-001**: the three new tests pass and their three planted faults are caught; cap_0192.ac03 is cited for AC-1/AC-2.
 - **SC-002**: the existing selection, drag and findings tests (tests/core_standalone/pianoroll_selection_check.cpp, pianoroll_tools_check.cpp, the MG-1565 findings tests in tests/gui/test_layered_roll_interact.cpp) pass, with any change to the locked-note order named in the converge table, and the refusal of a finding with one note outside the scope, which goes.
+- **SC-003**: docs/guides/professional.md names the option, says that locked notes are stops and says what opening a finding does (FR-005).
 
 ## Assumptions
 
