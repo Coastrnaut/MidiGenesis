@@ -43,3 +43,7 @@ T003, T005 and T007 are separate functions in one file (one author at a time).
 ## Strategy
 
 MVP = US1 (pure graph). About 2.5 h; split if over 3 h: ac01 alone, then ac02 + ac03.
+
+## Phase 6: Convergence
+
+- [ ] T010 Reach TakeComp::start/accept (src/workspace/take_comp.cpp:13, :75) from a product entry point (a studio window take-comp action or a studio command) with a registered tier_gate test through it, or record that MG-1611 has no product caller yet and that FR-003 is core-proven only, per FR-003 (partial)

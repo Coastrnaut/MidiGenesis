@@ -1,8 +1,8 @@
 # Outside converge: MG-4156
 
 - date 2026-12-24
-- commit fc642405e1
-- batch batch-00
+- commit 8d6b3e0d23
+- batch groups-1378-g7 (outside converge, decision 446 A3, 5b). Re-read on 8d6b3e0d23: chain re-checked (studio_proposals.cpp:150, :169, :204, :269; stale_edit.cpp:93, :131-155, :275, :291, :300-308); ws.mg4156_stale_tempo, backlog.cap_0534.ac02_stale_candidate_check and backlog.cap_0534.ac02_stale_proposal_merged_when_asked tier_gate, Passed in join-r1-product.log. T021 (Phase 9, unticked) is in the code: tempoText writes up to 8 later changes with place (:131-142), firstTempoDifference (:144-155), the two ways (:305-308), a proposal that only declares its tempo is no clash (:304), checked by mg4156_stale_tempo_check.cpp checkLaterTempos (:200, :241). No box ticked.
 - outcome converged
 
 Entry points. (A) `studio proposals accept <id> --base <rev> --merge-stale`: studio_proposals.cpp:150 `cmdProposalsAccept`
