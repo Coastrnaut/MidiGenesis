@@ -91,8 +91,7 @@ chose.
   kept, nothing is resent.
 - **FR-005**: The refusal text MUST say how to go online again (Models > Network mode: Local only or Approved remote).
 - **FR-006**: A window with no stored network mode MUST keep the old route.
-- **FR-007**: The check is one small function, called where a send begins (prepare, Send, the factory arm and resolvers); the
-  usage-reader code of the route is not touched.
+- **FR-007**: The mode MUST be read at every send start (prepare, Send, the factory arm and resolvers).
 - **FR-009**: Picking a network mode entry in the Models panel MUST store it even when that entry is already shown (with
   nothing stored the panel shows Offline; picking Offline there stores Offline and Claude Code then refuses `net.offline`).
 - **FR-008**: Tests use the stand-in program only (never the real one), no key and no network; a planted fault (the mode not read)

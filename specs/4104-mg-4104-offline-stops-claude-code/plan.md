@@ -15,6 +15,9 @@ feat/usage-reader-shared) is not touched.
 
 ## Technical Context
 
+**Design (moved from spec FR-007)**: the check is one small function, called where a send begins (prepare, Send, the factory arm
+and resolvers); the usage-reader code of the route is not touched.
+
 **Language/Version**: C++20, MSVC, Qt 6 (mg_qt, mg_gui); mg_core untouched
 **Testing**: tests/gui/test_offline_stops_claude_code.cpp (mg_studio_tests, offscreen), stand-in `fake_claude_cli` only
 (MG_FAKE_CLAUDE definitions added for it in tests/qt/CMakeLists.txt)
