@@ -76,7 +76,8 @@ expect_in("${r_TEXT}" "[--velocity-arc phrase|section]" "generate help")
 
 # 2. A generate killed while it writes over an earlier song
 file(SHA256 "${WORK}/off.mid" earlier)
-execute_process(COMMAND "${EXE}" generate --preset pop --seed 9 --bars 1024 --out off.mid RESULT_VARIABLE kill_rc OUTPUT_QUIET ERROR_QUIET
+file(SHA256 "${WORK}/off.mgproj" earlier_project)
+execute_process(COMMAND "${EXE}" generate --preset pop --seed 9 --bars 2048 --out off.mid --project off.mgproj RESULT_VARIABLE kill_rc OUTPUT_QUIET ERROR_QUIET
                 WORKING_DIRECTORY "${WORK}" TIMEOUT 1)
 if(kill_rc MATCHES "^[0-9]+$")
     message(FATAL_ERROR "the generate was not killed: it ended by itself with exit ${kill_rc}")
@@ -84,6 +85,10 @@ endif()
 file(SHA256 "${WORK}/off.mid" after)
 if(NOT after STREQUAL earlier)
     message(FATAL_ERROR "the killed generate left a changed off.mid")
+endif()
+file(SHA256 "${WORK}/off.mgproj" after_project)
+if(NOT after_project STREQUAL earlier_project)
+    message(FATAL_ERROR "the killed generate left a changed off.mgproj")
 endif()
 mg(r generate ${song} --velocity-arc section --out off.mid)
 expect(r 0 "generate after the restart")
