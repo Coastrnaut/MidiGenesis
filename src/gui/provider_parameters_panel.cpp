@@ -223,6 +223,7 @@ bool ProviderParametersPanel::apply() {
     const auto drop = [&](auto... member) { ((edited.*member == shown_.*member ? (edited.*member).reset() : void()), ...); };
     drop(&O::contextTokens, &O::requestOutputTokens, &O::effort, &O::structuredOutput, &O::toolUse, &O::timeoutSeconds, &O::maxRequestsPerSession,
          &O::sessionTokenBudget);
+    const int outputBefore = store_->outputLimitInUse(kind_);
     auto r = store_->applyChanges(kind_, edited);
     if (!r.ok()) {
         message_->setText(tr("Not applied: %1").arg(QString::fromStdString(r.error().message)));
@@ -230,7 +231,14 @@ bool ProviderParametersPanel::apply() {
         return false;
     }
     showValues(r.value());
-    message_->setText(tr("Applied."));
+    // MG-4354: said only here, after the values are stored.
+    const int outputNow = store_->outputLimitInUse(kind_);
+    if (!edited.requestOutputTokens && outputNow != outputBefore)
+        message_->setText(tr("Applied. The output limit changed from %1 to %2 tokens, because the context is %3 now.")
+                              .arg(QString::fromStdString(mg::ai::withThousands(outputBefore)), QString::fromStdString(mg::ai::withThousands(outputNow)),
+                                   outputNow < outputBefore ? tr("smaller") : tr("larger")));
+    else
+        message_->setText(tr("Applied. Limits hold from the next request on, everything else from the next song."));
     showContextFit(r.value());
     emit applied();
     return true;

@@ -470,9 +470,15 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
 - **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
-  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
-  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
+  studio, those of the AI settings (Models panel and provider parameters) and the reservations below. Where two places limit the
+  same thing, the stricter limit holds. Each of these pages counts for itself since you opened the studio, separately for Claude and
+  for a local model. The connection test of
   the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
+- **From when a changed limit holds.** From the next request on, also in a song that is being made, and without asking for your
+  consent again. A request that is on its way is not stopped, and its answer is kept. No change of a limit, a price or
+  another setting starts the count again. When you lower the output limit below what a song was planned with, the song stops at
+  its next request with `consent.max_tokens`: nothing is shortened, and what is finished is kept. A raised output limit, the timeout and
+  the effort hold from the next song on; the switch for prompt caching holds from the next request on.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
@@ -484,7 +490,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   that it has already begun may still finish and be charged, so the batch stays open, and says so, until the provider has ended it.
   **Stop** and **Get the batch results** use the account that sent the batch, also when you have chosen another one since. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
-  provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
+  provider, or the reservation as an estimate) and the remaining caps per session, role and provider. For this window it shows the
+  limits that hold now and what is left of them, and follows a change at once. It adds up all pages, although each page
+  counts for itself. An earlier window of the studio reads **not recorded**, because the project does not keep the limits. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
   explicit renewal opens a new period, and the old period stays listed.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -837,6 +845,10 @@ your setting.
 
 You can change any value except the model's own output maximum. Then press **Apply**. A value that does not fit is
 refused with a message and changes nothing. **Reset to automatic** removes your settings.
+
+An output limit that you set is never changed by a new context window: a context that is too small for it is refused. An
+automatic output limit of a local model follows when it no longer fits, and the message names the old and the new value. When you
+connect a model, the message names every limit that is another one afterwards.
 
 Your settings are kept separately for Claude and for local models. They are checked again when the model changes. A
 setting that no longer fits is reset and a notice is shown.

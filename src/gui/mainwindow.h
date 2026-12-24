@@ -147,15 +147,15 @@ public:
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
-    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the Provider Studio limits (the stricter of
-    // each with `derived`; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
+    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the person's limits (MG-4354: read again before
+    // each request, qt::storedLimits; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
     // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
     // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
-    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const;
     // MG-4207: binds the song's provider audit (one row per exchange) and keeps each exchange's redacted, encrypted
     // transcript when the song's transcripts are on. Called by applySpendSafety; nothing for a read-only or legacy song.
     void applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const;
-    // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
+    // Changes whenever applySpendSafety would build a different chain (prices, attached workspace).
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
@@ -582,7 +582,6 @@ private:
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
-    std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
     std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
     std::shared_ptr<mg::ai::BudgetSession> composeLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();

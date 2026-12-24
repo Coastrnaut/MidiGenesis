@@ -64,6 +64,8 @@ public:
     ~AiSongFlow() override;
 
     void setProviderSource(ProviderSource f) { provider_ = std::move(f); }
+    // MG-4354: the connection for the roles of the song that is planned; without it the provider source is asked again.
+    void setSameSongSource(ProviderSource f) { sameSong_ = std::move(f); }
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
     void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
@@ -168,6 +170,7 @@ private:
     StudioDocument* doc_;
     ComposerSessionService* composer_;
     ProviderSource provider_;
+    ProviderSource sameSong_;  // MG-4354
     BriefSource brief_;
     QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;

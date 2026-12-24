@@ -22,10 +22,10 @@ namespace mg::ws {
 
 enum class TokenSource { Reported, ReservedEstimate, None };
 enum class CostSource { Estimate, ReservedEstimate, Unknown, None };
-enum class CapDimension { Requests, InputTokens, OutputTokens, Cost };
+enum class CapDimension { Requests, InputTokens, OutputTokens, Cost, TotalTokens };  // MG-4354: the last only in capsUnderLimits
 std::string_view tokenSourceName(TokenSource s);   // reported | reserved_estimate | none
 std::string_view costSourceName(CostSource s);     // estimate | reserved_estimate | unknown | none
-std::string_view capDimensionName(CapDimension d);  // requests | input_tokens | output_tokens | cost
+std::string_view capDimensionName(CapDimension d);  // requests | input_tokens | output_tokens | cost | total_tokens
 
 struct CostAttemptRow {
     ProviderAttemptRecord record;
@@ -74,6 +74,13 @@ struct BudgetPeriod {
 Result<CostTokenView> costTokenView(WorkspaceStore& store, std::string_view label);
 // Labels named by provider audit rows, budget.renewed events (from and to) and `configured`, sorted and de-duplicated.
 Result<std::vector<BudgetPeriod>> budgetPeriods(WorkspaceStore& store, const std::vector<std::string>& configured = {});
+
+// MG-4354: the session's caps of `v` under limits that are kept outside of the record (0 = none): requests, tokens in and out
+// together, and cost. The record itself holds and gets no limit.
+struct OutsideLimits {
+    std::int64_t requests = 0, totalTokens = 0, costMicros = 0;
+};
+std::vector<CapRow> capsUnderLimits(const CostTokenView& v, const OutsideLimits& l);
 
 // "unknown" for nullopt, else the exact decimal of the micro-units with the currency, e.g. "0.000123 USD", "1.50 USD".
 std::string formatCostMicros(std::optional<std::int64_t> micros, std::string_view currency);

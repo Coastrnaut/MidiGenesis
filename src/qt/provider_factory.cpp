@@ -111,7 +111,7 @@ Status ProviderChain::adoptReservation(const mg::ws::ProviderAttemptId& id) {
 // layer, so the price check, the audit, the reservation and the payload preview all see what is sent.
 mg::ai::StructuredRequest ProviderChain::withCaching(const mg::ai::StructuredRequest& req) const {
     mg::ai::StructuredRequest r = req;
-    if (claudeCfg_ && claudeCfg_->cachePrefix) r.cachePrefix = true;
+    if (claudeCfg_ && (liveCaching_ ? liveCaching_() : claudeCfg_->cachePrefix)) r.cachePrefix = true;
     return r;
 }
 
@@ -403,7 +403,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
-    if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    if (o.consentStore) {
+        ConsentRequest consent = *o.consentRequest;
+        if (o.liveLimits) consent.maxRequestsPerSession = consent.maxOutputTokensPerRequest = 0;  // MG-4354: the budget layer knows the limits of now
+        push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, std::move(consent), consentRequired), "consent_gate");
+    }
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
@@ -437,6 +441,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
+        if (o.liveLimits)  // MG-4354
+            b->setLiveLimits([source = std::move(o.liveLimits), paidDestination] {
+                LiveLimits now = source();
+                if (!paidDestination) now.session.unconfirmed.clear();
+                return now;
+            });
+        if (o.spendCount) b->shareCount(std::move(o.spendCount));
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
@@ -462,6 +473,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     const PrivacyPolicy policy = o.privacy ? *o.privacy : defaultPrivacyPolicy();
     chain->policy_ = policy;
+    chain->liveCaching_ = std::move(o.liveCaching);
     chain->claudeCfg_ = o.claude;
     chain->localCfg_ = o.local;
     chain->cliCfg_ = o.claudeCli;

@@ -130,7 +130,9 @@ private:
 };
 
 // MG-4379: a lost limit is named in the run log with the way to confirm it, not only by its code.
-std::string lostLimitReason(const ai::ProviderFailure& f) { return f.code == ai::kLimitsUnconfirmedCode ? ": " + f.message : std::string(); }
+std::string lostLimitReason(const ai::ProviderFailure& f) {
+    return f.code == ai::kLimitsUnconfirmedCode || f.code == ai::kOutputLimitLoweredCode ? ": " + f.message : std::string();  // MG-4354
+}
 
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {

@@ -24,6 +24,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -426,6 +427,8 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
 
 QString AiSettingsPage::useDetectedModel() {
     if (!offer_) return localStatus_->text();
+    const qt::ProviderParameterStore parameters(deps_.settingsFile);
+    const qt::LimitsInUse before = parameters.limitsInUse(mg::ai::ProviderKind::LocalCompatible);  // MG-4354
     auto now = stored();
     const int limit = now.limits.maxOutputTokens;
     now = qt::applyLocalOffer(now, *offer_);
@@ -434,10 +437,11 @@ QString AiSettingsPage::useDetectedModel() {
     else outputLimitRead_ = now.limits.maxOutputTokens;
     save(now);
     showLocalConnection();
-    const QString text = tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel);
-    localStatus_->setText(text);
-    post(text, false);
-    return text;
+    QStringList text{tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel)};
+    text += qt::changedLimitLines(before, parameters.limitsInUse(mg::ai::ProviderKind::LocalCompatible));
+    localStatus_->setText(text.join(QLatin1Char(' ')));
+    post(localStatus_->text(), false);
+    return localStatus_->text();
 }
 
 void AiSettingsPage::refreshPrivacy() {

@@ -11,6 +11,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -114,7 +115,18 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    bool operator==(const BudgetLimits&) const = default;
 };
+// MG-4354: the limits that hold at this moment, read from where the person entered them.
+struct LiveLimits {
+    BudgetLimits session;
+    int outputTokensPerRequest = 0;  // 0 = not limited here
+};
+using LiveLimitsSource = std::function<LiveLimits()>;  // called on the sending thread
+// The stored output limit was lowered below what a running piece of work planned for its requests.
+std::string withThousands(std::int64_t v);  // "16,000"
+inline constexpr const char* kOutputLimitLoweredCode = "consent.max_tokens";
+std::string outputLimitLoweredText(int limitNow, int planned);
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
@@ -305,6 +317,20 @@ struct BudgetSession {
     BudgetLedger used;
 };
 
+// MG-4354: what one page used on one way since the window opened. Several providers may book into it, also at the same time:
+// each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
+class SpendCount {
+public:
+    BudgetTotals totals() const;  // booked, and reserved by requests that are running
+
+private:
+    friend class BudgetedProvider;
+    BudgetTotals totalsLocked() const;
+    mutable std::mutex m_;
+    BudgetLedger booked_;
+    BudgetTotals reserved_;
+};
+
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
 public:
@@ -321,6 +347,11 @@ public:
     const BudgetLedger& ledger() const { return ledger_; }
     // MG-4280: count what an earlier provider of the same session used. Call before the first send.
     void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
+    // MG-4354: the limits asked for before every attempt, and again after a wait. Repeats stay as they were set at the start.
+    // Without a source the limits of the construction hold.
+    void setLiveLimits(LiveLimitsSource source) { liveLimits_ = std::move(source); }
+    // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
+    void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model
@@ -359,7 +390,13 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
+    LiveLimitsSource liveLimits_;  // MG-4354
+    int outputLimit_ = 0;
+    std::shared_ptr<SpendCount> count_;
+    std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 
+    void readLimits();
+    void releaseReservationLocked();  // count_->m_ is held
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);

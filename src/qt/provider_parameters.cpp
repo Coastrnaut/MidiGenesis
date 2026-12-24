@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studioprefs.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
@@ -55,6 +56,15 @@ ParameterOverrides dropInvalid(const ModelMetadata& m, ParameterOverrides o, QSt
     return o;
 }
 
+bool chosen(const ProviderSettings& p, ProviderKind k) {
+    return p.provider == (k == ProviderKind::Claude ? ProviderChoice::Claude : ProviderChoice::LocalCompatible);
+}
+
+LimitsInUse ofParameters(const std::optional<mg::ai::DerivedParameters>& d) {
+    if (!d) return {};
+    return {d->requestOutputTokens.value, d->timeoutSeconds.value, d->maxRequestsPerSession.value, d->sessionTokenBudget.value, true};
+}
+
 }  // namespace
 
 ProviderParameterStore::ProviderParameterStore(QString settingsFile) : settingsFile_(std::move(settingsFile)) {}
@@ -99,7 +109,7 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
     // the kind-specific fields are always written.
     ProviderSettings p = loadProviderSettings(*s);
     const bool claude = m.kind == ProviderKind::Claude;
-    const bool selected = claude ? p.provider == ProviderChoice::Claude : p.provider == ProviderChoice::LocalCompatible;
+    const bool selected = chosen(p, m.kind);
     // MG-4318: a limit that is no longer the one written from here was changed elsewhere; it stays unless it was edited now.
     const auto write = [change, &d](int& stored, auto edited, auto value) {
         if (!change || (change->edited.*edited).has_value() || stored == value(change->before)) stored = value(d);
@@ -133,13 +143,42 @@ Status ProviderParameterStore::save(const ModelMetadata& m, const ParameterOverr
     return okStatus();
 }
 
-Result<ProviderParameterStore::Outcome> ProviderParameterStore::deriveAndApply(const ModelMetadata& m) {
+// MG-4354
+LimitsInUse ProviderParameterStore::limitsInUse(ProviderKind tokensOf) const {
+    const ProviderSettings p = loadProviderSettings(*open());
+    const bool local = !chosen(p, ProviderKind::Claude);
+    const bool known = current(local ? ProviderKind::LocalCompatible : ProviderKind::Claude).has_value();
+    const int timeout = local && p.local.timeoutSeconds > 0 ? p.local.timeoutSeconds : p.limits.timeoutSeconds;
+    return {p.limits.maxOutputTokens, timeout, p.limits.maxRequestsPerSession, ofParameters(current(tokensOf)).tokens, known};
+}
+
+QStringList changedLimitLines(const LimitsInUse& before, const LimitsInUse& now) {
+    const auto text = [](std::int64_t v, const char* unit) {
+        return v > 0 ? QString::fromStdString(mg::ai::withThousands(v)) + QLatin1String(unit) : QStringLiteral("no limit");
+    };
+    QStringList lines;
+    const auto line = [&](const char* name, std::int64_t was, std::int64_t is, const char* unit, std::int64_t untouched) {
+        if (was >= 0 && is >= 0 && was != is && (before.known || was != untouched)) lines << QStringLiteral("%1: %2 before, %3 now.").arg(QLatin1String(name), text(was, unit), text(is, unit));
+    };
+    const ProviderLimits first;
+    line("Requests per session", before.requests, now.requests, "", first.maxRequestsPerSession);
+    line("Output limit per request", before.output, now.output, " tokens", first.maxOutputTokens);
+    line("Tokens per session", before.tokens, now.tokens, " tokens", -1);
+    line("Timeout", before.timeout, now.timeout, " seconds", first.timeoutSeconds);
+    return lines;
+}
+
+Result<ProviderParameterStore::Outcome> ProviderParameterStore::deriveAndApply(const ModelMetadata& m, const LimitsInUse* earlier) {
     Outcome out;
+    const bool used = chosen(loadProviderSettings(*open()), m.kind);
+    const auto limits = [&] { return used ? limitsInUse(m.kind) : ofParameters(current(m.kind)); };  // MG-4354
+    const LimitsInUse before = earlier && used ? *earlier : limits();
     const ParameterOverrides o = dropInvalid(m, overrides(m.kind), out.notices);
     auto r = mg::ai::deriveParameters(m, o);
     if (!r.ok()) return Error{r.error().code, r.error().message};
     out.params = r.value();
     if (auto s = save(m, o, out.params); !s.ok()) return s.error();
+    out.changedLimits = changedLimitLines(before, limits());
     return out;
 }
 
@@ -160,6 +199,14 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
     if (!automatic.ok()) return automatic;
     const auto& a = automatic.value();
     ParameterOverrides o = overrides(k);
+    if (edited.contextTokens && *edited.contextTokens > 0 && !edited.requestOutputTokens) {
+        // MG-4354: an output limit that the person chose, here or in the Models panel, never gives way to a smaller context.
+        const int output = outputLimitInUse(k);
+        const bool byPerson = o.requestOutputTokens.has_value() || output != before->requestOutputTokens.value;
+        if (byPerson && *edited.contextTokens <= output)
+            return Error{"params.context", "the output limit you set (" + mg::ai::withThousands(output) + " tokens) does not fit a context of " +
+                                               mg::ai::withThousands(*edited.contextTokens) + " tokens. Lower the output limit or keep a larger context."};
+    }
     const auto take = [&](auto member, const auto& automaticValue) {
         if (!(edited.*member)) return;
         if (*(edited.*member) == automaticValue) (o.*member).reset();
@@ -178,6 +225,33 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
     const Change change{*before, edited};
     if (auto s = save(*m, o, r.value(), &change); !s.ok()) return s.error();
     return r;
+}
+
+int ProviderParameterStore::outputLimitInUse(ProviderKind k) const {
+    const ProviderSettings p = loadProviderSettings(*open());
+    if (chosen(p, k)) return p.limits.maxOutputTokens;
+    const auto params = current(k);
+    return params ? params->requestOutputTokens.value : 0;
+}
+
+mg::ai::LiveLimits storedLimits(ProviderKind k, const QString& settingsFile) {
+    const auto s = openUserSettings(settingsFile);
+    const ProviderSettings p = loadProviderSettings(*s);
+    mg::ai::BudgetLimits set;
+    if (const auto params = ProviderParameterStore(settingsFile).current(k)) set = mg::ai::budgetLimitsFrom(*params);
+    mg::ai::LiveLimits now;
+    if (chosen(p, k)) {
+        mg::ai::BudgetLimits panel;
+        panel.maxRequests = p.limits.maxRequestsPerSession;
+        set = mg::ai::stricterLimits(set, panel);
+        now.outputTokensPerRequest = p.limits.maxOutputTokens;
+    }
+    now.session = studioChainLimits(loadStudioProviderPrefs(*s), set);
+    return now;
+}
+
+mg::ai::LiveLimitsSource storedLimitsSource(ProviderKind k, const QString& settingsFile) {
+    return [k, settingsFile] { return storedLimits(k, settingsFile); };
 }
 
 Result<mg::ai::DerivedParameters> ProviderParameterStore::reset(ProviderKind k) { return applyOverrides(k, {}); }

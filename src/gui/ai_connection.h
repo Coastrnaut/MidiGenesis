@@ -24,7 +24,9 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <map>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "ai_connection_flow.h"
@@ -123,10 +125,12 @@ public:
     // MG-1291: `feature` says what the request is for. A recipient other than the one used last in this session is shown
     // first, also when consent for it exists. After the model on this computer could not be reached, a Claude connection
     // the person has set up is offered for one request; without a Yes nothing goes to it.
-    Route route(qt::ProviderEntryPoint entry, const QString& feature);
+    // `ofSong`: with the output limit, timeout and effort the song began with (MG-4354).
+    Route route(qt::ProviderEntryPoint entry, const QString& feature, bool ofSong = false);
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
-    AiSongFlow::Connection songConnection();
+    // MG-4354: `sameSong` for a later step of the song whose plan was asked for last; it keeps what that song began with.
+    AiSongFlow::Connection songConnection(bool sameSong = false);
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
     QString planLimitsText(int layers) const;
@@ -180,6 +184,11 @@ private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    qt::ProviderSettings settingsOfSong(qt::ProviderSettings now) const;
+    void tellAfterConnecting(const QStringList& lines) const;
+    std::optional<qt::ProviderSettings> songSettings_;  // MG-4354: as they were when the song's plan was asked for
+    // MG-4354: what was used since the window opened, for (AI verbs or the song pages) and (Claude or the local model).
+    std::map<std::pair<bool, bool>, std::shared_ptr<mg::ai::SpendCount>> counts_;
     QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
@@ -190,7 +199,7 @@ private:
     qt::LocalDetectService::Runner detectRunner_;
     std::vector<int> detectPorts_;
     std::shared_ptr<std::atomic<bool>> claudeAccepted_;
-    std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
+    std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (MG-4354: the count is in counts_)
     QString chainKey_;
     Route chainRoute_;
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with

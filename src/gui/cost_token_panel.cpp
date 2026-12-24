@@ -87,6 +87,13 @@ CostTokenPanel::CostTokenPanel(StoreSource store, LabelSource labels, QWidget* p
     capsLabel->setBuddy(caps_);
     layout->addWidget(caps_, 1);
 
+    windowNote_ = new QLabel(this);  // MG-4354
+    windowNote_->setWordWrap(true);
+    windowNote_->setTextFormat(Qt::PlainText);
+    windowNote_->setObjectName(QStringLiteral("costWindowNote"));
+    windowNote_->hide();
+    layout->addWidget(windowNote_);
+
     auto* attemptsLabel = new QLabel(tr("Recorded provider &attempts:"), this);
     layout->addWidget(attemptsLabel);
     attempts_ = makeTable(this, tr("Recorded provider attempts"),
@@ -119,6 +126,13 @@ void CostTokenPanel::showEvent(QShowEvent* e) {
 }
 
 QString CostTokenPanel::totalsText() const { return totals_->text(); }
+
+QString CostTokenPanel::windowNote() const { return windowNote_->text(); }
+
+void CostTokenPanel::setLimitsSource(LimitsSource limits) {
+    limits_ = std::move(limits);
+    refresh();
+}
 
 QString CostTokenPanel::tableText() const {
     QString out;
@@ -172,6 +186,8 @@ int CostTokenPanel::refresh() {
 void CostTokenPanel::showPeriod() {
     caps_->setRowCount(0);
     attempts_->setRowCount(0);
+    windowNote_->clear();
+    windowNote_->hide();
     auto* store = store_ ? store_() : nullptr;
     if (!store) {
         totals_->setText(tr("No song workspace is open; there is no AI budget to show."));
@@ -190,12 +206,25 @@ void CostTokenPanel::showPeriod() {
         return;
     }
     const auto& v = r.value();
-    caps_->setRowCount(int(v.caps.size()));
-    for (std::size_t i = 0; i < v.caps.size(); ++i) {
-        const auto& c = v.caps[i];
+    // MG-4354: a window's period ("studio <time>") is recorded without limits, because they are kept in the settings.
+    const auto now = limits_ ? limits_() : LimitsNow{};
+    const bool present = !now.period.empty() && now.period == v.label;
+    const bool olderWindow = !present && v.label.rfind("studio ", 0) == 0;
+    const std::vector<mg::ws::CapRow> shown = present ? mg::ws::capsUnderLimits(v, now.limits) : v.caps;
+    const auto noLimit = [&](mg::ws::CapDimension d) {
+        const char* word = d == mg::ws::CapDimension::Requests ? "request" : d == mg::ws::CapDimension::Cost ? "cost" : "token";
+        return olderWindow ? tr("not recorded") : present && now.unconfirmed.find(word) != std::string::npos ? tr("cannot be read") : tr("no limit");
+    };
+    if (present) {
+        windowNote_->setText(tr("Each page counts for itself, and Claude and the local model apart. This table adds up everything of this window."));
+        windowNote_->show();
+    }
+    caps_->setRowCount(int(shown.size()));
+    for (std::size_t i = 0; i < shown.size(); ++i) {
+        const auto& c = shown[i];
         const bool cost = c.dimension == mg::ws::CapDimension::Cost;
         auto num = [&](std::int64_t x) { return cost ? qs(mg::ws::formatCostMicros(x, v.currency)) : QString::number(x); };
-        QString left = !c.limited ? tr("no limit") : (c.upperBound ? tr("at most %1 (unknown costs not included)").arg(num(*c.remaining))
+        QString left = !c.limited ? noLimit(c.dimension) : (c.upperBound ? tr("at most %1 (unknown costs not included)").arg(num(*c.remaining))
                                                                     : num(*c.remaining));
         QString used = num(c.settled + c.held);
         if (cost) {
@@ -204,8 +233,8 @@ void CostTokenPanel::showPeriod() {
                 used += tr(" + %n unknown", nullptr, v.totals.unknownCostAttempts);
         }
         setRow(caps_, int(i), {c.scope == "session" ? tr("Session") : tr("Role %1").arg(qs(c.scope)), qs(mg::ws::capDimensionName(c.dimension)),
-                               used, num(c.held), c.limited ? num(c.limit) : tr("no limit"), left});
-        caps_->item(int(i), 0)->setToolTip(qs(mg::ws::capText(c, v.currency, v.totals.unknownCostAttempts)));
+                               used, num(c.held), c.limited ? num(c.limit) : noLimit(c.dimension), left});
+        if (!olderWindow) caps_->item(int(i), 0)->setToolTip(qs(mg::ws::capText(c, v.currency, v.totals.unknownCostAttempts)));
     }
     attempts_->setRowCount(int(v.attempts.size()));
     for (std::size_t i = 0; i < v.attempts.size(); ++i) {

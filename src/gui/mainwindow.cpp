@@ -41,6 +41,7 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/provider_parameters.h"    // MG-4354
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
 #include "midigenesis/ai/audit.h"                    // MG-4207
@@ -233,10 +234,12 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
 // MG-833 (RP-178 F5-04/F5-05/F5-06)
-void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived) const {
+void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const {
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
-    o.budget = qt::studioChainLimits(prefs, derived);
+    o.liveLimits = qt::storedLimitsSource(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible, settingsPath());  // MG-4354
+    o.budget = o.liveLimits().session;
+    o.liveCaching = [file = settingsPath()] { return qt::loadProviderSettings(*qt::openUserSettings(file)).cachePrompts; };  // MG-4354
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);
@@ -381,15 +384,12 @@ QString MainWindow::spendSafetyKey() const {
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
-    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9|")
-        .arg(p.budgetMaxRequests)
-        .arg(p.budgetMaxTotalTokens)
-        .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|")
+        .arg(p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
                  ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
                  : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
-        + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }
 
@@ -2167,6 +2167,8 @@ namespace {
 // What applySpendSafety prepared on the window's thread, for the chain that the job builds.
 void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions& prepared) {
     o.budget = prepared.budget;
+    o.liveLimits = prepared.liveLimits;  // MG-4354
+    o.liveCaching = prepared.liveCaching;
     o.budgetSession = prepared.budgetSession;
     o.persistentBudget = prepared.persistentBudget;
     o.prices = prepared.prices;
@@ -2180,14 +2182,47 @@ bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx
     return !ctx.cancel->load();
 }
 
+// MG-4354: which of the two pages set the limit that holds.
+std::string limitPlace(const std::string& code, const ai::BudgetLimits& now, const qt::StudioProviderPrefs& set) {
+    const bool elsewhere = (code == "budget.requests" && set.budgetMaxRequests != now.maxRequests) ||
+                           (code == "budget.total_tokens" && set.budgetMaxTotalTokens != now.maxTotalTokens);
+    return elsewhere ? "AI settings (Models panel or Provider parameters)" : "Provider studio (Cost and budget)";
+}
+
+std::string limitNumbers(const std::string& code, const ai::BudgetLimits& now, const ai::BudgetTotals& used) {
+    std::string limit, spent;
+    if (code == "budget.requests") {
+        limit = ai::withThousands(now.maxRequests);
+        spent = ai::withThousands(used.requestsSent);
+    } else if (code == "budget.total_tokens") {
+        limit = ai::withThousands(now.maxTotalTokens) + " tokens";
+        spent = ai::withThousands(used.inputTokens + used.outputTokens);
+    } else if (code == "budget.cost") {
+        const auto amount = [&](double v) { return QString::number(v, 'g', 6).toStdString(); };
+        limit = amount(now.maxCost) + (used.currency.empty() ? std::string() : " " + used.currency);
+        spent = amount(used.knownCost);
+    } else {
+        return {};
+    }
+    return ": limit " + limit + ", used " + spent;
+}
+
 // A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
 // `before` is the number of attempts of earlier plans in `used`. Every other note stays as it is.
-void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before, const std::string& lostLimits) {
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before, const QString& settingsFile, ai::ProviderKind kind,
+                    int plannedOutput) {
     const auto& all = used.attempts();
     if (rep.usedProvider || all.size() <= before) return;
     const std::string code = all.back().failureCode;
+    const ai::LiveLimits stored = qt::storedLimits(kind, settingsFile);
+    const ai::BudgetLimits& now = stored.session;
+    const qt::StudioProviderPrefs set = qt::loadStudioProviderPrefs(*qt::openUserSettings(settingsFile));
+    if (code == ai::kOutputLimitLoweredCode && stored.outputTokensPerRequest > 0) {  // MG-4354
+        rep.note = "provider request stopped (" + code + "): " + ai::outputLimitLoweredText(stored.outputTokensPerRequest, plannedOutput) + " Algorithmic fallback";
+        return;
+    }
     if (code == ai::kLimitsUnconfirmedCode) {  // MG-4379: names the lost limits and the way to confirm them
-        rep.note = "provider request stopped (" + code + "): " + ai::limitsUnconfirmedText(lostLimits) + "; algorithmic fallback";
+        rep.note = "provider request stopped (" + code + "): " + ai::limitsUnconfirmedText(now.unconfirmed) + "; algorithmic fallback";
         return;
     }
     if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
@@ -2198,7 +2233,7 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::
     else if (const std::string unknown = ai::costUnknownText(code); !unknown.empty()) why = unknown;  // MG-4316
     else {
         const std::string limit = code == "budget.requests" ? "request" : code == "budget.cost" ? "cost" : code.find("token") != std::string::npos ? "token" : "session";
-        why = "it could go past your " + limit + " limit in the Provider studio (Cost and budget)";
+        why = "it could go past your " + limit + " limit in the " + limitPlace(code, now, set) + limitNumbers(code, now, used.totals());
     }
     rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
                (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
@@ -2232,14 +2267,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Not sent: network use was not allowed."));
         return -1;
     }
-    // The job's consent check fails after any revocation (epoch) or once the consented per-session request limit
-    // is used up; the adapter then refuses with consent_required and sends nothing more.
-    const int epoch = consentEpoch_->load();
-    const int limit = ps.limits.maxRequestsPerSession;
-    qt::ConsentCheck check = [e = consentEpoch_, epoch, n = providerRequests_, limit] {
-        if (e->load() != epoch) return false;
-        return limit <= 0 || n->fetch_add(1) < limit;
-    };
+    // The job's consent check fails after any revocation (epoch); the adapter then refuses with consent_required and sends
+    // nothing more. MG-4354: the budget layer checks the request limit of the Models panel, as every other limit.
+    qt::ConsentCheck check = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     auto cfg = models_->claudeConfig(std::move(check));
     if (!cfg) return -1;
     const std::string p = prompt.toStdString(), t = title.toStdString();
@@ -2284,7 +2314,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.content = content;
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
-        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
+        noteBudgetStop(rep, provider.budgetLedger(), before, settingsFile, ai::ProviderKind::Claude, std::min(c.maxTokens, 4096));
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
         if (!plan) return plan.error();
@@ -2365,7 +2395,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         const std::size_t before = provider.budgetLedger().attempts().size();
         provider.stateContent(content);
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
-        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
+        noteBudgetStop(rep, provider.budgetLedger(), before, settingsFile, ai::ProviderKind::LocalCompatible, c.maxTokens);
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
         if (!plan) return plan.error();

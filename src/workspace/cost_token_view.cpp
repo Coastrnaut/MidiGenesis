@@ -65,6 +65,7 @@ std::string dimensionLabel(CapDimension d) {
         case CapDimension::InputTokens: return "input tokens";
         case CapDimension::OutputTokens: return "output tokens";
         case CapDimension::Cost: return "cost";
+        case CapDimension::TotalTokens: return "tokens in all";
     }
     return "requests";
 }
@@ -95,6 +96,7 @@ std::string_view capDimensionName(CapDimension d) {
         case CapDimension::InputTokens: return "input_tokens";
         case CapDimension::OutputTokens: return "output_tokens";
         case CapDimension::Cost: return "cost";
+        case CapDimension::TotalTokens: return "total_tokens";
     }
     return "requests";
 }
@@ -203,6 +205,23 @@ Result<CostTokenView> costTokenView(WorkspaceStore& store, std::string_view labe
     }
     for (auto& [k, s] : shares) v.shares.push_back(std::move(s));
     return v;
+}
+
+std::vector<CapRow> capsUnderLimits(const CostTokenView& v, const OutsideLimits& l) {
+    AttemptCharge settled, held;
+    settled.costMicros = held.costMicros = 0;
+    int unknown = 0;
+    for (const auto& r : v.attempts) {
+        auto& to = r.open ? held : settled;
+        to.requests += r.charge.requests;
+        to.inputTokens += r.charge.inputTokens;
+        to.outputTokens += r.charge.outputTokens;
+        if (r.charge.costMicros) *to.costMicros += *r.charge.costMicros;
+        else ++unknown;
+    }
+    return {makeCap("session", CapDimension::Requests, l.requests, settled.requests, held.requests, unknown),
+            makeCap("session", CapDimension::TotalTokens, l.totalTokens, settled.inputTokens + settled.outputTokens, held.inputTokens + held.outputTokens, unknown),
+            makeCap("session", CapDimension::Cost, l.costMicros, *settled.costMicros, *held.costMicros, unknown)};
 }
 
 Result<std::vector<BudgetPeriod>> budgetPeriods(WorkspaceStore& store, const std::vector<std::string>& configured) {

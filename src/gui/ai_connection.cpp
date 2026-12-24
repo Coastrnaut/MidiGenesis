@@ -135,6 +135,23 @@ mg::ai::ValidationOutcome checkKey(const std::shared_ptr<mg::ai::ClaudeModelsPor
 
 }  // namespace
 
+namespace {
+// MG-4354: what a chain is built from, without the limits: they are read again before each request (qt::storedLimits). The output
+// limit stays, because it is the number that the requests state.
+QString builtFromKey(const qt::ProviderSettings& ps) {
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7%8%9")
+               .arg(ps.limits.maxOutputTokens)
+               .arg(ps.limits.timeoutSeconds)
+               .arg(ps.local.timeoutSeconds)
+               .arg(ps.local.contextTokens)
+               .arg(ps.claudeEffort, ps.claudePinnedModel)
+               .arg(int(ps.local.supportsTools))
+               .arg(int(ps.local.supportsStructuredOutput))
+               .arg(int(ps.local.supportsGrammar)) +
+           QStringLiteral("|%1|%2").arg(int(ps.streaming)).arg(ps.workspaceId);
+}
+}  // namespace
+
 mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p) {
     mg::ai::ProviderTarget t;
     if (p.provider == qt::ProviderChoice::Offline) {
@@ -226,6 +243,8 @@ StudioAiConnection::LocalOfferMode StudioAiConnection::localOfferMode() const {
 }
 
 Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalModelOffer& offer, std::optional<qt::NetworkMode> agreed) {
+    qt::ProviderParameterStore params(settingsFile_);
+    const qt::LimitsInUse before = params.limitsInUse(mg::ai::ProviderKind::LocalCompatible);  // MG-4354
     {
         auto s = openSettings(settingsFile_);
         qt::NetworkSettings net = qt::loadNetworkSettings(*s);
@@ -242,10 +261,10 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
         if (s->status() != QSettings::NoError) return Error{"connect.settings_write", "the local connection could not be saved"};
     }
     // MG-588: the parameters come from the model's loaded context and reported tool flag (saved with the metadata).
-    qt::ProviderParameterStore params(settingsFile_);
     auto derived = params.deriveAndApply(
-        mg::ai::metadataFromLocalModel(offer.model.id.toStdString(), offer.params.contextTokens, offer.model.toolUse, std::nullopt, offer.model.reasoning));
+        mg::ai::metadataFromLocalModel(offer.model.id.toStdString(), offer.params.contextTokens, offer.model.toolUse, std::nullopt, offer.model.reasoning), &before);
     if (!derived.ok()) return derived.error();
+    tellAfterConnecting(derived.value().notices + derived.value().changedLimits);  // MG-4354
     {
         auto s = openSettings(settingsFile_);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
@@ -258,6 +277,11 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
     return providerSettings();
 }
 
+void StudioAiConnection::tellAfterConnecting(const QStringList& lines) const {
+    if (lines.isEmpty() || !window_) return;
+    if (AlertCenter* alerts = window_->alertCenter()) alerts->post(AlertKind::Provider, AlertLevel::Polite, lines.join(QLatin1Char('\n')));
+}
+
 ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     MainWindow* w = window_.data();
     auto models = std::make_shared<PolicyGatedModelsPort>(modelsPort(), claudeAccepted_);
@@ -268,7 +292,10 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     auto* d = new ConnectClaudeDialog(models, commit, parent);
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
-    connect(d, &ConnectClaudeDialog::connected, this, [this] {
+    connect(d, &ConnectClaudeDialog::connected, this, [this, d] {
+        QStringList lines;  // MG-4354: the dialog that a journey opened closes at once, so its text is told in the window too
+        for (const auto& n : d->lastResult().notices) lines << QString::fromStdString(n);
+        tellAfterConnecting(lines);
         if (window_) window_->providerFactory().clearPinStops();  // MG-1329: the person connected again
         configurationChanged();
     });
@@ -307,8 +334,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
                             .arg(int(r.kind))
                             .arg(r.model, r.kind == mg::ai::ProviderKind::Claude ? ps.claudeEndpoint : ps.localEndpoint)
                             .arg(int(entry))
-                            .arg(ps.limits.maxOutputTokens) +
-                        QStringLiteral("|") + w->spendSafetyKey() +  // MG-833: a changed limit, price or song rebuilds the chain
+                            .arg(builtFromKey(ps)) +
+                        QStringLiteral("|") + w->spendSafetyKey() +  // MG-833: a changed price or song rebuilds the chain
                         QStringLiteral("|") + netKey;
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
@@ -337,14 +364,13 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             o.consentRequest = req;
         }
     }
-    // MG-176 budget from the MG-588 derived parameters (requests and tokens per session). No automatic resend: a request
-    // that left the computer is never sent again by itself (MG-585), so the rate-limit retry is off.
-    mg::ai::BudgetLimits b;
-    if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
-    b.maxRateLimitRetries = 0;
-    // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
-    // and every request recorded in the song's provider ledger before it is sent.
-    w->applySpendSafety(o, "ai_song_flow", b);
+    // MG-833 (RP-178 F5-04/F5-05): the person's limits and prices, and every request recorded in the song's provider ledger
+    // before it is sent. No automatic resend: a request that left the computer is never sent again by itself (MG-585).
+    w->applySpendSafety(o, "ai_song_flow");
+    // MG-4354: every chain of this page and way counts together until the window closes, whatever setting made a new chain.
+    auto& count = counts_[{verb, r.kind == mg::ai::ProviderKind::Claude}];
+    if (!count) count = std::make_shared<mg::ai::SpendCount>();
+    o.spendCount = count;
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);
@@ -442,9 +468,22 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
     return r;
 }
 
-StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry, const QString& feature) {
+// MG-4354: a song keeps the output limit, timeout and effort it began with. The budget layer refuses a request that a lowered limit
+// no longer allows; a raised one holds from the next song on.
+qt::ProviderSettings StudioAiConnection::settingsOfSong(qt::ProviderSettings now) const {
+    if (!songSettings_ || songSettings_->provider != now.provider || songSettings_->claudeModel != now.claudeModel ||
+        songSettings_->localModel != now.localModel)
+        return now;
+    now.limits.maxOutputTokens = songSettings_->limits.maxOutputTokens;
+    now.limits.timeoutSeconds = songSettings_->limits.timeoutSeconds;
+    now.local.timeoutSeconds = songSettings_->local.timeoutSeconds;
+    now.claudeEffort = songSettings_->claudeEffort;
+    return now;
+}
+
+StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry, const QString& feature, bool ofSong) {
     Route r;
-    const qt::ProviderSettings ps = providerSettings();
+    const qt::ProviderSettings ps = ofSong ? settingsOfSong(providerSettings()) : providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline) {
         r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
         return r;
@@ -500,12 +539,13 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
     return build(ps, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(ps.provider));
 }
 
-AiSongFlow::Connection StudioAiConnection::songConnection() {
-    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"));
+AiSongFlow::Connection StudioAiConnection::songConnection(bool sameSong) {
+    if (!sameSong) songSettings_ = providerSettings();  // MG-4354
+    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"), true);
     AiSongFlow::Connection c{r.provider, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
-    if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
+    if (r.provider) c.maxTokens = std::max(1, settingsOfSong(providerSettings()).limits.maxOutputTokens);
     c.constrainToGrammar = providerSettings().local.constrainPlans;  // MG-1254
     return c;
 }
@@ -1216,7 +1256,8 @@ QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSet
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok),
              num(p.cacheWritePerMTok), num(p.cacheReadPerMTok), p.currency, p.allowUnpricedBillable ? QStringLiteral("1") : QStringLiteral("0"),
              QString::number(ps.limits.maxOutputTokens)) +
-           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+'));  // MG-4379: lost limits
+           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + ps.claudeEffort + QStringLiteral("|%1|").arg(ps.limits.timeoutSeconds) +  // MG-4354
+           p.unconfirmed.join(QLatin1Char('+'));  // MG-4379: lost limits
 }
 
 bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits) {

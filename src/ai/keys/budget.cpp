@@ -23,6 +23,12 @@ std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) 
 
 }  // namespace
 
+std::string withThousands(std::int64_t v) {
+    std::string s = std::to_string(v);
+    for (int i = static_cast<int>(s.size()) - 3; i > (v < 0 ? 1 : 0); i -= 3) s.insert(static_cast<std::size_t>(i), ",");
+    return s;
+}
+
 // ---------------- prices ----------------
 Result<bool> PriceTable::set(ModelPrice p) {
     if (p.model.empty()) return Result<bool>::fail("budget.price_invalid", "a price needs the exact model id it applies to");
@@ -485,11 +491,13 @@ std::string BudgetedProvider::pricingModel(const StructuredRequest& req, const S
 }
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const {
-    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_);
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_);
 }
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing, const PlanBounds& bounds) const {
-    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
 }
 
 void BudgetedProvider::cancel() {
@@ -513,7 +521,10 @@ std::string costUnknownText(const std::string& code) {
 
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
-    const auto& t = ledger_.totals();
+    // MG-4354: with a shared count the look and the reservation are one step, so that two providers never pass on the same rest.
+    std::unique_lock<std::mutex> lock;
+    if (count_) lock = std::unique_lock(count_->m_);
+    const BudgetTotals t = count_ ? count_->totalsLocked() : ledger_.totals();
     const PreflightEstimate est = preflightEstimate(req, prices_, model);
     const std::int64_t in = est.inputTokens;
     const std::int64_t out = est.outputTokens;
@@ -532,6 +543,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
                                    "nothing was sent");
         *approvedUnpriced = true;
     }
+    if (outputLimit_ > 0 && req.maxTokens > outputLimit_)  // MG-4354
+        return makeFailure(FailureKind::LimitExceeded, kOutputLimitLoweredCode, outputLimitLoweredText(outputLimit_, req.maxTokens));
     // MG-2353: a cap that includes the output cannot bound a request without a positive output limit.
     if ((limits_.maxCost > 0 || limits_.maxOutputTokens > 0 || limits_.maxTotalTokens > 0) && req.maxTokens <= 0)
         return makeFailure(FailureKind::InvalidRequest, kMaxTokensMissingCode,
@@ -574,6 +587,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     // MG-678: one cap hit per crossed dimension for the request's call class. Once one dimension is refused the
     // attempt is refused; the remaining crossed dimensions count as refused too (the approver is not asked again).
     const std::string callClass = req.role.empty() ? std::string(kUnlabelledCallClass) : req.role;
+    if (lock.owns_lock() && !crossed.empty()) lock.unlock();  // the approver may ask a person
     for (std::size_t i = 0; i < crossed.size(); ++i) {
         const auto& o = crossed[i];
         if (!approver_ || !approver_(o)) {
@@ -586,7 +600,63 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         ledger_.recordCapHit(callClass, o.dimension, true);
     }
     *approved = !crossed.empty();
+    if (count_) {
+        if (!lock.owns_lock()) lock.lock();
+        BudgetTotals r;
+        r.requestsSent = 1;
+        r.inputTokens = in;
+        r.outputTokens = out;
+        if (est.cost.known) r.knownCost = est.cost.amount;
+        else r.unknownCostAttempts = 1;
+        auto& all = count_->reserved_;
+        all.requestsSent += r.requestsSent;
+        all.inputTokens += r.inputTokens;
+        all.outputTokens += r.outputTokens;
+        all.knownCost += r.knownCost;
+        all.unknownCostAttempts += r.unknownCostAttempts;
+        reservation_ = r;
+    }
     return std::nullopt;
+}
+
+std::string outputLimitLoweredText(int limitNow, int planned) {
+    return "The output limit is now " + withThousands(limitNow) + " tokens; this song was planned with " + withThousands(planned) +
+           ". Nothing more was sent. What is finished is kept.";
+}
+
+BudgetTotals SpendCount::totals() const {
+    std::lock_guard lock(m_);
+    return totalsLocked();
+}
+
+BudgetTotals SpendCount::totalsLocked() const {
+    BudgetTotals t = booked_.totals();
+    t.requestsSent += reserved_.requestsSent;
+    t.inputTokens += reserved_.inputTokens;
+    t.outputTokens += reserved_.outputTokens;
+    t.knownCost += reserved_.knownCost;
+    t.unknownCostAttempts += reserved_.unknownCostAttempts;
+    return t;
+}
+
+void BudgetedProvider::readLimits() {
+    if (!liveLimits_) return;
+    LiveLimits now = liveLimits_();
+    now.session.maxRateLimitRetries = limits_.maxRateLimitRetries;  // a setting never adds a repeat to work that runs
+    now.session.maxRetryWaitMs = limits_.maxRetryWaitMs;
+    limits_ = now.session;
+    outputLimit_ = now.outputTokensPerRequest;
+}
+
+void BudgetedProvider::releaseReservationLocked() {
+    if (!reservation_) return;
+    auto& all = count_->reserved_;
+    all.requestsSent -= reservation_->requestsSent;
+    all.inputTokens -= reservation_->inputTokens;
+    all.outputTokens -= reservation_->outputTokens;
+    all.unknownCostAttempts -= reservation_->unknownCostAttempts;
+    all.knownCost = all.requestsSent > 0 ? all.knownCost - reservation_->knownCost : 0;  // no rounding rest
+    reservation_.reset();
 }
 
 ProviderFailure BudgetedProvider::waitEnded(const std::string& waitedFor, const std::string& cancelled) const {
@@ -647,6 +717,11 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
+    if (count_) {
+        std::lock_guard lock(count_->m_);
+        releaseReservationLocked();
+        count_->booked_.record(a);
+    }
     ledger_.record(std::move(a));
 }
 
@@ -658,6 +733,7 @@ StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
 }
 
 StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
+    readLimits();  // MG-4354
     if (auto v = validateLimits(limits_); !v.ok())
         return failedResponse(inner_, makeFailure(FailureKind::InvalidRequest, v.error().code, v.error().message));
     const RetryPolicy policy = policy_ ? *policy_ : rateLimitOnlyPolicy(limits_.maxRateLimitRetries, limits_.maxRetryWaitMs);
@@ -678,9 +754,26 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         if (cancelled_) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
         bool approved = false;
         bool approvedUnpriced = false;
+        if (retry > 0) {  // MG-4354: the limits may have changed during the wait
+            readLimits();
+            if (auto v = validateLimits(limits_); !v.ok())
+                return refuse(makeFailure(FailureKind::InvalidRequest, v.error().code, v.error().message));
+        }
         if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);
         std::int64_t paced = 0;
         if (auto f = pace(&paced)) return refuse(*f);
+        if (paced > 0 && liveLimits_) {
+            const BudgetLimits before = limits_;
+            const int outputBefore = outputLimit_;
+            readLimits();
+            if (!(limits_ == before) || outputLimit_ != outputBefore) {
+                if (count_) {
+                    std::lock_guard lock(count_->m_);
+                    releaseReservationLocked();
+                }
+                if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);
+            }
+        }
         waitBefore += paced;
         auto r = inner_.send(req);
         lookupMs += r.credentialReadMs;

@@ -103,6 +103,13 @@ struct ProviderChainOptions {
     // MG-4280: when set, the budget layer starts from the session's `used` ledger. The caller holds the session's `turn`
     // while it builds and uses the chain, and stores budgetLedger() back afterwards.
     std::shared_ptr<mg::ai::BudgetSession> budgetSession;
+    // MG-4354: asked before every request, on the sending thread. It decides instead of `budget`, whose repeats stay, and
+    // instead of the numbers of the consent request: the consent says who may be asked, not how often.
+    mg::ai::LiveLimitsSource liveLimits;
+    // MG-4354: the count the limits are checked against, shared by every chain of one page and way.
+    std::shared_ptr<mg::ai::SpendCount> spendCount;
+    // MG-4354: is the repeated part of a Claude request to be cached now? Empty: as the Claude configuration says.
+    std::function<bool()> liveCaching;
     mg::ai::PriceTable prices;
     mg::ai::OverCapApprover approver;
     // RP-179 C12-R1: the person's recorded approval (Provider studio, "Send to a billable model without a price") to
@@ -267,6 +274,7 @@ private:
     mg::ai::BudgetedProvider* budget_ = nullptr;
     mg::ai::ModelProvider* top_ = nullptr;
     qint64 lastWallMs_ = 0;
+    std::function<bool()> liveCaching_;      // MG-4354
     std::optional<ClaudeConfig> claudeCfg_;  // MG-487: the adapter configuration, for previews
     std::optional<LlmEndpointConfig> localCfg_;
     std::optional<ClaudeCodeCliConfig> cliCfg_;  // MG-1208

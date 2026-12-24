@@ -6,6 +6,7 @@
 // Contract: specs/463-mg-463-cost-and-token-view/contracts/cost-token-view.md.
 #include <QWidget>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,7 +24,15 @@ class CostTokenPanel : public QWidget {
 public:
     using StoreSource = std::function<mg::ws::WorkspaceStore*()>;
     using LabelSource = std::function<std::vector<std::string>()>;  // labels the host knows (configured session budget)
+    // MG-4354: the limits that hold now. The song's record of a window holds none, so its rows take them from here.
+    struct LimitsNow {
+        std::string period;  // the present window's
+        mg::ws::OutsideLimits limits;
+        std::string unconfirmed;  // the limits that cannot be read, in words ("the cost limit"); "" = all are known
+    };
+    using LimitsSource = std::function<LimitsNow()>;
     explicit CostTokenPanel(StoreSource store, LabelSource labels = {}, QWidget* parent = nullptr);
+    void setLimitsSource(LimitsSource limits);
 
     // Re-reads the periods and the selected period. Returns the number of attempt rows shown.
     int refresh();
@@ -34,6 +43,7 @@ public:
     QTableWidget* attemptTable() const { return attempts_; }
     QPushButton* refreshButton() const { return refresh_; }
     QString totalsText() const;
+    QString windowNote() const;  // MG-4354: "" for every period but the present window's
     // All visible table text, row by row (tests and screen-reader equivalents).
     QString tableText() const;
 
@@ -49,10 +59,12 @@ private:
 
     StoreSource store_;
     LabelSource labels_;
+    LimitsSource limits_;
     QComboBox* periods_;
     QTableWidget* caps_;
     QTableWidget* attempts_;
     QLabel* totals_;
+    QLabel* windowNote_;
     QPushButton* refresh_;
     bool filling_ = false;
 };

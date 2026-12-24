@@ -11,9 +11,11 @@
 #include "guided_tour.h"
 #include "panel_help.h"
 #include "start_screen.h"
+#include "midigenesis/qt/provider_parameters.h"  // MG-4354
 #include "midigenesis/shell/start_screen.h"
 #include "midigenesis/shell/word_glossary.h"
 #include <QPlainTextEdit>
+#include <cmath>
 #include "role_views_host.h"
 #include "studio_pages.h"
 #include "panels_tab.h"
@@ -1266,6 +1268,10 @@ void StudioShell::consolidateDocks() {
             if (StudioAiConnection* c = findStudioAiConnection(w)) return c->songConnection();
             return AiSongFlow::Connection{nullptr, QObject::tr("no AI connection is set up"), {}};
         });
+        flow->setSameSongSource([w = w_]() -> AiSongFlow::Connection {  // MG-4354
+            if (StudioAiConnection* c = findStudioAiConnection(w)) return c->songConnection(true);
+            return AiSongFlow::Connection{nullptr, QObject::tr("no AI connection is set up"), {}};
+        });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
             return s ? &s->sessions : nullptr;
@@ -1513,6 +1519,16 @@ void StudioShell::consolidateDocks() {
         addTab(fallback, "offline_fallback", tr("Offline fallback"));
         // MG-463: read-only cost and token view of the song's durable provider ledger.
         auto* costs = new CostTokenPanel(storeOf, {}, composer);
+        // MG-4354: with the limits of the chosen AI as they are now, and anew when a page stores another one.
+        costs->setLimitsSource([w = w_] {
+            const bool claude = w->models() && w->models()->providerSettings().provider == qt::ProviderChoice::Claude;
+            const auto l = qt::storedLimits(claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, w->settingsFile()).session;
+            return CostTokenPanel::LimitsNow{w->spendPeriod().toStdString(),
+                                             {l.maxRequests, l.maxTotalTokens, static_cast<std::int64_t>(std::llround(l.maxCost * 1e6))},
+                                             l.unconfirmed};
+        });
+        if (ModelManager* m = w_->models()) connect(m, &ModelManager::providerChanged, costs, [costs] { costs->refresh(); });
+        if (ProviderStudio* ps = w_->providerStudio()) connect(ps, &ProviderStudio::prefsChanged, costs, [costs] { costs->refresh(); });
         addTab(costs, "cost_tokens", tr("Cost and tokens"));
         // MG-465: outcomes reach assistive technology through the MG-537 alert center without moving focus.
         auto post = [this](const QString& text, bool assertive) {

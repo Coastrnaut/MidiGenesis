@@ -18,17 +18,6 @@ bool capSupported(const Json& caps, std::string_view key) {
     return c.isObject() && c["supported"].asBool(false);
 }
 
-std::string withThousands(std::int64_t v) {
-    std::string s = std::to_string(v), out;
-    int n = 0;
-    for (auto it = s.rbegin(); it != s.rend(); ++it) {
-        if (n && n % 3 == 0) out.insert(out.begin(), ',');
-        out.insert(out.begin(), *it);
-        ++n;
-    }
-    return out;
-}
-
 }  // namespace
 
 std::string parameterSourceName(ParameterSource s) {
@@ -164,6 +153,28 @@ Result<ParameterOverrides> overridesFromJson(const Json& j) {
     return o;
 }
 
+namespace {
+// Local (owner follow-up 2026-12-02): from the loaded context; a reasoning model spends most of its output on reasoning, so it
+// gets twice the share. A quarter of the context (at least 1024 tokens) stays for the input.
+DerivedValue<int> localOutputLimit(bool reasons, std::int64_t ctx) {
+    std::int64_t cap = reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens;
+    std::string note = reasons ? "reasoning model, context unknown: raise it in Advanced if replies are cut off"
+                               : "context unknown: raise it in Advanced if replies are cut off";
+    if (ctx > 0) {
+        const std::int64_t share = reasons ? ctx / 2 : ctx / 4;
+        cap = std::min<std::int64_t>(std::max<std::int64_t>(share, reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens),
+                                     kLocalMaxRequestOutputTokens);
+        const std::int64_t room = ctx - std::max<std::int64_t>(kLocalMinInputReserveTokens, ctx / 4);
+        cap = room >= 1 ? std::min(cap, room) : ctx / 2;
+        note = std::string(reasons ? "reasoning model: half" : "a quarter") + " of the loaded context (at least " +
+               withThousands(reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens) + ", at most " +
+               withThousands(kLocalMaxRequestOutputTokens) + "), leaving room for the input";
+    }
+    cap = std::clamp<std::int64_t>(cap, 1, kMaxRequestOutputTokens);
+    return {static_cast<int>(cap), ParameterSource::Default, note};
+}
+}  // namespace
+
 Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const ParameterOverrides& o) {
     DerivedParameters p;
     p.modelId = m.modelId;
@@ -196,25 +207,7 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
         cap = std::clamp<std::int64_t>(cap, 1, kMaxRequestOutputTokens);
         p.requestOutputTokens = {static_cast<int>(cap), ParameterSource::Default, "modest cap; raise it in Advanced if replies are cut off"};
     } else {
-        // Local (owner follow-up 2026-12-02): from the loaded context; a reasoning model spends most of its output on
-        // reasoning, so it gets twice the share. A quarter of the context (at least 1024 tokens) stays for the input.
-        const bool reasons = m.reasoning.value_or(false);
-        const std::int64_t ctx = p.contextTokens.value;
-        std::int64_t cap = reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens;
-        std::string note = reasons ? "reasoning model, context unknown: raise it in Advanced if replies are cut off"
-                                   : "context unknown: raise it in Advanced if replies are cut off";
-        if (ctx > 0) {
-            const std::int64_t share = reasons ? ctx / 2 : ctx / 4;
-            cap = std::min<std::int64_t>(std::max<std::int64_t>(share, reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens),
-                                         kLocalMaxRequestOutputTokens);
-            const std::int64_t room = ctx - std::max<std::int64_t>(kLocalMinInputReserveTokens, ctx / 4);
-            cap = room >= 1 ? std::min(cap, room) : ctx / 2;
-            note = std::string(reasons ? "reasoning model: half" : "a quarter") + " of the loaded context (at least " +
-                   withThousands(reasons ? kLocalReasoningRequestOutputTokens : kLocalDefaultRequestOutputTokens) + ", at most " +
-                   withThousands(kLocalMaxRequestOutputTokens) + "), leaving room for the input";
-        }
-        cap = std::clamp<std::int64_t>(cap, 1, kMaxRequestOutputTokens);
-        p.requestOutputTokens = {static_cast<int>(cap), ParameterSource::Default, note};
+        p.requestOutputTokens = localOutputLimit(m.reasoning.value_or(false), p.contextTokens.value);
     }
 
     // Effort.
@@ -270,6 +263,8 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
         if (p.modelMaxOutputTokens.value > 0 && *o.requestOutputTokens > p.modelMaxOutputTokens.value)
             return fail("params.output", "the output limit per request exceeds the model's maximum of " + withThousands(p.modelMaxOutputTokens.value));
         p.requestOutputTokens = {*o.requestOutputTokens, ParameterSource::Override, {}};
+    } else if (!claude && p.contextTokens.value > 0 && p.requestOutputTokens.value >= p.contextTokens.value) {
+        p.requestOutputTokens = localOutputLimit(m.reasoning.value_or(false), p.contextTokens.value);  // MG-4354: an automatic limit follows
     }
     if (p.contextTokens.value > 0 && p.requestOutputTokens.value >= p.contextTokens.value)
         return fail("params.output", "the output limit per request must leave room for input within the context window");

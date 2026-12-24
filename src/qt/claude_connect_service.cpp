@@ -159,6 +159,8 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     auto idCheck = validateModelId(QString::fromStdString(model.id));
     if (!idCheck.ok()) return Status::fail(idCheck.error().code, idCheck.error().message);
     lastNotices_.clear();
+    ProviderParameterStore params(settingsFile_);
+    const LimitsInUse before = params.limitsInUse(mg::ai::ProviderKind::Claude);  // MG-4354
     {
         auto s = open();
         settingsWritten_ = true;
@@ -167,10 +169,9 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     }
     // MG-588: derive the output limit, timeout, request cap, effort and the session budget from the model's own metadata
     // (documented family table or defaults where it is silent), with the person's saved overrides re-validated.
-    ProviderParameterStore params(settingsFile_);
-    auto derived = params.deriveAndApply(mg::ai::metadataFromListedModel(model));
+    auto derived = params.deriveAndApply(mg::ai::metadataFromListedModel(model), &before);
     if (!derived.ok()) return Status::fail(derived.error().code, derived.error().message);
-    lastNotices_ = derived.value().notices;
+    lastNotices_ = derived.value().notices + derived.value().changedLimits;  // MG-4354
     auto s = open();
     const ProviderSettings p = loadProviderSettings(*s);
     auto profile = profileFromSettings(p);
