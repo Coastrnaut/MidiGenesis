@@ -3083,3 +3083,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.mg_4191.ac01_theory_check PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# group 7 end-to-end: the song folder and its commands through the real midigenesis_ws (import, draft branch, one changed
+# note, branch diff --notes, merge --dry-run writes nothing, merge, history search merged_via, backup, restore as a new
+# folder, restore into an existing folder refused); every stored step re-read by new processes. Offline, 0 USD.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group7_song_commands_e2e
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group7_song_commands_e2e"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group7_song_commands_e2e.cmake")
+    set_tests_properties(cli.group7_song_commands_e2e PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE
+        PASS_REGULAR_EXPRESSION "group7 e2e: all steps: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
