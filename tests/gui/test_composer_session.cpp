@@ -160,6 +160,8 @@ private slots:
     void offlineJourneyFromPlan();
     void briefJourney();
     void sessionFromABriefHasNoFile();
+    void sessionSongUndoAsksForAPlace();
+    void sessionSongEditsKeepTheFile();
     void refusedPlanStaysWaiting();
     void refusedChangeStaysWaiting();
     void failedSaveCanBeTriedAgain();
@@ -373,6 +375,146 @@ void TestComposerSession::sessionFromABriefHasNoFile() {
         QFile f(file);
         QVERIFY(f.open(QIODevice::ReadOnly));
         QCOMPARE(f.readAll(), old);
+    }
+}
+
+// MG-4465: the session song saved under a new name, then Undo back past its first approval: the song shown has no file, so
+// Save asks for a place (the window's Save asks whenever path() is empty, MG-4457), and neither file is written; Redo does not
+// give the file back; a Save As after it holds; several steps at once cross too; the session keeps running and no request is
+// sent by Undo; a song folder behaves as before (its Save never takes a file name).
+namespace {
+QByteArray fileBytes(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+}  // namespace
+void TestComposerSession::sessionSongUndoAsksForAPlace() {
+    QTemporaryDir dir;
+    const QString old = dir.filePath("old.mgproj"), fresh = dir.filePath("new.mgproj"), third = dir.filePath("third.mgproj");
+    StudioDocument doc;
+    QVERIFY(doc.loadSong(planSong(), "load").ok());
+    QVERIFY(doc.save(old).ok());
+    QVERIFY(doc.load(old).ok());  // File > Open old.mgproj
+    const QByteArray oldBytes = fileBytes(old);
+    ComposerSessionPanel p(&doc);
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.durationBox()->setValue(30);
+    QVERIFY(p.startFromBrief());
+    WAIT_IDLE(p);
+    const int row = firstRow(p, orch::ProposalStatus::Staged);
+    QVERIFY(row >= 0);
+    QVERIFY2(p.approveRow(row), qPrintable(p.statusText()));
+    WAIT_IDLE(p);
+    QCOMPARE(doc.path(), QString());  // MG-4457
+    QVERIFY(doc.save(fresh).ok());    // File > Save As new.mgproj
+    QCOMPARE(doc.path(), fresh);
+    const QByteArray freshBytes = fileBytes(fresh);
+    const auto sessionStatus = p.coordinator()->status();
+    doc.undo();  // past the first approval: the song before it
+    QCOMPARE(doc.path(), QString());                  // Save asks for a place, with no name of either file
+    QCOMPARE(fileBytes(fresh), freshBytes);
+    QCOMPARE(fileBytes(old), oldBytes);
+    QCOMPARE(p.coordinator()->status(), sessionStatus);  // FR-006: the session is not stopped
+    doc.redo();  // FR-007: Redo past it again: the file does not come back
+    QCOMPARE(doc.path(), QString());
+    QCOMPARE(fileBytes(fresh), freshBytes);
+    QVERIFY(doc.save(third).ok());  // the place the person chooses (a third file): only that file is written
+    QCOMPARE(doc.path(), third);
+    QCOMPARE(fileBytes(fresh), freshBytes);
+    QCOMPARE(fileBytes(old), oldBytes);
+    doc.undo();  // crossing again: the third file is the session song's, not the earlier song's
+    QCOMPARE(doc.path(), QString());
+    // several steps at once: an edit after the approval, then two Undo steps land before it
+    doc.redo();
+    QVERIFY(doc.save(fresh).ok());
+    QVERIFY(doc.apply("edit", [](Composition& c) { c.title = "Session song, edited"; return okStatus(); }));
+    QCOMPARE(doc.path(), fresh);
+    doc.undo();
+    QCOMPARE(doc.path(), fresh);  // within the session song
+    doc.undo();
+    QCOMPARE(doc.path(), QString());
+    // reopen: no boundary is kept (a new history)
+    QVERIFY(doc.load(fresh).ok());
+    QCOMPARE(doc.path(), fresh);
+    QVERIFY(doc.apply("edit", [](Composition& c) { c.title = "reopened"; return okStatus(); }));
+    doc.undo();
+    QCOMPARE(doc.path(), fresh);
+}
+
+// MG-4465 US2: edits inside the session's song keep its file (an edit, its Undo, its Redo, a second approval); a session from
+// the open song's plan keeps old.mgproj; a second session from a brief drops the file again; in a song folder nothing changes.
+void TestComposerSession::sessionSongEditsKeepTheFile() {
+    QTemporaryDir dir;
+    const QString old = dir.filePath("old.mgproj"), fresh = dir.filePath("new.mgproj");
+    {
+        StudioDocument doc;
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        QVERIFY(doc.save(old).ok());
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        p.durationBox()->setValue(30);
+        QVERIFY(p.startFromBrief());
+        WAIT_IDLE(p);
+        QVERIFY(p.approveRow(firstRow(p, orch::ProposalStatus::Staged)));
+        WAIT_IDLE(p);
+        QVERIFY(doc.save(fresh).ok());
+        QVERIFY(doc.apply("edit", [](Composition& c) { c.title = "edited"; return okStatus(); }));
+        QCOMPARE(doc.path(), fresh);
+        doc.undo();
+        QCOMPARE(doc.path(), fresh);
+        doc.redo();
+        QCOMPARE(doc.path(), fresh);
+        QVERIFY(doc.save(fresh).ok());
+        const int later = firstRow(p, orch::ProposalStatus::Staged);
+        if (later >= 0) {  // a later approval of the same session is an edit of its song
+            QVERIFY(p.approveRow(later));
+            WAIT_IDLE(p);
+            QCOMPARE(doc.path(), fresh);
+        }
+        // a second session from a brief: its first approval drops the file again
+        ComposerSessionPanel q(&doc);
+        q.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        q.durationBox()->setValue(30);
+        QVERIFY(q.startFromBrief());
+        WAIT_IDLE(q);
+        QVERIFY(q.approveRow(firstRow(q, orch::ProposalStatus::Staged)));
+        WAIT_IDLE(q);
+        QCOMPARE(doc.path(), QString());
+    }
+    {  // from the plan of the open song: its approvals are edits; the file stays across Undo and Redo
+        StudioDocument doc;
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        QVERIFY(doc.save(old).ok());
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        p.durationBox()->setValue(30);
+        QVERIFY(p.startFromPlan());
+        WAIT_IDLE(p);
+        QVERIFY(p.approveRow(firstRow(p, orch::ProposalStatus::Staged)));
+        WAIT_IDLE(p);
+        QCOMPARE(doc.path(), old);
+        doc.undo();
+        QCOMPARE(doc.path(), old);
+        doc.redo();
+        QCOMPARE(doc.path(), old);
+    }
+    {  // FR-005: a song folder: Save never takes a file name; Undo past the approval and Save write the folder only
+        QTemporaryDir folder;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(folder.path(), "Folder").ok());
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        ComposerSessionPanel p(&doc);
+        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        p.durationBox()->setValue(30);
+        QVERIFY(p.startFromBrief());
+        WAIT_IDLE(p);
+        QVERIFY(p.approveRow(firstRow(p, orch::ProposalStatus::Staged)));
+        WAIT_IDLE(p);
+        const QString exported = dir.filePath("export.mgproj");
+        QVERIFY(doc.save(exported).ok());
+        QCOMPARE(doc.path(), QString());  // as before: an export, not the file of the song
+        doc.undo();
+        QCOMPARE(doc.path(), QString());
     }
 }
 
