@@ -55,3 +55,9 @@ T003 beside T002; T007 and T008 beside T006 (same new file: write them in one si
 ## Strategy
 
 MVP = US1 (the only product change). Commit after T005, after T008, after T009, after T010.
+
+## Phase 8: Convergence
+
+- [ ] T012 Raise start-screen announcements to assistive technology: `announceTo` in src/gui/accessible_alerts.h/.cpp, `StartScreenDialog::showAnnouncement` (src/gui/start_screen.cpp:312) calls it (Assertive at the failed-connection calls :248 and :261, Polite otherwise), and `composeOffline` (:278-287) posts its status-bar text to the studio window's alert centre (Polite); nothing does this at fc642405e1 (T002, T004), per FR-001, SC-001 (missing)
+- [ ] T013 Create tests/gui/test_mg2587_a11y.cpp with the slots startScreenAnnounces, enterInNamedViews (the five named views, Return and keypad Enter, 0 with an editor open), comboNames (three drop-down cases) and dialogButtonsContrast (OK/Cancel/Close in three themes, planted 1.49:1 Cancel named), and tests/gui/contrast_probe.h (T003, T005-T008), per FR-002, FR-003, FR-006, SC-002, SC-003 (missing)
+- [ ] T014 Register backlog.r8_314.ac01..ac07 in tests/qt/CMakeLists.txt (T009) and run the planted faults PF-1..PF-5 (T010), per FR-005, FR-006, SC-005 (missing)
