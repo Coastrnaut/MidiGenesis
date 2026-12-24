@@ -2158,7 +2158,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4443.ac09_closing_the_studio_asks;closingTheStudioAsks"
                 "backlog.mg4443.ac10_stand_in_closes_without_question;standInClosesWithoutQuestion"
                 "backlog.mg4443.ac11_unstored_answer_keeps_it_open;unstoredAnswerKeepsItOpen"
-                "backlog.mg4443.ac12_no_send_without_consent_or_network;noSendWithoutConsentOrNetwork")
+                "backlog.mg4443.ac12_no_send_without_consent_or_network;noSendWithoutConsentOrNetwork"
+                "backlog.mg4443.ac13_marked_song_is_never_sent;markedSongIsNeverSent")
         list(GET _ar 0 _ar_name)
         list(GET _ar 1 _ar_slot)
         add_test(NAME ${_ar_name} COMMAND mg_studio_tests test_mg4443_actions_reach_the_model ${_ar_slot})

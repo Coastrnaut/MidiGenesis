@@ -55,6 +55,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/workspace/private_present.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -364,6 +365,7 @@ private slots:
     void unstoredAnswerKeepsItOpen_data();
     void unstoredAnswerKeepsItOpen();
     void noSendWithoutConsentOrNetwork();
+    void markedSongIsNeverSent();
 };
 
 void TestMg4443ActionsReachTheModel::actionsReachTheModel() {
@@ -734,6 +736,83 @@ void TestMg4443ActionsReachTheModel::noSendWithoutConsentOrNetwork() {
     QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
     QCOMPARE(questions, 2);
     QCOMPARE(s.asked(), 1);
+}
+
+// MG-4338: a private mark stops an action on another part of the song: before its first request, although the preview was made without
+// the mark, also in an imported song (the rights question is no way round it), and before the next request when the mark is set
+// while the model works on the first one.
+void TestMg4443ActionsReachTheModel::markedSongIsNeverSent() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    const auto mark = [&] {  // bar 1 of all tracks, away from the selection
+        ws::PrivateMarksChange change;
+        change.add = PrivateMark{};
+        change.add->kind = PrivateMarkKind::Bars;
+        change.add->end = mgtest::kModeBar;
+        QString why;
+        QVERIFY2(s.w->document()->changePrivateMarks(change, &why), qPrintable(why));
+    };
+    const auto unmark = [&] {
+        ws::PrivateMarksChange change;
+        for (const auto& m : s.song().presentPrivateMarks().marks.marks) change.remove.push_back(m.id);
+        QString why;
+        QVERIFY2(s.w->document()->changePrivateMarks(change, &why), qPrintable(why));
+    };
+    // The mark comes while the model works on the first of three alternatives: no second request.
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg);
+    s.holdFrom = 1;
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] {
+                                  mark();
+                                  s.holdFrom = 1000;
+                                  s.answerHeld(answer(41));
+                              }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 1);
+    dlg->close();
+    unmark();
+    if (QTest::currentTestFailed()) return;
+    // The mark comes between the preview and the press.
+    for (const bool imported : {false, true}) {
+        if (imported) {
+            Composition c = s.w->document()->comp();
+            c.metadata["source"] = "midi-import";
+            s.w->document()->setComposition(c, QStringLiteral("imported"));
+            QVERIFY(s.w->document()->flushAutosave());
+            s.markTheBass();
+            if (QTest::currentTestFailed()) return;
+        }
+        for (const ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+            dlg = s.action(kind, 1);
+            QVERIFY(dlg);
+            dlg->setRightsRunner([](const QString&) { return true; });
+            QVERIFY2(dlg->refreshPreview() && dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+            mark();
+            QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+            QTest::qWait(200);
+            QCOMPARE(s.asked(), 1);
+            QVERIFY2(dlg->statusText().contains(QStringLiteral("private")), qPrintable(dlg->statusText()));
+            QVERIFY(!dlg->refreshPreview());
+            QVERIFY2(dlg->statusText().contains(QStringLiteral("Not sent: parts of this song are marked private")), qPrintable(dlg->statusText()));
+            dlg->close();
+            unmark();
+            if (QTest::currentTestFailed()) return;
+        }
+    }
+    // Without a mark the same action asks the model.
+    dlg = s.action(ContextActionKind::Regenerate, 1);
+    QVERIFY(dlg);
+    dlg->setRightsRunner([](const QString&) { return true; });
+    QVERIFY(dlg->refreshPreview());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(s.asked(), 2);
 }
 
 MG_QTEST_MAIN(test_mg4443_actions_reach_the_model, TestMg4443ActionsReachTheModel)
