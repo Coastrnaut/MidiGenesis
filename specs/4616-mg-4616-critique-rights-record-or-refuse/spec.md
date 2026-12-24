@@ -38,6 +38,9 @@ Lead decisions, reversible.
   the exit status of the other consent refusals of this command; no new sentence is needed. If the implementer finds one is needed,
   it waits for the owner's yes.
 - Q: Does the standard-error line stay? → A: Yes, unchanged, after the durable write; provenance `send_rights` stays too.
+- Q: Which critique routes are in scope? → A: Only `--provider local:qwen` (the role critic on a loopback model), the one route that
+  sends the song off the process; `--send-rights-confirmed` is refused on every other route (:163-165), and the mock and replay
+  routes send nothing. A new sending route would come under MG-4618's route list.
 - Q: Does the README change? → A: Yes. Proposed sentence, **WAITING FOR OWNER** (text a person reads): "with it the confirmation is
   saved in send-rights.jsonl in your settings folder before anything is sent, and also goes to standard error and into the critique's
   provenance; if it cannot be saved, nothing is sent (`send.rights_record_failed`)."
