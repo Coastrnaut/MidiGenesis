@@ -10,7 +10,7 @@ Boxes are left open on the lead's instruction until the review.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the handling of each way a reply can end (end_turn, max_tokens, context window, not reported, unknown value, empty) specified for every caller in R174? [Completeness, Spec §FR-001..FR-011, contracts/cli-cut-off.md] (reader R4619, 2026-12-24: right after fixes: the empty max_tokens reply and the tool loop's final turn were missing; "none needed" rows are regressions, research.md)
+- [x] CHK001 Is the handling of each way a reply can end (end_turn, max_tokens, context window, not reported, unknown value, empty) specified for every caller in R174? [Completeness, Spec §FR-001..FR-011, contracts/cli-cut-off.md] (reader R4619, 2026-12-24: right after fixes: the empty max_tokens reply and the tool loop's final turn were missing; "none needed" rows are regressions, research.md)
 - [x] CHK002 Is "not reported" defined, and is it kept separate from a reported but unknown stop reason? [Clarity, Spec §FR-001, plan "Design by FR"] (reader R4619, 2026-12-24: right; plan and data-model.md: raw "" vs `Unknown`)
 - [x] CHK003 Are the Proof E writer's refusal outcome, code, message and the state of the draft branch all specified? [Completeness, Spec §FR-007] (reader R4619, 2026-12-24: right; FR-007 and US1 scenario 1; the check sits before the commit, sentence_song.cpp:262-271)
 - [x] CHK004 Is the exact condition for "the song is cut off" stated, and kept apart from ordinary reader errors that still go to repair? [Clarity, Spec §Clarifications Q1, §FR-007] (reader R4619, 2026-12-24: right; `!doc.finished || !doc.fatal.empty()`, verb_reply.cpp:135-140, 623)
