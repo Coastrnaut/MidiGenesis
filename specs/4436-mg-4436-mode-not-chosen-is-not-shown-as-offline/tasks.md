@@ -56,3 +56,7 @@ T006 beside T004.
 ## Implementation Strategy
 
 Both stories change the same list and are built together.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add test cases for the two FR-004 rows no test checks: a local model offered before a choice is refused with "the network mode is Offline or was not chosen yet, and no other mode was agreed to; nothing was changed" (src/gui/ai_connection.cpp:236), and a Composer run that ends because hosts were changed before a choice says "The network settings changed while the run was going." and not "Offline stopped the run" (src/gui/mainwindow.cpp:675), in tests/gui/test_unchosen_network_mode.cpp per FR-004 (partial)

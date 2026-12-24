@@ -1,67 +1,42 @@
-# Converge: MG-4425 (build output of finished or idle work folders goes with one command)
+# Outside converge: MG-4425
+Date: 2026-12-24. Commit: fc642405e1. Batch: batch-03 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (18)
+Skill result: tasks_appended (Phase 8, T016..T016)
+This replaces the author's earlier converge.md (with its list of 28 plants); that one stays in Git history.
 
-Assessed 2026-12-23. One gap was found and closed (T015: no case for a file that cannot be removed). Logs:
-C:/GIT/MidiGenesis-tmp/spec6-logs/mg4425-4426/.
+Read only, no build or run. This is repository tooling, not a product binary: its entry point is the documented command
+`cmake -DACTION=builds [-DDELETE=ON] -P cmake/agent_slot.cmake` (cmake/agent_slot.cmake:11-12, :179-181 → mg_idle_builds in cmake/idle_builds.cmake),
+named in docs/guides/build.md:413-425. It has no CLI/MCP/studio caller and needs none; it is counted as reached through that command.
+Tests: governance.r6_agent_slot_builds (tests/governance/CMakeLists.txt:442-451 → tests/r6/agent_slot/slot_builds_test.cmake) and governance.build_token
+(the token record) are registered with labels `full,tier_fast,tier_gate`. Both are on the MG_GATE_FULL_GOVERNANCE list (tests/gate_scope.cmake:55-59), so
+the gate excluded them: **neither is in the gate-2 results**. They run only in CI (phase 1). Every row that needs a test is therefore "not in the gate".
 
-The registration has not been run from a configured tree yet (T013).
+| Req | Entry point and caller chain (file:line) | Reached | Gate test (labels) | Gate result | User-visible promise | Promise tested by | Gap |
+|-----|------|-----|-----|-----|-----|-----|-----|
+| FR-001 | agent_slot.cmake:179-181 → idle_builds.cmake:502-590 (one line per tree, "would go"/"kept", GB) | yes (tooling command) | governance.r6_agent_slot_builds (full,tier_fast,tier_gate) | not in the gate | "would go  <tree> ... GB  branch X is merged into main, last used ... ago" (:493, :569) | slot_builds_test.cmake (CI only) | not in the gate |
+| FR-002 | dry run: removal only under `if(DELETE)` (:548, :570) | yes | as FR-001 (fingerprint before/after) | not in the gate | - | - | not in the gate |
+| FR-003 | DELETE=ON: rechecks (:468-500) then removal (:433, :459), sum line | yes | as FR-001 | not in the gate | last line: trees and GB removed | CI only | not in the gate |
+| FR-004 | merged + moved + 2 h, or idle 3 days; MERGED_HOURS / IDLE_HOURS (:3, :468-500) | yes | as FR-001 | not in the gate | "not used for ..." | CI only | not in the gate |
+| FR-005 | no branch → idle only (:468-500) | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| FR-006 | changed/unknown files, MERGE_HEAD/CHERRY_PICK_HEAD/REVERT_HEAD/rebase (:238-250) | yes | as FR-001 | not in the gate | line names the first file or the merge | CI only | not in the gate |
+| FR-007 | _builds_running (:385-415, :543-545) | yes | as FR-001 | not in the gate | "a program in it is running: X" | CI only | not in the gate |
+| FR-008 | token record `<token>.owner` written by cmake/build_token.cmake; read at idle_builds.cmake:174-190 | yes | governance.build_token, governance.r6_agent_slot_builds (full,tier_fast,tier_gate) | not in the gate | - | - | not in the gate |
+| FR-009 | main checkout, own folder, locked, protected names, PROTECT (:60-70, :610) | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| FR-010 | "holdout" entries never opened or removed (:66, :298, :354-355, :420) | yes | as FR-001 | not in the gate | line gives the number kept and that the folder stays | CI only | not in the gate |
+| FR-011 | IS_SYMLINK checks, links removed as links (:298, :360, :433, :528) | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| FR-012 | "not a build tree of this folder" (:525-529) | yes | as FR-001 | not in the gate | "not a build tree of this folder" | CI only | not in the gate |
+| FR-013 | gate.lock refusal with DELETE (:624-627), QUIET always (:621-622) | yes | as FR-001 | not in the gate | "a gate is running; nothing is removed until it has ended" | CI only | not in the gate |
+| FR-014 | unknown state kept with its reason, others still handled (:310, :248) | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| FR-015 | docs/guides/build.md:413-425 | n/a (process: documentation) | - | - | "cmake -DACTION=builds -DDELETE=ON ... # remove the trees marked \"would go\"" | none | - |
+| SC-001 | as FR-003 | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| SC-002 | 28 plants (T012), outside the repository | yes | as FR-001 | not in the gate | - | - | not in the gate (plants are process; the cases themselves are CI-only) |
+| SC-003 | as FR-003 | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| SC-004 | one command (agent_slot.cmake:179) | yes | as FR-001 | not in the gate | - | - | not in the gate |
+| SC-005 | as FR-015 | n/a (process: documentation) | - | - | - | - | - |
 
-Tests: A = tests/r6/agent_slot/slot_builds_test.cmake (governance.r6_agent_slot_builds), B =
-tests/governance/build_token_test.cmake (governance.build_token). Code without a file name: cmake/idle_builds.cmake.
-
-| Item | Code | Test | Result |
-|---|---|---|---|
-| FR-001 one list, reason and GB | `mg_idle_builds` (587), `_builds_one` (503); cmake/agent_slot.cmake:179 | A story 1, each case's line; "the main checkout is not in the list" | pass |
-| FR-002 the list changes nothing | `_builds_one` (503) | A "the list changes no file" | pass |
-| FR-003 the delete option removes the listed trees | `_builds_remove` (441), second `_builds_judge` in `_builds_one` | A story 2, "as many trees as the list named" | pass |
-| FR-004 merged and 2 h, or 3 days | `_builds_merged` (266), `_builds_last_used` (280), `_builds_judge` (470) | A merged, idle, merged-now, open-today, just-made, committed-now, built-now | pass |
-| FR-005 no branch: idle only | `_builds_judge` (470) | A released, slot-free | pass |
-| FR-006 changed, unknown, unfinished merge | `_builds_git_reason` (232) | A changed, unknown, mid-merge | pass |
-| FR-007 running program | `_builds_running` (387) | A runs | pass |
-| FR-008 token record | cmake/build_token.cmake:452; `_builds_token_reason` (197) | B record cases; A token, token-path, "a held token without a record" | pass |
-| FR-009 main, own, locked, protected folders, more names | `_builds_protected` (62), `mg_idle_builds` (587) | A locked, "own folder kept", the six names, mine | pass |
-| FR-010 protected entries inside stay | `_builds_walk` (333), `_builds_empty` (411) | A sealed-inside, "protected entry kept" | pass |
-| FR-011 links not followed | `_builds_walk` (333) | A linked, "the folder behind the link is unchanged" | pass |
-| FR-012 only build trees of this folder | `_builds_one` (503) | A beside, copied | pass |
-| FR-013 refused during a gate or a quiet stretch | `mg_idle_builds` (622, 627) | A "a gate refuses the removal", "a quiet stretch refuses" | pass |
-| FR-014 unknown means kept | `_builds_git_reason` (232), `_builds_walk` (333) | A git-broken, odd-name | pass |
-| FR-015 guide | docs/guides/build.md, section 6 | by reading | met |
-| SC-001, SC-003 exactly the listed trees, all else unchanged | as FR-003 | A "no other file is gone or changed", "nothing of the removed trees is left" | pass |
-| SC-002 a planted case per rule | A | table below | pass |
-| SC-004 one command, no path typed | cmake/agent_slot.cmake:179 | A | pass |
-| Edge case: a file in use | `_builds_empty` (411) | A "a file in use" (Windows) | pass |
-
-## Rules taken out, one at a time
-
-Each time test A failed in the cases named here: in the list, at the removal and, where a file was lost, in "no other file is
-gone or changed".
-
-| Rule taken out | Case that failed |
-|---|---|
-| changed and unknown files | changed, unknown |
-| unfinished merge | mid-merge |
-| Git fails: kept | git-broken |
-| running program | runs (the removal starts and cannot finish) |
-| held token without a record keeps all | a held token without a record; the token cases after it, whose trees were gone |
-| token of this folder | token, token-path |
-| build_token.cmake writes the record | token, token-path, "another folder is not kept by that token" |
-| protected folder names | the six names and up/K4-P1/inner |
-| names given with PROTECT | mine |
-| a folder with "holdout" in its name | a-...-b |
-| such an entry inside a tree is not opened | sealed-inside |
-| such an entry inside a tree is not removed | "protected entry kept", three entries |
-| links are not followed | linked |
-| locked in Git | locked |
-| main checkout | "the main checkout is not in the list" |
-| own folder | "own folder kept" |
-| not a build tree | beside/build/scripts, what stayed of sealed-inside |
-| configured for another folder | copied/build/other |
-| a file name that cannot be read safely (both of its checks) | odd-name |
-| 2 hours for a merged branch | merged-now |
-| 3 days for the others | merged-now, open-today, just-made, slot-free, committed-now, built-now |
-| a branch without a commit of its own | just-made |
-| a commit counts as use | committed-now |
-| a build counts as use | built-now |
-| the rest of a broken-off removal is known | broken-off, broken-late |
-| no start during a gate | "a gate refuses the removal"; the second look right before a removal still kept every tree |
-| no start in a quiet stretch | "a quiet stretch refuses", twice; the token cases after it, whose trees were gone |
-| no removal without the delete option | "the list changes no file" and every case after it |
+## Gaps
+1-14. FR-001..FR-014: proved only by governance.r6_agent_slot_builds and governance.build_token, both on the gate's `full` exclusion list
+(tests/gate_scope.cmake:55-59), so not run by gate 2 at fc642405e1. [lost-work] applies to FR-006, FR-007, FR-008, FR-009, FR-010, FR-012: these are
+the rules that keep work and protected folders; a regression would delete work, and the product gate does not check them.
+15-18. SC-001..SC-004: same cause.
+T013 (registration, gate scope) is unticked; the test is registered, but in the `full` scope, not the product gate. New task T016.

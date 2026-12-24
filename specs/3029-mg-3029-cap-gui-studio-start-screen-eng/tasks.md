@@ -64,3 +64,10 @@ Tests:
 ## Implementation strategy
 
 MVP = 3029a (helpers read the selected draft), then 3029b. About 4 h in total; split as proposed.
+
+## Phase 6: Convergence
+
+- [ ] T014 Make the AI verbs, region instructions and kept candidates panels read and write the selected draft, name it and re-read on a switch (drop a prepared unsent request with "The draft changed; prepare again") per FR-006, SC-003 (missing)
+- [ ] T015 Add the start screen's "New song from a brief" heading and "Revise this song" (Alt+R), the last-selected-draft record in studio settings and the revise mode of the Compose page per FR-001, FR-002, FR-005, FR-007, FR-010, SC-001, SC-002 (missing)
+- [ ] T016 Hand the revise description to the AI verbs' Global change, and show the reason with Open in Edit when no AI is chosen, per FR-003, FR-004 (missing)
+- [ ] T017 Register and pass backlog.cap_3029.* in the gate's product scope with both planted runs rejected, provider-free, per FR-008, FR-009, SC-004 (missing)

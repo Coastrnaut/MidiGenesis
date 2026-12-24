@@ -56,3 +56,7 @@
 | FR-007, SC-003 | T019 | "no marks" part of each route test and the existing request-text tests |
 | FR-008 | T002 | `private.gate.rule` |
 | SC-004 | T020 | logs |
+
+## Phase 6: Convergence
+
+- [ ] T022 Add a test that, for a song without marks and for a request without song content, the request text and its fingerprint are the same byte for byte with and without the statement of content, on the API, Claude Code and local routes, per FR-001, FR-007 and SC-003 (partial)

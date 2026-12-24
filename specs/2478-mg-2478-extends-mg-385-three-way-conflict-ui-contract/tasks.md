@@ -52,3 +52,11 @@ T003 (core check) beside T004-T006 (GUI).
 ## Strategy
 
 Both stories are P1 and share the dialog; US1 first. Commit after T003, T006, T009, T010 and T011.
+
+## Phase 6: Convergence
+
+- [ ] T012 Add `ws::conflictAudition` (ConflictAudition/ConflictAuditionSide, errors ws.merge.audition_key and ws.merge.audition_none) to include/midigenesis/workspace/merge_conflicts.h and src/workspace/merge_conflicts.cpp, Qt-free, per FR-002 (missing)
+- [ ] T013 Add the dialog audition controls, `enableAudition`, `hearSelected`, `audition()` and the cancel on row change, mergeNow and done(int) to src/gui/merge_dialog.h/.cpp per FR-001, FR-003, FR-004, FR-005, FR-007 (missing)
+- [ ] T014 Wire `dlg.enableAudition(...)` into the merge action at src/gui/mainwindow.cpp:1107 and add `StudioShell::cancelAuditions()` per FR-001 and the one-sound-source edge case (missing)
+- [ ] T015 Add and register core.workspace_merge_conflict_audition, backlog.r8_205.ac01 (isolatedAudition) and backlog.r8_205.ac02 (noteByNoteMerge) in the gate's product scope per FR-006, FR-008, SC-001..SC-003 (missing)
+- [ ] T016 Apply planted faults PF-1..PF-6 and record each failure per FR-009 and SC-004 (missing)

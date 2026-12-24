@@ -30,7 +30,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK014 - Is each difference class of the parity comparison matched by a counted negative in the success criteria? [Measurability, Spec §SC-003, §SC-006]
+- [ ] CHK014 - Is each difference class of the parity comparison matched by a counted negative in the success criteria? [Measurability, Spec §SC-003, §SC-006] (reader ae11, 2026-12-23: wrong, SC-003 counted 7 of 10 classes; repaired to 10 of 10, negatives N13 and N14 written (T020); for a second look)
 - [x] CHK015 - Are the report's verdict lines and exit codes specified so a script can read the result? [Measurability, Contracts §family-parity-cli]
 
 ## Scenario & Edge Case Coverage

@@ -209,6 +209,10 @@ target_link_libraries(failover_policy_core_check PRIVATE mg_core)
 mg_apply_flags(failover_policy_core_check)
 add_test(NAME core.failover_policy_standalone COMMAND mg_core_tests failover_policy_core_check)
 set_tests_properties(core.failover_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
+# MG-1364 (CAP-0078 AC-5): the same decision table under the ledger's name: 429, 402, 529 and 500 never use another
+# account (accountSwitchAllowed only for the 401/403 key failover).
+add_test(NAME backlog.cap_0078.ac05_refuse_alternate_account_provider_fa COMMAND mg_core_tests failover_policy_core_check)
+set_tests_properties(backlog.cap_0078.ac05_refuse_alternate_account_provider_fa PROPERTIES PASS_REGULAR_EXPRESSION "failover_policy_check: OK")
 
 # MG-326: Qt-free read model check (immutable published views, stale render discard, publish after commit).
 mg_test_program(mg_core_tests workspace_read_model_core_check core_standalone/workspace_read_model_check.cpp)
@@ -542,3 +546,13 @@ target_link_libraries(workspace_locality_check PRIVATE mg_core)
 mg_apply_flags(workspace_locality_check)
 add_test(NAME backlog.cap_0392.ac01_locality_count COMMAND mg_core_tests workspace_locality_check)
 set_tests_properties(backlog.cap_0392.ac01_locality_count PROPERTIES PASS_REGULAR_EXPRESSION "workspace_locality_check: OK" TIMEOUT 300)
+
+# MG-1640 (CAP-0229 AC-5): reverting an older version keeps every later edit that does not overlap it - one new version by
+# the person ("Revert version N"), later tracks and bars kept; overlaps, tempo/track/lock parts, first/unknown/merge
+# versions, constraints-only, stale, locked, region-locked and assistant reverts refused with nothing stored. In memory.
+mg_test_program(mg_core_tests version_revert_check core_standalone/version_revert_check.cpp)
+target_link_libraries(version_revert_check PRIVATE mg_core)
+mg_apply_flags(version_revert_check)
+add_test(NAME backlog.cap_0229.ac05_revert_older_edit_keeps_later COMMAND mg_core_tests version_revert_check)
+set_tests_properties(backlog.cap_0229.ac05_revert_older_edit_keeps_later PROPERTIES PASS_REGULAR_EXPRESSION "version_revert_check: OK" TIMEOUT 300)
+# end MG-1640

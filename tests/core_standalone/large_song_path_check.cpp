@@ -207,7 +207,7 @@ void checkFromJson() {
     check(old.ok() && old->timeMap.ppq() == 960, "a v0 document is still migrated (ppq and bpm moved into time)");
     auto code = [&](Json d) { auto r = compositionFromJson(d); return r.ok() ? std::string("ok") : r.error().code; };
     Json newer = j, negative = j, noVersion = j, wrong = j;
-    newer["schemaVersion"] = std::int64_t(kSchemaVersion + 1);
+    newer["schemaVersion"] = std::int64_t(kPrivateMarksSchemaVersion + 1);  // the newest number a song can have (MG-4303)
     negative["schemaVersion"] = std::int64_t(-1);
     noVersion.mutObject().erase("schemaVersion");
     wrong["schema"] = "something.else";

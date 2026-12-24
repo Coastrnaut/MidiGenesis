@@ -19,7 +19,7 @@
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-004 name entries, heads, moves and notes only (Measurable Outcomes).
 - [x] All acceptance scenarios are defined — Stories 1-2 have four and Stories 3-4 three Given/When/Then (Acceptance Scenarios).
 - [x] Edge cases are identified — Edge Cases: unopenable copy, other song id, two moves, locked section, song kinds, no sending.
-- [x] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split, dependency and split (Input, Assumptions).
+- [ ] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split, dependency and split (Input, Assumptions).
 - [x] Dependencies and assumptions identified — Assumptions name the MG-1642b dependency (Assumptions).
 
 ## Feature Readiness

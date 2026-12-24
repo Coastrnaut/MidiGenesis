@@ -19,7 +19,7 @@
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-004 name versions, labels and counts only (Measurable Outcomes).
 - [x] All acceptance scenarios are defined — Each story has three Given/When/Then (Acceptance Scenarios).
 - [x] Edge cases are identified — Edge Cases: archived, removed branches, unrelated songs, re-restore, many bases, song kinds, read-only.
-- [x] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split and the proposed split (Input, Assumptions).
+- [ ] Scope is clearly bounded — Input gives the smallest readings; Assumptions name the GUI split and the proposed split (Input, Assumptions).
 - [x] Dependencies and assumptions identified — Assumptions list the GUI split, split and diff reuse (Assumptions).
 
 ## Feature Readiness

@@ -54,7 +54,8 @@
         "action:actionSongTuning",
         "action:actionMarkHook",
         "action:actionRemoveHookMark",
-        "action:actionFitLyric"
+        "action:actionFitLyric",
+        "action:actionPrivateParts"
       ]
     },
     {
@@ -523,6 +524,18 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "Fit your words to the notes of one part and keep them with the song; no note changes",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionPrivateParts",
+      "menu": "menu:Edit",
+      "text": "Private parts...",
+      "objectName": "actionPrivateParts",
+      "mnemonic": "I",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Mark tracks, bars, sections or the whole song as private: AI features and connected assistants then don't get this song",
       "shows_dock": ""
     },
     {
@@ -1884,16 +1897,11 @@
       "modal": true,
       "entries": [
         "dock:dockProviderStudio",
-        "function:ComposerSessionService::grantProvider",
         "function:MainWindow::build",
-        "function:MainWindow::ensureConsent",
-        "function:StudioAiConnection::route",
         "function:StudioShell::StudioShell",
-        "function:requestConsent"
+        "function:confirmRecipient"
       ],
       "files": [
-        "src/gui/ai_connection.cpp",
-        "src/gui/composer_session.cpp",
         "src/gui/consentdialog.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/provider_studio.cpp",
@@ -2078,15 +2086,42 @@
       "controls": []
     },
     {
+      "id": "dialog:PrivateMarksDialog",
+      "kind": "live",
+      "class": "mg::gui::PrivateMarksDialog",
+      "title": "Private parts",
+      "modal": true,
+      "entries": [
+        "action:actionPrivateParts"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": [
+        "control:PrivateMarksDialog/privateKind",
+        "control:PrivateMarksDialog/privateTracks",
+        "control:PrivateMarksDialog/privateSection",
+        "control:PrivateMarksDialog/privateFirstBar",
+        "control:PrivateMarksDialog/privateLastBar",
+        "control:PrivateMarksDialog/privateMark",
+        "control:PrivateMarksDialog/privateList",
+        "control:PrivateMarksDialog/privateRemove",
+        "control:PrivateMarksDialog/privateSettle",
+        "control:PrivateMarksDialog/privateClose"
+      ]
+    },
+    {
       "id": "dialog:QDialog",
       "kind": "source-scan",
       "class": "QDialog",
       "title": "",
       "modal": true,
       "entries": [
-        "action:actionExportPlannedMidi"
+        "action:actionExportPlannedMidi",
+        "function:ApprovalInboxPanel::editSelected"
       ],
       "files": [
+        "src/gui/approval_inbox_panel.cpp",
         "src/gui/mainwindow.cpp"
       ],
       "controls": []
@@ -2560,6 +2595,7 @@
         "function:ContextActionDialog::confirmRights",
         "function:ContextActionDialog::mayStopRequest",
         "function:ExportAssistantDialog::askReplace",
+        "function:MainWindow::askAboutPrivateParts",
         "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::askToStopRequests",
@@ -2569,13 +2605,18 @@
         "function:MainWindow::installRecoveryQuestion",
         "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
+        "function:PrivateMarksDialog::removeChosen",
         "function:ProofEPanel::confirmSend",
         "function:ProofEPanel::reviewPersonal",
+        "function:StudioAiConnection::offeredCloudRoute",
         "function:TrackManagerPanel::confirmRemoval",
-        "function:confirmJournalDiscard"
+        "function:askKeptEdit",
+        "function:confirmJournalDiscard",
+        "function:confirmKeptEditDiscard"
       ],
       "files": [
         "src/gui/ai_answer_box.cpp",
+        "src/gui/ai_connection.cpp",
         "src/gui/ai_verb_panel.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
@@ -2583,6 +2624,7 @@
         "src/gui/context_action_dialog.cpp",
         "src/gui/export_assistant_dialog.cpp",
         "src/gui/mainwindow.cpp",
+        "src/gui/private_marks_panel.cpp",
         "src/gui/recovery_prompt.cpp",
         "src/gui/track_manager_panel.cpp"
       ],
@@ -6369,6 +6411,156 @@
       "focusable": true
     },
     {
+      "id": "control:PrivateMarksDialog/privateKind",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "What to mark private",
+      "spoken_name": "What to mark private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateTracks",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Tracks to mark; the space bar ticks a track",
+      "spoken_name": "Tracks to mark; the space bar ticks a track",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateSection",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QComboBox",
+      "kind": "combo",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Section to mark",
+      "spoken_name": "Section to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateFirstBar",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "First bar to mark",
+      "spoken_name": "First bar to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateLastBar",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QSpinBox",
+      "kind": "spin",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Last bar to mark",
+      "spoken_name": "Last bar to mark",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateMark",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Mark private",
+      "tool_tip": "",
+      "accessible_name": "Mark private",
+      "spoken_name": "Mark private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateList",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Private parts of this song",
+      "spoken_name": "Private parts of this song",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateRemove",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Remove the mark...",
+      "tool_tip": "",
+      "accessible_name": "Remove the chosen mark; a question comes first",
+      "spoken_name": "Remove the chosen mark; a question comes first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateSettle",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Settle as private song",
+      "tool_tip": "",
+      "accessible_name": "Settle marks that can't be read or lost their place: the whole song becomes private",
+      "spoken_name": "Settle marks that can't be read or lost their place: the whole song becomes private",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:PrivateMarksDialog/privateClose",
+      "owner": "dialog:PrivateMarksDialog",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "Close",
+      "spoken_name": "Close",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:CompositionWizard/wizardPrompt",
       "owner": "dialog:CompositionWizard",
       "type": "QPlainTextEdit",
@@ -7267,6 +7459,7 @@
       "action:actionMarkHook",
       "action:actionRemoveHookMark",
       "action:actionFitLyric",
+      "action:actionPrivateParts",
       "action:actionMakeVariations",
       "action:actionPadBassGuard",
       "action:actionExtensions",
@@ -7417,9 +7610,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 91,
+    "actions": 92,
     "docks": 16,
-    "controls": 265,
-    "dialogs": 73
+    "controls": 275,
+    "dialogs": 74
   }
 }

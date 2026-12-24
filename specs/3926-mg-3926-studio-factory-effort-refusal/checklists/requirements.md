@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria. Met: FR-001/002/005 by scenarios 1-3, FR-004 by 4-5, FR-003 by Edge Cases first bullet. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
 - [x] User scenarios cover primary flows. Met: User Story 1 covers both views and all five cases. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
-- [ ] Feature meets measurable outcomes defined in Success Criteria. Met: SC-001..SC-003 map to scenarios 1-5. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: SC-001 is shown for 1 of 3 cases by its code only, SC-002 by no test; open until T009-T012 have run)
+- [x] Feature meets measurable outcomes defined in Success Criteria. Met: SC-001..SC-003 map to scenarios 1-5. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: SC-001 is shown for 1 of 3 cases by its code only, SC-002 by no test; open until T009-T012 have run) (reader tick02, 2026-12-24: right)
 - [x] No implementation details leak into specification. Met: no file or function names outside Input. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
 
 ## Notes

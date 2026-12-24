@@ -2,7 +2,11 @@
 
 Exit codes follow mg_evidence: 0 pass, 2 usage, 3 unreadable input, 7 refused with nothing written.
 
-## `mg_evidence stream create --streams DIR --lane L --key LABEL --cap-usd C --approval TEXT [--clock T] [--json]`
+## `mg_evidence stream create --streams DIR --lane L --key-label LABEL --cap-usd C --approval TEXT [--clock T] [--json]`
+- The option is `--key-label`, not `--key`: mg_evidence refuses the value of any option whose name ends in `key` as
+  secret-like before dispatch (secret.h), so a label passed as `--key` could never reach the command.
+- `stream` is one raw command (cli.h `raw`): `hold` hands the words after `--` to its child unparsed; the command runs
+  the secret-like rule itself over every word.
 - Writes `DIR/L/{stream.json,cap.json,ledger.jsonl}` (data-model.md) atomically (temporary sibling, then rename).
 - Refusals (exit 7, code `stream.<code>`): `exists`, `lane_invalid`, `key_secret_like`, `approval_secret_like`,
   `cap_invalid`, `approval_missing`, `key_fenced` (names the lane that fences it), `sealed_boundary`.

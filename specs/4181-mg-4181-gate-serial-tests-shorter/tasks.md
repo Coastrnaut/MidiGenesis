@@ -51,3 +51,10 @@ T002 to T007 are independent (different files). T009 needs all of them, T010 nee
 ## Implementation strategy
 
 Story 1 alone gives 202 s of the 329 s. Both stories go into one proof run, because a fresh configure and build is needed once.
+
+## Phase 7: Convergence
+
+- [ ] T012 Run the five proof runs beside the neighbours with reruns off (quickstart steps 1-3) and put back any test that fails, per FR-008 and SC-003 (missing)
+- [ ] T013 Prove evidence.r7_run_entry and evidence.r6_fz01_freeze_tools in parallel where they actually run (CI full suite or the proof runs), since the gate leaves out the `full` label, per FR-002 and SC-005 (partial)
+- [ ] T014 Report the serial part of two gates with the change against the 15 tests' own times in amendments/001.md, per SC-004 and SC-005 (missing)
+- [ ] T015 Compare CTest's own listing before and after (only RUN_SERIAL on the 15 tests differs) and add it to evidence/proof.md, per FR-007 and SC-002 (partial)

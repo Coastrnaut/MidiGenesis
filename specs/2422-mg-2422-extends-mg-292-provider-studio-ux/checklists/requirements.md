@@ -19,14 +19,14 @@
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [x] Scope is clearly bounded
+- [ ] Scope is clearly bounded (reader ae11, 2026-12-23: wrong, US1's Independent Test replayed keys that belong to the window-walk split; repaired, for a second look)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; repaired as US1 scenario 5, for a second look)
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader ae11, 2026-12-23: wrong, SC-002 promised counts this feature does not make; repaired with the reader's sentence, for a second look)
 - [x] No implementation details leak into specification
 
 ## Notes

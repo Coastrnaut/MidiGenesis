@@ -36,3 +36,10 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 (one file each step; no par
 ## Strategy
 
 One commit after T005, one after T006/T007 with the measured p95 in the message.
+
+## Phase 5: Convergence
+
+- [ ] T008 Make `productCase` take `bool enforce = false` (sets `o.enforceTarget`) and return its `WholeSongFrameReport`, and add `void rr16()` requiring, on notes100k with 20 warm frames, `rep.targetEnforced`, `rep.target33 == "met"` and `rep.p95 < kWholeSongTargetMs` under NDEBUG (`!rep.targetEnforced` otherwise) and `rep.mismatches == 0` in every build, in tests/core_standalone/whole_song_bench_check.cpp per FR-001, FR-002, FR-004, SC-001 (missing)
+- [ ] T009 In `rr16()` run DeferredPlant on notes100k with `enforceTarget = true` and expect `bench.target_missed` under NDEBUG, in tests/core_standalone/whole_song_bench_check.cpp per FR-003, SC-002 (missing)
+- [ ] T010 Add `rr16` to the MG_TEST_MAIN_ARGS dispatch and register `backlog.rr16_0007.ac01_notes100k_p95_required` (`mg_core_tests whole_song_bench_check rr16`, PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK", TIMEOUT 900, RUN_SERIAL TRUE) after the cap_0010 block in tests/core/CMakeLists.txt:2523-2530 so it runs in the gate per FR-005 (missing)
+- [ ] T011 Run the new test in an optimized build alone, record the measured notes100k p95, and report a miss of 33 ms to the lead rather than loosening the test, per spec Edge Cases and Clarifications Q1 (missing)

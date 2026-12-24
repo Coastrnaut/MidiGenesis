@@ -1040,6 +1040,7 @@ tool-result	mcp:mgl.format:out/diagnostics/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/diagnostics/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/diagnostics/*/path	data-only	mcp-results	-
 tool-result	mcp:mgl.format:out/text	data-only	mcp-results	-
+tool-result	mcp:mgl.lint:out/findings/*/cause	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/hint	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/message	data-only	mcp-results	-
 tool-result	mcp:mgl.lint:out/findings/*/path	data-only	mcp-results	-

@@ -13,6 +13,7 @@
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
 
@@ -88,7 +89,7 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
 }
 
 bool needsPerson(const std::string& state) {
-    return state == "held" || state == "uncertain" || state == "refused" || state == "failed";
+    return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
 
 }  // namespace
@@ -181,6 +182,34 @@ std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const 
     return holderAlive(*l, now, live);
 }
 
+std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
+    const fs::path dir = attemptDir(runDir, cell, attempt);
+    auto receipt = loadJson(dir / kReplyReceiptFile);
+    if (!receipt || !receipt->isObject() || (*receipt)["schema"].asString() != kReplyReceiptSchema) return "receipt_unreadable";
+    const Json& rc = *receipt;
+    // The run: absent equals absent; a folder with a run id file must match it too.
+    if (rc.contains("run_id") != record.contains("run_id") || rc["run_id"].asString() != record["run_id"].asString()) return "run_id";
+    if (auto id = loadJson(runDir / kRunIdFile); id && rc["run_id"].asString() != (*id)["run_id"].asString()) return "run_id";
+    if (!rc["cell"].isInt() || rc["cell"].asInt() != cell) return "cell";
+    if (!rc["attempt"].isInt() || rc["attempt"].asInt() != attempt) return "attempt";
+    if (!rc["request_sha256"].isString() || rc["request_sha256"].asString() != record["request_sha256"].asString()) return "request_hash";
+    const auto sumOf = [&dir](const char* file) -> std::string {
+        std::error_code none;
+        if (!fs::exists(dir / file, none)) return std::string();
+        auto bytes = platform::readLimited(dir / file, std::size_t{64} << 20);
+        return bytes.ok() ? sha256Hex(bytes.value()) : std::string();
+    };
+    const std::string reply = sumOf("reply.txt");
+    if (reply.empty() || reply != rc["reply_sha256"].asString()) return "reply_hash";
+    if (rc.contains("joined_sha256")) {
+        const std::string joined = sumOf("joined.txt");
+        if (joined.empty() || joined != rc["joined_sha256"].asString()) return "joined_hash";
+    }
+    if (rc["route_actual"].asString() != record["route_actual"].asString() || rc["mock"].asBool(false) != record["mock"].asBool(false))
+        return "route";
+    return std::string();
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);
@@ -198,9 +227,27 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                             {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)},
                             {"next_action", Json("the runner ended before an outcome; check the account, then factory rerun --cell " +
                                                  std::to_string(c.number))}});
+        // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
+        rec["spend"] = Json("unknown_at_bound");
+        // MG-1373: a reply saved before the runner ended is kept when its receipt checks out; it is never resent.
+        std::string event = "uncertain";
+        if (fs::exists(dir / kReplyReceiptFile)) {
+            const std::string refused = replyReceiptMismatch(runDir, c.number, c.attempt, *r);
+            if (refused.empty()) {
+                auto receipt = loadJson(dir / kReplyReceiptFile);
+                rec["state"] = Json((*receipt)["state"].asString() == "held" ? "held" : "replied");
+                rec["class"] = Json("ok");
+                rec["code"] = Json("factory.recovered_from_disk");
+                rec["reply_sha256"] = (*receipt)["reply_sha256"];
+                rec["next_action"] = Json("the reply was saved before the runner ended; it was checked and kept (not resent)");
+                event = "recovered";
+            } else {
+                rec["receipt_refused"] = Json(refused);
+            }
+        }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
-            appendEvent(runDir, now, "uncertain", c.number, c.attempt, "uncertain", "factory.runner_gone");
+            appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());
         }
     }
     return marked;

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-4263 backlog.mg4263.ac01, ac02, ac04 to ac07: a merge limited to a track or bars keeps the rest of the draft mergeable, through
 # the real `midigenesis_ws studio branch merge` (offline, no provider, 0 USD). A draft `alt` of main-01 changes the
-# velocity of the first note of track 1, of the first note of track 2 and of the first note of track 1 in bar 5, one
+# velocity of the first note of track 1, of the first note of track 2 and of another note of track 1 in bar 5, one
 # chord (its bass), the energy of one section and one setting (pad_bass_guard removed), as research did (u51/m3).
 # Before MG-4263 a `--track` or `--bars` merge recorded the draft as merged, so a later whole merge was refused
 # ws.merge.nothing and the rest was lost without a name.
@@ -130,13 +130,17 @@ function(note_in_bar song track bar var)
     endif()
     set(${var} ${_found} PARENT_SCOPE)
 endfunction()
-# The draft's edit: velocity 17 on three notes (track 1 first note, track 2 first note, track 1 first note of bar 5),
+# The draft's edit: velocity 17 on three notes (track 1 first note, track 2 first note, another track 1 note in bar 5),
 # chord bass + 7, section energy 0.11, setting removed. The note ids go to WORK/notes.txt.
 function(draft_edit song var)
     note_in_bar("${song}" 0 5 _b5)
     if(_b5 LESS 0)
         message(STATUS "FAIL: main-01 track 1 has no note in bar 5")
         up_failures()
+    endif()
+    # main-01's drums start in bar 5: then the first note of bar 5 is the track's first note, and the third edit takes the next one.
+    if(_b5 EQUAL 0)
+        set(_b5 1)
     endif()
     string(JSON _n1 GET "${song}" tracks 0 notes 0 0)
     string(JSON _n2 GET "${song}" tracks 1 notes 0 0)

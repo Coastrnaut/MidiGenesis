@@ -658,6 +658,13 @@ Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
     return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
 }
 
+// MG-3386: a reply that could not be stored is kept in the record (MG-3930); its absent file is not a lost reply.
+static bool replyFileUnsaved(const Json& record) {
+    for (const auto& u : record["unsaved"].asArray())
+        if (u["file"].asString() == "reply.txt") return true;
+    return false;
+}
+
 Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
@@ -703,6 +710,23 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.cls = (*v)["class"].asString("uncertain");
                 s.code = (*v)["code"].asString();
                 s.nextAction = (*v)["next_action"].asString();
+            }
+            // MG-3386: a reply on record whose file is gone or changed is incomplete (after the rules above; reads only).
+            if (r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
+                const fs::path reply = attemptDir(runDir, s.number, s.attempt) / "reply.txt";
+                std::error_code none;
+                const bool present = fs::exists(reply, none);
+                const auto bytes = present ? platform::readLimited(reply, std::size_t{64} << 20) : Result<std::string>::fail("absent", "");
+                const bool same = bytes.ok() && sha256Hex(bytes.value()) == (*r)["reply_sha256"].asString();
+                if (!same) {
+                    const std::string rerun = "; factory rerun --cell " + std::to_string(s.number) + " makes a new attempt";
+                    s.state = "incomplete";
+                    s.cls = "incomplete";
+                    s.code = present ? "factory.reply_differs" : "factory.reply_missing";
+                    s.nextAction = present ? (bytes.ok() ? "the reply file was changed" + rerun
+                                                         : "the reply file was changed" + rerun + " (it cannot be read: " + bytes.error().message + ")")
+                                           : "the reply file is missing" + rerun;
+                }
             }
         }
         out.push_back(s);
@@ -1433,7 +1457,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     } else if (current != resp.model) {
                         rec["model_boundary"] = Json(JsonObject{{"from", Json(current)}, {"to", Json(resp.model)}});
                         bool known = false;
-                        for (const auto& b : pendingOf(modelState).asArray()) known = known || b["to"].asString() == resp.model;
+                        const Json pending = pendingOf(modelState);
+                        for (const auto& b : pending.asArray()) known = known || b["to"].asString() == resp.model;
                         if (!known) {
                             const std::int64_t at = now();
                             JsonArray bs = modelState["boundaries"].asArray();
@@ -1487,6 +1512,23 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      oc.cls, out.identity, reachedModel);
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
             if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
+            // MG-1373: a valid reply gets its receipt before the record is rewritten (never the prompt, the reply or a credential).
+            const Json& kept = rec;  // read only: [] on the record itself would add keys
+            if (oc.cls == "ok" && !heldUnsaved && (state == "replied" || state == "held") && kept["reply_sha256"].isString()) {
+                Json receipt(JsonObject{{"schema", Json(kReplyReceiptSchema)}, {"cell", Json(cell->number)}, {"attempt", Json(attempt)},
+                                        {"request_sha256", kept["request_sha256"]}, {"reply_sha256", kept["reply_sha256"]},
+                                        {"state", Json(state)}, {"route_actual", Json(rt.name())}, {"mock", Json(rt.isMock())},
+                                        {"model_served", Json(resp.model)},
+                                        {"usage", Json(JsonObject{{"reported", Json(resp.usage.reported)},
+                                                                  {"input_tokens", Json(resp.usage.inputTokens)},
+                                                                  {"output_tokens", Json(resp.usage.outputTokens)}})},
+                                        {"written_at", Json(ended)}, {"written_at_utc", Json(iso(ended))}});
+                if (!runId.empty()) receipt["run_id"] = Json(runId);
+                if (kept["joined"]["resolved"].asBool(false) && kept["joined"]["sha256"].isString())
+                    receipt["joined_sha256"] = kept["joined"]["sha256"];
+                if (opt.failReceiptWrite || !saveJson(dir / kReplyReceiptFile, receipt).ok())
+                    appendEvent(run, now(), "receipt_unsaved", cell->number, attempt, "sending", "factory.io");
+            }
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -1711,7 +1753,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (!states.ok() && halt.empty()) return R(states.error());
     int open = 0;
     for (const auto& s : states.ok() ? states.value() : std::vector<CellState>{})  // MG-3910: run.json may be gone after a wait
-        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused") ++open;  // MG-4047: refused
+        if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")
+            ++open;  // MG-4047: refused; MG-3386: incomplete
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -1737,7 +1780,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain, refused or failed; rerun them only with `factory rerun`";
+        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`";
         res.exitCode = 3;
     }
     if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end

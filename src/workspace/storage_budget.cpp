@@ -374,6 +374,17 @@ Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
     return out;
 }
 
+Status refuseRejectedCandidate(StoreReader& rd, const RevisionId& candidate) {
+    auto evs = rd.eventsFor(candidate.str());  // oldest first: the newest disposition record decides
+    if (!evs.ok()) return evs.error();
+    for (auto e = evs.value().rbegin(); e != evs.value().rend(); ++e) {
+        if (e->kind == kCandidateReinstatedEvent) return okStatus();
+        if (e->kind == kCandidateRejectedEvent)
+            return Status::fail("ws.promote.rejected", "version " + candidate.str() + " was rejected; reinstate it before promoting it");
+    }
+    return okStatus();
+}
+
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& rd) {
     auto f = facts(rd);
     if (!f.ok()) return f.error();

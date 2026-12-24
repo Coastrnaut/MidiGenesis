@@ -44,6 +44,15 @@ decision.
   source revision in the invoking repository (all worktrees share one object store), never from either run's working
   tree.
 
+### Session 2026-12-23
+
+Repairs of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: How many planted classes does SC-003 count? → A: 10: per-test result, missing test, test step in one run only, pins
+  digest, missing property-check test, golden test not passed, revision mismatch, dirty worktree, failed step, wrong family.
+- Q: When does a property-check or golden test fail the comparison? → A: When it ran in only one gate, or did not pass where
+  it ran (User Story 2 scenario 4); one that ran in neither is reported as information.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Lead runs a batch gate on Ninja + sccache (Priority: P1)
@@ -91,8 +100,8 @@ differing pins-digest line, or a missing property-check test fails with that dif
    it exits non-zero and names the test and both results.
 3. **Given** a pins digest line that differs between the runs (or from the committed content), **When** the comparison
    runs, **Then** it exits non-zero naming the file.
-4. **Given** a property-check test from the pins manifest, or a test whose name contains `golden`, that is missing or
-   not passed in either run, **When** the comparison runs, **Then** it exits non-zero naming it.
+4. **Given** a property-check or golden test that ran in only one gate, or did not pass where it ran, **When** the
+   comparison runs, **Then** it exits non-zero naming it.
 5. **Given** run folders of different source revisions, a dirty worktree, a failed step, or a Ninja-side manifest that
    does not record `windows-msvc-ninja`, **When** the comparison runs, **Then** it refuses, naming the reason.
 6. **Given** an older VS run folder without `pins-digest.txt` (such as G-R8-10), **When** the comparison runs, **Then**
@@ -172,8 +181,9 @@ differing pins-digest line, or a missing property-check test fails with that dif
 - **SC-001**: A Ninja batch gate passes all six default steps and its manifest names `windows-msvc-ninja` (lead's gate).
 - **SC-002**: The parity comparison over the G-R8-10 VS run and the Ninja run of the same revision reports zero
   differences in per-test results (all tests of test-release and core-test-release) and zero pinned-file differences.
-- **SC-003**: Each of the planted difference classes (per-test result, missing test, pins digest, missing property-check
-  test, revision mismatch, failed step, wrong family) makes the comparison fail: 7 of 7 negatives.
+- **SC-003**: Each of the 10 planted classes (per-test result, missing test, test step in one run only, pins digest,
+  missing property-check test, golden test not passed, revision mismatch, dirty worktree, failed step, wrong family) makes
+  the comparison fail: 10 of 10.
 - **SC-004**: Default-family manifests are unchanged: the existing manifest key-order test passes unmodified.
 - **SC-005**: Install and cpack step commands under the Ninja family name the VS family: 2 of 2.
 - **SC-006**: The recorded-gate check accepts a planted Ninja-family manifest with Ninja step commands and refuses 2 of 2

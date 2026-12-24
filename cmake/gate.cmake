@@ -604,7 +604,13 @@ function(_gate_temp_hold)
     if(NOT EXISTS "${GATE_TEMP_ROOT}/gate-run")
         file(WRITE "${GATE_TEMP_ROOT}/gate-run" "${GATE_RUN_ID}\n")
     endif()
-    file(LOCK "${GATE_TEMP_ROOT}/gate-run" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE ignored)
+    # Locked once per process. file(LOCK) opens and closes the file before it locks, and off Windows closing any handle
+    # of a file drops this process's lock on it, so a second file(LOCK) here would let the held note go.
+    get_property(_gate_held_note GLOBAL PROPERTY _GATE_TEMP_HELD_NOTE)
+    if(NOT _gate_held_note STREQUAL "${GATE_TEMP_ROOT}/gate-run")
+        file(LOCK "${GATE_TEMP_ROOT}/gate-run" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE ignored)
+        set_property(GLOBAL PROPERTY _GATE_TEMP_HELD_NOTE "${GATE_TEMP_ROOT}/gate-run")
+    endif()
     file(TOUCH "${GATE_TEMP_ROOT}/gate-run")
 endfunction()
 
@@ -618,6 +624,7 @@ function(_gate_temp_close passed)
         return()
     endif()
     file(LOCK "${GATE_TEMP_ROOT}/gate-run" RELEASE)
+    set_property(GLOBAL PROPERTY _GATE_TEMP_HELD_NOTE "")
     _gate_temp_remove("${GATE_TEMP_ROOT}")
 endfunction()
 

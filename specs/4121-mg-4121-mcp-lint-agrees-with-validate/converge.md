@@ -1,3 +1,37 @@
+# Outside converge: MG-4121
+
+- date 2026-12-24
+- commit fc642405e1
+- batch batch-01
+- outcome converged (gaps 0)
+
+Entry chains:
+- L (MCP tool `mgl.lint` / `mgl.validate`, both servers): src/mcp/tool_registry.cpp:433 `registerMglTools` -> src/mcp/tools/mgl_tools.cpp:714, `mgl.lint` handler `runLint` (:732-743) -> :149 -> one `mgl::checkPlan(source)` :191, added error findings :196-221, `ok`/`errors` :223-225; `mgl.validate` `runValidate` uses the same `checkPlan` :120.
+- G (launch `midigenesis_ws_mcp --grant-merge BRANCH`): src/cli_ws/mcp_main.cpp:141-146 (second option -> exit 2 while reading arguments, before opening), :241-249 (missing or archived branch -> "--grant-merge: no branch 'NAME' in this workspace", exit 2, before serving).
+
+| Item | (a) caller from entry point (file:line chain) | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| FR-001 | L: mgl_tools.cpp:196-221 (errors only; dedupe on code, line, column; rule = code; empty track/section/theme; after lint's findings) | mcp.mg4121_lint_validate.named; tier_gate; Passed | finding fields; checked (each validate error once) | no |
+| FR-002 | L: :223-225 | mcp.mg4121_lint_validate.named, mcp.mg4121_lint_validate.fixtures (0 of N lint-ok); backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok; tier_gate; Passed | - | no |
+| FR-003 | L: for an accepted plan `added` is empty; flags from `check.flags` :192 | mcp.mg4121_lint_validate.valid (field for field against the copied old handler, incl. engine-stage-only plan); core.mgl_lint, test_mcp_registry, core.round5_journeys, core.mgl_lint_engine_preconditions; tier_gate; Passed | - | no |
+| FR-004 | G: mcp_main.cpp:241-249 | backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch (grant_merge_branch_test archivedBranchRefused, control start first); tier_gate; Passed | "--grant-merge: no branch 'old' in this workspace"; checked, stdout empty checked | no |
+| FR-005 | G: mcp_main.cpp:141-146 | backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch (grantGivenTwice, 2 rows); Passed | "--grant-merge given more than once"; checked; usage text :57-64 not checked | no |
+| FR-006 | L: schema and description unchanged | governance.r6_mcp_interop_structural; governance,r6,tier_fast,tier_gate; Passed (catalogue hash) | - | no |
+| SC-001 | as FR-001/002 (3 planted plans; planted old handler ok on 3 of 3) | mcp.mg4121_lint_validate.named; Passed | - | no |
+| SC-002 | as FR-002 | mcp.mg4121_lint_validate.fixtures; Passed | N printed | no |
+| SC-003 | as FR-003 | mcp.mg4121_lint_validate.valid; Passed | - | no |
+| SC-004 | G | backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch; Passed | - | no |
+
+## Gaps
+
+None. The author's open T012 is now covered: every named and neighbouring test passed in gate 2 at fc642405e1.
+
+Observation (not a gap): the dedupe at mgl_tools.cpp:200-201 matches an existing lint finding of any severity; if a
+lint warning ever shared a validate error's code, line and column, the validate error would not be added and `ok`
+could stay true. Lint rule codes (`lint.*`) and validate codes (`mgl.*`) do not overlap today.
+
+## Earlier converge (author's, kept)
+
 # Convergence: MG-4121 (by reading; not built; T012 waits for the shared build)
 
 Written by hand. C = tests/core_standalone/mgl_lint_validate_check.cpp, G = tests/mcp/grant_merge_branch_test.cpp,

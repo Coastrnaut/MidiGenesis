@@ -57,3 +57,7 @@ T006 with T004 (same test file but separate functions: write sequentially if a m
 
 MVP = US1 + US2. Proposed splits: MG-2303a (US2, T006-T008) and MG-2303b (US1, US3, US4). Not planned: a registry
 metric or a change to harmony.harmonic_rhythm_regularity from played changes (**needs research or owner ruling**).
+
+## Phase 8: Convergence
+
+- [ ] T016 Add a gated (tier_gate, not full) CLI test that runs `studio harmony --score <planted song> --json` and checks schema, played_changes, transitions, agreement and the descriptive note per FR-001, FR-002, FR-003, FR-007 (partial)

@@ -672,6 +672,15 @@ MG_TEST_MAIN_ARGS(prompt_words_check, int argc, char** argv) {
         replay(requestText);
     } else if (mode == "metre") {
         meterTable(newest);
+        // FR-007: a metre in its own field wins over the text, in the composition brief and the plan brief.
+        composer::SongBrief b;
+        b.prompt = "a jig in 6/8 with 1/16 hats";
+        composer::markNewBrief(b);
+        b.meter = composer::Meter{3, 4};
+        const auto c = composer::toCompositionBrief(b);
+        const auto pb = composer::toPlanBrief(b);
+        check(c.meter && c.meter->first == 3 && c.meter->second == 4 && pb.meterNumerator == 3 && pb.meterDenominator == 4,
+              "FR-007: the metre field 3/4 wins over '6/8' in the text");
     } else if (mode == "metre-agree") {
         readersAgree(studioMeter);
     } else if (mode == "metre-replay") {

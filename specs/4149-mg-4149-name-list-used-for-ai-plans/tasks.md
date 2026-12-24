@@ -67,3 +67,7 @@ T001 to T004 come first. US1 comes next. US2 and US3 use the reading place of US
 
 - [X] T023 Search the window's own folder (song, journal, records of the calls) for the other names of the list in tests/gui/test_refused_plan_view.cpp, with a control that finds the refused name, per SC-003 (partial) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: test_refused_plan_view #1707 passed; the search of the window's folder with its control is in 336579c95f, the test file unchanged since (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv), checked by the record builder)
 - [ ] T024 A listed name with a no-break space, an underline or another apostrophe is found, and the built-in phrases stay as they were, src/orchestration/plan_artist_scan.cpp and tests/mgl/plan_artist_scan_check.cpp, per FR-012; planted: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4149-name-only-as-written.patch
+
+## Phase 9: Convergence
+
+- [ ] T025 Hand the name list to `planByOutline` (src/orchestration/long_plan.cpp) from a product caller of the plan made in several steps, or record that no product entry point makes such a plan, per FR-010 (partial)

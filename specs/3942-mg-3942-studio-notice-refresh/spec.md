@@ -22,6 +22,12 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 - Q: Is the Refresh notice button shown only while the notice is out of date? → A: No; it is always shown and always
   available, so it is always in the same place for keyboard users; refreshing a current notice changes nothing.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-009 (the name 'Notice status' and the keyboard)? → A: User Story 1 scenario 4.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that the notice no longer matches the settings (Priority: P1)
@@ -45,6 +51,8 @@ and names the title line.
    it again." and the notice text itself is unchanged until the person refreshes.
 3. **Given** the context size limit of the sharing choices changes, **When** the check runs, **Then** the mark names
    exactly the lines the core comparison reports for that change.
+4. **Given** the mark is shown, **Then** assistive technology reads it under the name 'Notice status', and Tab reaches
+   Refresh notice after the notice.
 
 ---
 

@@ -529,8 +529,9 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     // First fenced block whose body starts with the MGL header.
     std::size_t pos = 0;
     while ((pos = reply.find("```", pos)) != std::string_view::npos) {
-        std::size_t lineEnd = reply.find('\n', pos);
+        std::size_t lineEnd = reply.find_first_of("\r\n", pos);  // MG-1979: LF, CRLF or CR line ends
         if (lineEnd == std::string_view::npos) break;
+        if (reply.substr(lineEnd, 2) == "\r\n") ++lineEnd;
         std::size_t close = reply.find("```", lineEnd + 1);
         if (close == std::string_view::npos) break;
         std::string body(reply.substr(lineEnd + 1, close - lineEnd - 1));
@@ -540,7 +541,7 @@ std::optional<std::string> extractMgl(std::string_view reply) {
     // Otherwise from the first line that starts with the header.
     std::size_t start = 0;
     while (start <= reply.size()) {
-        std::size_t end = reply.find('\n', start);
+        std::size_t end = reply.find_first_of("\r\n", start);
         std::string_view line = reply.substr(start, end == std::string_view::npos ? std::string_view::npos : end - start);
         if (trimmed(line).rfind("MGL ", 0) == 0) {
             std::string rest(reply.substr(start));

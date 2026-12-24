@@ -139,6 +139,7 @@ QString completeText() {
 }
 ai::StructuredRequest factoryRequest(const std::string& model) {
     ai::StructuredRequest req;
+    req.content = ai::SongContent::noSong();  // MG-4303: a request that says nothing about the song is refused
     req.model = model;
     req.system = "factory system text";
     req.turns = {{"user", "make the chorus brighter", {}, {}}};

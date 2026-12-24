@@ -22,7 +22,6 @@
 #include "editors.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/utc_time.h"
-#include "midigenesis/orchestration/coordinator.h"  // MG-3013: roleCellText
 
 namespace mg::gui {
 
@@ -167,10 +166,8 @@ void ApprovalInboxPanel::refresh() {
     recovered_ = inbox.value().recovered;
     for (const auto& i : recovered_) {
         const QString source = (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model));
-        const QString roleCell = q(orch::roleCellText(i.role, false));
-        auto* row = new QTreeWidgetItem(recoveredList_, {q(i.taskKey), scopeOf(i), roleCell, source, tr("recovered: not approved")});
-        // MG-3013: a row without a recorded role says so in its spoken text too (the item text names a recorded role)
-        row->setData(0, Qt::AccessibleTextRole, q(i.text()) + (i.role.empty() ? tr(" Role: %1.").arg(roleCell) : QString()));
+        auto* row = new QTreeWidgetItem(recoveredList_, {q(i.taskKey), scopeOf(i), q(i.role), source, tr("recovered: not approved")});
+        row->setData(0, Qt::AccessibleTextRole, q(i.text()));
         row->setToolTip(0, q(i.text()));
     }
     for (const auto& i : items_) {
@@ -186,9 +183,9 @@ void ApprovalInboxPanel::refresh() {
             state += tr(" (last decision: %1)").arg(q(std::string(orch::decisionChoiceName(*i.lastPlanChoice))));
         auto* row = new QTreeWidgetItem(list_, {q(std::string(orch::durableSessionStageName(i.stage))),
                                                 q(std::string(orch::inboxItemKindName(i.kind))) + (i.taskKey.empty() ? QString() : " " + q(i.taskKey)),
-                                                scopeOf(i), q(orch::roleCellText(i.role, i.kind == orch::InboxItemKind::Milestone)), source, state});
-        const QString spoken = q(i.text()) + (i.role.empty() ? tr(" Role: %1.").arg(row->text(3)) : QString());  // MG-3013
-        for (int c = 0; c < 6; ++c) row->setData(c, Qt::AccessibleTextRole, spoken);
+                                                scopeOf(i), q(i.role), source, state});
+        row->setData(0, Qt::AccessibleTextRole, q(i.text()));
+        for (int c = 1; c < 6; ++c) row->setData(c, Qt::AccessibleTextRole, q(i.text()));
     }
     for (int c = 0; c < 6; ++c) list_->resizeColumnToContents(c);
     if (!items_.empty()) list_->setCurrentItem(list_->topLevelItem(0));

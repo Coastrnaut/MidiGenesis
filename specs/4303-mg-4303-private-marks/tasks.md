@@ -14,10 +14,10 @@ story label shows which user story a task serves. A test and its planted fault a
 
 ## Phase 1: Setup
 
-- [ ] T001 Write the owner's answers to O1 and O3 of 2026-12-23 into `specs/4303-mg-4303-private-marks/spec.md` (Clarifications); the others follow the recommendation
-- [ ] T002 The lead allocates MG-4303 and MG-4338 to MG-4342 in `.autonomy/ledger.json`, sets the needs of the plan's table, and binds the six folders with `mg_ledger bind`
+- [X] T001 Write the owner's answers to O1 and O3 of 2026-12-23 into `specs/4303-mg-4303-private-marks/spec.md` (Clarifications); the others follow the recommendation (reader tick00, 2026-12-24: spec.md:48, :63, :65)
+- [X] T002 The lead allocates MG-4303 and MG-4338 to MG-4342 in `.autonomy/ledger.json`, sets the needs of the plan's table, and binds the six folders with `mg_ledger bind` (reader tick00, 2026-12-24: .autonomy/ledger.json:231827, :232784, :232813, :232842, :232874, :232904)
 - [ ] T003 An independent reader judges the checklists of the six folders; open points are fixed before the gate
-- [ ] T004 [P] Create `tests/private_marks.cmake`, include it from `tests/CMakeLists.txt`, with one label `private` and test names `private.*`
+- [X] T004 [P] Create `tests/private_marks.cmake`, include it from `tests/CMakeLists.txt`, with one label `private` and test names `private.*` (reader tick00, 2026-12-24: tests/CMakeLists.txt:279, tests/private_marks.cmake:6)
 - [ ] T005 [P] Build the canary song and its twin in `tests/core_standalone/private_canary.h` (contracts/route-tests.md); original music only
 
 ## Phase 2: Foundation, id A (MG-4303): marks in the song
@@ -26,19 +26,19 @@ story label shows which user story a task serves. A test and its planted fault a
 
 **Independent test**: `ctest -R "^private\.marks\."`
 
-- [ ] T006 [P] [US3] Test `private.marks.life` (13 steps of AC-7) in `tests/core_standalone/private_marks_check.cpp`, case `life`; PF: merge takes only one side's marks
-- [ ] T007 [P] [US3] Test `private.marks.damage` (at least 20 damaged forms, version 2 without a list, a list in version 1, unknown kind, more than 256 marks) in `tests/core_standalone/private_marks_check.cpp`, case `damage`; PF: an unknown kind is skipped
-- [ ] T008 [P] [US6] Test `private.marks.old` (old songs, old program) in `tests/core_standalone/private_marks_check.cpp`, case `old`; PF: version 2 for all songs; PF: version 1 with marks
-- [ ] T009 [P] [US3] Test `private.marks.history` in `tests/core_standalone/private_marks_check.cpp`, case `history`; PF: only the version's own marks count
-- [ ] T010 [P] [US1] Test `private.marks.actors` (role, assistant, merge, automatic run) in `tests/core_standalone/private_marks_check.cpp`, case `actors`; PF: the commit path doesn't compare
-- [ ] T011 [P] [US3] Test `private.marks.rebuild` in `tests/core_standalone/private_marks_check.cpp`, case `rebuild`; PF: a lost mark is dropped without a word
-- [ ] T012 Write `include/midigenesis/core/private_marks.h` and `src/core/private_marks.cpp`: read, check ("At most 256 marks", kinds `song`, `track`, `section`, `bars`, start before end), set, state (`none`, `some`, `whole`, `unreadable`, `unsettled`), cover, join, fingerprint, and the text of the fixed line for plan and chart text (used by C and D); add to `src/CMakeLists.txt`
-- [ ] T013 Write and read document version 2 only for songs with marks in `src/core/score.cpp`, `include/midigenesis/core/score.h` and `src/core/project.cpp`
-- [ ] T014 [US3] Compare marks at every commit, join them at undo, redo and restore, refuse a lost mark from anyone but a person, and set, settle or remove a mark in one step (contracts/private-marks.md, research D5) in `src/workspace/service.cpp` and `src/workspace/revision_restore.cpp`
-- [ ] T015 [US3] Join marks of both sides and name them in the report in `src/workspace/selective_merge.cpp`, `src/workspace/merge_action.cpp`, `src/workspace/candidate_promotion.cpp`
-- [ ] T016 [US3] Keep marks or set `unsettled` after a rebuild in `src/mgl/compiler.cpp`, `src/workspace/chart_refresh.cpp`, `src/workspace/chart_project.cpp`, `src/workspace/midi_reimport.cpp`
+- [X] T006 [P] [US3] Test `private.marks.life` (13 steps of AC-7) in `tests/core_standalone/private_marks_check.cpp`, case `life`; PF: merge takes only one side's marks (reader tick00, 2026-12-24: private.marks.life Passed, gate 2)
+- [X] T007 [P] [US3] Test `private.marks.damage` (at least 20 damaged forms, version 2 without a list, a list in version 1, unknown kind, more than 256 marks) in `tests/core_standalone/private_marks_check.cpp`, case `damage`; PF: an unknown kind is skipped (reader tick00, 2026-12-24: private.marks.damage Passed, gate 2)
+- [X] T008 [P] [US6] Test `private.marks.old` (old songs, old program) in `tests/core_standalone/private_marks_check.cpp`, case `old`; PF: version 2 for all songs; PF: version 1 with marks (reader tick00, 2026-12-24: private.marks.old Passed, gate 2)
+- [X] T009 [P] [US3] Test `private.marks.history` in `tests/core_standalone/private_marks_check.cpp`, case `history`; PF: only the version's own marks count (reader tick00, 2026-12-24: private.marks.history Passed, gate 2)
+- [X] T010 [P] [US1] Test `private.marks.actors` (role, assistant, merge, automatic run) in `tests/core_standalone/private_marks_check.cpp`, case `actors`; PF: the commit path doesn't compare (reader tick00, 2026-12-24: private.marks.actors Passed, gate 2)
+- [X] T011 [P] [US3] Test `private.marks.rebuild` in `tests/core_standalone/private_marks_check.cpp`, case `rebuild`; PF: a lost mark is dropped without a word (reader tick00, 2026-12-24: private.marks.rebuild Passed, gate 2)
+- [X] T012 Write `include/midigenesis/core/private_marks.h` and `src/core/private_marks.cpp`: read, check ("At most 256 marks", kinds `song`, `track`, `section`, `bars`, start before end), set, state (`none`, `some`, `whole`, `unreadable`, `unsettled`), cover, join, fingerprint, and the text of the fixed line for plan and chart text (used by C and D); add to `src/CMakeLists.txt` (reader tick00, 2026-12-24: include/midigenesis/core/private_marks.h:19, src/core/private_marks.cpp:142-157, :174; private.marks.damage Passed)
+- [X] T013 Write and read document version 2 only for songs with marks in `src/core/score.cpp`, `include/midigenesis/core/score.h` and `src/core/project.cpp` (reader tick00, 2026-12-24: src/core/score.cpp:94, :295; private.marks.old Passed)
+- [X] T014 [US3] Compare marks at every commit, join them at undo, redo and restore, refuse a lost mark from anyone but a person, and set, settle or remove a mark in one step (contracts/private-marks.md, research D5) in `src/workspace/service.cpp` and `src/workspace/revision_restore.cpp` (reader tick00, 2026-12-24: src/workspace/service.cpp:381-386; private.marks.actors, private.marks.life Passed)
+- [X] T015 [US3] Join marks of both sides and name them in the report in `src/workspace/selective_merge.cpp`, `src/workspace/merge_action.cpp`, `src/workspace/candidate_promotion.cpp` (reader tick00, 2026-12-24: src/workspace/selective_merge.cpp:935; private.marks.life, private.marks.history Passed)
+- [X] T016 [US3] Keep marks or set `unsettled` after a rebuild in `src/mgl/compiler.cpp`, `src/workspace/chart_refresh.cpp`, `src/workspace/chart_project.cpp`, `src/workspace/midi_reimport.cpp` (reader tick00, 2026-12-24: src/mgl/compiler.cpp:1492, src/core/private_marks_follow.cpp:149; private.marks.rebuild Passed)
 - [ ] T017 [US3] The same rules for a song without a workspace (undo, redo, save, recovery) in `src/gui/document.cpp`; candidate records in `src/generators/candidate_record.cpp`
-- [ ] T018 [US3] Present marks of all branch heads, removed marks, and present marks joined into new branches and promotions (research D5) in `src/workspace/service.cpp`, with a function other parts can call
+- [X] T018 [US3] Present marks of all branch heads, removed marks, and present marks joined into new branches and promotions (research D5) in `src/workspace/service.cpp`, with a function other parts can call (reader tick00, 2026-12-24: src/workspace/private_present.cpp:85, :135; private.marks.history Passed)
 - [ ] T019 Run the tests of T006 to T011 and the existing tests for locks, merge, restore, archive and song files; run the PFs; write logs and lines here
 
 **Checkpoint**: marks can't be lost. Nobody can set one yet outside tests.
@@ -84,7 +84,7 @@ The numbers T020 to T060 were theirs in the first version of this list and aren'
 
 ## Phase 11: Closing
 
-- [ ] T075 [P] Test `private.speed` in `tests/core_standalone/private_speed_check.cpp` with 10,000 notes; report the number (SC-009), no pass or fail on a loaded machine
+- [X] T075 [P] Test `private.speed` in `tests/core_standalone/private_speed_check.cpp` with 10,000 notes; report the number (SC-009), no pass or fail on a loaded machine (reader tick00, 2026-12-24: private.speed Passed, gate 2; written in tests/gui/test_private_routes.cpp:675-682, registered tests/private_marks.cmake:94)
 - [ ] T076 Public pages, settings text and line texts for the end state of stage 2, in the files of T057 and T058
 - [ ] T077 Converge with a table: each FR, SC and AC with file and line or test, or the gap, in the report of the id
 - [ ] T078 An independent reader goes the person's way of `specs/4303-mg-4303-private-marks/quickstart.md` on a fresh build

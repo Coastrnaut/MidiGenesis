@@ -35,3 +35,9 @@ T001 -> T002 -> T003 -> T004 -> T005.
 ## Strategy
 
 One commit after T003, one after T005.
+
+## Phase 5: Convergence
+
+- [ ] T006 Add the slot `barTwelveThenForty` to tests/gui/test_view_history.cpp comparing zoomNum, zoomDen, rowHeight, scrollX and scrollY after Alt+Left, plus song JSON, revision, canUndo and active track per FR-001, FR-002, SC-001, SC-002 (missing)
+- [ ] T007 Register backlog.rr05_0014.ac01_view_back_bar12 (mg_studio_tests test_view_history barTwelveThenForty) in tests/qt/CMakeLists.txt with the offscreen environment, label it for the gate and run it in a gate per FR-004, FR-005 (missing)
+- [ ] T008 Run planted faults PF-1..PF-4 against the new test and record that each fails it per FR-003, SC-003 (missing)

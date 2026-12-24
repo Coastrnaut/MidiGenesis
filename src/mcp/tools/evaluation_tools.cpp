@@ -1027,7 +1027,7 @@ void registerEvaluationTools(ToolRegistry& r) {
               "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"],"properties":{
                 "schema":{"type":"string"},"outcome":{"type":"string","enum":["pass","fail"]},"failed_fields":{"type":"array","items":{"type":"string"}},
                 "plan_vs_brief":{"type":"object"},"score_vs_plan":{"type":"object"},"realised_key":{"type":"object"},"shipped":{"type":"object"},
-                "chord_fit":{"type":"object","properties":{"groups":{"type":"object","description":"MG-2303: melody and voicing chord-tone shares {chord_tone_time, tracks, reason}"}}},"baseline":{"type":"object"}}},
+                "chord_fit":{"type":"object"},"baseline":{"type":"object"}}},
               "adherence":{"type":"object","required":["schema","source","note"],"properties":{
                 "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
                 "prompt":{"type":"object"},"structure":{"type":"object"}}},

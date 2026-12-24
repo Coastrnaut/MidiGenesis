@@ -40,4 +40,4 @@
 
 - [x] CHK016 Are no choice, offline, legacy project and another song opened covered? [Edge Case, Spec §Edge Cases] (met: Edge Cases list all four)
 - [x] CHK017 Is the song required to open in every case (missing, damaged)? [Coverage, Spec §FR-003, US3 scenario 1] (met: FR-003 and US3 scenario 1)
-- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md (info, restore) and docs/guides/ai-composer.md; both change) -> the older text of this box was wrong on reader OO at 28d6e2f7de; repaired, open for a second look
+- [x] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md (info, restore) and docs/guides/ai-composer.md; both change) -> the older text of this box was wrong on reader OO at 28d6e2f7de; repaired, open for a second look (reader ae11, 2026-12-23: right, the second look)

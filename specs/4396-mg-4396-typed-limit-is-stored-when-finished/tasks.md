@@ -15,7 +15,7 @@ a saved log for a run, an independent reader for a text.
 
 ## Phase 2: Foundational
 
-- [ ] T002 The helper in src/gui/typed_limit.h: reports a finished number, keeps the typing when another window or list comes to the front
+- [X] T002 The helper in src/gui/typed_limit.h: reports a finished number, keeps the typing when another window or list comes to the front (reader tick01, 2026-12-24: src/gui/typed_limit.h:11-28; backlog.mg_4396.other_window_does_not_end_cost Passed)
 
 ## Phase 3: User Story 1 - The cost limit I type is the one that counts (P1)
 
@@ -23,25 +23,25 @@ a saved log for a run, an independent reader for a text.
 
 - [X] T003 [US1] Case costTypedKeyByKey in tests/gui/test_mg4396_typed_limits.cpp: stored limit and field text after each key, then Enter, Tab and another field -> done: backlog.mg_4396.cost_typed_key_by_key passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [X] T004 [US1] Cases otherWindowDoesNotEndCost and requestWhileTypingUsesStoredCost in the same file -> done: backlog.mg_4396.other_window_does_not_end_cost and backlog.mg_4396.request_while_typing_uses_stored_cost passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
-- [ ] T005 [US1] The helper on the cost limit in src/gui/provider_studio.cpp
+- [X] T005 [US1] The helper on the cost limit in src/gui/provider_studio.cpp (reader tick01, 2026-12-24: src/gui/provider_studio.cpp:257; backlog.mg_4396.cost_typed_key_by_key Passed)
 
 ## Phase 4: User Story 2 - Every other limit behaves the same way (P1)
 
 **Goal**: 6 of 6 fields. **Independent test**: `ctest -R "mg_4396.*(every|empty|step)"`
 
 - [X] T006 [US2] Cases everyFieldWaits (each number field of the Provider studio, the Models page and the parameters), emptyFieldKeepsLimit and stepIsStoredAtOnce in tests/gui/test_mg4396_typed_limits.cpp -> done: backlog.mg_4396.every_field_waits, empty_field_keeps_limit and step_is_stored_at_once passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
-- [ ] T007 [US2] The helper on the other two limits and the transcript time in src/gui/provider_studio.cpp and on the three limits in src/gui/panels.cpp
+- [X] T007 [US2] The helper on the other two limits and the transcript time in src/gui/provider_studio.cpp and on the three limits in src/gui/panels.cpp (reader tick01, 2026-12-24: src/gui/provider_studio.cpp:256, :311, src/gui/panels.cpp:695; backlog.mg_4396.every_field_waits Passed)
 
 ## Phase 5: User Story 3 - The buttons beside the limits use the number I see (P2)
 
 **Goal**: the shown number counts. **Independent test**: `ctest -R "mg_4396.*button"`
 
 - [X] T008 [US3] Case buttonTakesTypedLimit in tests/gui/test_mg4396_typed_limits.cpp -> done: backlog.mg_4396.button_takes_typed_limit passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
-- [ ] T009 [US3] `takeTypedLimits` before "Use these limits", "Check status" and the batch buttons in src/gui/provider_studio.cpp
+- [X] T009 [US3] `takeTypedLimits` before "Use these limits", "Check status" and the batch buttons in src/gui/provider_studio.cpp (reader tick01, 2026-12-24: src/gui/provider_studio.cpp:360, :1111-1116, :1211; backlog.mg_4396.button_takes_typed_limit Passed)
 
 ## Phase 6: Proof and polish
 
-- [ ] T010 One sentence in docs/guides/ai-composer.md
+- [X] T010 One sentence in docs/guides/ai-composer.md (reader tick01, 2026-12-24: docs/guides/ai-composer.md:968-969)
 - [X] T011 Red run on the code before the repair; log -> done: replaced by the lead's decision of 2026-12-23: every one of the 54 cases was red with a plant (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), which replaces the red run on old code (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [X] T012 Green run and the neighbours of quickstart.md; logs -> done: the 7 backlog.mg_4396.* cases, the 47 backlog.mg_4379.* cases, the backlog.mg_4318.* cases and the tests of the Provider studio, the Models page and the transcript time passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [x] T013 Planted faults (patch `planted-4396-switches.patch` in the scratch folder `spec-handover`; `tracking-on` is the variable `MG_PLANT_4396_TRACKING_ON`); log **Result**: 6 of 6 caught on 54aa93d834, current programs, 2026-12-23; every named case fails; logs plants.log, plants-6.log in mg4379-work/logs
@@ -55,7 +55,7 @@ a saved log for a run, an independent reader for a text.
   | empty-is-zero | an emptied field becomes 0 | empty_field_keeps_limit |
   | step-waits | a step is stored only when the field is left | step_is_stored_at_once |
 
-- [ ] T014 Independent reader: the boxes of checklists/requirements.md and checklists/limits.md
+- [X] T014 Independent reader: the boxes of checklists/requirements.md and checklists/limits.md (reader tick01, 2026-12-24: checklists/requirements.md and checklists/limits.md, every box ticked)
 
 ## Dependencies & Execution Order
 

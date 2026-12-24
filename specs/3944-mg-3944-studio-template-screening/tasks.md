@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T009 Re-read FR-001..FR-007 against src/gui/template_panel.cpp; keep the data-model wording and the code identical; confirm the existing tests in tests/gui/test_template_panel.cpp use no row text
-- [ ] T010 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_template_screening` and `test_template_panel` through the test token with `--timeout 900` (SC-004)
+- [X] T010 Combined build of MG-3940..3946 (fresh configure for the new test, build token, `-j 5`, targets per quickstart.md) and offscreen run of `test_template_screening` and `test_template_panel` through the test token with `--timeout 900` (SC-004) (2026-12-24, slot-2b at e184ec5595, fresh configure: both passed, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; planted-3944-no-screening turns 4 slots of test_template_screening red, test_template_panel stays green, spec-handover/3944-plants-run-2026-12-24/test-plantA.log)
 
 ## Dependencies
 

@@ -114,7 +114,8 @@ MG_TEST_MAIN_ARGS(plan_duration_fit_check, int argc, char** argv) {
 
     // repair_unchanged: a length mismatch is never a refusal reason or an advisory, so no repair turn names it.
     for (const auto& r : mis.reasons) check(r.code.find("length") == std::string::npos && r.code.find("duration") == std::string::npos, "repair: no length reason");
-    for (const auto& r : mis.advisories) check(r.code.find("length") == std::string::npos && r.code.find("duration") == std::string::npos, "repair: no length advisory");
+    // The kit rules (MG-625) may name a section's or a loop's length in bars; the brief's length stands in none.
+    for (const auto& r : mis.advisories) check(r.code != mgl::kBriefDurationMismatchCode && r.message.find("brief asks for") == std::string::npos, "repair: no length advisory (" + r.code + ")");
     {
         PlanRepairPayload payload;
         payload.reasons = {PlanReason{"plan.llm.no_sections", "", "The plan has no SECTION statement."}};

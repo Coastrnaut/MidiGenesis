@@ -246,8 +246,9 @@ private slots:
 #endif
     }
 
-    // AC-1 (MCP) after the person's confirmation: the server starts, and song.read of the damaged version is refused with the
-    // code, the hash and the same words. No provider; no network.
+    // AC-1 (MCP) after the person's confirmation: the server starts. Private marks that cannot be read count as private
+    // (MG-4303), so song.read tells the client only that the song isn't available; the person's log names the damaged version
+    // with the code, the hash and the same words (specs/4114-*/amendments/001.md). No provider; no network.
     void mcpToolNamesVersion() {
 #ifndef MG_WS_MCP_EXE
         QSKIP("midigenesis_ws_mcp is not built");
@@ -269,8 +270,14 @@ private slots:
         QVERIFY2(reply["result"]["isError"].asBool(false), reply.dump().c_str());
         const Json content = reply["result"]["content"];  // kept alive for the reads below
         const std::string text = content.asArray().empty() ? std::string() : content.asArray()[0]["text"].asString();
-        QVERIFY2(text.rfind("ws.blob.", 0) == 0, text.c_str());
-        QVERIFY2(text.find(m->music) != std::string::npos && text.find("; " + words(*m)) != std::string::npos, text.c_str());
+        QVERIFY2(text.rfind("private.refused", 0) == 0, text.c_str());
+        // Nothing of the damage reaches the client, in any answer: not the code, the object, or the person's version name.
+        QVERIFY2(r.out.find("ws.blob.") == std::string::npos && r.out.find(m->music) == std::string::npos && r.out.find(words(*m)) == std::string::npos,
+                 r.out.c_str());
+        const auto code = r.err.find("; ws.blob.");
+        QVERIFY2(code != std::string::npos, r.err.c_str());
+        const std::string named = r.err.substr(code);
+        QVERIFY2(named.find(m->music) != std::string::npos && named.find("; " + words(*m)) != std::string::npos, r.err.c_str());
 #endif
     }
 };

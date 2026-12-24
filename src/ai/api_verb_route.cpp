@@ -8,6 +8,7 @@
 #include <iomanip>
 #include <locale>
 #include <map>
+#include <random>
 #include <set>
 #include <sstream>
 
@@ -238,6 +239,48 @@ bool ApiVerbRoute::retired() const {
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
+    return sendImpl(projectId, text, content, nullptr);
+}
+
+SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
+                                 const std::string& text, const SongContent& content) {
+    const Resend r{callId, resendKey};
+    return sendImpl(projectId, text, content, &r);
+}
+
+namespace {
+// MG-1364: a fresh resend key; it only links a person's resend to the open line, it is never sent to a provider.
+std::string newResendKey() {
+    std::random_device rd;
+    std::string seed = std::to_string(nowMs());
+    for (int i = 0; i < 8; ++i) seed += "|" + std::to_string(rd());
+    return sha256Hex(seed).substr(0, 32);
+}
+// MG-1364: the refusal of a resend of callId with key, read from the song's calls.jsonl; nothing when it may go.
+std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& calls, const std::string& callId, const std::string& key) {
+    std::optional<Json> open;
+    bool closed = false, used = false;
+    for (const auto& j : readLines(calls)) {
+        if (j["schema"].asString() != kCallSchema) continue;
+        const std::string ev = j["event"].asString();
+        if (ev == "open" && j["id"].asString() == callId) open = j;
+        else if (ev == "close" && j["id"].asString() == callId) closed = true;
+        else if (ev == "resend" && j["resend_of"].asString() == callId) used = true;
+    }
+    if (!open || closed)
+        return std::make_pair(std::string("route.api.resend_not_uncertain"),
+                              "call " + callId + " is not an uncertain call of this song (no open record, or it was answered); nothing was sent");
+    const Json& o = *open;
+    if (key.empty() || !o["resend_key"].isString() || o["resend_key"].asString() != key)
+        return std::make_pair(std::string("route.api.resend_no_key"),
+                              "a resend of " + callId + " needs the resend key saved with its record; nothing was sent");
+    if (used)
+        return std::make_pair(std::string("route.api.resend_used"), "call " + callId + " was already resent once with its key; nothing was sent");
+    return std::nullopt;
+}
+}  // namespace
+
+SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -267,6 +310,10 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     if (retired())
         return refuse("route.api.retired",
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
+    // MG-1364: the resend checks read the record while this route is busy, so two resends of one key cannot both pass.
+    const fs::path calls = projectDir(projectId) / "calls.jsonl";
+    if (resend)
+        if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return refuse(no->first, no->second);
 
     if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
     if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
@@ -294,8 +341,21 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, o_.capMicros, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);
 
+    // MG-1364: the resend line is durable before the new call's open line; a second resend of the key is refused from it.
+    if (resend) {
+        Json rl = Json::object();
+        rl["schema"] = kCallSchema;
+        rl["event"] = "resend";
+        rl["resend_of"] = resend->callId;
+        rl["call"] = Json(call);
+        rl["id"] = id;
+        rl["at"] = Json(nowMs());
+        if (auto s = platform::appendDurable(calls, rl.dump() + "\n"); !s.ok()) {
+            (void)j.settle(reservation.value(), SettleOutcome::NotSent);
+            return refuse("route.api.record_unwritable", "the resend record could not be written (" + s.error().code + "); nothing was sent");
+        }
+    }
     // The open (uncertain) record, flushed before the send (FR-003, FR-009).
-    const fs::path calls = projectDir(projectId) / "calls.jsonl";
     Json open = Json::object();
     open["schema"] = kCallSchema;
     open["event"] = "open";
@@ -309,6 +369,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     open["mock"] = provider_->isMock();
     open["project"] = projectKey(projectId);
     open["request_sha256"] = sha256Hex(text);
+    open["resend_key"] = newResendKey();  // MG-1364
+    if (resend) open["resend_of"] = resend->callId;
     open["reservation"] = reservation.value();
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["at"] = Json(nowMs());

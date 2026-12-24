@@ -14,24 +14,24 @@ Tests are requested (FR-008).
 
 ## Phase 1: Setup
 
-- [ ] T001 Add to `TaskCard` in `include/midigenesis/orchestration/role_task_cards.h`: `std::optional<std::string> profileName` ("label, or \"<kind>, model <model>\", cut to 60 chars with an ellipsis") and `std::optional<bool> profileConfigured`; add a last argument `const ai::ProviderProfileRegistry* profiles = nullptr` to `buildTaskCard` and `roleTaskCardsFor`
+- [X] T001 Add to `TaskCard` in `include/midigenesis/orchestration/role_task_cards.h`: `std::optional<std::string> profileName` ("label, or \"<kind>, model <model>\", cut to 60 chars with an ellipsis") and `std::optional<bool> profileConfigured`; add a last argument `const ai::ProviderProfileRegistry* profiles = nullptr` to `buildTaskCard` and `roleTaskCardsFor` (reader tick01, 2026-12-24: include/midigenesis/orchestration/role_task_cards.h:67-68, :90, :101)
 
 ## Phase 2: User Story 1 - Card names the profile (P1)
 
-- [ ] T002 [US1] In `src/orchestration/roles/role_task_cards.cpp` (provider text at line 105): when `profiles` is set and the task is not offline, look up `profiles->find(id)`; found -> name = label unless `ai::redactText` alters it, else "<kind>, model <model>"; providerText "<name> (<kind>, model <model>), profile <id>"; not found -> "profile <id> is not configured on this computer", `profileConfigured=false`
+- [X] T002 [US1] In `src/orchestration/roles/role_task_cards.cpp` (provider text at line 105): when `profiles` is set and the task is not offline, look up `profiles->find(id)`; found -> name = label unless `ai::redactText` alters it, else "<kind>, model <model>"; providerText "<name> (<kind>, model <model>), profile <id>"; not found -> "profile <id> is not configured on this computer", `profileConfigured=false` (reader tick01, 2026-12-24: src/orchestration/roles/role_task_cards.cpp:46-62; backlog.r8_250.ac01 Passed)
 - [ ] T003 [US1] Write `tests/core_standalone/task_card_profile_name_check.cpp`: labelled, unlabelled, unknown, offline, secret-like and 80-character labels (the 80-character label shows its first 60 characters followed by "..."); recorded model differing from configured model; prints `task_card_profile_name_check: OK`; Q1-Q3 as sub-cases
 
 ## Phase 3: User Story 2 - Unchanged without profiles (P1)
 
-- [ ] T004 [US2] Extend `tests/core_standalone/task_card_profile_name_check.cpp`: without a registry every `lines()` entry equals the MG-468 output of the same session (Q4)
+- [X] T004 [US2] Extend `tests/core_standalone/task_card_profile_name_check.cpp`: without a registry every `lines()` entry equals the MG-468 output of the same session (Q4) (reader tick01, 2026-12-24: task_card_profile_name_check.cpp:73-80; backlog.r8_250.ac01 Passed)
 
 ## Phase 4: The task-card screen (FR-011)
 
-- [ ] T007 [US1] `RoleTaskCardsPanel::setProfileSource`, given by `RoleViewsHost` and `StudioShell` with the live profiles; `tests/gui/test_role_task_cards_panel.cpp` shows the MG-468 card without a source, "not configured" before the profile exists and the name after a refresh
+- [X] T007 [US1] `RoleTaskCardsPanel::setProfileSource`, given by `RoleViewsHost` and `StudioShell` with the live profiles; `tests/gui/test_role_task_cards_panel.cpp` shows the MG-468 card without a source, "not configured" before the profile exists and the name after a refresh (reader tick01, 2026-12-24: role_task_cards_panel.cpp:82, role_views_host.cpp:64, :121, studio_shell.cpp:1097; test_role_task_cards_panel Passed)
 
 ## Phase 5: Polish
 
-- [ ] T005 Register in `tests/agentviz.cmake`: `mg_test_program(mg_core_tests task_card_profile_name_check core_standalone/task_card_profile_name_check.cpp)`, link mg_core, `add_test(NAME backlog.r8_250.ac01 ...)` with `PASS_REGULAR_EXPRESSION "task_card_profile_name_check: OK"`
+- [X] T005 Register in `tests/agentviz.cmake`: `mg_test_program(mg_core_tests task_card_profile_name_check core_standalone/task_card_profile_name_check.cpp)`, link mg_core, `add_test(NAME backlog.r8_250.ac01 ...)` with `PASS_REGULAR_EXPRESSION "task_card_profile_name_check: OK"` (reader tick01, 2026-12-24: tests/agentviz.cmake:18-22; backlog.r8_250.ac01 Passed)
 - [ ] T006 Run the feature regex through the test token; add a `core-step-dropped-tests.tsv` row only if the core filter drops the test
 
 ## Dependencies

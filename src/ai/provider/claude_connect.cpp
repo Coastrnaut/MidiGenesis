@@ -218,6 +218,10 @@ Result<ClaudeModelsPage> parseModelsPage(std::string_view body, int indexBase) {
         m.createdAt = e["created_at"].isString() ? clip(e["created_at"].asString(), 64) : std::string();
         m.createdEpoch = parseRfc3339(m.createdAt);
         if (e["lifecycle"].isString()) m.lifecycle = lower(clip(e["lifecycle"].asString(), 32));
+        if (e["retires_at"].isString()) {  // MG-1362: a date that cannot be read is kept as text and never guessed
+            m.retiresAt = clip(e["retires_at"].asString(), 64);
+            m.retiresEpoch = parseRfc3339(m.retiresAt);
+        }
         m.lineKnown = e.contains("line");
         if (e["line"].isString()) m.line = lower(clip(e["line"].asString(), 32));
         if (e["max_input_tokens"].isNumber()) m.maxInputTokens = std::max<std::int64_t>(0, e["max_input_tokens"].asInt());

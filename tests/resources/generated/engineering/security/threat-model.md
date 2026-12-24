@@ -20,7 +20,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 ## Summary
 
-- Threats: 32; fully mitigated with tests: 30; open (planned work remains): 2.
+- Threats: 32; fully mitigated with tests: 32; open (planned work remains): 0.
 
 - Spoofing (S): 2
 - Tampering (T): 7
@@ -33,7 +33,7 @@ when every mitigation is implemented and cites a registered automated test.
 
 | ID | STRIDE | Area | Asset | Entry point | Threat | L | I | Status |
 |---|---|---|---|---|---|---|---|---|
-| T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | planned |
+| T01 | T | prompts | composition plan | prompt text box / CLI --prompt | Prompt text injects instructions or oversized input that changes the plan outside the requested scope | high | medium | implemented |
 | T02 | T | model-output | song state | local or remote model response | Malformed or hostile model output corrupts the song or bypasses track/note locks | high | high | implemented |
 | T03 | E | model-output | host machine | model output naming a program, path or URL | Prompt injection makes the model request command execution or arbitrary file/network access | medium | high | implemented |
 | T04 | E | tool-calls | workspace and files | MCP tool request arguments | A tool client passes paths or arguments that escape the workspace or invoke unintended operations | medium | high | implemented |
@@ -52,7 +52,7 @@ when every mitigation is implemented and cites a registered automated test.
 | T17 | D | extensions-workers | studio responsiveness | worker process protocol | A crashing, hanging or garbage-emitting worker freezes or crashes the host | medium | medium | implemented |
 | T18 | D | malformed-input | application stability | project JSON and project files | Malformed or hostile project files crash the parser or exhaust memory | medium | medium | implemented |
 | T19 | D | malformed-input | application stability | imported Standard MIDI Files | Malformed MIDI crashes import or silently loses data | medium | medium | implemented |
-| T20 | T | malformed-input | MGL documents | MGL text and patches from users or models | Hostile MGL input crashes the compiler or applies a partial patch | medium | medium | planned |
+| T20 | T | malformed-input | MGL documents | MGL text and patches from users or models | Hostile MGL input crashes the compiler or applies a partial patch | medium | medium | implemented |
 | T21 | T | supply-chain | shipped product | third-party components and model files | Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build | low | medium | implemented |
 | T22 | E | supply-chain | core library boundary | build definitions | Network or Qt code leaks into the Qt-free core, widening the attack surface of every consumer | low | medium | implemented |
 | T23 | T | supply-chain | build reproducibility | build definitions | The build silently fetches code from the network at configure time, or tracked files leak personal paths | low | medium | implemented |
@@ -64,14 +64,14 @@ when every mitigation is implemented and cites a registered automated test.
 | T29 | D | provider-endpoints | user money | provider requests across restarts and concurrent chains | Requests are charged twice after a crash or overspend a budget through concurrent chains | medium | high | implemented |
 | T30 | E | tool-calls | song state and the main branch | in-app role tools offered to Claude or a local model | A model offered tools changes the song directly, writes the main branch or calls a tool that was not offered | medium | high | implemented |
 | T31 | R | secrets-logs | accountability for provider exchanges in a project | workspace provider audit | Provider exchanges of a project cannot be traced to the result, or the audit holds prompt text or secrets | low | medium | implemented |
-| T32 | I | prompts | unshared parts of the song and project metadata | context sent with a role request | A request carries more than the selected tracks and bars: private tracks or regions, metadata, or raw media | medium | medium | implemented |
+| T32 | I | prompts | unshared parts of the song and project metadata | context sent with a role request | A request carries more than it may: a song with private parts, metadata, or raw media | medium | medium | implemented |
 
 ## Mitigations
 
 ### T01: Prompt text injects instructions or oversized input that changes the plan outside the requested scope
 
 - implemented: Prompt compiler maps text to a bounded typed request; unknown content cannot widen it (tests: `test_ai::promptCompiler`, `test_security::requestAndPlanFuzz`)
-- planned in MG-150: MGL semantic validation of every model-authored change before it reaches the score
+- implemented: MGL semantic validation of every model-authored MGL plan or patch before it reaches the score (tests: `backlog.r8_065.ac01`)
 
 ### T02: Malformed or hostile model output corrupts the song or bypasses track/note locks
 
@@ -164,8 +164,8 @@ when every mitigation is implemented and cites a registered automated test.
 
 ### T20: Hostile MGL input crashes the compiler or applies a partial patch
 
-- planned in MG-159: Transactional MGL patches
-- planned in MG-166: MGL robustness fuzzing
+- implemented: Transactional MGL patches (tests: `test_mgl_transaction::atomicityAtEveryPosition`, `test_mgl_transaction::randomTransactionsProperty`, `test_mgl_patch::randomPatchProperty`)
+- implemented: MGL robustness fuzzing (tests: `test_mgl_robustness::adversarialCasesFailBounded`, `test_mgl_robustness::textAndJsonFuzzCampaign`, `cli.r6_mgl_fuzz_modes`)
 
 ### T21: Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build
 
@@ -216,14 +216,14 @@ when every mitigation is implemented and cites a registered automated test.
 
 - implemented: Append-only, hash-only audit rows per exchange linked to the exact stored result; no prompt, answer, key, e-mail or path (tests: `test_provider_audit_sqlite::auditSurvivesRestartAndLinksExactResult`, `test_provider_audit_sqlite::candidateLink`, `core.provider_audit_standalone`)
 
-### T32: A request carries more than the selected tracks and bars: private tracks or regions, metadata, or raw media
+### T32: A request carries more than it may: a song with private parts, metadata, or raw media
 
-- implemented: Scoped context carries only the selection; wider context is summaries only and off by default; private tracks and regions are never shared; raw media is refused before sending (tests: `test_context_minimization::onlySelectionShared`, `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::metadataTitleAndNamesNeverByDefault`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter`)
+- implemented: A song with any private mark is refused on every AI route: each request states which song it holds, the shared provider chain compares it with the marks that hold directly before the send, and a request without a statement is refused (MG-4303, MG-4338, MG-4339) (tests: `test_private_gate::unknown`, `test_private_gate::saved`, `test_private_gate::running`, `test_private_gate::retry`, `test_private_routes::r1_ask`, `test_private_routes::r1_edit`, `test_private_routes::r2_cli`, `test_private_routes::r4_compose`, `test_private_routes::r5_generate`, `test_private_routes::r6_region`, `test_private_routes::r7_window`)
+- implemented: Raw media is refused before sending. The scoped context of the library carries only the selection; no window or command uses it yet (tests: `test_context_minimization::onlySelectionShared`, `test_context_minimization::metadataTitleAndNamesNeverByDefault`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter`)
 
 ## Open risks
 
-- T01 (prompts): Prompt text injects instructions or oversized input that changes the plan outside the requested scope — closes with MG-150
-- T20 (malformed-input): Hostile MGL input crashes the compiler or applies a partial patch — closes with MG-159, MG-166
+- none
 
 ## Tool-surface allowlist
 

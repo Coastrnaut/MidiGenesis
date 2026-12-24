@@ -43,3 +43,8 @@ JSON: each verify run exits 5 and the row named by the id (or `pointers/001.json
 ## Dependencies
 
 T001-T003 first; T004 before T005-T008; US1 and US2 share the planted stores; T009-T010 last.
+
+## Phase 7: Convergence
+
+- [ ] T011 Bring the feature's proof into the gate: give `evidence.history_title` (and `evidence.history_prov`, the MG-2082 prov mode SC-003 names) the gate scope, or register a tier_gate test running `mg_evidence_history_test title`, in tests/evidence/CMakeLists.txt or tests/gate_scope.cmake (today the `evidence.` prefix is `full`, so gate 2 ran neither), per FR-001..FR-010 and SC-001..SC-003 (partial)
+- [ ] T012 tests/evidence/history/test_history.cpp mode `title`: check the refusal texts the person reads ("--title is not a plain title name", "does not verify (N broken revisions); nothing exported") and `counts` (revisions, intact, broken) on a planted case, per FR-006, FR-008 and FR-010 (partial)

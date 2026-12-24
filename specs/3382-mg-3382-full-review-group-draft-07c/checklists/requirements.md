@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): No source file, function or class in spec.md:1-164; file names are the public page and one stored test file (:138-139).
 - [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :35-38: today eight short passages and one long one both read "64 notes in common".
 - [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :57-59 in plain words; "overlap" and "passage" are explained in :29-34.
-- [ ] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 107): repaired with its sentence; open until a reader has seen the repair
+- [x] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 107): repaired with its sentence; open until a reader has seen the repair (reader tick01, 2026-12-24: right)
 
 ## Requirement Completeness
 
@@ -24,9 +24,9 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 116): repaired with its sentence; open until a reader has seen the repair
+- [x] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 116): repaired with its sentence; open until a reader has seen the repair (reader tick01, 2026-12-24: right)
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): One short match, faster copy, whole copy, no match, many short against one long; SC-006 the command on files.
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; core/cli.screen_local_summary not in gate 1's log
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; core/cli.screen_local_summary not in gate 1's log (reader tick01, 2026-12-24: right)
 - [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box; `local_summary` and its keys are what the person reads in the report.
 
 ## Notes

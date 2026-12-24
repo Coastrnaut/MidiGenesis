@@ -50,7 +50,9 @@ Each request then passes these layers, outermost first:
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
 5. **Consent.** Revoking cancels the request in flight and queued ones.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
-7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
+7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists. When the connection
+   check in the provider window is refused this way, it shows the reason and what to do in plain words with the
+   refusal code, never the address it was sent to (test_redirect_recovery_text).
 
 **Settings that are lost or damaged.** What you once set to protect yourself is never treated as "not set". If the network
 mode cannot be read, the studio stays offline, Claude Code too; a song batch that was started from the command line goes on.
@@ -534,6 +536,9 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+  Each Claude API call record keeps a resend key (never sent to the provider); a resend of an uncertain call needs that
+  key, is allowed once while the record is still open, and passes the same consent and cost limit as a first send. The
+  studio has no resend button yet (MG-1364).
   After a rate limit (HTTP 429) the request fails with its reason, and you start it again. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
   sending and streams that ended early may already have been processed and charged: the request is held as *outcome
   unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
@@ -737,6 +742,7 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
 | Paths, e-mail addresses and personal terms are redacted | `src/ai/consent/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
+| Tempo and mood words (slow, upbeat, dreamy, 92 bpm and the like) stay in a brief; a personal term you list that is also such a word is still removed and counted as a conflict (MG-1364) | `src/ai/consent/privacy.cpp` | `intentConflicts` | `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i` | - |
 | Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
 | A text that is too long is refused before sending, never cut (MG-4314) | `src/ai/consent/privacy.cpp` | `textTooLongFailure` | `tests/ai/privacy/never_cut_check.cpp::refused` | `privacy.text_too_long` |
 | Library only, not used by the product: scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |

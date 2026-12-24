@@ -1,3 +1,52 @@
+# Outside converge: MG-4221
+
+- date 2026-12-24
+- commit fc642405e1
+- batch batch-00
+- outcome gaps (1)
+
+Entry points. (E) `midigenesis midi-export CHART`: main.cpp:3843 -> :3160 `cmdMidiExport` -> chart reader
+chart_reader.cpp:599-601 (`HITS louder`, error "unknown option '<w>' on the HITS line (known: louder)") -> build
+chart_expand.cpp:724 -> :693 `keepLouderHits` -> writer chart_smf.cpp. (C) `studio chart check [--json]`:
+studio_chart.cpp:209 `cmdCheck` -> :243 `checkChart` (chart_check.cpp:424) -> :261 `louderHitsLost` (chart_smf.cpp:112)
+-> :297 note `chart.note.louder_hit_lost` (Severity::Note); MCP tool mgl_tools.cpp:450 the same check. (K) `studio chart
+check-corpus`: chart_diagnose.cpp:512 (`isMarksNoteCode` holds the note). (F) factory: post factory_post.cpp:598, :630
+(rules version's `hits`), reprove factory_reprove.cpp:595; reply joining factory_join.cpp:297-330 (keeps `HITS louder` and
+a CHART line above SONG) used by the factory run.
+
+| Item | (a) caller from entry point (file:line chain) | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| FR-001 read `HITS louder` before first PAT/SECTION; other word refused naming the known one | (E)/(C) chart_reader.cpp:599-601 | core.chart_louder_hit_line; cli.chart_louder_hit; tier_gate; Passed | "unknown option '...' on the HITS line (known: louder)"; checked in `line` | no |
+| FR-002 louder hit of one drum at one place stays; equal -> first placed | (E) chart_expand.cpp:724 -> :693 | core.chart_louder_hit_louder; core.chart_louder_hit_flam; tier_gate; Passed | - | no |
+| FR-003 TAKE note stays, pattern hits give way | (E) :693-716 | core.chart_louder_hit_take; tier_gate; Passed | - | no |
+| FR-004 everything else unchanged | (E) runs after the draws | core.chart_louder_hit_louder, _flam, _line; tier_gate; Passed | - | no |
+| FR-005 without the line MIDI bytes unchanged | (E) :724 only with the line | core.chart_louder_hit_bytes (tests/fixtures/chart_hits/midi-golden.tsv); chart.early_note_fixtures_identical; core.chart_diagnose; core.chart_lossless; tier_gate; Passed | - | no |
+| FR-006 note per drum/lost line/staying line, steps for own SEED | (C) chart_check.cpp:261-297 | core.chart_louder_hit_note; cli.chart_louder_hit (`studio chart check --json`); tier_gate; Passed | note text; checked in `note` | no |
+| FR-007 note changes no accepted/counts/exit/warnings/strict result; out of raw/source notes in check-corpus | (C) Severity::Note; (K) chart_diagnose.cpp:512 | core.chart_louder_hit_counts; cli.chart_louder_hit (`--strict-warnings`); cli.chart_check_corpus_rules (+_planted); tier_gate; Passed | `midi-export: warnings=` unchanged; checked | no |
+| FR-008 new rules versions; old records proved by their own; unknown refused; no rewrite | (F) factory_post.cpp:598/:630, factory_reprove.cpp:595; chart_check.cpp table | core.chart_rules_versions_table, _reprove, _planted, _corpus, _corpus_planted; tier_gate; Passed | unknown version refused by name; checked | no |
+| FR-009 sheets, requests, frozen hashes unchanged; nothing asks for the line | no reference under resources/ (grep empty) | the hash guards (core.prompt_kit, core.songwriter_guide, core.plan_prompt_version_pinned); core.chart_louder_hit_note (message without "HITS"); tier_gate; Passed | - | no |
+| FR-010 joining keeps `HITS louder` and a CHART line above SONG | (F) factory_join.cpp:297-330 | core.factory_run (factory_run_check.cpp:1677-1681); tier_gate; Passed | - | no |
+| SC-001 20 SEEDs x 2 orders; planted rule fails | (E) | core.chart_louder_hit_louder; tier_gate; Passed (planted patch is outside the build) | - | no |
+| SC-002 `late=20` both sound | (E) | core.chart_louder_hit_flam; Passed | - | no |
+| SC-003 soft TAKE stays 20 SEEDs | (E) | core.chart_louder_hit_take; Passed | - | no |
+| SC-004 fixtures keep MIDI hashes and counts; **archive of finished songs** equal; check-corpus counts | (E)/(K) | fixtures: core.chart_louder_hit_bytes, _counts, cli.chart_check_corpus_rules; Passed. Archive half: no gate test (T018 open, needs a build outside the repository) | - | yes (archive comparison not in the gate) |
+| SC-005 listed steps = missing loud hits, 20 SEEDs | (C) | core.chart_louder_hit_note; Passed | - | no |
+| SC-006 12 older + 6 new versions re-proved | (F) | core.chart_rules_versions_reprove; Passed | - | no |
+| SC-007 no sheet/request/hash change | n/a (byte comparison) | hash guard tests above; Passed | - | no |
+| SC-008 joined replies keep both lines | (F) | core.factory_run; Passed | - | no |
+
+## Gaps
+
+- SC-004 (second half): the comparison of `accepted`, errors and warnings on the archive of finished songs (task T018)
+  is not a gate test and no evidence of it is in the spec folder. Existing open task T018 covers it, so no Convergence phase
+  was appended. Not money, privacy or lost work; it guards "wrong notes" only indirectly (the fixtures' MIDI bytes are
+  proven equal without the line).
+- Notes: every box T001-T028 in tasks.md is still open although the code and tests are on disk and passed in gate 2; the
+  author's earlier converge ("nothing is built or run yet") is superseded by the gate. T027 (hash proof) is covered by the
+  guard tests passing.
+
+## Earlier converge (author's, kept)
+
 # Converge: MG-4221 (2026-12-23, by reading; nothing is built or run yet)
 
 Outcome: every FR has code and a written test. No test has run, so no SC or AC is proven. The open work is T018 (archive),

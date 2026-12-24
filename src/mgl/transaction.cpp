@@ -102,9 +102,11 @@ struct DryRun {
 
 // Replaces the unlocked notes of `trackName` that start in [s0, s1) with `fresh` notes starting there (ends clipped to s1).
 // Locked track or overlapping locked section: refused. Locked notes are kept; fresh notes overlapping a remaining note of the
-// same pitch are dropped (MIDI cannot represent them). In a dry run only the checks run and the region is recorded.
+// same pitch are dropped (MIDI cannot represent them); MG-1643: each dropped note is reported in `dropped` (track, 1-based
+// bar and beat, pitch, reason). In a dry run only the checks run and the region is recorded.
 OpResult replaceRegion(Composition& c, const std::string& trackName, Tick s0, Tick s1, const std::vector<Note>& fresh, const DryRun* dry = nullptr,
-                       const std::string& kind = {}, const std::string& section = {}, const std::string& engine = {}) {
+                       const std::string& kind = {}, const std::string& section = {}, const std::string& engine = {},
+                       std::vector<DroppedNote>* dropped = nullptr) {
     Track* t = scoreTrack(c, trackName);
     if (!t) return err("mgl.tx.unknown_track", "the composition has no track '" + trackName + "'");
     if (t->locked) return err("mgl.tx.locked_track", "track '" + trackName + "' is locked", "unlock the track first");
@@ -125,7 +127,13 @@ OpResult replaceRegion(Composition& c, const std::string& trackName, Tick s0, Ti
         n.locked = false;
         const bool clash = std::any_of(t->notes.begin(), t->notes.end(), [&](const Note& m) { return m.pitch == n.pitch && m.start < n.end() && n.start < m.end(); }) ||
                            std::any_of(add.begin(), add.end(), [&](const Note& m) { return m.pitch == n.pitch && m.start < n.end() && n.start < m.end(); });
-        if (clash) continue;
+        if (clash) {
+            if (dropped) {
+                const MusicalPosition at = c.timeMap.positionAt(n.start);
+                dropped->push_back(DroppedNote{trackName, at.bar + 1, at.beat + 1, n.pitch, std::string(kDroppedOverlapReason)});
+            }
+            continue;
+        }
         add.push_back(n);
     }
     std::stable_sort(add.begin(), add.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
@@ -175,7 +183,7 @@ std::string cellTheme(const TrackStmt& t, const std::string& section) {
     return t.theme.value_or("");
 }
 
-OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry) {
+OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry, std::vector<DroppedNote>* dropped = nullptr) {
     auto it = std::find_if(p.plan.themes.begin(), p.plan.themes.end(), [&](const ThemeStmt& t) { return t.name == op.theme; });
     if (it == p.plan.themes.end()) return err("mgl.tx.unknown_theme", "the plan has no theme '" + op.theme + "'");
     it->from.reset();
@@ -213,7 +221,7 @@ OpResult replaceMotif(Project& p, const TxOp& op, const DryRun* dry) {
             const auto th = cellTheme(t, s.name);
             if (th.empty() || !usesTheme(th)) continue;
             const Tick s0 = timeline.barStart(s.startBar).value(), s1 = timeline.barStart(s.startBar + s.bars).value();
-            if (auto e = replaceRegion(p.score, t.name, s0, s1, notes, dry, "retile", s.name, "theme:" + op.theme)) return e;
+            if (auto e = replaceRegion(p.score, t.name, s0, s1, notes, dry, "retile", s.name, "theme:" + op.theme, dropped)) return e;
         }
     }
     return std::nullopt;
@@ -317,7 +325,7 @@ void guardWrittenNotes(Project& p, const TrackStmt& t, StableId firstNew, int fr
 }
 
 OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs,
-                          std::vector<gen::EngineSwap>* swaps) {
+                          std::vector<gen::EngineSwap>* swaps, std::vector<DroppedNote>* dropped = nullptr) {
     auto ti = planTrack(p.plan, op.track);
     if (!ti || !scoreTrack(p.score, op.track)) return err("mgl.tx.unknown_track", "the project has no track '" + op.track + "'");
     if (!op.seed) return err("mgl.tx.argument", "regenerate_phrase needs an explicit seed");
@@ -362,7 +370,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
     const StableId firstNew = p.score.nextId;
-    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name))) return e;
+    if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name), nullptr, {}, {}, {}, dropped)) return e;
     if (swaps) gen::writeOverEngineSwaps(*swaps, t.name, fromBar, toBar, swapped);  // MG-4274: only the bars written here
     if (guard.on) {
         std::erase_if(made1, [&](const gen::PadBassRepair& r) {  // only the repairs of the bars that were written
@@ -557,7 +565,7 @@ namespace {
 // With `changes` set, runs as a dry run (MG-160): no generation, regions recorded instead. What the person should know besides goes to `notes`.
 std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& work, const Transaction& tx, std::vector<PlannedChange>* changes,
                                  std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs = nullptr,
-                                 std::vector<gen::EngineSwap>* swaps = nullptr) {
+                                 std::vector<gen::EngineSwap>* swaps = nullptr, std::vector<DroppedNote>* dropped = nullptr) {
     if (tx.baseRevision != currentRevision)
         return diagOf(err("mgl.tx.stale_revision", "the patch was prepared against " + tx.baseRevision + " but the project is at " + currentRevision,
                           "reload the project and prepare the patch again"),
@@ -570,9 +578,9 @@ std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& wo
         const DryRun* d = changes ? &dry : nullptr;
         OpResult res;
         switch (op.kind) {
-        case TxOpKind::ReplaceMotif: res = replaceMotif(work, op, d); break;
+        case TxOpKind::ReplaceMotif: res = replaceMotif(work, op, d, d ? nullptr : dropped); break;
         case TxOpKind::ReviseChord: res = reviseChord(work, op); break;
-        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes, repairs, swaps); break;
+        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes, repairs, swaps, d ? nullptr : dropped); break;
         case TxOpKind::AdjustTrack: res = adjustTrack(work, op); break;
         }
         if (res) {
@@ -590,10 +598,11 @@ static TxReceipt applyTransactionImpl(Project& p, const Transaction& tx) {
     TxReceipt r;
     r.beforeRevision = revisionOf(p);
     Project work = p;
-    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics, &r.padBassRepairs, &r.engineSwaps)) {
+    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics, &r.padBassRepairs, &r.engineSwaps, &r.droppedOverlaps)) {
         r.diagnostics = {*e};
         r.padBassRepairs.clear();
         r.engineSwaps.clear();
+        r.droppedOverlaps.clear();
         return r;
     }
     r.diff = diffProjects(p, work);

@@ -48,7 +48,7 @@
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5] -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): stated (FR-008, SC-006) and a test planned (core.chart_marks_counts), not in gate 1's log: after gate 2
+- [x] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5] -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): stated (FR-008, SC-006) and a test planned (core.chart_marks_counts), not in gate 1's log: after gate 2 (reader tick00, 2026-12-24: right)
 - [x] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-011 spec.md:221-222, FR-013 (re-proved by its own version) and research.md R6 say the same.
 - [x] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-002 spec.md:239 names 4d1ab6e34c and its read-only build; research.md R7 the same.
 - [x] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:279-280.

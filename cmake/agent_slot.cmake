@@ -12,6 +12,9 @@
 #   cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake        # remove these trees; rules: cmake/idle_builds.cmake
 #   cmake -DACTION=host -P cmake/agent_slot.cmake                      # host rule: default preset family, exe suffix
 #
+# agent-* worktrees: remove with cmake/worktree_cleanup.cmake (MG-1836: removes only after every indexed song is
+# confirmed in the backup; never forced).
+#
 # Options: BASE (default main), RESET_BRANCH=ON (MG-3441: allow moving an existing branch that has commits BASE does not
 # contain back to BASE; without it such a branch is refused, a branch BASE contains is checked out as it is),
 # NO_CONFIGURE=ON (skip the configure step), CORE=ON (deprecated: B6 warning only, the

@@ -50,3 +50,9 @@ T005 [studio] and T007 [privacy] touch disjoint files and can proceed together a
 ## Implementation strategy
 
 MVP = US1 (T001..T006); then US2 and US3 checks; single build at the end of the group.
+
+## Phase 7: Convergence
+
+- [ ] T017 Give the session binding's statistics-only scope a product caller (a composer-session or studio route that sets RoleToolPolicy::contentScope, src/orchestration/roles/role_tool_session.cpp:25), with a gate test that drives it from that entry point, per FR-002 (partial)
+- [ ] T018 Reach the statistics-only scope from a product route that runs a real provider kind (Claude, approved compatible server, local server), not only `studio role run`'s mock and replay providers, with a mock-provider gate test through that route, per FR-010 (partial)
+- [ ] T019 Set PrivacySummaryInput::statisticsOnlyRoleTools from a product route (src/qt/ai_account.cpp:97 privacyInputFor never sets it) so the `content_scope` sentence is shown before sending, with a test on the shown text (completes open T013), per FR-004 / SC-003 (partial)

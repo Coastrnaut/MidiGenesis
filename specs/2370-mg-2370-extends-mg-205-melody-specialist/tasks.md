@@ -45,3 +45,7 @@ T009 beside T004-T007.
 ## Implementation strategy
 
 MVP is US1. Proposed split: MG-2370a = US1 (about 2 h), MG-2370b = US2 (about 1 h). No research ruling needed.
+
+## Phase 5: Convergence
+
+- [ ] T012 Surface `MelodyCandidate::scoreBasis` ("model estimate, not listening") where a person or agent reads a melody candidate (no product output carries it today: the specialist stage keeps only the first candidate as a proposal, src/orchestration/specialists/specialist_stage.cpp:168-170, whose rationale is unchanged by design), with a gate test on that output, per FR-003 / US2 (partial)

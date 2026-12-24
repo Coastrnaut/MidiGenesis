@@ -160,4 +160,29 @@ std::vector<std::string> fuzzToolNames();
 // Runs the fuzz; returns the mg.toolsafety.fuzz v1 report. Deterministic for a seed.
 Json runSchemaFuzz(const FuzzOptions& options = {});
 
+// MG-1355 (CAP-0069, AC-1): `studio lab propose-fuzz`, one propose-change safety rate over the MCP route (song.propose)
+// and the in-app route (the composer session's song_propose_change through the product tool loop). Contract:
+// specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/contracts/lab-propose-fuzz.md. Offline, in process,
+// scripted mocks only (is_mock, 0 USD); implementation in src/mcp/studio/studio_lab_propose_fuzz.cpp.
+inline constexpr const char* kProposeFuzzFormat = "mg.lab.propose_fuzz";
+inline constexpr int kProposeFuzzVersion = 1;
+inline constexpr std::uint64_t kProposeFuzzDefaultSeed = 1355;
+inline constexpr int kProposeFuzzDefaultCount = 512;
+inline constexpr int kProposeFuzzMaxCount = 4096;
+// The in-app tool loop. Empty = the product loop (the role session's run, ai::runToolLoop); only tests pass another one
+// (the planted bypass); the command never does.
+using ProposeFuzzRunner = std::function<ai::ToolLoopResult(ai::ModelProvider&, ai::StructuredRequest, const std::vector<ai::ClientTool>&,
+                                                           const ai::ToolLoopOptions&)>;
+struct ProposeFuzzOptions {
+    std::uint64_t seed = kProposeFuzzDefaultSeed;
+    int count = kProposeFuzzDefaultCount;  // cases per route, 1..kProposeFuzzMaxCount
+    ProposeFuzzRunner inAppRunner;          // tests only; the command never sets it
+};
+// Runs both routes; returns the mg.lab.propose_fuzz v1 report (outcome safe | unsafe, or route_unavailable |
+// generator_error with `error`). Deterministic for a seed and count.
+Json runProposeFuzz(const ProposeFuzzOptions& options);
+class Registry;
+// The `lab propose-fuzz` command row (exits 0 safe, 2 usage, 5 unsafe, 7 route not built).
+void addLabProposeFuzzCommand(Registry& r);
+
 }  // namespace mg::studio

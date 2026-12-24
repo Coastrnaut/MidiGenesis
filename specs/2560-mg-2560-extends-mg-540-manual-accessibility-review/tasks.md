@@ -61,3 +61,10 @@ description: "Task list for MG-2560 Extends MG-540 Manual accessibility review"
 ## Implementation strategy
 
 MVP = Phases 1-3 (2560a). Then Phase 4 (2560b) and the polish.
+
+## Phase 6: Convergence
+
+- [ ] T015 Write and register the Edit-screen contrast walk `tests/gui/test_edit_contrast_walk.cpp` as `backlog.r8_287.ac01` (labels tier_gate; light, dark and high-contrast themes at default and largest text scale; drawn colours after polish; 4.5:1 / 3:1 targets; disabled exempt and listed; empty walk fails; planted grey-on-grey label PF-1 named) — none of it exists at fc642405e1, per FR-001, FR-002, FR-003, SC-001, SC-005 (missing)
+- [ ] T016 Add the "## Surfaces" section, the per-surface Narrator, high-contrast and Axe.Windows scripts (NR6.., HC4.., AX1..; no URL) and their Expected announcements rows to docs/lab/engineering/rounds/round3/evaluation/accessibility-review.md, per FR-004, FR-005, FR-007, FR-008, SC-002, SC-003, SC-004 (missing)
+- [ ] T017 Add the Surfaces rule and the PF-3/PF-4 self-test cases to tools/repo_check/checks/accessibility_review.cpp (kSections and kScripts still list only the MG-540 sections and NR1..NR5, HC1..HC3 at lines 35-39) and register `backlog.r8_287.ac02` in tests/repo_check/batches/r6-271.cmake, per FR-006, SC-005 (missing)
+- [ ] T018 Fix each real failing pair the new walk finds (src/gui style sheets first; any token change stated with its fixture hash), per FR-002, SC-001 (missing)

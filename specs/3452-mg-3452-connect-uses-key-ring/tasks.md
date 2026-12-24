@@ -22,3 +22,9 @@
 T001-T005 in one file in order; T006 last.
 
 Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).
+
+## Phase 4: Convergence
+
+- [ ] T007 Add test cases to tests/qt/test_real_validation_connect.cpp for a ring with no usable key and a ring ledger that cannot be opened: exit non-zero, claude.error_code keyring.no_usable_key / keyring.unavailable, requests 0 per FR-005 (missing)
+- [ ] T008 Check in connectUsesKeyRing that the share's spend file is unchanged after a key-ring connect, besides the ledger's keys per FR-006 (partial)
+- [ ] T009 Check in connectUsesKeyRing that the command's stdout and stderr hold no key text per SC-002 (partial)

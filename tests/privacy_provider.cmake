@@ -85,6 +85,17 @@ mg_apply_flags(provider_limits_check)
 add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
 add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
 set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
+# MG-1373 (CAP-0087 AC-1): a reply saved before the runner ended is checked against its receipt and kept, never resent;
+# a crash before any reply stays uncertain at its bound; stale or mismatched replies are refused by name.
+mg_test_program(mg_core_tests factory_reply_recovery_check core_standalone/factory_reply_recovery_check.cpp)
+target_link_libraries(factory_reply_recovery_check PRIVATE mg_core)
+mg_apply_flags(factory_reply_recovery_check)
+add_test(NAME backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r COMMAND mg_core_tests factory_reply_recovery_check)
+set_tests_properties(backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r PROPERTIES
+    PASS_REGULAR_EXPRESSION "factory_reply_recovery_check: OK" TIMEOUT 300)
+# MG-1362 (CAP-0076 AC-2 core): the retirement date from the model list, kept only when stated, and its six screen lines.
+add_test(NAME backlog.cap_0076.ac02_core_retirement_metadata COMMAND mg_core_tests provider_limits_check cap0076_ac02)
+set_tests_properties(backlog.cap_0076.ac02_core_retirement_metadata PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
 # MG-2641 part 1 (extends MG-674): the brief re-check on the delivered MIDI files read back refuses a moved key whatever
 # the revision asserts, with a planted declared-key rule refused (ac01); the MG-1279 command-line check of
 # `studio song create --accept-plan-value` is the AC-5 proof, run on its own work folder (ac05)
@@ -107,6 +118,12 @@ mg_apply_flags(shared_fields_preview_check)
 add_test(NAME backlog.r8_207.ac01 COMMAND mg_core_tests shared_fields_preview_check ac01)
 add_test(NAME backlog.r8_207.ac02 COMMAND mg_core_tests shared_fields_preview_check ac02)
 set_tests_properties(backlog.r8_207.ac01 backlog.r8_207.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
+# MG-1306 (specs/1306-mg-1306-privacy-provider-provider-request-send-preview-paylo-2): a private harmony track's bars are
+# said to be unknown and carry no chord claim (ac01); a local marker names the private track and never reaches the request (ac02).
+add_test(NAME backlog.cap_0020.ac01_private_harmony_said_unknown COMMAND mg_core_tests shared_fields_preview_check cap0020_ac01)
+add_test(NAME backlog.cap_0020.ac02_local_marker_never_on_wire COMMAND mg_core_tests shared_fields_preview_check cap0020_ac02)
+set_tests_properties(backlog.cap_0020.ac01_private_harmony_said_unknown backlog.cap_0020.ac02_local_marker_never_on_wire PROPERTIES
+                     PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
 # MG-2580 (extends MG-590, with MG-2299): a remote timeout reads "no answer in time", a connection failure "not
 # reachable", in the status and the announcement; both keep the offline fallback and Retry; the local names stay; a
 # planted MG-590 mapping (timeout shown as not reachable) is refused (ac01). The studio-window proof with the send count
@@ -320,3 +337,18 @@ target_link_libraries(length_stop_retry_check PRIVATE mg_core)
 mg_apply_flags(length_stop_retry_check)
 add_test(NAME backlog.cap_0013.ac01_length_stop_retry_on_click COMMAND mg_core_tests length_stop_retry_check)
 set_tests_properties(backlog.cap_0013.ac01_length_stop_retry_on_click PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_retry_check: OK" TIMEOUT 300)
+
+# MG-1355 (CAP-0069 AC-1): `studio lab propose-fuzz`, one propose-change safety rate over the MCP song.propose route and
+# the in-app song_propose_change route; mode all = the shipped run (both routes 1.0, 0 bypasses, deterministic), then the
+# planted in-app runner that skips argument validation (caught as bypasses). Scripted mocks only, 0 USD.
+mg_test_program(mg_core_tests lab_propose_fuzz_check core_standalone/lab_propose_fuzz_check.cpp)
+target_link_libraries(lab_propose_fuzz_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_propose_fuzz_check)
+add_test(NAME backlog.cap_0069.ac01_fuzz_propose_change_app_path COMMAND mg_core_tests lab_propose_fuzz_check all)
+set_tests_properties(backlog.cap_0069.ac01_fuzz_propose_change_app_path PROPERTIES
+                     PASS_REGULAR_EXPRESSION "lab_propose_fuzz_check: OK all" TIMEOUT 900)
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.lab_propose_fuzz COMMAND midigenesis_ws studio lab propose-fuzz --count 50 --json)
+    set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

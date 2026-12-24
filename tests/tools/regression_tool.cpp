@@ -1,5 +1,6 @@
 // MG-288 musical regression library tool (links mg_core only; Qt-free, network-free).
 //   regression_tool check <repo>                      recompute; compare with the highest tests/fixtures/regression/library_vN.txt;
+//                                                     library_v6.txt is checked too, by the rule before MG-3844;
 //                                                     evaluate contrasts, intentional exceptions and by-reference pins
 //   regression_tool check-file <repo> <pins>          same against an explicit pin file
 //   regression_tool report <repo>                     print computed pins, contrasts and exception outcomes
@@ -209,8 +210,13 @@ double landscape(const Composition& c) {  // deterministic score: lead notes nea
     return n ? s / n : 0.0;
 }
 
+// MG-3844: pins up to version 6 were made by the rule of their time, in which a theme may sound below its track's entry energy.
+constexpr int kLastPinsBeforeThemeEntry = 6;
+bool g_themeBelowEntryEnergy = false;
+
 gen::ComposeRequest shortRequest(std::uint64_t seed) {
     gen::ComposeRequest r;
+    r.themeBelowEntryEnergy = g_themeBelowEntryEnergy;
     r.preset = "synthwave";
     r.form = "intro:4,verse:8,chorus:8,outro:4";
     r.seed = seed;
@@ -476,7 +482,10 @@ int runCheck(const fs::path& repo, const fs::path& pinPath) {
     std::printf("checking against %s (version %d, %s, reason: %s)\n", pinPath.filename().string().c_str(), pins->version, pins->date.c_str(), pins->reason.c_str());
     Computed c;
     std::string err;
-    if (!computeAll(repo, c, {}, err)) { std::printf("ERROR %s\n", err.c_str()); return 1; }
+    g_themeBelowEntryEnergy = pins->version <= kLastPinsBeforeThemeEntry;
+    const bool computed = computeAll(repo, c, {}, err);
+    g_themeBelowEntryEnergy = false;
+    if (!computed) { std::printf("ERROR %s\n", err.c_str()); return 1; }
     auto mm = compare(pins->lines, c.lines);
     for (const auto& m : mm) std::printf("%s\n", m.c_str());
     std::set<std::string> cats;
@@ -495,6 +504,23 @@ int runCheck(const fs::path& repo, const fs::path& pinPath) {
     std::printf("regression: OK cases=%zu case_categories=%zu pins=%zu contrasts=%zu contrast_categories=%zu exceptions=%d references=%d version=%d\n",
                 c.metrics.size(), caseCats.size(), c.lines.size(), list.size(), cats.size(), et, rt, pins->version);
     return 0;
+}
+
+// The last pins of the old rule still hold when that rule is asked for. Says OK only when they do.
+bool oldPinsHold(const fs::path& repo) {
+    const fs::path path = repo / kPinDir / ("library_v" + std::to_string(kLastPinsBeforeThemeEntry) + ".txt");
+    auto pins = loadPins(path);
+    if (!pins) return false;
+    Computed c;
+    std::string err;
+    g_themeBelowEntryEnergy = true;
+    const bool computed = computeAll(repo, c, {}, err);
+    g_themeBelowEntryEnergy = false;
+    if (!computed) { std::printf("ERROR %s\n", err.c_str()); return false; }
+    const auto mm = compare(pins->lines, c.lines);
+    for (const auto& m : mm) std::printf("%s (%s)\n", m.c_str(), path.filename().string().c_str());
+    if (mm.empty()) std::printf("%s holds by the rule of its time (%zu pins)\n", path.filename().string().c_str(), c.lines.size());
+    return mm.empty();
 }
 
 std::string today() {
@@ -672,6 +698,7 @@ MG_TEST_MAIN_ARGS(regression_tool, int argc, char** argv) {
     if (a[0] == "check" && a.size() == 2) {
         const int v = latestVersion(repo / kPinDir);
         if (v == 0) { std::printf("ERROR no pin file in %s\n", (repo / kPinDir).string().c_str()); return 1; }
+        if (v > kLastPinsBeforeThemeEntry && !oldPinsHold(repo)) { std::printf("regression: FAILED the older pins\n"); return 1; }
         return runCheck(repo, repo / kPinDir / ("library_v" + std::to_string(v) + ".txt"));
     }
     if (a[0] == "check-file" && a.size() == 3) return runCheck(repo, a[2]);

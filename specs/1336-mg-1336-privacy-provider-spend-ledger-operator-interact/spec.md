@@ -40,6 +40,18 @@ approvals.
   (`mg.spend_lane_manifest/1`) from its own attempt records; the reconcile command never derives it from the spend
   ledger, so the two sources stay independent. Tests use synthetic manifests.
 
+### Session 2026-12-23
+
+- Q: Which requirements does the Traceability list owe for exit codes, input hashes, the policy and the settlement map?
+  → A: The independent reader's repair (reader aa4d, requirements.md R13): a Traceability line maps them to FR-011,
+  FR-012, FR-016 and FR-017 and to the planted fixtures of US1-US4 and the other-hash policy Edge Case.
+- Q: Which choices did the implementation make where this spec was silent? → A: Reversible defaults of the build
+  agent, recorded here: two more finding codes, `spend.duplicate_request` (one request name on more than one ledger
+  request) and `spend.usage_unsettled` (an unanswered or refused request with reported usage); report fields
+  `reserved_remainder_micros`, `unnamed`, `policy`, `provider_read_utc` and `unit_micros`; a usage row whose lane differs
+  from the ledger pot is refused `spend_reconcile.usage_invalid`; in the tariff only `batch_tier` may carry a factor
+  other than 1/1; the mismatch exit (5) carries the code `spend_reconcile.mismatch`.
+
 ## Who does what
 
 - **Operator-run, never done by an agent**: running a paid lane, and reading the provider's own usage or billing page
@@ -248,6 +260,9 @@ subtotals.
 - AC-1 → User Story 1, FR-002..FR-004, SC-001, SC-002. AC-2 → User Story 2, FR-005..FR-007. AC-3 → User Story 3,
   FR-005, FR-006, FR-009, FR-010, SC-003. AC-4 → User Story 4, FR-008. Safety and old route → FR-001, FR-013..FR-015,
   SC-004.
+- Exit codes, input hashes, policy registration and the settlement map → FR-011, FR-012, FR-016, FR-017, checked by
+  the planted fixtures of US1-US4 (every report records the input SHA-256s, tariff date and policy hash) and the Edge
+  Case of a policy with another hash.
 
 ## Assumptions
 

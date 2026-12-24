@@ -11,6 +11,7 @@
 #include <QGuiApplication>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDebug>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileInfo>
@@ -40,6 +41,7 @@
 #include "keys_panel.h"
 #include "panels.h"
 #include "midigenesis/ai/model_names.h"
+#include "midigenesis/shell/recovery.h"
 #include "reasoning_verdict_text.h"
 #include "typed_again.h"
 #include "typed_limit.h"
@@ -1371,9 +1373,16 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     if (!r.ok) {
         const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
         const QString msg = QString::fromStdString(r.failure.message);
+        const auto& known = mg::shell::knownRecoveryCodes();
         if (r.failure.code.rfind("budget.persistent", 0) == 0)  // MG-4287
             setLastCheck(tr("Not sent: the request could not be entered in the song's cost record; nothing was sent."));
-        else setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
+        else if (r.failure.code.rfind("net.", 0) == 0 && std::find(known.begin(), known.end(), r.failure.code) != known.end()) {
+            // MG-3461: a network refusal reads the recovery catalogue's cause and action (fixed text: no address, key or
+            // payload); the code goes on the line, the transport's own text only to the log.
+            setLastCheck(tr("Failed: %1 (%2)").arg(QString::fromStdString(mg::shell::recoveryText(mg::shell::recoveryMessage(r.failure.code))),
+                                                  QString::fromStdString(r.failure.code)));
+            qInfo().noquote() << "Provider check:" << QString::fromStdString(r.failure.code) << msg << name;
+        } else setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
         return Outcome::Failed;
     }
     const QString reply = QString::fromStdString(r.text).left(40);

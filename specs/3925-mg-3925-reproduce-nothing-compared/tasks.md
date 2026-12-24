@@ -22,3 +22,7 @@
 ## Dependencies
 
 T001-T004 are in the WIP commit; T005 needs T001-T004; T006 needs T005; T007 needs T006. Code tasks are ticked only after T006 passes.
+
+## Phase 3: Convergence
+
+- [ ] T009 Run evidence.run_all_reproduce_nothing_compared and evidence.run_all_skipped_counts_reported and evidence.r7_reproduce (all labelled full, so left out of the fast gate) in a recorded gate step, or move them out of the full list in tests/gate_scope.cmake, so every FR and SC of this id has a passed gate test per FR-001..FR-006, SC-001..SC-003 (partial)

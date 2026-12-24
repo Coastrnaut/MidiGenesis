@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-008 had no criterion; SC-001 now says no entry holds more than code, lines, count and unit; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-008 is in SC-001 (\"no entry holds more than code, lines, count and unit\"); FR-003/009 US1-1, SC-001; FR-005 SC-003; FR-006 SC-004; FR-007 US3-2, SC-005.
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Seeing the remark, no effect on the song, songs without one (spec.md:44-104).
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; no core.factory_marks_* or cli.factory_marks* test in gate 1's log
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): after gate 2; no core.factory_marks_* or cli.factory_marks* test in gate 1's log (reader tick01, 2026-12-24: right)
 - [x] No implementation details leak into specification -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): as the first box; repaired; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box; I searched spec.md for source names and found none.
 
 ## Notes

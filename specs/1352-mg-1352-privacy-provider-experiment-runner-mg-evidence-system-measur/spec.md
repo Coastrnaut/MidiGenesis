@@ -31,6 +31,13 @@ approvals.
 - Q: What are the exit codes? → A: 0 classified, 5 a request sent after a content refusal, 7 refused input (damaged,
   missing stop reasons, sealed path), 3 unreadable, 2 usage.
 
+### Session 2026-12-23
+
+- Q: How does User Story 2 order the song outcomes, and which 13 request kinds does SC-001 count? → A: The independent
+  reader's repair (reader aa4d, requirements.md R06): US2 follows FR-004's priority order (refusal, then output problem,
+  then provider failure, then uncertain, then completed) whatever the order of the requests; SC-001 lists its 13 kinds
+  and the expected count per class.
+
 ## Background
 
 Studies count how often the model refused to write a song. A refusal is the model's own signal: an answered request
@@ -74,8 +81,9 @@ refusal. A request stopped before sending (cap, pause, consent) is "not sent". E
 ### User Story 2 - Each song gets the right outcome (Priority: P1)
 
 The researcher asks what happened to each song (one run of the paid client is one song). A song whose record holds a
-content refusal is `stopped_by_refusal`. A song with an output problem and no refusal is `repair_route`. A song whose
-first problem is a provider failure is `provider_failure`. A song with none of these is `completed`. The record must
+content refusal is `stopped_by_refusal`; otherwise one with an output problem is `repair_route`; otherwise one with a
+provider failure is `provider_failure`; otherwise one with an uncertain request is `uncertain`; otherwise `completed`
+(FR-004's priority order, whatever the order of the requests in the record). The record must
 also show that a refusal really stopped the song: a request sent after a content refusal makes the classification fail.
 
 **Why this priority**: "only signalled refusals stop the song, others go to repair".
@@ -148,8 +156,12 @@ also show that a refusal really stopped the song: a request sent after a content
 
 ### Measurable Outcomes
 
-- **SC-001**: On a planted record with one request of each kind (13 kinds), 13 of 13 land in the expected class, and 0
-  failed requests are counted as content refusals.
+- **SC-001**: On a planted record with one request of each kind (13 kinds: answered with stop reason `end_turn`, answered
+  with `tool_use`, stop reason `refusal`, the local route's `content_filter`, HTTP 500, 529, 429 and 401, a timeout with
+  no status, an answer cut at the output limit, an answer that could not be parsed, an unknown stop reason, and a
+  request refused by the cap before sending), 13 of 13 land in the expected class (2 `content_refusal`, 5
+  `provider_failure`, 3 `output_problem`, 1 `not_sent`, 2 `answered`), and 0 failed requests are counted as content
+  refusals.
 - **SC-002**: On 5 planted songs (one per outcome) the outcomes are 5 of 5 right and the refusal rate is exactly 1/5.
 - **SC-003**: A planted song with a request after a refusal fails and names the position.
 - **SC-004**: Tests make 0 outbound connections and start 0 provider processes.

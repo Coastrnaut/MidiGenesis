@@ -8,6 +8,7 @@
 #include <filesystem>
 
 #include "studio_core.h"
+#include "studio_toolsafety.h"  // MG-1355: addLabProposeFuzzCommand
 
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
@@ -255,6 +256,7 @@ void addBuiltinCommands(Registry& r) {
     addMotifCommands(r);     // MG-4151
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
+    addLabProposeFuzzCommand(r);  // MG-1355 (src/mcp/studio/studio_lab_propose_fuzz.cpp, declared in studio_toolsafety.h)
     addTheoryCommands(r);    // MG-757
     addHarmonyNotesCommand(r);  // MG-3320
     addSongMeasureCommands(r);  // MG-1647..1649

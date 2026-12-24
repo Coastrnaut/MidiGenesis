@@ -90,7 +90,7 @@ std::string runReplies(SongSessionPlanner& planner, const PlanDraft& base, std::
     return a.attempt;
 }
 
-const char* kBad1 = "MGL 1\nCOMPOSITION \"Broken\"\nTEMPO 100\nSECTION A EIGHT BARS\nTRACK LEAD { ENGINE nope_engine; ROLE LEAD }\n";
+const char* kBad1 = "MGL 1\nCOMPOSITION \"Broken\"\nTEMPO 100\nSECTION A EIGHT BARS\nFOOBAR 3\nTRACK LEAD { ENGINE nope_engine; ROLE LEAD }\n";
 const char* kBad2 = "MGL 1\nSECTION\n";
 }  // namespace
 

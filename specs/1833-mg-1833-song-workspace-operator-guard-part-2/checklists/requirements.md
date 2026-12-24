@@ -17,7 +17,7 @@
 - [x] Requirements are testable and unambiguous — FR-001..FR-006 each name a checkable outcome (Functional Requirements).
 - [x] Success criteria are measurable — SC-001..SC-003 are counts and byte equality (Measurable Outcomes).
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-003 name fixtures, drifts and verdicts only (Measurable Outcomes).
-- [x] All acceptance scenarios are defined — Story 1 has two and Story 2 five Given/When/Then (Acceptance Scenarios).
+- [ ] All acceptance scenarios are defined (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
 - [x] Edge cases are identified — Edge Cases: missing wire log, malformed input, secrets, mock models, song kinds, no program start.
 - [x] Scope is clearly bounded — Input reading and Assumptions bound the scope (run finish hook out of scope).
 - [x] Dependencies and assumptions identified — Assumptions name fixtures, input sources, test name and the research confirmation (Assumptions).

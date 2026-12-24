@@ -32,6 +32,13 @@ approvals.
   whether or not the answer was usable (MG-1293 no-answer length stops included). An answer with no reported stop
   reason counts as `stop_unknown`, never as truncated.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: Does the MG-678 cap-hit output alone also carry the scope statement? → A: No; the combined counters output carries
+  the statement; the MG-678 cap-hit output alone is unchanged (FR-007, US3 AS2).
+
 ## Background
 
 MG-678 added three budget measurements: cap hits per call class, a plan precheck that compares a multi-call plan's
@@ -181,8 +188,9 @@ the counts match exactly.
   brief); `missing` makes the form `incomplete`.
 - **FR-006**: The section-order finding MUST NOT change the existing three fields or their order (sections, length,
   tempo); it is reported beside them, so MG-678 results and tests stay unchanged where order matches or is not stated.
-- **FR-007**: Every form result and the counters' output MUST carry a fixed scope statement: what is checked and what
-  is not established (human-referenced soft bands, genre soft ranges, musical quality).
+- **FR-007**: Every form result and the combined counters output MUST carry a fixed scope statement: what is checked and
+  what is not established (human-referenced soft bands, genre soft ranges, musical quality); the MG-678 cap-hit output
+  alone is unchanged.
 - **FR-008**: The budget ledger MUST count, per call class, sent attempts, truncations (stop reason max tokens, usable answer or not) and
   stop-unknown answers (no stop reason reported), readable as data and as JSON with sorted keys, labels and counts only.
 - **FR-009**: The MG-678 retry rule MUST stay unchanged (no automatic resend of uncertain or ambiguous failures);
