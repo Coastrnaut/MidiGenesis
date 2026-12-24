@@ -171,7 +171,7 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
 - **FR-009**: Ask over Claude Code MUST show an answer with no reported ending together with the notice T5 **(waits for the
   owner's yes)**; a cut-off answer is covered by FR-004. Plant P9: drop the notice → new `askNoStopReasonMarked`
   (test_verb_reply_kept) red.
-- **FR-010**: The song factory MUST classify an ok reply with no reported ending whose text has no END OF SONG line as
+- **FR-010**: The song factory MUST classify an ok reply whose Claude Code stream reported no ending, and whose text has no END OF SONG line, as
   `truncated` / `held`, with the next-step text T6 **(waits for the owner's yes)**. Plant P10: drop the rule → new no-stop-reason
   cut-chart case in `factory_run_check` red.
 - **FR-011**: The provider tool loop MUST treat a turn with no reported ending like end_turn when it has no tool calls, and fail

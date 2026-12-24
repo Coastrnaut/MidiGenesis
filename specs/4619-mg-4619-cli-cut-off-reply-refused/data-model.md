@@ -44,5 +44,5 @@ unchanged.
 
 ## Factory outcome
 
-New path into the existing class `truncated` / state `held` for a reply with no reported ending and no END OF SONG line, with
+New `StreamFacts.stopReasonInferred` (bool, from the cell's raw stream). New path into the existing class `truncated` / state `held` for a reply whose stream reported no ending and no END OF SONG line, with
 next text T6 (FR-010).

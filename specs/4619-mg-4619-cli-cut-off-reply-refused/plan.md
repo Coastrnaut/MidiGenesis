@@ -69,7 +69,7 @@ Post-design re-check: unchanged, pass.
 | FR-007 | `include/midigenesis/ai/verbs.h` `VerbCheck` (new `cutOff`), set in `src/ai/verb_reply.cpp` Create; check in `src/orchestration/sentence_song.cpp:262` before the commit at :271 | outcome `cut_off`, code `proof_e.reply_cut_off`, T3, `endRun`, no commit, no repair |
 | FR-008 | `include/midigenesis/orchestration/chart_patch.h` `Dispatch` (new `stopReported`, default true); set in `src/gui/brief_editor.cpp:700-730`; check in `src/orchestration/chart_repair.cpp` after :432 | stop not reported and reply block length < sent block length → `refuseAttempt("chart.repair.reply_cut_off", T4)` |
 | FR-009 | `src/gui/ai_verb_panel.cpp` Ask branch (after :706) | `stopReasonInferred` → append T5 below the answer |
-| FR-010 | `src/ai/factory/factory_run.cpp` `classify` (:270-280) | ok + `stopReasonRaw` empty + no `END OF SONG` line → `{"truncated","held","",T6}` |
+| FR-010 | `src/ai/factory/factory_run.cpp` `StreamFacts` + `classify` (:270-280, :1221) | ok + stream facts say not reported + no `END OF SONG` line → `{"truncated","held","",T6}`; planted answers with no stream are unchanged |
 | FR-011 | `src/ai/provider/toolloop.cpp:162` | add `case StopReason::None:` next to EndTurn/StopSequence |
 | FR-012 | all of the above | no new send call on any refusal; tests count fake CLI calls |
 | FR-013 | `cli_studio_route.cpp`, `sentence_song.cpp`, `chart_repair.cpp` | records hold codes, hashes and stop reasons only |

@@ -45,7 +45,7 @@ invoker, not the stop reason. The task T005 re-checks this with grep.
   block's read length with the sent block's. With a reported stop, the transport has already failed max_tokens and context
   replies (`brief_editor.cpp:727` maps `!ok` to `Failed`).
 - **D7 Ask (FR-009)**. Shown with notice T5 when no stop was reported; refused through FR-004 when cut.
-- **D8 Factory (FR-010)**. "Not reported" is `stopReasonRaw.empty()`. `StopReason::Unknown` is a reported but new value and is
+- **D8 Factory (FR-010)**. "Not reported" comes from the cell's stream facts (a new `stopReasonInferred` in `StreamFacts`), not from `stopReasonRaw.empty()`. Planted test answers carry no stop reason and no stream (`factory_run_check.cpp:110-116`, :210), so a raw-value rule would flip them to `truncated`. `StopReason::Unknown` is a reported but new value and is
   left as today.
 - **D9 Tool loop (FR-011)**. `toolloop.cpp:162` falls to `default` → `tool.protocol` for `None`. With D1, every
   no-stop CLI loop turn would then fail, so `None` joins EndTurn/StopSequence.
