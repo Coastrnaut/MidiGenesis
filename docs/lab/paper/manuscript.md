@@ -1251,29 +1251,7 @@ It does not measure musical quality, and nobody listened to the songs for it.
 **Slot H. Not run or not estimable.** 17 of the 42 entries have no result: 7 not run and 10 not estimable. None of
 them is counted as zero, as a pass or as "no effect".
 
-| Entry | Status | Reason | Source |
-|---|---|---|---|
-| E15 | not run | Attempted four times. The two full attempts completed every step, but the evidence bundle was too large for the archive format the frozen tool writes, so no result file exists. The engineering load during the last attempt did not cause it | items 65, 69; folders E15-r3, E15-r4 |
-| E26 | not run | Never started: the registered reproduction check needs live sub-runs over a set that includes sealed entries. Nothing follows from it about reproduction | item 54; rulings §97, §98 |
-| E32 | not run | The analysis step stopped on a value it could not write (`analysis_error`); part 2 was declared not run before the freeze | items 29, 46; result `48cd079c` |
-| E43 | not run | `holdout_sealed`, declared before the runs | OD-R8-1 |
-| E44 | not run | The analysis step reached its 900 s limit after all 481 recorded calls had finished (`analysis_error`); the one permitted rerun timed out as well. Final | item 49; rulings §79; result `765a83c4` |
-| E52 | not run | The registered validity guard found 10 clusters and the method needs at least 12. A design fault: the plan never had enough clusters | item 67; result `94e056d3` |
-| E63 | not run | `holdout_sealed`, declared before the runs | OD-R8-1 |
-| E13, E56, E57, E58 | not estimable | 14 recorded source files are missing; whole entry | items 23, 42; results `c9aa16df`, `33b6fbf4`, `40bf0487`, `10d66f77` |
-| E14 | not estimable | 21 of 21 cells not observed: the build has no setting for the policy under test | result `b31bd475` |
-| E29 | not estimable | 0 of 24 briefs gave a difference; at least 5 were needed | result `01107098` |
-| E31 | not estimable | The registered link detector is not in the build | result `1de460ed` |
-| E35 | not estimable | Incomplete census: `song.propose_change` was not tested on the in-app path. For the other 96 of 97 tools (26,400 inputs on the two paths, 20,547 of them invalid) no invalid input was accepted (described only; what counts as invalid was decided by a second checker built into the same program, not by the separate Python one that was registered) | result `c100dc4e` |
-| E46 | not estimable | Void by its own rule: stages of the timing benchmark failed, all on projects with 16 melodic tracks, one more than the product allows, so no slope was fitted | result `f565fd60` |
-| E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing. Cause found on 2026-12-22: the analysis counted none of the 240 passages per rule built to catch false alarms (Section 8.2). Of the 72 song versions for the comparison on whole songs, the program refused 57 (27 not in 4/4, 30 with overlapping notes in one voice), so that part rests on 5 of 24 songs | result `11c76f3a` |
-
-*Parts of entries with no result.* The recorded-corpus parts of E02 (strata S1 and S2), E04 (regenerated negative
-source), E07, E29 and E59 are not estimable, and E48's stored-critique part was not run (item 42). E41's part on the 24 songs was not run either. In E31, arms B
-and C are identical by construction, so the comparison of a shared bible with independent songs cannot be made.
-E31's order percentile and relation checks for arm A and its diversity check have no source, also where the summary
-file writes 0. The second cadence option of E17 and the checks behind the guards of E10 and E59 were not computed. A
-part not run is not counted as an exclusion unless registered as one.
+Not run: E15, E26, E32, E44 and E52, and E43 and E63 (`holdout_sealed`). Not estimable: E13, E14, E29, E31, E35, E46, E51, E56, E57 and E58. The reason for each, and the parts of other entries that have no result, are in technical report Section 7.9.
 
 ### 6.3 Disclosures
 
