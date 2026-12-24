@@ -76,6 +76,7 @@
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/part_clip.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/harmonize.h"
@@ -159,6 +160,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                        "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
+        {"part-clip", {{"part", "section", "start-bar", "lead-in", "tail", "dir"}, {}}},  // MG-3482
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
@@ -191,7 +193,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"aliases", {{"resolve", "check-page"}, {"scope", "profiles", "page"}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out", "key", "chords", "fit-parent",
-                      "dialect", "section", "lane", "fit-report"}, {"strict"}}},
+                      "dialect", "section", "lane", "fit-report", "response-role"}, {"strict", "response"}}},
         {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
         {"pipeline", {{"seed", "project", "out", "one-note-riff"}, {"json", "guard-pad-bass", "no-guard-pad-bass"}}},
     };
@@ -303,6 +305,7 @@ const char* usageText() {
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis preview ID --response [--bars N] | preview --response-role ROLE [--bars N]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -314,6 +317,7 @@ const char* usageText() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
+                 "  midigenesis part-clip FILE.mgproj|FILE.mid --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR   (MG-3482: one part of one section as a named clip, NAME.mid and an audition NAME.wav with that part alone)\n"
                  "  midigenesis kick-lock SONG.mid|SONG.mgproj|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT.mid|OUT.mgproj|OUT.mgchart\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
@@ -2112,6 +2116,41 @@ int cmdBassLag(const Args& a) {
     return 0;
 }
 
+// MG-3482: one part of one section as a named MIDI clip and an audition sound file (exporter::makePartClip). The song is
+// only read; every refusal writes nothing. Contract: specs/3482-mg-3482-part-clip-and-bounce/contracts/part-clip.md.
+int cmdPartClip(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("part") || (!a.has("section") && !a.has("start-bar")) || a.get("dir").empty())
+        return fail(2, "part-clip needs SONG --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR");
+    exporter::PartClipRequest q;
+    q.part = a.get("part");
+    q.section = a.get("section");
+    if (a.has("start-bar")) {
+        auto v = cli::wholeOption("start-bar", a.get("start-bar"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(v) < 1 || std::get<long long>(v) > 100000) return fail(2, "--start-bar must be 1..100000");
+        q.startBar = static_cast<int>(std::get<long long>(v));
+    }
+    if (a.has("lead-in") && !parseReal(a.get("lead-in"), q.leadInSeconds)) return fail(2, "--lead-in needs a number of seconds, not '" + a.get("lead-in") + "'");
+    if (a.has("tail") && !parseReal(a.get("tail"), q.tailSeconds)) return fail(2, "--tail needs a number of seconds, not '" + a.get("tail") + "'");
+    std::error_code ec;
+    if (!std::filesystem::is_directory(pathFromUtf8(a.get("dir")), ec)) return fail(3, "--dir '" + a.get("dir") + "' is not an existing folder");
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    auto clip = exporter::makePartClip(loaded.value(), q);
+    if (!clip) return fail(5, "[" + clip.error().code + "] " + clip.error().message + "; nothing was written");
+    auto files = exporter::writePartClip(clip.value(), a.get("dir"));
+    if (!files) return fail(6, "[" + files.error().code + "] " + files.error().message);
+    const auto& c = clip.value();
+    const std::size_t notes = c.clip.tracks.empty() ? 0 : c.clip.tracks.front().notes.size();
+    char secs[32];
+    std::snprintf(secs, sizeof secs, "%.3f", c.sectionSeconds);
+    std::cout << "part_clip name=\"" << c.name << "\" notes=" << notes << " section_seconds=" << secs
+              << " audio_frames=" << c.audio.frames() << "\n"
+              << "midi: " << files.value().midi << "\n"
+              << "wav: " << files.value().wav << "\n";
+    return 0;
+}
+
 // MG-3762: the kick/bass lock as an edit on an existing song (gen::lockBassToKick). Input .mid/.mgproj (song opener) or
 // .mgchart with --dialect; output by extension: .mid, .mgproj, or .mgchart through the whole-song importer (needs
 // --dialect). Refusals write nothing. Contract: specs/3762-mg-3762-kick-bass-lock-edit/contracts/kick-lock-cli.md.
@@ -3361,7 +3400,53 @@ int cmdAdditiveCompare(const Args& a) {
     return 0;
 }
 
+// MG-3024: `preview ID --response` and `preview --response-role ROLE` print the strategy response
+// (mg.strategy_response/1): each setting at its minimum and maximum and seeds 2-4 against the default run, with a
+// flat | responsive | unknown verdict. Only --bars may go with them; nothing is written.
+int previewResponse(const Args& a) {
+    for (const char* other : {"out", "manifest", "param", "seed", "pins", "role", "start-bar", "key", "chords", "fit-parent", "dialect", "section", "lane", "fit-report"})
+        if (a.has(other)) return fail(2, std::string("[cli.usage] --response and --response-role take only --bars, not --") + other + " (the sweep starts from the defaults and writes nothing)");
+    if (a.has("response") && a.has("response-role")) return fail(2, "[cli.usage] give either --response ID or --response-role ROLE");
+    int bars = 8;
+    if (a.has("bars")) {
+        auto v = cli::wholeOption("bars", a.get("bars"), a.has("strict"), nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        bars = static_cast<int>(std::clamp(std::get<long long>(v), -1LL, 1LL << 20));
+    }
+    const gen::Context fx = gen::catalogFixtureContext();
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    if (a.has("response")) {
+        if (a.positional.size() != 1) return fail(2, "[cli.usage] preview ID --response needs one strategy id");
+        auto r = gen::strategyResponse(a.positional[0], fx, bars, reg);
+        if (!r) return fail(5, "[" + r.error().code + "] " + r.error().message);
+        std::cout << gen::strategyResponseJson(r.value()).dump(1) << "\n";
+        return 0;
+    }
+    if (!a.positional.empty()) return fail(2, "[cli.usage] preview --response-role ROLE takes no strategy id");
+    auto role = roleFromName(a.get("response-role"));
+    if (!role) {
+        std::string known;
+        for (int k = 0; k <= static_cast<int>(TrackRole::Other); ++k) known += (known.empty() ? "" : ", ") + roleName(static_cast<TrackRole>(k));
+        return fail(5, "unknown role '" + a.get("response-role") + "'; known roles: " + known);
+    }
+    gen::StrategyQuery q;
+    q.role = role.value();
+    Json list = Json::array();
+    for (const auto& s : gen::findStrategies(reg, q)) {
+        auto r = gen::strategyResponse(s.id, fx, bars, reg);
+        if (!r) return fail(5, "[" + r.error().code + "] " + s.id + ": " + r.error().message);
+        list.push(gen::strategyResponseJson(r.value()));
+    }
+    Json doc = Json::object();
+    doc["schema"] = gen::kStrategyResponseSchema;
+    doc["role"] = roleName(role.value());
+    doc["strategies"] = list;
+    std::cout << doc.dump(1) << "\n";
+    return 0;
+}
+
 int cmdPreview(const Args& a) {
+    if (a.has("response") || a.has("response-role")) return previewResponse(a);
     if (a.positional.size() != 1) return usage();
     gen::PreviewRequest r;
     r.strategy = a.positional[0];
@@ -3883,6 +3968,7 @@ int runMain(int argc, char** argv) {
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
+        if (cmd == "part-clip") return cmdPartClip(a);
         if (cmd == "kick-lock") return cmdKickLock(a);
         if (cmd == "harmonize") return cmdHarmonize(a);
         if (cmd == "restyle") return cmdRestyle(a);

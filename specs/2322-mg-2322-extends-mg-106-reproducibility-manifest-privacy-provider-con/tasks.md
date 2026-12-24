@@ -52,3 +52,7 @@ Parallel: T011 with any US1 task; T005 and T006 touch different files [can overl
 
 MVP is US1 (AC-1). US2 delivers AC-2 with no product code change. Split: the studio provider panel and export dialog
 display of the support record (src/gui) needs a new id in the studio window slot.
+
+## Phase 6: Convergence
+
+- [ ] T015 Fill the plan Results from the gate run of backlog.r8_049.ac01/ac02 and governance.interface_index, per T014 (partial)

@@ -17,6 +17,11 @@ set_tests_properties(daw.reaper_schema2_exact daw.reaper_schema1_unchanged PROPE
 mg_test_program(mg_core_tests daw_checklist_record_check core_standalone/daw_checklist_record_check.cpp)
 target_link_libraries(daw_checklist_record_check PRIVATE mg_core)
 mg_apply_flags(daw_checklist_record_check)
+add_test(NAME governance.daw_checklist_record COMMAND mg_core_tests daw_checklist_record_check
+    "${MG_DAW_TESTS}/records/reaper-import-2026-12-01.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../docs/guides/professional.md")
+set_tests_properties(governance.daw_checklist_record PROPERTIES TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "daw_checklist_record_check: OK")
 
 # MG-1089 (Round 8 F22-2): pack and clip placement check. mg_oracle_daw_pack is an oracle-family program (oracle SMF and
 # JSON readers only), so governance.oracle_independence lists it. MidiGenesisOracles has an include guard.

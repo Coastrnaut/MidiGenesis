@@ -698,6 +698,15 @@ target_link_libraries(musicxml_voices_check PRIVATE mg_core)
 mg_apply_flags(musicxml_voices_check)
 add_test(NAME core.musicxml_voices COMMAND mg_core_tests musicxml_voices_check)
 set_tests_properties(core.musicxml_voices PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_voices_check: OK")
+# MG-3335: two MIDI files compared in layers (metadata and notation seen; notes, timing, programs, controllers heard),
+# one case per source ask; AC-6 (file times) is in cli.r7_smf.
+mg_test_program(mg_core_tests smf_layers_check core_standalone/smf_layers_check.cpp)
+target_link_libraries(smf_layers_check PRIVATE mg_core)
+mg_apply_flags(smf_layers_check)
+foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_program ac04_heard_seen ac05_reencoded ac07_metadata_hash ac08_pedal ac08_transpose ac09_reencoded_program ac10_separate)
+    add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
+    set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
 # MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
 mg_test_program(mg_core_tests musicxml_chord_symbols_check core_standalone/musicxml_chord_symbols_check.cpp)
 target_link_libraries(musicxml_chord_symbols_check PRIVATE mg_core)
@@ -1426,6 +1435,15 @@ target_link_libraries(r6_auto_stop_rules_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_stop_rules_check)
 add_test(NAME core.r6_auto_stop_rules COMMAND mg_core_tests r6_auto_stop_rules_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_stop_rules PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_stop_rules_check: OK" TIMEOUT 600)
+# MG-2715 (R8-442): the opt-in fixed_point and revision_cap rules and the fresh-samples phase (ac01 fixed point, ac02 cap,
+# fresh samples and the best kept, ac03 outcome alignment and unchanged defaults).
+mg_test_program(mg_core_tests auto_fixed_point_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/stop/auto_fixed_point_check.cpp)
+target_link_libraries(auto_fixed_point_check PRIVATE mg_core)
+mg_apply_flags(auto_fixed_point_check)
+foreach(_mg2715_case ac01 ac02 ac03)
+    add_test(NAME backlog.r8_442.${_mg2715_case} COMMAND mg_core_tests auto_fixed_point_check ${_mg2715_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(backlog.r8_442.${_mg2715_case} PROPERTIES PASS_REGULAR_EXPRESSION "auto_fixed_point_check ${_mg2715_case}: OK" TIMEOUT 600)
+endforeach()
 # MG-1958: refused and limit-stop counts per brief and the optional repeat-fail stop (authored mock scripts, offline).
 mg_test_program(mg_core_tests loop_counts_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/stop/loop_counts_check.cpp)
 target_link_libraries(loop_counts_check PRIVATE mg_core)

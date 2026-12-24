@@ -23479,7 +23479,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`, `fixed_point`, `revision_cap`, `fixed_point+budget_evaluations`, `fixed_point+satisfied`, `revision_cap+budget_evaluations`, `revision_cap+satisfied`, `patience+budget_evaluations`, `patience+satisfied`, `fixed_point+budget_seconds`, `fixed_point+cancelled`, `revision_cap+budget_seconds`, `revision_cap+cancelled`, `patience+budget_seconds`, `patience+cancelled`
 
 Examples:
 
@@ -23553,7 +23553,7 @@ Parameter schema:
       "type": "string"
     },
     "stop": {
-      "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set)}",
+      "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set), fixed_point, revision_cap (1..max_iterations), fresh_samples (MG-2715: off unless set; fresh samples spend the rest of the --budget evaluations)}",
       "maxLength": 4096,
       "minLength": 2,
       "type": "string"
@@ -23927,7 +23927,7 @@ outcome, counters, branch and state check of autonomous run N
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`
+- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_iterations`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `plan_faults_only`, `plan_refused`, `plan_malformed`, `no_candidate`, `not_admitted`, `repeat_fail`, `fixed_point`, `revision_cap`, `fixed_point+budget_evaluations`, `fixed_point+satisfied`, `revision_cap+budget_evaluations`, `revision_cap+satisfied`, `patience+budget_evaluations`, `patience+satisfied`, `fixed_point+budget_seconds`, `fixed_point+cancelled`, `revision_cap+budget_seconds`, `revision_cap+cancelled`, `patience+budget_seconds`, `patience+cancelled`
 
 Examples:
 
@@ -25390,7 +25390,7 @@ Output schema (`result`):
 
 ## studio smf diff
 
-compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)
+compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), the tempo and metre maps (maps), or every change by layer, seen (metadata, notation) or heard (notes, timing, programs, controllers) (layers, MG-3335)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -25447,7 +25447,8 @@ Parameter schema:
       "enum": [
         "events",
         "notes",
-        "maps"
+        "maps",
+        "layers"
       ],
       "type": "string"
     }
@@ -25498,6 +25499,10 @@ Output schema (`result`):
       "type": "integer"
     },
     "inputs": {
+      "type": "object"
+    },
+    "layers": {
+      "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes",
       "type": "object"
     },
     "lost": {

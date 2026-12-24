@@ -55,7 +55,7 @@ A box is ticked only after the build and the named test passed.
 - [X] T019 Configure, build and run the tests of `quickstart.md`; add the rows of the new tests to `tests/test-audit.tsv`; update the interface index if its test asks for it **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: all tests of quickstart.md, governance.interface_index #724 and test_audit #1052 passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [X] T021 [US4] Compare the key of the brief with the plan's as it is read (`src/orchestration/plan_report.cpp`; `planKeyFromText` moved to `src/orchestration/plan_editing.cpp`), and give the true reason when a brief's sections aren't used (`src/cli/studio/studio_song.cpp`); tests in `plan_edit_check.cpp` (case `key`) and `brief_key_check.cpp`, red before the change **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: ai.plan_edit_key #4593 and ai.brief_key_text #387 passed ("red before the change" is not in this log; reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [x] T022 Converge table in `converge.md`: each FR, SC and AC with file and line or test, or the gap
-- [ ] T020 Run the planted faults of `quickstart.md` and note the failing tests in this folder
+- [ ] T020 Run the planted faults of `quickstart.md` and note the failing tests in this folder (open, 2026-12-24: five run and red, MidiGenesis-tmp/spec-handover/3986-plants-run-2026-12-24/: first-row-only, unreadable-key-ignored, from-pass-skipped, brief-key-not-first, blank-key-accepted; not yet planted: rows matched by position, sections in name order or energy before type, the prompt reader left out, key texts compared)
 
 ## Dependencies
 
@@ -77,6 +77,6 @@ US1 is a useful first step alone. Then US2 with US3, because a rename without th
 
 ## Phase 9: Convergence
 
-- [ ] T025 Test that a brief file with an empty and with a blank `key.value` is refused with `studio.validation.brief`, names `key.value` and saves nothing, in `tests/cli/studio/song/brief_key_check.cpp`, per FR-005 (partial)
-- [ ] T026 Add a docs check that `docs/guides/ai-composer.md` holds the key texts and every row of the FR-008 result table, per FR-008 (partial)
-- [ ] T027 Add a docs check that `docs/guides/ai-composer.md` and `docs/cli/README.md` say which key texts are read (`F#m`, `F# minor`, `E` is E major), per FR-013 (partial)
+- [X] T025 (2026-12-24, test-all-1.log: ai.brief_key_text passed; 3b29329a83) Test that a brief file with an empty and with a blank `key.value` is refused with `studio.validation.brief`, names `key.value` and saves nothing, in `tests/cli/studio/song/brief_key_check.cpp`, per FR-005 (partial)
+- [X] T026 (2026-12-24, test-all-1.log: docs.plan_and_critique_texts passed; 9e1a1fe735) Add a docs check that `docs/guides/ai-composer.md` holds the key texts and every row of the FR-008 result table, per FR-008 (partial)
+- [X] T027 (2026-12-24, test-all-1.log: docs.plan_and_critique_texts passed) Add a docs check that `docs/guides/ai-composer.md` and `docs/cli/README.md` say which key texts are read (`F#m`, `F# minor`, `E` is E major), per FR-013 (partial)

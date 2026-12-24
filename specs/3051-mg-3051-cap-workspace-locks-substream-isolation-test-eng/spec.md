@@ -18,12 +18,16 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: How is "the same notes" compared? → A: Fresh notes per track as (start, duration, pitch, velocity) multisets sorted by start then pitch; note ids are not compared (FR-001).
 - Q: What does the planted name-keyed regeneration do? → A: A test-local copy of the request whose stream key is built from the track name instead of the track id; the oracle (notes equal across the rename) must fail on it (FR-004).
 
+### Session 2026-12-23
+
+- Q: Does the musician undo the rename, and is the two-track request one of the rename cases? → A: (reader acac, requirements.md #6) no undo of the rename: the musician regenerates, undoes that regeneration (the rename stays) and regenerates again with the same seed; SC-001 gains a fifth case, two tracks regenerated in one request with one renamed. The empty checklists/isolation.md is removed (requirements.md is the checklist).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Renaming a track does not change what regeneration writes (Priority: P1)
 
-The musician regenerates bars 5 to 8 of the bass, renames the bass track "Low end" (and the section "Verse 1"), undoes to the
-version before, and regenerates the same bars again with the same seed. The fresh notes are exactly the same as before the
+The musician regenerates bars 5 to 8 of the bass, renames the bass track "Low end" (and the section "Verse 1"), undoes that
+regeneration (the rename stays), and regenerates the same bars again with the same seed. The fresh notes are exactly the same as before the
 rename: a name is a label, not part of the music's identity.
 
 **Why this priority**: "renamed track regenerates same notes" of the acceptance sentence.
@@ -79,7 +83,7 @@ and bass with drums gives the same bass notes.
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 rename cases (one track renamed; track and section renamed; the same with the context arm on; two tracks swapping names, which also covers a case-only rename of one of them) give identical notes (test `backlog.mg_3051.ac01_renamed_track_same_notes`).
+- **SC-001**: 5 of 5 rename cases (one track renamed; track and section renamed; the same with the context arm on; two tracks swapping names, which also covers a case-only rename of one of them; two tracks regenerated in one request, one renamed) give identical notes (test `backlog.mg_3051.ac01_renamed_track_same_notes`).
 - **SC-002**: Seeds 7 and 8 differ, seed 7 repeats exactly, and the bass alone equals the bass with drums (test `backlog.mg_3051.ac01_explicit_reseed_changes_notes`).
 - **SC-003**: The planted name-keyed regeneration is rejected by the oracle in 1 of 1 (test `backlog.mg_3051.ac01_planted_name_keyed_stream_rejected`), and the existing regeneration tests still pass.
 

@@ -82,3 +82,11 @@ None (no GUI part).
 ## Complexity Tracking
 
 None.
+
+## Results
+
+2026-12-24 (group 4 builder): mg_core_tests built at 5ae0ef074e; backlog.cap_0063.ac01, core.prompt_kit,
+core.durable_critique_standalone and core.mgl_schema_provider passed (MidiGenesis-tmp/group-logs/g4/test-all-1.log).
+The four send files are unchanged from b30807fb8f and from integ 8d6b3e0d23 (empty diff). governance.interface_index passed;
+governance.r6_test_honesty names no test of this feature (its other defects name tests whose programs are not built in the
+slot; test-lists-2.log). Both plants are red (MidiGenesis-tmp/spec-handover/1349-plants-run-2026-12-24/).

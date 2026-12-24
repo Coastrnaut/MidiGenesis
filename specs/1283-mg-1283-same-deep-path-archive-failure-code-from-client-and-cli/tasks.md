@@ -28,3 +28,7 @@ Needs MG-1282 (code and message). T002 -> T003 -> T004 -> T005; T001 can be writ
 ## Phase 5: Convergence
 
 - [X] T006 Remove the later-step reclassification helper (T002, T003) from src/workspace/archive.cpp and narrow US1 scenario 3 and FR-001: it repeated the bound `planExport` had already proved, so it could never act per FR-001, US1/AC3 (partial)
+
+## Phase 6: Convergence
+
+- [ ] T007 Show the MG-752 client/CLI parity suite passing in the gate, or record that SC-003 is met by the CI full run only, per SC-003 (partial)

@@ -693,6 +693,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
                 if (mo.value().octaveShift != 0) rep.motifOctaveShift = mo.value().octaveShift;
                 rep.registerFolded += mo.value().folded;
                 rep.leftOutRegister += mo.value().leftOut;
+                rep.finalBeatRetargeted += mo.value().retargeted;
             }
         }
         const bool pitched = t.role != TrackRole::Drums && t.role != TrackRole::Percussion;

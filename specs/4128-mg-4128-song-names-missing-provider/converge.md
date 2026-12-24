@@ -1,3 +1,41 @@
+# Outside converge: MG-4128
+
+- Date: 2026-12-24
+- Commit: 8d6b3e0d23
+- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
+- Reader: outside converge sub-reader (built none of this group)
+- Outcome: **converged**
+
+Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+
+Entry points: studio window opening a song folder (StudioDocument::projectOpened -> MainWindow::announceSongProvider,
+src/gui/mainwindow.cpp:163, :3142-3148 -> composer::songProviderNotice for the active branch); File > Import archive
+(MainWindow::importArchive :3129-3138, read-only from the new folder); command line `midigenesis-ws info` and `restore`
+(src/cli_ws/ws_cli.cpp:304/:337/:369 and :933/:978/:988, text line and JSON `recorded_provider`).
+
+| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
+|---|---|---|---|
+| FR-001 read the branch's recorded choice | mainwindow.cpp:3148 | backlog.mg_4128.ac01_studio_open_names_provider, backlog.mg_4128.fr001_draft_names_provider (tier_gate) Passed | - |
+| FR-002 notice names kind, address, model, action | announceSongProvider (studio2 notice key song.provider) | ac01 Passed | message checked |
+| FR-003 song opens anyway | open is not blocked | ac01, backlog.mg_4128.ac04_damaged_choice_opens Passed | - |
+| FR-004 no contact, no setting change | read-only service read | ac01 / ac02_import Passed (MockHttpServer connections == 0, T015) | - |
+| FR-005 import message says the same | mainwindow.cpp:3137-3138 | backlog.mg_4128.ac02_import_names_provider Passed | checked |
+| FR-006 info/restore name it, text + JSON | ws_cli.cpp:337/369, :978/988 | backlog.mg_4128.ac02_command_line_names_provider (tier_gate) Passed | `provider` line and `recorded_provider` checked |
+| FR-007 damaged choice named unreadable with code | songProviderNotice unreadable state | ac04_damaged_choice_opens, backlog.mg_4128.ac04_damaged_choice_imported Passed | code composer.provider.json checked, stored text absent |
+| FR-008 no refusal repeats recorded text | src/ai/provider/provider_profile.cpp (T003) | backlog.mg_4128.ac05_no_key_like_text (tier_gate) Passed | checked |
+| FR-009 one song per window | document attach | backlog.mg_4128.fr009_one_song_per_window Passed | - |
+| SC-001..SC-004 | as above | the 8 backlog.mg_4128.* tests Passed; test_song_provider_notice (tier_gate) Passed | - |
+| SC-005 planted builds caught | process evidence (T013/T018 logs) | - | - |
+
+Note: the plan's test names core.song_provider_notice and test_mg4128_song_provider_cli are registered as
+backlog.mg_4128.ac05_no_key_like_text (tests/privacy_provider.cmake:322) and backlog.mg_4128.ac02_command_line_names_provider
+(tests/cli/CMakeLists.txt:2205). Privacy: reading the choice contacts nothing (0 connections asserted); notices never
+echo stored kind text. No gap.
+
+---
+
+## Earlier converge in this folder (kept as written; not relied on)
+
 # Convergence: MG-4128 a song names a provider that is not set up here
 
 Run 2026-12-23 on fix/studio-faults-2 at 44b96a8f58 (FR-009 reworded the same day by the lead's decision). Logs in

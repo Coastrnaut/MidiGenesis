@@ -89,3 +89,7 @@ T004 [US2] and T008 [US4] can run beside T002-T003 and T005-T007 (different file
 
 MVP is MG-1642 proper (US3 and US4, the named fails "one base hidden" and "compare uses newest"); MG-1642b (US1, US2)
 follows; then the GUI split.
+
+## Phase 7: Convergence
+
+- [ ] T010 Reach songLabel and compareHistories (include/midigenesis/workspace/song_origin.h:28, :35) and mergeBaseReport (include/midigenesis/workspace/merge_bases.h:28) from a product entry point (a studio command line command, as spec.md:22-23 reads "the studio", or the window commands of MG-1642-gui) with a registered tier_gate test through that entry point, per FR-002, FR-003, FR-004, SC-002, SC-003 (missing)

@@ -17,6 +17,27 @@
       "reason": "MG-1053 docs-count --require-no-specs in a disposable git repository. A git step that fails, a present spec that is not refused, a cited commit without the retired spec, a made-up commit that resolves, or a clean tree that fails ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); without git it prints SKIPPED: and is reported as skipped, never as passed."
     },
     {
+      "id": "group5-midi-export-e2e",
+      "programs": [
+        "group5_midi_export_e2e.cmake"
+      ],
+      "reason": "Group 5 end-to-end through midigenesis and midigenesis_ws: an ABC import that does not name the left-out line or stores no plan, a compiled file without the five notes, a layer comparison that is not identical, a preview without the strategy response report, or a repeated import that changes or doubles the stored plan ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
+      "id": "part-clip-mg3482",
+      "programs": [
+        "part_clip.cmake"
+      ],
+      "reason": "MG-3482 midigenesis part-clip. A wrong exit code, a missing clip or audition file, a changed song file, an audition length that does not follow the lead-in and tail to the frame, a refusal that writes a file, or a repeated export that changes or doubles the clip ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
+      "id": "preview-response-mg3024",
+      "programs": [
+        "preview_response.cmake"
+      ],
+      "reason": "MG-3024 strategy response through midigenesis preview --response and --response-role. A wrong exit code, a report without its schema, verdict or seed line, a role list out of id order or whose verdict differs from a single report, a refusal that writes a file, a lead list over 10 s, or a preview without the options whose bytes differ from the earlier build ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
       "id": "group1-reply-e2e",
       "programs": [
         "group1_reply_e2e.cmake"
@@ -29,6 +50,20 @@
         "group7_song_commands_e2e.cmake"
       ],
       "reason": "Group 7 end-to-end run of the real midigenesis binary (import, branch, commit, note diff, merge dry run and merge, history search, backup, restore and the restore refusal). Each step checks its exit code, its visible answer and what a new process reads back; any difference, or a dry run that changed the song folder, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group4-auto-fresh-e2e",
+      "programs": [
+        "auto_fresh_end_to_end.cmake"
+      ],
+      "reason": "Group 4 end-to-end run of the real midigenesis_ws binary on an offline autonomous run (studio auto run with fixed_point, revision_cap and fresh_samples, auto log, auto status, a restart, six kills of a run in progress of which at least one must come after the run was stored, then a full run that must give the reference answer while every stored log stays unchanged, and a refused setting that stores nothing). Each step checks its exit code and what a new process reads back; any difference counts a failure and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group4-plan-and-critique-texts-docs",
+      "programs": [
+        "plan_and_critique_texts.cmake"
+      ],
+      "reason": "Reads docs/guides/ai-composer.md and docs/cli/README.md and checks that each promised sentence (the key texts, the eight rows of the section table, the place rules of a critique sentence) appears exactly once; a missing or doubled sentence ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every sentence was found."
     },
     {
       "id": "lab-propose-fuzz-cli-mg1355",

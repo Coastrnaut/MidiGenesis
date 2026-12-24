@@ -56,3 +56,9 @@ T001-T002 -> T003-T005 -> US2 (T006-T010) -> US1 (T011-T012, after MG-1029/1030)
 ## Implementation strategy
 
 MVP is the check with its baseline and the tool command tables, which can land before MG-1029/1030. The comment pass then lowers the count to 0, subsystem by subsystem.
+
+## Phase 7: Convergence
+
+- [ ] T016 Implement `mg_repo_check header-comments` with its baseline and planted fixtures, and register governance.header_comments in the gate, per FR-001, FR-002, FR-005..FR-007, FR-009..FR-011 and SC-002, SC-004 (missing)
+- [ ] T017 Add the one-field command descriptions to the command tables of mg_ledger, mg_evidence, mg_repo_check and job_run, feeding `--help` and the check, per FR-004 and FR-012 (missing)
+- [ ] T018 Write the header comments subsystem by subsystem until the count is 0, leaving pinned files untouched, per FR-001, FR-003, FR-006, FR-008 and SC-001, SC-003 (missing)

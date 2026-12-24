@@ -63,7 +63,7 @@ gone; one build for the branch, shared with MG-4154 and MG-4117.
 ## Phase 7: Polish
 
 - [X] T013 [P] One sentence on `studio role run --branch` in docs/cli/README.md
-- [ ] T014 After gate.lock is gone: one build for the branch (`--target mg_core_tests mg_studio_cli`, -j 5, through the token),
+- [X] T014 (2026-12-24: built at 5ae0ef074e; catalog, CLI reference and interface index renewed in e3f1de2194; role_draft, r6_studio_role, propose_only and catalog tests passed, group-logs/g4/test-lists-1.log and test-lists-2.log) After gate.lock is gone: one build for the branch (`--target mg_core_tests mg_studio_cli`, -j 5, through the token),
   regenerate tests/resources/generated/reference/cli/command-catalog.md, cli-reference.md and interface-index.json, then
   `ctest -R "role_draft|r6_studio_role|propose_only|catalog|interface_index"` through the test pool
 

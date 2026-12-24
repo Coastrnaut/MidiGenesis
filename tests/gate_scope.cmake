@@ -89,7 +89,7 @@ set(MG_GATE_FULL_TESTS
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites dispositions_note
+    daw_checklist_record frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites dispositions_note
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy
@@ -133,7 +133,7 @@ set(MG_GATE_GOVERNANCE
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     mg_4554_budget_text mg_4558_ai_guide_text
-    cli_runbook cli_runbook_selftest command_line_batches documented_commands_run guide_ai_composer guide_audit_facts
+    cli_runbook cli_runbook_selftest command_line_batches plan_and_critique_texts documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
     mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs

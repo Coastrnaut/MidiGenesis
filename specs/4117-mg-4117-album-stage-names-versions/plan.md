@@ -52,3 +52,11 @@ tests/core/CMakeLists.txt                   registration
 `album stage` becomes songOptional with needsPersistentStore off so that `--check` opens no project; the handler itself
 refuses a record request without `--project` (studio.host.no_persistent_store, as before). Reason: the ledger names the
 form `studio album stage --check FILE`; a separate command would be simpler but would not match it.
+
+## Fault in the code (moved from spec.md, reader ae11, 2026-12-23)
+
+**Fault re-read on fb5dd0b012 (batch P)**: all three still present. `buildStageRecord` (src/composer/album_stage.cpp:203-205)
+computes one bible hash from the album as it is now and writes it into every receipt. `AlbumService::trackSources`
+(src/workspace/album_store.cpp:252) reads each branch's newest version also for an older album revision, and the version
+id that `exportInputs` returns (:290) is dropped by `studio album stage`. `readStageRecord` (album_stage.cpp:313) is
+called by tests only; the command has no way to check a file.

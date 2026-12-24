@@ -37,6 +37,9 @@ std::optional<std::string> validateStopRules(const StopRules& r) {
     if (r.maxIterations < 1 || r.maxIterations > kMaxLoopIterations) return "iterations must be 1..64";
     if (r.evaluationBudget && *r.evaluationBudget < 1) return "the evaluation budget must be at least 1";
     if (r.repeatFail && (*r.repeatFail < 2 || *r.repeatFail > kMaxLoopIterations)) return "repeat_fail must be 2..64";
+    if (r.revisionCap && (*r.revisionCap < 1 || *r.revisionCap > kMaxLoopIterations || *r.revisionCap > r.maxIterations))  // MG-2715
+        return "revision_cap must be 1..64 and not above max_iterations";
+    if (r.freshSamples && !r.evaluationBudget) return "fresh_samples needs an evaluation budget";
     return std::nullopt;
 }
 
@@ -60,10 +63,18 @@ std::optional<std::string> RuleStopPolicy::stop(const LoopProgress& p) {
         if (u.countedMicros > p.limits.maxCostMicros) return std::string("budget_cost");
     }
     if (rules_.evaluationBudget && p.evaluations >= *rules_.evaluationBudget) return std::string("budget_evaluations");
+    if (rules_.fixedPoint && p.repeatedRevision) return std::string(kFixedPointRule);                         // MG-2715
+    if (rules_.revisionCap && p.iteration - 1 >= *rules_.revisionCap) return std::string(kRevisionCapRule);  // MG-2715
     if (best_ && (p.iteration - 1) - lastImprovement_ >= rules_.patience) return std::string("patience");
     if (p.iteration > rules_.maxIterations) return std::string("max_iterations");
     if (rules_.cancel && rules_.cancel->load()) return std::string("cancelled");
     if (rules_.repeatFail && p.repeatFailures >= *rules_.repeatFail) return std::string("repeat_fail");  // MG-1958: last
+    return std::nullopt;
+}
+
+std::optional<std::string> RuleStopPolicy::freshEnd(const LoopProgress& p) {
+    if (rules_.sessionBudget && p.usage && p.usage->elapsedSeconds >= p.limits.maxSeconds) return std::string("budget_seconds");
+    if (rules_.cancel && rules_.cancel->load()) return std::string("cancelled");
     return std::nullopt;
 }
 

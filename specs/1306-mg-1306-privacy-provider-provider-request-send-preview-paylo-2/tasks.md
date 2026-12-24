@@ -68,3 +68,10 @@ run in sequence (no [P]).
 
 US1 first (the harmony leak is the larger risk), then US2. No window part; how the musician marks a track private stays
 outside this feature.
+
+## Phase 6: Convergence
+
+- [ ] T016 Build the studio's and the CLI's scoped-context requests through buildScopedContext (bar-diff and excluded-bars paths) from a product entry point, per FR-001/FR-004/FR-009 (missing)
+- [ ] T017 Show scopedContextFields' harmony row and localExclusionMarkers in the studio's send preview (payload inspector: give it a source), per FR-003/FR-005 (missing)
+- [ ] T018 Add a registered gate test that drives a send preview from a product entry point and checks the statement, the count and that the marker and private name are not in the sent bytes, per FR-002/FR-006/SC-001/SC-003 (missing)
+- [ ] T019 Record the pre-change request bytes of the three fixtures (T001) and compare them, per FR-007/SC-005 (partial)

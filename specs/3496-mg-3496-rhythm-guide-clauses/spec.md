@@ -32,11 +32,11 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 
 ## Requirements
 
-- **FR-001**: `applyBeatFeel` delays notes on chosen beats by milliseconds (converted in the tempo map) and swings off-beat eighths; the two sets are disjoint (AC-1, AC-4).
-- **FR-002**: `GuidedBassControls::maxNotes` and `GuidedBassReport` drop complementary notes first, then non-accented then accented kicks (latest first), naming each dropped kick (AC-2).
-- **FR-003**: `mergeScoped` replaces a span and folds incoming notes by octaves into [low, high] (AC-3).
-- **FR-004**: `swingRegions` marks each region done or not done with a reason (AC-5).
-- **FR-005**: `measureBassLag` reports a constant lag with its ticks and ms (AC-6).
+- **FR-001**: The beat feel delays notes on the chosen beats by milliseconds at the tempo there and swings off-beat eighths; no note is both (AC-1, AC-4).
+- **FR-002**: With a bass budget the kick-bass guide drops complementary notes first, then non-accented, then accented kick notes (latest first), and its report names each dropped kick by bar and beat (AC-2).
+- **FR-003**: A scoped merge replaces the span and folds incoming notes by octaves into the stated range (AC-3).
+- **FR-004**: Swing by region marks each region done or not done with a reason (AC-5).
+- **FR-005**: bass-lag reports a constant lag in ticks and ms (AC-6).
 - **FR-006**: Reach: `midigenesis beat-feel`, `midigenesis bass-lag`, `generate --kick-bass [--bass-budget N]` (package keys `kickBass`, `kickBassBudget`, written only when on).
 
 ## Success Criteria
@@ -51,3 +51,7 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 - Q: Which points are standalone (lead: build them first)? → A: all six as core functions; AC-1, AC-2, AC-4, AC-5 and AC-6 are reachable from the command line now. AC-3 (scoped merge) has no route yet: the window's scoped merge and an MCP route are requests.
 - Q: Budget per section or per song? → A: per section on the song route (each section's guide), per call in the core.
 - Q: How is 30 ms turned into ticks? → A: at the note's own place in the tempo map (`secondsToTick(tickToSeconds(t) + ms)`), so a tempo change is respected.
+
+### Session 2026-12-23
+
+- Q: Should the requirements name the code that does the work? → A: (reader acac, requirements.md #1) no; FR-001..FR-005 say what a person gets, and the function and type names move to plan.md.

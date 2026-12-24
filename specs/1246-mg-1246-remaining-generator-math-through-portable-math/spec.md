@@ -22,6 +22,10 @@ Autonomous run (lead standing rule, CLAUDE.md "Work autonomously"): each questio
 - Q: Are `exp`/`pow` converted? → A: No; out of scope (acceptance names sin/cos/log/sqrt), listed in the spec and in the check's header as a follow-up.
 - Q: How is base-2 logarithm made portable? → A: Exact for powers of two (exponent from frexp); otherwise the portable natural logarithm times the binary64 constant 1/ln 2, a fixed evaluation order, so the bits are the same on every platform.
 
+### Session 2026-12-23
+
+- Q: Does the research record say why exp and pow are left out? → A: (reader acac, determinism.md CHK008) yes; research.md now holds the decision that exp and pow stay direct calls in MG-1246 and are a follow-up.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same seed, same song on every platform (Priority: P1)

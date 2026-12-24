@@ -1,13 +1,19 @@
 # Converge MG-4218
-Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
-Outcome: gaps
-Reader: outside converge reader, batch 05
+Date: 2026-12-24 · Commit: 8d6b3e0d23 · Batch: groups-1378-g7 (outside converge, decision 446, dialogue A, A3; 5b)
+Outcome: gaps (1)
+Reader: outside converge reader, groups-1378-g7. Re-read on 8d6b3e0d23: consentRecord (studio_provider.cpp:182-196), send refusal (:486-493),
+record (:831) re-checked; grep over src/: findSongConsent/songGrant callers are only studio_provider.cpp:187, :831 and the facade
+src/qt/consent.cpp:160-183 (no caller). The window's provider grants (consent.cpp:91-125 grantFor/grant) are per person and provider,
+not per song (spec line 26), so a copied song carries no song consent in the window either. Tests: cli.consent_place,
+cli.r6_consent_single_store, backlog.r8_170.ac01, cli.r6_parity_execute (tier_gate), governance.r6_cli_parity
+(generated-staleness;tier_fast;tier_gate): all Passed in join-r1-product.log. The open finding is T019 (Phase 7); not appended again.
+T018 (unticked) is in the code (consent_store.h:162 setSongFileStatusForTest; consent_single_store.cpp:601, :617).
 
 Entry points (CLI, `midigenesis_ws`): `studio consent show` -> `src/cli/studio/studio_provider.cpp:775` `consentRecord` :182-196 ->
 `ws::songPlaceOf` (`src/workspace/consent_store.cpp:417-437`) -> `ws::findSongConsent`; provider send (`studio provider send`, mock or replay)
 -> :488 `consentRecord` -> :491-492 refusal `studio.consent.required`; another sending path -> :640; `studio consent record` -> :827-831
 `recordSongConsent`; `place_file` :810. Window facade: `src/qt/consent.cpp:160` `songGrant`, :182 `songGrantInMemory`.
-Gate tests (tier_gate, Passed in test-product.log): `cli.consent_place` #3421 (tests/cli/studio/consent/consent_place_check.cpp),
+Gate tests (tier_gate, Passed in join-r1-product.log on 8d6b3e0d23; the # numbers are gate 2's): `cli.consent_place` #3421 (tests/cli/studio/consent/consent_place_check.cpp),
 `cli.r6_consent_single_store` #3418 (tests/cli/studio/consent/consent_single_store.cpp, modes cross and place), `backlog.r8_170.ac01` #5050,
 `governance.r6_cli_parity` #3499 (labels generated-staleness,tier_fast,tier_gate), `cli.r6_parity_execute` #3505.
 

@@ -21,7 +21,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 ## Requirement Consistency
 
 - [x] CHK007 Are the acceptance names (sin/cos/log/sqrt) consistent with the wider rule (tan/log2/log10 added) without contradiction? [Consistency, Spec §FR-001, §SC-001]
-- [x] CHK008 Is the exp/pow exclusion stated the same way in spec, research and contract? [Consistency, Spec §Edge Cases, Assumptions]
+- [ ] CHK008 (reader acac, 2026-12-23: wrong, research.md did not mention exp and pow; research.md repaired, awaits a new reading) Is the exp/pow exclusion stated the same way in spec, research and contract? [Consistency, Spec §Edge Cases, Assumptions]
 
 ## Acceptance Criteria Quality
 

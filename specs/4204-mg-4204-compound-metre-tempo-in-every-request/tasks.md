@@ -50,7 +50,7 @@
 
 - [X] T017 [P] Describe the tempo line, the field, the note and the remark in `docs/cli/README.md` (FR-015)
 - [X] T018 Check that no sheet or guide file changed: `git diff --stat main -- resources/factory` is empty (FR-014)
-- [ ] T019 In the shared build: configure (new test entry), build, bless the test audit rows, add the core-step row if the test runs there, regenerate the interface index if it changed, and run `^core\.factory_|^cli\.factory_|factory_panel|^governance\.(interface_index|r6_test_honesty)$`
+- [X] T019 (2026-12-24: configured and built at 5ae0ef074e; test audit rows written in e3f1de2194; the interface index was current; core.factory_*, cli.factory_*, test_factory_panel and governance.interface_index passed, test-lists-1.log, test-lists-2.log; governance.r6_test_honesty names no test of this feature) In the shared build: configure (new test entry), build, bless the test audit rows, add the core-step row if the test runs there, regenerate the interface index if it changed, and run `^core\.factory_|^cli\.factory_|factory_panel|^governance\.(interface_index|r6_test_honesty)$`
 
 - [X] T020 [US3] A reader's gap: `tests/cli/factory_compound_tempo.cmake` proves an archive from before the change again (request pinned, no remark in its record) and holds one whose remark was changed; the harness re-proof in `src/orchestration/factory_reprove.cpp` names no request and compares no remark, so its line without effect is removed (FR-012)
 
