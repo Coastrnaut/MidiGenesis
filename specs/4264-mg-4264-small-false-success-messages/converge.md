@@ -1,43 +1,29 @@
-# Converge: MG-4264
+# Outside converge: MG-4264 (small false success messages)
+Date: 2026-12-24. Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z). Batch: batch-02 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: gaps (5)
+All five messages are made on the real command paths and cli.small_messages runs those commands as a person does, checks the exact sentences and passed in gate 2. Missing: the byte-for-byte comparison of good replies and files with the program of before (FR-007, FR-008, SC-003), the red run on the old program (SC-002), and a test that the command pages name the messages (FR-009).
 
-By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 7bd3c24eca. "Met" means that the code does it and a named test asks for it. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason.
- "Open" rows cannot be decided by reading.
+Names. main = src/cli/main.cpp; script = tests/cli/small_messages.cmake (cli.small_messages, registered tests/cli/CMakeLists.txt:2640); midi check = tests/core_standalone/song_open_check.cpp (backlog.mg_4264.left_out_tracks_are_named, tests/workspace_import.cmake:30); flow = tests/cli/studio/song/song_flow_check.cpp (core.r6_studio_song_flow). The script calls `midigenesis` and `midigenesis_ws` binaries with the person's arguments, so its checks are on product output. All tests below have label tier_gate and Passed in gate 2.
 
-Short names: `script` = tests/cli/small_messages.cmake (`cli.small_messages`); `midi check` = tests/core_standalone/song_open_check.cpp, `leftOut` :651
-(`backlog.mg_4264.left_out_tracks_are_named`); `song check` = tests/cli/studio/song/song_flow_check.cpp (`core.r6_studio_song_flow`). Planted faults
-are the files planted-4264-NAME.patch, kept outside the repository.
-
-| Item | State | Where it is met | Test [planted fault] |
-|---|---|---|---|
-| FR-001 chart: every left-out track | met | src/midi/smf.cpp:161-235 (names, sentence); src/mgl/chart_import.cpp:92, :771; src/cli/main.cpp:2770 | script part 1 :69; midi check [chart-import-silent] |
-| FR-002 album: the same names | met | src/midi/song_open.cpp:197; `songWarnings` in src/workspace/legacy_import.cpp:148, used at src/cli/studio/studio_album_export.cpp:989 | script part 1 :69 [add-track-silent] |
-| FR-003 a listed part without a note | met | src/arrange/song_from_source.cpp:429-442, four reasons | script part 2 :108-148 [role-missing-silent, wrong-reason] |
-| FR-004 unused words, only for the built-in planner | met | src/cli/studio/studio_song.cpp:708-709, catalog :1008 | script part 3 :150; song check :358 (targets), :476 (a model's plan) [unused-words-silent] |
-| FR-005 the fill is not in the plan file | met | src/cli/mgl_cli.cpp:1015 and the sentence below it; help :107 | script part 4 :166-199 [fill-silent, fill-note-always] |
-| FR-006 a score part without music | met | src/export/musicxml_import.cpp:332, :377-386: a part counts only when it has a bar | script part 5 :201-245, `hollow` :237 for a part without a bar [score-part-silent, part-without-bar] |
-| FR-007 good replies keep their bytes | **open** | every field and line is made only in the case it is about | each part of the script has a good case without the text; the comparison of whole replies is T018 |
-| FR-008 songs and exit codes as before | **open** | no code that makes notes was changed | the script checks exit code 0; T018 |
-| FR-009 pages | met | docs/cli/README.md (`chart-import`, `song-from-source`, `score-check`, `studio song create`, `studio album add-track`), docs/mgl/README.md:165 | the catalog tests, after the generated files are renewed (T014) |
-| FR-010 only names and words of the person | met | smf.cpp:166 (readable, at most 128 bytes for each name, 256 names); the other messages are made of labels and names of the file and words of the request | midi check :685-686 (300 tracks), unreadable name |
-| SC-001 every missing thing named | met | as FR-001 to FR-006 | script, midi check |
-| SC-002 a test for each message, red before | met; green run open | as FR-001 to FR-006 | script. The program of before gives 22 failures (red log of 2026-12-23); the case `hollow` came later and was never run |
-| SC-003 good replies equal | **open** | as FR-007 | T018 |
-| US1/AC1, US1/AC2, US1/AC3 | met | as FR-001, FR-002 | script part 1 |
-| US1/AC4, US2/AC3, US3/AC2, US4/AC2, US5/AC3 (the same bytes) | **open** | as FR-007 | the good case of each part; T018 |
-| US2/AC1, US2/AC2 | met | as FR-003 | script part 2 |
-| US3/AC1, US3/AC3 | met | as FR-004 | script part 3; song check :476 |
-| US4/AC1 | met | as FR-005 | script part 4 |
-| US5/AC1, US5/AC2 | met | as FR-006 | script part 5 (`score-check`, `validate`) |
-| Edge cases: damaged track, unreadable name, hundreds of tracks | met | smf.cpp:160-235 | midi check |
-| Edge cases: a role twice, a role only in a fill, an engine without room | met | song_from_source.cpp:429-442 | script :123, :138 |
-| Edge cases: targets, a fill without effect | met | studio_song.cpp:700-709; mgl_cli.cpp:1015 | song check :358; script :177 |
-| Edge cases: a part twice, without a name, without a bar, only rests | met | musicxml_import.cpp:377-386 | script :227, :237 |
-| Ledger AC-1 | met | FR-001, FR-002 | [chart-import-silent, add-track-silent] |
-| Ledger AC-2 | met | FR-003 | [role-missing-silent] |
-| Ledger AC-3 | met | FR-004 to FR-006 | script parts 3 to 5 |
-| Ledger AC-4 | **open** | FR-007 | T018 |
+| Item | (a) Caller from a product entry point | (b) Gate test (labels, result) | (c) Promise texts, checked by | Gap |
+|---|---|---|---|---|
+| FR-001 | `midigenesis chart-import` main:3856 -> main:2722 cmdChartImport -> src/mgl/chart_import.cpp:91-92 (names from src/midi/smf.cpp:215, sentence smf.cpp:223 leftOutTracksText) -> report chart_import.cpp:760, :771 -> warning main:2748 | cli.small_messages (tier_gate, Passed): script:76-95 count, names, numbers; backlog.mg_4264.left_out_tracks_are_named (tier_gate, Passed): midi check +16, +28, +46-48 (300 tracks, 256 named, "and 44 more") | "warning: chart.import.tracks_left_out: the file has 2 more tracks than its header names, not imported: \"KEYS\" (track 3), track 4", checked script:77 | none |
+| FR-002 | `midigenesis_ws studio album add-track --song` src/cli/studio/studio_album_export.cpp:1002 ws::songWarnings (src/workspace/legacy_import.cpp:148) <- src/midi/song_open.cpp:197 note with the names | cli.small_messages (tier_gate, Passed): script:101-104 | "import.tracks_left_out: <same sentence>", checked script:103 | none |
+| FR-003 | `midigenesis song-from-source` main:3866 -> main:2340 cmdSongFromSource -> src/arrange/song_from_source.cpp:443 | cli.small_messages (tier_gate, Passed): script:116-150, four reasons, good plan without notes | "note: arrangement.role_missing: section \"one\" lists strings, but no note of it sounds there: ...", checked script:120, :122, :136, :146 | none |
+| FR-004 | `midigenesis_ws studio song create` src/cli/studio/studio_song.cpp:814 `unused_words`, :815 warning (composer::unusedWordsText) | cli.small_messages (tier_gate, Passed): script:156-168; core.r6_studio_song_flow (tier_gate, Passed): flow:364 (targets), flow:482 (a model's plan) | "no effect on this song: tuba, violin", checked script:165 | none |
+| FR-005 | `midigenesis mgl fill` main:3716 -> src/cli/mgl_cli.cpp:1460 -> mgl_cli.cpp:1210 note; help mgl_cli.cpp:119 | cli.small_messages (tier_gate, Passed): script:172-200 (note, old plan file, dry run, a fill that changes nothing, help) | "the fill is only in the project file; the plan file is the plan without it, ...", checked script:175; help sentence checked script:200 | none |
+| FR-006 | `midigenesis score-check` main:3841 -> main:1290; `midigenesis validate` main:3837 -> main:944; both -> src/export/musicxml_import.cpp:332 -> :377-385 findPartsWithoutMusic | cli.small_messages (tier_gate, Passed): script:218-249 (cut, odd, hollow, whole) | "the score lists the part \"BASS\", but the file has no music for it", checked script:224, :226 (validate), :243 (hollow) | none |
+| FR-007 | every new field and line is made only in its own case (paths above) | cli.small_messages checks only that the new texts are absent in good cases (script:96-98, :105, :150, :168-169, :180, :198, :245-249); no comparison with the replies of before (T018 open) | none | partial: byte-for-byte not tested |
+| FR-008 | no note-making code changed (reading) | cli.small_messages checks exit 0 for every run (script:22-27); no comparison of songs, charts, plans and projects with the program of before (T018 open) | none | partial: files not compared |
+| FR-009 | docs/cli/README.md:285, :2734, :2782, :3326, :3699, :5022; docs/mgl/README.md:174 | governance.r6_studio_catalog_docs (generated-staleness,tier_fast,tier_gate, Passed) and core.r6_studio_catalog_schema (tier_gate, Passed) check only the generated catalog, not these page sentences | page sentences not checked by any test | no test of the pages |
+| FR-010 | messages are fixed words plus names from the file or request (smf.cpp:223, song_from_source.cpp:443, studio_song.cpp:815, mgl_cli.cpp:1210, musicxml_import.cpp:385) | cli.small_messages (tier_gate, Passed): every sentence is compared in full (script:77, :120, :165, :175, :224), which leaves no room for a path | as FR-001..FR-006 | none |
+| SC-001 | as FR-001..FR-006 | backlog.mg_4264.left_out_tracks_are_named (tier_gate, Passed): midi check +46-48; cli.small_messages (tier_gate, Passed) | as above | none |
+| SC-002 | as FR-001..FR-006 | cli.small_messages runs each command as a person does (Passed), but "fails on the program of before" is not shown: red run T016 and planted faults T015, T022 are open | none | not shown red |
+| SC-003 | as FR-007 | none compares the good replies with those of before (T018 open) | none | not tested |
 
 ## Gaps
-
-- No build, no test, no planted fault was run on this branch (T015, T016, T021, T022).
-- `midigenesis mgl decompile FILE.mid` says nothing about left-out tracks. That is outside this feature; the reader put it on the backlog.
+- FR-007: the good replies are not compared byte for byte with the program of before (T018).
+- FR-008: the songs, charts, plans and projects are not compared with the program of before (T018).
+- FR-009: no test checks that the command pages name the five messages.
+- SC-002: no red run on the program of before and no planted fault run (T015, T016, T022).
+- SC-003: no byte-for-byte comparison of the good cases (T018).
