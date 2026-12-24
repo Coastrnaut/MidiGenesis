@@ -830,7 +830,7 @@ Scope: two dialects, one model, reply texts.
 (PART label correction). Inconsistency: claims table says "14 PART charts excluded"; corrected here. -->
 
 The two dialects differ a great deal, and industrial is the harder case: more than half its control lines fall outside
-scope, in 177 of 186 charts. Industrial prompts were not uniform (section 3.1, Table 2a), so any industrial analysis
+scope, in 177 of 186 charts. Industrial prompts were not uniform (section 3.1; hashes in Table D2), so any industrial analysis
 must be stratified by guide (the 14 early songs, sent no pinned guide, against 015-200) and by twist (70 twist songs
 against 116 plain ones). The 186 charts scanned here are all from 015-200. Industrial appears here only as a
 first-pass dialect; no optimisation claim is made for it.
@@ -1280,7 +1280,7 @@ The text says what was decided or built. This table gives the number of the deci
 the session behind it, by section of the paper. "Decision" is an entry in the project owner's decision log, which is
 not public; the source comments name the research record that quotes it. "MG-" is a feature in the project's work ledger
 (`.autonomy/ledger.json` in the repository). A hash is the first digits of a sha256 or of a git commit. Files named without a folder lie in
-the project's research records; most are not public (see "Data and code"). Session names are process identifiers, not authors.
+the project's research records; most are not public (see "Data and code"). `research-review-audit/` is a folder under docs/lab in the repository. Session names are process identifiers, not authors.
 
 **How to read the comments in the source of this paper.** Each claim carries an HTML comment naming its claims-table row and its source file.
 Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
