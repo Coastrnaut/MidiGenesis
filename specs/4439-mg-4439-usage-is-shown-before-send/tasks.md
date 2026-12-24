@@ -14,8 +14,8 @@ None.
 
 ## Phase 2: Foundational
 
-- [ ] T001 Test `aPersonStopsARunningReading` and `aPersonStopsTheWaitForATurn`: the reading ends within 5 seconds with `cli.usage.read_stopped`, one log line, no failure counted; the next reading starts at once (FR-005, SC-003), tests/qt/test_claude_cli_usage_reader.cpp
-- [ ] T002 The reader takes a stop flag; one reading at a time per route, include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp
+- [X] T001 Test `aPersonStopsARunningReading` and `aPersonStopsTheWaitForATurn`: the reading ends within 5 seconds with `cli.usage.read_stopped`, one log line, no failure counted; the next reading starts at once (FR-005, SC-003), tests/qt/test_claude_cli_usage_reader.cpp (reader tick00, 2026-12-24: test_claude_cli_usage_reader Passed, gate 2)
+- [X] T002 The reader takes a stop flag; one reading at a time per route, include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp (reader tick00, 2026-12-24: src/qt/cli_studio_route.cpp:1346, :1660; aPersonStopsTheWaitForATurn Passed)
 
 ## Phase 3: User Story 1 - The person sees the usage and then decides (P1)
 
@@ -23,14 +23,14 @@ None.
 
 **Independent Test**: open the window for a song with a consent.
 
-- [ ] T003 [US1] Test `openedWindowShowsUsageBeforeSend`: the window says that it reads, Send is off, Cancel is on; then both figures, 0 sends; one press sends (FR-001, FR-003, SC-001), tests/gui/test_cli_send_preview.cpp
-- [ ] T004 [US1] Test `nothingIsReadBeforeTheConsent`: opening and a "no" start nothing; after the "yes" the usage is read and shown, 0 sends until the next press (FR-002, SC-002), tests/gui/test_cli_send_preview.cpp
-- [ ] T005 [US1] Test `anOldReadingIsShownAnewBeforeTheSend`: 11 minutes later a press reads and shows, the next one sends (FR-003), tests/gui/test_cli_send_preview.cpp
-- [ ] T006 [US1] Test `aMissingFigureIsNotReported` (FR-008), tests/gui/test_cli_send_preview.cpp
-- [ ] T007 [US1] Test `personSeesUsageThenSends`: Create page, tab AI verbs, send window, question box, both figures, Send, answer; a second send of the same song (FR-001 to FR-003), tests/gui/test_verb_reply_kept.cpp
-- [ ] T008 [US1] The older tests follow the new order: `aConsentToAnotherTextAsksAgain`, `theSameTextDoesNotAskAgain`, `sendReadsUsageAutomatically`, tests/gui/test_cli_send_preview.cpp; `weeklyStopRefusalAsTheOwnerClicks` allows the usage report as the only start, tests/gui/test_proof_d_cases.cpp
-- [ ] T009 [US1] The window reads when it is shown, and after a press that needs it; Send is off meanwhile; a press never sends on its own reading, src/gui/cli_send_preview.h, src/gui/cli_send_preview.cpp
-- [ ] T010 [P] [US1] The guide tells the order (FR-010), docs/guides/privacy-security.md
+- [X] T003 [US1] Test `openedWindowShowsUsageBeforeSend`: the window says that it reads, Send is off, Cancel is on; then both figures, 0 sends; one press sends (FR-001, FR-003, SC-001), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T004 [US1] Test `nothingIsReadBeforeTheConsent`: opening and a "no" start nothing; after the "yes" the usage is read and shown, 0 sends until the next press (FR-002, SC-002), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T005 [US1] Test `anOldReadingIsShownAnewBeforeTheSend`: 11 minutes later a press reads and shows, the next one sends (FR-003), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T006 [US1] Test `aMissingFigureIsNotReported` (FR-008), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T007 [US1] Test `personSeesUsageThenSends`: Create page, tab AI verbs, send window, question box, both figures, Send, answer; a second send of the same song (FR-001 to FR-003), tests/gui/test_verb_reply_kept.cpp (reader tick00, 2026-12-24: test_verb_reply_kept Passed, gate 2)
+- [X] T008 [US1] The older tests follow the new order: `aConsentToAnotherTextAsksAgain`, `theSameTextDoesNotAskAgain`, `sendReadsUsageAutomatically`, tests/gui/test_cli_send_preview.cpp; `weeklyStopRefusalAsTheOwnerClicks` allows the usage report as the only start, tests/gui/test_proof_d_cases.cpp (reader tick00, 2026-12-24: test_cli_send_preview, test_proof_d_cases Passed, gate 2)
+- [X] T009 [US1] The window reads when it is shown, and after a press that needs it; Send is off meanwhile; a press never sends on its own reading, src/gui/cli_send_preview.h, src/gui/cli_send_preview.cpp (reader tick00, 2026-12-24: src/gui/cli_send_preview.cpp:220, :236, :258-259, :318)
+- [X] T010 [P] [US1] The guide tells the order (FR-010), docs/guides/privacy-security.md (reader tick00, 2026-12-24: docs/guides/privacy-security.md:247-250; docs.guide_privacy_security Passed)
 
 ## Phase 4: User Story 2 - The usage can't be read (P1)
 
@@ -38,8 +38,8 @@ None.
 
 **Independent Test**: open the window with a report without figures.
 
-- [ ] T011 [US2] Test `anUnreadableUsageIsNamedAndNothingIsSent`: the window names the code and the reason; a press reads again; with figures they are shown and the next press sends (FR-004), tests/gui/test_cli_send_preview.cpp
-- [ ] T012 [US2] The text for a failed reading, src/gui/cli_send_preview.cpp
+- [X] T011 [US2] Test `anUnreadableUsageIsNamedAndNothingIsSent`: the window names the code and the reason; a press reads again; with figures they are shown and the next press sends (FR-004), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T012 [US2] The text for a failed reading, src/gui/cli_send_preview.cpp (reader tick00, 2026-12-24: src/gui/cli_send_preview.cpp:182)
 
 ## Phase 5: User Story 3 - The person does not want to wait (P2)
 
@@ -47,9 +47,9 @@ None.
 
 **Independent Test**: open the window with a report that never comes.
 
-- [ ] T013 [US3] Test `closingTheWindowEndsTheReading`: Cancel, 5 seconds, one log line `cli.usage.read_stopped`, 0 sends (FR-005), tests/gui/test_cli_send_preview.cpp
-- [ ] T014 [US3] Test `enteredFiguresEndTheReading`: the entered figures stay and are used (FR-006), tests/gui/test_cli_send_preview.cpp
-- [ ] T015 [US3] Closing, entering figures and the end of the window stop the reading, src/gui/cli_send_preview.cpp
+- [X] T013 [US3] Test `closingTheWindowEndsTheReading`: Cancel, 5 seconds, one log line `cli.usage.read_stopped`, 0 sends (FR-005), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T014 [US3] Test `enteredFiguresEndTheReading`: the entered figures stay and are used (FR-006), tests/gui/test_cli_send_preview.cpp (reader tick00, 2026-12-24: test_cli_send_preview Passed, gate 2)
+- [X] T015 [US3] Closing, entering figures and the end of the window stop the reading, src/gui/cli_send_preview.cpp (reader tick00, 2026-12-24: src/gui/cli_send_preview.cpp:147, :163, :168, :273)
 
 ## Phase 6: Polish
 
@@ -62,7 +62,7 @@ None.
 - [ ] T022 Planted fault `planted-4439-missing-figure-is-zero.patch`: exactly T006 fails, src/gui/cli_send_preview.cpp
 - [ ] T023 Planted fault `planted-4439-stop-counts-as-failure.patch`: exactly T001 (the running reading) fails, src/qt/cli_studio_route.cpp
 - [ ] T024 Planted fault `planted-4439-wait-not-stopped.patch`: exactly T001 (the wait for a turn) fails, src/qt/cli_studio_route.cpp
-- [ ] T025 The tests of the changed areas and of lists, guides and rules pass with current programs; the guard's own tests are unchanged (SC-004), tests/core_standalone/cli_send_guard_check.cpp
+- [X] T025 The tests of the changed areas and of lists, guides and rules pass with current programs; the guard's own tests are unchanged (SC-004), tests/core_standalone/cli_send_guard_check.cpp (reader tick00, 2026-12-24: gate 2, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed; core.cli_send_guard Passed)
 
 ## Dependencies & Execution Order
 

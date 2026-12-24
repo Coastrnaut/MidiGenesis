@@ -9,35 +9,35 @@ the code is done.
 
 ## Requirement completeness
 
-- [ ] CHK001 Are all five signs of AC-1 defined with their own requirement? [Completeness, Spec §FR-001 to FR-006]
-- [ ] CHK002 Is it stated which text a held song keeps and which text a person accepts? [Completeness, Spec §FR-010, FR-011]
-- [ ] CHK003 Is it stated what a record says when nothing was found, and when nothing could be looked for? [Completeness, Spec §FR-007, FR-017]
-- [ ] CHK004 Are the rules for refusing a plan with a wrong setting listed? [Completeness, Spec §FR-016]
+- [x] CHK001 Are all five signs of AC-1 defined with their own requirement? [Completeness, Spec §FR-001 to FR-006] (reader tick00, 2026-12-24: right)
+- [x] CHK002 Is it stated which text a held song keeps and which text a person accepts? [Completeness, Spec §FR-010, FR-011] (reader tick00, 2026-12-24: right)
+- [x] CHK003 Is it stated what a record says when nothing was found, and when nothing could be looked for? [Completeness, Spec §FR-007, FR-017] (reader tick00, 2026-12-24: right)
+- [x] CHK004 Are the rules for refusing a plan with a wrong setting listed? [Completeness, Spec §FR-016] (reader tick00, 2026-12-24: right)
 
 ## Requirement clarity
 
-- [ ] CHK005 Is "the part at the cut" defined for a cut inside a line, between two parts, in the header and in a section? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is "unusual length" given as a list of numbers? [Clarity, Spec §FR-002]
-- [ ] CHK007 Is "fits none of its places" clear about places with `once`, `loop`, `from=` and `skip=`? [Clarity, Spec §FR-002, Edge Cases]
-- [ ] CHK008 Is it clear which lines "a line stands twice" leaves out, and why? [Clarity, Spec §FR-006, Assumptions]
+- [x] CHK005 Is "the part at the cut" defined for a cut inside a line, between two parts, in the header and in a section? [Clarity, Spec §Edge Cases] (reader tick00, 2026-12-24: right)
+- [x] CHK006 Is "unusual length" given as a list of numbers? [Clarity, Spec §FR-002] (reader tick00, 2026-12-24: right)
+- [x] CHK007 Is "fits none of its places" clear about places with `once`, `loop`, `from=` and `skip=`? [Clarity, Spec §FR-002, Edge Cases] (reader tick00, 2026-12-24: right)
+- [x] CHK008 Is it clear which lines "a line stands twice" leaves out, and why? [Clarity, Spec §FR-006, Assumptions] (reader tick00, 2026-12-24: right)
 
 ## Requirement consistency
 
-- [ ] CHK009 Does "is held" of AC-1 agree with "research repeats its test first" of AC-5? [Conflict, Spec §FR-009, FR-015]
-- [ ] CHK010 Do `empty_bar` and `line_twice` agree with the bar rule of MG-4250 about the same `BAR` line twice? [Consistency, Spec §FR-005, FR-006]
-- [ ] CHK011 Is the rule for a drum row that stops in the middle of a bar kept at a join? [Consistency, Spec §Edge Cases]
+- [x] CHK009 Does "is held" of AC-1 agree with "research repeats its test first" of AC-5? [Conflict, Spec §FR-009, FR-015] (reader tick00, 2026-12-24: right)
+- [x] CHK010 Do `empty_bar` and `line_twice` agree with the bar rule of MG-4250 about the same `BAR` line twice? [Consistency, Spec §FR-005, FR-006] (reader tick00, 2026-12-24: right)
+- [x] CHK011 Is the rule for a drum row that stops in the middle of a bar kept at a join? [Consistency, Spec §Edge Cases] (reader tick00, 2026-12-24: right)
 
 ## Acceptance criteria quality
 
-- [ ] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006]
-- [ ] CHK013 Does each check have a planted fault of its own? [Measurability, Spec §SC-002]
+- [x] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006] (reader tick00, 2026-12-24: right)
+- [x] CHK013 Does each check have a planted fault of its own? [Measurability, Spec §SC-002] (reader tick00, 2026-12-24: right)
 
 ## Public pages
 
-- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-013]
+- [x] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-013] (reader tick00, 2026-12-24: right)
 
 ## Claims
 
-- [ ] CHK014 Do the requirements forbid every text that calls a joined song complete? [Coverage, Spec §FR-013]
-- [ ] CHK015 Are examples of losses that the checks can't see asked for? [Completeness, Spec §FR-013]
-- [ ] CHK016 Are research's figures quoted with their limits (chosen after the first results, tested on fresh songs)? [Assumption, Spec §Input]
+- [x] CHK014 Do the requirements forbid every text that calls a joined song complete? [Coverage, Spec §FR-013] (reader tick00, 2026-12-24: right)
+- [x] CHK015 Are examples of losses that the checks can't see asked for? [Completeness, Spec §FR-013] (reader tick00, 2026-12-24: right)
+- [x] CHK016 Are research's figures quoted with their limits (chosen after the first results, tested on fresh songs)? [Assumption, Spec §Input] (reader tick00, 2026-12-24: right)
