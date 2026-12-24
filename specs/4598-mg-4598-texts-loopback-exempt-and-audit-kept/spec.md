@@ -105,8 +105,11 @@ feature the texts say so and name the setting that makes it ask.
 
 - **SC-001**: 0 guide lines say a loopback send asks first by default (today 2 in engines.md); after the owner's yes, the header too (today 1).
 - **SC-002**: 0 pages say the studio keeps no audit row (today 3).
-- **SC-003**: The planted fault (header says every send asks first) turns the FR-005 test red and no other test; the CTest log is kept
-  outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4598-ctest.log).
+- **SC-003**: The planted fault (header says every send asks first) turns the FR-005 test red and no other test. This plant waits for
+  the owner's text, because the test pins the approved sentence (tasks T004, T008). Before the owner's answer, two plants run (tasks
+  T012): the consent default set to Require turns the default check red, and an old page sentence put back turns the guide wording check
+  red. Each CTest log is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4598-<plant>.log). (Reader T1R,
+  2026-12-24, after research R171/R172.)
 
 ## Assumptions
 
