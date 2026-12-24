@@ -23,7 +23,7 @@
 ## Requirement Consistency
 
 - [x] CHK009 Is it stated the same way everywhere that success and exit codes stay? [Consistency, Spec §FR-008, §Assumptions] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK010 Is the border to MG-3857 and MG-4262 free of overlap? [Consistency, Spec §Assumptions] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [x] CHK010 Is the border to MG-3857 and MG-4262 free of overlap? [Consistency, Spec §Assumptions] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): the Assumptions name both borders (MG-3857 read-back, MG-4262 compiled warnings); MG-4262 spec.md:169 says the same
 
 ## Acceptance Criteria Quality
 
