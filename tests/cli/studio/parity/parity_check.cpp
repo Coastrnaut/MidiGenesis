@@ -889,6 +889,25 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          EXPECT(cli != "none", "the answer is in the store");
                          return std::make_pair(cli, read(sb));
                      }});
+    // MG-4365: one command and the window's Revoke all write the same kind of entry; neither consent counts afterwards.
+    cases.push_back({"consent withdraw", [grantText] {
+                         Fixture a, b;
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         const auto give = [&](Fixture& f) {
+                             auto svc = f.service();
+                             EXPECT(ws::recordSongConsent(store, svc, "mock", "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the song grant");
+                             EXPECT(grantText(svc, "mock") != "none", "the grant counts before the withdrawal");
+                         };
+                         give(a);
+                         RunOut r = studio({"studio", "consent", "withdraw"}, a.store);
+                         EXPECT(r.code == 0 && r.result()["withdrawn"].asBool(false), "consent withdraw through the CLI " + describe(r));
+                         auto sa = a.service();
+                         const std::string cli = grantText(sa, "mock");
+                         give(b);
+                         EXPECT(store.withdraw(ws::Withdrawal::all("studio")).stored.ok(), "the direct withdrawal");
+                         auto sb = b.service();
+                         return std::make_pair(cli, grantText(sb, "mock"));
+                     }});
     cases.push_back({"consent show", [grantText] {
                          Fixture a;
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());

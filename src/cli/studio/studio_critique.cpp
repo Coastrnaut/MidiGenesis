@@ -199,6 +199,8 @@ R cmdCritiqueRun(Invocation& inv) {
         {
             ws::ConsentStoreFile store(ws::resolveConsentStorePath());
             auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model, ws::kLocalConsentTextVersion);
+            if (!g.ok() && g.error().code == ws::kWithdrawalsUnreadable)  // MG-4365: a new consent would not count either
+                return R::fail("studio.consent.withdrawals_unreadable", g.error().message + "; nothing was sent or recorded");
             if (!g.ok() || !g.value())
                 return R::fail("studio.consent.required",
                                "no consent is recorded for " + ep->origin + " and model " + model +

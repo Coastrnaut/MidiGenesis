@@ -152,6 +152,20 @@ set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_
 set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
 set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
 
+# MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
+# processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
+# `studio consent withdraw` run the built program and are registered in tests/cli/studio/consent/consent.cmake.
+mg_test_program(mg_core_tests mg4365_withdrawal_check core_standalone/mg4365_withdrawal_check.cpp)
+target_link_libraries(mg4365_withdrawal_check PRIVATE mg_core)
+mg_apply_flags(mg4365_withdrawal_check)
+foreach(_case no_withdrawal_is_lost withdrawn_stays_withdrawn bytes_as_before in_doubt_asks lock_has_an_owner)
+    add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case} "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work")
+    set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.mg_4365.readers_use_the_rule COMMAND mg_core_tests mg4365_withdrawal_check readers_use_the_rule
+         "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "${CMAKE_SOURCE_DIR}")
+set_tests_properties(backlog.mg_4365.readers_use_the_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK readers_use_the_rule" TIMEOUT 300)
+
 # MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
 # reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
 mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)

@@ -48,7 +48,8 @@ Each request then passes these layers, outermost first:
    raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
    refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
-5. **Consent.** Revoking cancels the request in flight and queued ones.
+5. **Consent.** Revoking cancels the request in flight and queued ones. The studio looks at your withdrawals before each request
+   (see [Withdrawing a consent](#withdrawing-a-consent)).
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
 
@@ -321,6 +322,19 @@ plan, not before every send. It keeps the text of each request and each answer i
 again, only songs that were not tried yet are sent. A rerun of one song sends it again and costs again under the same approval.
 The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
 approve.
+
+### Withdrawing a consent
+
+A withdrawn consent never comes back by itself. Each withdrawal is kept in the folder `consent-withdrawals`, beside the file with
+your consents (`consent-store.json` in your application data folder). It is a small file with a number: what you took back, whether
+in the studio or on the command line, and when. It names no key, no account, no song and no folder. No program changes or removes
+these files.
+
+- Before each request every open window and program looks there. A consent counts only if no later withdrawal covers it.
+- If a withdrawal is damaged or missing, the studio can't know what it took back. Then your earlier consents don't count, and you are
+  asked again. If the folder can't be read at all, nothing is sent.
+- On the command line `studio consent withdraw` takes everything back at once, the same as **Revoke all**.
+- A request that is already on its way in another program is not stopped. An older version of MidiGenesis doesn't know the folder.
 
 ### The tab AI verbs with the Claude API
 

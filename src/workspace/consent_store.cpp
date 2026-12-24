@@ -14,6 +14,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/file_identity.h"  // MG-4218
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/service.h"
 
@@ -277,6 +278,39 @@ fs::path userSettingsFolder() {
     for (const char* name : {"APPDATA", "LOCALAPPDATA", "HOME"})
         if (auto base = environmentPath(name)) return *base / "MidiGenesis";
     return fs::path("MidiGenesis");
+}
+
+fs::path studioDataFolder() {
+    if (auto settings = environmentPath("MIDIGENESIS_STUDIO_SETTINGS")) return settings->parent_path();  // the studio's settings named by hand (MG-4227)
+    const fs::path own = fs::path("MidiGenesis") / "MidiGenesis Studio";  // organisation and application name of the studio
+#if defined(_WIN32)
+    if (auto base = environmentPath("APPDATA")) return *base / own;
+#elif defined(__APPLE__)
+    if (auto base = environmentPath("HOME")) return *base / "Library" / "Application Support" / own;
+#else
+    if (auto base = environmentPath("XDG_DATA_HOME")) return *base / own;
+    if (auto base = environmentPath("HOME")) return *base / ".local" / "share" / own;
+#endif
+    return own;
+}
+
+std::optional<int> countClaudeCodeConsents(const fs::path& cliRouteFile, const fs::path& consentStoreFile) {
+    std::error_code ec;
+    if (!fs::exists(cliRouteFile, ec)) return ec ? std::nullopt : std::optional<int>(0);
+    const auto text = platform::readLimited(cliRouteFile, std::size_t{16} << 20);
+    const auto view = ConsentWithdrawals::at(consentStoreFile)->read();
+    if (!text.ok() || !view.ok()) return std::nullopt;
+    const auto j = Json::parse(text.value());
+    if (!j.ok() || !j.value().isObject()) return std::nullopt;
+    int n = 0;
+    if (const Json& consents = j.value()["consents"]; consents.isObject())
+        for (const auto& [song, c] : consents.asObject()) {
+            const std::int64_t after = c["after"].isNull() ? 0 : c["after"].isInt() ? c["after"].asInt() : -1;
+            if (!c["withdrawn"].asBool(false) &&
+                view.value().standing(ConsentSubject::claudeCode("song " + song), after, after) == ConsentStanding::Counts)
+                ++n;
+        }
+    return n;
 }
 
 fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {

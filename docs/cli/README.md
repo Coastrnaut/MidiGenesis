@@ -3584,7 +3584,7 @@ model that wrote the plan, or not recorded) and `plan_record` are two records. `
 plans under the same seed, settings and build as `hosted_variability`, apart from `recorded_plan_reproduction`; the files are taken as
 given and nothing is sent. `--seeds N` (1 to 64, default 8) gives `seed_distribution`: how far this one plan varies with the seed, which
 does not estimate how far a model varies. `--archive FILE.mgarchive` checks every archived version against the song and names each
-difference under `lineage`; without it only the song's own chain is checked. For provider state the groups are `provider list|show|select|send`, `consent show|record` and `budget show|check|set` (offline by default;
+difference under `lineage`; without it only the song's own chain is checked. For provider state the groups are `provider list|show|select|send`, `consent show|record|withdraw` and `budget show|check|set` (offline by default;
 only the in-process mock and replay providers; see [provider state](#reference-provider-state-from-the-command-line)); for tool safety they are
 `toolsafety audit` (census of every tool an agent can reach and of the role subsets), `toolsafety limits`
 (loop, per-turn, invalid-input, quota and budget limit probes over scripted mock models) and `toolsafety inject --arm
@@ -3867,6 +3867,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio consent show` | the consent records of the song for the provider scopes mock and replay, the provider grants of the per-user consent store and, apart from them, the rights answer about imported material | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-show) |
 | `studio consent record` | record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-record) |
 | `studio consent rights` | record (--answer yes\|no) or remove (--clear) your answer to whether you may use and send this song's imported material; it never allows a send | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-rights) |
+| `studio consent withdraw` | take back every consent of this consent place, the same as Revoke all in the window; asks nothing, needs no song and contacts nobody | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-withdraw) |
 | `studio budget show` | budget sessions of the song with limits, usage and attempts by state | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-show) |
 | `studio budget check` | would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-check) |
 | `studio budget set` | open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-set) |
@@ -4700,6 +4701,7 @@ exit 0; a script tests the JSON field, not the exit code.
 | `provider send [--provider SPEC] --prompt TEXT [--session L] [--model M] [--max-tokens N] [--out FILE]` | MG-685: one request through the consent gate (8) and a budget reservation (9); at most one provider call, a failure exits 10 (`studio.provider.<failure>`) and is never retried, resent or sent elsewhere; results and the `--out` manifest carry `provider_class`, `is_mock`, `live` false and `cost_usd` 0. Persistent project only. See [provider state](#reference-provider-state-from-the-command-line) |
 | `consent show`, `consent record --scope S --i-agree` | MG-685: consent for this song, stored in a file of your user account, not in the song; nothing is recorded without `--i-agree` (exit 2) |
 | `consent rights --answer yes\|no`, `consent rights --clear` | MG-1290: your answer to whether you have the rights to use and send this imported song, kept in the per-user consent store for this song and its import source. It is not permission to send: a yes allows nothing and a no is shown but changes no send rule, and send consent never counts as the answer. `consent show` lists it under `rights` (`yes`, `no` or `not_answered`; null for a song of your own). Taking back consent keeps it; only `--clear` removes it. A song of your own is refused with `studio.rights.not_imported` (7). The studio window asks the same question before it sends an imported song and keeps the answer in the same place |
+| `consent withdraw` | MG-4365: takes back every consent of the consent place that the command line uses, the same as **Revoke all** in the window: AI providers, mock and replay, the songs' consents for the AI verbs and for Claude Code, and every approved song batch. Asks nothing, needs no song and contacts nobody. The answer names each kind in `kinds` with its number where it is known (never for song batches) and what could not be removed in `not_stored`. When the withdrawal can't be stored, nothing is withdrawn: exit 8, `studio.consent.withdrawal_not_stored`. `--dry-run` shows what would go and writes nothing |
 | `budget show [--session L]`, `budget check --prompt TEXT`, `budget set --session L [--max-requests N] [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]` | MG-685: budget sessions of the MG-485 ledger; `check` reports `admitted`, `refused` or `no_session` with exit 0 and reserves nothing; `set` on an existing label exits 7 |
 | `toolsafety audit` | MG-692: census `mg.toolsafety.census` of every tool an agent can reach (midigenesis_mcp, midigenesis_ws_mcp with the merge-grant tools, song tools) and of the 20 role subsets; exits 5 (`studio.toolsafety.audit_failed`) on an open or unbounded schema or a mutating, unknown or oversized role entry; golden census in tests/cli/studio/toolsafety/census.golden.json |
 | `toolsafety limits` | MG-704: report `mg.toolsafety.limits` of 15 scripted mock runs (9 adversarial: never_ends, repeat_call, final_turn_tool_call, fan_out, invalid_alternating, quota_bucket, quota_total, role_share, run_reservation; 6 benign; MG-1101: the loop scripts send one tools-withheld final turn at the limit) through the tool loop, the MG-199 quota host and the MG-373 shared budget; each row gives provider calls, tool calls requested and run, the terminal code and reserved, counted and peak tokens; exits 5 (`studio.toolsafety.limits_failed`) when a script passes its limit, ends with the wrong code or overspends, or a benign script trips a limit; `is_mock` true, 0 USD |
@@ -5207,6 +5209,7 @@ redacted when the session was recorded, the replay can stop this way on an uncha
 ```text
 studio consent record --project DIR --scope mock --i-agree
 studio consent show --project DIR
+studio consent withdraw
 ```
 
 Consent is recorded only with `--i-agree`. Without the flag the command exits 2 and records nothing. The scopes are
@@ -5237,13 +5240,29 @@ its folder and its file number only; `consent show` then adds `place_file` `unkn
 also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
 in the store is a credential, a key or prompt text.
 
+**Withdrawn consents (MG-4365).** Each withdrawal is a small numbered file in the folder `consent-withdrawals` beside
+`consent-store.json` (`000001.json` and so on, schema `mg.consent.withdrawal/1`): what it covers, where it was made and the
+time. No program ever changes or removes one. A consent notes the last number there was when it was given (`after`, only
+above 0) and counts only while no later withdrawal covers it. The order decides, never a clock. Every program looks there
+before each send, so a withdrawal holds in every window and program that is open, and an older state that another program
+writes brings nothing back. In doubt a consent does not count and you are asked again: when an entry is damaged or missing,
+or when a consent notes more entries than there are. When the folder can't be read, no consent counts and a new one can't be
+recorded (exit 8, `studio.consent.withdrawals_unreadable`). Don't delete the folder: the consents that note its entries then
+stop counting. `studio consent withdraw` takes everything back at once. Your answers about rights to imported material are
+no consents; they stay.
+
+Limits that stay: a request that is already on its way in another program is not stopped. A version of MidiGenesis from before
+this change does not know the folder and may still use an old consent. A window that was started with a settings file of its
+own has its own consent place; use **Revoke all** there.
+
 A damaged store gives no consent (exit 8, `studio.consent.store_damaged`) and is not overwritten. A store that another
 program is writing for more than 5 seconds gives `studio.consent.store_busy` (exit 8); nothing is written.
 
 Consent recorded by an older build moves into the store once: a version 1 row in the song is imported by the first
 command that may write the song (a read-only open or a dry run imports nothing and reports no consent), and the old row
 stays. The window imports its old settings keys when it starts. An import marker keeps a grant revoked in the window
-from coming back; revoking in the window also removes the old settings key.
+from coming back; revoking in the window also removes the old settings key. An imported consent counts as given before
+every withdrawal.
 
 ### Budget
 
