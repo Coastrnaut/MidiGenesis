@@ -1049,6 +1049,7 @@ cli.generate_strategy_strings_ii_string_divisi	same test, same sources, runs in 
 cli.generate_strategy_two	same test, same sources, runs in test-release	yes
 cli.generate_strategy_unknown_id	same test, same sources, runs in test-release	yes
 cli.generate_strategy_unknown_role	same test, same sources, runs in test-release	yes
+cli.group5_midi_export_e2e	same test, same sources, runs in test-release	yes
 cli.harmonize	same test, same sources, runs in test-release	yes
 cli.help_output	same test, same sources, runs in test-release	yes
 cli.industrial_keymap	same test, same sources, runs in test-release	yes

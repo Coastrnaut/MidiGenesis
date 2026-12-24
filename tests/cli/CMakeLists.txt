@@ -623,6 +623,15 @@ add_test(NAME cli.preview_response
             "-DBASE_SHA=TO_BE_RECORDED_FROM_THE_BASE_BUILD"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_response.cmake")
 set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_response: OK" TIMEOUT 600)
+# Group 5 end-to-end (MG-4063 import, MG-3335 layer comparison, MG-3024 strategy response) through the real binaries.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.group5_midi_export_e2e
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/group5_midi_export_e2e"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group5_midi_export_e2e.cmake")
+    set_tests_properties(cli.group5_midi_export_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group5_midi_export_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3462: absolute paths whose folder name holds Polish and Japanese letters work in midigenesis, midigenesis_mcp,
 # midigenesis_visualhost (Qt build only) and mg_repo_check; ASCII output unchanged. Judged by exit code.
 if(TARGET midigenesis_visualhost)
