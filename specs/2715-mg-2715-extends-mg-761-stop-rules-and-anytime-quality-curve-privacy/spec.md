@@ -34,6 +34,21 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   before; at the end, if the best song is not the draft head, it is staged once more as the final revision with a
   `select` step naming why (best objective); main is never touched.
 
+### Session 2026-12-23
+
+Answers are the independent reader's repair sentences (reader ae11, 2026-12-23), applied by the build agent.
+
+- Q: Do the new anytime fields appear in a run with every new option off? → A: No. When a new option is on, every fresh
+  sample has an anytime record (`phase: fresh`, seed, objective) and repair records carry `phase: repair`; with every new
+  option off the records have no new field (FR-005).
+- Q: How can the fresh phase end? → A: `budget_evaluations`, `satisfied`, `budget_seconds` or `cancelled` (FR-006).
+- Q: Do the seconds budget and the person's cancel still hold during the fresh phase? → A: Yes: they are checked before
+  each fresh sample and end the phase; the best song so far is kept (FR-003).
+- Q: What does a fresh sample that cannot be made count as? → A: It is recorded with its reason and counts one
+  evaluation; the phase goes on with the next seed (Edge Cases).
+- Q: What scenario proves User Story 3? → A: Given a run that ends with `fixed_point+budget_evaluations`, when its
+  outcome, last anytime record and summary are read, then all three name the same rules and iteration.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The loop stops at a fixed point (Priority: P1)
@@ -88,6 +103,11 @@ run's label (AC-3, already covered; kept aligned for the new rules).
 **Independent Test**: For runs ending in `fixed_point`, `revision_cap` and a fresh-phase end, the outcome, the last
 anytime record and the run summary name the same rule and iteration; a planted mismatch fails.
 
+**Acceptance Scenarios**:
+
+1. **Given** a run that ends with `fixed_point+budget_evaluations`, **When** its outcome, last anytime record and summary
+   are read, **Then** all three name the same rules and iteration.
+
 ### Edge Cases
 
 - Defaults unchanged: without `revision_cap` and fresh samples, existing runs, scripts and stored decision logs replay
@@ -95,6 +115,10 @@ anytime record and the run summary name the same rule and iteration; a planted m
 - Fresh samples use offline engines only; they never call a provider, even when the repair phase did.
 - Evaluation budget unset: fresh samples cannot be on (refused as invalid options).
 - A fresh sample equal to an evaluated revision counts against the budget and is recorded, not kept twice.
+- A fresh sample that cannot be made is recorded with its reason and counts one evaluation; the phase goes on with the
+  next seed.
+- The seconds budget or the person's cancel during the fresh phase ends it before the next sample; the best song so far
+  is kept.
 
 ## Requirements *(mandatory)*
 
@@ -106,17 +130,19 @@ anytime record and the run summary name the same rule and iteration; a planted m
   unset the existing `max_iterations` default (8) holds unchanged.
 - **FR-003**: An optional fresh-samples phase (off by default; requires an evaluation budget) MUST, after the repair
   phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds (run seed + k for sample k) until
-  the budget is spent or a song satisfies every hard constraint.
+  the budget is spent or a song satisfies every hard constraint. The seconds budget and cancel are checked before each
+  fresh sample and end the phase; the best song so far is kept.
 - **FR-004**: (Within the repair phase the MG-758 greedy selection already keeps the best; the new part is the comparison
   across the fresh phase.) The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
   (ties: earliest); when it is not the draft head at the end, it is staged once more as the final revision with a `select` step; main is never touched.
 - **FR-011**: Every evaluated song counts one evaluation against the budget: iteration 0, each repair round and each fresh
   sample, including a fresh sample whose revision was already evaluated.
-- **FR-005**: Every fresh sample MUST have an anytime record (`phase: fresh`, seed, objective); repair records carry
-  `phase: repair`.
+- **FR-005**: When a new option is on, every fresh sample MUST have an anytime record (`phase: fresh`, seed, objective)
+  and repair records carry `phase: repair`; with every new option off the records have no new field.
 - **FR-006**: The run outcome MUST name the repair stop rule, and when the fresh phase ran, its end rule, written
   `<repair rule>+<fresh end>` (for example `fixed_point+budget_evaluations`); the summary, the
-  run's iteration count and the last anytime record MUST agree (AC-3).
+  run's iteration count and the last anytime record MUST agree (AC-3). The fresh end is `budget_evaluations`,
+  `satisfied`, `budget_seconds` or `cancelled`.
 - **FR-007**: Defaults MUST keep existing runs, mock scripts and stored decision logs unchanged; stored projects replay
   unchanged.
 - **FR-008**: Tests MUST use offline engines and mock providers only; no provider call or spend; mocks MUST NOT count as
