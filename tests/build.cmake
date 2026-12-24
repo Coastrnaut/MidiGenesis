@@ -84,14 +84,22 @@ set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "o
 add_test(NAME build.real_run_split
          COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/real_run_split_test.cmake")
-add_test(NAME build.tiers
-         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tiers"
-                 "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
-                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tiers_test.cmake")
+# build.tiers runs as four parts side by side (tiers_test.cmake -DPART, each its own WORK); only the real part reads the build.
+foreach(_tp labels t1-t6 t7-t13 real)
+    string(REPLACE "-" "_" _tn "${_tp}")
+    set(_tb "")
+    if(_tp STREQUAL "real")
+        set(_tb "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>")
+    endif()
+    add_test(NAME build.tiers_${_tn}
+             COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tiers_${_tn}"
+                     "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" ${_tb} "-DPART=${_tp}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tiers_test.cmake")
+    set_tests_properties(build.tiers_${_tn} PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:"
+                         TIMEOUT 900)
+endforeach()
 add_test(NAME build.tier_gate
          COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tier_gate"
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tier_gate_test.cmake")
-set_tests_properties(build.tiers PROPERTIES PASS_REGULAR_EXPRESSION "tiers_test: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 set_tests_properties(build.tier_gate PROPERTIES PASS_REGULAR_EXPRESSION "tier_gate: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:" TIMEOUT 900)
 # Shared compiler cache between build folders: which product targets may share, and no product file uses a word that
 # hides its folder from sccache. Configures small planted projects with Ninja; skipped when ninja is not installed.
