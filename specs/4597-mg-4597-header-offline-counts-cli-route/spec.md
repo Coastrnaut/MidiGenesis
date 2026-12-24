@@ -39,6 +39,15 @@ Lead decisions, reversible; the shown text waits for the owner's yes.
 - Q: Does a song batch started from the command line (factory) count? → A: No. The header shows the studio's own routes; a command-line
   batch is outside the studio window and has its own plan approval (out of scope, stated so the test does not expect it).
 - Q: Does the header change at once when the box changes? → A: Yes, on the same refresh as a Models-panel change (FR-002).
+- Q: Which route states are there? → A: Five (reader T1R, 2026-12-24, from include/midigenesis/qt/offline_watch.h:19 and
+  cli_studio_route.h:147): not chosen; chosen; chosen but stopped by "Offline"; chosen but stopped by "Local only"; chosen but stopped
+  because a stored network mode can no longer be read (ModeLost, MG-4379). A chosen route whose program is not found is named as
+  chosen with the not-found tooltip (Edge Cases).
+- Q: How does the Claude Code entry sit with the other providers and the tooltip's last sentence? → A: It is one more entry, with its
+  own badge, beside whatever the routing table and the Models panel give (Claude, a local model, another provider, a routing-table
+  profile); it is never merged with the Claude API entry, because they are different routes. In the tooltip its FR-004 sentence takes
+  the place of the "<label>: n route(s)." line, and the tooltip's last sentence stays the shared one (today "Nothing is sent without
+  your consent.", or MG-4598's sentence once the owner approves it); both are true of Claude Code, which asks consent per project.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,6 +75,10 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 
 1. **Given** the route chosen and the network mode "Offline" or "Local only", **When** the header shows, **Then** it names Claude Code
    as stopped by that mode, and the tooltip says no AI action reaches Anthropic in this mode.
+2. **Given** the route chosen and a stored network mode that can no longer be read, **When** the header shows, **Then** it names Claude
+   Code as stopped because the mode is unknown.
+3. **Given** the route chosen and the mode "Online", **When** the person stores "Offline", **Then** the header shows the stopped form on
+   the next refresh, without a restart.
 
 ### Edge Cases
 
@@ -78,16 +91,25 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 
 ### Functional Requirements
 
-- **FR-001**: When the Claude Code route is chosen, the providers element MUST name it, and MUST NOT say "Offline" or that nothing is
-  sent.
-- **FR-002**: The element MUST follow the box at once (tick and untick) on the same refresh as Models-panel changes.
-- **FR-003**: When a network mode stops the route, the element MUST name it as stopped by that mode.
+- **FR-001**: When the Claude Code route is chosen, the providers element's text, tooltip and spoken text MUST contain "Claude Code",
+  and MUST NOT contain "Offline" (outside the stopped form of FR-003) or "nothing is sent".
+- **FR-002**: The element MUST follow the box at once (tick and untick) on the same refresh as Models-panel changes, and a stored
+  network mode change on the refresh that follows it (the Network page's mode change signal), without a restart.
+- **FR-003**: When a network mode stops the route (Offline, Local only, or a stored mode that can no longer be read), the element MUST
+  name it as stopped and say which of the three stops it.
+- **FR-007**: The Claude Code entry MUST be one more entry beside the other providers and MUST NOT be merged with the Claude API entry
+  (Clarifications).
 - **FR-004** (shown text; WAITING FOR OWNER): proposed label `Claude Code`; proposed tooltip "Claude Code (your subscription): the
   studio's AI actions are sent to Anthropic through Claude Code. Each send is shown first and needs your Send."; when stopped, label
   `Claude Code (stopped: Offline mode)` or `(stopped: Local only)` and tooltip "Claude Code is chosen, but this network mode stops
-  it; no AI action reaches Anthropic." Not built before the owner's yes, recorded in this spec with its time.
+  it; no AI action reaches Anthropic." For a mode that can no longer be read (added by reader T1R, 2026-12-24, also waiting for the
+  owner): label `Claude Code (stopped: network mode unknown)` with the same tooltip. For a program that is not found (also waiting):
+  label `Claude Code`, tooltip "Claude Code is chosen, but the program was not found; nothing is sent until it is found." Not built
+  before the owner's yes, recorded in an "Owner decisions" section at the end of this spec.md (date, time in EST, the owner's words
+  verbatim, the relaying session) and named in the ledger notes. Until then the header stays as it is today.
 - **FR-005**: The element names no path, key, account or origin (as today for other providers).
-- **FR-006**: A test MUST read the element in an offscreen studio window with the route chosen and fail when it says "Offline".
+- **FR-006**: A test MUST read the element in an offscreen studio window with the route chosen and fail when it says "Offline". It is
+  one test in tests/gui/test_project_header.cpp with a row per story 1 and story 2 scenario, and it is the measurement of SC-001.
 
 ### Key Entities
 
@@ -96,7 +118,8 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In each of the four story 1 scenarios the header text and tooltip are as stated (4 of 4).
-- **SC-002**: A planted fault (the header ignores the chosen route) turns exactly the FR-006 test red.
+- **SC-002**: A planted fault (the header ignores the chosen route) turns exactly the FR-006 test red and no other test; the CTest log
+  is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4597-ctest.log).
 - **SC-003**: With the route not chosen, the header text is byte-identical to today's for the existing header tests.
 
 ## Assumptions
@@ -104,5 +127,7 @@ A person ticks "Use Claude Code (subscription) for the studio's AI actions" and 
 - The window can read the route's chosen state and network-mode check without starting Claude Code (no `claude` process in tests).
 - MG-4598 changes the tooltip line "Nothing is sent without your consent." in the same file; the two changes are joined in one
   commit or ordered (shared file src/shell/project_header.cpp).
+- This feature changes only what the header shows: no text sent to an AI, no send, resend, consent or route choice, and nothing
+  stored (no AI reply text is kept by it).
 - Only the studio window has the project header; the start screen and the new-song window have no providers element, so they are
   out of scope here (the new-song window's own sentence is MG-4607's).

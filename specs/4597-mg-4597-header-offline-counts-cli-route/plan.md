@@ -32,7 +32,9 @@ refresh the header when the route's settings change, and show the owner-approved
   `AiConnectionWiring::cliRoute()`, src/gui/ai_connection_wiring.h:68); the stopped reason comes from the route's network check
   (ai_connection_wiring.cpp:170-175).
 - Refresh: connect the settings change (`CliRouteSettingsPanel::routeChanged`, re-emitted as `AiSettingsPage::settingsChanged`,
-  src/gui/ai_settings_page.cpp:165) to `ProjectHeaderBar::refresh` (src/gui/project_header_bar.cpp:75-79 holds the others).
+  src/gui/ai_settings_page.cpp:165) to `ProjectHeaderBar::refresh` (src/gui/project_header_bar.cpp:75-79 holds the others), and the
+  stored network mode change (`ProviderStudio::modeChanged`, src/gui/provider_studio.h:155) too (FR-002). The stopped reason maps
+  `NetworkHold::Offline`, `LocalOnly` and `ModeLost` (include/midigenesis/qt/offline_watch.h:19) to the three stopped forms (FR-003).
 - Shared file: MG-4598 changes the tooltip line at project_header.cpp:286 in the same function; the two changes go in one commit
   or in order, and both wait for the owner's text yes.
 
