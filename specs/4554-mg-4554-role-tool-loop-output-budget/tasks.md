@@ -5,14 +5,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4554.ac01` (mg_studio_tests test_composer_session roleWithLittleBudgetAnswersWithoutTools) in tests/qt/CMakeLists.txt beside the `_mg4457` loop, offscreen environment
+- [X] T001 Register `backlog.mg_4554.ac01` (mg_studio_tests test_composer_session roleWithLittleBudgetAnswersWithoutTools) in tests/qt/CMakeLists.txt beside the `_mg4457` loop, offscreen environment
 
 ## Phase 2: User Story 1 - Too little left: the role answers without tools (P1)
 
 - [ ] T002 [US1] Red rows in tests/core_standalone/role_tool_use_check.cpp (core.role_tool_use), scripted provider: (a) maxLoopOutputTokens 40 with a 1024 turn allowance: the one request has no tools, maxTokens 40, the role's answer parsed, provenance toolsWithheld true, truncated 0; (b) a loop that reports 1000 of 1100 after its first tool round: the second request has no tools; (c) a first reply without usage and an ample budget: the next request keeps its tools (FR-005); (c2) withholdOnUnreportedUsage left at its default for the toolloop's own tests: MG-1954 unchanged; the existing row at :330-340 still ends with `budget.tokens` and 1 call; (d) the request without tools keeps the role's answer schema (FR-007); (e) a loop that reaches its turn limit with little left: the final turn's maxTokens is the budget left (Edge Cases)
-- [ ] T003a [US1] Add `bool withholdOnUnreportedUsage = true;` to `ToolLoopOptions` (include/midigenesis/ai/toolloop.h) and use it in the rule at src/ai/provider/toolloop.cpp:131; the role path sets it false (plan Design 1)
-- [ ] T003 [US1] Add `bool toolsWithheld = false;` to `Provenance` in include/midigenesis/orchestration/role.h
-- [ ] T004 [US1] In src/orchestration/roles/role.cpp after the `LoopBudgetGuard` line (:478): `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;`; after `tools->run` set `prov.toolsWithheld = r.toolsWithheld`; a loop failure `tool.budget_exhausted` fails the role with `budget.tokens` and the guard's message
+- [X] T003a [US1] Add `bool withholdOnUnreportedUsage = true;` to `ToolLoopOptions` (include/midigenesis/ai/toolloop.h) and use it in the rule at src/ai/provider/toolloop.cpp:131; the role path sets it false (plan Design 1)
+- [X] T003 [US1] Add `bool toolsWithheld = false;` to `Provenance` in include/midigenesis/orchestration/role.h
+- [X] T004 [US1] In src/orchestration/roles/role.cpp after the `LoopBudgetGuard` line (:478): `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;`; after `tools->run` set `prov.toolsWithheld = r.toolsWithheld`; a loop failure `tool.budget_exhausted` fails the role with `budget.tokens` and the guard's message
 - [ ] T005 [US1] Red test roleWithLittleBudgetAnswersWithoutTools in tests/gui/test_composer_session.cpp (MockRemote, :57): a session whose remaining output tokens are below the role's turn allowance: the request carries no tools, the session shows the role's answer, the session record shows the request without tools; close and reopen: nothing is resent
 
 ## Phase 3: User Story 2 - Enough left: unchanged (P1)
@@ -21,7 +21,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T006a [P] docs/guides/ai-composer.md "Budgets" (:964-968): the sentence of spec FR-008; new CI docs test `docs.mg_4554_budget_text`
+- [X] T006a [P] docs/guides/ai-composer.md "Budgets" (:964-968): the sentence of spec FR-008; new CI docs test `docs.mg_4554_budget_text`
 - [ ] T007 Run `core.role_tool_use`, `backlog.mg_4554.ac01`, the toolloop tests (tests/ai/toolloop_truncated_code_check.cpp) and the orchestration and composer suites of the touched folders
 
 ## Dependencies
