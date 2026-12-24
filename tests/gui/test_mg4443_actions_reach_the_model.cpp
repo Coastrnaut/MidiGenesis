@@ -514,6 +514,7 @@ void TestMg4443ActionsReachTheModel::composeWithAiKeepsItsRequest() {
     req.model = song.model.toStdString();
     req.turns.push_back(ai::ChatTurn{"user", "a plan", {}, {}});
     req.maxTokens = 500;
+    req.content = ai::SongContent::noSong();
     const auto ask = [&] { return QtConcurrent::run([p = song.provider, req] { return p->send(req); }); };
 
     // It runs, and an action is cancelled while it waits for its turn.
