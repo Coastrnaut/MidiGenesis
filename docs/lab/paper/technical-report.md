@@ -1668,7 +1668,7 @@ the registry was followed (rulings §190).
 
 - `outcome`: the registered result category, from the entry's result file (`result.outcome`). For E32 the outcome is
   line 1 (the frozen record E32-r2); the E32-r3-analysis line is a disclosed deviation (item 46) and modifier M-4
-  applies to it; the planned rerun gives no grade input (manuscript Section 6.2, Slot E);
+  applies to it; the planned rerun gives no grade input (Section 7.8);
 - raw p, from the result file (for E03 and E59, the entry p, the largest of five or of three);
 - Holm-adjusted p within the entry's family, with its m, and the predicate on that value, from the R6-242 family table
   (rules O-1, O-2);
@@ -2119,6 +2119,102 @@ out (rc=124) with no build load; no output. It enters no Holm computation and is
 started; none of its sub-runs is cited or counted (rulings §94-§96). Eleven check entries (E01, E07, E11, E34, E36,
 E41, E48, E49, E60, E64, E65) carry the runner's outcome "self-check failed", because the runner asked for an
 interval that a count has no use for; research ruled that their results stand (rulings §173).
+
+### 7.8 Slot E: the registered contrasts with their full caveats
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's. Tables T16 (Section 7.1) and 7.2a have one short row for each entry.
+
+**Slot E. Registered contrasts.** The 17 entries registered as primaries, each with one raw p. Results against or
+without support for the registered direction stand beside the others: E59 went against its criterion; E10 and E17
+could not show a difference, because only 3 and 0 of 24 songs differed; E03 missed its dead-zone part; E29 and E31 were not estimable; E32, E43, E52
+and E63 were not run. Seven met their criterion: E02, E04, E05, E06, E08, E47 and E50. Most of these are narrow: the caveat
+column says what each one reaches (validity review made after the results were known,
+`research-review-audit/support-validity-review.md`).
+**E50 is narrow:** it meets its criterion and its registered falsifier at the same time, and 80 of its 83 codes could not change (below).
+
+All values are exploratory. "Raw p" is unadjusted and one-sided. The Holm column gives two values: the adjusted p
+within the entry's registered claim family, then the adjusted p across all 17 entries, which is used only for the
+count below. Both come from the frozen claim table (`family-table.json`, sha256 7b0847ad..., the frozen tool's
+unedited output; stored in the results repository under `rc1/round-level/xc12/run-20261212T143352`). Research's own recompute
+(`research-review-audit/xc15-holm-recompute.md`) gives the same values. Every family has one member (m = 1) except
+C13-R1 (E43 and E59, m = 2). An entry that was not run or not estimable enters Holm with p = 1. Intervals are 95%.
+MDE is the minimum detectable effect (80% power). For E05, E06 and E08 it is the true rate that would still be told apart from the limit; for E02 it assumes that every brief differs, and only 14 of 24 did. Labels: exploratory association, except E08's loss count
+(observed) and the entries with no estimate (not run / not estimable).
+
+| Entry (family) | Question and main caveat | Estimate [interval] | Effective n; MDE | Raw p | Holm-adjusted p: own family / all 17 | Criterion | sha256 |
+|---|---|---|---|---|---|---|---|
+| E02 (C02-R1) | Form adherence with the planned sections, minus a flat plan. The flat plan can only score 0, so this asks whether the full plan ever scores above 0: 14 of 24 do. The score reads only how many notes each channel starts in each bar, not pitch or rhythm; the five seeds gave the same score in every song. `FOLLOW HARMONY` is in 22 of the 24 plans and was never removed, so the result says nothing about it. The program's own section check is no substitute for the measure used here: it still passed in 23 of 23 songs after the notes of two sections had been exchanged. Removing the section blocks also changed something they are not meant to control: the note density became more even (0.116, registered margin 0.05). Removing the themes changed four such measures beyond the margin (density balance, instrument coverage, polyphony, rhythm diversity). The registration lists side effects beyond the margin as a contrary result that puts the role of the element in question. So E02 does not show that the section blocks act on form alone. Plans written in an agent session as fixtures, not by the recorded Claude version; project-written briefs and segmentation script; strata S1 and S2 not estimable (item 42) | median shift 0.5 [0.25, 0.5]; mean 0.417 | 24 briefs, 10 with no difference; d 0.55 | 0.000061 | 0.000061 / 0.00079 | met | d4d0cc18 |
+| E03 (C16-R1) | Does the measured value follow the set value (rank correlation per song)? The product measures itself. Swing was measured on a test track added to each song (it gave the same values in all 22 songs that are not in 6/8, so these are one measurement, not 22), and velocity on an added drum track in the 7 songs without drums, not on the songs' own tracks | smallest median 0.993 (TENSION) [0.990, 0.997]; density 0.997, energy 0.996, velocity 0.996, swing 1.0. Registered secondary result: TENSION and ENERGY do not act apart on mean note velocity (interaction 1.62 [1.41, 1.93] in coded units, about 6.5 velocity steps between the extremes) | 24 songs per parameter, swing undefined on 2 (the two undefined songs count as 0); d 0.73 | 0.00057 (largest of 5) | 0.00057 / 0.0063 | **not met**: swing had 60 dead zones (share 0.083), where a changed setting changed nothing, all in the two songs in 6/8 | 4f333cf1 |
+| E04 (C15-R2) | Planted motif copies found by the motif finder at the shipped threshold (mean recall per song against 0.8). All 28 kinds of planted copy (7 changes, 4 sizes) lie inside the tolerances it declares, so only a program fault could cause a miss; and a finder that misses one of the 7 changes completely would still have met the limit, as the second detector would (574 of 670, none of the 96 inner-voice copies); **it also flags most songs without a planted copy** (below) | recall 670 of 670; with 2 refused plantings as misses 0.997 [0.990, 1.0]. False positives: 102 of 166 unrelated songs, 0.61 [0.52, 0.71]; 146 of 168 engine-made songs, 0.87 [0.77, 0.95] (songs resampled whole) | 24 songs; no variance, so no useful MDE | limit value, written as 0.0 (24 equal song means) | 0.0 (limit) / 0.0 (limit) | met | 18f0dcdb |
+| E05 (C05-R2) | Share of invalid plans passed by the checker. 12 named classes of single edits only, each with its own check; they reach 12 of the 33 syntax and meaning error codes; 471 distinct texts. 33 of the 600 refusals came from an internal error, not a validation message | 0 of 600 [0, 0.0064] | 600 items; 0.029 | 4.3e-14 (against 0.05) | 4.3e-14 / 6.5e-13 | met | 61441394 |
+| E06 (C07-R3) | Share refused among allowed edits next to a lock. One-note edits beside a region lock only. Scores the decision, not the notes. The check for musical clashes was registered as on but never ran: this build runs it only when two branches are merged, and the run used direct edits and promotions. In a registered side test without locks, 30 of 30 melody notes written for a chord that had since been changed were accepted without a warning, as the registration expected | 0 of 300 (150 command line, 150 MCP) [0, 0.0126] | 300 edits; 0.060 | 1.9e-14 (against 0.10) | 1.9e-14 / 3.0e-13 | met | 75b535a5 |
+| E08 (C09-R1) | Accepted revisions lost after a killed process. **595 of the 1,000 histories had a process killed**; in 405 the operation finished first. 203 of the 595 kills came earlier than any kill after which a new version from the same kind of operation was found stored, so many of them probably hit before the write; in 163 the new version was already stored. How many hit the write itself is not known. The stops were planned only in commits and merges; autosave and promotion, also registered, were not tested. No power-cut arm | 0 of 1,000 [0, 0.0038]; 0 of 595 killed [0, 0.0064] | 1,000 histories; 0.0031 | 0.000043 (against 0.01); 0.0025 on the 595, not registered | 0.000043 / 0.0006 | met | 951d8eaa |
+| E10 (C13-R3) | Songs where a search raised the composite while adherence fell, minus the same for random search. The composite partly reads the plan and default values | 0.0 [0.0, 0.0] | 24 songs, only 3 with a difference, so the smallest possible p is 0.125; no MDE: 3 differing songs cannot reach 0.05 | 0.125 | 0.125 / 1 | **not met**: the test could not reach 0.05; a result without information, not evidence of no effect; adherence rests on five checks, and 65 of 72 cases met all of them before the search; only one of the five, the key, ever differed between the arms (4 cases). The registered guards made no difference: with and without them all 72 cases gave the same song | 33671abc |
+| E17 (C17-R3) | Cadences at section ends, boundary-aware minus current melody engine. One key per song; project cadence checker; transition engine inactive. In 12 of 24 songs no section end had a cadence that could be judged; these count as 0 in both arms | 0.0 [0.0, 0.0] | 24 songs, 0 with a difference; no useful MDE (registered d 0.55 assumes 24 differing songs) | 1.0 | 1 / 1 | **not met**: the arms gave the same value on all 24 songs; 110 of the 120 pairs of files were identical, because 17 of the 24 plans have a written lead theme, so the choice under test hardly had an effect; a benefit at the section ends stays unmeasured, as the registration says for this outcome | 54fdf562 |
+| E29 (C06-R1) | Located repair against best-of-N over 12 evaluations | not estimable: 0 of 24 briefs gave a difference, at least 5 needed; 18 met every check at the first try, and 6 failed only the key check, which lies in the plan. The side test of repair on 48 failed cases took its cases from these runs instead of the registered set; all 48 failed that key check (5 briefs), both arms did the same in each, and none was repaired | 24 briefs | 1.0 (p = 1 by rule) | 1 / 1 | not estimable | 01107098 |
+| E31 (C18-R2) | Album links with a shared bible | not estimable: the build lacks the registered link detector (`studio album links`); `studio album motif-map` reports declared motifs per track, which is a different measure | 24 album briefs | none (p = 1 by rule) | 1 / 1 | not estimable | 1de460ed |
+| E32 (C18-R4) | Album near-duplicate guard; see the three lines below | none of record | - | none (p = 1 by rule) | 1 / 1 | not run (`analysis_error`) | 48cd079c |
+| E43 (C13-R1) | - | - | - | none (p = 1 by rule) | 1 / 1 | not run (`holdout_sealed`) | - |
+| E47 (C04-R3) | Planted faults located by the critic, minus a random locator. It named the planted place in 213 of 283 pairs (75%), but also in 163 (58%) before the fault was planted; register collisions gained none, and hardly could: that fault moves notes by whole octaves, and the only metric of the critic that counts for it ignores octaves, except where two notes land on the same pitch. The critic still beat the random locator in that class (by 0.113, exploratory), so the comparison with the random locator does not by itself show that the fault was found. Compared with the song before the fault, the critic names the planted places more often in 18 songs and less often in none (exploratory). In 115 of the 283 pairs critic and random locator had to score the same. With the fault removed, the critic still named the place in 161 of the 213 pairs (the simple fact check: 34 of 97). The registration says that a critic that "keeps flagging fixed ones" narrows C04-R3, without a number; that narrowing is applied (below). Five of the 288 planned pairs were skipped because the song had no place where that fault could be planted. Deterministic checker, not a model; 2 of 288 pairs seen before (item 31) | 0.102 [0.067, 0.144] | 24 songs x 12 pairs; 0.062 | 0.00014 | 0.00014 / 0.0017 | met | d0b212c5 |
+| E50 (C05-R3) | One-turn repair (no error left) with a hint, minus location only. Mechanical repairer on a mock, not a model | 0.036 [0.0, 0.084], mean over 83 codes (the run's own interval, [0.0, 0.107], is for the mean over items, 0.047) | 83 error codes (1,308 items per arm, of 2,075 tried at 25 per code; the other 767 gave another error first, or none, once the example stood in a song, so 31 of the 83 codes rest on one item); d about 0.28 (registered 0.51 for n = 25) | 0.0416 (0.04162065; close to 0.05); exact sign test 0.125, not the registered test | 0.0416 / 0.416 | met, **and the registered falsifier is met too**: the interval includes 0. 3 of 83 codes changed, the only three with a hint that the repairer can use; E39 labels the sign mixed | 80fcf3c5 |
+| E52 (C01-R4) | Key estimate accuracy on clear passages | none: 10 clusters, at least 12 needed | - | none (p = 1 by rule) | 1 / 1 | not run (`method_not_validated`) | 94e056d3 |
+| E59 (C13-R1) | Does the weight-profile composite rank the songs above trivial patterns, after MIDI re-import? 4 metrics not estimable after import, so items can be scored on different weights. Motif recurrence and stepwise ratio, two metrics of the composite, are among the 39 marked by E64: in an imported file the program infers which part is the melody. The 72 controls are 24 lengths at 3 seeds (for the chord and the arpeggio pattern only 46 different files each) but were resampled as if independent, so the random-notes interval may be off | ranking score (AUC): chord pattern 0.0 [0, 0]; arpeggio 0.0 [0, 0]; random notes 0.869 [0.740, 0.975], uneven over the genres: 1.00 in six, 0.48 in rock and 0.56 in jazz (three songs each, exploratory) | 24 songs, 72 controls per generator; 0.9 as written | 1.0 (largest of 3) | 1 / 1 | **not met**: chord and arpeggio patterns scored above all 24 songs. Computed later on the 7 metrics that every item has (2026-12-23, exploratory): 0.167, 0.366 and 0.982, so both patterns still win more often than they lose | 31b0218d |
+| E63 (C01-R3) | - | - | - | none (p = 1 by rule) | 1 / 1 | not run (`holdout_sealed`) | - |
+
+*Guards.* E10 and E59 carry interpretation guards fixed before the runs. For both: guard check computed: no; agrees:
+not applicable; no direction reading beyond the registered criterion. E17's check with the second cadence option off
+was not computed either.
+
+*E04 (reason C15-R2): high recall, poor selectivity* (rulings §184). Recall and false positives belong together. The
+motif finder found every planted copy that could be made, and it also flagged most songs that hold none. At the
+shipped threshold, a hit does not tell a planted recurrence from chance repetition; the score itself separates them
+in part (ROC AUC 0.81 [0.74, 0.87]). The source of model-written songs was missing, so no false-positive rate is
+given for them. Two other detectors ran beside it. The development detector found 0 of 96 copies planted in an inner
+voice. The originality screen also scored 670 of 670, but by construction: it compares each planted song with its
+whole source, so it has no measured miss rate.
+
+*E50 (reason C05-R3): both registered rules are met* (rulings §181). The criterion holds: the Holm input is below
+0.05 and the difference is above 0. The falsifier holds as well: the interval includes 0, and giving a ready-made
+fix is not distinguished from giving a hint (difference 0.013 [0.0, 0.038], raw p 0.15, exact sign test 0.25, 2 of
+83 codes; the run's own interval is [0.0, 0.063]). The registration did not say which rule governs. Hints raised
+repair for 3 of 83 error codes, each from 0 to 1.0 (`mgl.arr.unknown_instrument`, `mgl.sem.unknown_engine`,
+`mgl.sem.unknown_reference`); the other 80 did not change, and could not: the repairer uses a hint only when it reads "did you mean X?", and none of their items had such a hint (counted in the recorded calls on 2026-12-23). The hint arm also gets the message text, which this repair needs and the location arm does not get. The measure is also narrower than registered: it records
+that no error remains, not that the rest of the plan stayed unchanged. A count in the recorded calls (2026-12-23) shows that this does not affect the comparison: the hint changed the reply in 61 items, each time to exactly the text with the proposed fix, and in the other 1,247 items both arms returned the same text. So this paper says only this: for a
+mechanical repairer, a hint that names the nearest valid name repaired three kinds of unknown-name error that the
+location alone did not. It is not evidence that hints or fixes help repair in general, nor about a language model.
+The registered t test gives p 0.0416. An exact sign test on the three codes that changed gives 0.125, so the p value
+depends on the test; the registered value is the one that counts. The two intervals for E50 were recomputed for the
+mean over codes, and the recorded ones were for the mean over items (rulings §190). E50 is not one of the reasons
+counted below.
+
+*Narrowing after E59 (reason C13-R1), as fixed before the runs.* C13-R1 says that each metric measures a selected
+construct and none stands for overall quality. In E59 the weight-profile composite placed two trivial generators
+above real songs, so, as the registration requires, the composite is removed from quality wording in this paper: no
+sentence uses it as evidence that a piece is good, better or musical, and the paper does not say that it separates
+songs from trivial patterns. This narrowing applies the registered rule. It is not a direction reading, because the
+guard's check (the same scores on one common set of weights) was not computed. Together with E41, C13-R1 is also
+limited to the metrics whose declared relations hold. E43, the other member of the family, was not run.
+
+*Count of newly backed reasons.* The preregistration sets a threshold of six reasons newly backed, counted with Holm
+across all 17 primaries (`paper/v2/decision-rules.md` rule RL-1). The registered count is six: C02-R1, C04-R3,
+C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly, by its main tests alone: E02 (C02-R1) and E47 (C04-R3) also gave results that their registrations list as contrary (Section 8.2, item 20). The results are exploratory, the count has no
+margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
+hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
+C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
+C05-R3 only the narrow statement under E50 above is made. E03 (C16-R1) has the registered outcome `null`, because of its dead zones, and is not newly
+backed (rulings §178). The count is used here only, never in a single entry's row.
+
+*E32 in three lines; none replaces another* (item 46; rulings §25, §29). (1) The run of record on the frozen build,
+E32-r2: not run (`analysis_error`), and part 2 was declared not run before the freeze (item 29). (2) A
+corrected-build re-analysis of the same records (E32-r3-analysis, `envelope.json` sha256 `abc30fde...`), a disclosed
+deviation and not a frozen-build result: mean recall per song 0.496 [0.282, 0.710] against the registered 0.8, raw p
+0.9963 (exploratory, unadjusted), n 24 songs, MDE 0.264, upper end of the false-flag rate 0.064. The registered
+criterion is not met. In one of the two folds the fitted threshold was "flag nothing". (3) A later exploratory rerun
+after the album-route fix has not run; it is a backlog item (Section 10.2, item 6). E32's conclusion rests on line 1.
+
+Secondary results are adjusted by Benjamini-Hochberg within each entry and stay exploratory; none is used here. The
+registration text names Holm for secondary results and the frozen registry names Benjamini-Hochberg; the registry
+was followed (rulings §190). Registered outcome categories and grades are in technical report Section 7.2 only.
 
 ---
 
