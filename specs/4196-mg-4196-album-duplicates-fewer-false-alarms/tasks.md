@@ -45,3 +45,7 @@ T001-T013: written, not yet compiled or run.
 ## Dependencies
 
 T001 → T003, T007, T008, T011. T002 → T005, T009, T010. US1 before US3 (same file). T014 last.
+
+## Phase 8: Convergence
+
+- [ ] T015 Turn core.album_dup_hints_* red with the code plants planted-4196-no-level.patch, planted-4196-no-bent.patch and planted-4196-near-miss.patch (outside the repository), beside the in-test answer plants, per FR-009, SC-005 and group brief rule 4 (missing)
