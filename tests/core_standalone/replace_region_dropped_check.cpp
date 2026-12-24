@@ -28,11 +28,6 @@ using namespace mg;
 
 constexpr Tick kBarTicks = 384, kBeatTicks = 96;  // PPQ 96, 4/4 (fixture)
 
-const Track* trackOf(const Composition& c, const std::string& name) {
-    for (const auto& t : c.tracks)
-        if (t.name == name) return &t;
-    return nullptr;
-}
 Track* trackOf(Composition& c, const std::string& name) {
     for (auto& t : c.tracks)
         if (t.name == name) return &t;
