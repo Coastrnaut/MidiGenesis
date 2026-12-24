@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "promise-texts-t1-parts",
+      "programs": [
+        "promise_texts.cmake"
+      ],
+      "reason": "MG-4465, MG-4573, MG-4535, MG-4574 and MG-4462 user-facing promise texts in the docs. A text that is missing, there fewer times than wanted, or still there when it must be gone, or an unknown check name, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, after every text of the check was found."
+    },
+    {
       "id": "mgl-import-abc-end-mg4063",
       "programs": [
         "mgl_import_abc_end.cmake"
