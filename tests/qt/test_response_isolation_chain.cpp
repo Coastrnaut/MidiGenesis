@@ -94,9 +94,10 @@ std::vector<DenialCase> denialCases() {
     {
         StructuredResponse r = reply("");
         r.stopReason = StopReason::ToolUse;
+        // the scripted adapter refuses two calls with one id itself (provider.cpp:233), before validation sees them
         r.toolCalls = {{"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()},
                        {"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()}};
-        v.push_back({"provider.malformed", r, request(), std::nullopt});
+        v.push_back({"response.tool_call", r, request(), std::nullopt});
     }
     return v;
 }

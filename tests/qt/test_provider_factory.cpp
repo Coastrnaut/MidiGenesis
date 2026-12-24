@@ -402,7 +402,10 @@ private slots:
         QCOMPARE(r.failure.kind, FailureKind::InvalidRequest);
         QCOMPARE(seam.last->calls(), 0);
         QCOMPARE(chain.value()->budgetLedger().totals().attempts, 0);
-        QVERIFY(chain.value()->audit().records.empty());
+        // MG-4612: validation sits inside the record layers, so the refusal is one failed record with no answer
+        QCOMPARE(chain.value()->audit().records.size(), std::size_t{1});
+        QCOMPARE(QString::fromStdString(chain.value()->audit().records.front().failureCode), QString::fromStdString(r.failure.code));
+        QVERIFY(chain.value()->audit().records.front().responseHash.empty());
     }
 
     void malformedToolCallsAreRejected() {

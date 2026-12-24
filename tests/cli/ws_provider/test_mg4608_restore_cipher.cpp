@@ -56,7 +56,7 @@ Out runWs(const std::vector<std::string>& args) {
 // Another scheme (another kind of computer): never opens here.
 class StandInCipher : public ws::TranscriptCipher {
 public:
-    std::string scheme() const override { return "stand-in-v1"; }
+    std::string scheme() const override { return "test-only-v1"; }  // the store keeps only the two known schemes (store.cpp:901)
     Result<std::string> protect(std::string_view p) override {
         std::string out = "SI";
         for (char c : p) out.push_back(static_cast<char>(static_cast<unsigned char>(c) ^ 0x33));
