@@ -51,7 +51,7 @@ window is gone; a new window opens the song. The offer appears and names the edi
 **Acceptance Scenarios**:
 
 1. **Given** an edit whose save was refused, **When** Windows ends the session, **Then** the edit is kept on the disk before the
-   program ends, no question is shown, and the stored song is unchanged.
+   program ends, no question about the edit is shown, and the stored song is unchanged.
 2. **Given** scenario 1, **When** the song is opened again, **Then** the studio names the edits, the time and the reason, and offers to put
    them back, save them as a file, keep them for later or discard them.
 3. **Given** an edit that waits for its first save, **When** Windows ends the session and that save is refused, **Then** the same as in
@@ -167,8 +167,9 @@ The person opens the song from the start screen, as a recent song, or by startin
 - **FR-001**: While unsaved edits are in the window of a song that can be written, the program MUST keep them on the disk no later than one
   second after the save was refused or failed, and again no later than one second after each further edit.
 - **FR-002**: At the end of the Windows session the program MUST try the waiting edits once more, MUST NOT take back or drop edits that are
-  refused, and MUST keep them on the disk before it answers the signal. It MUST show no question then, nor when the program's windows are
-  closed after the signal and the edits are kept.
+  refused, and MUST keep them on the disk before it answers the signal. It MUST show no question about these edits then, nor when the program's
+  windows are closed after the signal and the edits are kept. The question about a paid answer that only the window holds (MG-4260,
+  MG-4399, amendment 002 of MG-345; built by MG-4441) isn't touched by this rule.
 - **FR-003**: The kept edit MUST hold the whole music as the window showed it, the names of the edits, the version and branch they were made on,
   the time and the reason. It MUST hold no file path, key, credential or AI request.
 - **FR-004**: The place MUST be the song's folder. When nothing can be written there, it MUST be the studio's own data folder, marked for that
@@ -222,6 +223,8 @@ The person opens the song from the start screen, as a recent song, or by startin
 - **SC-006**: Of the 4 choices, 0 delete a kept edit without the music being stored or the person's confirmation.
 - **SC-007**: Each planted fault (the close recorded as normal and nothing kept; no offer from one door; the newer version written over; a kept
   edit left after a save) makes its named test fail.
+- **SC-008**: The three pages of FR-013 say where unsaved edits are kept and when they are offered (checked by reading), and keeping or
+  offering edits makes 0 requests (FR-012).
 
 ## Assumptions
 
