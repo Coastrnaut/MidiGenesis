@@ -10,7 +10,8 @@
 R8-181, CX013-0142, codex-wave-009:358/359). Residual after MG-343: (AC-1) the recovery report shows the recovered
 draft's age (the checkpoint time) apart from the time of the saved score (the head version), test backlog.r8_181.ac01;
 (AC-2) each item restored from a session checkpoint shows the checkpoint time it came from, test backlog.r8_181.ac02;
-(AC-3) after the person resumes a session a checkpoint is written at once, so the recovery point is after the resume.
+(AC-3) after the person resumes a session a checkpoint is written at once, so the recovery point is after the resume, test
+backlog.r8_181.ac03.
 Each test fails on a planted run with MG-343 behaviour reverted to its passed state."
 
 **Builds on**: MG-343 (periodic checkpoint, pass), MG-346 (startup recovery scan), MG-370 (pause and resume). Rule 8:
@@ -31,6 +32,11 @@ Autonomous spec-ahead run: recommended documented defaults under the owner's sta
 - Q: How precise is the draft age? → A: Whole seconds of the stored UTC times; equal to the second is "same time".
 - Q: Is the draft age measured against the saved score or against the current clock? → A: Against the saved score
   (the head version's stored time); the age against "now" is left to the display split, which reads both stored times.
+
+### Session 2026-12-23
+
+- Q: Which test proves AC-3 (independent reader aa4d)? → A: `backlog.r8_181.ac03`: after the person resumes a session a
+  checkpoint is written at once; its planted mode reverts to the MG-343 behaviour.
 
 ## User Scenarios & Testing *(mandatory)*
 
