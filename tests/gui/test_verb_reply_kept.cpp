@@ -2145,7 +2145,8 @@ void TestVerbReplyKept::cliCutOffReplyNotUsed() {
         const std::string before = dumpOf(*s.svc);
         QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
         const QString text = panel.statusText();
-        QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_cut_off): the AI reply was cut at the output limit and was not used; nothing was sent again."),
+        // T1 waits for the owner's yes: the text is the raw stop reason until then
+        QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_cut_off): max_tokens."),
                  qPrintable(text));
         QVERIFY(!panel.preview()->applyEnabled());
         QCOMPARE(panel.keptReplyText().toStdString(), reply);  // shown, never applied (MG-4260)
@@ -2165,7 +2166,8 @@ void TestVerbReplyKept::cliEmptyReplyNotDeclined() {
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     const QString text = panel.statusText();
-    QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_empty): the AI reply was empty; nothing was used and nothing was sent again."),
+    // T2 waits for the owner's yes: the text is the stream reader's failure message until then
+    QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_empty): the CLI result held no text."),
              qPrintable(text));
     QVERIFY2(!child<QLabel>(panel, "aiVerbAnswerText")->text().startsWith("The AI declined"), qPrintable(child<QLabel>(panel, "aiVerbAnswerText")->text()));
     QVERIFY(!text.contains("declined"));
@@ -2173,17 +2175,32 @@ void TestVerbReplyKept::cliEmptyReplyNotDeclined() {
     QCOMPARE(code.route->programStarts(), 1);
 }
 
-// MG-4619 FR-009: Ask says when Claude Code did not report whether the answer is complete; a reply cut at the limit is not an
-// answer. Planted fault P9: the notice is dropped.
+// MG-4619 FR-009: Ask over Claude Code carries whether Claude Code reported how the answer ended; a reply cut at the limit is
+// not an answer. T5 (the notice) waits for the owner's yes, so the answer shows only the reply text and the test checks the
+// flag the panel gets. Planted fault P9: the transport drops the flag.
+struct SeenTransport : VerbTransport {
+    std::shared_ptr<VerbTransport> inner;
+    VerbSendResult last;
+    explicit SeenTransport(std::shared_ptr<VerbTransport> t) : inner(std::move(t)) {}
+    QString label() const override { return inner->label(); }
+    bool isMock() const override { return inner->isMock(); }
+    bool keptInSongRecord() const override { return inner->keptInSongRecord(); }
+    bool replaced() const override { return inner->replaced(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override { return last = inner->send(request); }
+    void cancel() override { inner->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& outcome) override { inner->recordOutcome(outcome); }
+    void setProject(const std::string& projectId, const QString& projectDir) override { inner->setProject(projectId, projectDir); }
+};
+
 void TestVerbReplyKept::askNoStopReasonMarked() {
-    const QString notice = QStringLiteral("Claude Code did not report whether this answer is complete.");
     for (const char* base : {"no_stop_success.jsonl", "success.jsonl", "max_tokens.jsonl"}) {
         QTemporaryDir tmp;
         Song s;
         Cli code(tmp, *s.svc, "The bridge has drums and bass.", base);
         QVERIFY(code.ok);
         AiVerbPanel panel(*s.svc, "main");
-        panel.setTransport(code.transport);
+        auto seen = std::make_shared<SeenTransport>(code.transport);
+        panel.setTransport(seen);
         panel.setVerb(v::Verb::Ask);
         panel.setSentence("which parts play in the bridge?");
         QVERIFY(panel.prepare() && sendAndWait(panel));
@@ -2194,7 +2211,9 @@ void TestVerbReplyKept::askNoStopReasonMarked() {
         } else {
             QVERIFY2(panel.statusText().startsWith("Answered."), qPrintable(panel.statusText()));
             QVERIFY2(answer.contains("The bridge has drums and bass."), qPrintable(answer));
-            QCOMPARE(answer.contains(notice), b == "no_stop_success.jsonl");
+            QVERIFY2(!answer.contains("did not report"), qPrintable(answer));  // T5 not shown yet
+            QCOMPARE(seen->last.stopReasonInferred, b == "no_stop_success.jsonl");
+            QCOMPARE(seen->last.stopReasonRaw.empty(), b == "no_stop_success.jsonl");
         }
         QCOMPARE(code.route->programStarts(), 1);
     }

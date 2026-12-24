@@ -288,8 +288,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
             ended = line == "END OF SONG";
             at = nl + 1;
         }
-        if (!ended)
-            return {"truncated", "held", "", "Claude Code did not report how the reply ended and the song has no END OF SONG line; read what came, then " + rerun};
+        // MG-4619 T6 waits for the owner's yes: until then the next step is the plain rerun command, as for a malformed reply.
+        if (!ended) return {"truncated", "held", "", rerun};
     }
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};

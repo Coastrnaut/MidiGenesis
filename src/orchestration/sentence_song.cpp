@@ -271,7 +271,8 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         run.outcome = "cut_off";
         run.code = "proof_e.reply_cut_off";
         endRun(service, run);
-        return R::fail(run.code, "the reply's song is cut off (no END OF SONG line, or its reading stopped); nothing was kept on the draft and nothing was sent again");
+        // MG-4619 T3 waits for the owner's yes: until then the message is the existing no-whole-song sentence above.
+        return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
     }
     const std::string text = chk.value().resultChart;
     // AI-written notes on the draft branch: the writer is the backend; the main line is not touched.

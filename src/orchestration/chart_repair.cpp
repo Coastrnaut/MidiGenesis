@@ -511,7 +511,8 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 if (ob.ok() && writtenLength(blockNew) < writtenLength(blockText(working, ob.value()))) shorter = ref.kind + " " + ref.name;
             }
             if (!shorter.empty()) {
-                refuseAttempt("chart.repair.reply_cut_off", "the repair block is shorter than the block sent and Claude Code did not report how the reply ended; it was not applied");
+                // MG-4619 T4 waits for the owner's yes: until then the message names only the refused block.
+                refuseAttempt("chart.repair.reply_cut_off", shorter);
                 outcome = revisionTurn ? "refused" : "no_progress";
                 break;
             }

@@ -1040,7 +1040,7 @@ MG_TEST_MAIN(factory_run_check) {
         check(res.ok() && r.planted.sends == 2, "MG-4619: the run sends both cells");
         const Json held = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         check(held["class"].asString() == "truncated" && held["state"].asString() == "held" &&
-                  held["next_action"].asString() == "Claude Code did not report how the reply ended and the song has no END OF SONG line; read what came, then factory rerun --cell 1",
+                  held["next_action"].asString() == "factory rerun --cell 1",  // MG-4619 T6 waits for the owner's yes
               "MG-4619: no stop reported and no END OF SONG: held as truncated (" + held["class"].asString() + ", " + held["next_action"].asString() + ")");
         const Json kept = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
         check(kept["class"].asString() == "ok" && kept["state"].asString() == "replied", "MG-4619: no stop reported with END OF SONG: a reply as before");

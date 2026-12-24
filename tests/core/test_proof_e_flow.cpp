@@ -512,7 +512,8 @@ int caseCutOff() {
         int asked = 0;
         auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [&](const std::string&) { return ++asked > 0; });
         CHECK(CODE(rec, "proof_e.reply_cut_off"));
-        CHECK(rec.error().message == "the reply's song is cut off (no END OF SONG line, or its reading stopped); nothing was kept on the draft and nothing was sent again");
+        // MG-4619 T3 waits for the owner's yes: the message is the existing no-whole-song sentence until then
+        CHECK(rec.error().message == "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
         CHECK(r.outcome == "cut_off" && r.code == "proof_e.reply_cut_off" && !r.songOnDraft && r.chart.empty());
         CHECK(r.sends == 1 && cap.requests.size() == 1 && asked == 0);
         CHECK(p.svc->snapshot(r.branch).value().token.str() == head0);
@@ -577,7 +578,8 @@ int caseCutRepair() {
                 }
         if (!reported) {
             CHECK(code == "chart.repair.reply_cut_off");
-            CHECK(message == "the repair block is shorter than the block sent and Claude Code did not report how the reply ended; it was not applied");
+            // MG-4619 T4 waits for the owner's yes: the message names only the refused block until then
+            CHECK(message.find("hook") != std::string::npos && message.find("Claude Code") == std::string::npos);
             CHECK(r.candidate.empty() && p.svc->snapshot(r.branch).value().token.str() == head1);
         } else {
             CHECK(code != "chart.repair.reply_cut_off");

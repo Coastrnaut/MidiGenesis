@@ -134,10 +134,11 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.ok && (r.response.stopReason == ai::StopReason::MaxTokens || r.response.stopReason == ai::StopReason::ContextWindowExceeded)) {
         out.ok = false;
         out.failureCode = "route.cli.reply_cut_off";
-        out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
+        // MG-4619 T1 waits for the owner's yes: until then the text is the raw stop reason, as the CLI reported it.
+        out.failureText = r.response.stopReasonRaw;
     } else if (!r.response.ok && r.response.failure.code == "cli.empty_reply") {
+        // MG-4619 T2 waits for the owner's yes: until then the text stays the stream reader's failure message.
         out.failureCode = "route.cli.reply_empty";
-        out.failureText = "the AI reply was empty; nothing was used and nothing was sent again";
     }
     return out;
 }
