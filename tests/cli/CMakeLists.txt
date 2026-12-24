@@ -633,6 +633,7 @@ set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cl
 if(TARGET midigenesis_ws)
     add_test(NAME cli.group5_midi_export_e2e
         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DSONG=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
                 "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/group5_midi_export_e2e"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group5_midi_export_e2e.cmake")
     set_tests_properties(cli.group5_midi_export_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group5_midi_export_e2e: OK" TIMEOUT 600

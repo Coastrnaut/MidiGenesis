@@ -5,8 +5,14 @@
 #   3. MG-3335  `midigenesis_ws studio smf diff --a plain.mid --b tune.mid --what layers`: the text after the tune changed no
 #               layer (visible: layer_outcome identical); nothing is stored.
 #   4. MG-3024  `midigenesis preview contour_arch --response`: the strategy response report (visible); nothing is stored.
-#   5. Restart: the import is run again over the stored files as after a kill: same bytes, one file, nothing doubled.
-# cmake -DEXE=<midigenesis> -DWS=<midigenesis_ws> -DDIR=<work dir> -P group5_midi_export_e2e.cmake
+#   5. The import is run again over the stored files: same bytes, one file, nothing doubled.
+#   6. MG-3482 kill and restart: `midigenesis part-clip SONG --part bass --section b --dir clips` stores the clip (older
+#      write, --tail 0.5); a second run with a 900 s tail is KILLED by a 2 s timeout while it renders or writes (the
+#      kill is required: a run that ends on its own fails the test); then the same folder gets the real command again
+#      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
+#      kept), the visible part_clip line names the clip, and the folder holds exactly two files.
+#   7. MG-1557 `midigenesis catalog rg_metric_displacement` prints seed_note=seed leaves the pitches unchanged.
+# cmake -DEXE=<midigenesis> -DWS=<midigenesis_ws> -DSONG=<fixture.mgproj> -DDIR=<work dir> -P group5_midi_export_e2e.cmake
 cmake_minimum_required(VERSION 3.25)
 function(run expect exe)
     execute_process(COMMAND "${exe}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
@@ -64,4 +70,38 @@ list(LENGTH plans n_plans)
 if(NOT mgl_again STREQUAL mgl_first OR NOT n_plans EQUAL 1)
     message(FATAL_ERROR "step 5: the repeated import changed or doubled the stored plan (${n_plans} files)")
 endif()
-message("group5_midi_export_e2e: OK (verdict ${verdict})")
+# 6. Kill a real part-clip run after the first stored write, restart, compare with a clean reference.
+file(MAKE_DIRECTORY "${DIR}/clips" "${DIR}/reference")
+run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
+run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1.5 --dir "${DIR}/reference")
+if(NOT LAST_OUT MATCHES "part_clip name=\"([^\"]+)\"")
+    message(FATAL_ERROR "step 6: no part_clip line:\n${LAST_ALL}")
+endif()
+set(clip "${CMAKE_MATCH_1}")
+execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 900 --dir "${DIR}/clips"
+                TIMEOUT 2 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
+if(killed MATCHES "^[0-9]+$")
+    message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 2 s kill; nothing was killed")
+endif()
+run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1.5 --dir "${DIR}/clips")
+if(NOT LAST_OUT MATCHES "part_clip name=\"${clip}\"")
+    message(FATAL_ERROR "step 6: the restart does not name the clip:\n${LAST_ALL}")
+endif()
+foreach(ext mid wav)
+    file(SHA256 "${DIR}/clips/${clip}.${ext}" got)
+    file(SHA256 "${DIR}/reference/${clip}.${ext}" want)
+    if(NOT got STREQUAL want)
+        message(FATAL_ERROR "step 6: after the kill and restart ${clip}.${ext} differs from the clean reference")
+    endif()
+endforeach()
+file(GLOB left "${DIR}/clips/*")
+list(LENGTH left n_left)
+if(NOT n_left EQUAL 2)
+    message(FATAL_ERROR "step 6: the clip folder holds ${n_left} files after the restart: ${left}")
+endif()
+# 7. MG-1557: the engine description a person reads names a seed that changes only the rhythm.
+run(0 "${EXE}" catalog rg_metric_displacement)
+if(NOT LAST_OUT MATCHES "seed_note=seed leaves the pitches unchanged")
+    message(FATAL_ERROR "step 7: catalog rg_metric_displacement does not say the seed leaves the pitches unchanged:\n${LAST_ALL}")
+endif()
+message("group5_midi_export_e2e: OK (verdict ${verdict}; killed run: ${killed})")
