@@ -194,7 +194,7 @@ int badFiles() {
     for (int i = 0; i < 100; ++i) deep += "<a>";
     const std::string huge = good + std::string(64u * 1024u * 1024u, ' ');
     const struct { std::string text, code, line; } bad[] = {
-        {huge, "musicxml.too_large", "64 MB"},
+        {huge, "musicxml.too_large", "bytes, limit 67108864 bytes"},  // MG-1607: the value and the limit
         {"", "musicxml.syntax", "line 1"},
         {std::string("PK\x03\x04 an archive"), "musicxml.compressed", "save it as .musicxml"},
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
