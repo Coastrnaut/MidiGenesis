@@ -119,8 +119,9 @@ transcript.
 - **SC-002**: Clean-answer transcripts are byte-identical before and after on the existing fixtures.
 - **SC-004**: The persistent audit row (`provider_audit`) of a denied call holds its failure code and no response hash, read back from the
   song's store (tasks T015).
-- **SC-003**: The planted "part text kept for a denial" fault turns exactly the FR-007 test red. The planted "old layer order" fault
-  turns the FR-007 test red and, as expected, the layer-order tests of FR-005 (tests/qt/test_provider_factory.cpp,
+- **SC-003**: The planted "part text kept for a denial" fault turns exactly the FR-007 test (tasks T003) and the studio hook test
+  (tasks T004, which runs MainWindow's own hook and so lives in a studio test file) red. The planted "old layer order" fault turns
+  T003 and T004 red and, as expected, the layer-order tests of FR-005 (tests/qt/test_provider_factory.cpp,
   test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp), and no other test. The plants of tasks T012 for FR-010 and SC-004
   turn T016 and T015 red. All CTest logs are kept outside the repository
   (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4612-*.log).
