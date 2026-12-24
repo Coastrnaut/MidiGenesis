@@ -1029,7 +1029,7 @@ MG_TEST_MAIN(factory_run_check) {
         r.planted.answer = [&](int n) {
             const std::string& text = n == 1 ? cut : whole;
             SendOutcome o = ok(text);
-            o.rawStream = std::string(R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n" +
+            o.rawStream = std::string(R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n") +
                           R"({"type":"assistant","message":{"id":"m1","model":"claude-opus-5-5","content":[)" + Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump() + "]}}\n" +
                           R"({"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":)" + Json(text).dump() + R"(,"usage":{"output_tokens":9}})" "\n";
             return o;
