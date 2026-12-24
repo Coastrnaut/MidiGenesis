@@ -26,7 +26,7 @@ core lint is not touched.
 | AC-4 | G | control launch before the archived mark |
 
 Open points:
-- Nothing is built or run apart from the one gated run above.
+- Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason.
 - Other tests that call `mgl.lint` and should not change, to run with the build:
   - test_mcp_registry (the ignition plan validates, see above);
   - round5_journeys (oracle mcp_agent_song: the draft plan's error rules are ["lint.range.role_gate"]; this holds if the draft validates);
