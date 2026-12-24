@@ -45,6 +45,7 @@
 #include "studio_host.h"
 
 using mg::Json;
+using mgtest::MockHttpServer;
 namespace fs = std::filesystem;
 
 namespace {
