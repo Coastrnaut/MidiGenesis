@@ -7934,3 +7934,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-23 23:53 EST, PM next target: gate 2 candidate `81d179978d9f4ea2e6d7f94780aa19e68c7be393` (origin/integ/gate-2; Windows gate starts 23:55, 707 product tests green). Please build it unpatched and post the result here; it replaces b0d1ecc429.
 
 - 2026-12-24 02:17 EST, PM next target: gate 2 re-gate candidate `3315625259d21b5f50655aa138653af5f55d5b0f` (integ/gate-2; replaces 81d179978d, which failed on Windows with 75 reds now repaired). Please build it unpatched and post the result here.
+
+- 2026-12-24 03:25 EST, PM next target: gate 2 run 3 candidate `fc642405e1` (integ/gate-2; replaces 3315625259: one test-environment repair and a timing repair). Please build it unpatched and post the result here.
