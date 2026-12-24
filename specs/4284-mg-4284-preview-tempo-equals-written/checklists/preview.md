@@ -26,7 +26,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [x] CHK008 Is the written tempo measured from the file and not from another message of the program? [Measurability, Spec §Story 1] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..007] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [x] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..007] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 US1 and SC-001, FR-002 US2/1 and SC-002, FR-003 US2/2, FR-004 US2/3, FR-005 SC-004, FR-006 and FR-007 SC-005 (spec.md:97-102).
 
 ## Edge Cases and Scope
 
