@@ -526,9 +526,11 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         const QString w = d + "/runWarn";
         QDir().mkpath(d + "/share8");
         write(d + "/stream-warning.jsonl", streamWith("0.80", "allowed_warning"));
+        // MG-4573: the report before the first send reads 79%, so one song uses about 1 point and the next one fits under 100%
+        write(d + "/warn.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 79% used\n");
         QStringList a8 = prepared(w, d + "/pool.json");
         a8 << "--jobs" << "1";
-        Out o8 = run(ws, a8, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
+        Out o8 = run(ws, a8, {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/warn.txt", "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
         check(o8.code == 0 && o8.out.contains("run done") && QFile::exists(w + "/cells/003/attempt-1/record.json") &&
                   !(o8.out + o8.err).contains("cli.usage.weekly_stop"),
               "MG-3929 FR-009: allowed_warning at 80% sends every cell");
