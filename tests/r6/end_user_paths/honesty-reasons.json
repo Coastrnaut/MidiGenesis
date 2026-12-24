@@ -1526,6 +1526,13 @@
       "reason": "MG-3043, MG-3045, MG-3042, MG-3000, MG-3027, MG-3003 and MG-3041 analyze reports. A failed command, a report value that differs from the planted one, a report shown with --all, byRole without --by-role or a changed project file ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
     },
     {
+      "id": "g15-motif-details-mg3004",
+      "programs": [
+        "studio_melody_motifs_details.cmake"
+      ],
+      "reason": "MG-3004 motif details. Any failed check is counted, and a count above zero ends the script with message(FATAL_ERROR) before the OK line; the OK line is its last command."
+    },
+    {
       "id": "gate2-markov-compare-mg2288",
       "programs": [
         "analyze_markov_compare_mg2288.cmake"

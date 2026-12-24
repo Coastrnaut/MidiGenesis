@@ -136,11 +136,14 @@ add_test(NAME cli.analyze_markov_compare COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
 set_tests_properties(cli.analyze_markov_compare PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_markov_compare: OK" TIMEOUT 300)
 # MG-3043 coverage, MG-3045 density, MG-3042 dynamics, MG-3000 context, MG-3027 phrases, MG-3003 motifReference, MG-3041
 # byRole: each report through the real `midigenesis analyze` on a planted plan; none with --all; nothing written.
-foreach(_g15_report coverage density dynamics context phrases motifReference byRole)
-    add_test(NAME cli.analyze_${_g15_report} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
-             "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/g15-analysis-reports.mgl" "-DWORK=${MG_CLI_OUT}/analyze_g15_${_g15_report}"
+foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:context phrases:phrases motif_reference:motifReference by_role:byRole)
+    string(REPLACE ":" ";" _g15_pair "${_g15_pair}")
+    list(GET _g15_pair 0 _g15_name)
+    list(GET _g15_pair 1 _g15_report)
+    add_test(NAME cli.analyze_${_g15_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+             "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/g15-analysis-reports.mgl" "-DWORK=${MG_CLI_OUT}/analyze_g15_${_g15_name}"
              "-DREPORT=${_g15_report}" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_reports_g15.cmake")
-    set_tests_properties(cli.analyze_${_g15_report} PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_${_g15_report}: OK" TIMEOUT 300)
+    set_tests_properties(cli.analyze_${_g15_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_${_g15_report}: OK" TIMEOUT 300)
 endforeach()
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
@@ -3038,6 +3041,13 @@ if(TARGET midigenesis_studio_core)
         COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
     set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
+# MG-3004: the motif report's bar ranges, sections, relatives, static flags, a chosen start and its refusals.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_melody_motifs_details
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_details"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_details.cmake")
+    set_tests_properties(cli.studio_melody_motifs_details PROPERTIES PASS_REGULAR_EXPRESSION "cli.studio_melody_motifs_details: OK" TIMEOUT 300)
 endif()
 # MG-3831: `studio melody recurrence` and `studio edit hook` (themes and the hook read from the notes, the mark, refusals).
 if(TARGET midigenesis_studio_core)
