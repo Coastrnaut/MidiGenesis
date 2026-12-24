@@ -6,29 +6,29 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
+- [x] No implementation details (languages, frameworks, APIs) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md names commands, fields and window texts only; the code places stand in research.md.
+- [x] Focused on user value and business needs -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:16-18 and 47: a part plays in the file although it is muted, and nothing says so.
+- [x] Written for non-technical stakeholders -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): The four stories (spec.md:41-118) are in the words of a person who exports.
 - [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
-- [ ] Which public page names this behaviour, and does it change with this feature?
+- [x] No [NEEDS CLARIFICATION] markers remain -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): No such marker in spec.md.
+- [x] Requirements are testable and unambiguous -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 to FR-008 (spec.md:141-155) fix place, words and what stays; the paths are listed by name in SC-001.
+- [x] Success criteria are measurable -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:167-176: one line for each of 22 paths (I counted 22), 0 differing bytes.
+- [x] Success criteria are technology-agnostic (no implementation details) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Paths, lines and bytes only (spec.md:167-176).
+- [x] All acceptance scenarios are defined -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Each story's scenarios have a result and the no-muted-part case (spec.md:53-62, 76-86, 97-101, 112-118).
+- [x] Edge cases are identified -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:122-135, 11 cases, the split export and the dry run included.
+- [x] Scope is clearly bounded -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:125-132 and 180-183.
+- [x] Dependencies and assumptions identified -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:178-183; MG-4195 is named as the source of the words.
+- [x] Which public page names this behaviour, and does it change with this feature? -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): research.md R6 names them, and they say it: docs/guides/professional.md:270-273, docs/cli/README.md:2773-2777, 3244-3246, 4808 and 4961, docs/mcp/README.md:1013-1014 and 1165-1166.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
+- [x] All functional requirements have clear acceptance criteria -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-002 US1, FR-003 US2 and US3, FR-004 US2/1, FR-005 US3/2, FR-006 US3/1, FR-007 US1/4 and US3/3, FR-008 US2/3.
+- [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Window, commands, assistant, the rest (spec.md:41-118).
 - [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): As the first box.
 
 ## Notes
 

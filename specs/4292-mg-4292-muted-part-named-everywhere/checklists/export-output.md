@@ -36,7 +36,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Are several muted parts, a muted part without notes and every part muted with the option covered? [Coverage, Spec §Edge Cases]
+- [x] CHK015 Are several muted parts, a muted part without notes and every part muted with the option covered? [Coverage, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:122-124: one line each, refused as today, "with no notes" and not said to play.
 - [x] CHK016 Is a planned MIDI export split over several files covered (each part named once, not once per file)? [Coverage, Spec §Edge Cases] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK017 Is the dry run of `studio export` covered? [Coverage, Spec §Edge Cases] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK018 Are the outputs that keep the mute flag or are audio (mgproj, json, archive, wav) explicitly out of scope? [Coverage, Spec §Assumptions] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
