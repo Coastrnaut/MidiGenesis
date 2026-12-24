@@ -1,0 +1,29 @@
+# Converge (first look, the builder's own): MG-4574
+
+Date 2026-12-24. Commit: feat/t1-parts-b 755f93ebdc (built and run in slot-4; the fake Claude Code program only). Outcome: every FR and SC has
+code and a passing test; planted faults C:/GIT/MidiGenesis-tmp/spec-handover/planted-4574-*.patch turn their test red
+(spec-handover/4574-plants-run-2026-12-24/).
+
+| Item | Entry point | Test (exact ctest name) | State |
+|---|---|---|---|
+| FR-001 | src/ai/factory/factory_run.cpp:380 (`plannedCliArgs`, the same `buildCliArgs` as the send), :416 | `cli.factory_plan_argv` | passes; red with planted-4574-not-pinned |
+| FR-002 | factory_run.cpp:416-425 (row `argv_sha256`, cell 1 `argv`), src/cli/factory_batch_cli.cpp (plan output) | `cli.factory_plan_argv` (2 of 2 cells, cell 1's line between the rules; effort medium gives another plan hash) | passes; red with not-pinned |
+| FR-003 | src/qt/factory_cli_route.cpp:53-60 (`beforeStart` compares), factory_run.cpp:1284-1286 (pin per cell), :302 and :1680 (pause) | `cli.factory_argv_mismatch` (exit 4, both hashes, no stream.jsonl), `core.factory_run` | passes; red with planted-4574-no-send-check |
+| FR-004 | factory_run.cpp:459, :888 (`factory.plan_without_argv`, exit 4) | `cli.factory_argv_mismatch` (old-plan case) | passes |
+| FR-005 | factory_run.cpp:1943 (label `flags`) | `cli.factory_argv_mismatch` (unchanged run: record hash = planned hash = flags) | passes |
+| FR-006 | the prompt text is untouched; mock rows pin "-" | `core.factory_run` (mock pins "-"), `cli.factory_cli_route` | passes; see the note |
+| FR-007 | docs/cli/README.md, "Song factory (MG-3656)" | `docs.factory_plan_argv_text` | passes |
+| SC-001 / SC-002 / SC-003 | as FR-002 / FR-003 / FR-005 | `cli.factory_plan_argv` / `cli.factory_argv_mismatch` / `cli.factory_argv_mismatch` | pass |
+
+User path (B13.6), as built:
+```
+PATH      midigenesis_ws factory plan, factory consent, factory run --auto-usage --jobs 1 --fake-claude --fake-extra-arg X
+INPUT     3 cells; after consent one extra argument (test-only, fake program only)
+SEES      exit 4; "cell 1: the command line differs from the approved plan (planned A, now B); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent"
+STORED    no stream.jsonl for cell 1 (the program never started); budget not spent
+KILL      run again with the same change: cell 2 is refused the same way; the refused cell waits for a rerun
+NOT       without the extra argument: cell 3 sent once; record argv_sha256 = planned
+TEST      cli.factory_plan_argv, cli.factory_argv_mismatch
+```
+Note for the owner: mock plans now carry `argv_sha256: "-"` per row (plan.md), so a mock run's plan hash differs from one made before this
+change; mock runs otherwise run as before (FR-006 reads "as today"). The test seam is the fake program's `--fake-extra-arg`, refused for real runs.
