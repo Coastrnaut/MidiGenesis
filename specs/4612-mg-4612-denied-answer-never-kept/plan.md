@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: A denied answer is never kept
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two changes, both needed: (1) the factory pushes validation before the two record layers, so they see the denial; (2) the shared
+transcript builder keeps no answer text, part text or tool-call arguments when the response was denied by isolation, because
+validation moves the denied text into `refusedText`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `ValidatingProvider` and the chain builder (src/qt/provider_factory.cpp:25-55, :464-503); `keptTranscript`
+(src/ai/consent/audit.cpp:457), the one builder used by the chain audit (:615) and by the song's transcript hook
+(src/gui/mainwindow.cpp:320); `StructuredResponse` (include/midigenesis/ai/structured.h)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; less is written
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: QtTest with scripted mock adapters only: tests/qt/test_response_isolation_chain.cpp (new transcripts-on cases),
+test_provider_factory.cpp, test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp (layer order)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: all three; the song transcript part runs where a cipher exists
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Constraints**: Qt-free core for the builder change (src/ai is core); clean answers byte-identical
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Scale/Scope**: about 15 source lines, 4 test files, 1 guide paragraph
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+## Design (read at the copy's commit)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- **Layer order**: in the chain builder, push `validation` right after the layers below the records and before `persistent_audit`
+  (:477) and `audit` (:500). The reported list becomes `audit, persistent_audit?, validation, private_gate, ...`. The budget layers stay
+  below validation, so a denied call's usage is still booked (MG-489).
+- **Denial mark**: validation sets a new response field, `isolationDenied = true`, on the response it builds (:41-50). A field is used
+  rather than matching code prefixes, because `provider.malformed` is also used by other layers.
+- **Builder**: `keptTranscript` leaves `responseText`, `partText` and `toolCalls` empty when `isolationDenied` is set; the request side,
+  stop reason and usage stay. `redactionAltered` stays false for it.
+- **Audit record**: with the record layer outside, a denial arrives as `r.ok == false`, so the record takes the failure fields
+  (audit.cpp:604-608) and no response hash; no other change.
+- **Guide**: docs/guides/ai-composer.md:1236 "The outermost layer of every provider chain checks each response" becomes "A layer just
+  inside the audit checks each response"; :1246 keeps "A denied response's content is not used, sent on or recorded".
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- II Qt-free core: the builder change is in src/ai with no Qt. Pass.
+- VII Privacy: less kept; nothing new sent. Pass.
+- Mocks never count as real models: tests use scripted adapters only. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/structured.h          # isolationDenied field
+src/qt/provider_factory.cpp                  # layer order; set the mark
+src/ai/consent/audit.cpp                     # builder keeps no denied text
+tests/qt/test_response_isolation_chain.cpp   # transcripts-on cases
+tests/qt/test_provider_factory.cpp, test_claude_cli_provider.cpp, test_pairwise_judge_chain.cpp   # order
+docs/guides/ai-composer.md                   # MG-489 paragraph
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
