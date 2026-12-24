@@ -52,3 +52,9 @@ T003 (core check) beside T004 (GUI probe): different files, no shared state.
 ## Implementation strategy
 
 One story; MVP is the whole id (about 3 h). Song kinds: the in-memory song through `StudioDocument::setComposition`; no edit path is used; drawing is the same for song workspaces. No provider, no spend, no stored format change, no metric row.
+
+## Phase 5: Convergence
+
+- [ ] T013 Implement `RenderProbe::glTurnedOff` with the `gl_turned_off` reason first in `decideBackend`, the `--no-gl` switch in src/gui/main.cpp, the probe guard in `probeRendering` and the `applyRenderDecision` merge per FR-001, FR-002, SC-002 (missing)
+- [ ] T014 Implement `--smoke-roll` (`runRollSmoke` in src/gui/roll_smoke.h/.cpp, `paintedFrames()`) and register `backlog.r8_056.ac01` (test_layered_roll_accel `glTurnedOffDrawsSoftware`) per FR-003, FR-006, SC-003 (missing)
+- [ ] T015 Add `midigenesis_studio.exe --smoke-roll --no-gl` (exit 0) to `kLaunch` in tools/repo_check/checks/check_package.cpp and to the cap0270 driver's launch plan and start log per FR-004, SC-001 (missing)
