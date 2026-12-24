@@ -298,7 +298,7 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   from other compilers or from an LLM. No change of the environment was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 - **Planned RC1 reproduction:** the order is Linux (Track A), then Windows (step W), then macOS (A-ind), as changed by the owner on
-  2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started. The macOS step reruns RC1 offline entries, not X1
+  2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in technical report Section 11.1. The Windows and macOS steps have not started. The macOS step reruns RC1 offline entries, not X1
   or X8, on another build and CPU architecture. It uses tolerances, not byte identity. So it would not test this
   single-machine scope.
 
@@ -762,7 +762,7 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first part on an independent host, but not the work of an
   independent group. It uses an unpatched `macos-appleclang-release` build and tolerances for a different CPU architecture. If a
   platform patch is needed, its parts are reported as "not reproduced (platform patch needed)". Track B is retired, and
-  the earlier Windows parts A2 and A3 are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
+  the earlier Windows parts A2 and A3 are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in technical report Section 11.1. The Windows and macOS steps have not started.
   Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
   `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 

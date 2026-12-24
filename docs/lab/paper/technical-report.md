@@ -903,6 +903,34 @@ experiments.
 In X1 and X2, `generate --prompt` reads the prose with the product's **offline** parser. No language model is
 involved. The experiments therefore test the deterministic path, not LLM planning.
 
+### 5.5 Run window and operator environment of RC1 (Slot B)
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+**Run window and operator environment (Slot B).** RP-031 and the paid supplement sent their first request on
+2026-12-09 at 17:34:37 EST and their last on 2026-12-10 at 06:22:56 EST. The offline entries ran from 2026-12-09 at
+21:09:26 EST to 2026-12-12 at 04:56:12 EST. The first eight offline starts that evening (E03, E04, E08, E15, E17,
+E31, E32, E52) refused themselves as `wrong_build`, and a second E15 start refused a `dirty_tree`; nothing was
+executed in them. The offline runs of record date from 2026-12-10 01:00:27 EST. E15, E06, E29, E41, E46 and E49 ran
+in one window without paid lines (the "quiet window"), 2026-12-12 from 00:36:50 to 04:55:49 EST. Engineering builds and tests overlapped
+its E15 part, from 00:46 to 02:40 EST (item 65); before each later entry the operator log shows no compiler, build
+or test process. Most of the other offline entries ran while a paid lane was sending (Section 8.3, item 21), and engineering builds and tests ran in the same period (Section 8.3, item 4). The last request of any lane,
+RC1 or not, was sent on 2026-12-11 at 13:13:12 EST.
+
+Every offline entry ran from a detached worktree at 3b30d4a9b, which adds three record files to the candidate and no
+build input, with the frozen binaries reached through a relative path. The operator log records for each entry a
+clean tree and an environment that matched the freeze record. The per-line binary log has 51 lines, each with the
+frozen driver's sha256 (`07c1b190...`); the paid lines used the frozen `mg_qt_tests.exe` (`379ee276...`). The 46
+frozen files matched their manifest again after the last line (2026-12-12, 13:35:38 to 13:35:48 EST). A per-run
+check that every recorded call names its registered configuration and program passed for 184 paid and 40 offline
+rows, with no mismatch. Two log fields are unreliable: the count of active agents repeats one start-time value, and
+the log first gave a wrong reason for E15 (item 69). Sources: `rc1/offline/operator.log` and `operator-binary.log`
+in the private results repository (commit 2dcf0545b); `closing-records-2026-12-12.md` at 2932ea03a;
+`research-review-audit/xc07-provenance.tsv` and `xc08-10-checks.md`.
+
+The pass record of the freeze feature was reopened and re-recorded on the evening of 2026-12-09, as a correction of the ledger
+only. No frozen input, binary or registration changed.
+
 ---
 
 ## 6. Results detail: offline audit and X8
@@ -1548,9 +1576,9 @@ without a result; not billed spend); the P1a Claude arm added 1.21 USD.
 ## 7. RC1 entry detail
 
 The RC1 runs ended on 2026-12-12 at about 13:20 EST, by the owner's declaration, with nothing in flight (deviation
-item 66). This section holds the detail behind manuscript Section 6.2. All results are exploratory. The numbers in
+item 66). This section holds the detail behind manuscript Section 6.2 and, since 2026-12-23, most of its tables (Sections 7.3 to 7.10). All results are exploratory. The numbers in
 Section 7.1 come from the entry's `result.json` in the private results repository, at commit 2dcf0545b, under `rc1/offline/<folder>/`. Some intervals and exact tests were recomputed by research from the same stored outputs, for example those of E04's false positives and E50 (`research-review-audit/stats-check.md`; rulings §189, §190).
-The Holm-adjusted values come from the frozen claim table (Section 7.2). The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
+The Holm-adjusted values come from the frozen claim table (Section 7.2). The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in Section 11.1. The Windows and macOS steps have not started.
 
 ### 7.1 Per-entry detail
 
@@ -2247,6 +2275,75 @@ E31's order percentile and relation checks for arm A and its diversity check hav
 file writes 0. The second cadence option of E17 and the checks behind the guards of E10 and E59 were not computed. A
 part not run is not counted as an exclusion unless registered as one.
 
+### 7.10 Slot C: run inventory, failed cells, cost and early end
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+**Slot C. Run and coverage inventory.** *Offline entries.* Planned 42; attempted 39; never started 3 (E26, E43,
+E63). Of the 39 attempted, 38 have a result file of record (E15 has none), 35 completed with a valid outcome and 4
+failed (E15, E32, E44, E52). Outcomes: 25 gave a result, 10 were not estimable, 7 are not run. The operator log has
+50 run lines for the 39 entries: E15 four, eight entries two each (E03, E04, E08, E17, E31, E32, E39, E52) and 30
+entries one each. Eleven entries declare 14,433 generated song files in their manifests. Every one
+of their song indexes is kept and matches its manifest (rulings §203). Unique files and duplicates were not counted
+offline. No offline entry called a language model.
+
+*Paid evidence lines.* All used model id `claude-opus-5-5` on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
+brief, arm and sample. The two RP-031 stages are counted together, because the stage-2 tables carry the six stage-1
+briefs forward without resending them.
+
+| Line and arm | Cells planned | Accepted plan or song | Failed |
+|---|---|---|---|
+| RP-031, arm A (direct plan) | 30 | 13 | 17 |
+| RP-031, arm B (tools, at most 2 tool turns) | 30 | 0 | 30 (all at the tool-turn bound) |
+| RP-031, arm C (model-written plan with model comments, edited by offline rules) | 30 | 28 | 2 (plan refused) |
+| RP-031, arm D (10 plans per brief) | 300 | 59 | 241 |
+| RP-031, arm C2 (second arm C sample) | 30 | 26 | 4 |
+| RP-031, var-A (further arm A samples) | 90 | 44 | 46 |
+| R-1, arm B, three more samples | 90 | 0 | 89 (all at the tool-turn bound); 1 more cell is excluded as operational missingness (provider usage-limit refusal, rulings §182) |
+| R-2, arm A at low and high effort | 60 | 23 (low 6 of 30, high 17 of 30) | 37 |
+| R-3, third arm C sample | 30 | 29 | 1 |
+| R-4, arm C at low and high effort | 60 | 49 (low 19 of 30, high 30 of 30) | 11 |
+| R-5, second arm D draw | 300 | 43 (at least one valid plan in 20 of 30 briefs) | 257 |
+| R-6, fourth arm C sample, P001-P015 | 15 | 14 | 1 |
+| **Total** | **1,065** | **328** | **736**, and 1 excluded |
+
+These are process counts. Comparisons between arms belong to Slot G and are not made here. The song indexes list 501
+rows for these lines: 328 unique MIDI files, one per accepted cell, and 173 rows that repeat a file carried forward.
+Failures stay in the denominators. *Why cells failed.* Of the 736, 119 stopped at our own limit of two tool turns, 19 belong to arm C and its repeats, and 598 are single plans (arms A and D, var-A, R-2, R-5). By the first error message, 459 of these 598 (77%) are of three kinds: a bare name inside a track, which fits section names listed without commas (230), `FOLLOW HARMONY` or a harmony name that the plan does not define (194), and `DEVELOPMENT` where it is not allowed (35). The language reference that we sent shows `SECTIONS` only with a single name and does not mention commas, gives the form of `FOLLOW HARMONY` in one line and in no example, and does not say where `DEVELOPMENT` may stand. So a large part of this count may measure our reference, not the model or the language. The saved replies were not read for this. The lines sent 4,600 requests: RP-031 1,878 and the supplement 2,722. RP-031 cost
+71.075888 USD, all billed. The supplement cost 88.974656 USD, of which 0.209640 USD was booked but not billed (2
+requests with no usage report). In the lines with several roles (C, C2, R-3,
+R-4 and R-6), 462 role answers were cut at the token limit and discarded: C 90, C2 85, R-3 88, R-4 2 at low and 149 at
+high effort, R-6 48. These are comments. All note edits after the plan came from offline rules (Section 8.2, item 19). RP-031's arm R is an offline reference for context only. It is no
+part of any analysis and is counted nowhere (item 68; rulings §177). Sources: `rp031/stage1` and `rp031/stage2` cell
+files, `rc1-supp/songs/index.csv`, `paper/experiments.md` Sections 6.3 and 6.5.
+
+*Cost per accepted plan and tool use (RP-425; exploratory, no test).* Each figure is the charged cost of every cell of the line, accepted or not, divided by its accepted plans. Lines with fewer than 10 accepted plans give an unstable figure.
+
+| Line | charged USD | accepted plans | USD per accepted plan |
+|---|---|---|---|
+| RP-031 arm A | 3.567320 | 13 | 0.274 |
+| RP-031 arm B | 3.035612 | 0 | not defined |
+| RP-031 arm C | 16.954140 | 28 | 0.606 |
+| RP-031 arm D | 20.593260 | 59 | 0.349 |
+| RP-031 arm C2 | 16.138848 | 26 | 0.621 |
+| RP-031 var-A | 10.786708 | 44 | 0.245 |
+| R-1 | 8.584376 | 0 | not defined |
+| R-2 low / high effort | 2.529672 / 4.090120 | 6 / 17 | 0.422 / 0.241 |
+| R-3 | 16.867320 | 29 | 0.582 |
+| R-4 low / high effort | 9.113324 / 19.240020 | 19 / 30 | 0.480 / 0.641 |
+| R-5 | 20.195320 | 43 | 0.470 |
+| R-6 | 8.354504 | 14 | 0.597 |
+
+The tool arm did use its tools: 30 of 30 cells of arm B and 89 of 90 cells of R-1 made at least one tool call. In arm B every cell stopped at the limit of 2 tool steps, so its cost is that of an attempt, not of a finished plan. Arms A and D made no tool calls. Tool calls inside the role answers of arm C were not counted. Sources: `paper/v2/rp031-report-v2.md` Section 7 (RP-031) and `research-review-audit/agents-1210/a1-rc1-analysis-status.md` Sections 3.1, 3.2 and 3.4 (R-1 to R-6, tool calls).
+
+*Spend over all lanes and keys, RC1 and later studies together:* 934.212748 USD billed and 939.321898 USD on the
+wire logs' charge basis, of which the research share is 368.330323 USD (rulings §177). The first count missed one
+wire log with a different file name, so earlier records show a lower total. About 59 USD of it is in no table here: 57.28 USD for repeating lost earlier runs (X38), 1.31 USD for a run started by accident and 0.59 USD for a rerun of 2026-12-08.
+
+*Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
+is RC1 (item 66; rulings §174-§175).
+
 ---
 
 ## 8. Blocked and deferred arms (Table T11)
@@ -2755,7 +2852,7 @@ macOS step is "A-ind (macOS arm64): independent host, cross-platform, same proje
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
 reported as "not reproduced (platform patch needed)". Track B is retired, and the earlier Windows A2 and A3 legs are
-dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started. No leg recomputes or re-executes E26, which was not
+dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in Section 11.1. The Windows and macOS steps have not started. No leg recomputes or re-executes E26, which was not
 run (rulings §98; manuscript Section 10.2, item 6). A call that hits an analysis timeout the record did not hit counts
 as a mismatch and is not rerun. The frozen build stores no field for the 600 s request timeout. Plan:
 `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
@@ -2776,6 +2873,25 @@ nothing about another. Table T12 gives the scope of each. Paths are relative to 
 
 Before two of these are joined, the bytes behind them are hashed again (as REV-01 did for the archive). A match
 between two recorded values is not a payload check.
+
+### 11.1 The Linux step of the RC1 reproduction: outcome
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+**Linux step, outcome (reviewed 2026-12-15, rulings §220, §221, §235, §237 and §257).** Same computer, same project team, zero paid calls, so it is not an
+independent reproduction. The programs were built for Linux from the frozen commit without a patch.
+- *Own tests on Linux:* 200 of 202 passed at the first attempt and the other 2 in a labelled rerun; 5 were not run (E15, Windows only) (rulings §212, §213).
+- *Paid runs, recomputed from saved plans and outputs:* the 1,670 songs, the difference files, the paired tests and the Holm adjustment are
+  byte-identical. The model's answers were not asked for again, so the model step is not reproduced.
+- *Offline entries, recomputed from stored outputs:* 35 of 35 results are byte-identical once the runner's own fields (times, paths, host) are taken off, 34 at the first attempt and E41 in a labelled rerun, because earlier attempts read copies of three
+  input files with other line endings (rulings §217, §220). Ten of the 35 have no estimate in the record and have none here.
+- *Offline entries, run again, main group (30):* all ended with the recorded outcome. In 27 every result value is equal, two of them
+  (E05, E10) in a labelled second attempt after our own check had stopped the first. E02 is equal within tolerance (five values differ by at most 1.1e-17).
+  E01's main comparison is **not reproduced**: it compares two Windows builds, and Linux has only one of them. Its release,
+  repeat and perturbation arms are equal. E08's main result is equal, but ten values that depend on timing differ.
+  Eight of the 30 have no estimate in the record and have none on Linux.
+- *Offline entries, run again, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); the differences lie in 4 of the 336 calls, exactly those that start from four files whose line ends differ between a Windows and a Linux checkout. No run tested whether this is the cause, so these three values stay **not reproduced**.
+- *Not run on Linux:* E15, E26, E32, E44 and E52, which have no RC1 result, and the two entries on the sealed set.
 
 ---
 
