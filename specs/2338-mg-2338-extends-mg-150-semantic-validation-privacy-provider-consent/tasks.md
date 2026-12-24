@@ -31,7 +31,7 @@ Tests are requested (FR-008).
 
 ## Phase 4: Polish
 
-- [ ] T008 Run the feature regex through the test token; add a `core-step-dropped-tests.tsv` row only if the core filter drops ac01
+- [X] T008 Run the feature regex through the test token; add a `core-step-dropped-tests.tsv` row only if the core filter drops ac01 (reader PL, 2026-12-24: plant log spec-handover/MG-2338-plants-run-2026-12-24/baseline-524b996a.log: the feature regex, 4 of 4 passed)
 
 ## Dependencies
 
