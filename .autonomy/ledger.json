@@ -240407,9 +240407,93 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4616",
+      "name": "Studio critique keeps its send-rights record or refuses",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4036"
+      ],
+      "slug": "mg-4616-critique-rights-record-or-refuse",
+      "spec_path": "specs/4616-mg-4616-critique-rights-record-or-refuse",
+      "scope": "T1 PRIVACY / LOST RECORD. `studio critique` writes its send-rights line with an unchecked fprintf to stderr, then grants and sends anyway (studio_critique.cpp:226-228). It must write the durable send-rights record before the send and refuse with send.rights_record_failed when the write fails. Any text a person sees needs the owner's yes. Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: a critique of an imported song writes one durable send-rights record before the send; a failing record write refuses with send.rights_record_failed and nothing is sent [planted: the record write removed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T16:09:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R164; repair of passed MG-4036 (rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4617",
+      "name": "One folder and one contract for send-rights records",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4036"
+      ],
+      "slug": "mg-4617-send-rights-record-folder-contract",
+      "spec_path": "specs/4617-mg-4617-send-rights-record-folder-contract",
+      "scope": "send-rights.jsonl goes to AppDataLocation (context_action_dialog.cpp:418, composer_session.cpp:525) while provider-calls.jsonl goes to AppLocalDataLocation (mainwindow.cpp:152-158), and the rights folder ignores settingsFile_ (ai_connection.cpp:1241): one folder rule with a migration that keeps old records. The AI verbs question must end with \"You are asked again for each send.\" (ai_verb_panel.cpp:592-594; any new sentence needs the owner's text yes). The MCP unreadable-branch record uses origin \"unreadable\" and a non-contract prefix (mcp_main.cpp:309/:312): contract and code agree. Stale comment at studio_host.cpp:666. The US1 question text against send_rights.cpp:162-166 (MusicXML \"a file\"). Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: every send-rights writer uses one folder rule and old records are kept by the migration; AC-2: the MCP record matches the contract; AC-3: the AI verbs tab's own check is pinned [planted: the AI verbs tab's check removed]; SC-004/005 runs",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T16:09:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R164; repair of passed MG-4036 (rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4618",
+      "name": "Send-rights route list from real entry points",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4036"
+      ],
+      "slug": "mg-4618-send-rights-routes-real-entry-points",
+      "spec_path": "specs/4618-mg-4618-send-rights-routes-real-entry-points",
+      "scope": "send_rights_routes.cpp:48-53 finds routes only by three text patterns, so a file sending through a chain built elsewhere is never listed. List routes from the real call graph or the provider-factory entry points. Touches nothing of MG-1171..1183 (B10.5)",
+      "acceptance": "AC-1: a send through a chain built in another file is listed [planted: a route built outside the three patterns]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T16:09:59+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R164; repair of passed MG-4036 (rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T15:49:32+00:00",
+  "updated_utc": "2026-12-24T16:10:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -240685,7 +240769,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3329,
+    "count": 3332,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
