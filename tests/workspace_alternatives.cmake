@@ -144,6 +144,14 @@ mg_apply_flags(clip_form_check)
 add_test(NAME backlog.cap_0223.ac02_clips_arranged_into_form COMMAND mg_core_tests clip_form_check)
 set_tests_properties(backlog.cap_0223.ac02_clips_arranged_into_form PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "clip_form_check: OK")
 
+# MG-1610 (CAP-0223 AC-3): a lock is cleared by the person's own lock change, then the material is edited in a second
+# version; a combined clear-and-edit, an agent's clear and an ordinary edit that clears are refused with nothing stored.
+mg_test_program(mg_core_tests lock_clear_edit_check core_standalone/lock_clear_edit_check.cpp)
+target_link_libraries(lock_clear_edit_check PRIVATE mg_core)
+mg_apply_flags(lock_clear_edit_check)
+add_test(NAME backlog.cap_0223.ac03_lock_clear_then_edit_two_commits COMMAND mg_core_tests lock_clear_edit_check)
+set_tests_properties(backlog.cap_0223.ac03_lock_clear_then_edit_two_commits PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "lock_clear_edit_check: OK")
+
 # MG-1611 (CAP-0223 AC-4): parts of several draft takes are comped, edited and auditioned; accept needs an audition of the
 # current comp and stores exactly one version with every edit; nothing is written before accept.
 mg_test_program(mg_core_tests take_comp_check core_standalone/take_comp_check.cpp)
