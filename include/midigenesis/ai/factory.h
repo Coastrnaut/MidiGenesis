@@ -66,6 +66,9 @@ struct Arm {
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
+    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used before any song of the
+    // run folder has a settled before and after reading; absent: no planned estimate. Pinned in the label and plan hash.
+    std::optional<double> usagePointsPerSong;
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
     // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
     // for the cli route; part of the label only when set.
@@ -417,6 +420,21 @@ struct Spend {
     int atWorst = 0;
 };
 Spend spendSoFar(const std::filesystem::path& runDir, double cellWorstUsdEq);
+// MG-4573: the usage points one song of this arm takes, per window: the largest settled use of one song in this run folder
+// (its reading after it minus its reading before it, above 0; unsettled songs and other arms left out), else the arm's
+// usage_points_per_song for both windows, else none. from: "records", "arm" or "none"; songs: the songs that gave a figure.
+struct UsageEstimate {
+    std::optional<double> fiveHour, weekly;
+    std::string from = "none";
+    int songs = 0;
+};
+UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
+// MG-4573: the headroom refusal before a send: when the figure plus the estimate for this song and every song still going
+// reaches the limit (five-hour: the arm's pause limit; weekly: 100%). Weekly first. code "" when the song may start.
+struct HeadroomRefusal {
+    std::string state, code, message;
+};
+HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell);
 // MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
 // every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);

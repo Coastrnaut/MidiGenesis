@@ -41,7 +41,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
     if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256",
-                         "sent_briefs", "sent_briefs_sha256", "allow_continuation", "join_checks"}, unknown))
+                         "sent_briefs", "sent_briefs_sha256", "allow_continuation", "join_checks", "usage_points_per_song"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -73,6 +73,11 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
         if (!j["pause_limit"].isNumber() || j["pause_limit"].asDouble() < 1 || j["pause_limit"].asDouble() > 95)
             return fail("pause_limit is 1..95");
         a.pauseLimit = j["pause_limit"].asDouble();
+    }
+    if (j.contains("usage_points_per_song")) {  // MG-4573: the planned use of one song, before the run folder has its own
+        if (!j["usage_points_per_song"].isNumber() || !(j["usage_points_per_song"].asDouble() >= 0.1) || j["usage_points_per_song"].asDouble() > 100)
+            return fail("usage_points_per_song is a number 0.1..100 (the usage points one song takes); leave it out for no planned estimate");
+        a.usagePointsPerSong = j["usage_points_per_song"].asDouble();
     }
     if (j.contains("wall_limit_s")) {  // MG-3668
         if (!j["wall_limit_s"].isInt() || j["wall_limit_s"].asInt() < 60 || j["wall_limit_s"].asInt() > 14400)
