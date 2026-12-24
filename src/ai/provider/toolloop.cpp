@@ -128,12 +128,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (left <= 0) return false;
         send = base;
         if (send.maxTokens > left) send.maxTokens = static_cast<int>(left);
-        if (!send.tools.empty() && (!usageComplete || left < opts.minToolCallTokens)) {
+        const bool unreported = opts.withholdOnUnreportedUsage && !usageComplete;  // MG-4554: off on the role path
+        if (!send.tools.empty() && (unreported || left < opts.minToolCallTokens)) {
             send.tools.clear();
             offered = false;
             out.toolsWithheld = true;
             out.log.push_back({iteration, out.correlationId, "", "", false, false,
-                               usageComplete ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
+                               !unreported ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
                                              : "tools withheld: usage not reported (budget left " + std::to_string(left) + ")"});
         }
         return true;

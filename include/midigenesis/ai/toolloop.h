@@ -85,6 +85,10 @@ struct ToolLoopOptions {
     // ToolLoopResult::toolsWithheld); every request's maxTokens is capped to left.
     long long outputBudgetTokens = 0;
     long long minToolCallTokens = 0;
+    // MG-4554: when false, a reply that did not report usage no longer withholds the tools by itself; only a budget left
+    // below minToolCallTokens does (the role path, whose own guard counts such a reply as its whole allowance). Default
+    // true: MG-1954 as built for every other caller.
+    bool withholdOnUnreportedUsage = true;
     // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
     // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
     std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
