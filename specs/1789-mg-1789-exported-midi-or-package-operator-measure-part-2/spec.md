@@ -26,6 +26,13 @@ Answered with documented, reversible defaults (autonomous spec-ahead run, no own
 - Q: How is F1 printed? → A: Rounded to 6 decimals as the existing note F1 of `studio smf diff`; an unchanged bar is exactly 1.0
   because its matched count equals both note counts.
 
+### Session 2026-12-23
+
+- Q: Which revision is the older side, and how are bars counted when the older song is longer (independent reader
+  aa4d)? → A: The `--from` revision is the older side and `--to` the newer; bars are counted on the `--to` time map, and
+  when the `--from` song is longer its extra bars are listed too, counted on its own time map and compared against no
+  notes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See exactly which notes changed between two revisions (Priority: P1)
@@ -67,8 +74,9 @@ below 1.0.
 
 - A bar empty in both revisions: F1 1.0 (nothing to match is a match), listed so the bar list covers the whole song.
 - A bar empty in one revision only: F1 0.0.
-- Revisions with different metres or lengths: bars are counted on the newer revision's time map; bars past the older song's end
-  compare against no notes.
+- Revisions with different metres or lengths: `--from` is the older side and `--to` the newer; bars are counted on the `--to`
+  time map. Bars past the `--from` song's end compare against no notes; when the `--from` song is longer, its extra bars are
+  listed too, counted on its own time map and compared against no notes.
 - A moved note (start or track changed) is listed once with kind `moved`, not as a removal plus an addition.
 - An unknown revision reference: refused as today (`ws.diff.unknown`), nothing printed as a result.
 - Without the new option, the command's output is byte-identical to today.

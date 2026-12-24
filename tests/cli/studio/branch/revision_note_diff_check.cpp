@@ -25,6 +25,7 @@
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/version_diff.h"
 #include "studio_core.h"
 
 using mg::Json;
@@ -274,6 +275,30 @@ MG_TEST_MAIN(revision_note_diff_check) {
     // Unknown revision: refused as today.
     auto unknown = studio("no-such-branch", true);
     EXPECT(unknown.code != 0 && (unknown.out + unknown.err).find("ws.diff.unknown") != std::string::npos, "unknown revision refused" + why(unknown));
+
+    // Clarification 2026-12-23 (reader aa4d): --from is the older side; bars are counted on the --to time map, and when the
+    // --from song is longer its extra bars are listed too, counted on its own time map and compared against no notes.
+    // --to: the notes before tick 2880 (0, 960, 1920; each 960 long) in 3/4, so it ends at tick 2880 = 2 bars of 3/4;
+    // --from: 8 bars of 4/4. The --from notes from tick 2880 on lie in --from's own bars 2 (its second half) to 8.
+    {
+        mg::Composition older = baseSong();
+        mg::Composition newer = baseSong();
+        newer.timeMap.setMeter(0, 3, 4);
+        auto& tn = newer.tracks[0].notes;
+        tn.erase(std::remove_if(tn.begin(), tn.end(), [](const mg::Note& n) { return n.start >= 2 * 1440; }), tn.end());
+        const auto rows = barMatches(older, newer);
+        // Rows: the 2 bars of --to, then one row per own bar of --from from the bar holding tick 2880 (its bar 2) to its
+        // bar 8: 2 + 7 = 9 rows. Counted on the --to map instead, the last --from note (tick 14400) would give 11 rows.
+        EXPECT(rows.size() == 9, "a longer --from song: its extra bars are listed (9 rows, got " + std::to_string(rows.size()) + ")");
+        std::size_t extraFrom = 0, extraTo = 0;
+        for (std::size_t i = 2; i < rows.size(); ++i) {
+            extraFrom += rows[i].fromNotes;
+            extraTo += rows[i].toNotes;
+        }
+        EXPECT(extraTo == 0, "the extra bars compare against no notes");
+        EXPECT(rows.size() == 9 && rows[8].fromNotes == 2 && rows[8].f1 == 0.0, "the last extra row is --from's own bar 8 (2 notes, F1 0)");
+        (void)extraFrom;
+    }
 
     if (g_failures) return 1;
     std::printf("revision_note_diff_check: OK\n");

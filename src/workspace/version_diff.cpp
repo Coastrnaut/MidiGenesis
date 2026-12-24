@@ -374,11 +374,17 @@ std::vector<BarMatch> barMatches(const Composition& from, const Composition& to)
     using Key = std::tuple<StableId, Tick, int>;  // track id, onset tick, pitch
     const TimeMap& map = to.timeMap;
     auto barOf = [&](Tick t) { return map.positionAt(t < 0 ? 0 : t).bar + 1; };
+    // --from is the older side, --to the newer: bars are counted on the --to time map. Notes of a longer --from song past
+    // the end of the --to song are listed in further bars counted on --from's own time map (clarification 2026-12-23).
+    const Tick end = to.endTick();
+    const int toLastBar = end > 0 ? barOf(end - 1) : 0;
+    auto ownBar = [&](Tick t) { return from.timeMap.positionAt(t < 0 ? 0 : t).bar; };
+    const int ownEndBar = ownBar(end);
     std::map<int, std::map<Key, std::size_t>> fromBars, toBars;
     int last = 0;
     for (const auto& tr : from.tracks)
         for (const auto& n : tr.notes) {
-            const int bar = barOf(n.start);
+            const int bar = n.start >= end ? toLastBar + 1 + (ownBar(n.start) - ownEndBar) : barOf(n.start);
             ++fromBars[bar][Key{tr.id, n.start, n.pitch}];
             last = std::max(last, bar);
         }
@@ -388,8 +394,7 @@ std::vector<BarMatch> barMatches(const Composition& from, const Composition& to)
             ++toBars[bar][Key{tr.id, n.start, n.pitch}];
             last = std::max(last, bar);
         }
-    const Tick end = to.endTick();
-    if (end > 0) last = std::max(last, barOf(end - 1));
+    last = std::max(last, toLastBar);
     std::vector<BarMatch> rows;
     rows.reserve(static_cast<std::size_t>(last));
     for (int bar = 1; bar <= last; ++bar) {

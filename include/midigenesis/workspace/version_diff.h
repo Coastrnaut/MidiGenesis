@@ -112,7 +112,8 @@ Result<VersionDiff> diffVersions(WorkspaceService& service, std::string_view fro
 // MG-1789: per-bar note F1 between two versions. Bars are counted on `to`'s time map for both sides (bar = 1-based bar
 // of a note's onset). A note matches by (track id, onset tick, pitch), repeated notes counted (multiset intersection).
 // f1 = 2*matched/(fromNotes+toNotes), exactly 1.0 when both are 0. Rows for every bar 1..N, N = max(the bars of `to`
-// (its end tick), the last bar holding a note on either side). Pure, deterministic.
+// (its end tick), the last bar holding a note on either side). `from` is the older side: its notes past the end of `to`
+// are placed in further bars counted on its own time map (compared against no notes). Pure, deterministic.
 struct BarMatch {
     int bar = 0;
     std::size_t fromNotes = 0, toNotes = 0, matched = 0;
