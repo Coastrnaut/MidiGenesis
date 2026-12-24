@@ -2,6 +2,7 @@
 # section A, a theme of fourths and fifths in B). The plan is compiled to a project first, because analyze reads the
 # motifs from the project (a .mid file keeps no motif ids). The block must be present and the stepwise motif closer to
 # the baseline; the exact values are asserted in backlog.r8_015.ac01. Inputs: -DEXE -DPLAN -DWORK.
+cmake_minimum_required(VERSION 3.25)
 file(MAKE_DIRECTORY "${WORK}")
 execute_process(COMMAND "${EXE}" mgl compile "${PLAN}" --out "${WORK}/song.mid" --project "${WORK}/song.mgproj" --seed 1
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
