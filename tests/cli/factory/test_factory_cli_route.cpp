@@ -1163,7 +1163,6 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         f.program.prefixArgs = cliBase.programPrefixArgs;
         f.program.fake = true;
         f.program.cliVersion = "0.0.0-fake (Claude Code)";
-        f.program.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
         f.program.environmentSource = cliBase.environmentSource;
         f.program.extraEnv = cliBase.extraEnv;
         f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_continued_line_end.jsonl";
@@ -1179,7 +1178,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(QDir().mkpath(blocked ? folder + "/stream.jsonl" : folder), "a planted folder");
             const auto sent = sender->send(planned, std::filesystem::path(folder.toStdWString()));
             check(sent.response.ok && sent.streamUnsaved == blocked && sent.turns.size() == 2 && sent.facts && sent.facts->replies.size() == 2,
-                  blocked ? "a stream that cannot be stored: both replies are still known" : "a stored stream: the same facts");
+                  std::string(blocked ? "a stream that cannot be stored: both replies are still known" : "a stored stream: the same facts") + ": " +
+                      sent.response.failure.code + " " + sent.response.failure.message);
         }
         check(seen == std::vector<int>{1, 1}, "each call reports its continuation once");
 
