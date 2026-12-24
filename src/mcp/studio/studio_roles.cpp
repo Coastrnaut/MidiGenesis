@@ -188,8 +188,40 @@ Result<ai::PriceTable> rolePrices(const Json& given) {
     return prices;
 }
 
+// MG-1348: the fixed sentence kept with every worst case (contracts/worst-case.md).
+constexpr const char* kRoleRunUpperBound =
+    "Upper bound: output tokens and the output part of the cost (calls x maximum output). Estimate only: input tokens and the "
+    "input part of the cost; later turns add tool results.";
+
+// MG-1348: the worst case of the whole role run from its own limits: max turns + 1 calls (the final turn without tools),
+// each with the first call's reservation. With a session's limits and use, `covered` says whether what remains holds it, in
+// MG-1319's dimension names (advice only; the per-call admission is unchanged). Reads only.
+Json worstCaseBlock(const ws::ReservationRequest& r, int maxTurns, const ws::BudgetLimitValues* l, const ws::BudgetUsage* used) {
+    const std::int64_t calls = static_cast<std::int64_t>(maxTurns) + 1;
+    Json w = Json::object();
+    w["calls"] = Json(calls);
+    w["input_tokens"] = Json(calls * r.inputTokens);
+    w["output_tokens"] = Json(calls * r.outputTokens);
+    w["cost_usd"] = r.costMicros ? Json(usdOf(calls * *r.costMicros)) : Json();
+    w["upper_bound"] = kRoleRunUpperBound;
+    w["covered"] = Json();
+    w["dimension"] = Json();
+    if (!l || !used) return w;
+    const auto short_ = [](std::int64_t limit, std::int64_t spent, std::int64_t need) { return limit > 0 && limit - spent < need; };
+    const char* dimension = nullptr;
+    if (short_(l->maxRequests, used->requests, calls)) dimension = "requests";
+    else if (short_(l->maxInputTokens, used->inputTokens, calls * r.inputTokens)) dimension = "input_tokens";
+    else if (short_(l->maxOutputTokens, used->outputTokens, calls * r.outputTokens)) dimension = "output_tokens";
+    else if (l->maxCostMicros > 0 && (!r.costMicros || used->unknownCostAttempts > 0 ||
+                                      short_(l->maxCostMicros, used->knownCostMicros, calls * *r.costMicros)))
+        dimension = "cost";
+    w["covered"] = dimension == nullptr;
+    if (dimension) w["dimension"] = dimension;
+    return w;
+}
+
 // MG-1319: the price of one provider call and, with a session, the ledger's own verdict on it. Reads only.
-R priceBlock(Invocation& inv, const ws::ReservationRequest& r) {
+R priceBlock(Invocation& inv, const ws::ReservationRequest& r, int maxTurns) {
     Json p = Json::object();
     p["input_tokens"] = Json(r.inputTokens);
     p["output_tokens"] = Json(r.outputTokens);
@@ -197,6 +229,7 @@ R priceBlock(Invocation& inv, const ws::ReservationRequest& r) {
     p["estimate_label"] = ai::kPreflightEstimateLabel;
     p["session"] = p["limits"] = p["used"] = p["dimension"] = p["budget"] = p["reason"] = Json();
     p["admission"] = "no_session";
+    p["worst_case"] = worstCaseBlock(r, maxTurns, nullptr, nullptr);  // MG-1348
     if (r.sessionLabel.empty()) return p;
     ws::ProviderBudgetLedger ledger(inv.service.store());
     auto budget = ledger.sessionBudget(r.sessionLabel);
@@ -221,6 +254,7 @@ R priceBlock(Invocation& inv, const ws::ReservationRequest& r) {
     u["cost_usd"] = Json(usdOf(used->knownCostMicros));
     p["used"] = u;
     p["admission"] = verdict->admitted ? "would_admit" : "would_refuse";
+    p["worst_case"] = worstCaseBlock(r, maxTurns, &l, &used.value());  // MG-1348
     if (!verdict->admitted) {
         p["dimension"] = verdict->dimension;
         p["budget"] = verdict->budget;
@@ -332,7 +366,7 @@ R cmdRoleRun(Invocation& inv) {
                                          prices.value());
     if (inv.dryRun) {
         // MG-1319: the first request of the tool loop, priced by the reservation the real run makes for it, not sent.
-        auto price = priceBlock(inv, charged.reservationFor(ai::toolLoopRequest(req, tools.value())));
+        auto price = priceBlock(inv, charged.reservationFor(ai::toolLoopRequest(req, tools.value())), maxTurns);
         if (!price.ok()) return price.error();
         out["price"] = price.value();
         out["outcome"] = "would_run";
@@ -539,9 +573,12 @@ void addRoleCommands(Registry& r) {
             "draft_note": {"type": "string"},
             "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]},
             "price": {"type": "object", "description": "dry run only: what the first provider call would reserve (cost_usd is null when unknown) and whether the session's or the role's budget admits it; session, limits, used, dimension, budget and reason are null when they do not apply",
-            "required": ["input_tokens", "output_tokens", "estimate_label", "admission"], "properties": {"input_tokens": {"type": "integer"},
+            "required": ["input_tokens", "output_tokens", "estimate_label", "admission", "worst_case"], "properties": {"input_tokens": {"type": "integer"},
             "output_tokens": {"type": "integer"}, "estimate_label": {"type": "string"},
-            "admission": {"type": "string", "enum": ["would_admit", "would_refuse", "no_session"]}}},
+            "admission": {"type": "string", "enum": ["would_admit", "would_refuse", "no_session"]},
+            "worst_case": {"type": "object", "description": "the whole run at its limits: max turns + 1 calls (the final turn without tools), each with the first call's reservation; covered and dimension are null without a session (advice only, the admission is unchanged)",
+            "required": ["calls", "input_tokens", "output_tokens", "upper_bound"], "properties": {"calls": {"type": "integer"}, "input_tokens": {"type": "integer"},
+            "output_tokens": {"type": "integer"}, "upper_bound": {"type": "string"}}}}},
             "first_reservation": {"type": "object", "description": "a run charged to --session: what its first provider call reserved (cost_usd is null when unknown)",
             "required": ["attempt", "input_tokens", "output_tokens", "estimate_label"], "properties": {"attempt": {"type": "string"}, "input_tokens": {"type": "integer"},
             "output_tokens": {"type": "integer"}, "estimate_label": {"type": "string"}}}}})J",

@@ -4,6 +4,7 @@
 //   r6_studio_roles_check proposal_accept <scratch dir>                       core.r6_studio_proposal_accept
 //   r6_studio_roles_check merge_stale     <scratch dir>                       backlog.cap_0534.ac02_stale_proposal_merged_when_asked
 //   r6_studio_roles_check dry_run_price   <scratch dir>                       backlog.cap_0033.ac01_price_dry_run_role_call_real_limit
+//   r6_studio_roles_check worst_case      <scratch dir>                       backlog.cap_0062.ac01_price_role_call_real_limit_dry_run
 //   r6_studio_roles_check cli <midigenesis_ws> <work dir> <transcript file>   cli.r6_studio_roles
 // The in-process modes serve one in-memory workspace per --project name (a persistent-like store across commands).
 // Prints "r6_studio_roles_check: OK <mode>" on success.
@@ -437,6 +438,75 @@ int modeDryRunPrice(const fs::path& dir) {
     }
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK dry_run_price\n");
+    return 0;
+}
+
+// ---------------- mode worst_case (MG-1348) ----------------
+// The dry run's worst case of the whole role run: max turns + 1 calls (the final turn without tools) at the role's limits,
+// with the fixed upper-bound line in the JSON and in the text answer, with or without a session or prices.
+constexpr const char* kUpperBound =
+    "Upper bound: output tokens and the output part of the cost (calls x maximum output). Estimate only: input tokens and the "
+    "input part of the cost; later turns add tool results.";
+
+int modeWorstCase(const fs::path& dir) {
+    const auto dryWith = [](PricedSong& song, int maxTurns, bool session, const std::string& prices) {
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "raise the first note", "--provider", song.script,
+                                   "--project", "p", "--max-turns", std::to_string(maxTurns), "--dry-run"};
+        if (session) a.insert(a.end(), {"--session", "s"});
+        if (!prices.empty()) a.insert(a.end(), {"--prices", prices});
+        return runStudio(a, song.host);
+    };
+    // 1. Max turns 2, 3 and 8 give 3, 4 and 9 calls; output = calls x the request's maximum output; cost = calls x the per-call cost.
+    for (const int turns : {2, 3, 8}) {
+        PricedSong song(dir, "turns_" + std::to_string(turns));
+        song.budget({100, 10000000, 10000000, 500000000, "USD"});
+        const auto had = song.attempts();
+        const RunOut r = dryWith(song, turns, true, PricedSong::kPrices);
+        EXPECT(r.code == 0 && r.result()["outcome"].asString() == "would_run", "dry run " + describe(r));
+        const Json& p = r.result()["price"];
+        const Json& w = p["worst_case"];
+        const std::int64_t calls = turns + 1;
+        EXPECT(w["calls"].asInt(-1) == calls, "max turns " + std::to_string(turns) + " gives " + std::to_string(calls) + " calls " + w.dump());
+        EXPECT(p["output_tokens"].asInt(-1) == 256 && w["output_tokens"].asInt(-1) == calls * 256, "output = calls x 256 " + w.dump());
+        EXPECT(w["input_tokens"].asInt(-1) == calls * p["input_tokens"].asInt(), "input = calls x the per-call estimate " + w.dump());
+        EXPECT(micros(w["cost_usd"].asDouble(-1)) == calls * micros(p["cost_usd"].asDouble()), "cost = calls x the per-call cost " + w.dump());
+        EXPECT(w["upper_bound"].asString() == kUpperBound, "the upper-bound line is kept " + w.dump());
+        EXPECT(w["covered"].isBool() && w["covered"].asBool() && w["dimension"].isNull(), "a large session covers the worst case " + w.dump());
+        EXPECT(r.result()["provider_calls"].asInt(-1) == 0 && song.attempts() == had, "nothing sent or reserved");
+    }
+    // 2. A session with 500 output tokens left: not covered, on output_tokens; the per-call admission of MG-1319 is unchanged.
+    {
+        PricedSong song(dir, "short_output");
+        song.budget({100, 10000000, 500, 0, "USD"});
+        const RunOut r = dryWith(song, 3, true, PricedSong::kPrices);
+        const Json& p = r.result()["price"];
+        const Json& w = p["worst_case"];
+        EXPECT(r.code == 0 && w["covered"].isBool() && !w["covered"].asBool() && w["dimension"].asString() == "output_tokens",
+               "500 output tokens left do not cover 4 x 256 " + describe(r));
+        EXPECT(p["admission"].asString() == "would_admit" && p["dimension"].isNull(), "the per-call admission is unchanged " + p.dump());
+        EXPECT(w["upper_bound"].asString() == kUpperBound, "the line is kept with a session " + w.dump());
+    }
+    // 3. No session, and no prices: covered null, cost 0 without prices, the line always present.
+    {
+        PricedSong song(dir, "no_session_worst");
+        RunOut r = dryWith(song, 3, false, PricedSong::kPrices);
+        const Json& w = r.result()["price"]["worst_case"];
+        EXPECT(r.code == 0 && w["covered"].isNull() && w["dimension"].isNull() && w["calls"].asInt(-1) == 4, "no session: covered null " + describe(r));
+        EXPECT(w["upper_bound"].asString() == kUpperBound, "the line is kept without a session " + w.dump());
+        r = dryWith(song, 3, false, "");
+        const Json& w0 = r.result()["price"]["worst_case"];
+        EXPECT(r.code == 0 && w0["cost_usd"].asDouble(-1) == 0.0 && w0["output_tokens"].asInt(-1) == 4 * 256, "no prices: 0 USD " + describe(r));
+        EXPECT(w0["upper_bound"].asString() == kUpperBound, "the line is kept without prices " + w0.dump());
+        // The text answer (no --json) carries the line too.
+        std::ostringstream out, err;
+        std::istringstream in;
+        const int code = st::run({"studio", "role", "run", "bass_specialist", "--task", "raise the first note", "--provider", song.script, "--project", "p",
+                                  "--max-turns", "3", "--dry-run"},
+                                 song.host, out, err, in);
+        EXPECT(code == 0 && out.str().find(kUpperBound) != std::string::npos, "the text answer carries the upper-bound line: " + out.str().substr(0, 400));
+    }
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK worst_case\n");
     return 0;
 }
 
@@ -903,11 +973,12 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     std::error_code ec;
     try {
-        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price") && argc == 3) {
+        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price" || mode == "worst_case") && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
             fs::create_directories(dir, ec);
             if (mode == "dry_run_price") return modeDryRunPrice(dir);
+            if (mode == "worst_case") return modeWorstCase(dir);
             return mode == "role_run" ? modeRoleRun(dir) : mode == "merge_stale" ? modeMergeStale(dir) : modeProposalAccept(dir);
         }
         if (mode == "cli" && argc == 5) {
@@ -920,6 +991,6 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale|dry_run_price <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
+    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale|dry_run_price|worst_case <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
     return 2;
 }
