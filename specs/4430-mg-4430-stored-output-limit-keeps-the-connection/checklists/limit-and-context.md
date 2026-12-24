@@ -33,7 +33,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK013 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-005] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:136-142: 1 setting, 0 requests, 1 of 1 and 0 of 3, tests green, six faults.
-- [ ] CHK014 Is each planted fault tied to one requirement? [Measurability, Spec §SC-005] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-005 tied the six faults to tests only; each now names its FR; open for a second look
+- [x] CHK014 Is each planted fault tied to one requirement? [Measurability, Spec §SC-005] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-005 tied the six faults to tests only; each now names its FR; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): SC-005 (:141-143) names six faults, each with one requirement: FR-001, 002, 004, 005, 006, 007, and each fits its text.
 
 ## Notes
 
