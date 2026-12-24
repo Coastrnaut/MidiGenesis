@@ -21,9 +21,17 @@ Answered by the agent with the recommended option under the owner's standing rul
 - Q: May the schema be changed so it passes? → A: Not in this feature. Passing needs every range and length bound removed (MGL's own validation and `mgl schema` drift goldens use them), the three oneOf unions rewritten and about 90 optional fields cut to 24 or made required, which changes what MGL accepts. That is a change of a public contract that needs an owner or research decision (for example a separate provider projection of the schema); it is reported, not faked.
 - Q: What does the test assert then? → A: The real result: refused, with the problem count of each category pinned, so any change to the schema or the checker shows up; plus a small accepted schema, and the same schema with one planted unsupported keyword refused.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: Who reads this feature's result? → A: Audience: engineers and research; no end-user behaviour changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know whether the MGL schema can be sent for constrained decoding (Priority: P1)
+
+Audience: engineers and research; no end-user behaviour changes.
 
 An engineer or researcher wants to know, from a test, whether the shipped MGL schema passes the provider schema checker,
 and why not.
