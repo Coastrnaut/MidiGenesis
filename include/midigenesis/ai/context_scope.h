@@ -60,6 +60,10 @@ struct ScopedContext {
     int lockedNotes = 0;            // shared notes marked locked
     int withheldPrivateTracks = 0;  // selected or summarisable tracks withheld as private
     int withheldPrivateNotes = 0;   // notes of shared tracks withheld by private regions
+    // MG-1306: chord entries left out whole because they overlap a bar whose harmony is withheld: a private harmony track
+    // (pad, piano, chords, strings), or a private region of one, sounds there and no shared harmony track does. The
+    // context then carries withheld.harmony {bars, chords, statement}; a song without such a bar is unchanged byte for byte.
+    std::size_t withheldChords = 0;
     bool truncated = false;
     bool wider = false;
     RedactionReport report;
@@ -72,6 +76,11 @@ std::map<StableId, std::string> contextTrackRefs(const Composition& c, const Pri
 
 // Codes: context.empty_selection, context.unknown_track, context.bad_range, context.bad_limits.
 Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScope& scope, const PrivacyPolicy& policy);
+
+// MG-1306: one line per private track ("Private track '<name>': not sent (<n> notes)") and per private region ("Private
+// part of '<name>', bars <a>-<b>: not sent (<n> notes)", 1-based bars), in order. For the local preview only: it is never
+// passed to a request builder and its lines never reach a request.
+std::vector<std::string> localExclusionMarkers(const Composition& c, const ContextScope& scope);
 
 // "data_uri" | "file_uri" | "base64" | "signature" | "binary" for the first match in the system prompt, the turn texts
 // or tool-result contents; nullopt when clean. Tool definitions (product constants) are not checked.

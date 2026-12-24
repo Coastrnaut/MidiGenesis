@@ -18,9 +18,9 @@
 
 **Independent Test**: `cli.mg4284.preview_tempo_equals_file`.
 
-- [ ] T002 [US1] Test with the real command: preview and song for the five briefs of the table, the tempo read from the bytes of the written file; red with the old program, tests/cli/brief_read_back.cmake and tests/cli/CMakeLists.txt
-- [ ] T003 [US1] Read the tempo words by the route of a new song, src/ai/brief_readback.cpp
-- [ ] T004 [US1] Check that the JSON answer keeps its members and that a tempo in numbers and `--tempo` still win, tests/core_standalone/brief_readback_check.cpp
+- [x] T002 [US1] Test with the real command: preview and song for the five briefs of the table, the tempo read from the bytes of the written file; red with the old program, tests/cli/brief_read_back.cmake and tests/cli/CMakeLists.txt (slot-6 145e9d7be1, 2026-12-24: cli.mg4284.preview_tempo_equals_file passed; red with plant preview-old-route)
+- [x] T003 [US1] Read the tempo words by the route of a new song, src/ai/brief_readback.cpp (slot-6 145e9d7be1, 2026-12-24: built; cli.mg4284 and backlog.mg4284.tempo_line passed)
+- [x] T004 [US1] Check that the JSON answer keeps its members and that a tempo in numbers and `--tempo` still win, tests/core_standalone/brief_readback_check.cpp (slot-6 145e9d7be1, 2026-12-24: backlog.mg4284.tempo_line passed, features-final.log)
 
 ## Phase 3: User Story 2 - The preview says truly where the tempo comes from (P2)
 
@@ -28,13 +28,13 @@
 
 **Independent Test**: `backlog.mg4284.tempo_line`.
 
-- [ ] T005 [US2] Test: the line for one word of each kind, without "low end" or "high end", tests/core_standalone/brief_readback_check.cpp and tests/core/CMakeLists.txt
-- [ ] T006 [US2] Keep the word's range beside the preset and print it, include/midigenesis/ai/brief_readback.h and src/ai/brief_readback.cpp
+- [x] T005 [US2] Test: the line for one word of each kind, without "low end" or "high end", tests/core_standalone/brief_readback_check.cpp and tests/core/CMakeLists.txt (slot-6 145e9d7be1, 2026-12-24: backlog.mg4284.tempo_line passed; red with plant preview-old-route)
+- [x] T006 [US2] Keep the word's range beside the preset and print it, include/midigenesis/ai/brief_readback.h and src/ai/brief_readback.cpp (slot-6 145e9d7be1, 2026-12-24: built; backlog.mg4284.tempo_line passed)
 
 ## Phase 4: Polish
 
 - [ ] T009 The guide says that the preview shows the tempo of the song, docs/guides/engines.md
-- [ ] T007 Planted fault: the call without the route, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4284-preview-old-route.patch; T002 and T005 must fail with it
+- [x] T007 Planted fault: the call without the route, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4284-preview-old-route.patch; T002 and T005 must fail with it (slot-6 145e9d7be1, 2026-12-24: plant applied once, backlog.mg4284.tempo_line and cli.mg4284.preview_tempo_equals_file both red, reverted)
 - [ ] T008 Run the tests of quickstart.md, specs/4284-mg-4284-preview-tempo-equals-written/quickstart.md
 
 ## Dependencies & Execution Order

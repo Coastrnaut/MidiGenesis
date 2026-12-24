@@ -44,4 +44,4 @@ MVP is US1 (Claude route); US2 adds one slot because the function is shared.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Add a studio slot where Claude answers with text that is not a plan: one notice names the rejected plan (its code), "made offline" and "nothing was sent again", per US1/AC2 (partial)
+- [x] T013 Add a studio slot where Claude answers with text that is not a plan: one notice names the rejected plan (its code), "made offline" and "nothing was sent again", per US1/AC2 (partial) (slot-6 145e9d7be1, 2026-12-24: backlog.mg4051.ac01_claude_not_a_plan_announced passed; plant only-status-word red in 5 of 6 slots)

@@ -390,7 +390,10 @@ MG_TEST_MAIN(factory_drills_check) {
         auto restart = k.go(arm, pool(2));
         check(restart.ok() && k.planted.sends == 2 && readFile(krec) == kept &&
                   fs::exists(k.run / "cells" / "001" / "attempt-1" / "recovery.json"),
-              "the restart: cell 1 uncertain and not resent, cell 2 sent");
+              "the restart: cell 1 recovered from disk and not resent, cell 2 sent");
+        auto kstates = cellStates(k.run);  // MG-1373: the saved reply was checked against its receipt and kept
+        check(kstates.ok() && kstates.value()[0].state == "replied" && kstates.value()[0].code == "factory.recovered_from_disk",
+              "the restart reads cell 1 replied from disk");
 
         // MG-3930: neither the reply nor the record can be written after the send
         Drill b(root / "nothing-after-send");

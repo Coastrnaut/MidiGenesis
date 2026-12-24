@@ -1,6 +1,7 @@
 // MG-179 privacy: redaction, minimal score context, request sanitising, redaction wrapper and retention
 // disclosures. Core module: no Qt, no network, no I/O.
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/intent_words.h"
 #include "midigenesis/ai/sent_names.h"
 
 #include <algorithm>
@@ -33,6 +34,7 @@ RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
         longestPlace = o.longestPlace;
     }
     withheld = withheld || o.withheld;
+    intentConflicts += o.intentConflicts;
     return *this;
 }
 
@@ -126,7 +128,11 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
         s = secretscan::redactPatterns(s, r);
     }
     // Personal terms (whole word, case-insensitive, length >= 3).
-    for (const auto& term : p.personalTerms) s = replaceTerm(s, term, &r.personal);
+    for (const auto& term : p.personalTerms) {
+        const int before = r.personal;
+        s = replaceTerm(s, term, &r.personal);
+        if (isIntentWord(term)) r.intentConflicts += r.personal - before;  // MG-1364
+    }
     r.charsAfter = s.size();
     if (report) *report += r;
     return s;

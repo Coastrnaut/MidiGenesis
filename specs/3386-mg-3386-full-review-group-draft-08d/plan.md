@@ -34,7 +34,7 @@ for them; a test proves it with the scripted mock.
 | Piece | File | Change |
 |------|------|--------|
 | Reply check | src/ai/factory/factory_run.cpp `cellStates` (~400) | after the record is read and the `sending`/recovery rules: when state is `replied` or `held` and the record has `reply_sha256`, read `attempt-N/reply.txt`; absent → `incomplete`, code `factory.reply_missing`; read error or sha differs → `incomplete`, `factory.reply_differs`; class `incomplete`; next action "the reply file is missing; factory rerun --cell N makes a new attempt" (or "... changed; ...") |
-| Open count | same, end of run (~832) | `incomplete` counts open; the message lists "pending, uncertain, failed or incomplete" |
+| Open count | same, end of run (~832) | `incomplete` counts open; the message lists "pending, uncertain, refused, failed or incomplete" |
 | Needs a person | src/ai/factory/factory_watch.cpp `needsPerson` (~91) | add `incomplete` |
 | State list | include/midigenesis/ai/factory.h (~271) | the comment names `incomplete` |
 | Work list | same (~574-584) | unchanged (cells with an attempt are never sent by `run`) |

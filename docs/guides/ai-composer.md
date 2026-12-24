@@ -52,7 +52,10 @@ the keyboard alone.
   consent and no key.
 - **Parameters.** Context window, output limit, timeout and similar values are derived for you from what the provider
   reports. **Advanced parameters** in the connect dialog shows each value with its source; you can change it and
-  **Reset to automatic**.
+  **Reset to automatic**. A context window or output maximum that neither the provider nor you stated is marked
+  **assumed** with the working value's source. The **Retirement** row shows the date the provider's model list gives
+  for retiring the model (or that it states none); after a refresh that moved the date it says "changed from" the
+  earlier one. No song or revision changes because of it.
 - **AI settings** (next to the connection status) shows whether a key is stored (never the key), lets you replace,
   test or remove it, set up or remove the local model, and lists what is sent and to whom.
 - **Budgets.** The **Create** page, the composer session and *Generate > Compose...* limit requests by count, tokens and cost.
@@ -1213,7 +1216,10 @@ protects private parts, and there is no switch for wider context. A scoped reque
 
 - tempo, meter and key;
 - the notes of the selected tracks that start in the selected bars;
-- the chords and sections in those bars;
+- the chords and sections in those bars, except chords in bars whose only sounding harmony track (pad, piano, chords,
+  strings) is private: those are left out and the request says instead "Harmony of bars ... is not shared: the harmony
+  track is private. Do not assume chords for these bars.", with the number of chords left out (MG-1306). A separate
+  local step lists each private track and part by name and note count for a preview; that list never goes into a request;
 - the locks there, as constraints (locked tracks elsewhere appear only by reference);
 - your constraints, redacted.
 

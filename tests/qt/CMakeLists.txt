@@ -808,6 +808,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0072.ac01_enforce_host_allowlist_redirect COMMAND mg_qt_tests test_redirect_allowlist)
     set_tests_properties(backlog.cap_0072.ac01_enforce_host_allowlist_redirect PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1364 (CAP-0078 AC-6): the same check under the ledger's name.
+    add_test(NAME backlog.cap_0078.ac06_refuse_relaying_host_side_channel COMMAND mg_qt_tests test_redirect_allowlist)
+    set_tests_properties(backlog.cap_0078.ac06_refuse_relaying_host_side_channel PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3303: the plain local GET, the POST and the streaming POST each refuse a redirect and a relay host (127.0.0.1 only).
     add_test(NAME provider.redirect_relay_all_paths COMMAND mg_qt_tests test_transport_redirect_paths)
     set_tests_properties(provider.redirect_relay_all_paths PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -1833,6 +1837,16 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fb 1 _fb_slot)
         add_test(NAME ${_fb_name} COMMAND mg_studio_tests test_mg4051_compose_fallback_announced ${_fb_slot})
         set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1362: the parameters screen labels unstated limits assumed and shows the model's retirement date
+    # (tests/gui/test_provider_parameters_panel.cpp, offscreen, planted model lists; no network).
+    foreach(_ret "backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam;assumedLimitsLabelled"
+                 "backlog.cap_0076.ac02_show_model_retirement_date_provider_;retirementDateShownAndChanged")
+        list(GET _ret 0 _ret_name)
+        list(GET _ret 1 _ret_slot)
+        add_test(NAME ${_ret_name} COMMAND mg_studio_tests test_provider_parameters_panel ${_ret_slot})
+        set_tests_properties(${_ret_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4280: Generate > Compose keeps the Provider studio limits and enters each request in the song's cost record
