@@ -68,3 +68,4 @@ MVP: US1 + US2 (AC03, AC05). Then US3 (AC06) and US4.
 ## Phase 9: Convergence
 
 - [ ] T017 Register `evidence.r8_kit_regen_arms` again in `tests/evidence/CMakeLists.txt` (the `add_test` of 2ddb610dc, dropped in merges 7108f919b and 3b3b2ae87) and run it, so the paired run and the planted conflict run execute on main per FR-010, SC-003 (missing) - registered as `evidence.kit_regen_arms` (no round wording: the `governance.no_round_wording` ratchet of tests/evidence has no room for three more lines) with its test-audit and core-step dropped-list rows; written, not run: run deferred to the final test run
+- [ ] T018 Count the final-beat retarget of FR-005 in the report (`MotifApplication.retargeted`, `RegenReport.finalBeatRetargeted`; FR-006 allows no relaxation without a report) and check 1 on the move and 0 without it in `tests/core_standalone/motif_continuity_check.cpp` (lead 2026-12-24: the count was not added)
