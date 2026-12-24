@@ -377,6 +377,11 @@ foreach(_mg_case IN ITEMS ac02 ac03 ac04 ac05 ac06)
     add_test(NAME backlog.r8_316.${_mg_case} COMMAND mg_core_tests hook_recurrence_check ${_mg_case})
     set_tests_properties(backlog.r8_316.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3047: exact recurrences and transformed recalls labelled apart (opt-in), and four planted wrong labels rejected.
+add_test(NAME backlog.mg_3047.ac01_exact_and_transformed_apart COMMAND mg_core_tests hook_recurrence_check recall)
+set_tests_properties(backlog.mg_3047.ac01_exact_and_transformed_apart PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check recall: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_3047.ac01_planted COMMAND mg_core_tests hook_recurrence_check recall_planted)
+set_tests_properties(backlog.mg_3047.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "hook_recurrence_check recall_planted: OK [(]4 rejected[)]" TIMEOUT 300)
 
 # MG-3323 (DRAFT-03d): return entries (found with the later bars, or not found with the section types searched), read
 # from the notes; a tag alone never counts (Qt-free, read-only).
