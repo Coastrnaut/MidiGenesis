@@ -166,6 +166,7 @@ private slots:
     void weekly99Sends();
     void extraUsageInReplyStopsTheBatch_data();
     void extraUsageInReplyStopsTheBatch();
+    void storedHoldRefusesBeforeTheStart();
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
@@ -313,6 +314,64 @@ void TestFactoryAsk::threeSongsNoRelease() {
 }
 
 // MG-3770 AC-1: a weekly-only reading is kept as five-hour not reported, never as 0%.
+// MG-4462 (lead decision under decision 449): the Ask view sends through Claude Code, so each song asks the login's stored
+// usage hold right before its start, after the usage reading. A note of extra usage written just after the reading before
+// song 1 refuses song 1 (state refused, no stream, nothing started) and stops the batch with cli.usage.extra_usage.
+void TestFactoryAsk::storedHoldRefusesBeforeTheStart() {
+    QTemporaryDir d;
+    QVERIFY(QDir().mkpath(d.filePath("share")));
+    auto route = std::make_shared<qt::CliStudioRoute>(d.filePath("settings/cli-route.json"), d.filePath("data"));
+    QVERIFY(route->load().ok());
+    QVERIFY(route->choose(true).ok());
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    QVERIFY(route->setSettings(s).ok());
+    qt::CliProgram p;
+    p.program = QStringLiteral(MG_FAKE_CLAUDE);
+    p.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
+    p.fake = true;
+    p.cliVersion = kFakeVersion;
+    p.environmentSource = [] {
+        mg::ai::EnvMap env;
+        const QProcessEnvironment sys = QProcessEnvironment::systemEnvironment();
+        for (const QString& k : sys.keys())
+            if (!k.startsWith(QLatin1String("ANTHROPIC_")) && !k.startsWith(QLatin1String("CLAUDE_CODE_")) && k != QLatin1String("AWS_BEARER_TOKEN_BEDROCK"))
+                env[k.toStdString()] = sys.value(k).toStdString();
+        return env;
+    };
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", std::string("replay")},
+                  {"FAKE_CLAUDE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/factory_one_reply.jsonl"},
+                  {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
+    route->setProgram(p);
+    route->setUsageShareFolder(d.filePath("share"));
+    FactoryAskView::Env env = FactoryAskView::cliEnv(route);
+    env.runsFolder = d.filePath("runs");
+    env.author = QStringLiteral("tester");
+    std::atomic<int> notes{0};
+    env.usage = [usage = env.usage, share = d.filePath("share"), &notes] {
+        auto r = usage();  // the reading before the song is clean; the note comes right after it
+        const QDir dir(share);
+        for (const QString& f : dir.entryList({QStringLiteral("midigenesis-claude-usage-state-v4-*.json")}, QDir::Files)) {
+            std::ofstream(dir.filePath(f + QStringLiteral(".extra-usage")).toStdString(), std::ios::binary)
+                << std::to_string(nowS()) << " 0";
+            ++notes;
+        }
+        return r;
+    };
+    FactoryAskView v(env);
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(notes > 0, "the reading wrote no state file beside which a note could go");
+    QVERIFY2(v.runState() != "done", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
+    const QString a1 = v.runDir() + "/cells/001/attempt-1";
+    QVERIFY2(readAll(a1 + "/record.json").find("\"state\": \"refused\"") != std::string::npos, qPrintable(firstRecord(v.runDir())));
+    for (const char* c : {"001", "002", "003"})  // several jobs may each be refused at their own look; none is started
+        QVERIFY2(!QFile::exists(v.runDir() + "/cells/" + c + "/attempt-1/stream.jsonl"), c);
+    QVERIFY(attemptCount(v.runDir()) >= 1);
+}
+
 void TestFactoryAsk::weeklyOnlyReadingNotReported() {
     QTemporaryDir d;
     FactoryAskView v(fakeEnv(d.filePath("runs"), 10.0, false));
