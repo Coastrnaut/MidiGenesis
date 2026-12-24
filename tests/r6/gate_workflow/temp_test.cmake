@@ -75,6 +75,17 @@ function(step_temp feature step out)
         set(one "different values: ${m}")
     endif()
     file(TO_CMAKE_PATH "${one}" one)
+    # The gate writes the home folder in step logs as %USERPROFILE% (_gate_redact_home). WORK can lie below it (a Linux
+    # runner builds in /home/runner/work), so the home folder is put back before the path is compared or used.
+    if(CMAKE_HOST_WIN32)
+        file(TO_CMAKE_PATH "$ENV{USERPROFILE}" home)
+    else()
+        set(home "$ENV{HOME}")
+    endif()
+    string(REGEX REPLACE "/+$" "" home "${home}")
+    if(NOT home STREQUAL "")
+        string(REPLACE "%USERPROFILE%" "${home}" one "${one}")
+    endif()
     set(${out} "${one}" PARENT_SCOPE)
 endfunction()
 
