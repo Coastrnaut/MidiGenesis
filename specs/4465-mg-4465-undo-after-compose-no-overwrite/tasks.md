@@ -20,7 +20,7 @@
 ## Phase 4: Polish
 
 - [X] T006 [P] (log: t1.log docs.mg_4465_quickstart_text passed) docs/guides/quickstart.md, paragraph "Compose and the file of your song" (:164 and :517): the sentence of spec FR-008; new CI docs test `docs.mg_4465_quickstart_text` reads both parts (promise text, A8)
-- [ ] T007 Run `backlog.mg_4465.*`, `backlog.mg_4457.*`, `backlog.mg_4434.*` and the gui suite of the touched folder; record that MG-4457's slots are unchanged
+- [X] T007 (log: t1-build-logs/final-targeted.log backlog.mg_4465.ac01/ac02, backlog.mg_4457.ac01-ac03, backlog.mg_4434.ac01-ac04 passed, MG-4457's slot checks unchanged and green; final-focus.log all 348 tests of tests/gui passed, test_composer_session among them) Run `backlog.mg_4465.*`, `backlog.mg_4457.*`, `backlog.mg_4434.*` and the gui suite of the touched folder; record that MG-4457's slots are unchanged
 
 ## Dependencies
 
