@@ -31,3 +31,7 @@
 T001 -> T002 -> T003 -> T004; T005, T006 parallel to US1; T007 after T005/T006; T008 last. MVP: US1.
 
 Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3.log: 461 of 461, including this feature's tests).
+
+## Phase 5: Convergence
+
+- [ ] T009 Reach the net.* recovery text from a product entry point: no studio window action, CLI command or MCP tool turns a network refusal into the catalogue's text (the callers of recoveryMessage are the export failure, the export assistant, the quick start wizard and the Compose page, none of which receives a net.* code; the AI routes show the transport's own message), so a refused redirect never reaches the person as the new sentences; route the studio's AI failure line through the catalogue for net.* codes, or name the id that does, per FR-001, US1/AC1 (partial) (group 3 first look, 2026-12-24)
