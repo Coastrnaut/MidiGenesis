@@ -1,12 +1,13 @@
 # Promise texts of single features (A8): each test reads one public page and finds the sentence the feature promises.
 #   docs.mg_4465_quickstart_text   docs/guides/quickstart.md, "Compose and the file of your song", in both parts of the page
 #   docs.factory_usage_headroom_text  docs/cli/README.md, "Song factory: automatic usage readings (MG-3769)" (MG-4573)
+#   docs.factory_plan_argv_text    docs/cli/README.md, section "Song factory (MG-3656)" (MG-4574)
 #   docs.mg_4535_keys_text         docs/cli/README.md (the studio keys import row) and the generated command catalog
 # Script mode: cmake -DSRC=<repo root> -DCHECK=<name> -P promise_texts.cmake
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    foreach(_check IN ITEMS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text)
+    foreach(_check IN ITEMS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text)
         add_test(NAME docs.${_check} COMMAND ${CMAKE_COMMAND} "-DSRC=${PROJECT_SOURCE_DIR}" "-DCHECK=${_check}" -P "${CMAKE_CURRENT_LIST_FILE}")
         set_tests_properties(docs.${_check} PROPERTIES LABELS docs TIMEOUT 60 PASS_REGULAR_EXPRESSION "promise_texts ${_check}: OK")
     endforeach()
@@ -52,6 +53,9 @@ elseif(CHECK STREQUAL "mg_4535_keys_text")
     refuse("docs/cli/README.md" "masked last 4")
     refuse("tests/resources/generated/reference/cli/command-catalog.md" "masked last 4")
     expect("docs/cli/README.md" "no key text is ever shown, not even a part of it" 1)
+elseif(CHECK STREQUAL "factory_plan_argv_text")
+    expect("docs/cli/README.md" "The plan shows the command-line hash of every call" 1)
+    expect("docs/cli/README.md" "A send with another command line is refused with `factory.argv_mismatch` (exit 4)" 1)
 else()
     message(FATAL_ERROR "unknown CHECK ${CHECK}")
 endif()

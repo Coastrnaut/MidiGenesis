@@ -744,6 +744,12 @@ not be read, does not list `--effort`, or does not list that level), before cons
 checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
 run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
 `effort` (the level passed, or empty).
+The plan shows the command-line hash of every call (MG-4574): each cell line of `factory plan` reads
+`cell N request_sha256 <hash> argv_sha256 <hash>  <title>` (`argv_sha256 -` for a mock arm), followed by cell 1's command
+line, one argument per line, and both are part of the plan that `factory consent` approves. A send with another command line
+is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts; read the plan and approve it again. A `cli` run
+folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
+run folder.
 A `cli` run starts only
 when Claude Code's `--help` lists every flag the calls need. The help is read a second time if the first read fails. If
 both fail, the help saved from the last full read of the same program and version is used. A flag that none of these
