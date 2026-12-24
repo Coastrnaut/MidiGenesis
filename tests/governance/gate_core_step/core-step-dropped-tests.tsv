@@ -151,6 +151,9 @@ backlog.cap_0039.ac01_back_no_network_claim_egress_capture	same test, same sourc
 backlog.cap_0039.ac02_rerun_provider_halt_same_cell	same test, same sources, runs in test-release	yes
 backlog.cap_0039.ac03_capture_names_its_attempt	same test, same sources, runs in test-release	yes
 backlog.cap_0039.ac04_capture_used_once	same test, same sources, runs in test-release	yes
+backlog.cap_0040.ac01_job_interval_contains_provider	same test, same sources, runs in test-release	yes
+backlog.cap_0040.ac02_provider_source_distinct_when_unavailable	same test, same sources, runs in test-release	yes
+backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac03_run_final_secret_sweep_file_count	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac04_run_final_secret_sweep_one_command	same test, same sources, runs in test-release	yes
 backlog.cap_0043.us4_batch_answer_other_model	same test, same sources, runs in test-release	yes
@@ -160,6 +163,7 @@ backlog.cap_0044.ac08_batch_offer_states_retention	same test, same sources, runs
 backlog.cap_0045.ac01_pin_certified_only_by_matching_reply	same test, same sources, runs in test-release	yes
 backlog.cap_0054.ac01_check_paid_arm_d_registration	same test, same sources, runs in test-release	yes
 backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch	same test, same sources, runs in test-release	yes
+backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref	same test, same sources, runs in test-release	yes
 backlog.cap_0066.ac01_classify_content_refusal_api_stop_re	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac01_mark_compatible_endpoint_model_unver	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac02_mark_replayed_cell_bench_record	same test, same sources, runs in test-release	yes
@@ -1442,6 +1446,7 @@ evidence.mg3585_record	same test, same sources, runs in test-release	yes
 evidence.mg3585_record_planted	same test, same sources, runs in test-release	yes
 evidence.mg3586_e43_fixture	same test, same sources, runs in test-release	yes
 evidence.mg3586_e43_fixture_planted	same test, same sources, runs in test-release	yes
+evidence.provenance_check	same test, same sources, runs in test-release	yes
 evidence.r6_freeze_env	same test, same sources, runs in test-release	yes
 evidence.r6_fz01_freeze_tools	same test, same sources, runs in test-release	yes
 evidence.r7_build_record	same test, same sources, runs in test-release	yes

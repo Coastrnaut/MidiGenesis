@@ -47,5 +47,7 @@ Command refusalClassesCommand();  // MG-1352 (refusal_classes.cpp)
 Command armRegistrationCommand();  // MG-1340 (arm_registration.cpp)
 Command recordScanCommand();       // MG-1324 (record_scan.cpp)
 Command benchPresentCommand();     // MG-1354 (bench_present.cpp)
+Command capPrefixCommand();       // MG-1350 (cap_prefix.cpp)
+Command provenanceCheckCommand();  // MG-1833 (provenance_check.cpp)
 
 }  // namespace mgevidence

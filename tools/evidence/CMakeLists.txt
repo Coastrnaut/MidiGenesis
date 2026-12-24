@@ -217,7 +217,11 @@ add_library(mg_evidence_lib STATIC
     refusal_classes.cpp  # MG-1352: refusal-classes
     arm_registration.cpp  # MG-1340: arm-registration check
     record_scan.cpp  # MG-1324: record-scan (leaks in a record before it leaves the private repository)
-    bench_present.cpp)  # MG-1354: bench-present
+    bench_present.cpp  # MG-1354: bench-present
+    cap_prefix.cpp  # MG-1350: cap-prefix (capped run equals the uncapped prefix)
+    provenance_check.cpp  # MG-1833: provenance-check (run calls, models, effort and timeout against the frozen plan)
+    job_timing.cpp  # MG-1326: job timing record builder and check
+    job_timing_commands.cpp)  # MG-1326: job-timing record | check | show
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.
