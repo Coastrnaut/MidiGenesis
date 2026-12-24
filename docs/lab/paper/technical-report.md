@@ -1834,7 +1834,75 @@ registered falsifier was met as well; it is not counted. C05-R3 gets only the na
 Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
 none is an RC1 entry, none is pooled with RC1, and none enters a grade here. P2 (protocol O's arms on new briefs) is
 reported apart from O and never pooled into O's primary, except one labelled pooled sensitivity row (rulings §99). P3 has
-one such row with RR-1. The estimates are in the manuscript's Slot K (rulings §246, §248).
+one such row with RR-1. The estimates are in Slot K, Section 7.3 (rulings §246, §248).
+
+### 7.3 Slot K: the later exploratory studies in numbers
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+**Slot K. Post-RC1 studies.** All rows are exploratory. None is part of RC1, and no row is pooled with RC1 or with another row.
+Sources per number: `research-review-audit/slot-k-notes.md`.
+
+How to read the table:
+
+- A *unit* is one model cell (one plan) or one song.
+- *Attempted* means that the unit was started at least once.
+- *Completed* means that the unit ended with a recorded outcome. A refused or cut-off plan is an outcome, so it counts as
+  completed. The table says how many songs were made where the unit is a song.
+- *Cost* is billed USD from the wire logs. The amount in brackets is booked, not billed.
+- A *verdict* is given only where the protocol sets a rule for one.
+
+| Study | Intended | Attempted | Completed | Missing, with reason | Billed USD (booked, not billed) | Primary estimate |
+|---|---|---|---|---|---|---|
+| T1, 6 tool iterations against direct | 120 cells, 60 pairs | 120 | 120 | none | 27.88 (0) | Accepted plans, tools minus direct: +0.317 over 60 pairs (54 against 35 accepted). 90% interval 0.207 to 0.420 by method 8, and 0.203 to 0.423 by method 10. Verdict by its fixed rules: "limit 6 still binding" (5 cells at the limit, at most 3 allowed). The cost rule also failed: 2.07 times the cost per accepted plan, at most 2 allowed |
+| T1b, 6 against 12 tool iterations, lines L1-L6 | 180 cells: 60 medium-effort pairs, 30 high-effort pairs | 180 | 180 | none | 74.56 (0) | Accepted plans, limit 12 minus limit 6: +0.133 over 60 medium pairs (60 against 52 accepted), 90% interval 0.062 to 0.222 by methods 8 and 10. Verdict by its fixed rules: "12 supports a default change" (no cell at the limit; 0.93 times the cost per accepted plan, at most 1.25 allowed). High effort, beside it, 30 pairs: +0.267 (29 against 21), 0.118 to 0.416 by method 10 and 0.135 to 0.411 by method 8 |
+| T1b add-on, seeds 41-46 | 6 seeds at both limits | 82 cells (seeds 41 and 42) | 81 cells; only seed 41 has both limits (60 cells) | Seed 42: 1 cell cut off and 8 not sent at limit 6, stopped by its spending cap; limit 12 never started. Seeds 43-46 not run: the line had ended at that cap (one lane log writes "not run (funds)") | 27.88 (0) | None of its own; not part of T1b's primary |
+| T2, role answer length and tool turns | 96 songs in 24 blocks | 24 songs in 6 blocks | 24: 23 songs, 1 plan cut off at the output limit | 72 songs (blocks 7-24). The launch covered blocks 1-6 only. Two reasons are on record: research closed the study at 6 blocks after reading its result (rulings §56), and the closing record gives the owner's early end (item 66; Section 8.3, item 26) | 19.33 (4.20) | Role-loop failure rate, 400 minus 1,500 tokens: 0.451, 90% interval 0.320 to 0.582 (5 blocks). Limit hits per song, 4 minus 8 turns: 1.083, 0.500 to 1.833 (6 blocks). The 8-turn arm offered 5 to 8 turns, because the session limit is shared; 5 of its 66 loops were offered 8. Approved proposals per song, 8 minus 4 turns: -0.083, -1.000 to 0.833 (6 blocks). For both settings the first measure differed (both intervals leave out zero), but neither met its full rule. Tokens: at 1,500 tokens the mean failure rate was still 0.484 (limit 0.30), and 11 songs were completed against 12 at 400. Turns: the interval for approved proposals includes zero. Only 5 or 6 of 24 blocks were used, so this is not evidence that the settings do not help |
+| RR, lines RR-1 to RR-5 | 540: 120, 60, 30, 300 and 30 | 540 | 540; in RR-3 and RR-5, 55 songs and 5 refused plans | none | 87.18 (0): 27.21, 5.52, 17.06, 20.71 and 16.69 | RR-1, accepted plans, tools minus direct: +0.300 over 60 pairs (49 against 31 accepted), 90% interval 0.158 to 0.426 by methods 8 and 10. By the fixed criterion of its protocol (lower limit above 0) the label is "T1 replicated". It means the same team, model and 30 prompts, not an independent replication. RR-2 to RR-5 are extra samples with no primary; they are not scored yet |
+| RR add-on lines, RR-6B to RR-9C | RR-6B 60 cells; three more lines | 42 | 42 | RR-6B: 18 cells not run, stopped by its spending cap. RR-7C, RR-8D and RR-9C not run (funds) | 4.04 (0) | None; descriptive only |
+| P3, more RR seeds | Seeds 33-38; 240 cells for seeds 33-36 | 240 | 240 | Seeds 37 and 38 not run (funds) | 57.30 (0.44) | Same estimate as RR-1, apart from it, with no verdict set: +0.333 over 120 pairs (100 against 60 accepted), 90% interval 0.239 to 0.419 by method 10 and 0.240 to 0.418 by method 8 |
+| Protocol O, with the O-min arm | 40 O and 40 O-min songs; arm F is 40 earlier attempts (batch M3) | 80 | 80: O 33 songs, O-min 32; 15 plans cut off at the output limit (7 and 8) | none of the 80; the production batches planned after them were not run | 48.68 (0); arm F added no new cost | Completed songs, O minus F: +0.100 over 40 pairs (33 against 29), 90% interval -0.022 to 0.221 by method 10 and -0.015 to 0.215 by method 8. Pilot, O minus O-min: +0.025 over 40 pairs (33 against 32), -0.094 to 0.144 and -0.087 to 0.138. No verdict is set |
+| P2, more O and O-min pairs | 150 songs, 75 pairs | 150 | 150: O 44 songs, O-min 49; 57 plans cut off at the output limit (31 and 26) | none | 76.15 (0) | Completed songs, O minus O-min: -0.067 over 75 pairs (44 against 49), 90% interval -0.157 to 0.025 by method 10 and -0.154 to 0.023 by method 8. No verdict is set |
+| plan16k, plan limit of 16,000 tokens | 20 songs | 20 | 20: 19 songs, 1 refused plan | none; one dry run was refused before any send | 13.60 (0) | None |
+| P1-a, production, output limit 8,192 | Rows 1-73 of 300 | 73 | 73: 48 songs, 25 plans cut off at the output limit | none | 58.44 (0) | None |
+| P1-b, production, output limit 16,384 | Rows 74-300 of 300 | 116 | 116 songs | 111 songs (rows 190-300) not run (funds) | 140.13 (0.12) | None |
+| P5, cost pilot | 6 songs and 1 API probe | 6 songs | 6 songs | The probe: no built program could run it | 3.80 (0) | None |
+| H1, the later 400 USD study | not registered | 0 | 0 | Never started: held by the owner on 2026-12-11, then the early end (item 66). It stays planned (Section 10.3) | 0 (0) | None |
+
+*Notes on the table.*
+
+- **T1b, RR-1 and P3 were computed on 2026-12-13,** by the plans and the code fixed on 2026-12-10 (rulings §245, §246), after an
+  earlier version of this table had left them open. Part of T1b's outcome had been seen before (next note). T1 and RR-1 pooled, descriptive, no verdict: +0.308 over 120
+  pairs, 90% interval 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 90% interval 0.244 to 0.395 by method 10. All
+  these studies use the same 30 development prompts and one model, so the pairs of one prompt are not independent and the
+  intervals may be too narrow. An exploratory recomputation that resamples whole prompts gives 90% intervals of 0.208 to
+  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds. The tool arm could call that same validator while it wrote, with up to 6 model calls (some cells made up to 9 tool calls) and one repair; the direct arm had one call and one repair. So part of the gain is built into the comparison. The direct arm also failed mostly on one construct: in RR-1 and P3, the messages of 66 of its 89 failed cells point to `FOLLOW HARMONY` without a harmony name, which our language reference shows in no example and the checker reports. With a better reference the gain may be smaller.
+- **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
+  zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
+  P2, a labelled sensitivity row: -0.035 over 115 pairs, 90% interval -0.106 to 0.036 by method 10. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
+  roles are called. So completion says little about offering tools to the roles, which is the difference between O and
+  O-min. The O songs cost 1.18 USD per completed song in O and 1.30 in P2, the O-min songs 0.30 and 0.39.
+- **Not computed.** The truncated-send counts need the raw request logs, which were not read. The guards and the metric
+  profile of protocol O are not reported here either.
+  The analysis plans were written without opening a result file. Some counts
+  were seen before any analysis: the accepted plans of T1b's first line (rulings §27; its plan discloses this), the accepted plans by tool limit
+  (`findings/RP-242-outcomes.tsv`), and the song count of arm F (protocol O, amendment O1). The song counts per arm above are counts
+  only. They are not an estimate of a difference between arms.
+- **Second attempts.** T2 had 22 songs refused for credit before any token. Each was run again as attempt 2. P3 had 2 cells
+  run twice and P1-b had 1 row run twice (host restart or credit refusal). Each unit counts once, and the cost
+  includes every attempt.
+- **P1 is two segments.** The output limit changed at row 74, and the briefs differ too. So there is no shared rate, and
+  the table does not show an effect of the limit.
+- **P3 ran in seven parts** on two keys, because of the host restart and a credit refusal.
+- **The T2 sample is small.** It has 6 of 24 blocks. The number of blocks was set at launch, before any T2 result.
+- **Same-looking costs.** T1 and the T1b add-on both cost 27.88 USD. They are different runs (27.879192 and 27.879344).
+- **Sum of the rows, as an inventory only:** 638.97 USD billed and 4.76 USD booked, not billed. The frozen-build
+  production batches M0 to M4 are not studies and are not in the table. They cost 76.22 USD; batch M3 is arm F. They made 99
+  songs in 136 attempts. In the other 37 the plan failed: 32 plans were cut off at the output limit of 8,192 tokens and 5 were
+  refused (build 3190b5597, effort high). No song was lost after its plan was accepted.
+
+The closeout records count the role answers that were cut at the token limit (for example 89 in RR-3 and 84 in RR-5). Which
+of them were lost, and from which songs, was not traced in these studies (Section 8.2, item 19; rulings §186).
 
 ---
 

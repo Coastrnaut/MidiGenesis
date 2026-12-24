@@ -1171,7 +1171,7 @@ Counted again on 2026-12-12 from the result files and the song lists of each bat
 | Total | | | 136 | 99 | 32 | 5 |
 | M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 | 0 | 0 |
 
-M0 to M4 cost 76.22 USD together. M5a's settings were used later for M6a and M6b, the row "plan16k" of Slot K in the manuscript.
+M0 to M4 cost 76.22 USD together. M5a's settings were used later for M6a and M6b, the row "plan16k" of Slot K in Section 7.3 of the technical report.
 
 #### Committed disclosure lines for the MIDI lane (XC-23)
 
