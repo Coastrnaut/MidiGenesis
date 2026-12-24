@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "preview-response-mg3024",
+      "programs": [
+        "preview_response.cmake"
+      ],
+      "reason": "MG-3024 strategy response through midigenesis preview --response and --response-role. A wrong exit code, a report without its schema, verdict or seed line, a role list out of id order or whose verdict differs from a single report, a refusal that writes a file, a lead list over 10 s, or a preview without the options whose bytes differ from the earlier build ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
       "id": "mgl-import-abc-end-mg4063",
       "programs": [
         "mgl_import_abc_end.cmake"

@@ -615,6 +615,14 @@ add_test(NAME cli.preview_fit
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_fit"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
 set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
+# MG-3024: preview --response and --response-role (strategy response, flat flag); BASE_SHA is the MIDI file of
+# `preview contour_arch --seed 1` written by the build before MG-3024 (FR-006).
+add_test(NAME cli.preview_response
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_response"
+            "-DBASE_SHA=TO_BE_RECORDED_FROM_THE_BASE_BUILD"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_response.cmake")
+set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_response: OK" TIMEOUT 600)
 # MG-3462: absolute paths whose folder name holds Polish and Japanese letters work in midigenesis, midigenesis_mcp,
 # midigenesis_visualhost (Qt build only) and mg_repo_check; ASCII output unchanged. Judged by exit code.
 if(TARGET midigenesis_visualhost)

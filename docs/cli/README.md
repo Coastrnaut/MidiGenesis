@@ -2838,6 +2838,8 @@ them on the new notes.
 midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
 midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
         [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N [--lane CODE]] [--fit-report FILE.json]
+midigenesis preview ID --response [--bars N]
+midigenesis preview --response-role ROLE [--bars N]
 ```
 
 `strategies` prints one tab-separated line per strategy (id, roles, category, seed policy, name and, when pinned,
@@ -2846,6 +2848,16 @@ with `--seed`, else the pinned seed from `--pins`, else 1, prints a summary line
 fingerprint, and writes a MIDI file with `--out`. Parameter values must be complete finite numbers; a fractional value
 where only whole numbers act is rounded down with a warning, and `--strict` turns that into exit 5. A pins file looks
 like `{"schema":"midigenesis.pins","version":1,"pins":{"<strategy id>":<seed>}}`.
+
+**Strategy response (MG-3024).** `preview ID --response` runs the strategy in the fixed context with every setting
+at its default and seed 1, then once per setting at its minimum and at its maximum (whole numbers for whole-number
+settings; an opt-in setting switched on at its maximum) and at seeds 2, 3 and 4, and prints one JSON document
+(`mg.strategy_response/1`): a line per setting and one for the seed, each `changed`, `unchanged`, `single_value` (the
+setting has one value), `failed` (with its code) or `by_design` (the seed of a seed-independent strategy, not counted),
+and a verdict: `flat` when nothing changed the notes, `responsive` when something did, `unknown` when a run failed and
+nothing changed. `preview --response-role ROLE` prints the same for every enabled strategy of that role, in id order.
+Only `--bars` may go with either option (exit 2 otherwise); an unknown role is exit 5 with the known roles. Nothing is
+written.
 
 **Key and chords (MG-3646).** `preview ID --key A:minor [--chords i,iv,v,i]` runs the strategy in that key over that
 chord plan instead of the fixed context (roman numerals in the key or chord symbols, one per bar, cycled; without

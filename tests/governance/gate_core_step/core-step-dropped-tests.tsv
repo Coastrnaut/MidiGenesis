@@ -1237,6 +1237,7 @@ cli.preview_fit	same test, same sources, runs in test-release	yes
 cli.preview_pins	same test, same sources, runs in test-release	yes
 cli.preview_pins_bad	same test, same sources, runs in test-release	yes
 cli.preview_reject	same test, same sources, runs in test-release	yes
+cli.preview_response	same test, same sources, runs in test-release	yes
 cli.prompt	same test, same sources, runs in test-release	yes
 cli.prompt_fields.all_fields	same test, same sources, runs in test-release	yes
 cli.prompt_fields.defaults_announced	same test, same sources, runs in test-release	yes

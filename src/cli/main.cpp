@@ -184,7 +184,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"aliases", {{"resolve", "check-page"}, {"scope", "profiles", "page"}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out", "key", "chords", "fit-parent",
-                      "dialect", "section", "lane", "fit-report"}, {"strict"}}},
+                      "dialect", "section", "lane", "fit-report", "response-role"}, {"strict", "response"}}},
         {"additive-compare", {{"groups", "with", "hats-per-unit", "bars", "out"}, {}}},
         {"pipeline", {{"seed", "project", "out", "one-note-riff"}, {"json", "guard-pad-bass", "no-guard-pad-bass"}}},
     };
@@ -296,6 +296,7 @@ const char* usageText() {
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis preview ID --response [--bars N] | preview --response-role ROLE [--bars N]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -3338,7 +3339,53 @@ int cmdAdditiveCompare(const Args& a) {
     return 0;
 }
 
+// MG-3024: `preview ID --response` and `preview --response-role ROLE` print the strategy response
+// (mg.strategy_response/1): each setting at its minimum and maximum and seeds 2-4 against the default run, with a
+// flat | responsive | unknown verdict. Only --bars may go with them; nothing is written.
+int previewResponse(const Args& a) {
+    for (const char* other : {"out", "manifest", "param", "seed", "pins", "role", "start-bar", "key", "chords", "fit-parent", "dialect", "section", "lane", "fit-report"})
+        if (a.has(other)) return fail(2, std::string("[cli.usage] --response and --response-role take only --bars, not --") + other + " (the sweep starts from the defaults and writes nothing)");
+    if (a.has("response") && a.has("response-role")) return fail(2, "[cli.usage] give either --response ID or --response-role ROLE");
+    int bars = 8;
+    if (a.has("bars")) {
+        auto v = cli::wholeOption("bars", a.get("bars"), a.has("strict"), nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        bars = static_cast<int>(std::clamp(std::get<long long>(v), -1LL, 1LL << 20));
+    }
+    const gen::Context fx = gen::catalogFixtureContext();
+    const auto& reg = gen::GeneratorRegistry::builtin();
+    if (a.has("response")) {
+        if (a.positional.size() != 1) return fail(2, "[cli.usage] preview ID --response needs one strategy id");
+        auto r = gen::strategyResponse(a.positional[0], fx, bars, reg);
+        if (!r) return fail(5, "[" + r.error().code + "] " + r.error().message);
+        std::cout << gen::strategyResponseJson(r.value()).dump(1) << "\n";
+        return 0;
+    }
+    if (!a.positional.empty()) return fail(2, "[cli.usage] preview --response-role ROLE takes no strategy id");
+    auto role = roleFromName(a.get("response-role"));
+    if (!role) {
+        std::string known;
+        for (int k = 0; k <= static_cast<int>(TrackRole::Other); ++k) known += (known.empty() ? "" : ", ") + roleName(static_cast<TrackRole>(k));
+        return fail(5, "unknown role '" + a.get("response-role") + "'; known roles: " + known);
+    }
+    gen::StrategyQuery q;
+    q.role = role.value();
+    Json list = Json::array();
+    for (const auto& s : gen::findStrategies(reg, q)) {
+        auto r = gen::strategyResponse(s.id, fx, bars, reg);
+        if (!r) return fail(5, "[" + r.error().code + "] " + s.id + ": " + r.error().message);
+        list.push(gen::strategyResponseJson(r.value()));
+    }
+    Json doc = Json::object();
+    doc["schema"] = gen::kStrategyResponseSchema;
+    doc["role"] = roleName(role.value());
+    doc["strategies"] = list;
+    std::cout << doc.dump(1) << "\n";
+    return 0;
+}
+
 int cmdPreview(const Args& a) {
+    if (a.has("response") || a.has("response-role")) return previewResponse(a);
     if (a.positional.size() != 1) return usage();
     gen::PreviewRequest r;
     r.strategy = a.positional[0];
