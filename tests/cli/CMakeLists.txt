@@ -2898,6 +2898,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_unsaved_two_jobs COMMAND mg_qt_tests factory_unsaved_two_jobs)
     set_tests_properties(cli.factory_unsaved_two_jobs PROPERTIES PASS_REGULAR_EXPRESSION "factory_unsaved_two_jobs: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the usage left cannot finish (the largest
+    # settled use of one song so far); the pause, the weekly stop, the wait for the reset and the 85% NOT case. Synthetic only.
+    mg_test_program(mg_qt_tests factory_usage_headroom cli/factory/test_factory_usage_headroom.cpp)
+    target_link_libraries(factory_usage_headroom PRIVATE Qt6::Core)
+    target_compile_definitions(factory_usage_headroom PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_usage_headroom)
+    add_dependencies(factory_usage_headroom midigenesis_ws)
+    add_test(NAME cli.factory_usage_headroom COMMAND mg_qt_tests factory_usage_headroom)
+    set_tests_properties(cli.factory_usage_headroom PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_headroom: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3910 cli.factory_reset_wait: `factory run|interleave --auto-usage --wait-for-reset` over the fake Claude program; the
     # planted usage report changes while the run waits. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_reset_wait cli/factory/test_factory_reset_wait.cpp)

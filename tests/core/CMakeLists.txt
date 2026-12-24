@@ -2589,6 +2589,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-4573 core.factory_usage_estimate: the per-song usage estimate of a run folder and the headroom refusal (Qt-free).
+mg_test_program(mg_core_tests factory_usage_estimate_check core_standalone/factory_usage_estimate_check.cpp)
+target_link_libraries(factory_usage_estimate_check PRIVATE mg_core)
+mg_apply_flags(factory_usage_estimate_check)
+add_test(NAME core.factory_usage_estimate COMMAND mg_core_tests factory_usage_estimate_check)
+set_tests_properties(core.factory_usage_estimate PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_estimate_check: OK" TIMEOUT 120)
 # MG-3910: --wait-for-reset over a planted route, readings and clock (no program, no model, no connection).
 mg_test_program(mg_core_tests factory_reset_wait_check core_standalone/factory_reset_wait_check.cpp)
 target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
