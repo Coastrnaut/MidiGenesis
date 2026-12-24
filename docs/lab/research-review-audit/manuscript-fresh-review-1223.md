@@ -8,7 +8,7 @@
 
 The numbers for these three were counted for this page from the saved run files and the source at the commits of the runs. Everything else is reading. Lines are those of `docs/lab/paper/manuscript.md` at 91d5fca1da.
 
-**After this page (lead, 20:10 EST):** findings 1 to 13 are in the paper, 14 (length) is open.
+**After this page (lead, 2026-12-23):** findings 1 to 13 are in the paper, 14 (length) is open.
 **Some counts below must not be cited.** The reader opened saved request and answer logs of the paid runs. Research keeps these closed, because the permission system had refused reading them; the brief had not said so. Not used in the paper: 421 of 552, 224, 162, "19 of 30 first answers", and what arm C's first replies contained.
 **Counted again from the result files alone** (`cells.jsonl`, first error message of each failed plan): of 598 failed single plans, 230 have a bare name inside a track, 194 `FOLLOW HARMONY` or a harmony name that the plan does not define, 35 `DEVELOPMENT` in the wrong place; together 459 (77%). 119 more stopped at our tool limit. In arm A it is 14 of 17. The paper uses these.
 What the models were told was checked in the source at 3190b5597 and d1a4b24a.

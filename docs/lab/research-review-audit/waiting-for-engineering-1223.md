@@ -20,7 +20,7 @@ State read: engineering's ledger at main dbccf0228a; code and programs of gate 1
 
 ## Items that can be closed (proposals; no ledger was changed)
 
-**Decided by the lead, 20:25 EST:** closed are RP-221, 447, 448, 555 (into RP-530), 581 and 680. RP-480 stays open because its acceptance asks for long paths, RP-682
+**Decided by the lead, 2026-12-23:** closed are RP-221, 447, 448, 555 (into RP-530), 581 and 680. RP-480 stays open because its acceptance asks for long paths, RP-682
 because the rock-section case has neither a test nor an id. RP-518 is narrowed; RP-748 stays open for the overlaps. I repeated RP-221, 447 and 448 on 336579c95f.
 
 | Item and ask | What I saw | Not tested |
