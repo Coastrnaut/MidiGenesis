@@ -18,8 +18,18 @@ The other 10 success files take their stop reason from the last assistant line (
 `aux_models`, `factory_two_turns`, `model_swap`, `no_init`, `void_hook`, `void_mcp`, `void_plugins`, `void_tools`). The 16 error
 results never reach the stop-reason code. Streams written inline in `tests/core_standalone/factory_*_check.cpp` are not counted.
 
-Effect of FR-001: only those 3 fixtures change their parsed stop reason, from `EndTurn` (inferred) to `None` (inferred). Their
-`ok` stays true. Today `inferredStopReason` in `tests/qt/test_claude_cli_stream.cpp:76-85` asserts `EndTurn` and must change to
+Effect of FR-001: of those 3, `malformed.jsonl` never reaches the stop-reason code (its second line is not JSON, so the reader
+fails it as `cli.malformed` first, `claude_cli_stream.cpp:386-388`; `cli.factory_cli_route` expects that class). Only
+`no_stop_reason.jsonl` and `two_lines.jsonl` change their parsed stop reason, from `EndTurn` (inferred) to `None` (inferred), and
+their `ok` stays true (reader R4619 correction).
+
+Effect of FR-002 (reader R4619): one fixture is a success with empty text, `factory_truncated_empty.jsonl` (stop `max_tokens`).
+`cli.factory_cli_route` (`tests/cli/factory/test_factory_cli_route.cpp:305-310`) expects it held as `truncated` with stop reason
+`max_tokens`, so FR-002 leaves empty replies stopped at max_tokens or the context window ok.
+
+Effect of FR-001 on the tool loop (reader R4619): besides the turn switch at `toolloop.cpp:162`, the final turn without tools at
+`toolloop.cpp:304` accepts only EndTurn/StopSequence, so a no-stop final answer would become `tool.final_turn_invalid`; FR-011
+covers both places. Today `inferredStopReason` in `tests/qt/test_claude_cli_stream.cpp:76-85` asserts `EndTurn` and must change to
 `None`. Tests that use `two_lines.jsonl` (`test_claude_cli_flags`, `test_claude_cli_invoker`) check bytes, flags and the
 invoker, not the stop reason. The task T005 re-checks this with grep.
 
@@ -49,9 +59,11 @@ invoker, not the stop reason. The task T005 re-checks this with grep.
   left as today.
 - **D9 Tool loop (FR-011)**. `toolloop.cpp:162` falls to `default` → `tool.protocol` for `None`. With D1, every
   no-stop CLI loop turn would then fail, so `None` joins EndTurn/StopSequence.
-- **D10 Fixtures**. `max_tokens.jsonl` holds half a chart with result `stop_reason` `max_tokens`. `empty_result.jsonl` holds a
-  success result with `result` "". Both are synthetic, written by hand like `no_stop_reason.jsonl`, and get a line in
-  `tests/fixtures/claude_cli/README.md`.
+- **D10 Fixtures**. `max_tokens.jsonl` is `success.jsonl` with `stop_reason` `max_tokens` and the placeholder text kept, so the
+  `Cli` helper of `test_verb_reply_kept` (:222-255) puts half a chart, a whole chart or half an answer in it. `empty_result.jsonl`
+  holds a success result with `result` "". `no_stop_success.jsonl` is `success.jsonl` with no stop reason on any line. All three
+  are synthetic, written by hand like `no_stop_reason.jsonl`, and get a line in `tests/fixtures/claude_cli/README.md`
+  (reader R4619: placeholder form, third fixture).
 
 ## R174 rows folded in
 

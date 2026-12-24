@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (reader R4619, 2026-12-24: right; codes, record keys and test names are product-facing, Background lines are facts; the internal field `songOnDraft` in US1 was reworded)
+- [x] Focused on user value and business needs (reader R4619, 2026-12-24: right)
+- [x] Written for non-technical stakeholders (reader R4619, 2026-12-24: right, at the repository's standard of plain English plus basic programming; stop reasons and codes are explained where used)
+- [x] All mandatory sections completed (reader R4619, 2026-12-24: right)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (reader R4619, 2026-12-24: right)
+- [x] Requirements are testable and unambiguous (reader R4619, 2026-12-24: right after fixes: FR-002 now leaves an empty max_tokens reply ok, FR-008 says how a block with a refused pitch is measured, FR-011 covers the final turn)
+- [x] Success criteria are measurable (reader R4619, 2026-12-24: right; SC-005 now counts 14 plants)
+- [x] Success criteria are technology-agnostic (no implementation details) (reader R4619, 2026-12-24: right)
+- [x] All acceptance scenarios are defined (reader R4619, 2026-12-24: right)
+- [x] Edge cases are identified (reader R4619, 2026-12-24: right; the empty reply stopped at a limit was added)
+- [x] Scope is clearly bounded (reader R4619, 2026-12-24: right)
+- [x] Dependencies and assumptions identified (reader R4619, 2026-12-24: right)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (reader R4619, 2026-12-24: right)
+- [x] User scenarios cover primary flows (reader R4619, 2026-12-24: right)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader R4619, 2026-12-24: right, as specified; the outcomes are proven at implement)
+- [x] No implementation details leak into specification (reader R4619, 2026-12-24: right)
 
 ## Notes
 

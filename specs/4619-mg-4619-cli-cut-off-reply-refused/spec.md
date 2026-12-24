@@ -54,8 +54,8 @@ flow test; the run ends `cut_off` with code `proof_e.reply_cut_off`, no draft co
 **Acceptance Scenarios**:
 
 1. **Given** a write reply with no stop reason and a chart cut before END OF SONG, **When** the writer checks it, **Then** the
-   run outcome is `cut_off`, the code is `proof_e.reply_cut_off`, the draft branch head is unchanged, `songOnDraft` is false and
-   the run counts one send.
+   run outcome is `cut_off`, the code is `proof_e.reply_cut_off`, the draft branch head is unchanged, the run says no song is on
+   the draft and the run counts one send.
 2. **Given** a write reply stopped at the output limit, **When** it arrives, **Then** the send fails as
    `route.cli.reply_cut_off`, nothing is committed and no repair is offered.
 3. **Given** a complete write reply with an end-of-turn stop, **When** it arrives, **Then** the run behaves as today.
@@ -125,6 +125,8 @@ no stop reason, the role tool-use check with a no-stop-reason answer.
 ### Edge Cases
 
 - Text that is only spaces or line ends counts as empty.
+- An empty reply stopped at max_tokens or the context window is a cut reply, not an empty one: the provider keeps it ok with its
+  stop reason (FR-002, FR-003), the verb route refuses it as `route.cli.reply_cut_off` and the factory holds it as `truncated`.
 - A max_tokens reply that still ends with END OF SONG is refused on the verb route (the API route's rule) but is held, not
   failed, in the factory (unchanged factory rule).
 - A context-window stop is treated like max_tokens on the verb route.
@@ -144,7 +146,10 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
   assistant message reports a stop reason, the parsed reply's stop reason is "not reported", its raw stop reason is empty and
   the inferred flag is set. Plant P1: restore the end_turn default → `inferredStopReason` (test_claude_cli_stream) red.
 - **FR-002**: A Claude Code success result with empty or whitespace-only text and no tool calls MUST be a failure with code
-  `cli.empty_reply`, not retryable, its usage kept. Plant P2: drop the empty check → new `emptyResult` (test_claude_cli_stream) red.
+  `cli.empty_reply`, not retryable, its usage kept, unless its stop reason is max_tokens or the context window: an empty reply
+  cut at a limit stays an ok reply with that stop reason (FR-003), so the factory keeps holding it as `truncated`
+  (`factory_truncated_empty.jsonl`, `cli.factory_cli_route`) and the verb route refuses it as cut off (FR-004). Plant P2: drop
+  the empty check → new `emptyResult` (test_claude_cli_stream) red.
 - **FR-003**: The stream reader MUST keep a max_tokens or context-window stop as a stop reason on an ok reply (no provider-level
   failure), so the factory and role classifications stay as they are. Plant P3: turn max_tokens into a provider failure in the
   reader → new `maxTokensKept` (test_claude_cli_stream: `max_tokens.jsonl` parses ok with stop reason max_tokens) red.
@@ -165,7 +170,9 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
   `proof_e.reply_cut_off`, message T3 **(waits for the owner's yes)**, no commit, no repair send, nothing resent. Plant P7: remove
   the check → new `cutOffWriteNeverOnDraft` (test_proof_e_flow) red, including its no-stop-reason case.
 - **FR-008**: Proof E repair MUST refuse a reply block, when Claude Code did not report how the reply ended, whose length (in ticks,
-  read in the run's dialect) is shorter than the block sent: code `chart.repair.reply_cut_off`, message T4 **(waits for the owner's yes)**, draft head
+  read in the run's dialect) is shorter than the block sent. Both lengths are counted the same way from the rows as written: a
+  note or step whose pitch the reader refuses still counts its written length, so a sent block that holds the error being
+  repaired (for example `M A4 4 Q4 4 r 8`) has a length: code `chart.repair.reply_cut_off`, message T4 **(waits for the owner's yes)**, draft head
   unchanged, no further send beyond what the person confirms. The repair transport result MUST say whether the stop reason was
   reported. Plant P8: skip the check → new `cutRepairBlockRefused` (test_proof_e_flow) red.
 - **FR-009**: Ask over Claude Code MUST show an answer with no reported ending together with the notice T5 **(waits for the
@@ -175,13 +182,18 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
   `truncated` / `held`, with the next-step text T6 **(waits for the owner's yes)**. Plant P10: drop the rule → new no-stop-reason
   cut-chart case in `factory_run_check` red.
 - **FR-011**: The provider tool loop MUST treat a turn with no reported ending like end_turn when it has no tool calls, and fail
-  it as `tool.protocol` when it has tool calls. Plant P11: remove the case → new no-stop-reason case in `role_tool_use_check` red.
+  it as `tool.protocol` when it has tool calls. The final turn without tools (sent when the tool budget is spent) MUST also accept
+  an answer with no reported ending like end_turn, instead of `tool.final_turn_invalid` (malformed). Plant P11: remove the case
+  in the turn loop → new no-stop-reason case in `role_tool_use_check` red. Plant P11b: remove it from the final-turn check → new
+  no-stop-reason final-turn case in `role_tool_use_check` red.
 - **FR-012**: None of the outcomes above MAY lead to an automatic resend or a switch to another provider or route: each refused
   reply is followed by no send that the person did not confirm. Plant P12: make the Proof E dispatcher resend once on
-  `route.cli.reply_cut_off` → new `cutOffWriteNotResent` (test_proof_e_gui, counts fake Claude Code starts: 1) red.
+  `route.cli.reply_cut_off` → new `cutOffWriteNotResent` (test_verb_reply_kept, the Proof E panel over the fake Claude Code
+  program, program starts: 1) red.
 - **FR-013**: No new copy of reply text MAY be stored: the call record and run records hold only hashes and codes for a cut or
-  empty reply; the existing reply file stays the only stored text (raw transcripts stay opt-in). Plant P13: write the reply text
-  into the call record → the record check in test_claude_cli_studio_route red.
+  empty reply; the files kept today stay the only stored text (the reply file, and for a failed send the stream file of MG-4067;
+  raw transcripts stay opt-in). Plant P13: write the reply text into the call record → the record check in
+  test_claude_cli_studio_route red.
 
 ### Key Entities
 
@@ -189,7 +201,8 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
 - **Verb send result**: adds the raw stop reason and the inferred flag.
 - **Studio Claude Code call record** (`mg.studio_cli_call/1`): adds `stop_reason` and `stop_reason_inferred`.
 - **Repair dispatch**: adds whether the stop reason was reported.
-- **Synthetic stream fixtures**: `max_tokens.jsonl` and `empty_result.jsonl` beside `no_stop_reason.jsonl`.
+- **Synthetic stream fixtures**: `max_tokens.jsonl`, `empty_result.jsonl` and `no_stop_success.jsonl` (copies of `success.jsonl`
+  with a changed stop reason or text, written by hand) beside `no_stop_reason.jsonl`.
 
 ## Owner texts (each waits for the owner's yes)
 
@@ -208,7 +221,7 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
 - **SC-002**: 0 repair sends follow a refused Proof E write (send count stays 1).
 - **SC-003**: 4 of 4 verbs refuse a max_tokens reply and name an empty reply as empty; 0 "The AI declined" texts for an empty reply.
 - **SC-004**: 100% of studio Claude Code call records carry a stop reason field and an inferred flag.
-- **SC-005**: each of the 13 plants turns its named test red, and every test is green without the plant.
+- **SC-005**: each of the 14 plants (P1-P13 and P11b) turns its named test red, and every test is green without the plant.
 - **SC-006**: 0 automatic resends and 0 provider switches across all new tests.
 
 ## Assumptions

@@ -7,7 +7,7 @@
 | `stopReasonRaw` | "end_turn" when none was reported | "" when none was reported (FR-001) |
 | `stopReason` | `EndTurn` when none was reported | `None` when none was reported |
 | `stopReasonInferred` (record) | true when inferred | unchanged meaning: true when nothing was reported |
-| `ok` for success + empty text, no tool calls | true | false, failure `cli.empty_reply` / `MalformedResponse`, not retryable (FR-002) |
+| `ok` for success + empty text, no tool calls, stop not max_tokens or context window | true | false, failure `cli.empty_reply` / `MalformedResponse`, not retryable (FR-002); an empty reply stopped at a limit stays ok with that stop |
 
 "Not reported" means `stopReasonRaw` is empty. `Unknown` means a value was reported that we don't know.
 

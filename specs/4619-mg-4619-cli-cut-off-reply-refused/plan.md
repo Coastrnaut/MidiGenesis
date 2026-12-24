@@ -61,17 +61,17 @@ Post-design re-check: unchanged, pass.
 | FR | Where | Change |
 |---|---|---|
 | FR-001 | `src/ai/provider/claude_cli_stream.cpp:489-495` | drop the `"end_turn"` default; raw "" → `StopReason::None`, `stopReasonInferred = true` |
-| FR-002 | same function, after `resp.text` is set | ok + whitespace-only text + no tool calls → `fail(MalformedResponse, "cli.empty_reply", …)`, `retryable=false`, usage kept |
+| FR-002 | same function, after `resp.text` is set | ok + whitespace-only text + no tool calls + stop not MaxTokens/ContextWindowExceeded → `fail(MalformedResponse, "cli.empty_reply", …)`, `retryable=false`, usage kept; an empty cut reply stays ok (keeps `factory_truncated_empty.jsonl` held `truncated` in `cli.factory_cli_route`, tests/cli/factory/test_factory_cli_route.cpp:305-310) |
 | FR-003 | same function | no change for max_tokens/context (no `normalizeResponse` in `claude_cli_provider.cpp`) |
 | FR-004 | `src/gui/cli_verb_transport.cpp:121-130`; field in `src/gui/ai_verb_transport.h` | ok + MaxTokens/ContextWindowExceeded → ok=false, `route.cli.reply_cut_off`, T1; `reply` kept as shown-never-applied; new `stopReasonRaw`, `stopReasonInferred` |
 | FR-005 | same transport | failure code `cli.empty_reply` → `route.cli.reply_empty`, T2; the panel's existing "did not complete" path shows it |
 | FR-006 | `src/qt/cli_studio_route.cpp` `studioCliCallRecord` (:848) and the caller (:819-822) | add `stop_reason`, `stop_reason_inferred`; `failure_code` `route.cli.reply_cut_off` for a cut ok reply |
 | FR-007 | `include/midigenesis/ai/verbs.h` `VerbCheck` (new `cutOff`), set in `src/ai/verb_reply.cpp` Create; check in `src/orchestration/sentence_song.cpp:262` before the commit at :271 | outcome `cut_off`, code `proof_e.reply_cut_off`, T3, `endRun`, no commit, no repair |
-| FR-008 | `include/midigenesis/orchestration/chart_patch.h` `Dispatch` (new `stopReported`, default true); set in `src/gui/brief_editor.cpp:700-730`; check in `src/orchestration/chart_repair.cpp` after :432 | stop not reported and reply block length < sent block length → `refuseAttempt("chart.repair.reply_cut_off", T4)` |
+| FR-008 | `include/midigenesis/orchestration/chart_patch.h` `Dispatch` (new `stopReported`, default true); set in `src/gui/brief_editor.cpp:700-730`; check in `src/orchestration/chart_repair.cpp` after :432 | stop not reported and reply block length < sent block length → `refuseAttempt("chart.repair.reply_cut_off", T4)`; both lengths are summed from the rows as written, so a refused pitch (`Q4 4`) still counts its length |
 | FR-009 | `src/gui/ai_verb_panel.cpp` Ask branch (after :706) | `stopReasonInferred` → append T5 below the answer |
 | FR-010 | `src/ai/factory/factory_run.cpp` `StreamFacts` + `classify` (:270-280, :1221) | ok + stream facts say not reported + no `END OF SONG` line → `{"truncated","held","",T6}`; planted answers with no stream are unchanged |
-| FR-011 | `src/ai/provider/toolloop.cpp:162` | add `case StopReason::None:` next to EndTurn/StopSequence |
-| FR-012 | all of the above | no new send call on any refusal; tests count fake CLI calls |
+| FR-011 | `src/ai/provider/toolloop.cpp:162` and the final-turn check at :304 | add `case StopReason::None:` next to EndTurn/StopSequence; at :304 accept `None` beside EndTurn/StopSequence |
+| FR-012 | all of the above | no new send call on any refusal; tests count fake CLI starts (`programStarts()` in test_verb_reply_kept) |
 | FR-013 | `cli_studio_route.cpp`, `sentence_song.cpp`, `chart_repair.cpp` | records hold codes, hashes and stop reasons only |
 
 "Not reported" means the raw stop reason is empty. `StopReason::Unknown` (a reported value we don't know) is not
