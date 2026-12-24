@@ -116,7 +116,9 @@ int critique(const fs::path& dir) {
         return std::vector<std::string>{"studio", "critique", "s5a", "--song", file, "--out", mg::pathToUtf8(dir / "out")};
     };
     fs::create_directories(dir / "out");
-    const std::string plan = "MGL 1\nTITLE \"Yard\"\nTEMPO 100\nMETER 4/4\nKEY C major\n";
+    // A plan that compiles, so that it has facts to critique.
+    const std::string plan = "MGL 1\nCOMPOSITION \"Yard\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { TYPE VERSE }\n"
+                             "HARMONY main { C | F | G | C }\nTRACK LEAD { ROLE LEAD; REGISTER C4..D6; PROGRAM 0 }\n";
     CHECK(write(dir / "open.mgl", plan) && write(dir / "private.mgl", mg::withPrivateLine(plan)));
     // Before any consent is stored: the marked song is refused for its marks, never asked about consent.
     {
@@ -163,7 +165,7 @@ int planFile(const fs::path& dir) {
     const std::string mock = mg::pathToUtf8(dir / "ok.mock.json");
     CHECK(write(dir / "ok.mock.json", R"({"format":"mg.mock_script","version":1,"name":"ok","replies":{"format":"mg.authored_replies","version":1,)"
                                       R"("replies":[{"text":"{\"answer\":\"ok\"}"},{"text":"{\"answer\":\"ok\"}"}]}})"));
-    CHECK(write(dir / "brief.json", R"({"prompt":"a calm song in D minor"})"));
+    CHECK(write(dir / "brief.json", R"({"schema":"mg.composer.brief/1","prompt":"a calm song in D minor"})"));
     const std::string brief = mg::pathToUtf8(dir / "brief.json");
     const std::vector<std::vector<std::string>> ways = {
         {"studio", "provider", "send", "--project", "p", "--prompt", "hello", "--provider", "mock:" + mock},
