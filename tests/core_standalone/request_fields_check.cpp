@@ -112,6 +112,7 @@ void stepOldText() {
     r.seed = 3;
     r.tempo = 100.0;
     r.sections = {{"verse", "verse", 8, 0.5}};
+    r.themeBelowEntryEnergy = true;  // MG-3844: only the new rule writes a key of its own (themeEntryEnergy)
     // The text the code before MG-3846 wrote for this request (sorted keys).
     const std::string before =
         R"({"form":"","humanize":true,"meter":[4,4],"preset":"progressive_trance","roles":[],"sections":[{"bars":8,"energy":0.5,"label":"verse","type":"verse"}],"seed":3,"strategyOverride":{},"tempo":100.0,"title":"Old"})";
