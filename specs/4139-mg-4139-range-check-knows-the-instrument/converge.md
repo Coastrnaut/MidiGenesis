@@ -33,3 +33,15 @@ Open points:
   version above it are the real guard.
 - cli AC-3 expects the MIDI import to give the synth bass track the bass role (program 38). If it does not, the regex
   fails and the case is moved to the project file.
+
+## Addendum 2026-12-23 (group-6 build agent, first look; brief rules 3b, 4, 5b)
+
+Entry points: `midigenesis mgl gate SONG.mgl [--gate-ranges] --json` and `midigenesis analyze`/`export` hard gate
+(src/cli/main.cpp:1136-1137 -> analysis.cpp:34 -> low_tuning.cpp:150 instrumentForRangeCheck); MCP `evaluate.gate`
+and `evolve.*` (evaluation_tools.cpp, evolution_tools.cpp); `midigenesis suggest` (suggest.cpp:671). Input: a song
+whose instrument plays in another role (cello as lead). Visible result: the range verdict naming its source and
+`range check 2`. Stored: export package field hardGateRangeCheckVersion (package.cpp); nothing else.
+Registered tests (no history/full label): mgl.mg4139_range_check.ac01..ac05, mcp.mg4139_gate_version.gate|evolve,
+cli.mg4139_range_check. Code plant (outside the repository): planted-4139-other-role.patch (low_tuning.cpp: the program
+in another role not looked up) must turn ac01/ac02 and cli.mg4139_range_check red. Open: T018, T023 (build, run,
+generated lists for the joiner). Outcome unchanged: one gap of strength noted above (ac04 constant); nothing new.
