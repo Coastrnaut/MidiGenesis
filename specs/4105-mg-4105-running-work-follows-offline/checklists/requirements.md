@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs). Note: `route.api.retired` is a product-facing code. -> was wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): the clarification named buildVerbApiRoute; now "when the route is built anew", so the box holds now
+- [ ] No implementation details (languages, frameworks, APIs). Note: `route.api.retired` is a product-facing code. (reader ae11, 2026-12-23: wrong, a function name and route objects remained; repaired in Clarifications, FR-003, FR-004 and Edge Cases, for a second look) -> was wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): the clarification named buildVerbApiRoute; now "when the route is built anew", so the box holds now
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-001 to SC-003 met in the gate; SC-004 (both planted faults caught) rests on plan.md Results, a build in no readable log; left ticked as before, for the lead
-- [x] No implementation details leak into specification
+- [ ] No implementation details leak into specification (reader ae11, 2026-12-23: wrong, as the first box; repaired, for a second look)
 
 ## Notes
 
