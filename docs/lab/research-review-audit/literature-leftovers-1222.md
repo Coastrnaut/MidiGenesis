@@ -189,3 +189,31 @@ pages. Only titles, first-author surnames and identifiers were sent. No full tex
   cites 2 counted works), Mnemotif (already reported on 12-22), "Beyond File-Level Splits: Rethinking Symbolic Music
   Evaluation via Multi-View Alignment" (arXiv 2611.28765, cites 3, for C13), "Towards Intelligent Instruments: From
   One-Shot Tools to Collaborative Music AI" (cites 3) and "Agent-as-a-Verifier" (arXiv 2611.34132, cites 2).
+
+# R193: proposed dated paragraph for RP-285 (for `research-review-audit/literature-leftovers-1222.md`, after the 2026-12-24 R181 paragraph)
+
+Nothing below was written into the repository. Work files: `C:/GIT/MidiGenesis-tmp/research-r/R193/`
+(`screen.tsv`, `abstracts.json`, `r193_fetch.py`, `r193_screen.py`).
+
+## Abstract screen of the 33 forward-citation leads, 2026-12-24 (R193)
+
+The 33 title leads of the R181 forward scan were screened by abstract only. Abstracts came from OpenAlex without a key
+(32 of 33; one request per lead, at most one per second); for the one left (W7214056961, SCORE, Expert Systems with
+Applications) neither OpenAlex, arXiv nor Crossref holds an abstract, so it is judged on its title only and stays open.
+Only identifiers were sent; no full text was read and no PDF was fetched. Against the counted claims C01-C20: no lead
+counters a claim; 12 support one (mostly C13's wording that a single score is a diagnostic, not a quality measure:
+psychometrics of listening items, split leakage, judge shortcuts, scorer-as-instrument, a proper score before it is used
+as a reward); 6 limit one; 15 bear on none. The limits: "Toward Incremental Music Composition with a General-Purpose
+Instruction LLM" (2026-11-26; base Llama 3.1 8B passes the ABC checker on 29.37% of states, 99.37% after LoRA) agrees
+with C01's premise that untrained direct writing fails checks but shows fine-tuning as an alternative to an explicit plan
+language, and is the closest work for C07's preservation invariants; IteraSong (already in the register) is a close
+concurrent system for C07/C09 novelty wording; Agent-as-a-Verifier uses an LLM verifier rather than C06's sound
+deterministic check; a coding-agent noise study and a position paper on real-time co-performing systems limit C06/C04
+effect and scope wording. Four leads need a full read: the incremental-composition paper (C01, C07), "Verification Is the
+Hard Part" (C05, C08; read-back against a live DAW caught a silent wrong-units defect), Agent-as-a-Verifier (C06) and
+"Program Search Optimizes the Evaluator" (C13, C14; bears on optimising against our metrics). Mnemotif was already read
+on 2026-12-22. No counted claim changes on abstracts alone; the four reads are open.
+
+**Proposed outcome addition for RP-285:** "2026-12-24 (R193): the 33 forward leads screened by abstract (32 abstracts,
+1 title only): none counters a counted claim, 12 support, 6 limit, 15 bear on none; 4 full reads open (incremental ABC
+editing for C01/C07, DAW-bridge verification for C05/C08, Agent-as-a-Verifier for C06, proper scores for C13/C14)."
