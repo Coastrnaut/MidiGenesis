@@ -50,6 +50,20 @@
       "reason": "MG-4125 the pressure and MPE counts of the guide's example through midigenesis mgl compile and analyze, and a plain song without the expression key. A wrong exit code, a missing or wrong count, an expression key for the plain song, or a planted fault the check accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
     },
     {
+      "id": "group2-song-folder-e2e",
+      "programs": [
+        "group2_song_folder_e2e.cmake"
+      ],
+      "reason": "Group 2 end-to-end run through midigenesis_ws (MG-1630, MG-1787, MG-1832, MG-4054, a stopped compose). Every wrong exit code, missing word, file left or written by a refusal, changed archive, differing restored head, lost version or failed compose after the restart ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
+      "id": "compose-empty-folder-mg1630",
+      "programs": [
+        "compose_empty_folder.cmake"
+      ],
+      "reason": "MG-1630 failed compose and album set through midigenesis_ws on a missing, an empty and an unrelated folder. A wrong exit code or message, a changed folder listing, a song database or lock file left behind, a create that fails afterwards, or a compose that fails on a created song ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
       "id": "ws-export-extension-guard-mg1787",
       "programs": [
         "ws_export_extension_guard.cmake"

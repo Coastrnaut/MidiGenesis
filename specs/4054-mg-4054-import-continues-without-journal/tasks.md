@@ -48,4 +48,7 @@ One build and one test run at the end (T006).
 
 ## Phase 5: Convergence
 
-- [ ] T007 Add to importTornJournalBesideProject: a project that brings its own warning (for example a .mid with a dropped event) beside the torn journal, checking the journal warning comes after it in the text and --json reports; and a missing journal with no project, refused with nothing created per spec Edge Cases and FR-004 (partial)
+- [X] T007 (2026-12-24, group 2: test_ws_cli and backlog.mg_4054.ac01 passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log and test-3.log; planted-4054-t007-warning-first.patch turned both red, spec-handover/MG-4054-plants-run-2026-12-24/) Add to importTornJournalBesideProject: a project that brings its own warning (for example a .mid with a dropped event) beside the torn journal, checking the journal warning comes after it in the text and --json reports; and a missing journal with no project, refused with nothing created per spec Edge Cases and FR-004 (partial)
+  Note (2026-12-23, group 2): the cases of T007 are in tests/workspace_qt/test_ws_cli.cpp importTornJournalBesideProject
+  ((e2) missing journal without a project, (e3) a project with its own warning, text and --json); the box stays open
+  until the joint build runs `^backlog\.mg_4054\.` and test_ws_cli.

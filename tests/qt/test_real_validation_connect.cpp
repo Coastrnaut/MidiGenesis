@@ -78,6 +78,7 @@ private slots:
     void connectHonoursPinnedModel();
     void connectBlockedWithoutKeyFile();
     void connectUsesKeyRing();
+    void connectWithoutUsableRingKeyRecordsTheReason();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
     void aisongFlaggedPlan();
@@ -219,6 +220,24 @@ void TestRealValidationConnect::connectBlockedWithoutKeyFile() {
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["claude"]["requests"].asInt(), std::int64_t(0));
     QVERIFY(!r["claude"]["error_code"].asString().empty());
+}
+
+// MG-3452 FR-005: a key ring that holds no key: connect records the reason code, sends nothing and ends non-zero; no key file
+// is read.
+void TestRealValidationConnect::connectWithoutUsableRingKeyRecordsTheReason() {
+    QDir().mkpath(path("ring-empty"));
+    const QString ledger = QDir(path("ring-empty")).filePath("keyring-ledger.json");
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), ai::KeyRingLedger{}).ok());
+    const QString out = path("connect-ring-empty");
+    const int code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
+                          "--now-utc", kMockNowUtc});
+    QVERIFY(code != 0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    const QString reason = QString::fromStdString(r["claude"]["error_code"].asString());
+    QVERIFY2(reason.startsWith(QStringLiteral("keyring.")), qPrintable(reason));
+    QCOMPARE(r["claude"]["requests"].asInt(), std::int64_t(0));
+    QCOMPARE(r["claude"]["connected"].asBool(false), false);
+    QVERIFY(r.dump().find("keyfile.") == std::string::npos);  // the key file route was not taken
 }
 
 // MG-3452: with --share, connect takes the key ring's active key as bench and aisong do (no key file, MOCK ring, mock

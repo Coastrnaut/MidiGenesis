@@ -63,8 +63,8 @@ faults named in the tasks are still to be run; no tick here claims one.
 
 ## Phase 7: Polish
 
-- [ ] T024 Owed run in the shared build (new configure needed for T001): `ctest -R` with the regex above, `QT_QPA_PLATFORM=offscreen`, `--timeout 900`; look at `ctest -N` first; report the results to the lead
-- [ ] T025 Converge table in analysis.md: each FR, SC and AC with the file and line or the test that meets it, or the gap; restore .specify/feature.json to main's value
+- [X] T024 (2026-12-24, group 2, slot-2b at the group branch: `ctest -N` listed the regex first; 12 of its 14 names are tests and all passed, group-logs/g2/test-3.log; `core.archive_open_report.*` and `import_locked_transcript_check` name no test: their tests are backlog.r8_262.* and backlog.cap_0022.ac01_import_archive_locked_transcript, run in the group's final run) Owed run in the shared build (new configure needed for T001): `ctest -R` with the regex above, `QT_QPA_PLATFORM=offscreen`, `--timeout 900`; look at `ctest -N` first; report the results to the lead
+- [X] T025 (2026-12-24, group 2: the table is in converge.md (rule 5b), a first look; .specify/feature.json equals main's) Converge table in analysis.md: each FR, SC and AC with the file and line or the test that meets it, or the gap; restore .specify/feature.json to main's value
 
 ## Dependencies
 
@@ -97,13 +97,19 @@ One commit per phase; no build now.
 
 ## Phase 10: The record without text (independent reading of 2026-12-22, AC-2 to AC-4)
 
-- [ ] T034 [US4] CS `removingRecordsTakesBothKindsAndNoMusic` (planted faults: only transcripts go; a number is given twice; music goes with them) and ST `recordsWithoutTextAreToldAndDeleted` (planted fault: the window neither tells nor deletes) (FR-013, FR-014, SC-008)
-- [ ] T035 [US3] tests/workspace_qt/test_workspace_portable_transcripts.cpp: the finished default archive holds no record (planted fault: today's archive does; control: the protected one), `archiveMadeEarlierStillOpens`, `deletingRecordsOnAFileKeepsEveryVersion`; ST `portableArchiveLeavesTranscriptsOut` looks into the finished file (FR-008, SC-007)
-- [ ] T036 [US3] `kExchangeRecordsExclusion` in include/midigenesis/workspace/backup.h, src/workspace/backup.cpp, src/workspace/archive.cpp and src/workspace_qt/sqlite_store.cpp; the report line in src/workspace/archive_open_report.cpp and src/cli_ws/ws_cli.cpp; the export message in src/gui/mainwindow.cpp (FR-008)
-- [ ] T037 [US4] `eraseProviderAudit` in src/workspace/store.cpp and src/workspace_qt/sqlite_store.cpp; `exchangeRecords` and `removeRecords` in src/workspace/transcripts.cpp (FR-014)
-- [ ] T038 [US2] Label and button in src/gui/transcript_controls.cpp; tab order case in tests/gui/test_transcript_controls.cpp (FR-013, FR-014)
-- [ ] T039 docs/guides/privacy-security.md, docs/guides/ai-composer.md, docs/cli/README.md (FR-008, FR-014)
+- [X] T034 (2026-12-24, group 2: both passed, group-logs/g2/test-3.log; plants run: only transcripts go (g2-a) and the window neither tells nor deletes (g2-c), both red; "a number given twice" and "music goes with them" not planted, see converge.md) [US4] CS `removingRecordsTakesBothKindsAndNoMusic` (planted faults: only transcripts go; a number is given twice; music goes with them) and ST `recordsWithoutTextAreToldAndDeleted` (planted fault: the window neither tells nor deletes) (FR-013, FR-014, SC-008)
+- [X] T035 (2026-12-24, group 2: test_workspace_portable_transcripts and test_mg4207_session_record passed, test-3.log; plant g2-b (the default archive keeps the records) turned defaultArchiveCarriesNoTranscript and portableArchiveLeavesTranscriptsOut red) [US3] tests/workspace_qt/test_workspace_portable_transcripts.cpp: the finished default archive holds no record (planted fault: today's archive does; control: the protected one), `archiveMadeEarlierStillOpens`, `deletingRecordsOnAFileKeepsEveryVersion`; ST `portableArchiveLeavesTranscriptsOut` looks into the finished file (FR-008, SC-007)
+- [X] T036 (2026-12-24, group 2: code on main, built and run with T035) [US3] `kExchangeRecordsExclusion` in include/midigenesis/workspace/backup.h, src/workspace/backup.cpp, src/workspace/archive.cpp and src/workspace_qt/sqlite_store.cpp; the report line in src/workspace/archive_open_report.cpp and src/cli_ws/ws_cli.cpp; the export message in src/gui/mainwindow.cpp (FR-008)
+- [X] T037 (2026-12-24, group 2: code on main, built and run with T034) [US4] `eraseProviderAudit` in src/workspace/store.cpp and src/workspace_qt/sqlite_store.cpp; `exchangeRecords` and `removeRecords` in src/workspace/transcripts.cpp (FR-014)
+- [X] T038 (2026-12-24, group 2: test_transcript_controls passed, test-3.log) [US2] Label and button in src/gui/transcript_controls.cpp; tab order case in tests/gui/test_transcript_controls.cpp (FR-013, FR-014)
+- [X] T039 docs/guides/privacy-security.md, docs/guides/ai-composer.md, docs/cli/README.md (FR-008, FR-014) (2026-12-24, by reading: privacy-security.md:367, :381, :611, :637, :673; ai-composer.md:1371-1372; docs/cli/README.md:3427)
 
 ## Phase 11: The second reading (2026-12-23)
 
-- [ ] T040 [US5] ST `approvalLinksTheAcceptedScore`: before the provider's own change is approved, one more row is written; it stays unlinked (planted fault: a provider's change links the newest row) (FR-010, SC-006). Written on 2026-12-23, not run yet.
+- [X] T040 (2026-12-24, group 2: passed, test-3.log; plant g2-d (a provider's change links the newest row) turned it red at the row written before the approval, which stayed unlinked in the clean run) [US5] ST `approvalLinksTheAcceptedScore`: before the provider's own change is approved, one more row is written; it stays unlinked (planted fault: a provider's change links the newest row) (FR-010, SC-006). Written on 2026-12-23, not run yet.
+
+Note (2026-12-23, group 2): read against the code copy at 50da34ec22: T034-T040 are written (tests in
+tests/core_standalone/mg4207_session_record_check.cpp, tests/gui/test_mg4207_session_record.cpp and
+tests/workspace_qt/test_workspace_portable_transcripts.cpp; kExchangeRecordsExclusion, eraseProviderAudit, exchangeRecords and
+removeRecords in the named files; docs/guides/privacy-security.md:367, :384, :611). Their boxes, T024 and T025 stay open until
+the joint build and its run; the converge table then goes into converge.md (5b), and .specify/feature.json keeps main's value.
