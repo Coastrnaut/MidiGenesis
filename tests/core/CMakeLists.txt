@@ -2770,6 +2770,14 @@ target_link_libraries(proof_e_flow_check PRIVATE mg_core)
 mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
+# MG-1365 FR-003 (CAP-0079 AC-2): the sentence is read locally first; one mg.local_share/1 line (counts only) before the
+# brief send; a brief send without it is refused. Scripted transport only.
+mg_test_program(mg_core_tests local_share_check core_standalone/local_share_check.cpp)
+target_link_libraries(local_share_check PRIVATE mg_core)
+mg_apply_flags(local_share_check)
+add_test(NAME backlog.cap_0079.ac02_process_free_text_locally_before_clo COMMAND mg_core_tests local_share_check)
+set_tests_properties(backlog.cap_0079.ac02_process_free_text_locally_before_clo PROPERTIES PASS_REGULAR_EXPRESSION "local_share_check: OK"
+    TIMEOUT 300)
 
 # MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
 # fault per check code. Synthetic data only.

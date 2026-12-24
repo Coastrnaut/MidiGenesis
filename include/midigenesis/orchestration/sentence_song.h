@@ -29,6 +29,9 @@ namespace mg::orch::sentence {
 inline constexpr const char* kRunSchema = "mg.proof_e.run/1";
 inline constexpr int kMaxSends = 4;  // 1 brief, 1 write, 2 repairs (spec SC-001)
 inline constexpr const char* kBriefEvent = "proof_e.brief";  // the brief a run writes from (draft branch)
+// MG-1365 FR-003: the local reading of the sentence, written before the brief send (counts only, no words).
+inline constexpr const char* kLocalShareEvent = "proof_e.local_share";
+inline constexpr const char* kLocalShareSchema = "mg.local_share/1";
 
 using Transport = chartpatch::RepairTransport;  // one request -> one Dispatch; called at most once per prepared send
 
@@ -64,6 +67,14 @@ struct PreparedSend {
     std::string cost;       // shown before the send: calls, bytes, backend
     // MG-3450: the personal-detail scan of the sentence this send carries; a flagged one is sent only after a Keep.
     ai::personal::Review personal;
+    // MG-1365 FR-003, brief sends: how much of the brief the local reading found itself (explicit fields out of all brief
+    // fields) and the sentence length. Set by prepareBrief; a brief send without it is refused (proof_e.no_local_read).
+    struct LocalShare {
+        int explicitFields = 0, totalFields = 0;
+        std::size_t sentenceChars = 0;
+        double share = 0.0;  // explicitFields / totalFields, 3 decimals
+    };
+    std::optional<LocalShare> localShare;
 };
 
 // Creates the draft branch from main. Errors: the workspace's (ws.service.*).

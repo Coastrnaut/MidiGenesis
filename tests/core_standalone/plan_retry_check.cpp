@@ -112,10 +112,11 @@ MG_TEST_MAIN(plan_retry_check) {
     CHECK(p.calls() == 1);  // recorded, not sent
     const auto afterRecord = payloads(store);
     CHECK(afterRecord.size() == before.size() + 1);
-    for (std::size_t i = 0; i < before.size(); ++i) CHECK(afterRecord[i] == before[i]);
-    CHECK(afterRecord.back().rfind(std::string(kLlmPlanRequestEvent) + "|", 0) == 0);
-    CHECK(afterRecord.back().find("\"retry\"") != std::string::npos);
-    CHECK(afterRecord.back().find("retryOf") != std::string::npos && afterRecord.back().find(failedId) != std::string::npos);
+    // events() is newest first: the one new event is the retry request, every older event is unchanged.
+    for (std::size_t i = 0; i < before.size(); ++i) CHECK(afterRecord[i + 1] == before[i]);
+    CHECK(afterRecord.front().rfind(std::string(kLlmPlanRequestEvent) + "|", 0) == 0);
+    CHECK(afterRecord.front().find("\"retry\"") != std::string::npos);
+    CHECK(afterRecord.front().find("retryOf") != std::string::npos && afterRecord.front().find(failedId) != std::string::npos);
     CHECK(retry.value().digest == firstDigest);
     CHECK(retry.value().briefHash == "brief-hash-r");
     CHECK(retry.value().attempt != failedId);
