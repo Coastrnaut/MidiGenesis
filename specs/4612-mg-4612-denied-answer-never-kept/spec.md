@@ -46,6 +46,8 @@ Lead decisions, reversible.
 - Q: What does the record keep for a denied answer? → A: The denial code, kind, usage, model, request id, stop reason and the request
   side as today; no answer text, part text or tool-call arguments.
 - Q: Is the panel's display of the denied text in scope? → A: No. Only what is kept on disk or in the audit changes.
+- Q: Which chains does this cover? → A: Every chain built by the provider factory (the only place that builds the validation layer,
+  src/qt/provider_factory.cpp:25), with or without the persistent audit; a chain without a record layer is unchanged.
 - Q: Does the response hash of a denied answer stay? → A: No hash of the denied text is recorded; the record carries the failure
   fields as every failed call does (audit.cpp:604-608).
 
