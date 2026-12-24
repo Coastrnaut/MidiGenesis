@@ -453,6 +453,8 @@ std::optional<RouteError> runMcpRoute(const ProposeFuzzOptions& o, const Composi
     so.quotas.enabled = false;  // the call rate of the probe is not argument validation
     if (const auto granted = so.permissions.grantFromLaunch("candidate.write"); !granted.ok())
         return RouteError{"route_unavailable", "candidate.write cannot be granted: " + granted.error().message};
+    // MG-4036 send-rights: no-opened-song: an in-process server fed only the probe's generated requests over a built-in song
+    // fixture; no AI or client connects to it and no opened song reaches it.
     mcp::McpServer server(std::move(reg), std::move(so));
     const Json scoreJson = toJson(fx.base);
     const int melProgram = programOf(fx.base, "MEL");
