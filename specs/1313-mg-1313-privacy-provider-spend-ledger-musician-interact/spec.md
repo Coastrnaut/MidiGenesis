@@ -93,7 +93,7 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 
 ### Functional Requirements
 
-- **FR-001**: A run MUST send no request for a role that is saved as offline, with 0 requests, or with another AI than the connection of the run, and MUST name each such role with its reason before the first request.
+- **FR-001**: A run MUST send no request for a role that is saved as offline, with 0 requests, or with another AI than the connection of the run, or whose tasks the person handed over to offline in this session, and MUST name each such role with its reason before the first request.
 - **FR-002**: The saved number of requests and the saved output tokens per request MUST hold in every request of the role in a run, inside tool loops and second reviews too. The lowest of all limits holds.
 - **FR-003**: Saved settings that can't be read MUST stop a run with the AI before anything is sent.
 - **FR-004**: The Session tab and "Compose with AI steps" MUST offer the run limit (0 to 65,536, at first 8,192) with label, description and keyboard order, and name it before the start.
@@ -112,6 +112,9 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - **SC-004**: Every role that ran offline against the choice of the run is named with its reason: by setting before the run, by the limit after it.
 
 ## Assumptions
+
+- Read in the code on 2026-12-23: the command line and the tools for assistants start no role with a real AI. `studio auto` refuses every provider but "offline" and "mock"; `studio song`, the album run, the plan editor and the actions on a selection
+  only create the session with its tasks. So the two ways in SC-001 are all the ways to a role in a run. An AI action that the person starts on a selection, or a variant, is a request of its own and no role's run.
 
 - "Apply to unfinished tasks" in Role settings stays as it is; it concerns the tasks of a session, not a run.
 - No command line starts such a run; the builder checks this against the parity map.

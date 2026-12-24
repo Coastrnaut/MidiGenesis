@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record in tests/orchestration/role_run_limits_check.cpp (new, registered as orchestration.role_run_limits in tests/composer.cmake) the requests of a run without settings as they are before the change: roles, sizes, hashes
+- [ ] T001 Record in tests/orchestration/role_run_limits_check.cpp (new, registered as orchestration.role_run_limits in tests/ai_song_flow.cmake) the requests of a run without settings as they are before the change: roles, sizes, hashes
 
 ## Phase 2: User Story 1 - A role that is set to offline sends nothing (P1)
 
@@ -17,7 +17,7 @@
 - [ ] T002 [US1] Test in tests/orchestration/role_run_limits_check.cpp: lead composer offline: no request carries it; a role with another AI, and one whose AI is unknown: none; without settings the requests of T001
   [planted: the map of role limits ignored in `contextFor`] (FR-001, FR-007)
 - [ ] T003 [US1] Test in tests/gui/test_role_tool_option.cpp: "offline" saved in the Role settings form, run started in the Session tab: no request with that role, the plan line names it before the first request [planted: today's
-  list, tools switched off only]; settings saved while the run goes on change nothing in it (FR-001)
+  list, tools switched off only]; settings saved while the run goes on change nothing in it; a role handed over to offline stays offline in a later run (FR-001)
 - [ ] T004 [US1] Test in tests/gui/test_ai_song_flow_roles.cpp: the same from "Compose with AI steps", with a role that is set to another model [planted: the model of the connection not handed over, and the role treated as equal]
   (FR-001)
 - [ ] T005 [US1] Test in tests/gui/test_role_tool_option.cpp: unreadable settings: no request, a message; all roles offline: no consent question [planted: an error read as "nothing saved"] (FR-003)
