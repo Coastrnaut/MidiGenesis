@@ -1046,7 +1046,7 @@ def main():
     write_text("bibliography.bib", bibliography)
     write_search_log()
     reversals = reversal_problems(write_screening())
-    contradictions = screening_contradictions(opposing_screening(), links)
+    contradictions = irrelevant_evidence(all_opposing_screening(), read_json("evidence-register.json"))  # RP-649, wider
     counterarguments = counterargument_lines(present, comments, missed) + redteam_table(sides)
     write_redteam_register(sides)
     write_text("counterarguments.md", "\n".join(counterarguments))
