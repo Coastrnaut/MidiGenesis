@@ -13,7 +13,7 @@
 **Goal**: each mistake fails with its own reason. **Independent Test**: `governance.research_records_selftest` and `governance.research_ledger_schema`.
 
 - [X] T002 [US1] In the self-test of `tools/repo_check/checks/research_ledger.cpp`, plant one good small ledger (passes; also with `current` null, a parent of two ids, an empty evidence list and an unnamed field that gives a note) and one bad copy per reason of contracts/research-records.md: missing top-level field, unknown schema, no items, missing and empty item field, evidence that is not a list, malformed id, duplicate id, unknown status `blocked`, parent `RP-9999`, circular parents, superseded without `superseded_by`, broken JSON, missing file; and one copy with three mistakes that must all be listed. Compare the whole reason text and the exit code.
-- [ ] T003 [US1] Implement the part `ledger` in `tools/repo_check/checks/research_ledger.cpp` (spec FR-003..FR-010) until T002 passes and the current file passes. (Implemented and compiled; run deferred to the final test run.) (2026-12-24: the current ledger passes, 771 items, group-logs/g9/live-research-ledger.log; research-records self-test OK (143 cases), selftest-research-records.log)
+- [X] T003 [US1] Implement the part `ledger` in `tools/repo_check/checks/research_ledger.cpp` (spec FR-003..FR-010) until T002 passes and the current file passes. (Implemented and compiled; run deferred to the final test run.) (2026-12-24: the current ledger passes, 771 items, group-logs/g9/live-research-ledger.log; research-records self-test OK (143 cases), selftest-research-records.log)
 
 ## Phase 3: Registration and evidence
 
