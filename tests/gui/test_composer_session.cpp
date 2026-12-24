@@ -1252,14 +1252,14 @@ void TestComposerSession::modelChangeShownBeforeSend() {
     p.toolsCheck()->setChecked(false);
     p.toolTurnsBox()->setValue(orch::kDefaultRoleToolTurns);
     // second KILL case: nothing is recorded or sent before Start
-    QVERIFY(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).isEmpty());
+    QVERIFY(!doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value());
     QCOMPARE(requests->load(), 0);
     QString shownAtFirst;
     std::vector<std::string> recordedAtFirst;
     mock->during = [&](int n, bool) {
         if (n != 1) return;
         shownAtFirst = p.statusText();
-        auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).toStdString());
+        auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
         if (rec.ok()) recordedAtFirst = rec.value().modelChanges;
     };
     QVERIFY(p.startFromPlan());
@@ -1269,7 +1269,7 @@ void TestComposerSession::modelChangeShownBeforeSend() {
     QCOMPARE(p.service()->modelChangeLines(), expected);
     for (const auto& line : expected) QVERIFY2(shownAtFirst.contains(QString::fromStdString(line)), qPrintable(shownAtFirst));
     QCOMPARE(recordedAtFirst, expected);  // recorded before request 1 reached the provider
-    auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).toStdString());
+    auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).value_or(QString()).toStdString());
     QVERIFY(rec.ok() && rec.value().modelChanges == expected);
     QCOMPARE(p.coordinator()->usage().providerCalls, requests->load());
 
