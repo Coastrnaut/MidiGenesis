@@ -15,7 +15,7 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): None.
 - [x] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-001 and the edge case said a changed key asks again; the guide (privacy-security.md:330) and the code (ai_connection.cpp:1178, label "studio") say not; now "a changed key does not ask again today; that is MG-4337" (lead 2026-12-23); open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): A changed key asks no new question, the same in FR-001 (:84), edge case :73 and MG-4337; FR-002, FR-003 and FR-007 leave one reading. SC-004 is counted in the next box.
-- [ ] Success criteria are measurable
+- [ ] Success criteria are measurable -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 270): repaired with its sentence (lead decision 5); open until a reader has seen the repair
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Sends, questions, texts and contacts only.
 - [x] All acceptance scenarios are defined -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Other text US1-1, no trace US1-2, no US1-3, unchanged US1-4; watch US2-1, number raised US2-2, today US2-3.
 - [x] Edge cases are identified -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :72-77: amount and song name, model, limit, key, unreadable yes, imported yes, note about the own server.
@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 276): repaired with its sentence; open until a reader has seen the repair
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): A person with an old yes; somebody who changes a text.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable: after gate 2; its tests are not in gate 1's log
 - [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box.

@@ -93,7 +93,8 @@ The person opens the list and picks **Offline**. From then on it is shown and it
 ### Functional Requirements
 
 - **FR-001**: While no network mode was chosen, the list **Network mode** MUST show "Not chosen yet" and MUST NOT show **Offline**.
-- **FR-002**: "Not chosen yet" MUST NOT be something a person can choose, and the three modes MUST keep their names, order and tooltips.
+- **FR-002**: "Not chosen yet" MUST NOT be something a person can choose, and the three modes MUST keep their names, order and tooltips,
+  except the tooltips of Offline and Local, which MG-4438 changes.
 - **FR-003**: The first pick of any mode, **Offline** included, MUST store and show it.
 - **FR-004**: Every text of the studio that names the network mode MUST be true before a choice; the texts are in the table above.
 - **FR-005**: What is sent, refused or stopped in each mode, and before a choice, MUST NOT change.
@@ -114,6 +115,7 @@ The person opens the list and picks **Offline**. From then on it is shown and it
 - **SC-002**: 3 of 3 modes can be chosen in one step from "Not chosen yet" and are shown after a restart.
 - **SC-003**: 0 changes in what Claude Code and the other providers may do before and after a choice.
 - **SC-004**: 0 provider contacts and 0 real program starts in the tests (FR-009).
+- **SC-005**: docs/guides/privacy-security.md and docs/guides/ai-composer.md say that the list shows "Not chosen yet" before a choice (FR-008).
 
 ## Assumptions
 
