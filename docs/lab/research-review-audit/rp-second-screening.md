@@ -107,3 +107,7 @@ the first "irrelevant". These follow from a looser meaning of "on topic" and wer
 
 The other 90% of the tables, the abstracts of the sampled rows, the six works above in full text, and whether any
 manuscript sentence depends on them. The review files, ledger and manuscripts were not changed.
+
+## Screening tables corrected, 2026-12-24 (EST)
+
+A wider form of the irrelevant-evidence check (it also reads the -R2, -R3 and -R3R4 tables, matches keys with or without "doi:", and matches by title) found 7 rows that the committed check misses because the key differs: C03 row 710 (FMD, C03-R4); C18 rows 569 and 570 (a figshare record carrying the playlist-coherence article title, C18-R3), 810 (Mandel 2005, R1), 998 (Janssen 2015, R2) and 1124 (Bittner 2017, R3); C19 row 639 (the published twin of the construct-validity paper, R4, the contradiction listed above). Each now reads "supports" with the decision kept as exclude and a dated note; every linked register entry has the verdict "supports". The figshare pair matches only by title and may be the data record rather than the article, so it stays open. check_tables.py also found C18 row 618 with an unquoted comma (8 cells); the field is now quoted. After the fixes: the wider check 0, check_tables.py 0, integrate.py 0 and 0. Not done: integrate.py itself still misses key variants and the suffixed tables; the C16 lookup misses and the dismissed works to read in full stay open.

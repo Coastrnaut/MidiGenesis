@@ -707,7 +707,7 @@ openalex:W2963673242,The Bayesian Case Model: A Generative Approach for Case-Bas
 https://arxiv.org/abs/2611.21809,Evaluating the Evaluation of Music Generation Models with Generative Psychometrics,2026,R4,mixed,exclude,evaluation methodology
 10.1016/j.softx.2023.101365,"Musicaiz: A python library for symbolic music generation, analysis and visualization",2023,R4,irrelevant,exclude,off-topic for the reason
 10.1587/transfun.2023eap1059,Dance-Conditioned Artistic Music Generation by Creative-GAN,2023,R4,irrelevant,exclude,off-topic for the reason
-10.48550/arxiv.2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,R4,irrelevant,exclude,off-topic for the reason
+10.48550/arxiv.2412.07948,Frechet Music Distance: A Metric For Generative Symbolic Music Evaluation,2024,R4,supports,exclude,"corrected 2026-12-24: evidence for C03-R4 as arxiv:2412.07948 (same arXiv paper; verdict supports), so not irrelevant; not part of the opposing case; first note: off-topic for the reason"
 10.52202/075280-1722,MARBLE: Music Audio Representation Benchmark for Universal Evaluation,2023,R4,irrelevant,exclude,off-topic for the reason
 10.1145/3746027.3755710,MuCodec: Ultra Low-Bitrate Music Codec for Music Generation,2025,R4,irrelevant,exclude,off-topic for the reason
 10.52202/075280-0766,Efficient Neural Music Generation,2023,R4,irrelevant,exclude,off-topic for the reason
