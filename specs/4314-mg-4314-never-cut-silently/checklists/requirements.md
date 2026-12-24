@@ -16,7 +16,7 @@ A reader who did not write the spec judges these items. The author leaves every 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 1 and FR-002 ask for the code `privacy.text_too_long` on "any route of the list". Three listed routes refuse with another code: R3 `cli.request_too_large` and R12 `studio.critique.plan_too_long` (contract "Other) -> second look, reader GG F5 at fdb27e3879, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: the four codes right now; US2 sc. 2 still wrong for Claude Code's message (for a438)
+- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 1 and FR-002 ask for the code `privacy.text_too_long` on "any route of the list". Three listed routes refuse with another code: R3 `cli.request_too_large` and R12 `studio.critique.plan_too_long` (contract "Other) -> second look, reader GG F5 at fdb27e3879, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: the four codes right now; US2 sc. 2 still wrong for Claude Code's message (for a438) -> wrong, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): US1 sc. 1 and SC-001 wanted 20,001 bytes on every route, but FR-002 and contracts/refusal.md refuse a Composer role's first request above 8,192 bytes, and US2 sc. 1 wanted "the route's code" where the contract says none; the exception now stands in all three; open for a second look
 - [x] Success criteria are measurable (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md
 - [x] All acceptance scenarios are defined (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
@@ -28,7 +28,7 @@ A reader who did not write the spec judges these items. The author leaves every 
 
 - [x] All functional requirements have clear acceptance criteria (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] User scenarios cover primary flows (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests) -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, SC-002 shown for the large routes (#4861-4866, backlog.mg_4314.* #2061-2071); SC-003 (plant, T030) and SC-004 (stored plans compared with main, T032) have no log
 - [x] No implementation details leak into specification (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 
 ## Notes

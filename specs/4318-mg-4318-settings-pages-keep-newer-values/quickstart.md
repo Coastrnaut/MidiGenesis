@@ -44,6 +44,6 @@ The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 
 Neighbours that must stay green: `test_ai_settings_page`, `test_provider_studio`, `test_provider_parameters`,
 `test_provider_parameters_panel`, `test_key_file_panel`, `test_settings_window`, `test_dock_consolidation`, `test_ai_connection_*`,
-`test_batch_*`, and the named tests of MG-4104, MG-4110, MG-4280, MG-4281, MG-4286 and MG-4287.
+`test_batch_*`, and the named tests of MG-4104 (`test_offline_stops_claude_code`), MG-4110 (`test_unchosen_network_mode`), MG-4280, MG-4281, MG-4286 and MG-4287.
 
 See [contracts/what-a-save-changes.md](contracts/what-a-save-changes.md) for the expected changes.

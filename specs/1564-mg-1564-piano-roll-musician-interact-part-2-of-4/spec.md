@@ -10,7 +10,7 @@
 - AC-1/AC-2: met elsewhere. backlog.cap_0192.ac03_roll_uses_system_contrast_palette is registered (tests/qt/CMakeLists.txt:985, `mg_studio_tests test_theme_tokens systemContrastPairs`). Nothing to build; only its pass is cited.
 - AC-3: no initial-axis drag option exists in the roll. Open.
 - AC-4: the keyboard note cursor walks only the edit scope's editable notes (include/midigenesis/pianoroll/select.h:31-39). Locked notes are skipped, so in a passage with locked notes some notes cannot be reached. None of the three new tests is registered. Open.
-- AC-5: the roll's voice-leading findings list (MG-1565, `selectFinding`, src/gui/pianoroll_raster.cpp:1822-1857) selects the finding's notes, but it refuses when a note is outside the edit scope, never makes the finding's track active, and does not scroll. Open.
+- AC-5: opening a finding from the roll's voice-leading findings list (MG-1565, src/gui/pianoroll_raster.cpp:1822-1857) selects the finding's notes, but it refuses when a note is outside the edit scope, never makes the finding's track active, and does not scroll. Open.
 
 ## Clarifications
 
@@ -54,6 +54,8 @@
    track's name and the selection stays.
 3. **Given** the second note on another track outside the edit scope, **Then** the first track's note is selected and the status line names the other track.
 4. **Given** a planted open that leaves the view at the song start, **Then** scenario 1 fails.
+5. **When** the musician chooses List voice-leading findings, **Then** the findings between the tracks shown are listed below
+   the roll (FR-006).
 
 ### Edge Cases
 
@@ -81,7 +83,7 @@
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: the three new tests pass and their three planted faults are caught; cap_0192.ac03 is cited for AC-1/AC-2.
-- **SC-002**: the existing selection, drag and findings tests (tests/core_standalone/pianoroll_selection_check.cpp, pianoroll_tools_check.cpp, the MG-1565 findings tests) pass, with any change to the locked-note order named in the converge table.
+- **SC-002**: the existing selection, drag and findings tests (tests/core_standalone/pianoroll_selection_check.cpp, pianoroll_tools_check.cpp, the MG-1565 findings tests in tests/gui/test_layered_roll_interact.cpp) pass, with any change to the locked-note order named in the converge table, and the refusal of a finding with one note outside the scope, which goes.
 
 ## Assumptions
 

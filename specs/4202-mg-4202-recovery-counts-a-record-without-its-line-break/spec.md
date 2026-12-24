@@ -92,7 +92,7 @@ A recovery file is damaged in other ways. The result is the same as today. A lon
 - **FR-002**: After such a record the search MUST go on at the first character behind the song, so that a header that starts there is found. After a
   record that does not count it MUST go on at the next header text, also when that stands on the same line.
 - **FR-003**: Of all records that count, recovery MUST return the last one in the file.
-- **FR-004**: A record whose length or check sum does not fit MUST NOT count. Neither does one whose stated length goes past the end of the line.
+- **FR-004**: A record whose length or check sum does not fit MUST NOT count. Neither does one whose stated length goes past the end of the line. Neither does one with the length 0, and a header text counts as a header only when its line break comes before the next header text.
 - **FR-005**: The work done for a file MUST be bounded by a fixed multiple of its length, for every content, damaged or not.
 - **FR-006**: What is written to the recovery file MUST NOT change, and neither do the messages when nothing can be recovered.
 
@@ -105,7 +105,7 @@ A recovery file is damaged in other ways. The result is the same as today. A lon
 ### Measurable Outcomes
 
 - **SC-001**: In every file of story 1 the newest whole song is recovered (6 of 6 scenarios), two of them the way a person goes.
-- **SC-002**: All damage cases of MG-3913 give the same result as before (5 of 5, and the file without a whole record).
+- **SC-002**: All damage cases of MG-3913 give the same result as before (5 of 5, and the file without a whole record). An autosave writes the same bytes as before.
 - **SC-003**: Each of the two long files of story 2 is read in less than 10 seconds. The work that FR-005 forbids would take minutes for them.
 - **SC-004**: With the rule of MG-3913 put back, scenario 1 of story 1 fails.
 

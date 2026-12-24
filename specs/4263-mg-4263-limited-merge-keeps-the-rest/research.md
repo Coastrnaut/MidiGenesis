@@ -30,7 +30,7 @@
 | MCP tool-safety proposals | src/mcp/studio/studio_toolsafety_propose.cpp:470 | through runMergeAction |
 | merge window | src/gui/merge_dialog.cpp:113 stage, :171 commit; src/gui/document.cpp:815, :836 | rule via ws::commitMerge; window names the rest |
 | promotion | src/workspace/candidate_promotion.cpp:62 stage, :71 commitPromotion; src/gui/document.cpp:942; merge_action.cpp:234 | limited promotion gets the rule |
-| partial acceptance | src/orchestration/selective_acceptance.cpp:153 (stagePromotion), :217 acceptPartial | already one parent; gains merge.decided |
+| partial acceptance | src/orchestration/selective_acceptance.cpp:153 (stagePromotion), :217 acceptPartial | already one parent; writes no record of its own |
 | collaborative mode | src/orchestration/collaborative_mode.cpp:224 | whole song; unchanged |
 
 ## Point 6: places that conclude "merged" from the graph

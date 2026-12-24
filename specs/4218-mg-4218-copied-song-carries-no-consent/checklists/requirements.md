@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] User scenarios cover primary flows (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: SC-001..007 have tests; waits for the run)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: SC-001..007 have tests; waits for the run) -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log, SC-001..007 asserted in cli.consent_place #3286 and cli.r6_consent_single_store #3284 (mode place), both passed; the planted old erase of SC-006 is a case inside (consent_place_check.cpp:416)
 - [x] No implementation details leak into specification (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 
 ## Notes

@@ -46,7 +46,7 @@ considered: one central hook in the MIDI writer; rejected because the writer has
 - `midigenesis seam-preview` (II): its standard output is byte for byte its report file seam-preview.json, so a line there
   would change a written file (FR-006). Left for a later id.
 - `campaign` and staged campaigns (best.mid of each job), `studio album boundaries` and `studio album transition` (short
-  excerpts to listen to), `studio lab` and the experiment records (II): unattended or test output, not an export of the
+  excerpts to listen to), `studio lab`, `studio range variants` (test variants of a list of songs) and the experiment records (II): unattended or test output, not an export of the
   person's song. Left for a later id.
 - `generate`, `batch`, `preview`, `additive-compare`, the window's generator preview and `pipeline` without `--project`
   (II): new material; no generator sets the mute flag.

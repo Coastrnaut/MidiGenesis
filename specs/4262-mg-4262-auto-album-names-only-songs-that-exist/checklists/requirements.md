@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: leave open; cli.album_names_real_songs is red until album_names_real_songs.cmake:130 is repaired (test fault, for a builder); SC-004 has no comparison with the program of before (T014 open); core.note_warnings needs a run
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: leave open; cli.album_names_real_songs is red until album_names_real_songs.cmake:130 is repaired (test fault, for a builder); SC-004 has no comparison with the program of before (T014 open); core.note_warnings needs a run -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, SC-002 and the silent part of SC-003 shown (#450, #3211, #1487); SC-003 "fails on the program of before" (T017) and SC-004 (T014 comparison) have no log
 - [x] No implementation details leak into specification -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes

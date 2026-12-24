@@ -26,11 +26,11 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; its tests are not in gate 1's log
 - [ ] No implementation details leak into specification
 
 ## Notes
 
 - Every box is open on purpose (lead's ruling of 2026-12-22): a reader who didn't write the specification judges them.
 
-- [ ] **Which public page names this behaviour, and does it change with this feature?** docs/cli/README.md and docs/guides/privacy-security.md; they change with MG-4342 in the same batch.
+- [x] **Which public page names this behaviour, and does it change with this feature?** docs/cli/README.md and docs/guides/privacy-security.md; they change with MG-4342 in the same batch. -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): docs/cli/README.md:3445-3472 says it

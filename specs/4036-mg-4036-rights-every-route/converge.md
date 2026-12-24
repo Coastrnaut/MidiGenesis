@@ -1,7 +1,6 @@
 # Converge: MG-4036 (speckit-converge, 2026-12-23, after reader round 3)
 
-Outcome: converged by reading; tasks.md unchanged by this step (no Convergence phase). Nothing was built or run after round
-3: "test" names the test that must pass in the next build, and every task box stays open until its log is kept. Checked 15
+Outcome: converged by reading; tasks.md unchanged by this step (no Convergence phase). After round 3 gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. "Test" names that test. Checked 15
 FR, 7 SC, AC-1..AC-6 of the ledger and constitution I-VII.
 
 | Item | Met by (code / test) | Gap |

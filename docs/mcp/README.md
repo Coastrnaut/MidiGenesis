@@ -296,7 +296,8 @@ finds no project.
 
 On a damaged song (MG-4384) every tool that writes to it (the song tools, `mgl.compile_candidate` with `base_revision`
 and `chart.patch`) is refused with the code and words that `midigenesis_ws` gives, followed by "Nothing was run.".
-Reading still works, and `song.info` names the damage in `saving_stopped`.
+The tools that change only a copy in memory (the candidate tools and the session tools such as `workspace.open_session`)
+are refused too, although they store nothing in the song. Reading still works, and `song.info` names the damage in `saving_stopped`.
 
 A whole score over 256 KiB cannot be read with `song.read`: the call is refused, and this tool has no pages. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
 

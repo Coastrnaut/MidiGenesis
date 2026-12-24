@@ -1,7 +1,7 @@
 # Converge: MG-4278
 
-By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 2befc5ce59, which holds MG-4262, MG-4264, MG-4274 and MG-4278 together. **Nothing
-here was built or run.** "Met" means that the code does it and a named test asks for it; the first green run is still owed for every row. "Open" rows
+By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 2befc5ce59, which holds MG-4262, MG-4264, MG-4274 and MG-4278 together. "Met"
+means that the code does it and a named test asks for it. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. "Open" rows
 cannot be decided by reading.
 
 Short names: `window test` = tests/gui/test_engine_swaps_window.cpp; `resume test` = tests/gui/test_composer_resume_run.cpp; `commands` =

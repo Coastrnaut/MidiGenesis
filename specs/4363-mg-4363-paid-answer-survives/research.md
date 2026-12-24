@@ -39,3 +39,20 @@ No item of the Technical Context was left open. The decisions:
   result, the way MG-4205 handles a cut reply.
 - Rationale: otherwise a success path loses a paid answer.
 - Risk: success output of song create changes in that case only; see plan.md, Risks.
+
+## Places of the faults (moved from spec.md, reader SS 2026-12-23)
+
+Faults confirmed by reading integ/round3-small at acc3e44409 (15 paths, each with file:line, in
+C:/GIT/MidiGenesis-tmp/agent-alias-scratch/mg4363-paths.md):
+
+- An exception after the send ends in the catch of the studio command runner, where the received answer is out of reach
+  (src/cli/studio/studio_core.cpp:1212-1215; the same in the request runner of studio script and the album panel,
+  :1295-1297). The message then says "nothing further was written", which is false after a send.
+- `provider send --out` checks the output folder only after the send; when the run file can't be written, the whole
+  reply is dropped with the result (src/cli/studio/studio_provider.cpp:651-653).
+- A reply that is not a JSON object is dropped by provider send (:647) and song create (studio_song.cpp:566, :609-626);
+  MG-4205's test asserts that this stays so (tests/cli/studio/song/song_flow_check.cpp:660-661).
+- When song create can't store what the planner made of the reply (a full disk), the paid plan is lost and nothing names
+  it (studio_song.cpp:592, :638); when the plan is stored but the flow record is not, a rerun asks the provider again.
+- The output of a command is never checked: with a closed or full standard output the command ends with exit 0 or 10 and
+  nobody learns that the answer was not shown (studio_core.cpp:583-616).

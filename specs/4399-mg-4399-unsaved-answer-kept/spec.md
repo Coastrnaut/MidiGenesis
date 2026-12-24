@@ -26,8 +26,9 @@ No one was there to ask; each answer is a recorded default that can be changed.
 - Q: Which waiting changes does the closing question protect? → A: Those of a session that used an AI connection (also a
   local model). Results of an offline session cost nothing and can be made again.
 - Q: Is the question asked in a song without a song folder, where a session is never stored? → A: Yes. The loss is the same.
-- Q: May a new session replace an unsaved answer after a question? → A: No question; the start is refused with the reason.
-  Rejecting the change is one press and says clearly what is dropped.
+- Q: May a new session replace an unsaved answer after a question? → A: In a song folder it is refused after one more failed try,
+  with the reason; rejecting the change is one press and says clearly what is dropped. Without a song folder, or read-only, the
+  studio asks first (lead, 2026-12-23; MG-4441).
 - Q: Where is the answer stored when the song was edited meanwhile? → A: On the version it was made from, as MG-4103 does
   for an edit during the run. Approving it later is refused as outdated, as for every such change.
 - Q: What happens to answers that arrive during a run with AI tools? → A: They are stored as they arrive, as without tools (MG-4103).
@@ -92,7 +93,7 @@ still can't be saved, the studio asks before it goes.
 ### User Story 3 - A new session doesn't replace the answer (Priority: P2)
 
 Starting a new composer session replaces the list of the old one. While an answer of the old one isn't saved, the start is
-refused with the reason. Rejecting the change is the way to drop it.
+refused with the reason, or, without a song folder, asked about first (FR-006). Rejecting the change is the way to drop it.
 
 **Why this priority**: one press on Start would lose the same paid work as closing.
 
@@ -100,8 +101,11 @@ refused with the reason. Rejecting the change is the way to drop it.
 
 **Acceptance Scenarios**:
 
-1. **Given** an answer that is not saved and can't be saved now, **When** the person starts a new session, **Then** nothing
-   starts, nothing is sent, the answer stays listed, and the status says why and what to do.
+1. **Given**, in a song folder that can be written, an answer that is not saved and can't be saved now, **When** the person starts
+   a new session, **Then** nothing starts, nothing is sent, the answer stays listed, and the status says why and what to do.
+2. **Given** an unsaved answer in a song without a song folder, or opened read-only, **When** the person starts a new session,
+   **Then** the studio asks first: Go back (the default), Save as..., or Discard the answer; nothing starts before the answer
+   (lead, 2026-12-23; MG-4441 builds this question).
 
 ### Edge Cases
 
@@ -111,10 +115,10 @@ refused with the reason. Rejecting the change is the way to drop it.
 - Another branch is shown: the answer belongs to the session's branch. It isn't written on another branch; it is tried again
   when the person is back on the session's branch. Closing meanwhile asks.
 - A song without a song folder, or one opened read-only: nothing of a session can be saved there. Closing asks when an answer
-  from an AI connection still waits for a decision. Starting a new session there isn't refused (today's behaviour).
+  from an AI connection still waits for a decision. Starting a new session there asks first (US3-2; MG-4441 builds the question).
 - An answer waits from a song without a song folder, and a song folder is opened: the answer belongs to no folder. Nothing of its
   session is written there, so the answers that wait in the opened song stay as they are. Closing still asks about it, and a new
-  session can start (the neighbour run of 2026-12-23 found that it was refused).
+  session asks first, as in a song without a song folder (MG-4441).
 - Results of an offline session: made by the studio's own engines, they cost nothing and can be made again: no question.
 - A run is still under way at the close: answers that have arrived are stored already, or the question comes (scenarios 5 and 6). A
   paid request that is under way is asked about first (scenario 7). When the person closes anyway, its unfinished answer isn't kept.
@@ -131,6 +135,10 @@ refused with the reason. Rejecting the change is the way to drop it.
 - Several unsaved changes: one question for all of them; the question names their number.
 - Resuming an interrupted run isn't a new session: it goes on from the run's own records and isn't refused.
 - The stored answer was made for an older version of the song: approving it is refused as today, with the reason.
+- Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370), then
+  the answer is tried once more to be stored; only if a paid answer is still held by the window alone does the question stay, and the
+  log-off waits for it. MG-4441 builds this (today the studio closes without a question). Keeping such an answer by itself,
+  without the question, is MG-4451 (later). This is an exception to MG-345 FR-009 (amendment 002 there).
 
 ## Requirements *(mandatory)*
 
@@ -151,8 +159,11 @@ refused with the reason. Rejecting the change is the way to drop it.
   answer" and "Go back". The question about a running request MUST have the title "The AI is still working" and the buttons "Stop the
   request and close" and "Keep the window open". These are the words that MG-4260 gives the other AI windows (MG-3939), so once both
   features are in the same studio, all of them ask with the same words and the same rule.
-- **FR-006**: A new session MUST NOT replace a session with an unsaved change from an AI connection in a song folder that can be
-  written; the status MUST say why and how to go on.
+- **FR-006**: A new session MUST NOT replace a session with an unsaved change from an AI connection without a question. In a song
+  folder that can be written the studio MUST try once more to save it: when that succeeds, the new session starts; when it fails, the
+  start MUST be refused, and the status MUST say why and how to go on. Without
+  a song folder, or read-only, the studio MUST ask first: Go back (the default), Save as..., or Discard the answer (lead, 2026-12-23;
+  MG-4441 builds this question).
 - **FR-007**: The studio MUST NOT send anything to a model by any of this.
 - **FR-008**: The status after a run that could not store an answer MUST NOT say that something is listed or saved when the
   answer brought nothing that can be approved.
@@ -171,19 +182,22 @@ refused with the reason. Rejecting the change is the way to drop it.
 
 - **SC-001**: After the song file is free again, 1 save of the song stores 100% of the unsaved changes, with and without an
   edit in between.
-- **SC-002**: Closing with an unsaved answer: 1 question when it can't be saved, 0 questions when it can; 0 answers lost
+- **SC-002**: Closing with an unsaved answer: 1 question about the unsaved answer when it can't be saved, 0 questions when it can; 0 answers lost
   without the choice "Discard the answer". This holds after a run and during one, with AI tools on and off, with and without a song
   folder.
 - **SC-003**: 0 requests are sent by a save, by the question or by a refused start.
 - **SC-004**: Each planted fault listed in quickstart.md makes the acceptance test named beside it fail.
+- **SC-005**: docs/guides/ai-composer.md says when the answer is tried again and names both questions.
 
 ## Assumptions
 
 - Needs MG-4260 in the same studio for the "same words everywhere" of FR-005. Without it, the other AI windows still ask with their
   older words. The function that shows their question belongs to their window and its text; the session has its own with the same words.
 - "Every save" means every moment at which the song's save state becomes "saved", whatever caused it.
-- The question doesn't offer "Save as a file...", which the AI windows for a single reply have: a session's change is a whole
+- The closing question doesn't offer "Save as a file...", which the AI windows for a single reply have: a session's change is a whole
   version of the song, and Go back followed by Approve and File > Save does the same.
 - Opening another song in the same window keeps today's behaviour (MG-4349 asks about the song); the session's list stays as it
   is until a new session starts.
+- MG-3939 owns the question of the AI windows; MG-4260 gave it its words. MG-4441 owns the question at a new session without a song
+  folder (FR-006).
 - Builds on MG-4103 (answers stored as they arrive), MG-330 (the session's record), MG-1590 (the status names a failed save).

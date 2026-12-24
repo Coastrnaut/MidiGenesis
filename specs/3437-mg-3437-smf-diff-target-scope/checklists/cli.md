@@ -8,7 +8,7 @@
 
 - [x] CHK001 - Are the option's syntax and its source contract named? [Completeness, Spec §FR-001]
 - [x] CHK002 - Are all added output fields named with their meaning? [Completeness, Spec §FR-002, contracts/smf-diff-target.md]
-- [x] CHK003 - Are refusal codes listed for every bad-target case, including different ticks per quarter note? [Completeness, Spec §FR-004]
+- [x] CHK003 - Are refusal codes listed for every bad-target case, including different ticks per quarter note? [Completeness, Spec §FR-004] -> was wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): the code has a fourth refusal, smf.scope.metre (src/midi/smf_doc.cpp:768,775; also in the contract), now named in US2/1 and FR-004, so the box holds now
 
 ## Requirement Clarity
 

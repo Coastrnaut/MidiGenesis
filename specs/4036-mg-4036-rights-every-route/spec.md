@@ -61,8 +61,8 @@ imported song that is open is not part of this gap: it keeps its origin (FR-015)
   own.
 - Q: What is a song whose `source` is there but empty or not readable? → A: Imported, of unknown origin. Only a song with no
   `source` at all is the person's own.
-- Q: Where does the person read about the gap of the decompiled plans? → A: In the command line page and the MCP server page
-  today, and in the notice text. No window shows that notice line yet; showing it is MG-4336.
+- Q: Where does the person read about the gap of the decompiled plans? → A: In the command line page, the MCP server page and the
+  guide docs/guides/privacy-security.md today, and in the notice text. No window shows that notice line yet; showing it is MG-4336.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -315,7 +315,7 @@ nothing is sent later by itself.
   hash of its notes, so an edit asks again. W5 and W11 read MGL plans, which never carry an import source (implementation
   finding, 2026-12-22). A plan decompiled from an imported file, a chart that `chart-import` made from a MIDI file, and every
   song made only from one of them, are therefore taken as the person's own on every way (reader 2026-12-23, round 3); the
-  notice text and two public pages name this gap (FR-012) and MG-4320 adds a mark that survives in the plan.
+  notice text and three public pages name this gap (FR-012) and MG-4320 adds a mark that survives in the plan.
 - The MCP host may open the song read-only, so its confirmation line goes to its log (standard error), not into the
   song folder.
 - Tests use stand-in providers and stand-in local servers only: no real model, key or network, no spend.

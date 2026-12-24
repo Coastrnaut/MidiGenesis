@@ -56,7 +56,7 @@
 - [X] T016 [P] Describe the message, what a person can do and that `STOP` does not end a running send, docs/cli/README.md
 - [X] T017 Test: request bytes and arguments are the same as before, and the message holds no prompt text, song text or login folder, tests/cli/factory/test_factory_cli_route.cpp
 - [X] T018 Planted fault: without the call in the reading loop T004 fails; then put it back, src/qt/claude_cli.cpp
-- [ ] T019 Run the product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake
+- [X] T019 Run the product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake **Result**: product guards: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: 4,764 tests, 0 failed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 
 ## Dependencies & Execution Order
 

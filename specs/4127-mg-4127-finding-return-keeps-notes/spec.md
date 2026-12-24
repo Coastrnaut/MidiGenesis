@@ -18,7 +18,7 @@ still names notes that the roll shows as unselected.
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Which views remember notes? → A: Only the view recorded when a finding is opened. Views recorded while resting keep no notes, so ordinary Alt+Left after scrolling never changes a selection. Other track switches in focus mode still drop notes as today (outside this fault; FR-004 makes the drop visible).
-- Q: How is "the person changed the selection" told apart? → A: When going back, if every note the roll holds is among the remembered ones (in focus mode the opening usually leaves none), the remembered notes come back. If the roll holds any other note, the person chose something new, and it stays. Only deselecting some of the remembered notes is therefore undone by the return; that is accepted as the simple rule.
+- Q: How is "the person changed the selection" told apart? → A: When going back, if every note the roll holds is among the remembered ones (in focus mode the opening usually leaves none), the remembered notes come back. If the roll holds any other note, apart from notes that an earlier step back selected again, the person chose something new, and it stays as far as it can still be edited there. Only deselecting some of the remembered notes is therefore undone by the return; that is accepted as the simple rule.
 - Q: Does the restored selection reach the shared selection? → A: Yes; it is announced like any selection the person makes, so the inspector names it too.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -86,7 +86,7 @@ are not still listed elsewhere as selected.
   what was remembered for that view before, also when nothing is selected.
 - **FR-002**: Going back to that view MUST select the remembered notes that still exist and can be edited there.
 - **FR-003**: If the roll holds a note when going back that is not among the remembered ones, the person chose something
-  new, and going back MUST keep their selection instead. A note that an earlier step of the history selected again at the
+  new, and going back MUST keep their selection instead, as far as it can still be edited there. A note that an earlier step of the history selected again at the
   view being left is not a new choice.
 - **FR-007**: Only the view recorded when a finding is opened remembers notes; views recorded while resting remember none.
 - **FR-008**: A restored selection MUST be announced like one the person makes, so the shared selection and the inspector

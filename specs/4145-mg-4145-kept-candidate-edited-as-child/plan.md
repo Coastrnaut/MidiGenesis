@@ -6,7 +6,7 @@
 
 The Kept candidates tab gains "Edit as child", which opens one candidate edit window: a roll over a private copy document
 holding the candidate's notes. "Keep as child" passes the window's notes to the candidate flow's existing child keep
-(`CandidateFlow::keepEdit`, slot 6's function, called only), whose store checks scope and locks against the parent. The
+(`CandidateFlow::keepEdit`, slot 6's function; this feature adds one refusal to it), whose store checks scope and locks against the parent. The
 command line gains `midigenesis_ws candidate edit DIR --id ID --from FILE`, written on the reimport command's write path
 (lock, guarded store, write guard) and calling the same function.
 
@@ -30,9 +30,9 @@ LayeredRollEditor
 | Locks and approvals | child keep checks scope and locks (store rule); applying the child is still the person's Apply |
 | Transactional changes | keepEdit keeps on a trial store and saves before returning; a refusal keeps nothing |
 | Single workspace service | the window edits a copy document with no workspace; the only write is keepEdit through the song's flow |
-| Qt-free core | no core change |
+| Qt-free core | core stays Qt-free; one function changes (CandidateStore::edit) |
 | Offline | no provider |
-| Owned files | candidate files of slot 6 and apply in the panel untouched; the panel gains one button and its handler |
+| Owned files | candidate files of slot 6 changed only as named under Constraints, apply in the panel untouched; the panel gains one button and its handler |
 
 Gate: pass; after design: pass.
 

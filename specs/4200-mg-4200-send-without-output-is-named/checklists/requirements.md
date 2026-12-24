@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] User scenarios cover primary flows (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests) -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log, SC-001..004 cases of core.factory_run #554 (factory_run_check.cpp:429-503) and cli.factory_cli_route #3239 passed; SC-005 met by docs/cli/README.md:1147-1158
 - [x] No implementation details leak into specification (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 
 ## Notes

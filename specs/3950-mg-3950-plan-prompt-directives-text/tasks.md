@@ -42,8 +42,8 @@
 ## Phase 7: Finish
 
 - [X] T012 Describe versions 8 to 10 and `--prompt-version` in docs/cli/README.md, src/cli/studio/studio_song.cpp and the usage text of src/cli/mgl_cli.cpp
-- [ ] T013 Build the touched targets, write the rows of the new tests to tests/test-audit.tsv from the build (test_audit.cmake -DBLESS=ON) and run the tests of quickstart.md with `governance.interface_index`
-- [ ] T014 Role comments send the texts of main again (form 2, melody 1; lead decision 2026-12-23, confirmed by research) by a named number per role: run core.prompt_directives_text with its byte comparison and its planted newer versions
+- [X] T013 Build the touched targets, write the rows of the new tests to tests/test-audit.tsv from the build (test_audit.cmake -DBLESS=ON) and run the tests of quickstart.md with `governance.interface_index` **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: governance.interface_index #724, test_audit #1052, core.prompt_* (#4604, #4605, #4608, #4609, #4610), core.songwriter_guide #4611, mgl.repair_counterexamples #3907, ai.mg2709_plan_grammar #3932, backlog.r8_332.ac01/ac04/ac05 passed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
+- [X] T014 Role comments send the texts of main again (form 2, melody 1; lead decision 2026-12-23, confirmed by research) by a named number per role: run core.prompt_directives_text with its byte comparison and its planted newer versions **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: core.prompt_directives_text #4610 passed; the byte comparison and the planted newer versions (prompt_directives_text_check.cpp:170-181) are in 336579c95f, the file unchanged since (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv), checked by the record builder)
 
 ## Dependencies
 

@@ -41,7 +41,7 @@
 
 ## The Number of Swaps (ruling of 2026-12-23)
 
-- [ ] CHK016 Is it said when the number is given as 0 and when it is left out, so that "no swap" and "nobody looked" cannot be mixed up? [Clarity, Spec §FR-014, Edge Cases] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): the other arms of studio auto run give the list (studio_auto.cpp:476-481, :542); edge case, FR-015 and a contract row in NN's words; open for a second look
+- [x] CHK016 Is it said when the number is given as 0 and when it is left out, so that "no swap" and "nobody looked" cannot be mixed up? [Clarity, Spec §FR-014, Edge Cases] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): the other arms of studio auto run give the list (studio_auto.cpp:476-481, :542); edge case, FR-015 and a contract row in NN's words; open for a second look -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): FR-014, FR-015, the edge case "Nobody looked for swaps" and the contract row for the other arms say it for every place; docs/guides/engines.md:158-160 agrees
 - [x] CHK017 Are the results that do not get the number named one by one, each with its reason? [Completeness, Spec §FR-015] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] CHK018 Do "byte for byte the same" and the new number 0 agree everywhere in the spec? [Consistency, Spec §FR-010, SC-002, User Stories 1 and 2] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] CHK019 Can "the same content on every route" be judged by comparing two answers? [Measurability, Spec §FR-016] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)

@@ -88,6 +88,6 @@ A musician holds a note drag on the active track while another track changes (fo
 
 ## Assumptions
 
-- If the Solo control is already visible at both sizes, AC-1 adds the test only ([test-addition]); the layout is changed only if the test fails on the current build. The result is recorded at implement.
+- If the Solo control is already visible at both sizes, AC-1 adds the test only ([test-addition]); the layout is changed only if the test fails on the current build. The result is recorded in converge.md at implement.
 - The MG-311 wireframe drawings and their check are not changed.
 - No provider, no network, no holdout path, no Music folder. Size: about 3 h (AC-1 about 1 h, AC-2 about 2 h); AC-1 and AC-2 can be built apart.

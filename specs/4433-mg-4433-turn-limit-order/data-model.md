@@ -11,7 +11,8 @@
 
 - What: a message on the bridge with op `call` (a tool to run) or `refused` (an unlisted tool, nothing run). The op `list`
   (the tool list at the bridge's start) is not a call.
-- Served in arrival order. The n-th bridge call may be answered only when shown tool uses >= n.
+- Served in arrival order. A bridge call may be answered only against a tool use read within the budget that is the bridge's,
+  has the same name, has no result read yet and has not let another call through (amendment 001, rule 1).
 
 States of a bridge call:
 

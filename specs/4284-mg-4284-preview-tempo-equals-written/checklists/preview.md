@@ -10,7 +10,7 @@ the specification judges them.
 ## Requirement Completeness
 
 - [x] CHK001 Are all four kinds of tempo words covered by a scenario? [Completeness, Spec §Story 1] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK002 Is every caller of the tempo-word reading listed with a verdict? [Completeness, Spec §FR-006, research.md §R1] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [ ] CHK002 Is every caller of the tempo-word reading listed with a verdict? [Completeness, Spec §FR-006, research.md §R1] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): brief_readback_check.cpp:132 calls applyTempoWords and had no row in research.md R1; row added; open for a second look
 - [x] CHK003 Which public page names this behaviour, and does it change with this feature? [Gap] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 
 ## Requirement Clarity
@@ -26,7 +26,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [x] CHK008 Is the written tempo measured from the file and not from another message of the program? [Measurability, Spec §Story 1] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..007] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [x] CHK009 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..007] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-001 US1 and SC-001, FR-002 US2/1 and SC-002, FR-003 US2/2, FR-004 US2/3, FR-005 SC-004, FR-006 and FR-007 SC-005 (spec.md:97-102).
 
 ## Edge Cases and Scope
 

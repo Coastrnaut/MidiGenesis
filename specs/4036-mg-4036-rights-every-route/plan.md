@@ -50,7 +50,7 @@ registry change (decision 325); no silent fallback.
 | W1, W7..W9 declarations | cli_studio_route.cpp, factory_cli_route.cpp, panels.cpp, provider_studio.cpp, mainwindow.cpp | one `MG-4036 send-rights:` marker line each |
 | Source check | tools/repo_check/checks/send_rights_routes.cpp, tests/repo_check/batches/send-rights-routes.cmake | markers and planted self-test |
 | Privacy line | include/midigenesis/ai/privacy_summary.h | widened text with the gap of decompiled plans and imported charts (FR-012); no window shows it (MG-4336) |
-| Public pages | docs/cli/README.md (local critic), docs/mcp/README.md | the same gap in plain words (FR-012) |
+| Public pages | docs/cli/README.md (local critic), docs/mcp/README.md, docs/guides/privacy-security.md | the same gap in plain words (FR-012) |
 | Question endings | send_rights.h/.cpp `YesCovers`; context_action_dialog.cpp, composer_session.cpp | W2 and W3 use `ThisRun`, W1 keeps `ThisSend` (FR-006) |
 | Origin | include/midigenesis/core/provenance_rights.h, src/core/provenance_rights.cpp | `importOrigin` (unset only for a song without `source`; empty or not readable gives `unknown`); `keepImportOrigin(to, from)` copies `source` and its rights note when `to` has none (FR-002, FR-015) |
 | Origin kept: plans | src/mgl/compiler.cpp, src/orchestration/state.cpp, src/orchestration/specialists/specialist_util.cpp | a plan compiled over a base; a plan revision; a specialist's dry run |

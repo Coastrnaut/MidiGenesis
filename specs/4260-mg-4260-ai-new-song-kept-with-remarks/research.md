@@ -45,3 +45,50 @@
 
 - **Decision**: compare findings by code, message and excerpt, with their counts.
 - **Rationale**: line numbers move when a pattern is copied for the edit; a plain count hides one new finding behind one that was solved.
+
+## Tests of other features that changed
+
+Moved here from spec.md on 2026-12-23 (reader RR: test names are no part of a specification); the text is unchanged.
+
+### Tests of MG-3939 and MG-4046 that changed
+
+Approved by the lead on 2026-12-23. One rule stands behind all of them: on the API route nothing is stored by itself, everything is shown,
+and nothing is lost without a question. MG-4131 FR-014 (reply text is stored only with transcripts on) is the stricter promise, so it holds.
+The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands for the sentence of FR-010.
+
+| Test | Before | Now |
+|---|---|---|
+| `refusedReply`, 3 API rows | the message names a file with the reply; closing asks nothing | no file holds the reply; the message ends with "only here"; closing asks, and "no" keeps the window |
+| `refusedReply`, all rows | the text is hidden until Show | the text is shown at once (FR-007); the button hides and shows it |
+| `failedCallWithText` | the part that arrived is in a file | it is shown, "only here", and in no file |
+| `unreadableReply` | the message names the file | "only here", and in no file |
+| `privatePartsAreOnlyInTheWindow` | a file without the personal data is written; the message says so | nothing is written; the panel says that e-mail addresses, file paths or keys are in the answer before the person saves; the saved file equals the answer; an answer without such data says that none were found |
+| `unsavedReplyIsAskedAboutBeforeTheNextSend` | only when the folder can't be written | always on the API route; the question has the words of the contract |
+| `savedReplyAsksNothing` | API | Claude Code with the same checks, and an API row: after the person's Save the next Send asks nothing, and when that file is gone, closing asks |
+| `newSongThatCannotBeStored` | "The reply could not be saved: ..." | "only here" |
+| `deleteTheReply` | API, with its file | Claude Code with the same checks, and an API row: the question says that the reply is lost; the record of the call stays |
+| `archiveHoldsNoReply` | API: the file lies outside the song | API: no file at all; Claude Code: the file lies outside the song; the archive and the song hold neither |
+| `briefReplyIsNamed`, 2 API rows | file named, folder button | no file, no button; the reply is offered in the brief part |
+| `unsavedBriefReply` | "The reply could not be saved." | "only here" |
+| `replyFileCase`, now `replyIsNotStoredCase` (`api_verb_route_check.cpp`) | each reply is in `replies/`, personal data removed | the whole text is in the answer; no file of the route holds a part of it; no `replies` folder |
+| `everyReplyOfASendIsListed`, `savedReplyThatIsGone` (`test_proof_e_gui.cpp`) | "The reply could not be saved." when the text came but no file holds it | "only here" |
+| `longPathWraps` (`test_proof_e_gui.cpp`) | compares the two widths | the same comparison; the answer box, which exists only without a file, is hidden before both widths are measured |
+
+One test of MG-4048 and MG-4131 changed with FR-023 and FR-024 (lead, 2026-12-23). It runs with the real connection and a stand-in
+for the AI.
+
+| Test | Before | Now |
+|---|---|---|
+| `test_mg4048_verb_reply_refused`, both rows (`cutOffReplyNotUsed`, `chainRefusedReplyKept`) | the panel says "not resent"; nothing is said about the text | the panel says "nothing is resent" and ends with "only here"; the box shows the whole reply, also the refused one with the hidden character |
+| the same, record | the route's records hold none of the words | no call record and no budget journal under the studio's test folder holds them; the code, usage and served model are recorded as before |
+
+With FR-009, FR-018 and FR-027 (lead, 2026-12-23) four more expectations changed:
+
+| Test | Before | Now |
+|---|---|---|
+| `droppingAsksBeforePaidAnswerIsLost`, a paid decline | closing asks nothing | closing asks |
+| `routeFileIsNamed` | any file with the name counts | the file holds the answer |
+| `everyReplyOfASendIsListed` | "Nothing was kept (CODE)" | "The song cannot be applied (CODE)", with the draft line and the archive |
+| `briefReplyIsNamed`, Claude Code row | no answer box | the box is there and hidden; it shows itself when the file is gone and the person goes back |
+
+Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and every Claude Code row except for the text being shown at once.

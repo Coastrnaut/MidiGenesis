@@ -91,9 +91,10 @@ A person who adds or reads a governance test opens the table and sees that nothi
 
 - **FR-001**: Applying a walk that is up to date with a song MUST be refused with `ws.service.locked`, writing nothing, when every change is accepted and
   one of them changes locked notes, or when the proposal would take a lock away.
-- **FR-002**: With only some changes accepted, a lock that is broken by an accepted one MUST refuse the walk with `review.walk.revalidate`, writing
+- **FR-002**: For a walk that is up to date with the song, with only some changes accepted, a lock that is broken by an accepted one MUST refuse the walk with `review.walk.revalidate`, writing
   nothing, and the message MUST name the lock check.
-- **FR-003**: Applying a walk on a song that is open for reading only MUST be refused with `ws.service.read_only`, writing nothing.
+- **FR-003**: Applying a walk on a song that is open for reading only MUST be refused with `ws.service.read_only`, writing nothing. A broken lock of an accepted part is
+  reported first (FR-002).
 - **FR-004**: A walk that is older than a lock of the song MUST be refused with `ws.service.stale`, writing nothing.
 - **FR-005**: The table MUST NOT say of a check that it is run when it is not registered, as far as the table's own check and its self-test go. It MUST
   say when the check was retired, by which commit, and that nothing replaced it.

@@ -16,12 +16,12 @@
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "the person chose something new" defined without judgement (a held note not among the remembered ones)? [Clarity, Spec §FR-003] (reopened 2026-12-23: FR-003 also says that a note brought back by an earlier step is no new choice; for the reader)
+- [x] CHK006 Is "the person chose something new" defined without judgement (a held note not among the remembered ones)? [Clarity, Spec §FR-003] (reopened 2026-12-23: FR-003 also says that a note brought back by an earlier step is no new choice; for the reader) -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): spec.md:88-90, a held note outside the remembered ones, except one an earlier step selected again; both read off the ids
 - [x] CHK007 Is "can be edited there" tied to the view returned to rather than to the finding's view? [Clarity, Spec §FR-002] (met: FR-002 "there" = the view gone back to)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-003 and the clarification on the changed selection say the same thing? [Consistency, Spec §FR-003, Clarifications] (met: fixed: the clarification bullet now states the FR-003 rule, including the accepted deselect case; reopened 2026-12-23 with FR-003; for the reader)
+- [ ] CHK008 Do FR-003 and the clarification on the changed selection say the same thing? [Consistency, Spec §FR-003, Clarifications] (met: fixed: the clarification bullet now states the FR-003 rule, including the accepted deselect case; reopened 2026-12-23 with FR-003; for the reader) -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): the clarification (:21) had no exception for notes an earlier step back selected again, FR-003 has; clarification repaired, the code agrees (studio_shell.cpp:2496, :2513-2518, `broughtBack`); open for a second look -> second look wrong, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): the clarification kept a new choice without the limit FR-003 now has; "as far as it can still be edited there" added; open for another look
 - [x] CHK009 Is FR-006 (view state only) consistent with the new remembered notes (not stored)? [Consistency, Spec §FR-006, Key Entities] (met: Key Entities: remembered notes are view state; FR-006 never stored)
 
 ## Acceptance Criteria Quality
@@ -32,7 +32,7 @@
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are the deleted note, deleted track, nothing selected, forward-then-back and nested openings covered? [Edge Case, Spec §Edge Cases] (Edge Cases list all five; reopened 2026-12-23: nested openings and the deleted track reworded; for the reader)
+- [x] CHK013 Are the deleted note, deleted track, nothing selected, forward-then-back and nested openings covered? [Edge Case, Spec §Edge Cases] (Edge Cases list all five; reopened 2026-12-23: nested openings and the deleted track reworded; for the reader) -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): US1-2 :41-42, deleted track :74-75, nothing selected :68-70, forward and back :71, nested :72-73
 - [x] CHK014 Are the cases where nothing is dropped (same track, multi-track) covered? [Coverage, Spec §US2 scenario 2] (met: US2 scenario 2: same track or multi-track, unchanged)
 
 ## Non-Functional, Dependencies and Assumptions

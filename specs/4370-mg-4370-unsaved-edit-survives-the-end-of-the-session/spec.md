@@ -57,7 +57,7 @@ window is gone; a new window opens the song. The offer appears and names the edi
 3. **Given** an edit that waits for its first save, **When** Windows ends the session and that save is refused, **Then** the same as in
    scenarios 1 and 2. (Today it is taken back.)
 4. **Given** an edit whose save failed because of the disk, **When** Windows ends the session and the song folder can still take a file or
-   the studio's own data folder can, **Then** the same as in scenarios 1 and 2, and the close isn't recorded as normal.
+   the studio's own data folder can, **Then** the same as in scenarios 1 and 2, the close isn't recorded as normal, and the question "Recover song" names the kept edits among its reasons (FR-007).
 5. **Given** an edit that can't be kept anywhere, **When** Windows ends the session, **Then** the close isn't recorded as normal, and the
    next start says that the last session did not record a normal close.
 
@@ -103,7 +103,7 @@ never written over.
    offer comes again at the next opening.
 5. **Given** the offer, **When** the person chooses "Discard..." and confirms, **Then** the edits are deleted and not offered again. Without the
    confirmation nothing is deleted.
-6. **Given** putting back is refused or fails (a lock, a full disk), **Then** the message says why and the edits are offered again at the next
+6. **Given** a lock or a full disk, **When** the person chooses "Put them back" and it is refused or fails, **Then** the message says why and the edits are offered again at the next
    opening.
 
 ---
@@ -122,6 +122,8 @@ The person opens the song from the start screen, as a recent song, or by startin
    for each opening until the person has decided.
 2. **Given** a song with unsaved edits that is opened read-only, **Then** no offer comes, nothing is changed, and it comes at the next
    opening that can write.
+3. **Given** a window that asks no questions, **When** the song is opened, **Then** the status bar names the kept edits and they stay
+   (FR-006).
 
 ---
 
@@ -146,6 +148,8 @@ The person opens the song from the start screen, as a recent song, or by startin
 - **The edits were stored after all** and the program ended before the kept edit was removed: the newest version holds the same music, so the
   kept edit is removed without an offer.
 - **Several sessions ended with unsaved edits**: each is offered on its own, oldest first.
+- **The program ends after "Put them back" on a new branch** and before the kept edit was removed: the edits are offered once more (so twice
+  in all); nothing is lost.
 - **A kept edit can't be read** (a damaged file): it is named, left where it is, and nothing else is stopped by it.
 - **Kept edits of another song** in the studio's own data folder are not offered for this one.
 - **The version that the edits were made on is gone**: putting back is refused with the reason; "Save as a file..." still works.
@@ -182,7 +186,8 @@ The person opens the song from the start screen, as a recent song, or by startin
   were made on. Otherwise it MUST store them on a new branch from that version. It MUST NOT change or replace any stored version, and locks MUST
   hold as for every edit.
 - **FR-010**: A kept edit MUST be deleted only when its music is stored, when the person takes the edits out with Undo, when the person
-  answers the close question with "Close anyway (discard)", or when the person confirms Discard. A failed or refused choice MUST leave it.
+  answers the close question with "Close anyway (discard)", or when the person confirms Discard. Undo and "Close anyway (discard)" delete only
+  the kept edit of this session; one that an earlier session left stays until its own offer is decided. A failed or refused choice MUST leave it.
 - **FR-011**: A read-only opening MUST NOT offer, change or delete a kept edit.
 - **FR-012**: Nothing MUST be sent, and no provider contacted, by keeping or offering edits.
 - **FR-013**: The public pages that name this behaviour MUST change with it: `docs/guides/professional.md` ("Versions and branches", the

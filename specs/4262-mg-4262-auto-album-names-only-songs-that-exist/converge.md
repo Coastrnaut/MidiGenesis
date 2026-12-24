@@ -1,7 +1,7 @@
 # Converge: MG-4262
 
-By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 7bd3c24eca. **Nothing here was built or run.** "Met" means that the code does it and
-a named test asks for it; the first green run is still owed for every row. "Open" rows cannot be decided by reading.
+By reading, on 2026-12-23, on branch feat/mg-4262-4278-together at 7bd3c24eca. "Met" means that the code does it and a named test asks for it. Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason.
+ "Open" rows cannot be decided by reading.
 
 Short names: `script` = tests/cli/studio/auto_album/album_names_real_songs.cmake (`cli.album_names_real_songs`); `track check` =
 tests/r6/autonomy/album/album_missing_track_check.cpp (`core.r6_album_missing_track`); `panel test` = tests/gui/test_album_loop_panel.cpp

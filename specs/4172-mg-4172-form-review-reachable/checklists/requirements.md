@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 to 004 US1 and US2, FR-005 and 006 SC-003, FR-007 US1-AC3 and US2-AC3, FR-008 to 010 their own check)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: command line, MCP)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): SC-003's "changes 0 bytes of the song folder" has no check; lead 2026-12-23: SC-003 narrowed after the measurement (helper files of SQLite may appear; MG-4427 for the rest); open until T022 has run and a reader has seen the new SC-003)
+- [x] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): SC-003's "changes 0 bytes of the song folder" has no check; lead 2026-12-23: SC-003 narrowed after the measurement (helper files of SQLite may appear; MG-4427 for the rest); open until T022 has run and a reader has seen the new SC-003) -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): core.mg4172_form_review and cli.mg4172_form_review passed in gate 1's log (SC-001 mg4172_form_review_check.cpp:401-406, SC-002 the A B A song, SC-003 form_review_cli.cmake byte and call checks, SC-004 planted copies on both routes)
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes

@@ -13,7 +13,7 @@ each send, and its provider judges requests by the network settings it was built
 ### Session 2026-12-22
 
 - Q: Should any network change end a running composer run, or only one that leaves its provider with other settings? → A: Only when the stored network settings now differ from those the run's provider was built with (FR-001, FR-002).
-- Q: Which dropped routes are retired? → A: The Claude API verb route session dropped by MG-4071 for a network change, and one replaced by buildVerbApiRoute for the same reason; routes dropped for other reasons keep today's behaviour (FR-003).
+- Q: Which dropped routes are retired? → A: The Claude API verb route session dropped by MG-4071 for a network change, and one replaced when the route is built anew for the same reason; routes dropped for other reasons keep today's behaviour (FR-003).
 - Q: Is the composer run's stopped request resent or offered again? → A: No; it ends as cancelled (uncertain, may be charged) and the person starts a new run (FR-001).
 
 ## User Scenarios & Testing *(mandatory)*

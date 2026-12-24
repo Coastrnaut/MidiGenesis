@@ -25,13 +25,13 @@ Task Manager, open the song again: the offer names the edit.
 
 Patch files in `C:/GIT/MidiGenesis-tmp/spec-handover/`, each applied alone on the finished branch:
 
-| Patch | Fault | Must fail |
-|---|---|---|
-| `planted-4370-normal-and-nothing-kept.patch` | nothing is kept at the session's end and the close is normal | `core.mg4370_kept_edits`, `ac01_waiting_edit_kept` |
-| `planted-4370-failed-close-normal.patch` | the close after a failed save is normal because the edit is kept | `core.mg4370_kept_edits` |
-| `planted-4370-no-write-while-working.patch` | written only at the session's end | `ac01_crash_kept`, and the slots that begin with a crash (`ac02_*`, `ac03_normal_close`) |
-| `planted-4370-asks-after-the-signal.patch` | the closing window asks after Windows' signal | `ac01_waiting_edit_kept`, `ac01_failed_save_kept` |
-| `planted-4370-offer-only-at-start.patch` | the offer only for the program's start | `ac02_offer_every_door`, `ac02_choices` (it uses the start screen's door) |
-| `planted-4370-over-newer-version.patch` | put back on top of the newest version | `ac02_newer_version_untouched`, `ac01_refused_edit_kept`, `ac01_waiting_edit_kept` |
-| `planted-4370-discard-unasked.patch` | Discard deletes without asking | `ac02_choices` |
-| `planted-4370-file-stays.patch` | the file stays after the edits were saved or taken out | `ac03_normal_close` |
+| Patch | Fault | Must fail | Rule |
+|---|---|---|---|
+| `planted-4370-normal-and-nothing-kept.patch` | nothing is kept at the session's end and the close is normal | `core.mg4370_kept_edits`, `ac01_waiting_edit_kept` | FR-002, FR-005 |
+| `planted-4370-failed-close-normal.patch` | the close after a failed save is normal because the edit is kept | `core.mg4370_kept_edits` | FR-005 |
+| `planted-4370-no-write-while-working.patch` | written only at the session's end | `ac01_crash_kept`, and the slots that begin with a crash (`ac02_*`, `ac03_normal_close`) | FR-001 |
+| `planted-4370-asks-after-the-signal.patch` | the closing window asks after Windows' signal | `ac01_waiting_edit_kept`, `ac01_failed_save_kept` | FR-002 |
+| `planted-4370-offer-only-at-start.patch` | the offer only for the program's start | `ac02_offer_every_door`, `ac02_choices` (it uses the start screen's door) | FR-006 |
+| `planted-4370-over-newer-version.patch` | put back on top of the newest version | `ac02_newer_version_untouched`, `ac01_refused_edit_kept`, `ac01_waiting_edit_kept` | FR-009 |
+| `planted-4370-discard-unasked.patch` | Discard deletes without asking | `ac02_choices` | FR-008 |
+| `planted-4370-file-stays.patch` | the file stays after the edits were saved or taken out | `ac03_normal_close` | FR-010 |

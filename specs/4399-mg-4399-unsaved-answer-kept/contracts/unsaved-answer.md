@@ -34,7 +34,8 @@ running." or "The studio closes when the AI request has stopped."
 | 7 | close, nothing unsaved | no question | closingSavesFirst |
 | 8 | the answer brought no change | nothing said to be listed or saved | nothingToList |
 | 9 | close, another branch shown, or no song folder | the question comes | closingAsksWithoutAPlaceToSave |
-| 10 | start with an unsaved answer | refused, nothing sent, answer listed | startKeepsTheAnswer |
+| 10 | start with an unsaved answer, song folder | one more try; when it fails, refused, nothing sent, answer listed | startKeepsTheAnswer |
+| 10b | start with an unsaved answer, no song folder or read-only | asked first: Go back (default), Save as..., Discard the answer (MG-4441) | (MG-4441) |
 | 11 | close during a run, song folder, tools on | no question for a stand-in; the answer is listed on reopening | closingDuringARun |
 | 12 | close during a run, no song folder, tools on or off | the question comes; Go back leaves the run going | closingDuringARun |
 | 13 | close during a paid request | "The AI is still working"; stop closes the window when the run has ended, after the question about an answer that had arrived | closingDuringAPaidRequest |

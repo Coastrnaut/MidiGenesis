@@ -9,7 +9,7 @@
 
 The workspace has a full check of its history (the version graph and each version's commit record,
 WorkspaceService::verifyGraph, service.cpp:1111), but only tests call it. `midigenesis_ws validate` (ws_cli.cpp
-validate), `health` and the write guard of the writing commands (guardIntegrity, used by command, import, reimport,
+validate), `health` and the write guard of the writing commands (guardIntegrity, used by command, reimport,
 reference, compose, merge and promote) read only the database's own integrity and the stored objects. A changed byte in
 a version's commit record that keeps the JSON valid (for example one letter of `"base_revision"`) passes all three:
 validate prints "no problems found", health says the song can be saved, and the writing commands write on top of it.

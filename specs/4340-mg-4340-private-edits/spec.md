@@ -14,7 +14,7 @@ Words, codes and rules are in [MG-4303](../4303-mg-4303-private-marks/spec.md).
 
 ### Session 2026-12-23
 
-- Q: How is a copy recognised? → A: By the music: new notes that repeat at least three notes of a marked part with the same steps and rhythm, also at another pitch. A whole marked part with fewer than three notes is recognised as well.
+- Q: How is a copy recognised? → A: By the music: new notes that repeat at least three notes of a marked part with the same steps and rhythm, also at another pitch. A whole marked part with fewer than three notes is recognised as well, and so is every result of an offline variation of marked music, whatever it changed.
 - Q: What happens when it isn't certain whether something is a copy? → A: It is marked. A mark too many can be removed; a mark too few can't be taken back.
 - Q: Does an export leave anything out? → A: No. MIDI, sheet music and audio are complete and a message says that they hold private parts. Chart and plan text also gets a fixed line that MidiGenesis recognises.
 - Q: What about a MIDI file made from a marked song that comes back in? → A: A MIDI file can't carry the mark. An import over a song with marks asks; a new song from a MIDI file has no mark, and the guide says so.
@@ -47,6 +47,7 @@ A person marks bars 9 to 12, inserts two bars before them, and copies the part t
 1. **Given** a marked song, **When** chart or plan text is written, printed or formatted again, **Then** it holds the fixed line.
 2. **Given** a marked song, **When** MIDI, sheet music or audio is written, **Then** the file is complete and the person reads that it holds private parts.
 3. **Given** an older version without the mark, **When** it is exported or saved as a song of its own, **Then** the present marks count.
+4. **Given** a marked song, **When** a MIDI file is imported over it and the question whether the result is private gets no answer, **Then** the import stops and the song is unchanged (FR-006).
 
 ### User Story 3 - An AI answer can't change a marked part (Priority: P1)
 

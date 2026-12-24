@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): SC-003 said 0 changed conditions, but privacy_summary.cpp:43-46 adds a case for no provider; SC-003 now names that condition (lead 2026-12-23: say which conditions change); open for a second look
 - [ ] No implementation details leak into specification
 
 ## Notes

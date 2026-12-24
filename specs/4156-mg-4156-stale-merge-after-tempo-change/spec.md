@@ -57,7 +57,7 @@ refused with a conflict that names both tempos, nothing is stored, and the propo
 
 1. **Given** the proposal and main both changed the tempo to different values, **When** the person accepts with
    `--merge-stale`, **Then** the accept is refused as a conflict (exit 7), the message names the tempo of the song and
-   the tempo of the proposal and says what the person can do (accept on the newest version to keep the song's tempo; accept there and then change the song's tempo to the proposal's to take that one; the merge window has no tempo choice), nothing is stored, and the refusal is recorded once.
+   the tempo of the proposal and says what the person can do (accept on the newest version to keep the song's tempo; accept there and then change the song's tempo to the proposal's to take that one). The merge window has no tempo choice, so the message does not name it. Nothing is stored, and the refusal is recorded once.
 2. **Given** the proposal and main changed the tempo to the same value, **When** the person accepts, **Then** there is
    nothing to choose and the proposal is merged.
 3. **Given** only the proposal changed the tempo, **When** the person accepts, **Then** the merge takes the proposal's
@@ -135,7 +135,7 @@ the head, and a note naming `--merge-stale --base A --dry-run`.
   per minute, each with the fewest decimals, up to 6, that give the stored tempo again when typed in: at the start of the
   song and at every later change with its bar (beat and tick when it is not on the bar line), in the song's bars. More than
   8 later changes are counted after the eighth, and the first place where the two versions differ is named. The message
-  says what the person can do (accept on the newest version to keep the song's tempo; accept there and then change the song's tempo to the proposal's to take that one; the merge window has no tempo choice), and each way it names MUST work without a second refusal; nothing is stored and the refusal is recorded as other refusals are.
+  says what the person can do (accept on the newest version to keep the song's tempo; accept there and then change the song's tempo to the proposal's to take that one); the merge window has no tempo choice, so the message does not name it. Each way it names MUST work without a second refusal; nothing is stored and the refusal is recorded as other refusals are.
 - **FR-004**: A change of metre MUST still refuse the proposal with `ws.proposal.context_stale`, naming the metre and its
   bars; a tempo change alongside it MUST NOT be named as the reason.
 - **FR-005**: `studio proposals check` MUST give the same verdict as the accept with `--merge-stale` for each proposal

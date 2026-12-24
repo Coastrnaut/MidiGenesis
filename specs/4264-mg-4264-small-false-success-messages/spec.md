@@ -142,8 +142,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
   names, the names MUST be added.
 - **FR-003**: Building a song from a source MUST name every part that a section lists and that has no note there, with the code
   `arrangement.role_missing`, the section, the part and the reason.
-- **FR-004**: `studio song create` MUST list the words of the request that had no effect, when the built-in planner made the plan. It uses the same
-  rule as the two commands that already do this.
+- **FR-004**: `studio song create` MUST list the words of the request that had no effect, when the built-in planner made the plan (a word has no effect when the planner reads the same
+  request without it). It uses the same rule as the two commands that already do this.
 - **FR-005**: `mgl fill` MUST say, when it wrote a plan file that does not hold the fill, that this is so and where the fill is. Its help says it too.
 - **FR-006**: Reading a score MUST list every part that the score names and that has no music (it is not in the file, or it has no bar), as something
   that was not read.
@@ -170,8 +170,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 ## Assumptions
 
 - Success stays success: the commands did what they can, and the exit code does not change.
-- Not in this feature: the read-back of what `studio song create` understood, with values and sources (MG-3857). A word for an instrument that the
-  program knows, but that the style of the song does not play, is not listed; that belongs to that read-back.
+- Not in this feature: the read-back of what `studio song create` understood, with values and sources (MG-3857). A word that the built-in planner reads as a
+  part (for example `strings`), but that the style of the song does not play, is not listed; that belongs to that read-back.
 - Not in this feature: the warnings of a compiled text that `studio album add-track --song` passes on (MG-4262). This feature adds only the tracks
   left out of a MIDI file.
 - Not in this feature: the other findings about an arrangement (`arrangement.truncated` and so on), which the program makes sure of itself.

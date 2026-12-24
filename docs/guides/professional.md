@@ -152,7 +152,8 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   main. The same command goes back to main.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
-  value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
+  value. The result is one version with both branches as parents, or with only the current one when something stays behind;
+  locks are respected. Two answers that are fine alone
   but would change locked music together are refused; then nothing is changed, and you choose again. Tracks and notes
   that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
 - **Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; undo

@@ -99,7 +99,8 @@ A person opens the AI settings and reads **What is sent and to whom**. No AI pro
 - **SC-001**: 2 of 2 tooltips name the exception and the way to stop such a batch.
 - **SC-002**: 0 tooltips of the list say "nothing leaves this computer".
 - **SC-004**: 0 sentences on the page without a provider say "nothing leaves this computer"; 1 sentence names what the page does not cover.
-- **SC-003**: Only texts change: 0 changed conditions or calls in the program.
+- **SC-003**: Only texts change, and one condition: the privacy summary has a case of its own when no provider is chosen
+  (Offline), with its two sentences. 0 changed conditions or calls in what is sent, stopped or refused.
 
 ## Assumptions
 

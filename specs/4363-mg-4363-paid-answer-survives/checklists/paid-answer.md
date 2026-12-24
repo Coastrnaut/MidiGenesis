@@ -11,45 +11,45 @@ once and no resend, exit codes, output format, the `--out` pre-check, a failed s
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does a requirement cover each of the 15 paths of mg4363-paths.md (exceptions, early returns, failed writes, a full disk, with and without `--json`)? [Completeness, Spec §FR-001..FR-013]
-- [ ] CHK002 Are the request runner's callers (studio script, the album panel) covered as well as the command line? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is a repair conversation (turn 0 refused, turn 1 fails) covered, including which replies are shown and in what order? [Completeness, Spec §Edge Cases, §FR-002]
-- [ ] CHK004 Is the case "the plan was kept, then a later step fails" specified, including how the draft is named? [Completeness, Spec §FR-013]
-- [ ] CHK005 Is the success path after an announced fallback that followed a text reply specified, so that no success path loses an answer? [Gap, Plan §Design 4]
+- [ ] CHK001 Does a requirement cover each of the 15 paths of mg4363-paths.md (exceptions, early returns, failed writes, a full disk, with and without `--json`)? [Completeness, Spec §FR-001..FR-013] -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the list of 15 paths is outside the repository (a work folder SS may not read); the spec lists the 5 groups
+- [x] CHK002 Are the request runner's callers (studio script, the album panel) covered as well as the command line? [Completeness, Spec §FR-001] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:44-46 and FR-001 spec.md:185-187 name the command-line runner and the request runner (studio script, album panel).
+- [x] CHK003 Is a repair conversation (turn 0 refused, turn 1 fails) covered, including which replies are shown and in what order? [Completeness, Spec §Edge Cases, §FR-002] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:153-159 and FR-002: `received` is the last, `received_earlier` the ones before it in turn order, one pair of marker lines each.
+- [x] CHK004 Is the case "the plan was kept, then a later step fails" specified, including how the draft is named? [Completeness, Spec §FR-013] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:162-163 and FR-013 (247-248): `draft` in the result or one sentence on standard error.
+- [x] CHK005 Is the success path after an announced fallback that followed a text reply specified, so that no success path loses an answer? [Gap, Plan §Design 4] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-002 spec.md:196-200: the success after an announced fallback returns the reply as `received`; no other reply is missing from a success.
 
 ## Requirement Clarity
 
-- [ ] CHK006 Are "seen" and "kept" defined precisely enough to decide, for every ending, whether a reply must be shown? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Are the marker lines given word for word for each kind of reply (cut, cut without text, whole, prose)? [Clarity, Spec §FR-003, Contract]
-- [ ] CHK008 Is `usable` defined for each kind of reply? [Clarity, Spec §Clarifications, §FR-002]
-- [ ] CHK009 Is the sentence for a failed standard output given word for word, with and without a reply to name? [Clarity, Spec §FR-011]
-- [ ] CHK010 Is "the `--out` place is checked before the send" spelled out as named checks with their codes and exit codes? [Clarity, Spec §FR-006]
+- [ ] CHK006 Are "seen" and "kept" defined precisely enough to decide, for every ending, whether a reply must be shown? [Clarity, Spec §Clarifications] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): "seen" needed standard output, which the request runner does not have; the clarification now defines it there as handed to the caller (lead 2026-12-23); open for a second look
+- [x] CHK007 Are the marker lines given word for word for each kind of reply (cut, cut without text, whole, prose)? [Clarity, Spec §FR-003, Contract] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-003 spec.md:207-211 gives whole, prose and refused word for word; contracts/studio-output.md:21-27 gives cut and cut without text.
+- [x] CHK008 Is `usable` defined for each kind of reply? [Clarity, Spec §Clarifications, §FR-002] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:61-65 and 194-196 cover whole, cut, prose and refused; a broken-off part is false (188-189).
+- [x] CHK009 Is the sentence for a failed standard output given word for word, with and without a reply to name? [Clarity, Spec §FR-011] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-011 spec.md:240-244, both forms word for word.
+- [x] CHK010 Is "the `--out` place is checked before the send" spelled out as named checks with their codes and exit codes? [Clarity, Spec §FR-006] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-006 spec.md:219-223: five checks with their codes and exits 3 and 7.
 
 ## Requirement Consistency
 
-- [ ] CHK011 Does the `--json` shape keep MG-4205's `received` object byte for byte (plus `usable`), with the text in one named field only? [Consistency, Spec §FR-002, Contract]
-- [ ] CHK012 Is the changed prose expectation of MG-4205 named as an amendment in MG-4205's folder rather than an edit of its gated spec? [Consistency, Spec §FR-008, Plan §Project Structure]
-- [ ] CHK013 Do FR-010 (which reruns refuse) and the lead's rule (c) agree, and is the rerun after a shown reply stated as unchanged? [Consistency, Spec §FR-010]
-- [ ] CHK014 Are the exit codes of FR-005, FR-006, FR-007, FR-008 and FR-011 consistent with the studio exit table (1, 3, 7, 10)? [Consistency]
+- [x] CHK011 Does the `--json` shape keep MG-4205's `received` object byte for byte (plus `usable`), with the text in one named field only? [Consistency, Spec §FR-002, Contract] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-002 spec.md:190-194 ("stay as they are, with `usable: false` added", "never as loose text"); contracts/studio-output.md:8-11.
+- [x] CHK012 Is the changed prose expectation of MG-4205 named as an amendment in MG-4205's folder rather than an edit of its gated spec? [Consistency, Spec §FR-008, Plan §Project Structure] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-008 spec.md:230-231; specs/4205 amendments/001.md exists and names MG-4363.
+- [x] CHK013 Do FR-010 (which reruns refuse) and the lead's rule (c) agree, and is the rerun after a shown reply stated as unchanged? [Consistency, Spec §FR-010] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-010 spec.md:234-239: refused, says why, names the way on; a rerun after a shown and closed reply "is asked again, as today" (also spec.md:56-60).
+- [x] CHK014 Are the exit codes of FR-005, FR-006, FR-007, FR-008 and FR-011 consistent with the studio exit table (1, 3, 7, 10)? [Consistency] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): 1, 3, 7 and 10 in FR-005 to FR-008 and FR-011 are the table's internal, file, refused and provider values (include/midigenesis exit codes 1, 3, 7, 10).
 
 ## Privacy and Money
 
-- [ ] CHK015 Is it stated that no file (the run file included) and no song record gets the raw text, only stop reason, length and SHA-256? [Coverage, Spec §FR-004]
-- [ ] CHK016 Is it stated that no part of the text goes to standard error on any path, the failed-output sentence included? [Coverage, Spec §FR-004, §FR-011]
-- [ ] CHK017 Is "booked once" defined for the case where the settle itself can't be written? [Clarity, Spec §FR-012]
-- [ ] CHK018 Is it stated that no error path reserves, sends or settles again, and that a rerun of song create sends nothing for a reply not taken up? [Coverage, Spec §FR-010, §FR-012]
+- [x] CHK015 Is it stated that no file (the run file included) and no song record gets the raw text, only stop reason, length and SHA-256? [Coverage, Spec §FR-004] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-004 spec.md:212-213, the `--out` run file named.
+- [x] CHK016 Is it stated that no part of the text goes to standard error on any path, the failed-output sentence included? [Coverage, Spec §FR-004, §FR-011] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-004 spec.md:213-214 and spec.md:148 ("holds no part of the text").
+- [x] CHK017 Is "booked once" defined for the case where the settle itself can't be written? [Clarity, Spec §FR-012] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-012 spec.md:245-246: the attempt stays at its reservation, with today's warning.
+- [x] CHK018 Is it stated that no error path reserves, sends or settles again, and that a rerun of song create sends nothing for a reply not taken up? [Coverage, Spec §FR-010, §FR-012] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-012 spec.md:246 and FR-010 spec.md:234.
 
 ## Scope and Assumptions
 
-- [ ] CHK019 Is the scope bounded so that other commands using the same dispatch (album bible, critique, auto) are not changed? [Scope, Spec §Clarifications]
-- [ ] CHK020 Is the assumption that no registered experiment reads these outputs stated, with the stop rule if one does? [Assumption, Spec §Assumptions, Plan §Risks]
-- [ ] CHK021 Is the edge case "standard error fails too" stated with its outcome? [Edge Case, Spec §Edge Cases]
+- [x] CHK019 Is the scope bounded so that other commands using the same dispatch (album bible, critique, auto) are not changed? [Scope, Spec §Clarifications] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:46 (album bible, critique, auto not changed) and 52-55 (only the output check holds for every command).
+- [ ] CHK020 Is the assumption that no registered experiment reads these outputs stated, with the stop rule if one does? [Assumption, Spec §Assumptions, Plan §Risks] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): the assumption was not true (tools/evidence/entries/e14.cpp:227-242 reads the error and exit code); now names e14 and that none of the three changes; open for a second look
+- [x] CHK021 Is the edge case "standard error fails too" stated with its outcome? [Edge Case, Spec §Edge Cases] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:166.
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK022 Can SC-001 be measured objectively (every write swept, with the count of runs that ended after the send reported)? [Measurability, Spec §SC-001]
-- [ ] CHK023 Does each user story name its independent test, and does each FR map to a test mode with a planted fault? [Traceability, Spec §User Stories]
-- [ ] CHK024 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
+- [x] CHK022 Can SC-001 be measured objectively (every write swept, with the count of runs that ended after the send reported)? [Measurability, Spec §SC-001] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001 spec.md:261-263 names the sweep and its five kinds; quickstart.md:8-9 prints the writes swept and the runs that ended after the send.
+- [ ] CHK023 Does each user story name its independent test, and does each FR map to a test mode with a planted fault? [Traceability, Spec §User Stories] -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-014 had no test mode and the spec did not say so; FR-014 now says it is checked by reading; open for a second look
+- [x] CHK024 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap] -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-014 names docs/cli/README.md; its lines 3661-3675 and 5317-5342 say what is shown, the check of `--out` and the failed standard output.
 
 ## Notes
 

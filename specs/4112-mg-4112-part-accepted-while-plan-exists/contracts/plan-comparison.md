@@ -13,6 +13,7 @@ studio window's Promote candidate and Merge from branch (all through the selecti
 4. Locks (`ws.merge.locked`, `ws.service.locked`) and stale bases (`ws.service.stale`, exit 7) are refused as today.
 5. A dry run reports the same result and writes nothing.
 6. The result has the target's plan and the target's locks. A lock that only the incoming side has is not taken over; it
-   stands in `left_out` as `region_lock:<id>` with `lock_not_merged`.
+   stands in `left_out` as `region_lock:<id>` for bars, `lock:<kind>:<id>` for a track, section, chord or note, with
+   `lock_not_merged`.
 7. Locking bars leaves the plan attached. `studio plan apply` of a plan that leaves the locked bars as they are needs no
-   `--replace`; one that would change them is refused with `ws.service.locked` (exit 7), the lock named, nothing written.
+   `--replace` when the song's plan is attached, no note was edited by hand and no words are fitted to the melody (MG-4123); one that would change them is refused with `ws.service.locked` (exit 7), the lock named, nothing written.

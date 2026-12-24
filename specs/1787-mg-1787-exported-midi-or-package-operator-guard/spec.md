@@ -11,8 +11,7 @@ not match the file extension: a mismatched extension exits 2 and the target is a
 `backlog.cap_0300.ac01_refuse_export_format_not_matching_fi` (fail, planted `cli-ws-export-output`: the refuse step is skipped,
 so "mismatched extension exits 2; target absent" does not hold).
 
-Context found in the code: `midigenesis_ws export DIR --out FILE [--format mid|mgproj|json|archive]` (src/cli_ws/ws_cli.cpp
-`cmdExport`) guesses the format from the extension when `--format` is missing, and refuses an archive whose name does not end
+Context found in the code: `midigenesis_ws export DIR --out FILE [--format mid|mgproj|json|archive]` guesses the format from the extension when `--format` is missing, and refuses an archive whose name does not end
 with `.mgarchive`. With `--format mid --out song.mgproj` it writes MIDI bytes into a file named `.mgproj` today.
 
 ## Clarifications

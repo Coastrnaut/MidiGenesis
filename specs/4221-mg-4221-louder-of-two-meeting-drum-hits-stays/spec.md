@@ -66,6 +66,9 @@ with the line; each MIDI holds the loud hit there, once.
    SEEDs, **Then** the TAKE note stays with its exact start, length and loudness, and the pattern hit is gone.
 6. **Given** two notes of the same pitch at the same place on a bass lane, **When** the chart is built with and without the
    line, **Then** the MIDI is the same.
+7. **Given** `HITS softer`, **When** the chart is checked, **Then** it is refused with an error that names `louder` (FR-001).
+8. **Given** a reply in several parts whose first part has `HITS louder` above `SONG`, **When** the parts are joined, **Then** the line
+   is in the joined chart (FR-010).
 
 ---
 
@@ -144,7 +147,7 @@ and both lines; the number of steps equals the number of loud hits missing in th
 - **FR-007**: The note MUST NOT change `accepted`, the counts of errors and warnings, an exit code, `midi-export: warnings=` or
   the `--strict-warnings` result, and no metric result of an existing chart may change. On a CHART 1 chart the note stays out of
   `raw_notes` and `source_notes` of `studio chart check-corpus`, as MG-4187's do, so a recorded table keeps its bytes; its
-  `marks_notes` counts it.
+  `marks_notes` counts it. The CHART never reads the note. The same rules hold for the planned remark on a skipped LAYER (MG-4187).
 - **FR-008**: The check's rules MUST get new versions for every chart version, with and without a filled drum row. A record
   under each older version MUST be proved by that version: without this note, and with `HITS` read as the unknown line it was.
   An unknown version MUST be refused by name. Stored results MUST NOT be rewritten.
@@ -177,6 +180,8 @@ and both lines; the number of steps equals the number of loud hits missing in th
 - **SC-005**: For 20 SEEDs the steps listed by the note equal the loud hits missing in the MIDI of the same SEED (0 differences).
 - **SC-006**: A record under each of the 12 older and 6 new rules versions is proved again without a difference.
 - **SC-007**: No song sheet, request text or frozen hash changes (byte comparison).
+- **SC-008**: Every joined reply of the test whose first part has `HITS louder` and a `CHART` line above `SONG` keeps both lines in the
+  joined chart (100%).
 
 ## Assumptions
 
@@ -184,6 +189,8 @@ and both lines; the number of steps equals the number of loud hits missing in th
   the note counts any difference and so will find more.
 - The archive comparison of SC-004 needs real songs. It is run outside the repository with the built program, and only counts are kept.
 - "Same written step" in the ledger's AC-1 is read as research's "same place after swing and `late=`".
-- The locked CHART r2 cannot read a song with the line; it is reported there as "not measured". Changing the lock is a separate decision.
+- The locked CHART r2 cannot read a song with the line; it is reported there as "not measured". Nobody removes the line or takes another
+  program to get a value. Changing the lock is a separate decision.
+- A chart refused by chance when a TAKE note meets a same-pitch note after it (research's second ruling) is MG-4301's, not this feature's.
 - Base: MG-4187 at its merged tip (rules versions up to `/15`; merged here at 1d05aa6fd3); this feature reaches main only after
   MG-4187 or together with it.

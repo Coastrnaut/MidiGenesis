@@ -40,7 +40,7 @@ text, so the person must see the new text and decide again before anything is se
 1. **Given** a stored consent for this song, version and model whose fingerprint belongs to another text, **When** the person presses **Send**,
    **Then** the consent question with today's text appears before anything is started.
 2. **Given** the same, **When** the person refuses, **Then** nothing is started and nothing is sent, and the next **Send** asks again.
-3. **Given** the same, **When** the person allows it, **Then** the send goes on, and the next **Send** for this song does not ask.
+3. **Given** the same, **When** the person allows it, **Then** the yes is stored; once the usage is shown, the next **Send** sends and does not ask.
 4. **Given** a stored consent without a fingerprint, **When** the person presses **Send**, **Then** the question appears as in scenario 1.
 
 ---
@@ -115,6 +115,8 @@ The send itself checks the consent too, not only the window.
 - **SC-001**: After a change of the text, 100% of the first sends for each song ask with the new text; 0 are sent on an old yes.
 - **SC-002**: With an unchanged text, 0 further questions after the first yes, also after a restart.
 - **SC-003**: 0 program starts and 0 sends after a refusal.
+- **SC-004**: This feature alone changes 0 bytes of the consent text (FR-008); 0 tests start the real program or reach a
+  provider (FR-011).
 
 ## Assumptions
 

@@ -78,6 +78,8 @@ false, each one bar long.
    segment with `chord` null and `chord_tone` null (not judged), matching `uncovered_ticks`.
 3. **Given** any song, **When** the person runs `studio adherence` without `--segments`, **Then** the output is byte
    for byte what it is today.
+4. **Given** no plan, **When** an assistant calls `evaluate.adherence` with `segments` true, **Then** it is refused with
+   `mcp.evaluate.brief` (FR-005).
 
 ### User Story 2 - Count and duration side by side (Priority: P1)
 
@@ -113,10 +115,12 @@ false, each one bar long.
   every chord start or end inside it), with track, track_index, note index, pitch, start, end, ticks, chord {symbol,
   start} (null when none) and chord_tone (null when no chord).
 - **FR-002**: With `--segments`, each track MUST also carry `span_chord_tone_count` = chord-tone segments / covered
-  segments (null when nothing is covered) and `track_index`, and the text output MUST give the outcome and one line per track with
+  segments (null when nothing is covered), beside `span_chord_tone_time` (MG-2039) = ticks on chord tones / covered ticks (null
+  when nothing is covered) and `track_index`, and the text output MUST give the outcome and one line per track with
   the segment count and both shares (Clarifications Q4 and session 2026-12-23).
 - **FR-003**: The segments MUST add up to the existing totals: the ticks of covered chord-tone segments equal
-  `chordToneTicks`, of covered segments `coveredTicks`, of uncovered segments `uncoveredTicks` (MG-2039).
+  the ticks on chord tones, of covered segments the covered ticks, of uncovered segments the uncovered ticks of MG-2039
+  (`uncovered_ticks` in the output).
 - **FR-004**: Without `--segments` the output of `studio adherence` and of MCP `evaluate.adherence` MUST be unchanged;
   the onset values, the 0.5 line and the frozen E29 reading MUST NOT change.
 - **FR-005**: MCP `evaluate.adherence` MUST accept `segments` (boolean) with the same effect on `instrument`; `segments`

@@ -74,7 +74,7 @@ A task is ticked only when a test result shows it.
 - [X] T010 How bars are counted, the version, and what the rule doesn't show, in docs/cli/README.md (FR-011)
 - [X] T011 core.factory_run, core.factory_interleave, core.factory_seam_damage, core.factory_songs, cli.factory_from_cell and cli.factory_cli_route pass (tests/core_standalone, tests/cli)
 - [x] T022 What the rule doesn't see when the `BAR` line stands, version 3 and its readers, and the line with the finished songs, in docs/cli/README.md (FR-011, FR-014, FR-016); docs.jargon passes
-- [ ] T012 The product guards pass on the branch or on the batch that takes it (tests/gate_scope.cmake)
+- [X] T012 The product guards pass on the branch or on the batch that takes it (tests/gate_scope.cmake) **Result**: product guards: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: 4,764 tests, 0 failed (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv))
 - [ ] T013 Research repeats its test on the 3 real songs with the shared build; the result is named here, no text of a song (SC-005), specs/4250-mg-4250-complete-joined-songs-are-not-held/tasks.md
 
 ## Dependencies

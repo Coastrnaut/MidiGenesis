@@ -33,7 +33,7 @@ Resolved with documented defaults (autonomous run; the lead's defaults of 2026-1
 
 Second round, after the code of T016, T020, T025 and T038 to T046 (documented defaults; reversible; the lead may overrule):
 
-- Q: Do a portable archive, a backup and the canonical JSON output hold the memory of decided items? → A: Yes. Archive and backup hold every stored version unchanged, and the canonical JSON is the stored version byte for byte (its hash names the version). It is only version ids, item names and hashes. Project files and export folders leave it out.
+- Q: Do a portable archive, a backup and the canonical JSON output hold the memory of decided items? → A: Yes. Archive and backup hold every stored version unchanged, and the canonical JSON is the stored version byte for byte (its hash names the version). It is only version ids, item names and numbers. Project files and export folders leave it out.
 - Q: Does leaving an item out again hold after a merge that completes the draft? → A: Yes. An item that an earlier limited merge left behind and the person leaves out again counts as decided, also when that later merge is recorded as complete; it is asked again only when the draft changes it.
 - Q: What do a merge of the song back into its draft, and an undone limited merge, do to the rest? → A: Neither loses anything. A merge of the song into the draft keeps the draft's left-over changes; after an undo the parts that merge took no longer count as taken, and a later merge brings all.
 - Q: What does the cleanup do when it cannot tell whether a draft still has something left over? → A: It protects the draft with the reason `rest_unknown`, exactly as with a known rest.
@@ -112,8 +112,8 @@ reason `outside_scope`; `--track 99` and `--bars 90-95` are refused with a reaso
    names every changed note of track 2 (by track and bars) with `outside_scope`, never an empty list.
 2. **Given** the same draft in the window with "Active track only", **When** the person prepares the merge, **Then** the
    window's status names what stays in the draft.
-3. **Given** a track id or bars that the song does not have, **When** the person merges with that scope, **Then** the
-   merge is refused, names the track or bars that do not exist, and writes nothing.
+3. **Given** a track id or bars that neither song has, **When** the person merges with that scope, **Then** the
+   merge is refused, names the track or bars that do not exist in either song, and writes nothing.
 
 ---
 
@@ -231,7 +231,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **FR-004**: The preview and the reply of a limited merge, and the merge window, MUST name what stays in the draft (each
   change outside the scope by track and bars) with the reason `outside_scope`; an empty left-out list while a change
   stays behind is a fault.
-- **FR-005**: A merge whose track or bars do not exist in the song MUST be refused with a reason naming them, before
+- **FR-005**: A merge whose track or bars do not exist in either song MUST be refused with a reason naming them, before
   anything is written. (`--track 99` is already refused since batch Q as taking nothing; only its reason is corrected.)
 - **FR-014**: The refusal of a merge that takes nothing (`ws.merge.nothing_taken`, MG-4159) MUST name the changes outside
   the scope, notes included; it MUST NOT say "it has no change for this target" while the draft has changes outside the
@@ -306,6 +306,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   merges of main into the draft and a last whole merge, 0 notes or tracks of either side are missing without being asked or
   named as left behind, 0 later changes of the target are overwritten without a question, and the finished merge is offered 0
   times again; in under a minute (the test is stopped after 60 seconds).
+- **SC-010**: A song written with this rule opens and merges in the last version of the program before it (1 of 1).
 
 ## Assumptions
 
@@ -313,5 +314,6 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   limited merge is complete when it takes and asks everything that the whole-song merge would.
 - The partial acceptance of a candidate (MG-508) already records one parent; it writes no record of its own, so a part that the
   person set back on the target afterwards is taken again by a later whole merge and named in `taken`.
+- MG-3559's list of merged numbers stays; this feature adds its own memory beside it.
 - The collaborative mode merges whole songs and is unchanged.
 - No owner decision is needed: the storage rule was approved by the lead (2026-12-23).

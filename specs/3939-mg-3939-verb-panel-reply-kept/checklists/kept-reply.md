@@ -57,7 +57,7 @@
   - Assumptions, first point: out, except that its text is saved.
 - [x] CHK017 Is it stated how long saved replies stay? [Assumption, Spec §Assumptions]
   - Assumptions, last point: no end date, deleted by the person.
-- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
+- [x] CHK018 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): amendments/001.md:186-187 names ai-composer.md and privacy-security.md, both say it (note: contracts/kept-reply.md keeps the old question words that MG-4260 FR-016 replaced)
 
 ## Notes
 

@@ -163,7 +163,7 @@ every run (117 folders named `r7_e04_old_...` and alike on 2026-12-23).
   with a protected name stay unopened, the rest goes, and the output says so.
 - **FR-014**: `MG_KEEP_TEMP=1`, `MG_GATE_PRUNE_TEMP=0` and `-DGATE_PRUNE_TEMP=OFF` MUST switch off the removal of
   earlier gates' folders as they do for old entries today; `MG_KEEP_TEMP=1` also keeps the gate's own folder.
-- **FR-015**: The comparison tests of E04, E50, E56 and E58 MUST remove the folder of the old side in every case.
+- **FR-015**: The comparison tests of E04, E50, E56 and E58 MUST remove the folder of the old side in every case, also with `MG_KEEP_TEMP=1`.
 - **FR-016**: The build guide MUST describe the run folders, what is removed when, and how to keep a folder.
 
 ### Key Entities
@@ -186,10 +186,12 @@ every run (117 folders named `r7_e04_old_...` and alike on 2026-12-23).
 
 ## Assumptions
 
-- All registered C++ test programs run through the test runners (one shared start routine), so one place is enough.
+- All programs of the three test runners share one start routine, so one place is enough. C++ tests with a main of their own
+  (tests/evidence, for example tests/evidence/harmonise/test_harmonise.cpp) are not covered and stay as today.
 - Python tests that are killed are covered by the gate's run folder; outside a gate they stay as today.
 - Folders made before this feature are not touched by it: the old entries that begin with `mg` go with the gate's 24 hour
   rule, the 117 old `r7_...` folders need one removal by hand, which the report names.
 - `governance.temp_leak` keeps counting what a test leaves in its temporary folder; for programs of the test runners it now
-  checks the shared removal instead of each test's own.
+  checks the shared removal instead of each test's own. This changes MG-1199: the extended check gets four more subjects, and a
+  file left by a program of the runners is removed instead of reported (MG-1199 amendments/001.md).
 - The build guide (docs/guides/build.md, "Tests under load") is the public page that names this behaviour, and it changes.

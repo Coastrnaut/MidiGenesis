@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] Requirements are testable and unambiguous -> wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): FR-003, the edge case and the contract left out `unsupported_mode`, and the US2 sc. 2 example has no tie; second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look
+- [x] Requirements are testable and unambiguous -> wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): FR-003, the edge case and the contract left out `unsupported_mode`, and the US2 sc. 2 example has no tie; second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-003 spec.md:125-128, the edge case at 114-115 and contracts/cadence-not-applicable.md:6-8 now agree on `unsupported_mode`, and the example of US2/2 is a real tie.
 - [x] Success criteria are measurable (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] Success criteria are technology-agnostic (no implementation details) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f
 - [x] All acceptance scenarios are defined (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] User scenarios cover primary flows (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001..003 met by four backlog.mg_4191.* tests passed in gate 1; SC-004 (planted faults) in no readable log, T011 open
 - [x] No implementation details leak into specification (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Notes

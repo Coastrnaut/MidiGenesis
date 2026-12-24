@@ -29,7 +29,7 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Where are the answers really stored? → A: In the program's data folder, under the internal id of the song that was open at the send, on both studio
   ways (read in the code, research.md section 1). In the window **New song with AI** that is a temporary song; the saved song has another id. The chart of an answer is also stored in the song (research.md section 2).
 - Q: Which parts of an answer are in the song before the person accepts them? → A: The chart that **Write** puts into a draft, the brief it was written
-  from (also when the AI filled it in), and a changed section that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song
+  from (also when the AI filled it in), and a changed section or a changed whole song that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song
   before **Apply** (FR-009).
 - Q: What does "delete the song" mean, when the studio can't delete one? → A: The sentence holds for both real cases, and both are tested: **Delete**
   in the library, and deleting the song's folder outside the studio (FR-003, SC-003). The guide names both (FR-007).
@@ -115,6 +115,8 @@ What they say holds for each action of the studio that this consent covers.
   bytes and 0 of the words around it.
 - **SC-003**: After removal from the library and after deletion of the song's folder: the same 1 file, unchanged.
 - **SC-004**: 0 starts, 0 sends and 0 stored answers after a refusal.
+- **SC-005**: The rest of the question is byte for byte as before (contracts/consent-text.md); the sent text, the limits and
+  the place of the answers are as before; 0 tests start the real program.
 
 ## Assumptions
 

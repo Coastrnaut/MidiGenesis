@@ -2,7 +2,7 @@
 
 Outcome: converged on the written code; no task appended. Updated 2026-12-23 after the independent reading
 (`export SONG --out`, T012-T014). Still open:
-- T001-T009 stay unticked until the combined drop has built and passed them.
+- Gate 1 (336579c95f, 4,764 of 4,764 passed) has since run the named tests of this feature, all green (ticks in tasks.md); what is still open stands open in tasks.md with its reason. T001-T013 are ticked from that run.
 - T010 (the run from the drop, naming any other test that compares the whole output) and T011 are open.
 - Checklists export.md (20 items) and requirements.md (16 items) are open for the reviewer.
 
