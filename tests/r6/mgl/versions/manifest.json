@@ -451,9 +451,17 @@
       "revision": 8,
       "snapshot": "grammar/mgl-1.r8.grammar.json",
       "snapshot_sha256": "18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 9,
+      "snapshot": "grammar/mgl-1.r9.grammar.json",
+      "snapshot_sha256": "55931b953256eaff07c6effaf7e64f227b3ad0d45cb5b3f3579ef9941692f0b1"
     }
   ],
-  "grammar_revision": 8,
+  "grammar_revision": 9,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "schema": "mg.mgl.versions/1",

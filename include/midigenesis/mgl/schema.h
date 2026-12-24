@@ -20,7 +20,7 @@ inline constexpr int kMglSchemaRevision = 11;  // 2: MG-617 overrides[*].theme; 
                                               // 6: scale, sections[*].velocity and levels, themes[*].pickup, transform diatonic,
                                               // tracks[*].drum_map and max_leap, overrides[*].controllers;
                                               // 7: arrange, sections[*].ending, ending_beat, ending_bars, tracks[*].key_change; 8: style (MG-1959); 9: tuning (MG-1424); 10: tracks[*].overrides[*].anchors (MG-3812); 11: cue_seconds (MG-2339), follow.mode relative (MG-2592), overrides[*].theme_transforms (MG-2370)
-inline constexpr const char* kMglSchemaSha256 = "3effb0fadadc978bab9d1c4670f0c05252c2677ae06963814a2275be312ef52b";
+inline constexpr const char* kMglSchemaSha256 = "9b83366c8514bcb51fa0cb81616956ee0773209dc9ec17fd1e888d555f0a5858";
 
 Json mglJsonSchema();
 std::string mglSchemaText();  // mglJsonSchema().dump(2) + "\n" (sorted keys, LF)

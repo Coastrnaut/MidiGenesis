@@ -1373,8 +1373,8 @@
         "VARIATION": "once"
       },
       "name": "override_item",
-      "note": "MUTE silences the track in that section.",
-      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\" | override_controller | override_anchor",
+      "note": "MUTE silences the track in that section. Transform words may follow the THEME name, as in a phrase item (MG-2370).",
+      "rhs": "\"ENGINE\" , Identifier | \"THEME\" , name , { transform } | \"DENSITY\" , number | \"VARIATION\" , number | \"PARAM\" , param | \"MUTE\" | override_controller | override_anchor",
       "sentences": [
         "ENGINE arp_up",
         "THEME HOOK",
@@ -1550,7 +1550,7 @@
     "document",
     "patch"
   ],
-  "table_sha256": "c720106a027eb4c024120594731d9873f595285979cfcd9c96ff342bacdc1576",
+  "table_sha256": "f27a9c12c31c1f6c14cd71a45ac7c5b32c9df93aaca7d01b538ee51a3118c7f6",
   "terminals": [
     {
       "codes": [

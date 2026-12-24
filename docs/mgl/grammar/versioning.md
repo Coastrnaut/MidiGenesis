@@ -7,9 +7,9 @@ often ship in releases whose version number promises compatibility. A stated pol
 
 Current major version: 1 (the header `MGL 1`, JSON `"mgl_version": 1`)
 
-Current schema revision: 10 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
+Current schema revision: 11 (`midigenesis mgl schema`, `x-mgl-schema-revision`)
 
-Current grammar revision: 8 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
+Current grammar revision: 9 (`revision` in [mgl-1.grammar.json](mgl-1.grammar.json))
 
 ## Rules
 
@@ -105,6 +105,7 @@ its feature notes; corpus outcomes that change are recorded in a new corpus vers
 | MG-1424 | `TUNING` is new: it changes no note of the score; the exported MIDI file realises it with a pitch bend for each note on separate channels. A plan without it exports the same bytes as before | version 3 gains the revision-9 document `r9-example-tuning` (accepted); no recorded outcome changed |
 | MG-3812 | `ANCHOR` is new in an IN block: the melody of that section keeps the stated notes. It is not a reserved word; a plan without it compiles to the same notes as before | version 3 gains the revision-10 document `r10-example-anchor` (accepted); no recorded outcome changed |
 | MG-2035 | `VOICING DROP3` on three voices puts the second and the third voice from the top an octave down; before, it gave the `DROP2` notes | no corpus document changed |
+| MG-2339, MG-2592, MG-2370 | `CUE`, `FOLLOW HARMONY x RELATIVE` and transform words after the `THEME` of an IN block are new. A plan without them compiles to the same notes as before | version 3 gains the revision-11 documents `r11-example-cue`, `r11-example-follow-relative` and `r11-example-theme-transforms` (accepted); no recorded outcome changed |
 
 ## Known breaks
 

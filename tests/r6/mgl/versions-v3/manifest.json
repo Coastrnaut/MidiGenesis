@@ -553,6 +553,69 @@
       },
       "revision": "10",
       "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": null
+      },
+      "file": "../versions/docs/r11-example-cue.mgl",
+      "file_sha256": "fadccf76ab963979541a04cd3c8055978c6e25ece8bb364064c115b79f878d69",
+      "form": "text",
+      "id": "r11-example-cue",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "11",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": null
+      },
+      "file": "../versions/docs/r11-example-follow-relative.mgl",
+      "file_sha256": "1bf8b8e4bb06d969e249197ae563c7614a66ba5de6a506bf2624abd724e99aca",
+      "form": "text",
+      "id": "r11-example-follow-relative",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "11",
+      "seed": 1
+    },
+    {
+      "expect": {
+        "errors": [],
+        "from_version": null,
+        "migrations": [],
+        "notes": {},
+        "outcome": "accepted",
+        "smf_sha256": null
+      },
+      "file": "../versions/docs/r11-example-theme-transforms.mgl",
+      "file_sha256": "4895210ed17f1aa66efa946d8f66175a3cf0924d65fdfca3492d9e267839fcea",
+      "form": "text",
+      "id": "r11-example-theme-transforms",
+      "origin": {
+        "commit": "PENDING",
+        "kind": "example",
+        "path": "docs/mgl/grammar.md"
+      },
+      "revision": "11",
+      "seed": 1
     }
   ],
   "grammar": [
@@ -619,14 +682,22 @@
       "revision": 8,
       "snapshot": "../versions/grammar/mgl-1.r8.grammar.json",
       "snapshot_sha256": "18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197"
+    },
+    {
+      "classification": "additive",
+      "commit": "PENDING",
+      "language": "MGL 1",
+      "revision": 9,
+      "snapshot": "../versions/grammar/mgl-1.r9.grammar.json",
+      "snapshot_sha256": "55931b953256eaff07c6effaf7e64f227b3ad0d45cb5b3f3579ef9941692f0b1"
     }
   ],
-  "grammar_revision": 8,
+  "grammar_revision": 9,
   "major": 1,
   "note": "MG-727 (R6-171) frozen MGL version corpus; contract docs/mgl/grammar/versioning.md. expect blocks are written by `r6_mgl_versions record` and reviewed by hand.",
   "previous": "tests/r6/mgl/versions/manifest.json",
   "reason": "MG-894: section ENERGY scales note velocities, so the recorded smf_sha256 of documents that declare a section ENERGY other than 0.5 changed. Version 1 (tests/r6/mgl/versions/manifest.json) is kept; documents and grammar snapshots are shared with version 1. expect blocks written by `r6_mgl_versions record tests/r6/mgl/versions-v2`.",
   "schema": "mg.mgl.versions/1",
-  "schema_revision": 10,
+  "schema_revision": 11,
   "version": 2
 }

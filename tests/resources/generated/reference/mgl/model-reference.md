@@ -1,6 +1,6 @@
 # MGL 1 quick reference
 
-Every example passes `midigenesis mgl validate --lint` (MG-3792). Schema `urn:midigenesis:mgl:1` revision 10, sha256 `3effb0fadadc978bab9d1c4670f0c05252c2677ae06963814a2275be312ef52b` (`midigenesis mgl schema`).
+Every example passes `midigenesis mgl validate --lint` (MG-3792). Schema `urn:midigenesis:mgl:1` revision 11, sha256 `9b83366c8514bcb51fa0cb81616956ee0773209dc9ec17fd1e888d555f0a5858` (`midigenesis mgl schema`).
 
 ## Rules
 
