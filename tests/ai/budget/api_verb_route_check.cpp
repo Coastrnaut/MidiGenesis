@@ -6,6 +6,7 @@
 // records never pool; MG-4105: a retired route refuses every later send route.api.retired and a retire during a send cancels
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
+// MG-4337: a consent counts for one account and key; an account that changes between the check and the send gets nothing.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -14,6 +15,7 @@
 #include <functional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
@@ -448,6 +450,101 @@ void retireCase() {
     EXPECT(capThenCancel.cancelled && capThenCancel.failureCode == "route.api.cancelled" && p5->seen.size() == 1);
 }
 
+// MG-4337 T003, T006: whose consent counts, and whose key goes with the request. The accounts and keys are invented.
+void accountCase() {
+    const fs::path d = freshDir("account");
+    const fs::path file = d / "projects" / projectKey(kProject) / "consent.json";
+    const auto stored = [&] { return Json::parse(readAll(file)).value(); };
+    const auto store = [&](const Json& c) { std::ofstream(file, std::ios::binary | std::ios::trunc) << c.dump(); };
+    const PayingAccount ana{"ana@example.com", std::string("invented-key-") + std::string(20, 'A')};
+    const PayingAccount bob{"bob@example.com", std::string("invented-key-") + std::string(20, 'B')};
+    PayingAccount now = ana;
+    std::function<void()> afterRead;  // runs once, after the account was read
+    auto held = std::make_shared<SendKey>();
+    auto o = options(d);
+    o.sendKey = held;
+    o.account = [&] {
+        const PayingAccount a = now;
+        if (const auto f = std::exchange(afterRead, {})) f();
+        return a;
+    };
+    auto p = std::make_shared<ScriptProvider>();
+    std::vector<std::string> keys;
+    p->during = [&] { keys.push_back(held->key().value_or("none")); };
+    p->script = std::vector<StructuredResponse>(9, okReply("x"));
+    auto r = make(p, o);
+    const auto send = [&] { return r->send(kProject, kText, SongContent::noSong()); };
+
+    EXPECT(send().failureCode == "route.api.consent_required");
+    EXPECT(r->grantConsent(kProject).ok() && r->consentCovers(kProject));
+    EXPECT(send().ok && keys == std::vector<std::string>{ana.key} && !held->key());
+    const Json yes = stored();
+    EXPECT(yes["account_salt"].asString().size() == 32 && yes["account_sha256"].asString().size() == 64);
+    EXPECT(yes["key_label"].asString() == "studio");
+    for (const PayingAccount& other : {bob, PayingAccount{ana.name, bob.key}, PayingAccount{bob.name, ana.key}}) {
+        now = other;
+        EXPECT(!r->consentCovers(kProject) && send().failureCode == "route.api.consent_required");
+    }
+    now = ana;
+    EXPECT(r->consentCovers(kProject) && make(p, o)->consentCovers(kProject));
+
+    // One field alone, or none: no consent for a real key. A stand-in without a key counts only a consent without an account.
+    for (const char* missing : {"account_salt", "account_sha256"}) {
+        Json c = Json::object();
+        for (const auto& [k, v] : yes.asObject())
+            if (k != missing) c[k] = v;
+        store(c);
+        EXPECT(!r->consentCovers(kProject) && !make(p, options(d))->consentCovers(kProject));
+    }
+    store(yes);
+    EXPECT(!make(p, options(d))->consentCovers(kProject));
+    auto standIn = make(p, options(d));
+    EXPECT(standIn->grantConsent(kProject).ok() && standIn->consentCovers(kProject));
+    EXPECT(stored()["account_salt"].isNull() && stored()["account_sha256"].isNull());
+    EXPECT(!r->consentCovers(kProject));
+
+    // A new yes has a new salt, so equal accounts don't show.
+    EXPECT(r->grantConsent(kProject).ok());
+    EXPECT(stored()["account_salt"].asString() != yes["account_salt"].asString() && stored()["account_sha256"].asString() != yes["account_sha256"].asString());
+
+    // The account changes between the check and the send, or it isn't the one that was asked about: nothing goes out or is noted.
+    const std::size_t sent = p->seen.size();
+    const std::string calls = readAll(file.parent_path() / "calls.jsonl"), journal = readAll(d / "budget-journal.jsonl");
+    afterRead = [&] { now = bob; };
+    const SendOutcome changed = send();
+    EXPECT(changed.failureCode == "route.api.account_changed" && !changed.providerCalled && changed.callRecordId.empty());
+    now = bob;
+    EXPECT(r->grantConsent(kProject, bob).ok());
+    EXPECT(r->send(kProject, kText, SongContent::noSong(), Payer{ana}).failureCode == "route.api.account_changed");
+    now = PayingAccount{};
+    EXPECT(send().failureCode == "claude.credential_missing" && !r->grantConsent(kProject).ok());
+    EXPECT(p->seen.size() == sent && !held->key());
+    EXPECT(readAll(file.parent_path() / "calls.jsonl") == calls && readAll(d / "budget-journal.jsonl") == journal);
+
+    // The key that was compared is the one that goes, also when the choice changes in the last moment.
+    now = bob;
+    p->during = [&] {
+        now = ana;
+        keys.push_back(held->key().value_or("none"));
+    };
+    EXPECT(send().ok && keys.back() == bob.key && !held->key());
+
+    // Only the question names the account. No file holds a name or a key.
+    Preview shown = r->preview(kText).value();
+    const std::string before = consentText(shown, "s");
+    shown.accountName = ana.name;
+    std::string expected = before;
+    const std::string label = "Key: studio\n";
+    EXPECT(expected.find(label) != std::string::npos);
+    expected.replace(expected.find(label), label.size(), "Key: " + ana.name + "\n");
+    EXPECT(consentText(shown, "s") == expected);
+    for (const auto& e : fs::recursive_directory_iterator(d)) {
+        if (!e.is_regular_file()) continue;
+        const std::string text = readAll(e.path());
+        for (const auto& a : {ana, bob}) EXPECT(text.find(a.name) == std::string::npos && text.find(a.key) == std::string::npos);
+    }
+}
+
 void poolCase() {
     Json api = Json::object();
     api["schema"] = kCallSchema;
@@ -476,6 +573,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         busyCase();
         replyIsNotStoredCase();
         retireCase();
+        accountCase();
         poolCase();
     } else {
         std::printf("usage: api_verb_route_check all\n");
