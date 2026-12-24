@@ -57,3 +57,7 @@ T001 → T002 → T003 → T005; T004 after T003; T006 after T005; T007 after T0
 ## Implementation strategy
 
 US1 first (pass path and read-only proof), then all drift kinds.
+
+## Phase 6: Convergence
+
+- [ ] T009 Bring evidence.provenance_check into the gate (drop `full` or add a gate-scoped backlog case) per FR-001..FR-006 and SC-001..SC-003 (partial)

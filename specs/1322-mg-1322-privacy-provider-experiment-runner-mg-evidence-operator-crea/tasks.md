@@ -70,3 +70,9 @@ Logs of T001 to T018 (one line per file in C:/GIT/MidiGenesis-tmp/spec6-logs/g01
 first-version-1322-test.log; T014 to T017 test-70f1795ae4.log and test-5c415df0ad.log; T018 plants/plant-1322-<name>.test.log.
 The other tasks are texts and code without a run of their own. The 6 cells and the one arm in T002, T005 and T009 are the
 first plan; since T015 the campaign has 12 cells (two arms, three briefs, two seeds).
+
+## Phase 8: Convergence
+
+- [ ] T019 Bring evidence.campaign_rerun_prepare into the gate (drop the `full` label or fold the case into backlog.cap_0036) per FR-010 (partial)
+- [ ] T020 Bring the byte-identity check of evidence.campaign_seeds into the gate per SC-001 and FR-002 (partial)
+- [ ] T021 Check the "campaign pass:" summary text of kit campaign-check in a gate test per FR-005 (partial)

@@ -21,3 +21,7 @@ T001 to T003 in any order, then T004, T005.
 ## Implementation Strategy
 
 Proof first; delete only what the proof finds.
+
+## Phase 2: Convergence
+
+- [ ] T006 Decide whether a gate guard for "no commit-map file and no reader" is wanted, or record that the one-time search proof is the accepted evidence, per SC-001 and SC-002 (partial)

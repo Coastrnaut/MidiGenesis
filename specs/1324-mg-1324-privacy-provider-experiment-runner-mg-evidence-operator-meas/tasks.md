@@ -91,3 +91,10 @@ a box is ticked only after the build and the named test have passed. The test an
 - [ ] T030 Refuse an account or computer name that cannot be read as text with `evidence.record_scan.name`, exit 7 (tools/evidence/record_scan.cpp `nameState`); `evidence.record_scan_accented` per FR-005, FR-007 (missing)
 - [ ] T031 Run all `evidence.` tests with the built program, because the manifest applies to every command of mg_evidence per plan: Structure Decision (partial)
 - [ ] T032 Show that the planted faults ansi-arguments (the code before T029 and T030; configure after applying it) and unreadable-name turn `evidence.record_scan_accented` red, on a scratch copy only per SC-006 (missing)
+
+## Phase 10: Convergence
+
+- [ ] T033 Bring evidence.record_scan_unreadable and evidence.record_scan_compressed into the gate (a false "0 hits" is the worst failure of this scan) per FR-007, FR-010 and SC-006 (partial)
+- [ ] T034 Bring evidence.record_scan_paths and evidence.record_scan_secrets into the gate per FR-002, FR-003 and FR-004 (partial)
+- [ ] T035 Bring evidence.record_scan_personal_list, _utf16, _names and _accented into the gate per FR-005, FR-006 and T029-T032 (partial)
+- [ ] T036 Measure SC-005 (1,000 files under 10 s) once and record it in plan.md Results per SC-005 (missing)

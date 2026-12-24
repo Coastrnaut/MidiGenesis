@@ -48,3 +48,9 @@ T001, T002 and T003 change different files.
 ## Implementation strategy
 
 Story 1, then story 2, then story 3.
+
+## Phase 7: Convergence
+
+- [ ] T010 Register a test that runs the `runner` case of r6_runner_harness (tests/r6/runner/runner_harness.cpp:237, MG-3154 check at :312) per FR-002 (missing)
+- [ ] T011 Bring the kept-songs checks of evidence.r7_run_entry (run_harness.cpp:452) into the gate, or a gate-scoped test of their own, per FR-002, FR-003 and SC-002 (partial)
+- [ ] T012 Check the runner's arm, unit, seed and model columns in a gate test, for a song with and without a model, per FR-004 and SC-003 (partial)

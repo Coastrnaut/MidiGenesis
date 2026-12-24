@@ -1,33 +1,22 @@
-# Converge: MG-1833 (feat/group-8-evidence-tools)
+# Converge: MG-1833 (outside reader)
 
-Result on 24 December 2026: converged. No task was appended to tasks.md.
+Date: 2026-12-24. Commit: 8d6b3e0d23. Batch: groups-1378-g8. Outcome: **gaps** (1; the only test is outside the gate, medium).
 
-The spec takes research's ruling through clarify: models come from attempt records; in a legacy paid-lane wire log the
-requested model is in the dispatch line and the served model is the result line's `response_model`, and there is no
-effort.
+Entry point: `mg_evidence provenance-check --attempts ATTEMPTS.jsonl --plan PLAN.json --registration REG.json ...`:
+tools/evidence/cli.cpp:117 -> tools/evidence/commands.cpp:75 `provenanceCheckCommand()` -> tools/evidence/provenance_check.cpp:427
+(P; typed input refusal :45, `not_run provenance_mismatch` :410). No other command or script calls it (operator-run check).
+Test: evidence.provenance_check (tests/evidence/CMakeLists.txt:869-872, tests/evidence/provenance/provenance.cmake), labels
+evidence;**full**;tier_gate: did not run in the gate (absent from join-r1-product.log). No other registered test reaches P.
 
-The provenance-check code path is: tools/evidence/main.cpp:21 `main` -> tools/evidence/cli.cpp:116 `runCli` ->
-tools/evidence/commands.cpp:21 `builtinCommands` -> tools/evidence/provenance_check.cpp `provenance-check` command.
+| Item | Caller | Registered gate test | Gap |
+|------|--------|----------------------|-----|
+| FR-001 (count, order, command lines, exits) | P | evidence.provenance_check (`full`) | **not in the gate** |
+| FR-002 (requested/served model, effort) | P | same | (same gap) |
+| FR-003 (timeout vs registration) | P | same | (same gap) |
+| FR-004 (any drift or unchecked rule -> not_run) | P:410 | same | (same gap) |
+| FR-005 (read only) | P | same | (same gap) |
+| FR-006 (malformed inputs refused, no report) | P:45 | same | (same gap) |
+| SC-001, SC-002 (9 planted drifts), SC-003 | | same | (same gap) |
 
-The test is `evidence.provenance_check`, with LABELS evidence and TIMEOUT 300. It is cmake -P
-tests/evidence/provenance/provenance.cmake, and it runs the real binary on synthetic fixtures. Abbreviations in the table:
-- P = tools/evidence/provenance_check.cpp
-- T = tests/evidence/provenance/provenance.cmake
-
-| Item | Where | Test | Gap |
-|------|-------|------|-----|
-| FR-001 | P call/step comparison (argv, count, order, exit at P:130-150) | T order/extra/missing/argv/exit drifts; plants a, e red | none |
-| FR-002 | P:172-198 attempt records, P:210 legacy wire log (no effort) | T model drifts and legacy case; plants b, g, h red | none |
-| FR-003 | P:268-354 timeout per command line | T timeout drift; plant c red | none |
-| FR-004 | P verdict `not_run` / `provenance_mismatch`, rules not checked | T no-wire-log case; plant d red | none |
-| FR-005 | reads only, writes only `--out` | T byte-identical inputs | none |
-| FR-006 | `badInput` typed refusals, no report | T malformed cases | none |
-| SC-001..003 | as above | evidence.provenance_check Passed (prov2, testC); plants a-h red 1 of 1 each; plant f (secret printed) red | none |
-
-End-to-end check (brief rule 3b): T runs the real binary. The command only reads and writes one report, so it starts no
-program and sends nothing.
-
-Slip fixed on this branch (9532f1d356): the test's fixture overlay used file(COPY), which skips a file whose timestamp is
-equal, so every drift case passed for the wrong reason. It now uses file(COPY_FILE).
-
-Constitution: no core change, no network, every change has a test.
+All 8 task boxes are unticked although the code is on main. Money: this check decides whether a paid run counts as run
+under its frozen plan and registered model/effort; none of that is proven in the gate (medium). Privacy/lost work: none.
