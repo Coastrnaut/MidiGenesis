@@ -16,20 +16,21 @@
 
 - [ ] T003 [P] [US1] Write the restore test (both sources: a backup folder and an .mgarchive file, each `--into NEWDIR`) that expects "protected, cannot be opened here: 1" on Windows and 2 where the platform cipher is unavailable, and the same counts in JSON `archive_open_report`; see it red
 - [ ] T004 [P] [US1] Write the no-text test: the command's stdout, stderr and the restored folder hold no plain text of either transcript (FR-004); see it pass before and after (guard)
-- [ ] T005 [P] [US1] Extend tests/core_standalone/archive_open_report_check.cpp with a hash-mismatch transcript counted as protected (Edge Cases)
+- [ ] T005 [P] [US1] Extend tests/core_standalone/archive_open_report_check.cpp with three transcripts of the test cipher's own scheme that must count as protected: a hash mismatch (Edge Cases), one whose decrypt fails, and one that decrypts to bytes without the `MGTX1` header (Words, "openable here")
 - [ ] T006 [US1] In src/cli_ws/ws_cli.cpp:973 create `qt::makePlatformTranscriptCipher()` once and pass it to buildArchiveOpenReport; include midigenesis/qt/transcript_cipher.h (FR-001, FR-003)
 - [ ] T007 [US1] Keep the read-only rule: a cipher failure leaves the report out and never changes the exit code (FR-005); cover it in T003 with a damaged store case
 
 ## Phase 4: Polish
 
-- [ ] T008 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-no-cipher.patch (drop the cipher argument); only the T003 test turns red
+- [ ] T008 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-no-cipher.patch (drop the cipher argument); on Windows only the T003 test turns red. This plant is Windows-only: on Linux and macOS the platform cipher is unavailable, so T003 expects 2 with or without the fix and stays green (spec SC-003). Keep the CTest log beside it
+- [ ] T012 Write and run the other plants beside T008, each with its CTest log, red on every platform: planted-4608-skip-decrypt.patch (a same-scheme transcript counted readable without decrypting; T005 red), planted-4608-skip-magic.patch (the `MGTX1` check left out; T005 red), planted-4608-print-text.patch (the report prints decrypted text; T004 red), planted-4608-exit-code.patch (a report failure changes the exit code; the T007 damaged-store row of T003 red); never in the repository
 - [ ] T009 Check the `restore` row of docs/cli/README.md (:3437) names the counts as they now are; change it in the same commit if it says otherwise
 - [ ] T010 Run the feature tests and the CLI suite through the test token (`ctest --preset agent-ninja-release -R "archive_open_report|restore" -j 8`); tick from that log only
 - [ ] T011 Converge table (FR/SC to `midigenesis_ws restore`, file:line, registered test) for the outside converge
 
 ## Dependencies
 
-T001-T002 before T003; tests before T006; T008-T011 last.
+T001-T002 before T003; tests before T006; T008-T012 last.
 
 ## Parallel examples
 

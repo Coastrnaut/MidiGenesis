@@ -96,9 +96,12 @@ archive holds.
 
 - **SC-001**: For the two-transcript archive, the command line reports exactly 1 protected transcript (today 2).
 - **SC-002**: The counts are right on 100% of the test archives (with transcripts, without, foreign scheme), for both restore sources.
-- **SC-003**: A planted fault (cipher left out again) turns exactly the FR-006 test red; the core counting test
-  (tests/core_standalone/archive_open_report_check.cpp) passes its own cipher and stays green. The CTest log is kept outside the
-  repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-ctest.log).
+- **SC-003**: A planted fault (cipher left out again) turns exactly the FR-006 test red on Windows; the core counting test
+  (tests/core_standalone/archive_open_report_check.cpp) passes its own cipher and stays green. This plant is Windows-only: on Linux and
+  macOS the platform cipher is unavailable, so the FR-006 test expects 2 protected with or without the fix (FR-003). The plants of
+  tasks T012 (decrypt skipped, header check skipped, text printed, exit code changed) are red on every platform, each in its named test.
+  Each CTest log is kept outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4608-<plant>.log). (Reader T1R,
+  2026-12-24, after research R171/R172.)
 
 ## Assumptions
 
