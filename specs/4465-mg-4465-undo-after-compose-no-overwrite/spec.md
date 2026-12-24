@@ -25,6 +25,18 @@ Ledger AC-1: Undo to the earlier song then Save never writes into the new song's
 - In a song folder (the workspace), `path_` is never set by Save (`document.cpp:825-827` returns first); this gap is the classic project file only. The test
   still runs both modes (FR-005).
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: When Redo goes forward past the boundary again, does the session song's file come back? → A: No. Save asks once more, as MG-4457 FR-003 does for Compose: a file never comes back by itself.
+- Q: Is the boundary kept when the undo history drops old steps (its byte cap)? → A: If the boundary step is dropped, nothing before it can be reached any more, so the file stays with the songs that remain; no question is added.
+- Q: Does a Save As after Undo make a new boundary? → A: No. The file then belongs to the song shown, and edits keep it (FR-003); only a crossing of the remembered point drops it.
+- Q: Is the boundary stored in the project file or the recovery journal? → A: No. It lives for the open window only; after reopening, the history starts with the opened file (as File > Open does today).
+- Q: Does the person see a note when the file is dropped by Undo? → A: No new note or question; the title bar shows the song as without a file, as after Compose (MG-4457 FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Save As, Undo, Save: the new song's file is kept (Priority: P1)
@@ -86,6 +98,7 @@ TEST      backlog.mg_4465.ac01 (test_composer_session sessionSongUndoAsksForAPla
 - **FR-003**: Undo or Redo that does not cross that point MUST keep the file, as today.
 - **FR-004**: No file MUST be written, renamed or deleted unless the person chooses that very file.
 - **FR-005**: The song folder (workspace) mode MUST behave as today; the test runs it too.
+- **FR-007**: The file MUST NOT come back by itself after a crossing (also not on Redo); the boundary lives for the open window only and adds no note or question.
 - **FR-006**: No AI request, resend or provider switch comes from this feature; the session is not stopped.
 
 ### Tests and planted faults
