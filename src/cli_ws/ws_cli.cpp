@@ -1242,8 +1242,8 @@ int cmdImport(Ctx& c, const Args& a) {
     if (!a.positional.empty()) {
         // MG-1607: a zip archive (any name) is refused with what to do, before any folder is made; a missing or shorter file
         // goes on to the errors of before.
-        if (auto head = midi::readFileBytes(a.positional[0], 64u * 1024u * 1024u); head.ok() && head->size() >= 4 && (*head)[0] == 'P' &&
-            (*head)[1] == 'K' && (((*head)[2] == 3 && (*head)[3] == 4) || ((*head)[2] == 5 && (*head)[3] == 6)))
+        if (auto head = midi::readFileBytes(a.positional[0], 64u * 1024u * 1024u); head.ok() && head.value().size() >= 4 && head.value()[0] == 'P' &&
+            head.value()[1] == 'K' && ((head.value()[2] == 3 && head.value()[3] == 4) || (head.value()[2] == 5 && head.value()[3] == 6)))
             return refuse(c, {"ws.import.zip", "'" + pathToUtf8(pathFromUtf8(a.positional[0]).filename()) +
                                                    "' is a zip archive, which is not imported; unzip it and import each .mid, .musicxml, .mgproj or .mgl file "
                                                    "(a .mgarchive opens with midigenesis_ws restore); nothing was created"},
