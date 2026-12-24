@@ -1,131 +1,106 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Studio sends journal their intent
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-privacy-b`
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4610 (lost work; decision 446, dialogue B; research R155 result-c row 4). Studio sends save only a provider-ledger
+reservation; `RequestJournal::recordIntent` is reached only from lab commands, while docs/guides/ai-composer.md:501 says "Before a request
+is sent: the request intent, its budget reservation and a journal entry, in one save". Acceptance from the ledger: a studio send through
+the stand-in provider writes its request intent to the journal before the send; killed after the send, a restart shows it as uncertain
+and does not resend it [planted: recordIntent skipped].
+
+## Words
+
+- **Studio send**: a request the studio window sends through its provider chain with the persistent budget layer (src/gui/mainwindow.cpp:258-263).
+- **Task send**: a studio send made for a task of the song session (the table at ai-composer.md:497-512 starts with "You assign a task to
+  a role and provider"). **Verb send**: an AI verb (Vary, Regenerate, Revise with AI) that runs without a session task.
+- **Request intent**: a journal entry (MG-340) with the task, the SHA-256 of the exact request bytes and a link to the provider-ledger
+  attempt that holds the money (`recordLinkedIntent`, src/workspace/provider_budget.cpp:922-935).
+- **Uncertain**: dispatched with no recorded outcome; shown, charged at its reservation, never resent.
+
+## Facts at the copy's commit (integ/rolling, read 2026-12-24)
+
+- `PersistentBudgetProvider::send` (provider_budget.cpp:847-893) reserves a provider-ledger attempt and marks it dispatched before
+  forwarding. It writes no journal entry and no request digest.
+- `recordLinkedIntent` and the lab retry policy are the only callers of `recordIntent` (lab_commands.cpp:937).
+- On reopen, the studio marks its own leftover dispatched attempts uncertain and resends nothing (src/gui/document.cpp:1625-1634, MG-833),
+  and runs the journal's recovery (:1617-1619). So "uncertain, not resent" holds today for the money, but no request intent exists
+  to show which request it was.
+- No product code records a journal receipt or failure (`recordReceipt`, `recordFailure` are called only from tests and lab tools).
+
+## Clarifications
+
+### Session 2026-12-24
+
+Lead decisions, reversible.
+
+- Q: Fix the code or the guide? → A: The code for task sends (the guide's table is about them and the ledger's acceptance asks for it).
+  For verb sends the guide row gets one sentence: an AI verb's request keeps its budget reservation and dispatch mark, not a journal
+  entry. The other way round (only fix the guide for both) is the owner's.
+- Q: How is a task send closed? → A: A valid answer that is saved as a candidate records a journal receipt; an answer that fails, or
+  fails validation, records a journal failure with its code and usage only (no answer text). Otherwise the attempt stays dispatched and
+  becomes uncertain at the next open.
+- Q: What does the person see after a crash? → A: The existing recovery list shows the request as uncertain, with its task and the time it
+  was sent; nothing is resent (MG-341: a retry is the person's explicit new attempt).
+- Q: What if the intent cannot be saved? → A: Nothing is sent; new requests pause (`ws.journal.persistence`), as the guide says; the
+  reservation is released.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A task send is saved before it leaves (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+**Why this priority**: the guide promises the request is saved first; for studio sends it is not, so a crash loses which request was sent.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: a studio chain with the scripted stand-in provider and a workspace song with a task.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a task assigned to a role with the stand-in provider, **When** the studio sends, **Then** the journal holds the intent with
+   the request digest and the linked provider attempt before the stand-in receives the request.
+2. **Given** the intent cannot be saved, **When** the studio would send, **Then** nothing reaches the stand-in, the reservation is
+   released and new requests pause with `ws.journal.persistence`.
+3. **Given** the process is killed after the stand-in received the request, **When** the song is opened again, **Then** the request is
+   shown as uncertain with its task, and the stand-in receives nothing more.
+4. **Given** a valid answer saved as a candidate, **When** the song is reopened, **Then** the attempt is complete, not uncertain.
+5. **Given** an answer that fails validation, **When** it is recorded, **Then** the journal keeps its code and usage and no answer text.
 
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 2 - The guide says what a verb send keeps (Priority: P2)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** ai-composer.md's "What is saved and when" table, **When** read, **Then** it says a verb send keeps its budget reservation
+   and dispatch mark, not a journal entry.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A send adopted from an earlier reservation (MG-494 `adoptReservation`): the intent is linked to that attempt, not a new one.
+- A read-only song: no send records anything (the studio already refuses to record there).
+- Two sends of the same task: two intents, never one reused.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: A task send MUST save its request intent, linked to its provider-ledger attempt, in one save before the request leaves.
+- **FR-002**: A failed intent save MUST stop the send, release the reservation and pause new requests (`ws.journal.persistence`).
+- **FR-003**: The send MUST be marked dispatched in the journal before it leaves (`beginDispatch`).
+- **FR-004**: A valid saved answer MUST record a receipt; a failed or invalid answer MUST record a failure with code and usage only.
+- **FR-005**: After a crash, an attempt left dispatched MUST be shown as uncertain and MUST NOT be resent.
+- **FR-006**: Verb sends MUST stay as today, and the guide MUST say what they keep.
+- **FR-007**: A test with the stand-in provider MUST cover FR-001..FR-005.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of task sends in the test have a journal intent saved before the stand-in sees the request (today 0%).
+- **SC-002**: After a kill, 0 requests are resent and 100% are listed as uncertain.
+- **SC-003**: The planted fault (intent skipped) turns the FR-007 test red.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Size: this touches the budget layer, the studio's task send path and the candidate save; if the estimate passes 3 hours, the
+  implementer splits FR-004 into a second id (cycle-time rule 7).
+- The stand-in provider is the scripted mock; no real model is used.
+- Nothing of MG-1171..1183 is touched (B10.5).
