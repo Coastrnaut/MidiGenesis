@@ -1795,6 +1795,17 @@
         }
       ]
     },
+    "lab propose-fuzz": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/mcp/studio/studio_lab_propose_fuzz.cpp",
+          "calls": [
+            "session->run("
+          ]
+        }
+      ]
+    },
     "lab arm": {
       "kind": "cli_only",
       "cli": [

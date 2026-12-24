@@ -304,3 +304,18 @@ target_link_libraries(song_provider_notice_check PRIVATE mg_core)
 mg_apply_flags(song_provider_notice_check)
 add_test(NAME backlog.mg_4128.ac05_no_key_like_text COMMAND mg_core_tests song_provider_notice_check)
 set_tests_properties(backlog.mg_4128.ac05_no_key_like_text PROPERTIES PASS_REGULAR_EXPRESSION "song_provider_notice_check: OK" TIMEOUT 300)
+
+# MG-1355 (CAP-0069 AC-1): `studio lab propose-fuzz`, one propose-change safety rate over the MCP song.propose route and
+# the in-app song_propose_change route; mode all = the shipped run (both routes 1.0, 0 bypasses, deterministic), then the
+# planted in-app runner that skips argument validation (caught as bypasses). Scripted mocks only, 0 USD.
+mg_test_program(mg_core_tests lab_propose_fuzz_check core_standalone/lab_propose_fuzz_check.cpp)
+target_link_libraries(lab_propose_fuzz_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(lab_propose_fuzz_check)
+add_test(NAME backlog.cap_0069.ac01_fuzz_propose_change_app_path COMMAND mg_core_tests lab_propose_fuzz_check all)
+set_tests_properties(backlog.cap_0069.ac01_fuzz_propose_change_app_path PROPERTIES
+                     PASS_REGULAR_EXPRESSION "lab_propose_fuzz_check: OK all" TIMEOUT 900)
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.lab_propose_fuzz COMMAND midigenesis_ws studio lab propose-fuzz --count 50 --json)
+    set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
