@@ -9,6 +9,8 @@
 #               D2 diff --what events|notes|maps of each fixture against its re-import equals the oracle;
 #               K1 key presence: every key the migrations read (contract smf-cli.md, condition-9 list) is in the real
 #               output; D3 failure exits 2, 3, 5; D4 a repeat run is byte-identical and no output holds an absolute path.
+#               L1 (MG-3335) diff --what layers: a file against itself and against a copy with another file time is
+#               identical with equal bytes and no file time in the reply; the usage refusals name layers.
 #   MODE write: W1 write --from (a dump) has smf.write's sha256; W2 --like rebuild has the e64 sha256; W3 voices and
 #               control layouts have validity.smf_bytes and e59 write_smf sha256; W4 exits 2, 3, 5, 7; dry run writes
 #               nothing; repeat byte-identical.
@@ -166,6 +168,30 @@ if(MODE STREQUAL "smf")
         get(_id "${_o}" identical)
         if(NOT _rc EQUAL 0 OR NOT _id STREQUAL "ON")
             fail("D3 a file against itself: exit ${_rc}, identical ${_id}")
+        endif()
+        # MG-3335: --what layers. A file against itself and against a copy with another file time (AC-6, CX015-0134):
+        # layer_outcome identical, bytes identical, and no file time anywhere in the reply; the usage refusals.
+        run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what layers)
+        get(_lo "${_o}" layers layer_outcome)
+        get(_out "${_o}" outcome)
+        if(NOT _rc EQUAL 0 OR NOT _lo STREQUAL "identical" OR NOT _out STREQUAL "identical")
+            fail("L1 layers against itself: exit ${_rc}, layer_outcome ${_lo}, outcome ${_out}")
+        endif()
+        file(COPY_FILE "${FIX}/reference.mid" "${WORK}/${_hn}-later.mid")
+        file(TOUCH "${WORK}/${_hn}-later.mid")
+        run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${WORK}/${_hn}-later.mid" --what layers)
+        get(_lo "${_o}" layers layer_outcome)
+        get(_bi "${_o}" layers bytes_identical)
+        if(NOT _rc EQUAL 0 OR NOT _lo STREQUAL "identical" OR NOT _bi STREQUAL "ON" OR _o MATCHES "\"(mtime|modified|file_time)\"")
+            fail("L1 ac06_file_time: exit ${_rc}, layer_outcome ${_lo}, bytes_identical ${_bi}")
+        endif()
+        run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what bogus)
+        if(NOT _o MATCHES "events, notes, maps or layers")
+            fail("L1 --what bogus does not name layers")
+        endif()
+        run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what layers --events)
+        if(NOT _rc EQUAL 2 OR NOT _o MATCHES "studio\\.usage\\.events")
+            fail("L1 --what layers --events: exit ${_rc}, want 2 and studio.usage.events")
         endif()
     endforeach()
 elseif(MODE STREQUAL "write")
