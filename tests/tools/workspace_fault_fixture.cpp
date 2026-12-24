@@ -160,6 +160,13 @@ MG_TEST_MAIN_ARGS(workspace_fault_fixture, int argc, char** argv) {
         if (!p.ok()) return fail(p.error());
         out["baseline"] = path;
     }
+    {  // a first approval, not counted: the process then knows the private marks of these scores and reads them only once (MG-4303),
+       // so every following run has the same statements
+        Deterministic det;
+        auto p = prepare(freshDir(root, QStringLiteral("first")), det);
+        if (!p.ok()) return fail(p.error());
+        if (auto r = approve(p.value()); !r.ok()) return fail(r.error());
+    }
     std::vector<std::string> sql;
     {  // clean run with an observing hook
         Deterministic det;
