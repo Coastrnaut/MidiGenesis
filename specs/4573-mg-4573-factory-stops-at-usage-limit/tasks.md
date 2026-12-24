@@ -17,7 +17,7 @@
 
 **Independent test**: `cli.factory_usage_headroom` at 93% five-hour, 4-point estimate, limit 95: 0 sends for cell 3; at 85%: 1 send.
 
-- [ ] T005 [US1] Red test tests/cli/factory/test_factory_usage_headroom.cpp over `midigenesis_ws factory run --auto-usage --jobs 1` with the fake program: two settled 4-point cells, then the planted 93% reading; expects exit 3, no attempt folder for cell 3, one `usage_headroom` event; NOT case 85% sends cell 3; seen failing on today's figure-only check
+- [ ] T005 [US1] Red test tests/cli/factory/test_factory_usage_headroom.cpp over `midigenesis_ws factory run --auto-usage --jobs 1` with the fake program: two settled 4-point cells, then the planted 93% reading; expects exit 4, no attempt folder for cell 3, one `usage_headroom` event; NOT case 85% sends cell 3; seen failing on today's figure-only check
 - [ ] T006 [US1] Same test: weekly 97% with a 4-point weekly estimate stops with `factory.usage_headroom_weekly`; `--jobs 2` with one going song counts two estimates
 - [ ] T006a [US1] Same test (FR-008): no option of `factory run|rerun` starts cell 3 at 93%; the usage lists no override flag
 - [ ] T007 [US1] Same test: `--wait-for-reset` with the fake reset poll waits and then sends cell 3 once; kill after the pause and run again gives 0 sends for cell 3
@@ -34,7 +34,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T013 [P] Guide paragraph (FR-007) on the factory page in docs/guides; `docs.factory_usage_headroom_text` (new) checks the sentence
+- [ ] T013 [P] Paragraph (FR-007) in docs/cli/README.md, section "Song factory: automatic usage readings (MG-3769)"; `docs.factory_usage_headroom_text` (new) checks the sentence
 - [ ] T014 Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_reset_wait`, `core.factory_run` (unchanged below the limit, FR-006)
 
 ## Dependencies
