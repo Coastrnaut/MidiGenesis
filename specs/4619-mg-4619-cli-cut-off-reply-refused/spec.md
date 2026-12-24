@@ -1,131 +1,208 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: A cut-off or empty Claude Code reply is a typed failure, never a complete answer
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-cli-cutoff` (ledger id MG-4619, spec folder `specs/4619-mg-4619-cli-cut-off-reply-refused`)
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4619, T1 sending repair (research R168, R170 callers list, R174 per-caller checks; decision 446, dialogue B).
+Callers list: `C:/GIT/MidiGenesis-tmp/research-r/R170/result.tsv` (17 rows). Checks and tests per caller:
+`C:/GIT/MidiGenesis-tmp/research-r/R174/result.tsv`.
+
+## Background (facts at main 06256a9e23)
+
+- The Claude Code stream reader marks a reply as a success once a result line arrives and, when the result carries no
+  stop reason, writes "end_turn" in its place (`src/ai/provider/claude_cli_stream.cpp:485-496`).
+- The Claude Code verb transport passes `ok` and the text up and drops the stop reason (`src/gui/cli_verb_transport.cpp:121-130`);
+  the verb result has no stop-reason field (`src/gui/ai_verb_transport.h:24-41`). The API route refuses a reply cut at the
+  output limit as `route.api.reply_cut_off` (`src/ai/api_verb_route.cpp:356-365`).
+- Live harm: the Proof E writer (`src/orchestration/sentence_song.cpp:261-262`) commits a chart whose checker says
+  "no END OF SONG line: the chart is cut off" (`src/ai/verb_reply.cpp:138`) to the run's draft branch, then spends repair
+  sends that cannot add END OF SONG (`chart_patch.cpp:165`), so the run ends `repair_refused` with the cut song on the draft.
+- Proof E repair refuses only an empty reply (`src/orchestration/chart_repair.cpp:432`); a block cut cleanly between rows can
+  replace a pattern with a shorter one.
+- Ask shows a cut-off answer as complete; the studio Claude Code call record (`src/qt/cli_studio_route.cpp:819-822, 848-878`)
+  has no stop reason; an empty reply to Create, Global change or Section edit is shown as "The AI declined".
+- The song factory classifies a reply whose stop reason was not reported as `ok` / `replied` (`src/ai/factory/factory_run.cpp:270-280`).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A cut-off Proof E song never reaches the draft (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person runs Proof E over Claude Code. The reply's song stops before its END OF SONG line (the output limit was reached, or
+Claude Code did not say how the reply ended). The run refuses the song before anything is written to the draft branch and
+before any repair is offered, says why, and sends nothing again.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: this is the live harm: a broken song lands on the draft and repair sends spend usage for nothing.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: replay a write reply whose chart lacks END OF SONG (with and without a stop reason) through the Proof E
+flow test; the run ends `cut_off` with code `proof_e.reply_cut_off`, no draft commit and exactly one send.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a write reply with no stop reason and a chart cut before END OF SONG, **When** the writer checks it, **Then** the
+   run outcome is `cut_off`, the code is `proof_e.reply_cut_off`, the draft branch head is unchanged, `songOnDraft` is false and
+   the run counts one send.
+2. **Given** a write reply stopped at the output limit, **When** it arrives, **Then** the send fails as
+   `route.cli.reply_cut_off`, nothing is committed and no repair is offered.
+3. **Given** a complete write reply with an end-of-turn stop, **When** it arrives, **Then** the run behaves as today.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Every studio verb over Claude Code knows when a reply was cut or empty (Priority: P1)
 
-[Describe this user journey in plain language]
+Create, Global change, Section edit and Ask over Claude Code treat a reply stopped at the output limit or at the context
+window exactly as the API route does: the reply is refused, shown as text that came but was not used, and nothing is sent
+again. An empty reply is named as empty, not as a decline.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: every verb caller loses the cut-off signal today and has to guess from the text.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: replay the synthetic `max_tokens.jsonl` and `empty_result.jsonl` streams through the fake Claude Code
+program into the verb transport and the verb panel tests.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a max_tokens stream holding a whole chart, **When** Create receives it, **Then** the verb result is not ok, its
+   code is `route.cli.reply_cut_off`, the stop reason `max_tokens` is carried, and Apply stays disabled.
+2. **Given** an empty success stream, **When** any verb receives it, **Then** the code is `route.cli.reply_empty`, the panel
+   shows the "did not complete" message with that code, and no text starting "The AI declined" is shown.
+3. **Given** a max_tokens stream with half an answer, **When** Ask receives it, **Then** the answer is shown only as text that
+   came with a failed call, never as a complete answer.
+4. **Given** a success stream with no stop reason, **When** Ask receives it, **Then** the answer is shown with the notice
+   that Claude Code did not report whether the answer is complete.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The call record and the stream reader say how a reply ended (Priority: P2)
 
-[Describe this user journey in plain language]
+Anyone reading the studio's Claude Code call record can tell a cut-off, empty or unreported ending from a normal one, and
+the stream reader no longer invents an end-of-turn stop.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: parse `no_stop_reason.jsonl`, `max_tokens.jsonl` and `empty_result.jsonl`; check the parsed response
+and the studio call record fields.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** `no_stop_reason.jsonl`, **When** it is parsed, **Then** the reply is ok, the stop reason is "not reported", the
+   raw stop reason is empty and the inferred flag is set.
+2. **Given** `empty_result.jsonl`, **When** it is parsed, **Then** the reply fails as `cli.empty_reply`, not retryable.
+3. **Given** a max_tokens studio call, **When** its record is written, **Then** the record holds `stop_reason`
+   `max_tokens`, `stop_reason_inferred` false and `failure_code` `route.cli.reply_cut_off`.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - Repair, the factory and role loops refuse what they cannot see is whole (Priority: P2)
+
+A Proof E repair block that came back shorter than the block sent, with no reported ending, is refused. A factory song with no
+reported ending and no END OF SONG line is held as truncated. A role tool loop accepts a text answer with no reported ending
+only as its own shape check allows.
+
+**Independent Test**: the Proof E repair script with a cut `repair_industrial.txt`, the factory run check with a cut chart and
+no stop reason, the role tool-use check with a no-stop-reason answer.
+
+**Acceptance Scenarios**:
+
+1. **Given** a repair reply with no reported ending whose block is shorter than the block sent, **When** the repair checks it,
+   **Then** the attempt is refused as `chart.repair.reply_cut_off` and the draft head is unchanged.
+2. **Given** a factory reply with no reported ending whose chart lacks END OF SONG, **When** it is classified, **Then** its
+   class is `truncated` and its state `held`.
+3. **Given** a role tool-loop turn with no reported ending and text but no tool calls, **When** the loop reads it, **Then** the
+   text is the answer (as with end_turn) and the role's own parse decides; with tool calls it fails as `tool.protocol`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Text that is only spaces or line ends counts as empty.
+- A max_tokens reply that still ends with END OF SONG is refused on the verb route (the API route's rule) but is held, not
+  failed, in the factory (unchanged factory rule).
+- A context-window stop is treated like max_tokens on the verb route.
+- A reply cut at the limit that still parses as strict JSON (the Proof E brief) is refused by the transport before parsing.
+- A stop reason reported only on the last assistant line (not the result line) is used as reported, not as inferred.
+- Cancel, Offline and Local-only stops keep their current codes and are not reclassified.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+Owner texts: every new or changed sentence a person sees is marked **(waits for the owner's yes)** and listed in the
+"Owner texts" section. No text sent to the AI changes.
 
-*Example of marking unclear requirements:*
+- **FR-001**: The Claude Code stream reader MUST NOT invent an end-of-turn stop. When neither the result line nor the last
+  assistant message reports a stop reason, the parsed reply's stop reason is "not reported", its raw stop reason is empty and
+  the inferred flag is set. Plant P1: restore the end_turn default → `inferredStopReason` (test_claude_cli_stream) red.
+- **FR-002**: A Claude Code success result with empty or whitespace-only text and no tool calls MUST be a failure with code
+  `cli.empty_reply`, not retryable, its usage kept. Plant P2: drop the empty check → new `emptyResult` (test_claude_cli_stream) red.
+- **FR-003**: The stream reader MUST keep a max_tokens or context-window stop as a stop reason on an ok reply (no provider-level
+  failure), so the factory and role classifications stay as they are. Plant P3: turn max_tokens into a provider failure in the
+  reader → the factory truncated-run case in `factory_run_check` red.
+- **FR-004**: The Claude Code verb transport MUST refuse an ok reply stopped at max_tokens or at the context window: not ok,
+  code `route.cli.reply_cut_off`, failure text the API route's sentence **(reused sentence in a new place; waits for the owner's
+  yes)**, the text kept only as text that came with a failed call (shown, never applied). The verb result MUST carry the raw
+  stop reason and the inferred flag. Plant P4: remove the mapping → new `cliCutOffReplyNotUsed` (test_mg4048_verb_reply_refused) red.
+- **FR-005**: The verb transport MUST report a `cli.empty_reply` failure as code `route.cli.reply_empty` with the text T2
+  **(waits for the owner's yes)**; the verb panel shows its existing "did not complete" message with that code and never "The AI
+  declined" for an empty reply. Plant P5: let the empty reply through as ok "" → new `cliEmptyReplyNotDeclined`
+  (test_mg4048_verb_reply_refused) red.
+- **FR-006**: The studio Claude Code call record MUST hold `stop_reason` (raw, "" when not reported), `stop_reason_inferred`,
+  and `failure_code` `route.cli.reply_cut_off` for a cut reply and `cli.empty_reply` for an empty one. The reply file is kept as
+  today. Plant P6: drop the new fields → new record checks in test_claude_cli_studio_route red.
+- **FR-007**: The Proof E writer MUST refuse a reply whose chart checker reports any refusing finding (for example "no END OF
+  SONG line: the chart is cut off") before the draft commit and before any repair: outcome `cut_off`, code
+  `proof_e.reply_cut_off`, message T3 **(waits for the owner's yes)**, no commit, no repair send, nothing resent. Plant P7: remove
+  the check → new `cutOffWriteNeverOnDraft` (test_proof_e_flow) red, including its no-stop-reason case.
+- **FR-008**: Proof E repair MUST refuse a reply block, when Claude Code did not report how the reply ended, whose length is
+  shorter than the block sent: code `chart.repair.reply_cut_off`, message T4 **(waits for the owner's yes)**, draft head
+  unchanged, no further send beyond what the person confirms. The repair transport result MUST say whether the stop reason was
+  reported. Plant P8: skip the check → new `cutRepairBlockRefused` (test_proof_e_flow) red.
+- **FR-009**: Ask over Claude Code MUST show an answer with no reported ending together with the notice T5 **(waits for the
+  owner's yes)**; a cut-off answer is covered by FR-004. Plant P9: drop the notice → new `askNoStopReasonMarked`
+  (test_verb_reply_kept) red.
+- **FR-010**: The song factory MUST classify an ok reply with no reported ending whose text has no END OF SONG line as
+  `truncated` / `held`, with the next-step text T6 **(waits for the owner's yes)**. Plant P10: drop the rule → new no-stop-reason
+  cut-chart case in `factory_run_check` red.
+- **FR-011**: The provider tool loop MUST treat a turn with no reported ending like end_turn when it has no tool calls, and fail
+  it as `tool.protocol` when it has tool calls. Plant P11: remove the case → new no-stop-reason case in `role_tool_use_check` red.
+- **FR-012**: None of the outcomes above MAY lead to an automatic resend or a switch to another provider or route: each refused
+  reply is followed by no send that the person did not confirm. Plant P12: make the Proof E dispatcher resend once on
+  `route.cli.reply_cut_off` → the fake Claude Code call count in `cutOffWriteNeverOnDraft` and `cliCutOffReplyNotUsed` red.
+- **FR-013**: No new copy of reply text MAY be stored: the call record and run records hold only hashes and codes for a cut or
+  empty reply; the existing reply file stays the only stored text (raw transcripts stay opt-in). Plant P13: write the reply text
+  into the call record → the record check in test_claude_cli_studio_route red.
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+### Key Entities
 
-### Key Entities *(include if feature involves data)*
+- **Stop reason**: end_turn, max_tokens, context window, tool use, refusal or "not reported"; with its raw text and an inferred flag.
+- **Verb send result**: adds the raw stop reason and the inferred flag.
+- **Studio Claude Code call record** (`mg.studio_cli_call/1`): adds `stop_reason` and `stop_reason_inferred`.
+- **Repair dispatch**: adds whether the stop reason was reported.
+- **Synthetic stream fixtures**: `max_tokens.jsonl` and `empty_result.jsonl` beside `no_stop_reason.jsonl`.
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+## Owner texts (each waits for the owner's yes)
+
+- T1 (FR-004, reused from the API route): "the AI reply was cut at the output limit and was not used; nothing was sent again"
+- T2 (FR-005): "the AI reply was empty; nothing was used and nothing was sent again"
+- T3 (FR-007): "the reply's song is cut off (no END OF SONG line); nothing was kept on the draft and nothing was sent again"
+- T4 (FR-008): "the repair block is shorter than the block sent and Claude Code did not report how the reply ended; it was not applied"
+- T5 (FR-009): "Claude Code did not report whether this answer is complete."
+- T6 (FR-010): "Claude Code did not report how the reply ended and the song has no END OF SONG line; read what came, then factory rerun --cell N"
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 0 cut-off Proof E songs reach a draft branch across the planted cut, max_tokens and no-stop-reason replies (3 of 3 refused).
+- **SC-002**: 0 repair sends follow a refused Proof E write (send count stays 1).
+- **SC-003**: 4 of 4 verbs refuse a max_tokens reply and name an empty reply as empty; 0 "The AI declined" texts for an empty reply.
+- **SC-004**: 100% of studio Claude Code call records carry a stop reason field and an inferred flag.
+- **SC-005**: each of the 13 plants turns its named test red, and every test is green without the plant.
+- **SC-006**: 0 automatic resends and 0 provider switches across all new tests.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The R174 rulings decide the placement of each check. The ledger acceptance asks the CLI route to pass replies through the
+  API route's response normalising step; that step would fail a context-window stop and an empty max_tokens reply at the
+  provider and so change the factory's held/truncated classes. The spec gives the CLI route the same refusals at the verb
+  route instead (FR-004, FR-005) and keeps max_tokens as a stop reason at the provider (FR-003). Lead decision, reversible;
+  the acceptance wording needs a wording note.
+- The fixtures are synthetic and replayed by the existing fake Claude Code program; no live provider and no paid log is read.
+- The API route's own empty-reply label is out of scope (only the Claude Code route is changed here).
