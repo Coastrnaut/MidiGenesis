@@ -44,6 +44,10 @@ Lead decisions, recorded as reversible; FR-003 and FR-005 wait for the owner's y
   title and role names (FR-001, FR-002). This changes text sent to an AI, so it needs the owner's yes (FR-003).
 - Q: Does the reply still edit the right tracks after renaming? → A: Yes. Role names map back to the song's tracks before the reply is
   checked and applied; a reply that names an unknown track is refused as today (FR-006).
+- Q: Does the Create verb (new song) count? → A: It sends no song, so FR-001/FR-002 have nothing to rename; the brief and sentence are
+  the person's own words and are sent as typed (the summary says so). Every verb that sends a song is covered.
+- Q: What do the request record and an opted-in transcript keep? → A: The outbound text as sent (with `title withheld` and role names);
+  the name map is never stored or sent (FR-009).
 - Q: What if a track name is also used inside a chart text or a comment? → A: The chart text is sent as it is today; the summary
   says comments inside a chart text are sent (as ai-composer.md:1197 already says). Only the title and track name fields are renamed.
 
@@ -111,6 +115,8 @@ are sent.
 - **FR-006**: A reply that refers to a role name MUST be applied to the track it stands for; the song keeps its own names.
 - **FR-007**: The pages (ai-composer.md around :1195-1197 and :1438-1443, privacy-security.md around :842) MUST say the same as the
   summary, in the same commit.
+- **FR-009**: The name map MUST stay on this computer for the time of one request; the request record and an opted-in transcript keep the
+  outbound text as sent.
 - **FR-008**: A test MUST compare, for each route, the captured outbound text with the summary shown before the send, and fail when the
   summary says "Not sent" for the title or a track name that the text holds.
 
