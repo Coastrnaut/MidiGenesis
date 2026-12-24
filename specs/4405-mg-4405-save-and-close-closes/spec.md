@@ -61,7 +61,7 @@ song again.
 **Acceptance Scenarios**:
 
 1. **Given** a closing question, **When** the person goes back, **Then** the window stays open, Run controls say so and that the run is
-   paused, and the song has no record of a normal close.
+   paused, and the song has no new record of a normal close.
 2. **Given** that state and typed text that isn't part of a version, **When** the studio stops without closing, **Then** the next start
    asks about recovery and offers the text.
 
@@ -76,6 +76,8 @@ song again.
 - The run works on a draft branch and the window shows main: the closing is recorded for the branch that the window shows, as with every
   close of the window.
 - The button is pressed twice quickly: the window closes once.
+- A paid request is under way and the person stops it: Run controls say that the studio closes when the request has ended
+  (MG-4399 US2-7), not that it stayed open.
 
 ## Requirements *(mandatory)*
 
@@ -102,6 +104,7 @@ song again.
 - **SC-002**: After a press that leaves the window open, 0 records of a normal close are newer than the start of the studio.
 - **SC-003**: Typed text of 1 editor is offered back after a stop without closing that follows such a press.
 - **SC-004**: Each planted fault listed in quickstart.md makes the acceptance test named there fail.
+- **SC-005**: docs/guides/ai-composer.md says that the button closes the studio and what happens when it can't.
 
 ## Assumptions
 
