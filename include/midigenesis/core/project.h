@@ -68,6 +68,10 @@ public:
     std::uint64_t byteCap() const { return byteCap_; }
     std::uint64_t bytes() const { return bytes_; }                  // estimated bytes of the kept copies
     std::size_t droppedForMemory() const { return droppedForMemory_; }  // steps dropped by the byte cap so far
+    // MG-4465: the shown step counted from the first step ever pushed, so a remembered step stays comparable after old
+    // steps were dropped (capacity or byte cap); dropped(): the steps dropped from the oldest end so far.
+    std::uint64_t position() const { return dropped_ + cursor_; }
+    std::uint64_t dropped() const { return dropped_; }
 
 private:
     struct Entry { Composition comp; std::string label; std::uint64_t bytes = 0; };
@@ -79,6 +83,7 @@ private:
     std::uint64_t byteCap_ = 0;
     std::uint64_t bytes_ = 0;
     std::size_t droppedForMemory_ = 0;
+    std::uint64_t dropped_ = 0;  // MG-4465
 };
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail
