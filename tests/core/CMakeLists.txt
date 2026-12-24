@@ -209,6 +209,18 @@ target_link_libraries(diversity_descriptor_rule_check PRIVATE mg_core)
 mg_apply_flags(diversity_descriptor_rule_check)
 add_test(NAME core.diversity_descriptor_rule COMMAND mg_core_tests diversity_descriptor_rule_check)
 set_tests_properties(core.diversity_descriptor_rule PROPERTIES PASS_REGULAR_EXPRESSION "diversity_descriptor_rule_check: OK")
+# MG-2415 (backlog.r8_142, extends MG-270): the batch diversity figures beside the same figures over the references.
+mg_test_program(mg_core_tests diversity_reference_check core_standalone/diversity_reference_check.cpp)
+target_link_libraries(diversity_reference_check PRIVATE mg_core)
+mg_apply_flags(diversity_reference_check)
+foreach(_mg2415 "ac01;ac01;diversity_reference_check ac01: OK" "ac01_planted;planted;diversity_reference_check planted: OK [(]1 rejected[)]"
+                "unchanged;unchanged;diversity_reference_check unchanged: OK")
+    list(GET _mg2415 0 _mg2415_name)
+    list(GET _mg2415 1 _mg2415_mode)
+    list(GET _mg2415 2 _mg2415_pass)
+    add_test(NAME backlog.r8_142.${_mg2415_name} COMMAND mg_core_tests diversity_reference_check ${_mg2415_mode})
+    set_tests_properties(backlog.r8_142.${_mg2415_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg2415_pass}" TIMEOUT 300)
+endforeach()
 
 # MG-1248..MG-1253: literature metric family, planted known answers and planted failures per metric (Qt-free).
 mg_test_program(mg_core_tests literature_metrics_check core_standalone/literature_metrics_check.cpp)
