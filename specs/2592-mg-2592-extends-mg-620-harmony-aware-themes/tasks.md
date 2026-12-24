@@ -55,3 +55,7 @@ T002 with T003; US1/US2 (analysis files) alongside US3 (mgl files) by two agents
 ## Implementation strategy
 
 MVP = US1 + US2 (MG-2592a, about 1.5 h). MG-2592b = US3 (about 2.5 h). Nothing needs a research ruling.
+
+## Phase 7: Convergence
+
+- [ ] T016 Name RELATIVE beside SNAP and TRANSPOSE in the MGL guide text (src/mgl/examples.cpp:245-246, still "FOLLOW HARMONY [name [SNAP|TRANSPOSE]]") and in the FOLLOW directive messages (src/mgl/directives.cpp:807, :812), with a test that checks the guide line, per FR-004 and T013 (partial)
