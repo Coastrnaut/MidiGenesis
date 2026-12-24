@@ -921,7 +921,8 @@ R cmdAutoAlbum(Invocation& inv) {
     if (!passes.ok()) return R(passes.error());
     auto patience = intParam(p, "album_patience", 1, 1, 10, "--album-patience must be a whole number from 1 to 10");
     if (!patience.ok()) return R(patience.error());
-    const std::string provider = strParam(p, "provider");
+    // MG-1235: the bible arms send nothing, so they need no provider name; a given name is still checked below.
+    const std::string provider = isBibleArm(p) && !p.contains("provider") ? "offline" : strParam(p, "provider");
     if (provider != "offline")
         if (auto no = refusedAsPrivate(inv)) return R(*no);  // MG-4338
     auto budgetJson = jsonText(p, "budget", "budget");
