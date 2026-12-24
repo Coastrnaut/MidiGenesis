@@ -25,6 +25,10 @@
 #include "status_bar_fit.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/workspace/cost_token_view.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/store.h"
+#include "document.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
@@ -70,6 +74,31 @@ AiConnectionWiring::AiConnectionWiring(MainWindow* window, QString settingsFile)
     window->providerFactory().setOutcomeObserver([self](const qt::ChainOutcome& o) {
         QMetaObject::invokeMethod(qApp, [self, o] { if (self) self->apply(o); }, Qt::QueuedConnection);
     });
+    // MG-4558: the count of requests with no known outcome follows the open song folder and every status change.
+    if (StudioDocument* doc = window->document()) {
+        connect(doc, &StudioDocument::workspaceAttached, this, &AiConnectionWiring::refreshUncertainCount);
+        connect(doc, &StudioDocument::projectOpened, this, &AiConnectionWiring::refreshUncertainCount);
+        connect(doc, &StudioDocument::songLoaded, this, &AiConnectionWiring::refreshUncertainCount);
+    }
+    connect(indicator_, &ConnectionStatusIndicator::statusChanged, this, &AiConnectionWiring::refreshUncertainCount);
+    refreshUncertainCount();
+}
+
+void AiConnectionWiring::refreshUncertainCount() {
+    if (!indicator_) return;
+    std::size_t n = 0;
+    StudioDocument* doc = window_ ? window_->document() : nullptr;
+    if (const auto open = doc ? doc->readStoreFactory() : StudioDocument::WorkerStoreFactory()) {
+        if (auto store = open(); store.ok() && store.value()) {
+            if (auto periods = ws::budgetPeriods(*store.value()); periods.ok()) {
+                ws::ProviderBudgetLedger ledger(*store.value());
+                for (const auto& p : periods.value())
+                    if (p.exists)
+                        if (auto u = ledger.usage(p.label); u.ok()) n += static_cast<std::size_t>(u.value().uncertainAttempts);
+            }
+        }
+    }
+    indicator_->setUncertainCount(n);
 }
 
 AiConnectionWiring::~AiConnectionWiring() = default;

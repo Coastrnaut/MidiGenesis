@@ -562,6 +562,7 @@ RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {
     o.fallback = p.source == ProvenanceSource::Offline && (p.calls > 0 || !p.fallbackReason.empty());
     if (o.fallback) o.fallbackReasonCode = p.fallbackCode.empty() ? std::string(kFallbackInvalidAnswer) : p.fallbackCode;
     o.fallbackReason = p.fallbackReason;
+    o.toolsWithheld = p.toolsWithheld;  // MG-4554
     return o;
 }
 
@@ -578,6 +579,7 @@ Json roleOutcomeToJson(const RoleOutcome& o) {
     j["fallback"] = o.fallback;
     j["fallback_reason_code"] = o.fallbackReasonCode;
     j["fallback_reason"] = RunLog::sanitize(o.fallbackReason);
+    if (o.toolsWithheld) j["tools_withheld"] = true;  // MG-4554 (absent otherwise, so earlier records are unchanged)
     return j;
 }
 
@@ -600,6 +602,8 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
         if (o.fallback)
             log_.add(o.role, o.stage, "fallback",
                      o.fallbackReasonCode + ": " + o.fallbackReason + "; stop_reason " + (o.stopReasonRaw.empty() ? "none" : o.stopReasonRaw));
+        if (o.toolsWithheld)  // MG-4554
+            log_.add(o.role, o.stage, "tools", "tools withheld: less than one turn of output tokens was left, so the request went without tools");
         outcomes_.push_back(std::move(o));
     }
     usage_.providerCalls += calls;

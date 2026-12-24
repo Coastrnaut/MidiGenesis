@@ -50,6 +50,10 @@ public:
     // Applies one factory outcome (normally queued from the observer); public for tests.
     void apply(const qt::ChainOutcome& o);
     int checksStarted() const { return checks_; }
+    // MG-4558: reads the open song folder's requests with no known outcome (uncertain attempts of every budget period,
+    // never resent) and shows their count in the status. Run at folder open, at each connection status change and
+    // after the person settles attempts; 0 without a song folder. Reads only; sends nothing.
+    void refreshUncertainCount();
 
     // MG-591: opens (or raises) the AI settings page in a non-modal window; the page uses the window's settings file.
     AiSettingsPage* openAiSettings();

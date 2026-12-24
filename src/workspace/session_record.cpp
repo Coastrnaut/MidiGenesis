@@ -64,6 +64,11 @@ Json sessionRecordToJson(const SessionRecord& r) {
         props.push_back(std::move(o));
     }
     j["proposals"] = Json(std::move(props));
+    if (!r.modelChanges.empty()) {  // MG-4558
+        JsonArray lines;
+        for (const auto& l : r.modelChanges) lines.push_back(Json(l));
+        j["model_changes"] = Json(std::move(lines));
+    }
     return j;
 }
 
@@ -110,6 +115,14 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
                 pr.candidateRevision = id.value();
             }
             r.proposals.push_back(std::move(pr));
+        }
+    }
+    if (j.contains("model_changes")) {  // MG-4558
+        if (!j["model_changes"].isArray()) return R::fail("ws.session.field", "model_changes must be an array");
+        for (const auto& l : j["model_changes"].asArray()) {
+            if (!l.isString() || l.asString().size() > kMaxSessionText || r.modelChanges.size() >= kMaxSessionTasks)
+                return R::fail("ws.session.field", "a model change line is malformed");
+            r.modelChanges.push_back(l.asString());
         }
     }
     return r;

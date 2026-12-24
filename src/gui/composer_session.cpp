@@ -42,6 +42,7 @@
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/role_model_change.h"  // MG-4558
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durability.h"
@@ -636,6 +637,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         };
     runKept_.clear();
     notKept_.clear();
+    modelChanges_.clear();  // MG-4558: set again below, once the run's roles are known
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
@@ -678,8 +680,53 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
     cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
+    // MG-4558: a role whose model changed since its latest stored proposal is named before the first request of this Start,
+    // and the lines are recorded with the session first. The start goes on (no question); nothing else changes when none.
+    modelChanges_ = roleModelChanges();
+    if (!modelChanges_.empty() && doc_) {
+        const auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(buildRecord()).dump()), true);
+        recordSaved_ = st.ok();
+        noteSaveOutcome(st);
+    }
     runAsync();
     return true;
+}
+
+std::vector<std::string> ComposerSessionService::roleModelChanges() const {
+    if (!provider_ || !coordinator_ || !doc_) return {};
+    ws::WorkspaceService* svc = doc_->workspaceService();
+    if (!svc) return {};  // a song without a song folder keeps no stored proposals
+    auto branches = svc->branches();
+    if (!branches.ok()) return {};
+    // The session's stored drafts ("session/<proposal>-<n>", MG-4147): the agent role and provider that made each.
+    std::vector<orch::ProposalDetail> made;
+    for (const auto& b : branches.value()) {
+        if (b.archived || !b.head || b.name.rfind("session/", 0) != 0) continue;
+        auto md = svc->revisionMetadata(b.head->str());
+        if (!md.ok() || md.value().authorType != ws::ActorKind::Agent || !md.value().provider) continue;
+        orch::ProposalDetail d;
+        d.candidate = md.value().revision.str();
+        d.role = md.value().role;
+        d.providerProfile = md.value().provider->profile;
+        d.model = md.value().provider->model;
+        d.createdAt = md.value().createdAt;
+        made.push_back(std::move(d));
+    }
+    std::vector<std::string> roles;
+    std::vector<orch::RoleConfiguration> goesTo;
+    for (const auto& role : coordinator_->roleOrder()) {
+        const auto* profile = orch::findRoleProfile(role);
+        if (!profile || !profile->mayUseProvider) continue;  // runs offline: nothing is sent for it
+        roles.push_back(role);
+        orch::RoleConfiguration c;
+        c.role = role;
+        c.providerProfile = providerProfile_.toStdString();
+        c.model = providerModel_.toStdString();
+        goesTo.push_back(std::move(c));
+    }
+    std::vector<std::string> lines;
+    for (const auto& c : orch::announceRoleModelChanges(roles, made, goesTo)) lines.push_back(c.text);
+    return lines;
 }
 
 void ComposerSessionService::showSongToRun() {
@@ -691,6 +738,8 @@ void ComposerSessionService::runAsync() {
     showSongToRun();
     arrivedUnsaved_ = unsavedAnswers();  // MG-4399: a run that goes on after a decision keeps only what still waits unsaved
     setStatus(tr("Running (%1)...").arg(providerMode_));
+    if (coordinator_->usage().providerCalls == 0)  // MG-4558: shown at Start, before the run's first request
+        for (const auto& line : modelChanges_) setStatus(status_ + QLatin1Char('\n') + q(line));
     orch::Coordinator* c = coordinator_.get();
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
     // the rows taken here, while idle, and nothing in them is approvable until the run ends.
@@ -1026,6 +1075,7 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
     r.providerCalls = params_.providerCalls;
     r.providerMode = providerMode_.toStdString();
     r.baseToken = docBase_.toStdString();
+    r.modelChanges = modelChanges_;  // MG-4558
     if (!coordinator_) return r;
     const auto& c = *coordinator_;
     r.status = isRunning() ? std::string("running") : orch::sessionStatusName(c.status());

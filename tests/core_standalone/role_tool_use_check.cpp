@@ -104,6 +104,22 @@ std::set<std::string> toolNamesOf(const ai::StructuredRequest& r) {
     return s;
 }
 
+// MG-4554: keeps every request it is sent.
+class RecordingProvider : public ai::ScriptedModelProvider {
+public:
+    using ScriptedModelProvider::ScriptedModelProvider;
+    std::vector<ai::StructuredRequest> seen;
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        seen.push_back(req);
+        return ScriptedModelProvider::send(req);
+    }
+};
+ai::StructuredResponse withOutput(ai::StructuredResponse r, std::int64_t outputTokens, bool reported = true) {
+    r.usage.outputTokens = outputTokens;
+    r.usage.reported = reported;
+    return r;
+}
+
 // Sets a flag on its first send (the person cancels while the first turn is in flight).
 class CancellingProvider : public ai::ScriptedModelProvider {
 public:
@@ -326,17 +342,91 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
               "loop stops at the call budget");
         check(provider.calls() == 2 && prov.calls == 2, "nothing sent past the budget");
     }
-    {  // the guard refuses a turn, unsent, once the loop's output tokens are spent
+    {  // the loop refuses a turn, unsent, once its output tokens are spent; the role says budget.tokens (MG-4554 FR-003)
+        // MG-4554: the loop budget is one turn allowance (400), so the first request still offers the tools; before MG-4554
+        // this row used a budget of 5, which now sends the first request without tools (the rows below).
         auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
         ai::ScriptedModelProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
-                                           {toolUse({{"c1", "song_summary", parse("{}")}}), endTurn(R"({"late":true})")});
+                                           {withOutput(toolUse({{"c1", "song_summary", parse("{}")}}), 400), endTurn(R"({"late":true})")});
         ProviderBudget b;
         b.maxCalls = 4;
-        b.maxLoopOutputTokens = 5;  // the first turn reports 5 output tokens
+        b.maxLoopOutputTokens = 400;  // the first turn reports 400 output tokens
         Provenance prov;
         const auto ans = askProvider(provider, request(), b, prov, s.get());
         check(!ans.ok && ans.failure.find("budget.tokens") != std::string::npos, "token budget refusal mid-loop");
+        check(ans.failure.find("tool.budget_exhausted") == std::string::npos && prov.fallbackCode == kFallbackBudget,
+              "MG-4554: the loop's own code is shown as budget.tokens");
         check(provider.calls() == 1 && prov.calls == 1, "the refused turn was not sent");
+    }
+    // ---- MG-4554: no tool round the loop cannot afford ----
+    auto bigRequest = [] {
+        auto r = request();
+        r.maxTokens = 1024;  // the role's turn allowance
+        r.outputSchema = parse(R"({"type":"object","properties":{"x":{"type":"integer"}}})");
+        return r;
+    };
+    {  // (a) 40 left, 1024 allowance: the one request goes without tools, capped to 40, and the role answers from it (SC-001)
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        RecordingProvider provider("claude-mock", ai::claudeCapabilities(), {endTurn(R"({"x":1})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        b.maxLoopOutputTokens = 40;
+        Provenance prov;
+        prov.role = "harmony_specialist";
+        const auto ans = askProvider(provider, bigRequest(), b, prov, s.get());
+        check(ans.ok && ans.data["x"].asInt() == 1, "MG-4554 (a): the role's answer comes from the request without tools");
+        check(provider.seen.size() == 1 && provider.seen[0].tools.empty() && provider.seen[0].maxTokens == 40,
+              "MG-4554 (a): one request, no tools, output limit = the 40 left");
+        check(provider.seen.size() == 1 && provider.seen[0].outputSchema.has_value(), "MG-4554 (d): the request without tools keeps the answer schema");
+        check(prov.toolLoop && prov.toolsWithheld && prov.truncatedResponses == 0 && prov.calls == 1,
+              "MG-4554 (a): provenance notes tools withheld, nothing cut off, one call");
+        check(provenanceToJson(prov)["tools_withheld"].isBool() && provenanceToJson(prov)["tools_withheld"].asBool(),
+              "MG-4554 (a): the role's record says tools_withheld");
+    }
+    {  // (b) 1100 budget, a first round reporting 1000: the second request goes without tools, capped to 100; no resend (FR-006)
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        RecordingProvider provider("claude-mock", ai::claudeCapabilities(),
+                                   {withOutput(toolUse({{"c1", "song_summary", parse("{}")}}), 1000), endTurn(R"({"x":2})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        b.maxLoopOutputTokens = 1100;
+        Provenance prov;
+        const auto ans = askProvider(provider, bigRequest(), b, prov, s.get());
+        check(ans.ok && provider.seen.size() == 2 && prov.calls == 2, "MG-4554 (b): two requests, the answer used");
+        check(provider.seen.size() == 2 && !provider.seen[0].tools.empty() && provider.seen[0].maxTokens == 1024,
+              "MG-4554 (b): the first request offers the tools with the whole allowance");
+        check(provider.seen.size() == 2 && provider.seen[1].tools.empty() && provider.seen[1].maxTokens == 100,
+              "MG-4554 (b): the second request goes without tools, capped to the 100 left");
+        check(prov.toolsWithheld && prov.toolCalls == 1, "MG-4554 (b): tools withheld noted; the first round's call ran");
+    }
+    {  // (c) replies without usage and an ample budget keep the tools on every turn (FR-005)
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        RecordingProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                   {withOutput(toolUse({{"c1", "song_summary", parse("{}")}}), 0, false),
+                                    withOutput(toolUse({{"c2", "song_summary", parse("{}")}}), 0, false), withOutput(endTurn(R"({"x":3})"), 0, false)});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        check(ans.ok && provider.seen.size() == 3, "MG-4554 (c): three requests without usage, the answer used");
+        bool all = provider.seen.size() == 3;
+        for (const auto& r : provider.seen) all = all && !r.tools.empty() && r.maxTokens == 400;
+        check(all && !prov.toolsWithheld, "MG-4554 (c): a reply without usage does not withhold the tools; limits as today");
+    }
+    {  // ample budget: every request offers the same tools with the same limit, as today (FR-005, SC-002)
+        auto s = std::make_shared<RoleToolSession>("harmony_specialist", snap, policy);
+        RecordingProvider provider("qwen-mock", ai::localCompatibleCapabilities(false),
+                                   {toolUse({{"c1", "song_summary", parse("{}")}}), toolUse({{"c2", "song_summary", parse("{}")}}), endTurn(R"({"x":4})")});
+        ProviderBudget b;
+        b.maxCalls = 4;
+        Provenance prov;
+        const auto ans = askProvider(provider, request(), b, prov, s.get());
+        bool same = ans.ok && provider.seen.size() == 3;
+        for (const auto& r : provider.seen)
+            same = same && r.maxTokens == 400 && toolNamesOf(r) == toolNamesOf(provider.seen[0]) && !r.tools.empty() &&
+                   r.system == provider.seen[0].system && r.outputSchema.has_value() == provider.seen[0].outputSchema.has_value();
+        check(same && !prov.toolsWithheld && !provenanceToJson(prov).contains("tools_withheld"),
+              "MG-4554: an ample budget offers the tools on every turn with today's limit; no tools_withheld in the record");
     }
     // ---- cancellation ----
     {

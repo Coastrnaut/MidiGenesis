@@ -341,6 +341,7 @@ Json provenanceToJson(const Provenance& p) {
         j["tool_loop"] = true;
         j["tool_calls"] = p.toolCalls;
         if (p.callsPerTurn != 8) j["calls_per_turn"] = p.callsPerTurn;  // MG-1953 (absent at the default 8)
+        if (p.toolsWithheld) j["tools_withheld"] = true;  // MG-4554 (absent when every request offered the tools)
     }
     Json u = Json::object();
     u["reported"] = p.usage.reported;
@@ -479,6 +480,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
+            // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
+            // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
+            opts.outputBudgetTokens = tokens;
+            opts.minToolCallTokens = req.maxTokens;
+            opts.withholdOnUnreportedUsage = false;
             prov.callsPerTurn = opts.maxToolCallsPerTurn;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
@@ -498,9 +504,12 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             tools->addToolCalls(r.toolCallsExecuted);
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
+            if (r.toolsWithheld) prov.toolsWithheld = true;  // MG-4554
             if (guard.sent() > 0) prov.stopReasonRaw = guard.lastStopRaw();
             if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure))
                 return failWith(providerFailureReason(r.failure), kFallbackCancelled);
+            if (!r.ok && r.failure.code == "tool.budget_exhausted")  // MG-4554: the loop's own refusal reads as the guard's
+                return failWith("tool loop failed: budget.tokens after " + std::to_string(guard.sent()) + " call(s)", kFallbackBudget);
             if (!r.ok) {
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
