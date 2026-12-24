@@ -25,6 +25,15 @@ hash and refuses a difference with `factory.argv_mismatch`.
 - No resend, no silent switch: a mismatch pauses; nothing is sent by itself. PASS.
 - Texts sent to an AI unchanged. PASS.
 
+## Code places (from the spec's gap)
+
+`factory plan` prints the request hash at src/cli/factory_batch_cli.cpp:613-614; the plan pins `brief_sha256`/`request_sha256` at src/ai/factory/factory_run.cpp:394.
+The command line is built by `buildCliArgs` (src/ai/provider/claude_cli_args.cpp:120), called from src/qt/claude_cli.cpp:147; its hash is recorded at
+src/qt/claude_cli_provider.cpp:17-23 and :168. The last check is `makeFactoryTransmitCheck` (src/qt/factory_cli_route.cpp:132-139). The label's `flags` reads
+`flags_sha256` (factory_run.cpp:1779), which `CliRoute::identity` (factory_cli_route.cpp:122-127) never fills. A model alias is passed unchanged as the model
+argument (factory_cli_route.cpp:58, `allowModelAlias`); its resolution is MG-3909's boundary check (factory_run.cpp:997-1000), out of scope.
+The mismatch pause and the old-plan refusal exit 4, as `consent.stale` and `factory.plan_changed` (docs/cli/README.md:1018).
+
 ## Design
 
 1. `cliArgvSha256(args)` in src/ai/provider/claude_cli_args.cpp: SHA-256 over the arguments joined by NUL, the same bytes as `argvSha256`

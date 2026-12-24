@@ -9,15 +9,13 @@
 **Input**: MG-4574 (Music, T4; decision 446, dialogue B): "The plan output shows the argv hash of every planned CLI call, so the bytes approved are the bytes
 sent." Ledger AC-1: each planned call shows its argv hash and a send with another hash is refused.
 
-**The gap in this version** (read in the code at e38055a034, not reproduced):
+**The gap in this version** (read in the code at e38055a034, not reproduced; code places in plan.md, "Code places"):
 
-- `factory plan` prints per cell only the request hash (`src/cli/factory_batch_cli.cpp:613-614`) and the exact text of cell 1; the plan pins `brief_sha256` and
-  `request_sha256` per cell (`src/ai/factory/factory_run.cpp:394`). The command line of the call (model, effort, system text, isolation flags) is not in the plan.
-- The command line is built at send time (`buildCliArgs`, `src/ai/provider/claude_cli_args.cpp:120`, called from `src/qt/claude_cli.cpp:147`); its hash is recorded
-  only after the send, in the cell record (`argv_sha256`, `src/qt/claude_cli_provider.cpp:17-23`, :168), and never compared with anything.
-- The last check before the program starts compares the text only (`makeFactoryTransmitCheck`, `src/qt/factory_cli_route.cpp:132-139`). A changed model alias,
-  effort or flag set between consent and send is not refused. The run label's `flags` field reads `flags_sha256`, which the route never fills
-  (`factory_run.cpp:1779`; `CliRoute::identity`, factory_cli_route.cpp:122-127).
+- `factory plan` prints per cell only the request hash and the exact text of cell 1; the plan pins the brief hash and the request hash per cell. The command line
+  of the call (model, effort, system text, isolation flags) is not in the plan.
+- The command line is made only when the song is sent; its hash is recorded after the send, in the cell record (`argv_sha256`), and never compared with anything.
+- The last check before Claude Code starts compares the text only. A changed effort or flag set between consent and send is not refused. The run label's `flags`
+  field stays empty.
 
 ## Clarifications
 
@@ -26,7 +24,7 @@ sent." Ledger AC-1: each planned call shows its argv hash and a send with anothe
 Autonomous run: each answer is the writer's careful default, not an answer of the owner.
 
 - Q: Does the plan print every cell's full command line, or only cell 1's? → A: Cell 1's in full and every cell's hash. The lines differ only by the system text when a pool has several profiles; a hash per cell keeps the output short, and the full line of each is in `run.json`.
-- Q: Is the mismatch refusal a pause or a stop? → A: A pause with "approve again" (`factory.argv_mismatch`), like `consent.stale`: the person reads the new plan and approves it; nothing is resent by itself.
+- Q: Is the mismatch refusal a pause or a stop? → A: A pause with "approve again" (`factory.argv_mismatch`, exit 4), like `consent.stale` (exit 4, docs/cli/README.md:1018): the person reads the new plan and approves it; nothing is resent by itself.
 - Q: Are the program's own path and prefix arguments hashed? → A: No. The program file is pinned already (`program_sha256`, MG-4116); the hash covers the arguments after the program, the same bytes as the recorded `argv_sha256`.
 - Q: Is the MCP config path part of the hash? → A: Factory calls pass no tools and no MCP config; if a later arm passes one, its path is part of the arguments and so of the hash.
 - Q: What happens to a run folder planned before this feature? → A: Refused for a Claude Code arm with `factory.plan_without_argv` and "plan again"; nothing is rewritten in the old folder.
@@ -47,8 +45,9 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 ### User Story 2 - A send with another command line is refused (Priority: P1)
 
-**Independent Test**: plan and consent; then the program's help no longer lists `--effort` (or the alias resolves to other flags): the send is refused before the
-program starts, with `factory.argv_mismatch`, nothing sent.
+**Independent Test**: plan and consent; then the program's help no longer lists `--effort`: the send is refused before the program starts, with
+`factory.argv_mismatch`, nothing sent. (A model alias is passed to Claude Code unchanged, so its resolution never changes the command line; that boundary is
+MG-3909's and out of scope here.)
 
 **Acceptance Scenarios**:
 
@@ -70,7 +69,7 @@ TEST      cli.factory_plan_argv (new), gate tier, runs the midigenesis_ws binary
 ```
 PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage (after factory consent)
 INPUT     the fake program's help changed after consent so the effort flag is not passed
-SEES      exit 3; line "cell 1: the command line differs from the approved plan (planned <a>, now <b>); read the plan and approve it again; nothing was sent"
+SEES      exit 4 (paused, as consent.stale); line "cell 1: the command line differs from the approved plan (planned <a>, now <b>); read the plan and approve it again; nothing was sent"
 STORED    cells/001/attempt-1/record.json state refused, code factory.argv_mismatch; the fake program's start count 0
 KILL      kill after the refusal and run again: the same refusal, 0 starts
 NOT       unchanged help: 1 start, record argv_sha256 equals the plan's
@@ -84,20 +83,24 @@ TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws bi
 - The mock route has no command line: its cells show `argv_sha256 -` and no comparison is made.
 - The system text is in the command line; its bytes are already printed for cell 1 (MG-3719) and are covered by the hash.
 - `factory rerun --cell N`: the same comparison.
+- A model alias: passed unchanged as the model argument, so it is in the hash as written; what it resolves to inside Claude Code is MG-3909's check, not this one.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: `factory plan` MUST compute for every cell of a Claude Code arm the command line the send will use (the same builder as the send, without the program's
-  prefix arguments) and pin its SHA-256 per cell in `run.json`; the plan hash MUST cover it.
+- **FR-001**: `factory plan` MUST work out, for every cell of a Claude Code arm, the exact command line the send will use (made the same way as at the send, without
+  the program's prefix arguments) and pin its SHA-256 per cell in `run.json`; the plan hash MUST cover it.
 - **FR-002**: The plan output MUST show `argv_sha256` on each cell line and print cell 1's command line in full.
-- **FR-003**: Right before the program starts, the route MUST compare the hash of the command line built then with the planned one and refuse a difference with
-  `factory.argv_mismatch` (nothing started, run paused, both hashes named, nothing resent by itself); a new consent to the new plan is the only way on.
-- **FR-004**: A plan without argv hashes MUST be refused for a Claude Code arm with `factory.plan_without_argv` before any program starts.
+- **FR-003**: Right before Claude Code starts, the factory MUST compare the hash of the command line made then with the planned one and refuse a difference with
+  `factory.argv_mismatch` (nothing started, run paused with exit 4 as `consent.stale`, both hashes named, nothing resent by itself); a new consent to the new plan is
+  the only way on.
+- **FR-004**: A plan without argv hashes MUST be refused for a Claude Code arm with `factory.plan_without_argv` (exit 4, as `factory.plan_changed`) before any
+  program starts.
 - **FR-005**: The run label's `flags` field MUST name the planned argv hash of cell 1 instead of an empty value.
 - **FR-006**: The text sent to the AI MUST NOT change; mock runs MUST be as today.
-- **FR-007**: The factory guide MUST say that the plan shows the command-line hash of every call and that a send with another command line is refused.
+- **FR-007**: The public command page docs/cli/README.md, section "Song factory (MG-3656)" (`factory plan` and `factory consent`, from :721), MUST say that the plan
+  shows the command-line hash of every call and that a send with another command line is refused with `factory.argv_mismatch` (exit 4).
 
 ### Tests and planted faults
 
@@ -109,21 +112,24 @@ TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws bi
 | FR-004 | `cli.factory_argv_mismatch`: an old run.json | the old plan is sent |
 | FR-005 | `cli.factory_plan_argv`: the label's flags field | empty field |
 | FR-006 | existing `cli.factory_cli_route`, `core.factory_run` mock cases unchanged | request bytes changed |
-| FR-007 | `docs.factory_plan_argv_text` (new), CI docs | page unchanged |
+| FR-007 | `docs.factory_plan_argv_text` (new), CI docs: reads docs/cli/README.md | page unchanged |
+| SC-001 | `cli.factory_plan_argv`: 2 of 2 hashes; effort changed gives another plan hash | as FR-001 |
+| SC-002 | `cli.factory_argv_mismatch`: 0 starts of the fake program | as FR-003 |
+| SC-003 | `cli.factory_argv_mismatch` NOT case: record hash equals the planned one | the recorded hash made another way |
 
 ### Key Entities
 
-- **Planned argv hash**: SHA-256 over the command-line arguments joined with NUL bytes, as the recorded `argv_sha256` (claude_cli_provider.cpp:17-23).
+- **Planned argv hash**: SHA-256 over the command-line arguments joined with NUL bytes, the same bytes as the recorded `argv_sha256` of each cell record.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 2 of 2 planned cells show an argv hash, and a changed effort gives another plan hash.
-- **SC-002**: With a changed command line, 0 programs start.
-- **SC-003**: With an unchanged one, the record's argv hash equals the planned hash in 1 of 1 runs.
+- **SC-001**: 2 of 2 planned cells show an argv hash, and a changed effort gives another plan hash (test `cli.factory_plan_argv`).
+- **SC-002**: With a changed command line, 0 programs start (test `cli.factory_argv_mismatch`).
+- **SC-003**: With an unchanged one, the record's argv hash equals the planned hash in 1 of 1 runs (test `cli.factory_argv_mismatch`).
 
 ## Assumptions
 
 - The plan is made without starting any program (FR-012 of MG-3656), so the plan assumes the flags the arm names are supported; the send-time check (FR-003)
   catches a program that differs.
 - Same place, other ids: MG-4573, MG-4562, MG-4462 (part F), MG-3719 (exact text), MG-3909 (aliases), MG-3915 (effort), MG-4116 (program check), decision 201.
-- Promise texts for converge (A8): the guide sentence of FR-007, named with `docs.factory_plan_argv_text`.
+- Promise texts for converge (A8): the sentence of FR-007 in docs/cli/README.md, named with `docs.factory_plan_argv_text`.
