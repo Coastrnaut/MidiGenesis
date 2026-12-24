@@ -38,6 +38,8 @@ Lead decisions, reversible.
   (as in the studio).
 - Q: What does a platform without a cipher (Linux, macOS today) report? → A: "protected, cannot be opened here", as today; the
   unavailable cipher never counts a transcript as openable.
+- Q: Which ways in does this cover? → A: Both forms of the restore command (restore into a workspace and import as a new workspace,
+  src/cli_ws/ws_cli.cpp:955-960 share the report) and every other caller of the report outside the studio found at implement time.
 - Q: Does a failure of the cipher change the restore's exit code? → A: No. The report is read-only and never undoes the restore or
   changes the exit code (ws_cli.cpp:963-964 rule stays).
 
