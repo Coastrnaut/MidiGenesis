@@ -73,10 +73,24 @@ MG_TEST_MAIN_ARGS(r6_mgl_diag_registry, int argc, char** argv) {
     }
     // The registry's own files hold every code; count only the emitting sources for the reverse check.
     std::set<std::string> emitted;
+    std::string emitting;
     for (const auto& entry : fs::directory_iterator(root / "src" / "mgl")) {
         const auto name = entry.path().filename().string();
         if (name == "diagnostic_registry.cpp" || name == "diagnostic_census.cpp" || entry.path().extension() != ".cpp") continue;
-        for (const auto& c : scanDiagnosticCodes(readFile(entry.path()))) emitted.insert(c);
+        const std::string text = readFile(entry.path());
+        for (const auto& c : scanDiagnosticCodes(text)) emitted.insert(c);
+        emitting += text;
+    }
+    // A code that a header names as a constant (`kNameReservedCode = "mgl.name.reserved"`) counts when a source uses the constant.
+    for (const auto& entry : fs::directory_iterator(root / "include" / "midigenesis" / "mgl")) {
+        std::istringstream lines(readFile(entry.path()));
+        for (std::string line; std::getline(lines, line);) {
+            const auto at = line.find("inline constexpr const char* "), eq = line.find(" = \"mgl.");
+            if (at == std::string::npos || eq == std::string::npos) continue;
+            const auto from = at + std::string("inline constexpr const char* ").size();
+            if (emitting.find(line.substr(from, eq - from)) == std::string::npos) continue;
+            for (const auto& c : scanDiagnosticCodes(line)) emitted.insert(c);
+        }
     }
     for (const auto& e : diagnosticRegistry())
         if (!emitted.count(e.code)) fail("registered code " + e.code + " does not appear in src/mgl outside the registry");

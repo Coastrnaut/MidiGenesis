@@ -51,7 +51,7 @@ TransitionEntry transitionEntry(const std::string& file, std::string_view source
                 e.code = d.code;
                 break;
             }
-        if (e.code.empty()) e.code = "mgl.not_loaded";
+        if (e.code.empty()) e.code = "not_loaded";
         return e;
     }
     e.checked = true;
