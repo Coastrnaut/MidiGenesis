@@ -1,131 +1,95 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: "Run offline" really runs
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-privacy-b`
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4603 (lost work; decision 446, dialogue B; research R155). Choosing "run offline later" never runs:
+src/orchestration/offline_fallback.cpp:170 only records an assignment; `launchAssignedTask` (src/orchestration/task_launch.cpp:52) has no
+caller and the panel's `offlineChosen` signal (src/gui/offline_fallback_panel.cpp:189) is connected to nothing. Same root as the
+MG-2518 converge gap. Acceptance: in the studio (offscreen), choosing run offline on a refused task runs the offline engine and stores
+its candidate; after a kill and restart the task is neither lost nor run twice [planted: offlineChosen unconnected].
+
+## Facts at the copy's commit (integ/rolling, read 2026-12-24)
+
+- `OfflineFallback::chooseOffline` (offline_fallback.cpp:156-186) moves the task to the offline profile (`ResumeRouter::switchProvider`)
+  and closes its pauses as "continue offline". It runs nothing.
+- The panel then says: "The %1 task now uses the offline provider (native algorithms). Nothing was sent; earlier candidates are kept.
+  It runs offline the next time you run or resume the session." (offline_fallback_panel.cpp:182-184). No studio path runs or resumes
+  an assigned task, so that promise is never kept.
+- The panel is built in src/gui/studio_shell.cpp:1505; only `statusPosted` is connected (:1521).
+- `launchAssignedTask` refuses tasks that are done, in progress, unresolved or not queued, stores the candidate, and fails the task
+  when the work fails (include/midigenesis/orchestration/task_launch.h:50-57).
+- The provider handoff dialog has the same shape ("each moved task uses the new provider when it next runs",
+  src/gui/provider_handoff_dialog.cpp:230); that path is MG-2518's and is not changed here.
+
+## Clarifications
+
+### Session 2026-12-24
+
+Lead decisions, reversible.
+
+- Q: Run at once, or at a later "run session" step? → A: At once, right after the person's choice, because the studio has no later
+  step. The offline engine sends nothing, so no consent or budget step is added.
+- Q: What does the panel say? → A: The new sentence needs the owner's yes (UI text). Proposed, **WAITING FOR OWNER**: "The %1 task now
+  uses the offline provider (native algorithms) and is running. Nothing was sent; earlier candidates are kept." and, when it is done,
+  "The %1 task ran offline; its candidate is ready to review." Until the owner answers, the implementer keeps today's sentences and
+  only drops the clause "It runs offline the next time you run or resume the session." if the owner says so; the run itself does not wait.
+- Q: What if the process is killed during the offline run? → A: On reopen the task is not lost: it stays assigned to offline and the
+  panel offers "run offline" again. It is never started again by itself. A task whose candidate was stored before the kill is done and
+  is never run again (the launch step refuses done tasks).
+- Q: What if the offline run fails? → A: The task is failed with the engine's code, as `launchAssignedTask` does; the panel shows the
+  code; nothing is sent anywhere.
+- Q: Does this change the handoff dialog (MG-2518)? → A: No; it is named as the same root and left to MG-2518.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Choosing offline runs the task (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+**Why this priority**: the person chose to keep working offline and today nothing happens.
 
-### User Story 1 - [Brief Title] (Priority: P1)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the studio window offscreen with a workspace song, a session task refused by a scripted provider, and the
+offline fallback panel.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 2 - [Brief Title] (Priority: P2)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a refused task offered in the panel, **When** the person chooses offline, **Then** the offline engine runs and the task's
+   candidate is stored and listed for review.
+2. **Given** the run, **When** the provider log is read, **Then** nothing was sent to any provider.
+3. **Given** the process is killed after the choice and before the candidate is stored, **When** the song is reopened, **Then** the task
+   is still there, assigned to offline, and offered again; nothing runs by itself.
+4. **Given** the process is killed after the candidate is stored, **When** the song is reopened, **Then** the task is done with one
+   candidate, and choosing again is refused as done.
+5. **Given** the offline engine fails, **When** the run ends, **Then** the task is failed with its code and the panel shows it.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An offer with only pauses and no task: nothing runs (today's "paused request is closed" text stays).
+- The song opened read-only: the choice is refused as today; nothing runs.
+- Two quick clicks: the second is refused (in progress or done), never a second run.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
-
-*Example of marking unclear requirements:*
-
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **FR-001**: After a successful offline choice with a task, the studio MUST run that task through the launch step with the offline
+  engine and store its candidate.
+- **FR-002**: The run MUST send nothing to any provider.
+- **FR-003**: A task MUST never run twice: a done task is refused, a task in progress is refused, and nothing runs by itself on reopen.
+- **FR-004**: A task interrupted by a kill MUST stay visible and offered again on reopen.
+- **FR-005**: A failed run MUST fail the task with the engine's code and show it.
+- **FR-006**: Panel text changes MUST wait for the owner's yes (Clarifications); the proposed sentences are recorded there.
+- **FR-007**: An offscreen studio test MUST cover FR-001..FR-005, with a kill-and-restart case.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In the test, 100% of offline choices with a task end with a stored candidate (today 0%).
+- **SC-002**: 0 provider sends during the offline run; 0 second runs after a restart.
+- **SC-003**: The planted fault (`offlineChosen` left unconnected) turns the FR-007 test red.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The offline engine is the existing native engine the offline profile resolves to; no new music logic.
+- Nothing of MG-1171..1183 is touched (B10.5).
