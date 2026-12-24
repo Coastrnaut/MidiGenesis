@@ -23,7 +23,8 @@ the implementer's own logs.
 - [ ] T005 [US1] Test (child process, as the MG-833 recovery tests do): kill after the stand-in received the request; reopen lists the
   request uncertain with its task; the stand-in gets no second call (FR-005, SC-002)
 - [ ] T006 [US1] Test: a valid answer saved as a candidate leaves the attempt complete; an invalid one records its code and usage and no
-  answer text (FR-004)
+  answer text (FR-004); and the edge cases: an adopted reservation (MG-494) links the intent to that attempt, a read-only song records
+  nothing, two sends of one task make two intents (spec Edge Cases)
 - [ ] T007 [US1] Add the optional journal binding (store opener, task id) to `PersistentBudgetProvider` in
   include/midigenesis/workspace/provider_budget.h and src/workspace/provider_budget.cpp; with it, `send` uses `recordLinkedIntent`,
   then `beginDispatch`, then `markDispatched`, releasing on any failure before the send (FR-001..FR-003)
