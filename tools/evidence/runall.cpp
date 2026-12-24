@@ -17,6 +17,7 @@
 #include "midigenesis/core/platform.h"
 #include "runner_checks.h"
 #include "selfcheck.h"
+#include "spend_stream.h"
 #include "status_guard.h"
 
 #include <algorithm>
@@ -302,6 +303,9 @@ mg::Json summarizeStatus(const std::string& id, const EntryRun& r, std::vector<s
 // evidence.py run_all(); `missing` collects the condition 10 keys (exit 5 after the summary).
 mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::string>& missing) {
     std::error_code ec;
+    // MG-1334: a profile that names a spend stream holds that stream's run lock for the whole run-all, taken before the
+    // preflight and before anything is written; its entries run with --stream-held yes (they never take it themselves)
+    const auto streamLock = takeStreamLock(a.profile, false);
     if (a.binRoot) {
         // owner decision 97: a registered start or resume passes the shared preflight before anything is written
         RunPreflightOptions o;
@@ -413,6 +417,7 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
             bins.insert(bins.end(), {"--cleanroom-record", pathToUtf8(fs::absolute(*a.cleanroomRecord).lexically_normal())});
         if (a.revision) bins.insert(bins.end(), {"--revision", *a.revision});
         if (a.profile) bins.insert(bins.end(), {"--profile", pathToUtf8(fs::absolute(*a.profile).lexically_normal())});
+        if (streamLock) bins.insert(bins.end(), {"--stream-held", "yes"});  // MG-1334
         if (a.spendJournal)
             bins.insert(bins.end(), {"--spend-journal", pathToUtf8(fs::absolute(*a.spendJournal).lexically_normal())});
     } else {
