@@ -240,6 +240,12 @@ foreach(_mg_analysis IN ITEMS lead_repetition theme_check groove_baseline album_
     add_test(NAME core.${_mg_analysis} COMMAND mg_core_tests ${_mg_analysis}_check)
     set_tests_properties(core.${_mg_analysis} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_analysis}_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2996: lead repetition with the written event of every note; three planted reports are rejected.
+mg_test_program(mg_core_tests lead_repetition_trace_check core_standalone/lead_repetition_trace_check.cpp)
+target_link_libraries(lead_repetition_trace_check PRIVATE mg_core)
+mg_apply_flags(lead_repetition_trace_check)
+add_test(NAME backlog.mg_2996.ac01_planted COMMAND mg_core_tests lead_repetition_trace_check planted)
+set_tests_properties(backlog.mg_2996.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "lead_repetition_trace_check: OK planted [(]3 rejected[)]" TIMEOUT 300)
 
 # MG-2589 (backlog.r8_316.ac01): the theme check separates within-section repeats from cross-section returns (Qt-free).
 mg_test_program(mg_core_tests mg2589_theme_recurrence_split_check core_standalone/mg2589_theme_recurrence_split_check.cpp)
