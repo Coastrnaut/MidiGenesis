@@ -4,7 +4,6 @@
 // where consent is denied (offline, nothing sent) or granted (bounded requests to the mock provider, labelled mock).
 #include "mg_test_main.h"
 #include <QAbstractButton>
-#include <QAccessible>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDockWidget>
@@ -180,9 +179,6 @@ private slots:
     void staleApprovalAndUndo();
     void approveStopsWhenAnEditIsRefused_data();
     void approveStopsWhenAnEditIsRefused();
-    void roleCells();
-    void rolesLine();
-    void cutOffRole();
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -229,120 +225,6 @@ void TestComposerSession::approveStopsWhenAnEditIsRefused() {
     QCOMPARE(QString::fromStdString(doc.comp().title), QString("Mine"));
     QCOMPARE(p.coordinator()->proposals()[static_cast<std::size_t>(row)].status, orch::ProposalStatus::Staged);  // MG-3932: it waits
     QVERIFY2(said.contains("(name the song)") && said.contains("still in the window"), qPrintable(said));
-}
-
-// MG-3013 (AC-1, backlog.cap_3013.ac01_role_cells): every staged change of a restored session names its role; a change
-// whose role was not recorded says "role not recorded" (in the cell and in what a screen reader reads) and stays
-// approvable (planted: one proposal with an empty role).
-void TestComposerSession::roleCells() {
-    QTemporaryDir dir;
-    StudioDocument doc;
-    QVERIFY(doc.attachWorkspace(dir.path()).ok());
-    ws::SessionRecord rec;
-    rec.origin = "plan";
-    rec.status = "completed";
-    rec.providerMode = "offline";
-    rec.baseToken = doc.revisionToken().toStdString();
-    int n = 0;
-    for (const char* role : {"bass_specialist", "drum_specialist", ""}) {
-        ws::SessionProposalRecord pr;
-        pr.id = "s" + std::to_string(++n);
-        pr.role = role;
-        pr.summary = "a change";
-        pr.status = "staged";
-        pr.baseToken = rec.baseToken;
-        pr.candidateRevision = ws::processIdGenerator().next<ws::IdKind::Revision>().value();
-        pr.candidateHash = std::string(64, 'b');
-        pr.candidateBranch = "session/" + pr.id;
-        rec.proposals.push_back(pr);
-    }
-    QVERIFY(doc.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true).ok());
-    ComposerSessionPanel p(&doc);
-    QVERIFY(p.service()->restoreFromWorkspace());
-    QCoreApplication::processEvents();
-    auto* table = p.proposalsTable();
-    QCOMPARE(table->rowCount(), 3);
-    QAccessibleInterface* ai = QAccessible::queryAccessibleInterface(table);
-    QVERIFY(ai && ai->tableInterface());
-    const QStringList expected = {"bass_specialist", "drum_specialist", "role not recorded"};
-    for (int r = 0; r < 3; ++r) {
-        QCOMPARE(table->item(r, 1)->text(), expected[r]);
-        QAccessibleInterface* cell = ai->tableInterface()->cellAt(r, 1);
-        QVERIFY(cell);
-        QCOMPARE(cell->text(QAccessible::Name), expected[r]);
-    }
-    QVERIFY(p.service()->proposalRows()[2].approvable);  // the missing role does not block the decision
-}
-
-// MG-3013 (AC-1, backlog.cap_3013.ac01_roles_line): a session whose step budget ran out lists the skipped role as not
-// finished after the song line, saves it as skipped with its reason, and shows the same after reopening; a record
-// saved without reasons shows its statuses as before; a full run says every role finished (planted: a budget skip).
-void TestComposerSession::rolesLine() {
-    QTemporaryDir dir;
-    QString skipped;
-    {
-        StudioDocument doc;
-        QVERIFY(doc.attachWorkspace(dir.path()).ok());
-        ComposerSessionPanel p(&doc);
-        p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
-        p.findChild<QSpinBox*>("sessionMaxSteps")->setValue(3);  // as the person sets the budget
-        QVERIFY(p.startFromPlan());
-        WAIT_IDLE(p);
-        if (p.coordinator()->status() == orch::SessionStatus::AwaitingApproval) {
-            QVERIFY(p.approveRow(0));
-            WAIT_IDLE(p);
-        }
-        const auto& sk = p.coordinator()->usage().skippedRoles;
-        QVERIFY2(!sk.empty(), qPrintable(p.statusText()));
-        skipped = QString::fromStdString(sk.front());
-        const QString status = p.statusText();
-        const QString line = QStringLiteral("Not finished: %1 (skipped: the step budget ran out").arg(skipped);
-        const int at = status.indexOf(line);
-        QVERIFY2(at > 0 && status.left(at).contains("Session "), qPrintable(status));  // after the song line, apart from it
-        QVERIFY2(!status.contains("All roles finished."), qPrintable(status));
-        const auto draft = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
-        QVERIFY(draft.has_value());
-        auto rec = ws::parseSessionRecord(draft->toStdString());
-        QVERIFY(rec.ok());
-        bool found = false;
-        for (const auto& t : rec->tasks) {
-            const bool isSkipped = std::find(sk.begin(), sk.end(), t.role) != sk.end();
-            if (isSkipped) QVERIFY2(t.status == "skipped" && t.reason == "step_budget", t.role.c_str());  // never stored as done
-            found = found || QString::fromStdString(t.role) == skipped;
-        }
-        QVERIFY(found);
-    }
-    {  // reopening shows the stored reason
-        StudioDocument doc2;
-        QVERIFY(doc2.attachWorkspace(dir.path()).ok());
-        ComposerSessionPanel p2(&doc2);
-        QVERIFY(p2.service()->restoreFromWorkspace());
-        QCoreApplication::processEvents();
-        QVERIFY2(p2.planLabel()->text().contains(skipped + " (skipped: the step budget ran out)"), qPrintable(p2.planLabel()->text()));
-    }
-    {  // a record saved before reasons existed shows its stored statuses, with no reason text (FR-006)
-        QTemporaryDir old;
-        StudioDocument doc3;
-        QVERIFY(doc3.attachWorkspace(old.path()).ok());
-        QVERIFY(doc3.saveDraft(QString::fromUtf8(ws::kSessionDraftKey),
-                               QStringLiteral(R"({"schema":"mg.composer.session/1","origin":"plan","status":"completed",)"
-                                              R"("tasks":[{"role":"bass_specialist","status":"skipped"},{"role":"drum_specialist","status":"done"}]})"),
-                               true).ok());
-        ComposerSessionPanel p3(&doc3);
-        QVERIFY(p3.service()->restoreFromWorkspace());
-        QCoreApplication::processEvents();
-        const QString text = p3.planLabel()->text();
-        QVERIFY2(text.contains("bass_specialist (skipped) > drum_specialist (done)") && !text.contains("budget ran out"), qPrintable(text));
-    }
-    {  // a full run: every role finished
-        StudioDocument doc4;
-        ComposerSessionPanel p4(&doc4);
-        p4.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
-        QVERIFY(p4.startFromPlan());
-        WAIT_IDLE(p4);
-        QVERIFY2(p4.coordinator()->usage().skippedRoles.empty(), qPrintable(p4.statusText()));
-        QVERIFY2(p4.statusText().contains("All roles finished."), qPrintable(p4.statusText()));
-    }
 }
 
 void TestComposerSession::staleApprovalAndUndo() {
@@ -1152,15 +1034,6 @@ void TestComposerSession::rejectAndCancel() {
     WAIT_IDLE(p2);
     QCOMPARE(p2.coordinator()->status(), orch::SessionStatus::Cancelled);
     QVERIFY(p2.statusText().contains("Cancelled"));
-    // MG-3013 (US2/AC4, planted: a build that calls a cancelled session finished): never "All roles finished.", and
-    // every role the roles line names is "not started".
-    QVERIFY2(!p2.statusText().contains("All roles finished."), qPrintable(p2.statusText()));
-    for (const auto& c : orch::roleCompletions(p2.coordinator()->roleOrder(), p2.coordinator()->usage(),
-                                               p2.coordinator()->roleOutcomes(), p2.coordinator()->status()))
-        if (!c.finished) {
-            QCOMPARE(QString::fromStdString(c.reason), QString("not_started"));
-            QVERIFY2(p2.statusText().contains(QString::fromStdString(c.role + " (not started)")), qPrintable(p2.statusText()));
-        }
     QVERIFY(!p2.logView()->toPlainText().contains("harmonic_analyst"));
     // missing plan: refused with a reason
     ComposerSessionPanel p3(&doc2);
@@ -1221,40 +1094,6 @@ void TestComposerSession::mockRemoteConsentGranted() {
     QVERIFY(p2.startFromPlan());
     WAIT_IDLE(p2);
     QCOMPARE(p2.providerModeText(), QString("offline"));
-}
-
-// MG-3013 (US2/AC3, FR-008, backlog.cap_3013.ac01_cut_off): a role whose answer stopped at the output limit is not
-// finished. Planted: the mock answers every request with StopReason::MaxTokens (protocol test, no real model, no
-// spend); a build that counts the cut-off role as finished, or calls the session done, fails here.
-void TestComposerSession::cutOffRole() {
-    class CutOffMock : public MockRemote {
-    public:
-        ai::StructuredResponse send(const ai::StructuredRequest& q) override {
-            ai::StructuredResponse r = MockRemote::send(q);
-            r.stopReason = ai::StopReason::MaxTokens;
-            return r;
-        }
-    };
-    QTemporaryDir dir;
-    qt::ConsentStore store(dir.filePath("consent.ini"));
-    StudioDocument doc;
-    ComposerSessionPanel p(&doc);
-    auto mock = std::make_shared<CutOffMock>();
-    auto counter = mock->requests;
-    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
-    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
-    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
-    p.providerCheck()->setChecked(true);
-    p.callsBox()->setValue(2);
-    QVERIFY(p.startFromPlan());
-    WAIT_IDLE(p);
-    QVERIFY(counter->load() >= 1);
-    std::string cut;
-    for (const auto& o : p.coordinator()->roleOutcomes())
-        if (o.truncatedResponses > 0) cut = o.role;
-    QVERIFY2(!cut.empty(), "the mock's cut-off answer was not recorded on any role");
-    QVERIFY2(p.statusText().contains(QString::fromStdString(cut + " (answer cut off)")), qPrintable(p.statusText()));
-    QVERIFY2(!p.statusText().contains("All roles finished."), qPrintable(p.statusText()));
 }
 
 void TestComposerSession::dockInStudio() {

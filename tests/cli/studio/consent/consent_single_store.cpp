@@ -479,7 +479,11 @@ int modeMigrate(const fs::path&, const fs::path& scratch) {
     }
     {
         mg::qt::ConsentStore window(QString::fromStdWString(ini.wstring()));
-        CHECK(window.grantFor(request("opus")) == mg::qt::ConsentScope::Persistent);
+        // The old window's consent was given under the first consent text: it holds for that text, not for a newer one.
+        mg::qt::ConsentRequest first = request("opus");
+        first.textVersion = ws::kFirstConsentTextVersion;
+        CHECK(window.grantFor(first) == mg::qt::ConsentScope::Persistent);
+        CHECK(window.grantFor(request("opus")) == mg::qt::ConsentScope::None);
         ws::ConsentStoreFile beside(d / ws::kConsentStoreFileName);
         auto pg = beside.providerGrants().value();
         CHECK(pg.size() == 1 && pg[0].source == "imported" && pg[0].actor == "studio");

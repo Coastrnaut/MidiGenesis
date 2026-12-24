@@ -275,6 +275,9 @@ std::map<std::string, Case> cases() {
                              P("KEY C_MAJOR\n" + S1 + "HARMONY { C }\nTHEME M { MOTIF D5 }\nTRACK T { ROLE LEAD; THEME M }\n")};
     m["follow_mode.transpose"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | F }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main TRANSPOSE }\n"),
                                   P("KEY C_MAJOR\n" + S2 + "HARMONY { C | F }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main SNAP }\n")};
+    // MG-2592: RELATIVE moves the theme with the chord it sounds over (contrast: no FOLLOW).
+    m["follow_mode.relative"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | E }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; FOLLOW HARMONY main RELATIVE }\n"),
+                                 P("KEY C_MAJOR\n" + S2 + "HARMONY { C | E }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M }\n")};
     m["follow.track"] = {P(S1 + "TRACK A { ENGINE bass_octave; ROLE BASS }\nTRACK B { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK A }\n"),
                          P(S1 + "TRACK A { ENGINE bass_octave; ROLE BASS }\nTRACK B { ENGINE contour_arch; ROLE LEAD }\n"),
                          "MGL 1\n" + S1 + "TRACK A { ENGINE bass_octave; ROLE BASS; FOLLOW TRACK B }\nTRACK B { ENGINE contour_arch; ROLE LEAD; FOLLOW TRACK A }\n",

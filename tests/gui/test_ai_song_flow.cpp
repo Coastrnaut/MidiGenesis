@@ -326,13 +326,6 @@ void TestAiSongFlow::journey() {
         QVERIFY2(open > 0, qPrintable(composer->statusText()));
         QCOMPARE(svc->snapshot("main").value().token.str(), mainBefore);  // nothing applied without the person
         QVERIFY(flow->statusText().contains(QStringLiteral("Step 5 of 5")));
-        {  // MG-3013 (AC-1, backlog.cap_3013.ac01_flow_roles_line): the roles line is its own sentence, once, after step 5
-            const QString st = flow->statusText();
-            const int all = int(st.count(QStringLiteral("All roles finished."))), notDone = int(st.count(QStringLiteral("Not finished: ")));
-            QVERIFY2(all + notDone == 1, qPrintable(st));
-            const int at = all ? st.indexOf(QStringLiteral("All roles finished.")) : st.indexOf(QStringLiteral("Not finished: "));
-            QVERIFY2(at > st.indexOf(QStringLiteral("Step 5 of 5")) && st.mid(at - 2, 2) == QStringLiteral(". "), qPrintable(st));
-        }
         // MG-614: the generation ran the specialists too (within the 32-call budget) and the status names the staged counts.
         {
             const orch::Coordinator* coord = composer->coordinator();

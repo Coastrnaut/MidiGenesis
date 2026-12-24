@@ -627,9 +627,7 @@ void AiSongFlow::composerUpdated() {
     end.details = composer_->statusText();
     if (const orch::Coordinator* c = composer_->coordinator()) {
         end.status = c->status();
-        // MG-3013: whether every role finished, as its own sentence (never folded into "finished"); MG-3517: who did not work.
-        const QString roles = qs(orch::roleCompletionText(orch::roleCompletions(c->roleOrder(), c->usage(), c->roleOutcomes(), c->status())));
-        if (!end.details.contains(roles)) end.roles = roles;
+        // MG-3517: who did not work.
         end.notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles, c->usage().startedRoles)));
         // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
         for (const auto& [role, n] : c->stagedByRole()) end.staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
@@ -654,7 +652,6 @@ QString AiSongFlow::generationEndText(const GenerationEnd& end) {
         case orch::SessionStatus::AwaitingApproval: how = tr("generation waits for a decision"); break;
     }
     QString text = tr("Step 5 of 5: %1; %n change(s) wait for your decision in the Session tab. %2", "", end.open).arg(how, end.details);
-    if (!end.roles.isEmpty()) text += QLatin1Char(' ') + end.roles;
     if (!end.waiting.isEmpty()) text += tr(" Sections with changes waiting: %1.").arg(end.waiting.join(QStringLiteral(", ")));
     if (!end.staged.isEmpty()) text += tr(" Staged per role: %1.").arg(end.staged.join(QStringLiteral(", ")));
     if (!end.notRun.isEmpty()) text += QLatin1Char(' ') + end.notRun;

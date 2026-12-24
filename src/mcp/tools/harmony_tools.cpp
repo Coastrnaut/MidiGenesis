@@ -354,6 +354,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         r["base_revision"] = Json(receipt.beforeRevision);
         r["chords_changed"] = Json(static_cast<std::int64_t>(receipt.diff.chordsChanged.size()));
         cadence(r, before, work);
+        noteEngineSwaps(r, receipt.engineSwaps);
         r["provenance"] = provenance("harmony.apply", {{"harmony", Json(name)}, {"bars", Json(std::move(bars))}, {"preview", Json(true)},
                                                        {"transaction", Json(clip(mgl::transactionToJson(tx).dump(), 8192))}});
         return ok(std::move(r));
@@ -368,6 +369,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     r["revision"] = Json(cand.revision);
     r["chords_changed"] = Json(static_cast<std::int64_t>(cand.diff.chordsChanged.size()));
     cadence(r, *target.value().project, cand.project);
+    noteEngineSwaps(r, cand.engineSwaps);
     r["provenance"] = provenance("harmony.apply", {{"harmony", Json(name)}, {"bars", Json(std::move(bars))},
                                                    {"transaction", Json(clip(mgl::transactionToJson(tx).dump(), 8192))}});
     return ok(std::move(r));

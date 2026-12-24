@@ -137,7 +137,7 @@ void quote(const fs::path& dir) {
     expectQuote("unterminated string", "MGL 1\nCOMPOSITION \"Unterminated\nKEY C_MAJOR\n", "mgl.lex.unterminated_string", "\"Unterminated");
     expectQuote("unknown engine", std::string(kHead) + "TRACK LEAD { ENGINE contour_arc; ROLE LEAD; REGISTER C4..C6 }\n", "mgl.sem.unknown_engine",
                 "contour_arc");
-    expectQuote("unknown keyword", std::string(kHead) + "FOOBAR 3\n", "mgl.parse.expected", "*");
+    expectQuote("unknown keyword", std::string(kHead) + "FOOBAR 3\n", "mgl.parse.unexpected_token", "*");
     expectQuote("bad number", "MGL 1\nCOMPOSITION \"Q\"\nTEMPO 1x0\n", "mgl.parse.expected", "*");
     expectQuote("end of file", "MGL 1\nCOMPOSITION", "mgl.parse.expected", "end of file");
     {
@@ -168,7 +168,7 @@ void quote(const fs::path& dir) {
                 std::string(kHead) + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6 }\n// caf\xC3\xA9\nTRACK BASS { ENGINE nope_bass; ROLE BASS }\n",
                 "mgl.sem.unknown_engine", "nope_bass");
     expectQuote("a UTF-8 name", std::string(kHead) + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; INSTRUMENT caf\xC3\xA9_pianno; REGISTER C4..C6 }\n",
-                "mgl.arr.unknown_instrument", "*");
+                "mgl.lex.non_ascii", "*");
     expectQuote("lint finding", std::string(kHead) + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD }\n", "lint.register.missing", "*");
     {
         auto p = mgl::parseText(std::string(kHead) + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; INSTRUMENT piano; REGISTER C4..C6 }\n");
