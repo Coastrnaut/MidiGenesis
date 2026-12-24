@@ -29,3 +29,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T006 -> T005. MVP: T001 and T002.
+
+## Phase 5: Convergence
+
+- [ ] T007 Record one run of the form check on a research/paper checkout (command, revision, result), or a CI step that runs it, per FR-004 and SC-001 (partial)
