@@ -574,6 +574,9 @@ private slots:
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
+    void cliCutOffReplyNotUsed();     // MG-4619
+    void cliEmptyReplyNotDeclined();  // MG-4619
+    void askNoStopReasonMarked();     // MG-4619
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
@@ -2121,6 +2124,79 @@ void TestVerbReplyKept::songChangedAfterThePreviewSendsNothing() {
     QVERIFY2(prepareSection(panel, *s.svc), qPrintable(panel.statusText()));
     QVERIFY(sendAndWait(panel));
     QCOMPARE(api.provider->calls(), 1);
+}
+
+
+// MG-4619 FR-004: a Claude Code reply cut at the output limit is shown and never used, whole or half; one start, nothing resent.
+// Planted fault P4: the transport passes it as a reply (the whole one is then applicable).
+void TestVerbReplyKept::cliCutOffReplyNotUsed() {
+    for (const bool whole : {true, false}) {
+        QTemporaryDir tmp;
+        Song s;
+        const std::string valid = sectionReply(*s.svc, "section_valid.txt");
+        const std::string reply = whole ? valid : valid.substr(0, valid.size() / 2);
+        Cli code(tmp, *s.svc, reply, "max_tokens.jsonl");
+        QVERIFY(code.ok);
+        Person person;
+        AiVerbPanel panel(*s.svc, "main");
+        person.answers(panel);
+        panel.setTransport(code.transport);
+        const std::string before = dumpOf(*s.svc);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        const QString text = panel.statusText();
+        QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_cut_off): the AI reply was cut at the output limit and was not used; nothing was sent again."),
+                 qPrintable(text));
+        QVERIFY(!panel.preview()->applyEnabled());
+        QCOMPARE(panel.keptReplyText().toStdString(), reply);  // shown, never applied (MG-4260)
+        QCOMPARE(dumpOf(*s.svc), before);
+        QCOMPARE(code.route->programStarts(), 1);
+    }
+}
+
+// MG-4619 FR-005: an empty Claude Code reply is named as empty, never as "The AI declined". Planted fault P5: it passes as "".
+void TestVerbReplyKept::cliEmptyReplyNotDeclined() {
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, "", "empty_result.jsonl");
+    QVERIFY(code.ok);
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(code.transport);
+    const std::string before = dumpOf(*s.svc);
+    QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    const QString text = panel.statusText();
+    QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_empty): the AI reply was empty; nothing was used and nothing was sent again."),
+             qPrintable(text));
+    QVERIFY2(!child<QLabel>(panel, "aiVerbAnswerText")->text().startsWith("The AI declined"), qPrintable(child<QLabel>(panel, "aiVerbAnswerText")->text()));
+    QVERIFY(!text.contains("declined"));
+    QCOMPARE(dumpOf(*s.svc), before);
+    QCOMPARE(code.route->programStarts(), 1);
+}
+
+// MG-4619 FR-009: Ask says when Claude Code did not report whether the answer is complete; a reply cut at the limit is not an
+// answer. Planted fault P9: the notice is dropped.
+void TestVerbReplyKept::askNoStopReasonMarked() {
+    const QString notice = QStringLiteral("Claude Code did not report whether this answer is complete.");
+    for (const char* base : {"no_stop_success.jsonl", "success.jsonl", "max_tokens.jsonl"}) {
+        QTemporaryDir tmp;
+        Song s;
+        Cli code(tmp, *s.svc, "The bridge has drums and bass.", base);
+        QVERIFY(code.ok);
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(code.transport);
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("which parts play in the bridge?");
+        QVERIFY(panel.prepare() && sendAndWait(panel));
+        const QString answer = child<QLabel>(panel, "aiVerbAnswerText")->text();
+        const QString b = QString::fromLatin1(base);
+        if (b == "max_tokens.jsonl") {
+            QVERIFY2(panel.statusText().startsWith("The AI call did not complete (route.cli.reply_cut_off)"), qPrintable(panel.statusText()));
+        } else {
+            QVERIFY2(panel.statusText().startsWith("Answered."), qPrintable(panel.statusText()));
+            QVERIFY2(answer.contains("The bridge has drums and bass."), qPrintable(answer));
+            QCOMPARE(answer.contains(notice), b == "no_stop_success.jsonl");
+        }
+        QCOMPARE(code.route->programStarts(), 1);
+    }
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
