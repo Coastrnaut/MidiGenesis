@@ -113,6 +113,25 @@ const Track* melodyTrackByIndex(const Composition& c, std::size_t index, std::st
     return t;
 }
 
+LeadLookup leadLookup(const Composition& c, const std::string& value, std::string* why) {
+    LeadLookup out;
+    if (const auto index = leadTrackIndex(value)) {  // `#N`: the N-th track as the song opens (MG-3703 clarification)
+        out.track = melodyTrackByIndex(c, *index, why);
+        out.state = out.track ? "mapped" : "invalid";
+        return out;
+    }
+    const bool named = std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == value; });
+    out.track = melodyTrackByName(c, value, why);  // gives today's reason in every failing case
+    out.state = out.track ? "mapped" : named ? "invalid" : "no_match";
+    return out;
+}
+
+std::map<std::string, std::uint64_t> leadStateCounts(const std::vector<BatchRow>& rows) {
+    std::map<std::string, std::uint64_t> counts{{"mapped", 0}, {"missing", 0}, {"no_match", 0}, {"invalid", 0}, {"not_looked_up", 0}};
+    for (const auto& r : rows) ++counts[r.leadState.empty() ? "missing" : r.leadState];
+    return counts;
+}
+
 Result<std::vector<BatchEntry>> parseBatchList(std::string_view text, const std::filesystem::path& listFolder) {
     std::vector<BatchEntry> entries;
     std::set<std::string> seen;
@@ -152,18 +171,25 @@ BatchRow scoreBatchEntry(const BatchEntry& entry, const std::string& leadTrack) 
     row.leadTrack = leadTrack;
     const std::string path = pathToUtf8(entry.path);
     auto sha = sha256File(path);
-    if (!sha) return failedRow(std::move(row), "error: io: " + sha.error().message);
+    if (!sha) {
+        row.leadState = "not_looked_up";  // MG-3044
+        return failedRow(std::move(row), "error: io: " + sha.error().message);
+    }
     row.sha256 = sha->first;
     std::ostringstream discarded;  // loader notes: printed by analyze, not part of the table
     auto c = openSongForAnalysis(path, discarded);
-    if (!c) return failedRow(std::move(row), std::string(c.error().code.rfind("io.", 0) == 0 ? "error: io: " : "error: parse: ") + c.error().message);
+    if (!c) {
+        row.leadState = "not_looked_up";  // MG-3044
+        return failedRow(std::move(row), std::string(c.error().code.rfind("io.", 0) == 0 ? "error: io: " : "error: parse: ") + c.error().message);
+    }
     const Composition& song = c.value();
     const Track* selected = nullptr;
     if (!leadTrack.empty()) {
         std::string why;
-        const auto index = leadTrackIndex(leadTrack);  // `#N`: the N-th track as the song opens (MG-3703 clarification)
-        selected = index ? melodyTrackByIndex(song, *index, &why) : melodyTrackByName(song, leadTrack, &why);
-        if (!selected) return failedRow(std::move(row), "error: melody-track: " + why);
+        const auto lookup = leadLookup(song, leadTrack, &why);  // MG-3044: the state comes before today's reason
+        row.leadState = lookup.state;
+        selected = lookup.track;
+        if (!selected) return failedRow(std::move(row), "error: melody-track: " + lookup.state + ": " + why);
     }
     // As `analyze --all`: every registered metric from the one registry-wide engine (MG-667) ...
     const auto values = registryReport(song).values;

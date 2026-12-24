@@ -61,8 +61,22 @@ struct BatchRow {
     std::string status;     // "ok" or "error: io|parse|melody-track: <message>"
     std::vector<std::optional<std::string>> values;  // registry order; number text, nullopt when unknown or not scored
     std::vector<std::string> statuses;               // "known" | the unknown explanation | "not scored"
+    std::string leadState;  // MG-3044: "" (no lead value) | mapped | no_match | invalid | not_looked_up
     bool ok() const { return status == "ok"; }
 };
+
+// MG-3044: the lead lookup of one map value. "mapped" (one sounding pitched track), "no_match" (no track has exactly that
+// name; a `#N` value is never no_match) or "invalid" (a shared name, or an empty, drum or percussion track, or a `#N`
+// that fails). `why` gets the existing --melody-track / `#N` reason.
+struct LeadLookup {
+    std::string state;
+    const Track* track = nullptr;
+};
+LeadLookup leadLookup(const Composition& c, const std::string& value, std::string* why);
+
+// MG-3044: the counts of the rows' lead states (mapped, missing = an ok row without a lead value, no_match, invalid,
+// not_looked_up); every key is present.
+std::map<std::string, std::uint64_t> leadStateCounts(const std::vector<BatchRow>& rows);
 
 // Scores one file: exactly the values of `analyze FILE --all` (with `--melody-track leadTrack` when it is not empty; a
 // `#N` value applies the same rule to the track at index N).

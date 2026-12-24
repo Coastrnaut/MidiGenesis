@@ -98,6 +98,7 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     std::uint64_t rowCount = 0, scored = 0, partial = 0;
     std::string table;
     std::string coverageText;  // MG-2998
+    Json leadStates;           // MG-3044
     if (partMode) {
         const auto files = analysis::scoreBatchPart(entries.value(), part, jobs);
         for (const auto& f : files) {
@@ -118,6 +119,11 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     } else {
         const auto rows = analysis::scoreBatch(entries.value(), leads, jobs);
         for (const auto& r : rows) scored += r.ok() ? 1 : 0;
+        if (p["lead_lane_from"].isString()) {  // MG-3044: the lead-lookup state counts, only with a lead map
+            Json states = Json::object();
+            for (const auto& [state, count] : analysis::leadStateCounts(rows)) states[state] = Json(count);
+            leadStates = states;
+        }
         rowCount = rows.size();
         table = analysis::metricsBatchTable(rows, scorer);
         if (coverage) {
@@ -144,6 +150,7 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     j["jobs"] = Json(static_cast<std::int64_t>(jobs));
     j["out"] = written.value();
     j["interpretation"] = "diagnostic values, not quality judgements";
+    if (leadStates.isObject()) j["lead_states"] = leadStates;  // MG-3044
     if (coverage) {  // MG-2998: only with --coverage
         j["coverage"] = coverageWritten.value();
         j["coverage_schema"] = analysis::kMetricsBatchCoverageSchema;
@@ -194,6 +201,10 @@ CatalogInfo metricsBatchCatalog() {
         "part": {"type": "string", "enum": ["drums"]}, "drum_map_sha256": {"type": "string"},
         "window_bars": {"type": "integer", "minimum": 1}, "windows": {"type": "integer", "minimum": 0},
         "partial_windows_skipped": {"type": "integer", "minimum": 0},
+        "lead_states": {"type": "object", "description": "only with lead_lane_from: the lead-lookup state counts of the rows (MG-3044)",
+                        "properties": {"mapped": {"type": "integer", "minimum": 0}, "missing": {"type": "integer", "minimum": 0},
+                                       "no_match": {"type": "integer", "minimum": 0}, "invalid": {"type": "integer", "minimum": 0},
+                                       "not_looked_up": {"type": "integer", "minimum": 0}}},
         "coverage": {"type": "object"}, "coverage_schema": {"type": "string", "enum": ["mg.metrics_batch.coverage/1"]}}})json");
     c.sideEffect = "read";  // reads the listed files; writes only the --out table
     c.baseRevision = "none";
