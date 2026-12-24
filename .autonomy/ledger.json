@@ -240491,9 +240491,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4619",
+      "name": "A cut-off or empty Claude Code reply is a typed failure, never a complete answer",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1366",
+        "MG-4207"
+      ],
+      "slug": "mg-4619-cli-cut-off-reply-refused",
+      "spec_path": "specs/4619-mg-4619-cli-cut-off-reply-refused",
+      "scope": "T1 sending repair (research R168, R170; decision 446, dialogue B). The Claude Code CLI provider never calls normalizeResponse (src/qt/claude_cli_provider.cpp:75-155); parseCliStream sets ok once a result line arrives and infers end_turn when stop_reason is missing (src/ai/provider/claude_cli_stream.cpp:485-496); cli_verb_transport.cpp:125-127 drops the stop reason. Live harm: the Proof E writer (sentence_song.cpp:261-262) commits a song whose checker diagnostics say the chart is cut off (verb_reply.cpp:621-626) to the run's draft branch and then spends repair sends that cannot add END OF SONG. Also Ask shows a cut-off answer as complete, the CLI call record has no stop reason (cli_studio_route.cpp:819-822), and an empty reply is labelled 'The AI declined'",
+      "acceptance": "The CLI route passes replies through the same normalizeResponse as the API route; an empty text, a max_tokens stop, or a missing stop_reason with no END OF SONG is a typed cut-off failure (no inferred end_turn), the stop reason reaches the verbs and the call record, the Proof E writer refuses before any commit or repair send when the checker reports diagnostics, Ask marks a cut-off answer, nothing is resent automatically; proved by planted empty, max_tokens and missing-stop-reason streams that turn the named tests red",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T16:34:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead 2026-12-24: allocated at once (T1, live). Callers list: C:/GIT/MidiGenesis-tmp/research-r/R170/result.tsv (17 rows)."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T16:10:40+00:00",
+  "updated_utc": "2026-12-24T16:36:55+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -240769,7 +240798,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3332,
+    "count": 3333,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
