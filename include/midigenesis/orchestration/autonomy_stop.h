@@ -58,6 +58,7 @@ public:
         return rules_.freshSamples ? rules_.evaluationBudget : std::nullopt;
     }
     bool marksPhases() const override { return rules_.fixedPoint || rules_.revisionCap || rules_.freshSamples; }
+    std::optional<std::string> freshEnd(const LoopProgress& p) override;  // MG-2715
     int lastImprovement() const { return lastImprovement_; }
 
 private:

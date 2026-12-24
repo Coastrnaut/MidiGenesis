@@ -10,6 +10,8 @@
 // mg_core only (Qt-free), offline, 0 USD; the mock scripts' provider is the scripted mock.
 #include "mg_test_main.h"
 
+#include <atomic>
+
 #include "../loop/auto_loop_common.h"
 #include "midigenesis/orchestration/autonomy_stop.h"
 
@@ -178,6 +180,26 @@ MG_TEST_MAIN_ARGS(auto_fixed_point_check, int argc, char** argv) {
             for (const auto& a : r.anytime) freshRecords += a.phase == "fresh" ? 1 : 0;
             CHECK(freshRecords == 3);
             CHECK(r.providerRequests == 0);
+        }
+        {  // the person's cancel ends the fresh phase before its first sample; the best song so far is kept
+            World w;
+            CHECK(w.ok);
+            std::atomic<bool> cancel{false};
+            auto o = unmet();
+            o.candidateHook = [&cancel](mgl::Project&, int i) {
+                if (i == 2) cancel = true;
+            };
+            StopRules rules = loose;
+            rules.revisionCap = 2;
+            rules.freshSamples = true;
+            rules.evaluationBudget = 7;
+            rules.cancel = &cancel;
+            LoopRun r;
+            CHECK(runWith(w, o, rules, r) == 0);
+            std::printf("cancel: outcome %s, evaluations %d\n", r.outcome.c_str(), r.evaluations);
+            CHECK(r.outcome == "revision_cap+cancelled" && r.freshOutcome == "cancelled");
+            CHECK(count(r, "fresh") == 0 && r.evaluations == 3);
+            CHECK(r.stateCheck && r.stateCheck->status == "ok");
         }
         {  // the best song of the run is kept, not the last sample (search the run seed where the two differ)
             bool found = false;

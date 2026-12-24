@@ -1103,7 +1103,9 @@ const std::vector<std::string>& runOutcomes() {
                                                // MG-2715: the opt-in rules, and "<repair rule>+<fresh end>" after a fresh-samples phase
                                                "fixed_point", "revision_cap", "fixed_point+budget_evaluations", "fixed_point+satisfied",
                                                "revision_cap+budget_evaluations", "revision_cap+satisfied", "patience+budget_evaluations",
-                                               "patience+satisfied"};
+                                               "patience+satisfied", "fixed_point+budget_seconds", "fixed_point+cancelled",
+                                               "revision_cap+budget_seconds", "revision_cap+cancelled", "patience+budget_seconds",
+                                               "patience+cancelled"};
     return o;
 }
 

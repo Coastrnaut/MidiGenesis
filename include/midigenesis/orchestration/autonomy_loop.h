@@ -214,6 +214,8 @@ public:
     // records carry their phase.
     virtual std::optional<int> freshSampleBudget() const { return std::nullopt; }
     virtual bool marksPhases() const { return false; }
+    // MG-2715: checked before each fresh sample: budget_seconds or cancelled end the fresh phase (nullopt: go on).
+    virtual std::optional<std::string> freshEnd(const LoopProgress& p) { (void)p; return std::nullopt; }
 };
 
 // a strictly better than b: more satisfied hard checks, then a smaller failed distance.
@@ -309,7 +311,7 @@ bool isLimitStopOutcome(const std::string& outcome);
 
 struct LoopRun {
     std::string outcome;       // MG-2715: "<repair rule>+<fresh end>" when the fresh-samples phase ran
-    std::string freshOutcome;  // MG-2715: budget_evaluations | satisfied; empty when no fresh phase ran
+    std::string freshOutcome;  // MG-2715: budget_evaluations | satisfied | budget_seconds | cancelled; empty when none ran
     int iterations = 0;  // repair iterations run
     int evaluations = 0;
     int providerRequests = 0;

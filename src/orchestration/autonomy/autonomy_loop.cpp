@@ -853,6 +853,21 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                     end = "budget_evaluations";
                     break;
                 }
+                {  // the seconds budget and the person's cancel still hold: checked before each sample
+                    auto u = autonomy_->usage(session);
+                    if (!u.ok()) return u.error();
+                    LoopProgress fp{last + k + 1, run.evaluations, run.providerRequests, &bestSong.evaluation, false, u.value(), limits};
+                    if (auto e = stopPolicy.freshEnd(fp)) {
+                        end = *e;
+                        break;
+                    }
+                    auto sv = sessions_->load(session);  // the person's stop of the session
+                    if (!sv.ok()) return sv.error();
+                    if (sv.value().record.status != ws::SessionStatus::Active) {
+                        end = "cancelled";
+                        break;
+                    }
+                }
                 ++k;
                 const std::uint64_t freshSeed = o.seed + static_cast<std::uint64_t>(k);
                 Realised fr = realise(planText, freshSeed, {o.guardPadBass, {}});

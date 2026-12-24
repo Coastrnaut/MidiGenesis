@@ -72,6 +72,12 @@ std::optional<std::string> RuleStopPolicy::stop(const LoopProgress& p) {
     return std::nullopt;
 }
 
+std::optional<std::string> RuleStopPolicy::freshEnd(const LoopProgress& p) {
+    if (rules_.sessionBudget && p.usage && p.usage->elapsedSeconds >= p.limits.maxSeconds) return std::string("budget_seconds");
+    if (rules_.cancel && rules_.cancel->load()) return std::string("cancelled");
+    return std::nullopt;
+}
+
 Result<StateCheck> checkLoopState(ws::WorkspaceService& song, std::string_view branch, const LoopRun& run) {
     StateCheck sc;
     sc.selected = run.finalRevision;
