@@ -1,7 +1,7 @@
 # Converge: MG-4384 (by reading, 2026-12-23, tip b285666e9d)
 
-Nothing is built or run yet (the lead's hold until the joint build is done). Every row below is met in the code by
-reading; none is proven until T018's red, green and planted runs are logged. Lines are at b285666e9d.
+Gate 1 (336579c95f, 4,764 of 4,764 passed) ran the six tests named below, backlog.mg_4384.* #738-743, all green. So "not run"
+in the Gap column now stands only for the red and planted runs of T018 and SC-005, which are not logged yet. Lines are at b285666e9d.
 
 | Item | Code | Test | Gap |
 |---|---|---|---|
@@ -35,6 +35,7 @@ F7 (after the merge of integ dce9a6d01d, by reading): the write-class rule (serv
 started with a grant, the in-memory candidate tools and MG-3953's session tools (workspace.open_session and the others of
 class candidate_write, workspace_tools.cpp:339-424), which store nothing in the song; song.read, song.history and song.export
 still answer. Conservative and as worded in FR-002, but a reader decides whether those tools should stay open (LOW).
+Decided (lead, 2026-12-23): right, the stricter rule stays; docs/mcp/README.md says it in one sentence.
 F8 (by reading): MG-4036 refuses every request when a branch head cannot be read (mcp_main.cpp:308-311); the tests damage
 only the older version's score object, so the head stays readable and the MG-4384 refusal is the one seen (LOW, to confirm
 in the run).
