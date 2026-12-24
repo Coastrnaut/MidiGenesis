@@ -3841,20 +3841,6 @@ lines, one row per pair of parts (shared moments, crossings, mean distance in se
 `--style power_chords` lists the parallel fifths and octaves between one part's power chords as intended, apart from the findings.
 Wrong combinations are refused with `studio.usage.details` (exit 2); an unknown style is refused with `studio.usage.params` (exit 2).
 
-### Cadence options
-
-With the `cad.type` rule, `--cadence-definitions 2` runs the cadence checker on theory definitions version 2: an MGL plan
-is read as a score, a recorded song as performed. A performed song needs `--preprocessing pre/1`, which snaps its pitched
-notes to the grid first; without it the cadence family reports `theory.preprocessing_missing` while the other families
-still report. `--voice-separation sep/1` reads each part that plays several notes at once as its single lines.
-`--audition` adds `cadence_audition` to the cadence family: one row per phrase end with the subtype each mode found,
-whether they agree, the reason they differ (checked in this order: the realised span was unlabelled, had low coverage or
-an unknown chord, the keys differ, there is no chord map, one mode did not apply, or the classification differs), the
-coverage of the two realised spans and whether each cadence closes: the perfect (`PAC`), imperfect (`IAC`) and plagal (`PC`)
-cadence do, the half (`HC`) and deceptive cadence (`DC`) stay open. These
-options without `cad.type`, or `--preprocessing` without version 2, are refused with `studio.usage.cadence_options`
-(exit 2), an unknown value with `studio.usage.params` (exit 2). Without them the output is unchanged.
-
 ### The key of a few bars
 
 `studio theory key --input SONG --bars 5-8` adds the key of those bars, read from their notes alone: the best five keys with their scores, the weight of the
