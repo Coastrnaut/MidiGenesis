@@ -28,11 +28,11 @@ what it says, or reports what it could not do. We study this on one system. In M
 MGChart, a line-oriented chart language; the program checks the chart, expands it to note and controller events, exports
 MIDI and reads the result back.
 We report two audits. The first asks how many written control lines (loudness ramps, bends, dips and controller changes) could
-take effect. In 386 first replies of one model, written in the first dialect, a simulation places 1,766 of 3,376 such lines
-outside their pattern, where nothing plays them, and the first version of our checker gave no warning. The guides sent
+take effect. In 386 first replies of one model, written in the first dialect, 1,763 of 3,376 such lines
+left nothing in the delivered MIDI, nearly all because they stand outside their pattern, and the first version of our checker gave no warning. The guides sent
 to the model did not say where such a line must stand, and the only one in the example chart sent for the industrial
-songs stood in the wrong place, so the count describes prompt, model and language together. We have not yet matched the
-lines to the MIDI of these songs, which an earlier script made, not this program.
+songs stood in the wrong place, so the count describes prompt, model and language together. An earlier
+script made the MIDI of these songs, not this program.
 The second audit asks what a symbolic score rewards that agents used to steer edits of 200 funk charts. In a
 study with a plan fixed before the run, setting one instrument to the highest velocity raised the score on 66.0-69.5% of titles, and moving
 one by an octave on 31.5-37.5%. The rises are small (at most 1.9 points of 100). A register guard added to the loop refuses
@@ -82,8 +82,8 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 **Claims.** The primary claim has two halves (owner decision 185):
 
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
-   with its first checker, did not: under a simulation of its expansion, 1,766 of 3,376 control lines in 235 of 386 first-reply
-   charts fall outside any scope where they could take effect, and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
+   with its first checker, did not: 1,763 of 3,376 control lines in 235 of 386 first-reply
+   charts left nothing in the delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
    the current dialect is not made: silent cases are known (section 2.2), and the claim needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
 2. **Metric audit.** CHART v1 rewards at least two mechanical edits (velocity pinning and octave moves) under a
@@ -124,7 +124,7 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 - An audit of the corpus-derived scores meant to replace CHART v1, built from released songs: a one-sided range score
   that saturates, fault rules that fail their corpus test, and a graded score that failed its gameability checks and was then locked, except for Jazz, as an exception made
   after the last result (section 4.8). <!-- no §1.3 row; reported as context, not a claim -->
-- A simulated measurement of legacy-dialect loss, its positive control, and the design of a no-model conformance companion,
+- A measurement of legacy-dialect loss, by simulation and in the delivered MIDI, its positive control, and the design of a no-model conformance companion,
   including a gap in the format documents found while preparing it (section 5). <!-- CT-A3, CT-C3 -->
 - A preregistration design for a paired study of the revised dialect (section 6). <!-- CT-C2 -->
 
@@ -861,9 +861,9 @@ that aims at it reports only "distance to the range profile, a score not yet val
 
 ## 5. Translation fidelity
 
-The fidelity claim is narrow on purpose. The layer is designed to report what it cannot play; by a simulation, the legacy
+The fidelity claim is narrow on purpose. The layer is designed to report what it cannot play; the legacy
 dialect with its first checker did not; the fidelity of the revised dialect is untested. This section gives the legacy measurement, its
-positive control, the steps that would turn it from simulated into emitted loss, the design of a no-model conformance
+positive control, the match of each line to the delivered MIDI, the design of a no-model conformance
 companion, and a gap in the format documents that the companion's preparation exposed.
 <!-- CT-A1, CT-A3; CT-C1..C3 for the open parts; src: research-r7-d-v2.md §1.1 A5 (correction to the 185 wording) -->
 
@@ -874,7 +874,7 @@ chart's patterns and sections. A control line takes effect only if it falls insi
 actually emits. A control line that falls outside any such scope (for example a swell or bend written after the notes it
 was meant to shape, beyond the end of its pattern) would produce no event. We call these lines "simulated outside
 scope". The simulation was checked on made-up test charts only; an earlier count that it reproduces used the same
-rules and code, so it is no second check. It is still a simulation: we have not matched each line to the emitted MIDI. The input is the archived
+rules and code, so it is no second check. It is a simulation; section 5.3 matches each line to the delivered MIDI. The input is the archived
 reply text (P-382's input), so the count is unaffected by hand repairs; joined two-turn texts enter as their reply text.
 <!-- CT-A3 (simulated); src: research-r/r5codex/answers.md "Method" (a_controls.py, scan_controls.py f6c5d58d; RC 1
 0 vs 17 CC11 events); research-r8-assessment.md addendum (reply.txt scope; P-350 sensitivity row owed) -->
@@ -903,7 +903,7 @@ against 116 plain ones). The 186 charts scanned here are all from 015-200. Indus
 first-pass dialect; no optimisation claim is made for it.
 <!-- CT-A2/A3 scope; src: research-paper-improvements.md A.14 -->
 
-The figure is not "1,766 confirmed emissions lost", nor "1,766 failures of intent". Some lines may have been meant for a
+The figure is not "1,766 failures of intent"; how many lines left nothing in the MIDI is counted in section 5.3. Some lines may have been meant for a
 scope the model never wrote; some may be harmless. What the figure shows is that the legacy dialect let a large share of
 written directives fall outside any scope where they could act, and that neither the checker nor the expansion said so. It does not show whose fault this is: the two guides sent give the form of a control line, not its place relative to the notes, and the example chart sent with all 186 industrial prompts holds one control line, a bend, which itself falls outside scope in this simulation. The funk example holds none.
 <!-- CT-A3; src: research-r7-d-v2.md §1.1 A4 -->
@@ -925,12 +925,12 @@ not fix the problem.
 
 ### 5.3 From simulated to emitted loss
 
-Two further steps would strengthen the legacy measurement without any model call.
+Two steps strengthen the legacy measurement without any model call. The first is done, the second is open.
 
-- **Emitted loss in the delivered MIDI.** The 400's delivered MIDI exists. Research's independent decoder can test, for
-  each simulated-outside line, whether a matching event appears in its lane and range. This would be reported in two
-  rows: absent in the harness-built MIDI, and absent in the product port's export. The 92 bend rebuilds stay in their
-  own row until their pre-fix MIDI is pinned.
+- **Emitted loss in the delivered MIDI.** Each line was taken out of its text and the song built again with the builder of
+  that time, which reproduces all 386 delivered files byte for byte. Of the 1,766 lines simulated outside, 1,759 left nothing and 7 sounded; of the 1,610
+  inside, 4 were never played and 18 sounded only in part. So 1,763 of 3,376 lines (52.2%) had no effect, in the same 235 charts. A separate MIDI reader agrees
+  wherever it can decide (all but 53 lines), and the first MIDI of the rebuilt bends gives the same result (`research-review-audit/emitted-loss-check.md`).
 - **A single-turn sensitivity row.** The count is owed on P-350, the single-turn first calls, so that joined texts do
   not enter as single replies.
 
@@ -997,8 +997,8 @@ as they stand, MG-3682 re-derivation as a dated amendment). -->
 
 ### 5.6 The fidelity claim, stated once
 
-The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. By a simulation, the legacy dialect with its first checker did not: 1,766 of 3,376 control lines in
-235 of 386 first-reply charts fell outside scope under simulation, unreported, while under the same simulation none of
+The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect with its first checker did not: 1,763 of 3,376 control lines in
+235 of 386 first-reply charts left nothing in the delivered MIDI, unreported, while under a simulation that differs from that MIDI in 11 of these lines none of
 the 2,184 lines in scripted edits fell outside scope. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
 <!-- CT-A1, CT-A3; CT-C1, CT-C2, CT-C3 -->
@@ -1098,7 +1098,7 @@ rests on 8 titles, all threshold-adjacent [after parity], and none of them reach
 many of their rows. Counts such as the family-hold result carry no intervals yet, and steps are nested in titles.
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
 
-**Measurement.** The legacy loss is simulated, not matched to emitted events. The format documents, as of 2026-12-17,
+**Measurement.** The legacy loss is matched to the MIDI of the old builder script, not to the program's own export. The format documents, as of 2026-12-17,
 leave 17 of 50 manifest ids undefined. Silent notes were judged in one kit. The two harmony checks in use disagree on what a safe chord tone is.
 <!-- CT-A3, CT-C3, CT-A4; src: research-r/r7/report.md §3 (C8 finding) -->
 
@@ -1138,7 +1138,7 @@ a bar-wise structural plan that a trained decoder renders as ABC (Bhandari et al
 LLM-native note grammar, rendered to MIDI by direct encoding, and revises it against corpus-percentile structural axes
 (Xu 2026). *Where we differ.* Most of these works borrow a notation and ask whether the model reads or writes it well,
 or whether an edit stays in scope. Like Libretto's LLM-native grammar (Xu 2026), MGChart is written for the model. Our
-question is narrower: does each written directive survive translation into MIDI, or is its loss reported? Like StruSpec, we find that an accepted text can hold lines without effect (in simulation, section 5).
+question is narrower: does each written directive survive translation into MIDI, or is its loss reported? Like StruSpec, we find that an accepted text can hold lines without effect (section 5).
 <!-- citations checked in docs/lab/pdf: Zhou2024can (arxiv-2407.21531.txt), Li2024music (arxiv-2406.15885.pdf),
 Zhao2025abceval (2509.23350.pdf), Spanio2026can (2606.08722.pdf), Yuan2024chatmusician (arxiv-2402.16153.txt; quote
 from the abstract), Qu2024mupt, Wang2025notagen, Kim2026decomposer, Ding2026executable (engrxiv-7995.txt abstract),
@@ -1219,7 +1219,7 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 
 1. **One model.** claude-opus-5-5, through one CLI route, without project-specific fine-tuning. Nothing is claimed about
    other models; portability needs independent model families.
-2. **Simulated, not emitted.** The legacy loss is a simulation of the expansion until the oracle matches it to MIDI.
+2. **The old builder, not the program.** The legacy loss is counted in the MIDI of the builder script of that time.
 3. **No revised-dialect data.** Every CHART 2 and CHART 3 cell is "no data", never 0%.
 4. **Metric, not music.** CHART is our own score, made for this project, and we audit it ourselves; what we found need not hold for other scores. No result links CHART to sound or preference. The listening plan is a one-listener case study
    and is not used here.
@@ -1233,7 +1233,7 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 8. **No authoring claim.** No ledger step has a model writer; the paper does not claim that the model composed, revised
    or improved the songs, or that diagnostics or typed tools improve authoring. <!-- CT-N; CT-C2, CT-C6, CT-C7, CT-C8; src: research-r8-assessment.md Part A §39; research-r7-d-v2.md §1.3 -->
 
-**Conclusion.** An accepted chart can hold many lines that a simulation finds without effect, and nobody was told; here our own example and guides may have helped to cause it. A score that steers an edit loop can be raised by edits that nobody judged musical, and each guard we added answers only the failure it was written for. Both faults were cheap to test for, without a model call and without a listener. Whether the present program loses lines, and whether the edits made the songs better, stays open.
+**Conclusion.** An accepted chart can hold many lines without effect, and nobody was told; here our own example and guides may have helped to cause it. A score that steers an edit loop can be raised by edits that nobody judged musical, and each guard we added answers only the failure it was written for. Both faults were cheap to test for, without a model call and without a listener. Whether the present program loses lines, and whether the edits made the songs better, stays open.
 
 **Authorship and AI use.** The byline is the owner's decision. Agent sessions are process identifiers, not authors. Material AI work in the inputs is disclosed under the chosen venue's policy, which has not been checked. It includes
 the model-written charts, the agent-written briefs for industrial 01-08, the agent-chosen edits and the V2 revision
@@ -1249,7 +1249,7 @@ revisers (owner decision 228e).
 |---|---|---|
 | P-382, P-384, P-373, P-350, P-349; 196 funk | check-400.tsv 8f27494f via research-r8-assessment.md Part E §1 | settled |
 | 13 re-calls over 9 songs; 25 two-turn, 18 joined; 106/29/94 intervention ids | research-r8-assessment.md Part E §2-4 | settled as research's file reads |
-| 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | defensible (simulation) |
+| 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | simulation; in the delivered MIDI 1,763 without effect (emitted-loss-check.md) |
 | 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible (simulation) |
 | Joined 164/259 in 17; repaired 15/23 in 2 | a-strata.tsv b7a6f025 | defensible |
 | parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | repeated on gated build 5a4c65af3e on 2026-12-23, equal in all 400 rows (parity-400-gated.md); research's event-level check done 2026-12-23 (the 182 differ in key signature and text only) |
@@ -1282,7 +1282,7 @@ revisers (owner decision 228e).
 | Id | Content | Status |
 |---|---|---|
 | F1 | The layer: chart to MIDI and readback, with where reports happen | drawable now |
-| F2 | Legacy loss by directive type and dialect, simulated and emitted | simulated now; emitted after section 5.3 |
+| F2 | Legacy loss by directive type and dialect, simulated and emitted | both counted (section 5.3) |
 | F3 | R7 rise rate per operator per seed with Clopper-Pearson bars and the 25% line | from the R7 report |
 | F4 | v1 against v2 per title, with the bound and the 90 line | [after parity] |
 | T-A1 | Per-id disclosure table for the 400, predicates as columns | to build; unknowns marked |
