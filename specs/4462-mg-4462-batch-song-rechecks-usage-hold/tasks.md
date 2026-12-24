@@ -1,0 +1,38 @@
+# Tasks: Each song of a batch asks the usage hold again right before its start (MG-4462)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/hold-before-start.md, quickstart.md
+**Tests**: required; each red test is seen failing on today's code first.
+
+## Phase 1: Setup
+
+- [ ] T001 Register `cli.factory_hold_before_start` in tests/cli/CMakeLists.txt beside `cli.factory_auto_usage` (links mg_core and Qt6::Core to write the usage state)
+
+## Phase 2: Foundational
+
+- [ ] T002 Make the body of `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092) a shared free function over a usage folder and login key, declared in include/midigenesis/qt/cli_studio_route.h; the member calls it; existing studio-route tests unchanged
+
+## Phase 3: User Story 1 - A hold set during a batch stops the next song (P1)
+
+- [ ] T003 [US1] Red test tests/cli/factory/test_factory_hold_before_start.cpp over `midigenesis_ws factory run --auto-usage --fake-claude` with 3 cells: an extra-usage mark written after cell 1 gives 1 fake start, a stop with `cli.usage.extra_usage` and the hold's end time; NOT case without mark: 3 starts; kill and rerun: still 1 start
+- [ ] T004 [US1] Same test: the mark written while the fake answers its help for cell 2 (held help reply) gives 1 start; an unreadable state file gives 1 start with the unreadable code; typed figures instead of `--auto-usage` give the same
+- [ ] T005 [US1] Add `usageHold` to `FactoryCliRouteFacts` (include/midigenesis/qt/factory_cli_route.h) and ask it in `beforeStart` after the Offline check in src/qt/factory_cli_route.cpp:50-54
+- [ ] T006 [US1] In src/ai/factory/factory_run.cpp change the gate's condition (:1061) to `opt.usageHold` (also with a reader) and map a route refusal with the hold's codes to a stop; the refused song's attempt has state `refused` and the code
+
+## Phase 4: User Story 2 - The command line and the studio ask the same hold (P1)
+
+- [ ] T007 [US2] Install the shared hold in `factoryHostRoutes` (src/cli_ws/factory_host.cpp:46-89) and in `RunOptions::usageHold` (src/cli/factory_batch_cli.cpp), from the login's usage folder; no credential is read
+- [ ] T008 [US2] Pass the same function into the route facts the studio builds (src/gui/studio_shell.cpp:1539-1542)
+- [ ] T009 [US2] Red test tests/gui/test_factory_run_page_hold.cpp (`gui.factory_run_page_hold`, offscreen, through the MG-4572 runner once it lands): the Run page shows the hold and its end; 1 start; register in tests/qt/CMakeLists.txt
+
+## Phase 5: Polish
+
+- [ ] T010 [P] The factory guide's sentence on extra usage names `cli.factory_hold_before_start` in the promise list (A8)
+- [ ] T011 Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_cli_route`, `core.factory_run`, the studio-route usage tests (unchanged without a hold, FR-006)
+
+## Dependencies
+
+T001-T002 first; red tests T003-T004 before T005-T006; US2 after T005.
+
+## Implementation strategy
+
+MVP: US1 on the command line. US2 brings the studio onto the same reader. Lands with part F on one gate; MG-4321 can reuse T002.
