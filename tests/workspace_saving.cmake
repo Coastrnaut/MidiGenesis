@@ -213,6 +213,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
+    # MG-1832: the cross-machine round trip and the refused manifest without a schema version.
+    add_test(NAME workspace.archive_cross_machine_roundtrip
+             COMMAND mg_qt_tests test_workspace_archive_import crossMachineRoundtrip missingSchemaVersionRefused)
+    get_test_property(test_workspace_archive_import ENVIRONMENT _mg1832_env)
+    set_tests_properties(workspace.archive_cross_machine_roundtrip PROPERTIES ENVIRONMENT "${_mg1832_env}" RUN_SERIAL TRUE TIMEOUT 300)
     # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope; skips
     # with the free and needed space when under 14 GiB is free; removes every file it made).
     mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)

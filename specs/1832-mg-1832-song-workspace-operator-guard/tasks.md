@@ -40,6 +40,14 @@ deleted; (c) the alternative branch not exported → its head hash is missing; (
   a time (in a scratch copy, never committed) and confirm each fails; add the honesty-reasons entry
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`. If the
   check finds a real fault, fix it in a scoped change and note it here.
+  Note (2026-12-23, group 2): T001 read: archive.cpp archiveManifestFromJson refuses a missing schemaVersion ("is incomplete")
+  and a value below 1 ("has an invalid schema version"), both ws.archive.manifest; archive_import.cpp readArchiveManifest
+  checks 1..kSchemaVersion. T002-T004 written in the code copy (slots crossMachineRoundtrip, missingSchemaVersionRefused;
+  registration in tests/workspace_saving.cmake), not built or run yet, so their boxes stay open. Planted faults as patches:
+  C:/GIT/MidiGenesis-tmp/spec-handover/planted-1832-a-missing-default-1.patch and planted-1832-d-range-accepts-0.patch.
+  (b) and (c) have no product line to plant: the import never stores a source path, and the export copies the whole song
+  database, so no single branch can be left out; the test checks both by deleting the source and comparing both heads.
+  No honesty entry is needed: the new test has no PASS_REGULAR_EXPRESSION.
 
 ## Dependencies
 
