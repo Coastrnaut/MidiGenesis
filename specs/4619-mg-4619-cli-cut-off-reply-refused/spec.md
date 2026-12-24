@@ -26,6 +26,18 @@ Callers list: `C:/GIT/MidiGenesis-tmp/research-r/R170/result.tsv` (17 rows). Che
   has no stop reason; an empty reply to Create, Global change or Section edit is shown as "The AI declined".
 - The song factory classifies a reply whose stop reason was not reported as `ok` / `replied` (`src/ai/factory/factory_run.cpp:270-280`).
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each question is answered with a documented default (lead decision, reversible), using research's R174 rulings.
+
+- Q: Should the Proof E writer refuse whenever the chart checker reports any refusing finding, or only when the song is cut off? → A: Only when the song is cut off: the chart has no END OF SONG line, or its reading stopped with a fatal error. Other reader errors still go to repair as today. The industrial-metal case (`write_industrial_error.txt`, one error, one confirmed repair) must stay green. R174 row 1 says "diagnostics non-empty", but that would remove repair for every error repair exists to fix.
+- Q: Should the Claude Code route pass replies through the API route's response normalising step, as the ledger acceptance says? → A: No. The provider keeps max_tokens and context-window stops as stop reasons (R174 ruling 4). The verb route refuses them as the API route does (ruling 2). Normalising at the provider would change the factory's held/truncated classes. The acceptance wording gets a wording note.
+- Q: When Claude Code reports no stop reason and the verb has no shape to check (Ask), is the answer refused or shown? → A: It is shown, with the notice T5. Refusing would discard a paid answer that is most likely whole. Create, Global change and Section edit keep their shape checks, which already refuse a cut song.
+- Q: How does Proof E repair tell that a block was cut between rows? → A: Only when Claude Code reported no stop reason: the reply block's length, in ticks once read in the run's dialect, is compared with the block sent. A shorter block is refused as `chart.repair.reply_cut_off`. When a stop reason was reported, max_tokens and context-window replies already fail at the transport, and a shorter block after end_turn is accepted as today.
+- Q: Which tests prove the Claude Code verb route? → A: `tests/gui/test_verb_reply_kept.cpp`, which drives the real Claude Code verb transport over the fake Claude Code program. `test_mg4048_verb_reply_refused` covers the API route and keeps its cases unchanged as a regression.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cut-off Proof E song never reaches the draft (Priority: P1)
@@ -116,6 +128,7 @@ no stop reason, the role tool-use check with a no-stop-reason answer.
 - A max_tokens reply that still ends with END OF SONG is refused on the verb route (the API route's rule) but is held, not
   failed, in the factory (unchanged factory rule).
 - A context-window stop is treated like max_tokens on the verb route.
+- A Proof E write with ordinary reader errors but an END OF SONG line still goes to repair (unchanged).
 - A reply cut at the limit that still parses as strict JSON (the Proof E brief) is refused by the transport before parsing.
 - A stop reason reported only on the last assistant line (not the result line) is used as reported, not as inferred.
 - Cancel, Offline and Local-only stops keep their current codes and are not reclassified.
@@ -138,20 +151,21 @@ Owner texts: every new or changed sentence a person sees is marked **(waits for 
 - **FR-004**: The Claude Code verb transport MUST refuse an ok reply stopped at max_tokens or at the context window: not ok,
   code `route.cli.reply_cut_off`, failure text the API route's sentence **(reused sentence in a new place; waits for the owner's
   yes)**, the text kept only as text that came with a failed call (shown, never applied). The verb result MUST carry the raw
-  stop reason and the inferred flag. Plant P4: remove the mapping → new `cliCutOffReplyNotUsed` (test_mg4048_verb_reply_refused) red.
+  stop reason and the inferred flag. Plant P4: remove the mapping → new `cliCutOffReplyNotUsed` (test_verb_reply_kept) red.
 - **FR-005**: The verb transport MUST report a `cli.empty_reply` failure as code `route.cli.reply_empty` with the text T2
   **(waits for the owner's yes)**; the verb panel shows its existing "did not complete" message with that code and never "The AI
   declined" for an empty reply. Plant P5: let the empty reply through as ok "" → new `cliEmptyReplyNotDeclined`
-  (test_mg4048_verb_reply_refused) red.
+  (test_verb_reply_kept) red.
 - **FR-006**: The studio Claude Code call record MUST hold `stop_reason` (raw, "" when not reported), `stop_reason_inferred`,
   and `failure_code` `route.cli.reply_cut_off` for a cut reply and `cli.empty_reply` for an empty one. The reply file is kept as
   today. Plant P6: drop the new fields → new record checks in test_claude_cli_studio_route red.
-- **FR-007**: The Proof E writer MUST refuse a reply whose chart checker reports any refusing finding (for example "no END OF
-  SONG line: the chart is cut off") before the draft commit and before any repair: outcome `cut_off`, code
+- **FR-007**: The Proof E writer MUST refuse a reply whose song is cut off before the draft commit and before any repair. A song
+  is cut off when it has no END OF SONG line or its reading stopped with a fatal error. Other reader errors go to repair as today.
+  The refusal has: outcome `cut_off`, code
   `proof_e.reply_cut_off`, message T3 **(waits for the owner's yes)**, no commit, no repair send, nothing resent. Plant P7: remove
   the check → new `cutOffWriteNeverOnDraft` (test_proof_e_flow) red, including its no-stop-reason case.
-- **FR-008**: Proof E repair MUST refuse a reply block, when Claude Code did not report how the reply ended, whose length is
-  shorter than the block sent: code `chart.repair.reply_cut_off`, message T4 **(waits for the owner's yes)**, draft head
+- **FR-008**: Proof E repair MUST refuse a reply block, when Claude Code did not report how the reply ended, whose length (in ticks,
+  read in the run's dialect) is shorter than the block sent: code `chart.repair.reply_cut_off`, message T4 **(waits for the owner's yes)**, draft head
   unchanged, no further send beyond what the person confirms. The repair transport result MUST say whether the stop reason was
   reported. Plant P8: skip the check → new `cutRepairBlockRefused` (test_proof_e_flow) red.
 - **FR-009**: Ask over Claude Code MUST show an answer with no reported ending together with the notice T5 **(waits for the
