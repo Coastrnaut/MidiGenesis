@@ -18,8 +18,14 @@ Boxes ticked by hand from the implementer's own logs.
 
 - [ ] T003 [US1] Test: choosing offline on the offered task stores one candidate for it and lists it for review; the provider counter
   stays 0; see it red (FR-001, FR-002, SC-001, SC-002)
-- [ ] T004 [US1] Test (child process): kill after the choice and before the store; reopen shows the task assigned to offline and not
-  done; nothing ran on open (FR-003, FR-004)
+- [ ] T004 [US1] Test (child process): kill after the choice and before the store (the task is Running, task_launch.cpp:104-106);
+  reopen through the studio's own Document open (src/gui/document.cpp:1617-1634) shows the task assigned to offline and not done;
+  nothing ran on open; then one explicit action (the offline choice again, or resume) runs it and stores one candidate. Cover an Active
+  session and a session not Active or Paused at the kill (FR-003, FR-004, SC-004)
+- [ ] T014 [US1] Add the step T004 needs, from T001's answer: a task the offline runner left Running is moved on reopen to a state the
+  person can run again with one action (never run by itself), also when its session is not Active or Paused; and the runner accepts an
+  Interrupted offline task after the person's choice (through the MG-370 resume move, not a new state). Split to a new id if it passes
+  3 h (plan Complexity Tracking)
 - [ ] T005 [US1] Test (child process): kill after the store; reopen shows the task done with one candidate; a second choice is refused
   as done (FR-003)
 - [ ] T006 [US1] Test: an offline engine failure fails the task with its code and the panel shows it (FR-005); a pause-only offer runs
@@ -35,7 +41,10 @@ Boxes ticked by hand from the implementer's own logs.
 
 ## Phase 4: Polish
 
-- [ ] T011 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4603-unconnected.patch (the T009 connect removed): T003 turns red (SC-003)
+- [ ] T011 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4603-unconnected.patch (the T009 connect removed): T003 turns red and no
+  other test (SC-003). Also, each with its CTest log beside it: planted-4603-no-reopen-step.patch (T014's step left out; T004 red),
+  planted-4603-provider-passed.patch (the runner's resolver returns the refused provider; T003's counter red),
+  planted-4603-done-runs-again.patch (the runner skips the launch step's refusal of a done task; T005 red); never in the repository
 - [ ] T012 Register tests/gui/test_offline_choice_runs.cpp beside the other tests/gui tests; run
   `ctest --preset agent-ninja-release -R "offline_choice_runs|offline_fallback|task_launch" -j 8` and the studio suite through the test
   token; tick from that log only
@@ -43,7 +52,7 @@ Boxes ticked by hand from the implementer's own logs.
 
 ## Dependencies
 
-T001 first; T002 before T003-T006; tests red before T007-T009; T010 any time after T007.
+T001 first; T002 before T003-T006; tests red before T007-T009 and T014; T010 any time after T007; T011 last.
 
 ## Parallel examples
 
@@ -51,4 +60,5 @@ T007 and T008 are different files; T003-T006 are cases in one file.
 
 ## Implementation strategy
 
-MVP: T003, T005 with T007-T009. Then T004 (with T001's recovery answer) and T006.
+MVP: T003, T005 with T007-T009. Then T004 with T014 (T001's recovery answer) and T006; T004/T014 are not optional, since without them a
+kill loses the task.

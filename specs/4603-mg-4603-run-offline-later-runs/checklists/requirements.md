@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (reader T1R, 2026-12-24: right; code names appear only as evidence of today's code)
+- [x] Focused on user value and business needs (reader T1R, 2026-12-24: right)
+- [x] Written for non-technical stakeholders (reader T1R, 2026-12-24: right)
+- [x] All mandatory sections completed (reader T1R, 2026-12-24: right)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (reader T1R, 2026-12-24: right)
+- [x] Requirements are testable and unambiguous (reader T1R, 2026-12-24: right, after the FR-004 fix)
+- [x] Success criteria are measurable (reader T1R, 2026-12-24: right; SC-003 names each plant's red test and log, SC-004 added)
+- [x] Success criteria are technology-agnostic (no implementation details) (reader T1R, 2026-12-24: right)
+- [x] All acceptance scenarios are defined (reader T1R, 2026-12-24: right; scenario 3 now ends with the run again)
+- [x] Edge cases are identified (reader T1R, 2026-12-24: right)
+- [x] Scope is clearly bounded (reader T1R, 2026-12-24: right; MG-2518 left out, no AI text)
+- [x] Dependencies and assumptions identified (reader T1R, 2026-12-24: right)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (reader T1R, 2026-12-24: right)
+- [x] User scenarios cover primary flows (reader T1R, 2026-12-24: right)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader T1R, 2026-12-24: right, as written; not built yet)
+- [x] No implementation details leak into specification (reader T1R, 2026-12-24: right)
 
 ## Notes
 

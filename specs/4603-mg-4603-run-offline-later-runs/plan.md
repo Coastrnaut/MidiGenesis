@@ -36,9 +36,12 @@ profile passes a null provider, task_launch.cpp:79-80); the studio shell's panel
   runs the role's native engine on the base snapshot; it runs on the studio's worker pattern and posts the result through
   `statusPosted`.
 - Restart safety comes from the launch step's own refusals (done, in progress) and from not running anything on open.
-- The interrupted case: a task left "in progress" by a kill. The plan checks at T001 what reopen does with it today (the session
-  recovery marks interrupted tasks); if it stays "in progress" forever, the runner's refusal would block FR-004, and the fix is that
-  recovery moves an interrupted offline task back to queued (no provider was involved, so nothing is uncertain).
+- The interrupted case: a task left Running by a kill (the launch step sets Running before the work, task_launch.cpp:104-106). Read
+  at the copy's commit (reader T1R): the studio's reopen runs `ws::recoverSession` (document.cpp:1619), which moves Running to
+  Interrupted only in Active or Paused sessions (startup_recovery.cpp:181-184); the launch step refuses Interrupted (:69-70) and only
+  the MG-370 resume moves it back to Queued (pause_resume.cpp:300-301). So the fix (tasks T014) is not optional: the runner accepts the
+  person's offline choice on an Interrupted offline task by first making the resume move, and a task left Running in any other session
+  state is moved on reopen too (no provider was involved, so nothing is uncertain). Nothing runs by itself.
 
 ## Constitution Check
 
@@ -52,7 +55,7 @@ profile passes a null provider, task_launch.cpp:79-80); the studio shell's panel
 src/gui/offline_fallback_panel.h/.cpp        # signal with session and task
 src/gui/studio_shell.cpp                     # connect to the runner
 src/gui/offline_task_runner.h/.cpp (new)     # builds the launch request and work
-src/orchestration/<session recovery>         # only if T001 shows interrupted tasks stay in progress
+src/orchestration/<session recovery>         # T014: the reopen step for a task left Running (FR-004)
 tests/gui/test_offline_choice_runs.cpp    # FR-007
 ```
 
