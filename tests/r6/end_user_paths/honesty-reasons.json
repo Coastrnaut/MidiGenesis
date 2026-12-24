@@ -1519,6 +1519,13 @@
       "reason": "MG-4425 old build trees. The script plants one work folder for each rule, counts every check that fails and hands the count to finish(), which ends with message(FATAL_ERROR) when it is not 0; the OK line is printed last and only without a failure."
     },
     {
+      "id": "g15-analyze-reports",
+      "programs": [
+        "analyze_reports_g15.cmake"
+      ],
+      "reason": "MG-3043, MG-3045, MG-3042, MG-3000, MG-3027, MG-3003 and MG-3041 analyze reports. A failed command, a report value that differs from the planted one, a report shown with --all, byRole without --by-role or a changed project file ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
       "id": "gate2-markov-compare-mg2288",
       "programs": [
         "analyze_markov_compare_mg2288.cmake"
