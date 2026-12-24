@@ -7,8 +7,8 @@ scripts: `C:/GIT/MidiGenesis-tmp/research-r/R127/`. Nothing is closed here; ledg
 
 - **248 items are pending.** (a) can be done today by reading or counting: **9**. (b) already answered: **6**. (c) wait: **233**.
 - **12 can be closed** (6 of a, 6 of b); texts below. Three of (a) were read and stay open.
-- **New result, RP-314:** a real model's comments on finished songs were checked against the notes, 17 songs, 146 statements.
-  62% are right, 5% wrong, 33% cannot be told. The wrong ones mostly name one bar too many.
+- **New result, RP-314:** a real model's comments on finished songs were checked against the notes, 17 songs, 146 statements. 62% are right, 5% wrong, 33% cannot be told. The wrong ones mostly name one bar too many.
+- **Please act (found under RP-757):** 83 folders with gate evidence, from 12-14 to today, have no copy in the results repository. The ledger on main cites 43 of them, for 1,116 features. The folder is not in Git.
 - **For engineering:** the wording of the release table (RP-690) has no id.
 
 (c) waits for: engineering 156; model runs or a yes for them 19; the parked 400 USD study 15; an answer of the owner 13; an offline run or a source that research must
@@ -74,7 +74,7 @@ Control: my rankers gave the program's stored order for all 7 plans.
 | Links | Reason |
 |---|---|
 | Agogic (C01), SAFEdit (C04), LLM-42 (C20) | Web text compared today, not a full read: our numbers agree. SAFEdit prints +9.3 for Chinese where its table gives 6.3; our range is not affected |
-| 2610.19999 (C04) | Numbers were checked by two readers on 12-22; only the status word is old |
+| 2610.19999 (C04) | Numbers were checked by group R26 and the lead on 12-22; only the status word is old |
 | 10.1145/3839592.3839710 (C01), 10.1109/access.2026.3751322 (C06 and C13) | Only the abstract is open to us; searched again today, no open text |
 | 8 links under replaced reasons (C01 four, C03 one, C07 three) | They support nothing now |
 
@@ -83,6 +83,7 @@ Control: my rankers gave the program's stored order for all 7 plans.
 - **RP-690:** the manuscript names all 16 checks; the release pages on main name some and say "pending". New wording is needed, and no id was found for it.
 - **RP-756:** the guides are corrected on main; the threat register still says "planned" for T01 and T20 (MG-2338).
 - **RP-374:** the collections we used have fingerprints (specs 3704, 3705, 3708); two were never downloaded, so the owner must say whether that part is dropped. The GM1 document stays unread.
+- **RP-757 (in group c, the lead's work):** decided: `neto2026.pdf` and the audit scope. Have an id: page headers MG-1852, paper manifest MG-1897. The folder's README tells current from old pages, by hand. The ledger's 80 old counts all belong to closed items. Left: the backup above (last one 12-12 18:23; `ev-missing.txt` lists the folders), whether four generated lists stay in Git, and the old title of RP-105.
 - **State of ids:** RP-321 waits for MG-4190, 4191 and 4192, RP-581 for MG-4196; their ledger entries do not say so. RP-518 (rate of wrongly refused edits) and RP-555 (work lost in an outage) have no id.
 
-**Not checked:** the 233 items of (c) one by one; whether named tests pass; the paper sentences beyond those named; the threat register beyond T01 and T20.
+**Not checked:** the 233 items of (c) one by one; whether named tests pass; the paper sentences beyond those named; the threat register beyond T01 and T20; whether the evidence is copied somewhere else. The comparison was by folder name, not by content.
