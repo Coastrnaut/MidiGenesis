@@ -38,6 +38,11 @@ Lead decisions, reversible.
   Until the owner says yes the header string stays as it is, and only the pages change.
 - Q: Does the header text follow the setting? → A: No; the sentence names both cases, so it is right under either setting. A test ties it
   to the consent default so a change of the default is noticed.
+- Q: What do the engines.md lines say? → A: "Accepting a URL does not contact it. A destination on another computer asks for your consent
+  first; a model server on this computer does not, unless you switch on *Ask before contacting model servers on this computer* in the
+  Models panel." (guide text, no owner gate)
+- Q: The ledger names ai-composer.md:735 as wrong; is it? → A: No, at the copy's commit it already says a local server needs no consent by
+  default; it stays (FR-006), recorded so the converge does not look for a change there.
 - Q: What do the audit lines say? → A: "The studio fills this table: one row for every AI exchange of a song that is open for writing.
   The command lines do not." The rest of each section is unchanged.
 
