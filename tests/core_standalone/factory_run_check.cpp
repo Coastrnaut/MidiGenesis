@@ -1213,6 +1213,12 @@ MG_TEST_MAIN(factory_run_check) {
         l.planted.answer = [&](int) { return refusedUnsaved(FailureKind::Authentication, "cli.login"); };
         const auto lr = l.go(mockArm(root), pool(3), one);
         check(lr.ok() && lr.value().code == "factory.login" && l.planted.sends == 1, "MG-4562 FR-005: a login refusal of the same cell keeps factory.login");
+        Runner cr;
+        cr.run = root / "unsaved-credit-own";
+        cr.planted.answer = [&](int) { return refusedUnsaved(FailureKind::SpendLimit, "cli.credit_limit"); };
+        const auto crr = cr.go(mockArm(root), pool(3), one);
+        check(crr.ok() && crr.value().code == "factory.credit_limit" && cr.planted.sends == 1,
+              "MG-4562 FR-005: a credit refusal of the same cell keeps factory.credit_limit (" + (crr.ok() ? crr.value().code : std::string("error")) + ")");
         Runner se;
         se.run = root / "unsaved-session-own";
         se.planted.answer = [&](int) { return refusedUnsaved(FailureKind::RateLimited, "cli.session_limit"); };

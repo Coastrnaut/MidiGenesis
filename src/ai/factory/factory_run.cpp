@@ -1595,8 +1595,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
             // A spend stop outranks a pause another worker set meanwhile (a used-up reading, a cap): the run stops.
-            // MG-4562 FR-005: this cell's own early unsaved stop gives way to its weekly, credit, login, check or spend stop;
-            // a pause or a model limit leaves factory.reply_unsaved in place (MG-3930).
+            // MG-4562 FR-005: this cell's own early unsaved stop gives way to its weekly, credit or login stop; every other branch
+            // (the pauses, a model limit, the Claude check, another spend refusal) leaves factory.reply_unsaved in place (MG-3930).
             const bool unsavedOwn = ownUnsavedStop && halt == "stopped" && haltCode == "factory.reply_unsaved";
             const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn)) {
@@ -1647,7 +1647,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                 }
             }
-            if (unsavedOwn && !(halt == "stopped" && haltCode != "factory.model_limit" && haltCode != "factory.reply_unsaved")) {
+            // MG-4562 FR-005 (README.md:1162-1163): only a weekly, credit or login stop keeps its own code over the early unsaved stop.
+            if (unsavedOwn && !(halt == "stopped" && (haltCode == "factory.weekly_limit" || haltCode == "factory.credit_limit" || haltCode == "factory.login"))) {
                 halt = keptHalt; haltCode = keptCode; haltMessage = keptMessage;
             }
             // MG-3930: no further paid send into this folder. After a model limit an interleave would go on with other arms.
