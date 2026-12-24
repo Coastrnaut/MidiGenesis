@@ -35,7 +35,7 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 
 ### Session 2026-12-23
 
-- Q: What values can the report fields take, which are the four hook shapes, and what happens when a chord tone is in reach at the final beat? → A: (reader acac, regen.md CHK005/CHK006, requirements.md #6) FR-007 lists the value sets; the four shapes are listed in FR-009 with shape = brief seed mod 4; FR-005 moves the last fresh note to the nearest chord tone in reach (ties downward). The move is not counted in the report (lead decision: a new report field would change the kit's recorded report shape; follow-up if wanted).
+- Q: What values can the report fields take, which are the four hook shapes, and what happens when a chord tone is in reach at the final beat? → A: (reader acac, regen.md CHK005/CHK006, requirements.md #6) FR-007 lists the value sets; the four shapes are listed in FR-009 with shape = brief seed mod 4; FR-005 moves the last fresh note to the nearest chord tone in reach (ties downward). Counting that move in the report is out of scope for this id (lead, 2026-12-23: the kit's report shape stays; a count would be a new id).
 
 ## User Scenarios & Testing *(mandatory)*
 

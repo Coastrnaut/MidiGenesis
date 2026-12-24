@@ -16,12 +16,12 @@ Note: `[x]` means the reviewer judged the requirement-quality item met; it does 
 ## Requirement Clarity
 
 - [x] CHK005 Is "empty line" defined precisely enough to cover lines with only spaces, tabs or a carriage return (files with Windows line ends)? [Clarity, Spec §FR-001, Clarifications] Note: fixed in this review: FR-001 and the contract now name the carriage return of a Windows line end. -> right on second look, reader GG A14 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands; T009's test a282759ae2
-- [x] CHK006 Is the exact report wording, including the line it names, given? [Clarity, Spec §FR-002, Contract] Note: FR-002 and the contract give "<n> line(s) of text after the tune left out, first in line <L>".
+- [ ] CHK006 (reader acac, 2026-12-23: wrong, FR-002 lacked the code prefix and ", first in line <L>"; FR-002 repaired, awaits a new reading) Is the exact report wording, including the line it names, given? [Clarity, Spec §FR-002, Contract] Note: FR-002 and the contract give "<n> line(s) of text after the tune left out, first in line <L>".
 - [x] CHK007 Is the planted fault `text-as-notes` described so that a reader knows what the check is given and what must fail? [Clarity, Spec §FR-007, §SC-004] Note: fixed in this review: FR-007 says the check is given the old rule's result (ten extra notes) and must fail.
 
 ## Requirement Consistency
 
-- [x] CHK008 Do the spec's report wording and the contract's wording match? [Consistency, Spec §FR-002, Contract] Note: FR-002 and contract wording now the same.
+- [ ] CHK008 (reader acac, 2026-12-23: wrong, the spec and contract wording differed; FR-002 repaired, awaits a new reading) Do the spec's report wording and the contract's wording match? [Consistency, Spec §FR-002, Contract] Note: FR-002 and contract wording now the same.
 - [x] CHK009 Is the second-tune refusal the same before and after the change (same message, line named, nothing written)? [Consistency, Spec §FR-003, US2] Note: FR-003 and US2/1 keep the message, the line and "nothing written".
 
 ## Acceptance Criteria Quality
