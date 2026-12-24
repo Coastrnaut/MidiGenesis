@@ -132,6 +132,7 @@ sbom
 screenshot-inventory
 search
 send-rights-routes
+size-report
 song-album-guide
 song-backup-guard
 songwriter-guide-ab
