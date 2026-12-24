@@ -17,7 +17,7 @@
 
 - [ ] T005 [US2] Red test modelChangeShownBeforeSend in tests/gui/test_composer_session.cpp (MockRemote :57): a song whose latest harmony proposal was made by model X, the role configured to model Y: pressing Start shows the `RoleModelChange::text` line (compared with `orch::roleModelChange(...)->text`) before MockRemote receives any request; the session record's `modelChanges` holds it; same model: no line; a role without a proposal: no line; offline route: no line; two changed roles: two lines in role order; a change only between the mock and a real model with the same names: no line; the record holds the line before MockRemote receives request 1 (order asserted); close while request 1 is held: the line is recorded, request 1 is uncertain on reopen and not resent (user path KILL); close before Start: nothing recorded, provider count 0 (second KILL)
 - [ ] T006 [US2] In src/gui/composer_session.cpp (start path near :640) call `orch::announceRoleModelChanges(roles, proposals, configured)` before the coordinator's first send; add the lines to the start status and write "`modelChanges` (list of strings, each a `RoleModelChange::text`), absent when empty" into the session record
-- [ ] T007 [US2] The same lines in the workbench run's start summary (its start file in src/gui, found by the caller of the run coordinator), with a row in that run's existing test, registered as `backlog.mg_4558.ac03` (offscreen): the line shown and recorded in the run summary before request 1; no change: no line
+- T007 dropped (lead ruling, 2026-12-24): The workbench never sends to a provider, so it has no model change line to show (lead ruling, 2026-12-24); it is out of scope. No `backlog.mg_4558.ac03`.
 
 ## Phase 4: Polish
 
@@ -26,7 +26,7 @@
 
 ## Dependencies
 
-T001 first; T002 red before T003-T004; T005 red before T006-T007. US1 and US2 are independent.
+T001 first; T002 red before T003-T004; T005 red before T006. US1 and US2 are independent.
 
 ## Implementation strategy
 
