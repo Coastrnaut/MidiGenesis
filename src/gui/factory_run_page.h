@@ -11,6 +11,7 @@
 #include <QWidget>
 #include <QMessageBox>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -65,6 +66,10 @@ public:
         usageHold_ = std::move(hold);
     }
 
+    // MG-4365: asked for the window's shared consent file at each approval and start; unset or empty: the person's own, as on
+    // the command line.
+    void setConsentPlace(std::function<std::filesystem::path()> consentStoreFile) { consentStore_ = std::move(consentStoreFile); }
+
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
     bool approve();
@@ -118,6 +123,7 @@ private:
     std::function<std::int64_t()> clock_;
     std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
     std::function<std::optional<Error>()> usageHold_;
+    std::function<std::filesystem::path()> consentStore_;
     QString lastCode_;
     QString planSha_;
     QString result_;

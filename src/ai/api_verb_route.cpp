@@ -14,6 +14,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 
 namespace mg::ai::apiroute {
 namespace fs = std::filesystem;
@@ -63,6 +64,44 @@ std::string usd(std::int64_t micros) {
 
 // MG-4437: the fingerprint of the question for this model, key and cost limit.
 std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
+
+fs::path consentPlaceOf(const fs::path& folder, const fs::path& given) { return given.empty() ? folder.parent_path() / "consent-store.json" : given; }
+
+// MG-4365: the note of a stored consent; none = given before every withdrawal. nullopt: it doesn't read, so the consent doesn't count.
+std::optional<std::int64_t> afterOf(const Json& consent) {
+    const Json& a = consent["after"];
+    if (a.isNull()) return 0;
+    return a.isInt() && a.asInt() >= 0 ? std::optional<std::int64_t>(a.asInt()) : std::nullopt;
+}
+
+std::optional<Json> readConsent(const fs::path& file) {
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return std::nullopt;
+    std::stringstream ss;
+    ss << in.rdbuf();
+    auto j = Json::parse(ss.str());
+    if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kConsentSchema) return std::nullopt;
+    return j.value();
+}
+
+// Nothing took this consent back. `song`: the folder name of the song.
+bool stillStands(const fs::path& consentStore, const Json& consent, const std::string& song) {
+    const auto after = afterOf(consent);
+    const auto view = ws::ConsentWithdrawals::at(consentStore)->read();
+    return after && view.ok() &&
+           view.value().standing(ws::ConsentSubject::claudeApi(consent["model"].asString(), song), *after, *after) == ws::ConsentStanding::Counts;
+}
+
+// The consent files of the songs below `folder`; false: the folder is there but can't be read.
+bool consentFiles(const fs::path& folder, std::vector<fs::path>& out) {
+    std::error_code ec;
+    const fs::path projects = folder / "projects";
+    if (!fs::exists(projects, ec)) return !ec;
+    auto it = fs::directory_iterator(projects, ec);
+    for (; !ec && it != fs::directory_iterator(); it.increment(ec))
+        if (std::error_code e; fs::is_regular_file(it->path() / "consent.json", e)) out.push_back(it->path() / "consent.json");
+    return !ec;
+}
 
 // What the journal books for a failed answer (MG-1079 settle outcomes).
 SettleOutcome settleFor(const ProviderFailure& f) {
@@ -144,6 +183,7 @@ Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<Model
     if (o.capMicros <= 0) return bad("route.api.no_cap", "no cost limit is set; set one in the Provider Studio before sending through the Claude API");
     if (o.keyLabel.empty()) o.keyLabel = "studio";
     if (o.sheet.empty()) o.sheet = kDefaultSheet;
+    o.consentStore = consentPlaceOf(o.folder, o.consentStore);
     return std::shared_ptr<ApiVerbRoute>(new ApiVerbRoute(std::move(provider), std::move(o)));
 }
 
@@ -169,18 +209,43 @@ Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
 fs::path ApiVerbRoute::projectDir(const std::string& projectId) const { return o_.folder / "projects" / projectKey(projectId); }
 
 bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
-    std::ifstream in(projectDir(projectId) / "consent.json", std::ios::binary);
-    if (!in) return false;
-    std::stringstream ss;
-    ss << in.rdbuf();
-    auto j = Json::parse(ss.str());
-    if (!j.ok() || !j.value().isObject()) return false;
-    const Json& c = j.value();
-    return c["schema"].asString() == kConsentSchema && c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros &&
-           c["key_label"].asString() == o_.keyLabel && c["wording_sha256"].asString() == wordingOf(o_);
+    const auto stored = readConsent(projectDir(projectId) / "consent.json");
+    if (!stored) return false;
+    const Json& c = *stored;
+    return c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros && c["key_label"].asString() == o_.keyLabel &&
+           c["wording_sha256"].asString() == wordingOf(o_) && stillStands(o_.consentStore, c, projectKey(projectId));
+}
+
+std::optional<int> countConsents(const fs::path& folder, const fs::path& consentStore, const std::string& model) {
+    std::vector<fs::path> files;
+    if (!consentFiles(folder, files)) return std::nullopt;
+    int n = 0;
+    for (const auto& f : files)
+        if (const auto c = readConsent(f); c && (model.empty() || (*c)["model"].asString() == model) &&
+                                           stillStands(consentPlaceOf(folder, consentStore), *c, f.parent_path().filename().string()))
+            ++n;
+    return n;
+}
+
+Status removeConsents(const fs::path& folder, const std::string& model) {
+    std::vector<fs::path> files;
+    if (!consentFiles(folder, files)) return bad("io.read", "the folder of the songs' consents can't be read");
+    Status first = okStatus();
+    for (const auto& f : files) {
+        if (const auto c = readConsent(f); !model.empty() && (!c || (*c)["model"].asString() != model)) continue;
+        std::error_code ec;
+        fs::remove(f, ec);
+        if (ec && first.ok()) first = bad("io.write", f.filename().string() + ": " + ec.message());
+    }
+    return first;
 }
 
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
+    const fs::path file = projectDir(projectId) / "consent.json";
+    const auto before = readConsent(file);
+    const auto record = ws::ConsentWithdrawals::at(o_.consentStore);
+    const auto note = record->noteForNewConsent(before ? afterOf(*before).value_or(0) : 0);  // MG-4365: directly before storing
+    if (!note.ok()) return note.error();
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
     Json c = Json::object();
@@ -190,7 +255,10 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
     c["at"] = Json(nowMs());
-    return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
+    if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before
+    auto s = writeTextAtomic(file.string(), c.dump() + "\n", false);
+    if (s.ok()) record->rememberYes(ws::ConsentSubject::claudeApi(o_.model, projectKey(projectId)));
+    return s;
 }
 
 std::int64_t ApiVerbRoute::nextCallNumber() const {

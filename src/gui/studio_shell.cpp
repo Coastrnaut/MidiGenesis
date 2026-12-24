@@ -1528,6 +1528,10 @@ void StudioShell::consolidateDocks() {
         // MG-3929 amendment 001: the Run page shares each reply with the login and honours its stored hold, as the
         // ask view does, although its figures are typed in.
         QPointer<QWidget> win(w_);
+        runPage->setConsentPlace([win]() -> std::filesystem::path {  // MG-4365
+            auto route = studioCliRoute(win);
+            return route ? route->consentPlace() : std::filesystem::path();
+        });
         runPage->setUsageShare(
             [win](const std::string& raw) -> std::optional<ai::UsageReading> {
                 auto route = studioCliRoute(win);

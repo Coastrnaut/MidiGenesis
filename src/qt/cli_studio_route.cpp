@@ -36,6 +36,7 @@
 #include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/workspace/consent_store.h"
 
 namespace mg::qt {
 
@@ -134,7 +135,9 @@ QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QS
 }
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
-    : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)) {
+    : settingsFile_(std::move(settingsFile)), dataDir_(std::move(dataDir)),
+      consentPlace_(settingsFile_.isEmpty() ? ws::resolveConsentStorePath()  // no settings file: this route keeps no consent
+                                            : toPath(QFileInfo(settingsFile_).absolutePath()) / ws::kConsentStoreFileName) {
 }
 
 CliStudioRoute::~CliStudioRoute() = default;
@@ -146,6 +149,18 @@ QString CliStudioRoute::proofBudgetFile() const { return QDir(dataDir_).filePath
 QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
 }
+
+namespace {
+// MG-4365: one song's entry of the settings file. A note that does not read makes it an entry that does not count.
+CliConsentEntry consentEntryFrom(const Json& c) {
+    CliConsentEntry e{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(), c["wording_sha256"].asString(),
+                      c["withdrawn"].asBool(false)};
+    const Json& after = c["after"];
+    if (after.isInt() && after.asInt() >= 0) e.after = after.asInt();
+    else if (!after.isNull()) e.withdrawn = true;
+    return e;
+}
+}  // namespace
 
 Status CliStudioRoute::load() {
     QFile f(settingsFile_);
@@ -168,8 +183,7 @@ Status CliStudioRoute::load() {
     s.personalCallsStarted = o["personal_calls_started"].asInt(0);
     if (o["consents"].isObject())
         for (const auto& [pid, c] : o["consents"].asObject())
-            s.consents[pid] = CliConsentEntry{c["cli_version"].asString(), c["model"].asString(), c["accepted_at"].asString(),
-                                              c["wording_sha256"].asString(), c["withdrawn"].asBool(false)};
+            s.consents[pid] = consentEntryFrom(c);
     if (o["settings_log"].isArray())
         for (const auto& l : o["settings_log"].asArray()) settingsLog_ << QString::fromStdString(l.asString());
     if (auto v = validateCliRouteSettings(s.settings); !v) return v.error();
@@ -179,12 +193,15 @@ Status CliStudioRoute::load() {
 
 Status CliStudioRoute::save() const {
     JsonObject consents;
-    for (const auto& [pid, c] : state_.consents)
-        consents[pid] = Json(JsonObject{{"cli_version", c.cliVersion},
-                                        {"model", c.model},
-                                        {"accepted_at", c.acceptedAt},
-                                        {"wording_sha256", c.wordingSha256},
-                                        {"withdrawn", c.withdrawn}});
+    for (const auto& [pid, c] : state_.consents) {
+        JsonObject e{{"cli_version", c.cliVersion},
+                     {"model", c.model},
+                     {"accepted_at", c.acceptedAt},
+                     {"wording_sha256", c.wordingSha256},
+                     {"withdrawn", c.withdrawn}};
+        if (c.after > 0) e["after"] = Json(c.after);  // MG-4365: without a withdrawal the bytes stay as before
+        consents[pid] = Json(std::move(e));
+    }
     JsonArray log;
     for (const auto& l : settingsLog_) log.push_back(Json(l.toStdString()));
     const auto& st = state_.settings;
@@ -420,23 +437,83 @@ bool consentFitsText(const CliConsentEntry& c) {
 }
 }  // namespace
 
+void CliStudioRoute::setConsentPlace(std::filesystem::path consentStoreFile) { consentPlace_ = std::move(consentStoreFile); }
+
+ws::ConsentWithdrawals& CliStudioRoute::withdrawals() const { return *ws::ConsentWithdrawals::at(consentPlace_); }
+
+ws::ConsentSubject CliStudioRoute::subjectOf(const std::string& projectId) { return ws::ConsentSubject::claudeCode("song " + projectId); }
+
+std::int64_t CliStudioRoute::highestNote() const {
+    std::int64_t n = 0;
+    for (const auto& [pid, c] : state_.consents) n = std::max(n, c.after);
+    return n;
+}
+
+bool CliStudioRoute::stillStands(const std::string& projectId, const CliConsentEntry& c) const {
+    if (c.withdrawn) return false;
+    const auto view = withdrawals().read();
+    return view.ok() && view.value().standing(subjectOf(projectId), c.after, std::max(c.after, highestNote())) == ws::ConsentStanding::Counts;
+}
+
+// MG-4365: the entry of this window while it counts, else the one in the file: another window may have got a new yes there.
+std::optional<CliConsentEntry> CliStudioRoute::consentOf(const std::string& projectId) const {
+    const auto counts = [&](const CliConsentEntry& c) {
+        return consentFitsText(c) && (!program_ || ai::sameCliVersion(c.cliVersion, program_->cliVersion)) && c.model == state_.settings.model &&
+               stillStands(projectId, c);
+    };
+    const auto it = state_.consents.find(projectId);
+    if (it != state_.consents.end() && counts(it->second)) return it->second;
+    if (QFile f(settingsFile_); f.open(QIODevice::ReadOnly))
+        if (const auto j = Json::parse(f.readAll().toStdString()); j.ok() && j.value()["schema"].asString() == "mg.studio_cli_route/1")
+            if (const Json& c = j.value()["consents"][projectId]; c.isObject())
+                if (const auto e = consentEntryFrom(c); counts(e)) return e;
+    if (it == state_.consents.end()) return std::nullopt;
+    CliConsentEntry own = it->second;
+    own.withdrawn = own.withdrawn || !stillStands(projectId, own);
+    return own;
+}
+
 bool CliStudioRoute::hasConsent(const std::string& projectId) const {
-    auto it = state_.consents.find(projectId);
-    if (it == state_.consents.end() || it->second.withdrawn || !consentFitsText(it->second) || !program_) return false;
-    return ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) && it->second.model == state_.settings.model;
+    if (!program_) return false;
+    const auto c = consentOf(projectId);
+    return c && !c->withdrawn && consentFitsText(*c) && ai::sameCliVersion(c->cliVersion, program_->cliVersion) && c->model == state_.settings.model;
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    const auto note = withdrawals().noteForNewConsent(highestNote());  // MG-4365: directly before storing; closes a gap first
+    if (!note.ok()) return note.error();
     state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
-                                                 consentFingerprint(program_->cliVersion, state_.settings.model), false};
-    return save();
+                                                 consentFingerprint(program_->cliVersion, state_.settings.model), false, note.value()};
+    auto s = save();
+    withdrawals().rememberYes(subjectOf(projectId));  // the yes counts in this window also when the file could not be saved, as before
+    return s;
 }
 
-Status CliStudioRoute::withdrawAllConsent() {
+int CliStudioRoute::countConsents() const {
+    int n = 0;
+    for (const auto& [pid, c] : state_.consents) n += consentFitsText(c) && stillStands(pid, c) ? 1 : 0;
+    return n;
+}
+
+Status CliStudioRoute::clearConsents() {
     for (auto& [pid, c] : state_.consents) c.withdrawn = true;
     settingsLog_ << QStringLiteral("%1 consent withdrawn for every project").arg(QString::fromStdString(isoTime(now())));
     return save();
+}
+
+CliStudioRoute::ConsentWithdrawal CliStudioRoute::withdrawConsents() {
+    ConsentWithdrawal r;
+    r.hadConsent = countConsents() > 0;
+    const std::int64_t highest = std::max(highestNote(), ws::ConsentStoreFile(consentPlace_).highestNote());
+    if (auto n = withdrawals().withdraw(ws::Withdrawal::claudeCode("studio"), highest); !n.ok()) r.stored = n.error();
+    r.cleared = clearConsents();
+    return r;
+}
+
+Status CliStudioRoute::withdrawAllConsent() {
+    const auto r = withdrawConsents();
+    return r.stored.ok() ? r.cleared : r.stored;
 }
 
 namespace {
@@ -530,9 +607,8 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
 SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<UsageReading>& reading,
                                 const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const {
     SendFacts f;
-    auto it = state_.consents.find(p.projectId);
-    if (it != state_.consents.end() && consentFitsText(it->second))
-        f.consent = CliConsentRecord{true, it->second.withdrawn, it->second.cliVersion, it->second.model};
+    // MG-4365: with what the record of withdrawals says now, at Send and again directly before the program starts.
+    if (const auto c = consentOf(p.projectId); c && consentFitsText(*c)) f.consent = CliConsentRecord{true, c->withdrawn, c->cliVersion, c->model};
     f.cliVersion = program_ ? program_->cliVersion : std::string{};
     f.apiKeyVariables = apiKeyNames;
     f.args = args;

@@ -51,6 +51,7 @@ public:
         // MG-3929 FR-014 (lead, 2026-12-22): a finished reply's own rate-limit event, written to the login's shared
         // reading (extra usage there holds the batch before its next song); nullopt: the reply had none.
         std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;
+        std::filesystem::path consentStore;   // MG-4365: the window's shared consent file; empty: the person's own
         std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
         QString author;                       // who releases (default: the OS user name)
         // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason. MG-4146: `arm` is the arm

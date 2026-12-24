@@ -35,6 +35,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
@@ -1181,6 +1182,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     o.prices = qt::priceTableFor(prefs);
     const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : QFileInfo(settingsFile_).absolutePath();
     o.folder = std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());
+    o.consentStore = mg::ws::resolveConsentStorePath(settingsFile_.toStdString());  // MG-4365: this window's consent place
     if (auto* chain = dynamic_cast<qt::ProviderChain*>(r.provider.get())) o.chainLayers = chain->layers();
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);

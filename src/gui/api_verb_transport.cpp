@@ -104,7 +104,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         }
         if (auto s = route_->grantConsent(project); !s.ok()) {
             out.failureCode = s.error().code;
-            out.failureText = "the consent could not be saved; nothing was sent";
+            // MG-4365: a record of withdrawals that can't be read says so; a yes would not count then.
+            out.failureText = s.error().code.rfind("ws.consent.", 0) == 0 ? s.error().message + "; nothing was sent"
+                                                                          : std::string("the consent could not be saved; nothing was sent");
             return out;
         }
     }

@@ -184,7 +184,7 @@ std::string thisProgramSha256() {
 
 bool FactoryAskView::approve() {
     if (!plan_ || approved_ || running()) return false;
-    if (auto st = fac::writeConsent(run_, plan_->planSha256, now(), thisProgramSha256()); !st.ok()) {
+    if (auto st = fac::writeConsent(run_, plan_->planSha256, now(), thisProgramSha256(), env_.consentStore); !st.ok()) {
         showError(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message));
         return false;
     }
@@ -227,6 +227,7 @@ void FactoryAskView::runStep() {
     ro.runDir = run_;
     ro.programSha256 = thisProgramSha256();  // MG-4369: a consent of another program no longer covers the batch
     ro.attended = true;
+    ro.consentStore = env_.consentStore;  // MG-4365: a withdrawal, here or in another program, ends the batch before its next song
     ro.clock = env_.clock;
     if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
         ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
@@ -411,6 +412,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
 FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> route) {
     Env env;
     env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
+    env.consentStore = route->consentPlace();
     env.arm = [route]() -> Result<fac::Arm> {
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
         if (!route->connected() || !route->program())

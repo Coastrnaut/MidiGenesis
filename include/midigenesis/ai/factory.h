@@ -318,6 +318,8 @@ struct RunOptions {
     // quiet folder (QUIET or gate.lock there hold every start) and its poll interval, and a test-only write seam (the
     // Nth record.json write fails; 0 off).
     std::int64_t consentMaxAgeSeconds = kConsentMaxAgeSeconds;
+    // MG-4365: the shared consent file whose record of withdrawals the run obeys; empty: the person's own, as on the command line.
+    std::filesystem::path consentStore;
     std::filesystem::path quietDir;
     int quietPollMs = 30000;
     int failWriteAt = 0;
@@ -417,7 +419,7 @@ Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double w
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
 std::string planSha256(const Json& pin);
 Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
-                    const std::string& binarySha256 = "unknown");
+                    const std::string& binarySha256 = "unknown", const std::filesystem::path& consentStore = {});
 // MG-3911: the Claude Code config folder (CLAUDE_CONFIG_DIR) names the login a run uses. Only its path is handled, as text:
 // nothing here opens, lists or looks up the folder. cliConfigDir: this process's folder, "" when not set or empty; a
 // relative path is factory.config_dir_invalid. writeConsent records it for a cli arm (claude_config_dir, only when set).
@@ -431,6 +433,11 @@ Status checkConfigDir(const std::filesystem::path& runDir, const Arm& arm);
 // MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
 std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
                          const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
+// MG-4365: "" when nothing took the approval back since it was given, else `withdrawn`, `withdrawn_unclear` (entries of the
+// record are missing or damaged) or `withdrawals_unreadable`. The record of withdrawals is read at every call.
+std::string consentTakenBack(const Json& consent, const std::filesystem::path& runDir, const std::filesystem::path& consentStore);
+// The reason of consent.stale in words, for the message.
+std::string consentStaleText(const std::string& reason);
 // MG-3675 FR-010: sends started in the run folder (attempt records).
 std::int64_t startedSends(const std::filesystem::path& runDir);
 // PAUSE / STOP files.

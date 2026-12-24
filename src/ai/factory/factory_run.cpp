@@ -25,6 +25,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/consent_store.h"
 
 namespace fs = std::filesystem;
 
@@ -576,6 +577,43 @@ std::string consentStale(const Json& c, const std::string& planSha, const std::s
     return "";
 }
 
+namespace {
+fs::path consentPlaceOf(const fs::path& given) { return given.empty() ? ws::resolveConsentStorePath() : given; }
+
+// A song batch is a consent of its own kind: over Claude Code, or over the Claude API with its model.
+ws::ConsentSubject batchSubject(const Json& consent, const fs::path& runDir) {
+    std::error_code ec;
+    const fs::path full = fs::absolute(runDir, ec);
+    const std::string way = "batch " + pathToUtf8((ec ? runDir : full).lexically_normal());  // kept in memory only
+    return consent["route"].asString() == "cli" ? ws::ConsentSubject::claudeCode(way) : ws::ConsentSubject::claudeApi(consent["model"].asString(), way);
+}
+
+// The note of the approval; -1: it doesn't read, so whether the approval still stands can't be known.
+std::int64_t afterOf(const Json& consent) {
+    const Json& a = consent["after"];
+    return a.isNull() ? 0 : a.isInt() && a.asInt() >= 0 ? a.asInt() : -1;
+}
+}  // namespace
+
+std::string consentTakenBack(const Json& consent, const fs::path& runDir, const fs::path& consentStore) {
+    const auto view = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore))->read();
+    if (!view.ok()) return "withdrawals_unreadable";
+    const std::int64_t after = afterOf(consent);
+    switch (view.value().standing(batchSubject(consent, runDir), after, after)) {
+        case ws::ConsentStanding::Counts: return "";
+        case ws::ConsentStanding::TakenBack: return "withdrawn";
+        case ws::ConsentStanding::InDoubt: break;
+    }
+    return "withdrawn_unclear";
+}
+
+std::string consentStaleText(const std::string& reason) {
+    if (reason == "withdrawn") return "the approval was taken back";
+    if (reason == "withdrawn_unclear") return "whether the approval was taken back can't be known, because entries of the withdrawals are missing or damaged";
+    if (reason == "withdrawals_unreadable") return "the withdrawals of consents can't be read, so no consent counts";
+    return reason;
+}
+
 Result<std::string> cliConfigDir() {
     const std::string dir = platform::getEnv("CLAUDE_CONFIG_DIR").value_or("");
     if (!dir.empty() && !pathFromUtf8(dir).is_absolute())
@@ -614,7 +652,8 @@ Status checkConfigDir(const fs::path& runDir, const Arm& arm) {
     return why.empty() ? okStatus() : Status::fail("factory.config_dir_changed", why);
 }
 
-Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now, const std::string& binarySha256) {
+Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now, const std::string& binarySha256,
+                    const fs::path& consentStore) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
     if (planSha256(*pin) != planSha)
@@ -635,7 +674,15 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     auto accepted = acceptModelBoundaries(runDir, now);
     if (!accepted.ok()) return Status(accepted.error());
     if (accepted.value().size() > 0) consent["model_boundaries_accepted"] = accepted.value();
-    return saveJson(runDir / "consent.json", consent);
+    // MG-4365: the last withdrawal known now; written only when there was one, so that the bytes are otherwise unchanged.
+    const auto before = loadJson(runDir / "consent.json");
+    const auto record = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore));
+    const auto note = record->noteForNewConsent(before ? afterOf(*before) : 0);
+    if (!note.ok()) return Status(note.error());
+    if (note.value() > 0) consent["after"] = Json(note.value());
+    auto saved = saveJson(runDir / "consent.json", consent);
+    if (saved.ok()) record->rememberYes(batchSubject(consent, runDir));
+    return saved;
 }
 
 Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_t now) {
@@ -1033,12 +1080,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
             auto c = loadJson(run / "consent.json");  // MG-3675 FR-003: the consent must still cover this send
-            const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
-                                                     now(), opt.consentMaxAgeSeconds)
-                                      : std::string("plan");
+            std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
+                                               now(), opt.consentMaxAgeSeconds)
+                                : std::string("plan");
+            if (why.empty()) why = consentTakenBack(*c, run, opt.consentStore);  // MG-4365
             if (!why.empty()) {
                 halt = "paused"; haltCode = "consent.stale";
-                haltMessage = "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
+                haltMessage = "the consent no longer covers this send (" + consentStaleText(why) + "); read the plan and approve it again with "
                               "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
                 appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                 return kStop;
@@ -1644,13 +1692,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         return end("paused", "factory.plan_changed",
                                    "usage has reset, but the recorded plan (run.json) is not the one this run started with; nothing was sent");
                     auto c = loadJson(run / "consent.json");
-                    const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
-                                                             now(), opt.consentMaxAgeSeconds)
-                                              : std::string("plan");
+                    std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
+                                                       now(), opt.consentMaxAgeSeconds)
+                                        : std::string("plan");
+                    if (why.empty()) why = consentTakenBack(*c, run, opt.consentStore);  // MG-4365
                     if (!why.empty()) {
                         appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                         return end("paused", "consent.stale",
-                                   "usage has reset, but the consent no longer covers a send (" + why + "); read the plan and approve it "
+                                   "usage has reset, but the consent no longer covers a send (" + consentStaleText(why) + "); read the plan and approve it "
                                    "again with `factory consent --run DIR --plan-sha256 SHA`, then run again; nothing was sent");
                     }
                     if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {

@@ -29,6 +29,7 @@
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -163,6 +164,7 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
                                                      : QFileInfo(settingsFile_).absolutePath();
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
+        cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365: this window's consent place
         (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
         // MG-4104, MG-4279: Claude Code honours the window's stored network mode, read at the start of every send: Offline and
         // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
@@ -185,6 +187,7 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
 
 void AiConnectionWiring::setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) {
     cliRoute_ = std::move(r);
+    if (cliRoute_) cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365
     if (cliRoute_) installCliVerbTransport(cliRoute_, QFileInfo(cliRoute_->settingsFile()).absolutePath());
 }
 

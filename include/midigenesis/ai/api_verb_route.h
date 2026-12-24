@@ -39,6 +39,8 @@ struct Options {
     std::filesystem::path folder;       // the `claude-api` data folder
     std::string sheet = kDefaultSheet;  // prompt sheet id
     std::vector<std::string> chainLayers;  // the provider chain's layer names; a `key_ring` layer is refused
+    // MG-4365: the shared consent file whose record of withdrawals this route obeys; empty: consent-store.json beside `folder`.
+    std::filesystem::path consentStore;
 };
 
 // `<route>/<sheet>/<model>`, e.g. api/create-v1/<model id>.
@@ -60,6 +62,11 @@ struct Preview {
 
 // The question that asks for the consent of one song. The studio shows exactly this text, and a yes counts only for it (MG-4437).
 std::string consentText(const Preview& p, const std::string& song);
+
+// MG-4365: the songs' stored consents below `folder`, for one model or (empty) for all. count: those that count today, or nothing
+// when the folder can't be read. remove: tidies them away after a withdrawal; the first failure's reason, which names no path.
+std::optional<int> countConsents(const std::filesystem::path& folder, const std::filesystem::path& consentStore, const std::string& model = {});
+Status removeConsents(const std::filesystem::path& folder, const std::string& model = {});
 
 struct SendOutcome {
     bool ok = false;
@@ -105,8 +112,10 @@ public:
     Result<Preview> preview(const std::string& text) const;
 
     // Per-song consent: covers a send only when model, cap, key label and the text of the question all match. The amount of the
-    // single request and the song's name differ from send to send and are not compared (MG-4437).
+    // single request and the song's name differ from send to send and are not compared (MG-4437). MG-4365: and no later
+    // withdrawal covers it; the record of withdrawals is read at every call.
     bool consentCovers(const std::string& projectId) const;
+    // Errors: ws.consent.withdrawals_unreadable, ws.consent.withdrawal_not_stored (nothing is stored then), io.*.
     Status grantConsent(const std::string& projectId);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
