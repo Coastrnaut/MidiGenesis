@@ -82,6 +82,8 @@ TEST      core.factory_run (extended), gate tier; this one calls the runner, the
   cell's refusal is read the run's code becomes that stop's own code (`factory.weekly_limit`, `factory.credit_limit`, `factory.login`), as MG-3930 and
   docs/cli/README.md:1162-1163 say. No send starts in between: the run is stopped from the first moment.
 - A session-limit or model-limit refusal of the same cell: the code stays `factory.reply_unsaved` (README.md:1162).
+- A Claude Code check refusal (`factory.claude_check`) or an unknown limit (`factory.spend_refusal`) of the same cell: the code stays
+  `factory.reply_unsaved`; only weekly, credit and login keep their own code, as the page says (README.md:1162-1163, unchanged).
 - A weekly, credit or login stop set before by another job: it is kept; the unsaved stop does not replace it.
 - A pause set by another worker: the unsaved stop wins, as today (:1548).
 - An interleaved plan: it stops with the same code (MG-3930).
