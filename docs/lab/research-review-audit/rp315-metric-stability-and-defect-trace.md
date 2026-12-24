@@ -151,3 +151,22 @@ A changed metric formula needs a new metric version, because recorded results us
 - **No bound for some metrics:** the 5 metrics with no spread and the 11 with fewer than 20 songs get no bound and read "not estimable".
 - **E51:** the label fault was checked in the code (e51.cpp:482 against validity.py:1466) and is stated in the paper. The recorded outcome stays.
   A corrected analysis is a new, exploratory entry, run only after engineering fixes all four points in the table above.
+
+## Fixed bounds and defect trace, 2026-12-24 (EST)
+
+Documents only; no program ran. **Bounds.** Before any new run, the bounds are fixed in
+`C:/GIT/MidiGenesis-tmp/research-r/R185/bounds.tsv` (sha256 7422f8b0173ae72b9058c1743af25b6e44da75a0baa8836e8d80b19a87df1985,
+in `bounds.sha256`). It lists all 153 metrics of the 22 December run. 107 have a bound of 0.2 times the between-song SD
+(E17 default arm, 24 songs, each the mean of 5 seeds), copied unchanged from `rp315-metric-bounds.tsv`. 46 have none:
+5 have no spread between songs (exact equality only), 1 gave no value, 11 have fewer than 20 songs (not estimable, ruling of
+22 December), and 29 were not in E17's recorded metric set. The factor 0.2 is still a convention chosen after E17 and E41 were
+seen. A later run must cite this hash. **E51's label word.** The analysis compares `polarity` with `negative`
+(`tools/evidence/entries/e51.cpp:482`); the labels say `hard_negative` (240 per rule, 9 rules, none `negative`). This is
+unchanged on main at cda50b932c. **Defect trace** (`R185/defects.tsv`, main cda50b932c). Traced to a passed change: E41
+`rhythm.accent_alignment` (MG-1058, a changed promise) and the 7 engines (MG-884, exemptions, not fixes). Traced to pending
+ids: `voice.parallel_perfect_rate_v2` (MG-4178) and the promises for `audio.transient_density`, `groove.accent_agreement` and
+`expressive.velocity_contour_correlation` (MG-4232). MG-1407 gave fuzz findings a code and a name, but `studio mgl fuzz`
+still prints neither, nor the text. No fix and no id: `melody.phrase_development` and `_v2` and `seam.density_step` (bar
+shift), `tension.resolution_lag` and `rhythm.groove_consistency` (silence), the four E49 rejections, and all five E51 points
+(e51.cpp:482, :166, :583, analysis.py:70, checkers_voice.cpp:627/:657). MG-808 passed with them in place. **RP-315 stays open**:
+the bounds are fixed, but the bar-shift, silence, E49 and E51 defects have no engineering id.

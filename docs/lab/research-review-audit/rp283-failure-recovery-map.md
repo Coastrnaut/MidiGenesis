@@ -123,3 +123,20 @@ the ledger on the same commit.
 - Paths on Linux and macOS, installers, and rendering or audio device failures.
 - Whether every kind of failure is in the table. The list was built from the guides, the existing tables, the error codes and
   the test names.
+
+## Checked again on 24 December 2026
+
+Read from integ/rolling `8d6b3e0d23` (gate 3, now on main), by reading code and tests only; nothing was built or run. The
+21 paths that were weak or untested on 22 December now stand at 4 covered, 10 weak and 7 without a test (one of these, ST-06,
+needs no task because the guide states the limit). The four covered are the ones fixed on 23 December: ST-08 and ST-12
+(MG-3913, `tests/unit/test_project.cpp:112`, `tests/gui/test_autosave_failure_notice.cpp:39`) and FA-01 and FA-02 (MG-3914,
+`tests/gui/test_factory_panel.cpp:658-738`, `tests/gui/test_factory_ask.cpp:574`). One path moved since then: TS-08 went from no
+test to weak, because MG-4036's `ws_mcp_send_rights_live` holds the song open while the read-only server runs; refusing with
+exit 7 under a grant is still untested. The guide sentence about **No** is now correct (`docs/guides/professional.md:242`), and
+row T-05 of `failure-paths.tsv` now says open. The ids that would close the rest (MG-4355, 4408, 4409, 3505, 2971) are all
+pending and have no spec folder on this revision; the guide promises of PR-05 to PR-07 are nearest to MG-4517. Still without a
+test and touching lost work, storing or sending: ST-09 and ST-10 (recovery files never offered, MG-4355), FA-03 (closing the
+studio during a paid batch, MG-4408), CL-11 (Ctrl+C), TS-06 (unsaved candidates end with the server) and ST-26 (library
+silently hidden, MG-2971). FA-09 (the command line resends a possibly paid song without asking, MG-4409) and PR-03 (the
+lost-answer question, MG-4408) are weak and touch sending and spending. RP-283 stays open. Work table:
+`C:/GIT/MidiGenesis-tmp/research-r/R180/recheck.tsv`.
