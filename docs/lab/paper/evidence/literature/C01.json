@@ -578,7 +578,7 @@
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
-     "venue": "arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)",
+     "venue": "arXiv; a later version by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26, the submitted version; footnote p.1: to appear at ICAART 2027 as a short paper, Scitepress; read in full 2026-12-24, RP-285)",
      "doi": "10.48550/arxiv.2609.34994",
      "arxiv": "2609.34994",
      "openalex": "W7214754139",
@@ -590,7 +590,7 @@
      "entailment": "supports: A general-purpose LLM writing symbolic music text directly often produces output a checker cannot even admit, so a parse/admissibility check has a large class of errors to detect for untrained models.",
      "bearing": "A general-purpose LLM writing symbolic music text directly often produces output a checker cannot even admit, so a parse/admissibility check has a large class of errors to detect for untrained models.",
      "context": "Symbolic music (ABC); persistent multi-turn editing with operation checkers.",
-     "limitations": "Preprint; one 8B model and one dataset (Irish monophonic ABC); editing dialogues rather than generation from a brief; fine-tuning removes most of the gap. 29.37% mixes format failure with malformed ABC; the task is persistent multi-turn editing, not generation from a brief.",
+     "limitations": "Preprint; one 8B model and one dataset (Irish monophonic ABC); editing dialogues rather than generation from a brief; fine-tuning removes most of the gap. 29.37% mixes format failure with malformed ABC; the task is persistent multi-turn editing, not generation from a brief. Later HAL version (hal-05883447v1, Sec 3.3): the base and adapted runs came from different serving paths with unfixed decoding, so the base-versus-adapted comparison is not a paired experiment; the numbers used here are from the arXiv version and are not repeated in HAL.",
      "directness": "direct",
      "counterevidence": "see contrary list of this reason",
      "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
@@ -2854,7 +2854,8 @@
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[3] arxiv:2609.34994 venue: was 'arXiv'; now 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'; reasons[1].contrary[8] arxiv:2305.19234 venue: was None; now 'arXiv preprint; published version doi:10.52202/075280-2837 (Crossref; not read)'; displaced_reasons[1].contrary[0] arxiv:2609.34994 venue: was 'arXiv'; now 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'",
   "2026-12-22 R26 literature leftovers (research-review-audit/literature-leftovers-1222.md): gaps was: '...several 2025-2026 LLM-music papers (e.g., Music Atelier, IJCAI 2026) were found but not read...'; now: '...several 2025-2026 LLM-music papers were found but not read...'",
   "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 22): text brought in line with the papers after RC1; no link and no count changed.",
-  "2026-12-23, group R100 (RP-388): review_status set for 25 contrary entries that had none (21 reviewed, 4 unreviewed), with the source of the verdict in review_note; no link and no count changed."
+  "2026-12-23, group R100 (RP-388): review_status set for 25 contrary entries that had none (21 reviewed, 4 unreviewed), with the source of the verdict in review_note; no link and no count changed.",
+  "2026-12-24 RP-285 (R200, from R195 full read of hal-05883447v1): reasons[1].links[3] and displaced_reasons[1].contrary[0] arxiv:2609.34994 venue was 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'; now names it the later, submitted version, to appear at ICAART 2027 (short paper); limitations now add that base and adapted runs were not paired (HAL Sec 3.3); no link and no count changed."
  ],
  "displaced_reasons": [
   {
@@ -3299,7 +3300,7 @@
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
-     "venue": "arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)",
+     "venue": "arXiv; a later version by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26, the submitted version; footnote p.1: to appear at ICAART 2027 as a short paper, Scitepress; read in full 2026-12-24, RP-285)",
      "doi": "10.48550/arxiv.2609.34994",
      "arxiv": "2609.34994",
      "openalex": "W7214754139",
@@ -3311,7 +3312,7 @@
      "entailment": "contrary: Preservation of unaffected material is measurable and has been measured; an LLM editing score text directly preserves it only after fine-tuning, and a fine-tuned direct editor nears (98.3%) what region-scoped regeneration gives by construction.",
      "bearing": "Preservation of unaffected material is measurable and has been measured; an LLM editing score text directly preserves it only after fine-tuning, and a fine-tuned direct editor nears (98.3%) what region-scoped regeneration gives by construction.",
      "context": "Symbolic music (ABC); persistent multi-turn LLM editing with operation checkers.",
-     "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM.",
+     "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM. Later HAL version (hal-05883447v1, Sec 3.3): the base and adapted runs came from different serving paths with unfixed decoding, so the base-versus-adapted comparison is not a paired experiment; the numbers used here are from the arXiv version and are not repeated in HAL.",
      "directness": "direct",
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",

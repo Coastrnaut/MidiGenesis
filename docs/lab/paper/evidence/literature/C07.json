@@ -1258,7 +1258,7 @@
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
-     "venue": "arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)",
+     "venue": "arXiv; a later version by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26, the submitted version; footnote p.1: to appear at ICAART 2027 as a short paper, Scitepress; read in full 2026-12-24, RP-285)",
      "doi": "10.48550/arxiv.2609.34994",
      "arxiv": "2609.34994",
      "openalex": "W7214754139",
@@ -1270,7 +1270,7 @@
      "entailment": "A fine-tuned 8B model asked to edit only a region of Irish ABC scores changed about 1.7% of compared non-target bars (157 of 9,043); that locality must be enforced by the operation or a check is an inference, not tested here.",
      "bearing": "supports",
      "context": "Symbolic music (ABC); persistent multi-turn LLM editing with operation checkers.",
-     "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM. The 8,886/9,043 figure pools the two inpainting states and counts only compared bars among admitted turns; no enforcement or check condition is tested; the authors (Sec 6) do not claim superiority over deterministic editors.",
+     "limitations": "Preprint; one 8B model, Irish monophonic ABC; bar-level preservation by the authors' checkers; fine-tuned model is not a general LLM. The 8,886/9,043 figure pools the two inpainting states and counts only compared bars among admitted turns; no enforcement or check condition is tested; the authors (Sec 6) do not claim superiority over deterministic editors. Later HAL version (hal-05883447v1, Sec 3.3): the base and adapted runs came from different serving paths with unfixed decoding, so the base-versus-adapted comparison is not a paired experiment; the numbers used here are from the arXiv version and are not repeated in HAL.",
      "directness": "direct",
      "counterevidence": "98.3% of compared non-target bars were preserved after fine-tuning, so the measured leakage is small; one 8B model, Irish monophonic ABC, the authors' own checkers.",
      "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
@@ -1708,7 +1708,8 @@
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[1] arxiv:2609.34994 venue: was 'arXiv'; now 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'",
   "2026-12-22 E60 refused 40 of 40 stale but non-conflicting edits by design, so C07-R1 and the counterargument now give that figure; only the rate in real use is unmeasured (was 'rate unmeasured')",
   "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 29, 45, 46): text brought in line with the papers after RC1; no link and no count changed.",
-  "2026-12-23, group R100 (RP-388): review_status set for 19 contrary entries that had none (16 reviewed, 3 unreviewed), with the source of the verdict in review_note; no link and no count changed."
+  "2026-12-23, group R100 (RP-388): review_status set for 19 contrary entries that had none (16 reviewed, 3 unreviewed), with the source of the verdict in review_note; no link and no count changed.",
+  "2026-12-24 RP-285 (R200, from R195 full read of hal-05883447v1): reasons[3].links[1] arxiv:2609.34994 venue was 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'; now names it the later, submitted version, to appear at ICAART 2027 (short paper); limitations now add that base and adapted runs were not paired (HAL Sec 3.3); no link and no count changed."
  ],
  "displaced_reasons": [
   {
