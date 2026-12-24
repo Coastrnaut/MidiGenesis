@@ -1499,6 +1499,34 @@
         "mg2339_cue.cmake"
       ],
       "reason": "MG-2339 the cue length. The script compares the hashes of a plan without CUE and runs the behaviour check, and ends with message(FATAL_ERROR) when a hash or an exit code differs; the OK line is its last command."
+    },
+    {
+      "id": "cap-prefix-mg1350",
+      "programs": [
+        "cap_prefix.cmake"
+      ],
+      "reason": "MG-1350 cap prefix (backlog.cap_0064.ac01): every failed case is collected and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every case passed."
+    },
+    {
+      "id": "provenance-check-mg1833",
+      "programs": [
+        "provenance.cmake"
+      ],
+      "reason": "MG-1833 provenance check (evidence.provenance_check): a wrong exit code, verdict or mismatch kind ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every case passed."
+    },
+    {
+      "id": "job-timing-mg1326",
+      "programs": [
+        "mg_evidence_job_timing_test.exe"
+      ],
+      "reason": "MG-1326 job timing with an injected clock (cases ac01, ac02). Each failed check prints FAIL and the program returns 1, an exception returns 1, and the line job timing: OK is printed only when no check failed."
+    },
+    {
+      "id": "spend-reconcile-mg1336",
+      "programs": [
+        "mg_evidence_spend_reconcile_test.exe"
+      ],
+      "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
     }
   ]
 }

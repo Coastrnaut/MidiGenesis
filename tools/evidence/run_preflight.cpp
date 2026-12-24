@@ -9,10 +9,13 @@
 #include "proc.h"
 #include "pyvalue.h"
 #include "secret.h"
+#include "spend_stream.h"
 
 #include "midigenesis/ai/budget_journal.h"
 
 #include <cmath>
+#include <cstdio>
+#include <map>
 #include <random>
 #include <set>
 
@@ -256,6 +259,48 @@ std::optional<RunRefusal> checkHashed(Ctx& c, const fs::path& root, const std::s
     return std::nullopt;
 }
 
+// MG-1334 step `stream`: the spend journal is the ledger of the stream the profile names, that stream is the profile's
+// lane with its key, no key serves two lanes, and the cap stays within the stream's cap file. Reads only.
+std::optional<RunRefusal> checkStream(Ctx& c, const RunPreflightOptions& o, const mg::Json& p, const std::string& lane,
+                                      const std::string& key) {
+    const mg::Json& sv = p["stream"];
+    if (!sv.isString() || !validLaneName(sv.asString()))
+        return c.fail("stream", "stream_unreadable", "the profile's stream is not a lane name (1..32 of a-z, 0-9 and -)");
+    const std::string stream = sv.asString();
+    std::map<std::string, std::string> keyLane;
+    for (const auto& [l, k] : p["lane_keys"].asObject()) {
+        const auto [it, fresh] = keyLane.emplace(lowerAscii(k.asString()), l);
+        if (!fresh)
+            return c.fail("stream", "key_fenced",
+                          "key " + k.asString() + " is mapped to lanes " + it->second + " and " + l + " (one key per lane)");
+    }
+    if (!o.spendJournal)
+        return c.fail("stream", "stream_unreadable", "a run on stream " + stream + " names the stream's ledger (--spend-journal)");
+    const fs::path journal = fs::absolute(*o.spendJournal).lexically_normal();
+    std::string why;
+    const auto rec = readStream(journal.parent_path(), &why);
+    if (!rec) return c.fail("stream", "stream_unreadable", "the spend journal's folder holds no readable stream: " + why);
+    const auto cap = readStreamCap(journal.parent_path(), &why);
+    if (!cap) return c.fail("stream", "stream_unreadable", "stream " + rec->lane + ": " + why);
+    if (rec->lane != stream || rec->lane != lane)
+        return c.fail("stream", "stream_shared_ledger",
+                      "lane " + lane + " (stream " + stream + ") names the ledger of stream " + rec->lane +
+                          "; each lane books only into its own stream's ledger");
+    if (pathToUtf8(journal.filename()) != rec->ledger)
+        return c.fail("stream", "stream_shared_ledger",
+                      "the spend journal " + pathToUtf8(journal.filename()) + " is not stream " + rec->lane + "'s ledger " + rec->ledger);
+    if (rec->key != key)
+        return c.fail("stream", "stream_key_mismatch", "the profile's key " + key + " is not stream " + rec->lane + "'s key " + rec->key);
+    if (static_cast<std::int64_t>(std::llround(p["cap_usd"].asDouble() * 1e6)) > cap->capMicros)
+        return c.fail("stream", "over_stream_cap",
+                      "the profile's cap " + py::str(p["cap_usd"]) + " USD is above stream " + rec->lane + "'s cap file (" +
+                          std::to_string(cap->capMicros) + " micro-USD)");
+    char capText[64];
+    std::snprintf(capText, sizeof capText, "%.2f", cap->capUsd);
+    c.pass("stream", "stream " + rec->lane + " key " + rec->key + " cap " + capText + " USD (own ledger, own lock)");
+    return std::nullopt;
+}
+
 std::optional<RunRefusal> checkProfile(Ctx& c, const fs::path& root, const RunPreflightOptions& o, const mg::Json& p,
                                        const std::string& entry, bool& paid) {
     const std::string kind = p["kind"].asString();
@@ -306,6 +351,13 @@ std::optional<RunRefusal> checkProfile(Ctx& c, const fs::path& root, const RunPr
     if (p["lane_keys"][lane].asString() != key)
         return c.fail("spend", "wrong_key",
                       "lane " + lane + " uses key " + p["lane_keys"][lane].asString() + ", not " + key + " (keys are per lane)");
+    // MG-1334: the lane's own spend stream (own ledger, cap file, run lock and key); a profile without one keeps the old
+    // route, announced by a note
+    if (p.contains("stream")) {
+        if (auto r = checkStream(c, o, p, lane, key)) return r;
+    } else {
+        c.notes.push_back("stream_unregistered: " + lane + " runs without a spend stream");
+    }
     const std::string arm = p["arm"].asString();
     if (!oneOf(arm, {"api", "cli"})) return c.fail("spend", "arm_mixed", "a paid run names its arm (api or cli)");
     if (kind == "jan1") {

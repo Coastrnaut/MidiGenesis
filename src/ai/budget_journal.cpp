@@ -87,6 +87,10 @@ struct Entry {
     std::string request;  // the caller's name of the request
     I64 cost = 0;         // the charged cost of a settled request
     bool refused = false;
+    // MG-1336 (journalRequestDetails only; no check reads them):
+    I64 worst = 0;            // the reserved worst case (a block: its whole amount)
+    bool dispatched = false;  // moved to H by a dispatch line
+    std::string reservedUtc, settledUtc, outcome;  // outcome: the last settle line's outcome
 };
 
 struct State {
@@ -181,6 +185,8 @@ bool apply(State& s, const Json& j) {
             return false;
         s.entries[id] = Entry{pot, kind, a, 0, false, false};
         s.entries[id].request = j["request"].asString();
+        s.entries[id].worst = a;
+        s.entries[id].reservedUtc = j["utc"].asString();
         return true;
     }
     if (ev == "dispatch") {
@@ -192,12 +198,16 @@ bool apply(State& s, const Json& j) {
             if (it == s.entries.end() || it->second.kind != "request" || it->second.final || it->second.reserved != a) return false;
             it->second.reserved = 0;
             it->second.held = a;
+            it->second.dispatched = true;
             return true;
         }
         auto p = s.entries.find(parent);
         if (p == s.entries.end() || p->second.kind != "block" || s.entries.count(id) || p->second.reserved < a) return false;
         p->second.reserved -= a;
         s.entries[id] = Entry{p->second.pot, "request", 0, a, false, false, parent};
+        s.entries[id].worst = a;
+        s.entries[id].dispatched = true;
+        s.entries[id].reservedUtc = j["utc"].asString();
         return true;
     }
     if (ev == "settle") {
@@ -209,6 +219,8 @@ bool apply(State& s, const Json& j) {
         if (outcome == "uncertain") {
             if (e.held == 0) return false;  // only a dispatched request can be uncertain
             e.uncertain = true;
+            e.outcome = outcome;
+            e.settledUtc = j["utc"].asString();
             return true;
         }
         if (outcome == "charged") {
@@ -226,6 +238,8 @@ bool apply(State& s, const Json& j) {
         e.reserved = 0;
         e.final = true;
         e.uncertain = false;
+        e.outcome = outcome;
+        e.settledUtc = j["utc"].asString();
         return true;
     }
     if (ev == "release") {
@@ -234,6 +248,7 @@ bool apply(State& s, const Json& j) {
         if (it == s.entries.end() || it->second.kind != "block" || !amountOf("amount_micros", a) || it->second.reserved < a) return false;
         it->second.reserved -= a;
         if (it->second.reserved == 0) it->second.final = true;
+        it->second.settledUtc = j["utc"].asString();
         return true;
     }
     return false;
@@ -250,34 +265,31 @@ std::set<int> quarantinedLineNumbers(const fs::path& q) {
     return out;
 }
 
-// Replays the whole file. Corrupt lines are copied once to `<journal>.quarantine` and counted; a readable worst case
-// of a quarantined line stays held.
-Result<State> replay(const fs::path& path) {
-    using R = Result<State>;
-    std::error_code ec;
-    if (!fs::exists(path, ec)) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
-    auto text = platform::readLimited(path, kMaxJournalBytes);
-    if (!text) return R::fail(text.error().code == "io.too_large" ? "journal.invalid" : "journal.io_open", text.error().message);
-    State s;
-    const std::string& t = text.value();
+// The replayed state and the corrupt lines (line number, text) in file order.
+struct Replayed {
+    State state;
+    std::vector<std::pair<int, std::string>> quarantinedLines;
+};
+
+// Pure part of the replay (MG-1336): rebuilds the state from the journal text; `where` names the journal in messages.
+// Reads and writes no file.
+Result<Replayed> replayText(std::string_view t, const std::string& where) {
+    using R = Result<Replayed>;
+    Replayed out;
+    State& s = out.state;
     s.endsWithNewline = t.empty() || t.back() == '\n';
-    fs::path qpath = path;
-    qpath += ".quarantine";
-    std::set<int> already;
-    bool alreadyRead = false;
-    std::string qadd;
     std::size_t pos = 0;
     while (pos < t.size()) {
         std::size_t nl = t.find('\n', pos);
-        const bool complete = nl != std::string::npos;
-        std::string line = t.substr(pos, complete ? nl - pos : std::string::npos);
+        const bool complete = nl != std::string_view::npos;
+        std::string line(t.substr(pos, complete ? nl - pos : std::string_view::npos));
         pos = complete ? nl + 1 : t.size();
         if (!line.empty() && line.back() == '\r') line.pop_back();
         ++s.lines;
         if (line.empty() && complete) continue;
         auto j = complete ? Json::parse(line) : Result<Json>::fail("journal.partial", "partial line");
         if (s.lines == 1) {
-            if (!j) return R::fail("journal.header_invalid", "the first line of '" + path.generic_string() + "' is not valid JSON");
+            if (!j) return R::fail("journal.header_invalid", "the first line of '" + where + "' is not valid JSON");
             auto h = headerFrom(j.value());
             if (!h) return R::fail(h.error().code, h.error().message);
             s.header = h.value();
@@ -324,18 +336,36 @@ Result<State> replay(const fs::path& path) {
                 }
             }
         }
-        if (!alreadyRead) {
-            already = quarantinedLineNumbers(qpath);
-            alreadyRead = true;
+        out.quarantinedLines.emplace_back(s.lines, line);
+    }
+    if (!s.headerOk) return R::fail("journal.header_invalid", "'" + where + "' has no header line");
+    return out;
+}
+
+// Replays the whole file. Corrupt lines are copied once to `<journal>.quarantine` and counted; a readable worst case
+// of a quarantined line stays held.
+Result<State> replay(const fs::path& path) {
+    using R = Result<State>;
+    std::error_code ec;
+    if (!fs::exists(path, ec)) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
+    auto text = platform::readLimited(path, kMaxJournalBytes);
+    if (!text) return R::fail(text.error().code == "io.too_large" ? "journal.invalid" : "journal.io_open", text.error().message);
+    auto r = replayText(text.value(), path.generic_string());
+    if (!r) return R::fail(r.error().code, r.error().message);
+    Replayed& rp = r.value();
+    if (!rp.quarantinedLines.empty()) {
+        fs::path qpath = path;
+        qpath += ".quarantine";
+        const std::set<int> already = quarantinedLineNumbers(qpath);
+        std::string qadd;
+        for (const auto& [number, line] : rp.quarantinedLines)
+            if (!already.count(number)) qadd += "line " + std::to_string(number) + ": " + line + "\n";
+        if (!qadd.empty()) {
+            auto st = platform::appendDurable(qpath, qadd);
+            if (!st) return R::fail(ioCode(st.error().code), st.error().message);
         }
-        if (!already.count(s.lines)) qadd += "line " + std::to_string(s.lines) + ": " + line + "\n";
     }
-    if (!s.headerOk) return R::fail("journal.header_invalid", "'" + path.generic_string() + "' has no header line");
-    if (!qadd.empty()) {
-        auto st = platform::appendDurable(qpath, qadd);
-        if (!st) return R::fail(ioCode(st.error().code), st.error().message);
-    }
-    return s;
+    return std::move(rp.state);
 }
 
 struct Sums {
@@ -746,6 +776,67 @@ Result<JournalReadOut> BudgetJournal::readOut() {
     for (const auto& [request, more] : s.bookedMore) {
         JournalRequest& r = out.requests[request];
         if (!addOk(r.micros, more, r.micros)) return R::fail("journal.overflow", "a request's amount does not fit in 64-bit micro-USD arithmetic");
+    }
+    return out;
+}
+
+std::string journalRequestStateName(JournalRequestState s) {
+    switch (s) {
+        case JournalRequestState::Reserved: return "reserved";
+        case JournalRequestState::Dispatched: return "dispatched";
+        case JournalRequestState::Charged: return "charged";
+        case JournalRequestState::Uncertain: return "uncertain";
+        case JournalRequestState::RateLimited: return "rate_limited";
+        case JournalRequestState::SpendRefused: return "spend_refused";
+        case JournalRequestState::NotSent: return "not_sent";
+        case JournalRequestState::Released: return "released";
+    }
+    return "reserved";
+}
+
+Result<JournalDetails> journalRequestDetails(std::string_view bytes) {
+    using R = Result<JournalDetails>;
+    if (bytes.size() > kMaxJournalBytes) return R::fail("journal.invalid", "the journal is larger than the read limit");
+    auto r = replayText(bytes, "the journal");
+    if (!r) return R::fail(r.error().code, r.error().message);
+    const State& s = r.value().state;
+    if (s.overflow) return R::fail("journal.overflow", "the journal's amounts do not fit in 64-bit micro-USD arithmetic");
+    JournalDetails out;
+    out.header = s.header;
+    out.bookedMore = s.bookedMore;
+    out.quarantined = s.quarantined;
+    out.damaged = s.quarantined > 0;
+    for (const auto& [id, e] : s.entries) {
+        JournalRequestDetail d;
+        d.id = id;
+        d.request = e.request;
+        d.pot = e.pot;
+        d.kind = e.kind;
+        d.parent = e.parent;
+        d.dispatched = e.dispatched;
+        d.worstMicros = e.worst;
+        d.heldMicros = e.held;
+        d.reservedMicros = e.reserved;
+        d.costMicros = e.cost;
+        d.reservedUtc = e.reservedUtc;
+        d.settledUtc = e.settledUtc;
+        if (!e.request.empty()) {
+            const auto more = s.bookedMore.find(e.request);
+            if (more != s.bookedMore.end()) d.bookedMoreMicros = more->second;
+        }
+        if (e.kind == "block") {
+            d.state = e.final ? JournalRequestState::Released : JournalRequestState::Reserved;
+        } else if (e.final) {
+            d.state = e.outcome == "charged"        ? JournalRequestState::Charged
+                      : e.outcome == "rate_limited"  ? JournalRequestState::RateLimited
+                      : e.outcome == "spend_refused" ? JournalRequestState::SpendRefused
+                                                     : JournalRequestState::NotSent;
+        } else if (e.uncertain) {
+            d.state = JournalRequestState::Uncertain;
+        } else {
+            d.state = e.held > 0 || e.dispatched ? JournalRequestState::Dispatched : JournalRequestState::Reserved;
+        }
+        out.requests.push_back(std::move(d));
     }
     return out;
 }

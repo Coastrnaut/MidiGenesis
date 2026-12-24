@@ -8,7 +8,8 @@
 | governance.temp_leak_extended | governance, tier_extended | DEPENDS research.r6_e51; FIXTURES_REQUIRED r7_oracle_runner; RESOURCE_LOCK temp_leak_research.r6_e51 | `temp_leak: OK` |
 | governance.temp_leak_selftest | governance (tier_gate) | none | `temp_leak_selftest: OK` |
 
-Each subject: ENVIRONMENT gains `TEMP`, `TMP`, `TMPDIR` = `<build>/test-temp/<name>` unless it already sets TEMP;
+Each subject: ENVIRONMENT gains `TEMP`, `TMP`, `TMPDIR` = `<build>/test-temp/lNN` (NN its place in the default list;
+`e01` for research.r6_e51; recorded in `<build>/temp-leak/<subject>.root`) unless it already sets TEMP;
 FIXTURES_REQUIRED gains `mg_test_temp`; the command is wrapped by the stamp runner (original command and arguments
 kept, output and exact exit code passed through); name, labels, timeout and pass expression unchanged.
 

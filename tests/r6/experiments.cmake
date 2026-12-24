@@ -48,6 +48,15 @@ if(TARGET mg_evidence)
         set_tests_properties(evidence.run_all_${_mg_skip_name} PROPERTIES LABELS evidence TIMEOUT 900
                              PASS_REGULAR_EXPRESSION "run_all_skips_${_mg_skip_mode}: OK")
     endforeach()
+    # MG-4536: a stopped run-all --rerun-all resumes with its finished entries reused and rerun_all kept; a plan.json
+    # whose choice cannot be read is refused and changes nothing (planted entries only).
+    mg_test_program(mg_core_tests run_all_resume "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_resume/run_all_resume.cpp")
+    target_link_libraries(run_all_resume PRIVATE mg_test_harness hb_test_support)
+    target_include_directories(run_all_resume PRIVATE "${PROJECT_SOURCE_DIR}/tests/r6/pipeline/resume")  # journal_common.h
+    mg_apply_flags(run_all_resume)
+    add_test(NAME evidence.run_all_resume_rerun_all COMMAND mg_core_tests run_all_resume rerun_all ${_mg_hb_args})
+    set_tests_properties(evidence.run_all_resume_rerun_all PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "run_all_resume_rerun_all: OK")
     # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
     # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
     mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")

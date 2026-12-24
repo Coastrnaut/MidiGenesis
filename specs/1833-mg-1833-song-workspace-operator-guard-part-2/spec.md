@@ -19,7 +19,8 @@ the command lines are compared with the frozen plan, but no check does that comp
 
 Smallest testable reading (stated because the ledger text is short): a read-only evidence command run after a run
 folder is complete, comparing (1) the run's recorded calls with the frozen plan's steps, (2) each wire-log call's
-requested model, served model and effort with the registration, and (3) the timeout value on each recorded command line
+requested model, served model and effort (from the per-attempt records, or from a legacy paid-lane wire log) with the
+registration, and (3) the timeout value on each recorded command line
 with the registration's timeout. Any mismatch gives the verdict `not_run` with reason `provenance_mismatch` and lists
 each mismatch. Proposed test name (the ledger gives none): `evidence.provenance_check`.
 
@@ -37,6 +38,22 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Are the expected exit codes of plan steps compared too? → A: Yes: a recorded exit that is not in the step's
   expected exits is a mismatch of kind `exit`.
 - Q: Where is the report written? → A: Only to the `--out` file the caller names; nothing in the run folder changes.
+
+### Session 2026-12-23
+
+- Q: Which acceptance scenario proves the `exit` mismatch that SC-002 counts? → A: The independent reader's repair
+  (reader aa4d, requirements.md R09): User Story 2 scenario 6 (a recorded exit not among the step's expected exits).
+- Q: Which choices did the implementation make where this spec was silent? → A: Reversible defaults of the build
+  agent: an empty wire log counts as missing (`not_checked`, never a pass); when the plan step has a `config`, a config
+  difference is reported as kind `argv`; an argv mismatch names the first differing index (for example `argv[4]`).
+- Q: Where do each call's requested model, served model and effort come from, since research found that wire logs do
+  not carry `model_requested`, `model_served` or `effort`? → A: Research's answer through the lead (code at
+  dbccf0228a): from the per-attempt records (`--attempt-records`: each line's `attempt_id` and its `context` with
+  `model_requested`, `model_served` as a list and `effort`, the names kit fidelity reads), joined to the wire log by
+  `attempt_id` or `request_id` (a kit or studio wire log carries no model or effort). A legacy paid-lane wire log (lines
+  with `event`) gives the requested model as the dispatch line's `model` and the served model as the result line's
+  `response_model`, joined by `id`; it has no effort, so the effort rule is not checked for it. A rule without a source
+  is listed as not checked and never passes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,15 +90,20 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
    differing argument.
 2. **Given** two calls swapped, **When** checked, **Then** the order mismatch is named.
 3. **Given** one extra or one missing call, **When** checked, **Then** the count mismatch is named with both counts.
-4. **Given** a wire-log call whose served model differs from the registered model, **When** checked, **Then** that call
-   and both model ids are named; the same for the requested model and for effort.
+4. **Given** an attempt record whose served model differs from the registered model, **When** checked, **Then** that
+   attempt and both model ids are named; the same for the requested model and for effort, and the same for a legacy
+   paid-lane wire log's dispatch `model` and result `response_model`.
 5. **Given** a command line whose timeout differs from the registration (or has none), **When** checked, **Then** the
    step and both values are named.
+6. **Given** a recorded call whose exit is not among its plan step's expected exits, **When** checked, **Then** the
+   report names the step, the expected exits and the recorded exit (kind `exit`).
 
 ### Edge Cases
 
-- A wire log missing: the model and effort rules are reported as not checked, and the verdict is `not_run` with reason
+- A wire log missing, or no source for the models or the effort (no attempt records and no legacy wire log; a legacy
+  wire log has no effort): those rules are reported as not checked, and the verdict is `not_run` with reason
   `provenance_mismatch` (missing evidence is never a pass).
+- An attempt record with no wire line of its `attempt_id` (or `request_id`): a mismatch of kind `wire_missing`.
 - An unreadable or malformed input: refused with a typed error; no verdict is written.
 - Secret-like values in a command line: never printed (shown as a placeholder), as in the existing evidence commands.
 - Runs with mock models: checked the same; the registration says which model id is expected.
@@ -95,11 +117,13 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
 - **FR-001**: The check MUST compare the run's recorded calls with the frozen plan's steps: same count, same order, and
   identical command lines (program, configuration and every argument), and each recorded exit within the step's
   expected exits.
-- **FR-002**: The check MUST compare each wire-log call's requested model id, served model id and effort with the
-  registration.
+- **FR-002**: The check MUST compare each call's requested model id, every served model id and effort with the
+  registration, read from the per-attempt records' `context` (joined to the wire log by `attempt_id` or `request_id`)
+  or, for a legacy paid-lane wire log, from its dispatch `model` and result `response_model` joined by `id`; a rule with
+  no source is not checked.
 - **FR-003**: The check MUST compare the timeout given on each recorded command line with the registration's timeout;
   a missing timeout is a mismatch.
-- **FR-004**: Any mismatch, or a missing wire log, MUST give the verdict `not_run` with reason `provenance_mismatch`,
+- **FR-004**: Any mismatch, a missing wire log, or any rule not checked MUST give the verdict `not_run` with reason `provenance_mismatch`,
   listing every mismatch (kind, step or call, expected, found); otherwise the verdict is `pass`.
 - **FR-005**: The check MUST only read its inputs and write only its own report; it MUST NOT start programs, contact a
   provider or read credentials, and MUST NOT print secret-like values.
@@ -109,7 +133,9 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
 
 - **Recorded call**: step number, program, configuration, arguments, exit.
 - **Plan step**: step number, command line, expected exit.
-- **Wire-log call**: attempt id, requested model, served model, effort.
+- **Attempt record**: attempt id, requested model, served models, effort (from its `context`).
+- **Wire-log line**: attempt id or request id (kit, studio); or, legacy, call id with dispatch model or result
+  response model.
 - **Registration**: model id, effort, timeout.
 - **Provenance report**: verdict, reason, counts compared, mismatch list.
 
@@ -121,15 +147,15 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
 - **SC-002**: 9 of 9 planted drifts (argument, order, extra call, missing call, exit, requested model, served model,
   effort, timeout) give
   `not_run provenance_mismatch`, each naming its own drift.
-- **SC-003**: A fixture without a wire log gives `not_run provenance_mismatch` with the model rules marked not checked.
+- **SC-003**: A fixture without a wire log gives `not_run provenance_mismatch` with the model rules marked not checked;
+  a legacy wire log with matching models gives `not_run provenance_mismatch` with only `effort` not checked.
 
 ## Assumptions
 
 - Fixtures are synthetic dev fixtures under the evidence test resources; no real run, holdout or paid record is read.
 - The recorded calls are the run's attempt records of kind "call" (as the operator writes them), the frozen plan is
-  the plan's step list, and the registration is the run's pinned model/effort/timeout record; the exact wire-log field
-  names follow the kit fidelity reader (needs research confirmation of the wire-log field names for served model and
-  effort before implementation).
+  the plan's step list, and the registration is the run's pinned model/effort/timeout record; the model and effort
+  field names are those kit fidelity reads from the attempt records (confirmed by research, 2026-12-23).
 - The ledger names no test for AC-2; `evidence.provenance_check` is proposed and needs a ledger wording note.
 - Hooking the check into the run finish (so a run is marked automatically) is outside this item; the lead allocates a
   later id for it if wanted.

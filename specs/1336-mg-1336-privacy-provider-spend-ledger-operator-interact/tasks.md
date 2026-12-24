@@ -10,58 +10,58 @@ is never a task.
 ## Phase 1: Setup
 
 - [ ] T001 Write RESUME.md (stage, open tasks) in specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact/RESUME.md
-- [ ] T002 [P] Create synthetic fixtures (labelled synthetic, no real ids or names) in tests/evidence/spend_reconcile/fixtures/: `journal-3lanes.jsonl` (`mg.budget_journal/1`, pots `lane-a`, `lane-b`, `lane-c`), `usage.tsv` (MG-1153 14 columns), `tariff.json` (`mg.spend_tariff/1`), `policy-billed.json` and `policy-uncached.json` (`mg.spend_accounting_policy/1`), `provider-total.json` (`mg.spend_provider_total/1`, "unit_micros: 1|10000"), `manifest.json` (`mg.spend_lane_manifest/1`)
+- [X] T002 (2026-12-24: fixtures read by cap_0050.ac01-04, all Passed, testA2) [P] Create synthetic fixtures (labelled synthetic, no real ids or names) in tests/evidence/spend_reconcile/fixtures/: `journal-3lanes.jsonl` (`mg.budget_journal/1`, pots `lane-a`, `lane-b`, `lane-c`), `usage.tsv` (MG-1153 14 columns), `tariff.json` (`mg.spend_tariff/1`), `policy-billed.json` and `policy-uncached.json` (`mg.spend_accounting_policy/1`), `provider-total.json` (`mg.spend_provider_total/1`, "unit_micros: 1|10000"), `manifest.json` (`mg.spend_lane_manifest/1`)
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T003 Declare `JournalRequestState` ("reserved, dispatched, charged, uncertain, rate_limited, spend_refused, not_sent, released"), `JournalRequestDetail` (id, request, pot, kind, state, worst_micros, held_micros, cost_micros, booked_more_micros, reserved_utc, settled_utc) and `JournalDetails` and `Result<JournalDetails> journalRequestDetails(std::string_view bytes)` in include/midigenesis/ai/budget_journal.h, documented as pure: no lock, no file read or write
-- [ ] T004 Split `replay()` in src/ai/budget_journal.cpp into a pure `replayText(text)` plus the file part (read, quarantine append) so `replay()` keeps its results; record the reserve and last-settle `utc` and the last outcome on `Entry`; implement `journalRequestDetails()` on `replayText()`
-- [ ] T005 Run `core.budget_journal_faults` (tests/ai/budget/budget_journal_check.cpp) unchanged: the split keeps `readOut()`, `blockState()` and quarantine behaviour (FR-014)
-- [ ] T005a Declare `SpendTariff`, `parseSpendTariff()`, `classMicros()`, `billedMicros()` and `uncachedEquivalentMicros()` in include/midigenesis/ai/spend_tariff.h and implement them with checked integer arithmetic in src/ai/keys/spend_tariff.cpp (picked up by the src/CMakeLists.txt glob; re-run the configure preset); MG-1337 reuses them
-- [ ] T006 Declare `SpendInputs`, `SpendReport`, `reconcileSpend()` (pure) and the parse functions in tools/evidence/spend_reconcile.h
-- [ ] T007 Implement strict parsers for the policy, provider-total and manifest files and reuse the token-bound usage-row rules in tools/evidence/spend_reconcile.cpp (the tariff through `parseSpendTariff()`; refusal codes `spend_reconcile.<file>_invalid`, `spend_reconcile.usage_invalid`, `spend.policy_unregistered`)
-- [ ] T008 Add spend_reconcile.cpp to `mg_evidence_lib` in tools/evidence/CMakeLists.txt; declare `spendReconcileCommand()` in tools/evidence/commands.h and register it beside `tokenBoundCommand()` in tools/evidence/commands.cpp
-- [ ] T009 Add `add_executable(mg_evidence_spend_reconcile_test ...)` linking `mg_evidence_lib` in tests/evidence/CMakeLists.txt, with a skeleton tests/evidence/spend_reconcile/test_spend_reconcile.cpp holding the independent answer-key formula (its own fixed-point code, never the product's)
+- [X] T003 (2026-12-24: compiled in mg_core, build2 rc 0) Declare `JournalRequestState` ("reserved, dispatched, charged, uncertain, rate_limited, spend_refused, not_sent, released"), `JournalRequestDetail` (id, request, pot, kind, state, worst_micros, held_micros, cost_micros, booked_more_micros, reserved_utc, settled_utc) and `JournalDetails` and `Result<JournalDetails> journalRequestDetails(std::string_view bytes)` in include/midigenesis/ai/budget_journal.h, documented as pure: no lock, no file read or write
+- [X] T004 (2026-12-24: core.budget_journal_faults Passed, testA2) Split `replay()` in src/ai/budget_journal.cpp into a pure `replayText(text)` plus the file part (read, quarantine append) so `replay()` keeps its results; record the reserve and last-settle `utc` and the last outcome on `Entry`; implement `journalRequestDetails()` on `replayText()`
+- [X] T005 (2026-12-24: core.budget_journal_faults Passed unchanged, testA2) Run `core.budget_journal_faults` (tests/ai/budget/budget_journal_check.cpp) unchanged: the split keeps `readOut()`, `blockState()` and quarantine behaviour (FR-014)
+- [X] T005a (2026-12-24: spend_tariff compiled; cap_0050.ac01 Passed) Declare `SpendTariff`, `parseSpendTariff()`, `classMicros()`, `billedMicros()` and `uncachedEquivalentMicros()` in include/midigenesis/ai/spend_tariff.h and implement them with checked integer arithmetic in src/ai/keys/spend_tariff.cpp (picked up by the src/CMakeLists.txt glob; re-run the configure preset); MG-1337 reuses them
+- [X] T006 (2026-12-24: compiled, build2 rc 0) Declare `SpendInputs`, `SpendReport`, `reconcileSpend()` (pure) and the parse functions in tools/evidence/spend_reconcile.h
+- [X] T007 (2026-12-24: spend_reconcile_cli Passed, testA2) Implement strict parsers for the policy, provider-total and manifest files and reuse the token-bound usage-row rules in tools/evidence/spend_reconcile.cpp (the tariff through `parseSpendTariff()`; refusal codes `spend_reconcile.<file>_invalid`, `spend_reconcile.usage_invalid`, `spend.policy_unregistered`)
+- [X] T008 (2026-12-24: `spend-reconcile` runs from the built mg_evidence, spend_reconcile_cli Passed) Add spend_reconcile.cpp to `mg_evidence_lib` in tools/evidence/CMakeLists.txt; declare `spendReconcileCommand()` in tools/evidence/commands.h and register it beside `tokenBoundCommand()` in tools/evidence/commands.cpp
+- [X] T009 (2026-12-24: mg_evidence_spend_reconcile_test built, build2 rc 0) Add `add_executable(mg_evidence_spend_reconcile_test ...)` linking `mg_evidence_lib` in tests/evidence/CMakeLists.txt, with a skeleton tests/evidence/spend_reconcile/test_spend_reconcile.cpp holding the independent answer-key formula (its own fixed-point code, never the product's)
 
 ## Phase 3: User Story 1 - cached and batch calls billed and booked by stated rules (P1)
 
 **Independent test**: `backlog.cap_0050.ac01_cache_batch_billing_vs_tariff`
 
-- [ ] T010 [US1] Implement billed, uncached-equivalent and expected booking per contracts/spend-reconcile.md "Amounts" (per-class ceil, one rounding of the batch factor, fees after the discount; checked additions, `spend_reconcile.overflow`) and `spend.policy_mismatch` in tools/evidence/spend_reconcile.cpp
-- [ ] T011 [US1] Test case `ac01` in tests/evidence/spend_reconcile/test_spend_reconcile.cpp: cache-write, cache-read, batch and plain requests under both policies match the answer key cell by cell; the planted conflating reconciler (discounted bill against uncached booking) is caught and named
-- [ ] T012 [US1] Register `backlog.cap_0050.ac01_cache_batch_billing_vs_tariff` (`mg_evidence_spend_reconcile_test ac01 <work>`, PASS_REGULAR_EXPRESSION "spend_reconcile_test ac01: OK", TIMEOUT 300, LABELS evidence) in tests/evidence/CMakeLists.txt
+- [X] T010 (2026-12-24: cap_0050.ac01 Passed; plant ac01 red 1 of 5) [US1] Implement billed, uncached-equivalent and expected booking per contracts/spend-reconcile.md "Amounts" (per-class ceil, one rounding of the batch factor, fees after the discount; checked additions, `spend_reconcile.overflow`) and `spend.policy_mismatch` in tools/evidence/spend_reconcile.cpp
+- [X] T011 (2026-12-24: cap_0050.ac01 Passed, testA2) [US1] Test case `ac01` in tests/evidence/spend_reconcile/test_spend_reconcile.cpp: cache-write, cache-read, batch and plain requests under both policies match the answer key cell by cell; the planted conflating reconciler (discounted bill against uncached booking) is caught and named
+- [X] T012 (2026-12-24: test listed and Passed, testA2) [US1] Register `backlog.cap_0050.ac01_cache_batch_billing_vs_tariff` (`mg_evidence_spend_reconcile_test ac01 <work>`, PASS_REGULAR_EXPRESSION "spend_reconcile_test ac01: OK", TIMEOUT 300, LABELS evidence) in tests/evidence/CMakeLists.txt
 
 ## Phase 4: User Story 2 - provider total, booking and held difference per request (P1)
 
 **Independent test**: `backlog.cap_0050.ac02_reconcile_billed_booked_held`
 
-- [ ] T013 [US2] Implement the state mapping of data-model.md (block requests reconciled like own requests; a block's unspent remainder listed as the lane's reserved remainder only) and the lane line (provider total, billed rounded half up to `unit_micros`, signed difference, booked, held; `spend.provider_difference`, `spend.provider_total_missing`, `spend.usage_missing`) in tools/evidence/spend_reconcile.cpp
-- [ ] T014 [US2] Test case `ac02`: two billed requests and one unresolved dispatch reconcile with held only; a differing provider total is a mismatch with the signed difference; the planted unresolved-as-billed reconciler is caught
-- [ ] T015 [US2] Register `backlog.cap_0050.ac02_reconcile_billed_booked_held` in tests/evidence/CMakeLists.txt
+- [X] T013 (2026-12-24: cap_0050.ac02 Passed; plant ac02 red 4 of 5) [US2] Implement the state mapping of data-model.md (block requests reconciled like own requests; a block's unspent remainder listed as the lane's reserved remainder only) and the lane line (provider total, billed rounded half up to `unit_micros`, signed difference, booked, held; `spend.provider_difference`, `spend.provider_total_missing`, `spend.usage_missing`) in tools/evidence/spend_reconcile.cpp
+- [X] T014 (2026-12-24: cap_0050.ac02 Passed, testA2) [US2] Test case `ac02`: two billed requests and one unresolved dispatch reconcile with held only; a differing provider total is a mismatch with the signed difference; the planted unresolved-as-billed reconciler is caught
+- [X] T015 (2026-12-24: test listed and Passed, testA2) [US2] Register `backlog.cap_0050.ac02_reconcile_billed_booked_held` in tests/evidence/CMakeLists.txt
 
 ## Phase 5: User Story 3 - unanswered apart, replay adds nothing (P1)
 
 **Independent test**: `backlog.cap_0050.ac03_unanswered_apart_replay_neutral`
 
-- [ ] T016 [US3] Emit absent billed amounts as JSON null (never 0), the `replayed` and `not_dispatched` states, `spend.replay_dispatched`, the input SHA-256 values, tariff date and policy hash (FR-012), and canonical sorted report output in tools/evidence/spend_reconcile.cpp
-- [ ] T017 [US3] Test case `ac03`: one unanswered and one billed request; two runs give byte-identical reports; the replayed-manifest run has equal totals; the planted absent-as-zero reconciler is caught
-- [ ] T018 [US3] Register `backlog.cap_0050.ac03_unanswered_apart_replay_neutral` in tests/evidence/CMakeLists.txt
+- [X] T016 (2026-12-24: cap_0050.ac03 Passed; plant ac03 red 3 of 5) [US3] Emit absent billed amounts as JSON null (never 0), the `replayed` and `not_dispatched` states, `spend.replay_dispatched`, the input SHA-256 values, tariff date and policy hash (FR-012), and canonical sorted report output in tools/evidence/spend_reconcile.cpp
+- [X] T017 (2026-12-24: cap_0050.ac03 Passed, testA2) [US3] Test case `ac03`: one unanswered and one billed request; two runs give byte-identical reports; the replayed-manifest run has equal totals; the planted absent-as-zero reconciler is caught
+- [X] T018 (2026-12-24: test listed and Passed, testA2) [US3] Register `backlog.cap_0050.ac03_unanswered_apart_replay_neutral` in tests/evidence/CMakeLists.txt
 
 ## Phase 6: User Story 4 - every lane checked against the manifest (P2)
 
 **Independent test**: `backlog.cap_0050.ac04_per_lane_sets_subtotals`
 
-- [ ] T019 [US4] Implement per-lane set comparison (dispatched, refused; lanes in one source only: `spend.manifest_missing`, `spend.ledger_missing`, `spend.unknown_lane`) and per-lane subtotals in tools/evidence/spend_reconcile.cpp
-- [ ] T020 [US4] Test case `ac04`: three synthetic lanes, one with a credit refusal, match the answer key; a missing refused request is named; the planted omitted-lane reconciler with a balanced grand total is caught
-- [ ] T021 [US4] Register `backlog.cap_0050.ac04_per_lane_sets_subtotals` in tests/evidence/CMakeLists.txt
+- [X] T019 (2026-12-24: cap_0050.ac04 Passed; plant ac04 red 4 of 5) [US4] Implement per-lane set comparison (dispatched, refused; lanes in one source only: `spend.manifest_missing`, `spend.ledger_missing`, `spend.unknown_lane`) and per-lane subtotals in tools/evidence/spend_reconcile.cpp
+- [X] T020 (2026-12-24: cap_0050.ac04 Passed, testA2) [US4] Test case `ac04`: three synthetic lanes, one with a credit refusal, match the answer key; a missing refused request is named; the planted omitted-lane reconciler with a balanced grand total is caught
+- [X] T021 (2026-12-24: test listed and Passed, testA2) [US4] Register `backlog.cap_0050.ac04_per_lane_sets_subtotals` in tests/evidence/CMakeLists.txt
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T022 Implement `spendReconcileCommand()` (arguments, sealed-path refusal `spend_reconcile.forbidden_path` before any read, exit table 0/5/7/2/3, write only `--out`) in tools/evidence/spend_reconcile.cpp
-- [ ] T023 [P] Write tests/evidence/spend_reconcile/cli.cmake (first line `cmake_minimum_required(VERSION 3.25)`): exit 0 on the reconciled fixture, 5 on a mismatch, 7 on a sealed path and an unregistered policy, byte-identical rerun, and the report holds none of the given input paths (FR-013); register `evidence.spend_reconcile_cli` in tests/evidence/CMakeLists.txt
+- [X] T022 (2026-12-24: spend_reconcile_cli Passed, testA2) Implement `spendReconcileCommand()` (arguments, sealed-path refusal `spend_reconcile.forbidden_path` before any read, exit table 0/5/7/2/3, write only `--out`) in tools/evidence/spend_reconcile.cpp
+- [X] T023 (2026-12-24: spend_reconcile_cli Passed, testA2) [P] Write tests/evidence/spend_reconcile/cli.cmake (first line `cmake_minimum_required(VERSION 3.25)`): exit 0 on the reconciled fixture, 5 on a mismatch, 7 on a sealed path and an unregistered policy, byte-identical rerun, and the report holds none of the given input paths (FR-013); register `evidence.spend_reconcile_cli` in tests/evidence/CMakeLists.txt
 - [ ] T024 Add a reviewed entry for `mg_evidence_spend_reconcile_test` to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK")
 - [ ] T025 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command and the five schema literals (`tests/governance/interface_index/interface_index.cmake` MODE=write, then MODE=check prints "0 defects")
-- [ ] T026 Add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows; check `mg_repo_check cmake-script-policy` prints OK
+- [X] T026 (2026-12-24: governance.cmake_script_policy Passed, testA2) Add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows; check `mg_repo_check cmake-script-policy` prints OK
 - [ ] T027 Run the targeted regex at the top of this file through the test token and record pass/fail per test in RESUME.md
 
 ## Dependencies

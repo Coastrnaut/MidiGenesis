@@ -16,6 +16,7 @@ Command reproduceCommand();  // reproduce.cpp (MG-954)
 Command releaseCommand();    // release.cpp (MG-955)
 std::vector<Command> hashCommands();  // hash_commands.cpp (study400 sha256, lane-files)
 std::vector<Command> briefCommands();  // brief_grammar.cpp (MG-1874)
+std::vector<Command> jobTimingCommands();  // job_timing_commands.cpp (MG-1326)
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
@@ -70,6 +71,11 @@ std::vector<Command> builtinCommands() {
     all.push_back(armRegistrationCommand());  // MG-1340 (arm_registration.cpp)
     all.push_back(recordScanCommand());       // MG-1324 (record_scan.cpp)
     all.push_back(benchPresentCommand());     // MG-1354 (bench_present.cpp)
+    all.push_back(capPrefixCommand());       // MG-1350 (cap_prefix.cpp)
+    all.push_back(provenanceCheckCommand());  // MG-1833 (provenance_check.cpp)
+    all.push_back(spendStreamCommand());      // MG-1334 (spend_stream.cpp)
+    all.push_back(spendReconcileCommand());   // MG-1336 (spend_reconcile.cpp)
+    for (auto& c : jobTimingCommands()) all.push_back(std::move(c));  // MG-1326 (job_timing_commands.cpp)
     return all;
 }
 
