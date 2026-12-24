@@ -1127,15 +1127,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 try { hold = opt.usageHold(); } catch (...) { hold = Error{"factory.usage_unknown", "the usage hold could not be checked; nothing was sent"}; }
                 if (hold) u = {hold->code == "cli.usage.extra_usage" ? "stopped" : "paused", hold->code, hold->message, UsageReading{}};
             }
-            if (canWait && (u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause")) {
+            // MG-4573 (spec US2 scenario 2): a figure at the limit before any estimate exists says so.
+            const bool figureLimit = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
+            const std::string noEstimate = figureLimit && usageEstimate(run, arm).from == "none" ? "; no estimate yet" : "";
+            if (canWait && figureLimit) {
                 reachLimit(*reading);  // MG-3910: waited for once every going send has ended
+                haltMessage += noEstimate;
                 return kStop;
             }
             if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
                 figuresMissing(reading);
                 return kStop;
             }
-            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
+            if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
             // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
             const UsageEstimate est = usageEstimate(run, arm);
             if (const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, going, work[next]->number); !h.code.empty()) {

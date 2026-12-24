@@ -3,7 +3,8 @@
 // usage reports before and after each), then the report says 93% five-hour with the arm's pause limit 95: cell 3 is not
 // started, the run pauses (exit 4) and the output, `factory status` and one usage_headroom event name the figure, the
 // limit, the estimate and the cell. Run again: still nothing sent. No option starts the song. Weekly 97%: the run stops
-// (exit 5). NOT: at 85% cell 3 is sent once. --wait-for-reset: the run waits and sends the next cell once after the reset.
+// (exit 5). Before any song and with no planned estimate, a figure at the limit says "no estimate yet". NOT: at 85% cell 3 is
+// sent once. --wait-for-reset: the run waits and sends the next cell once after the reset.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -115,6 +116,10 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
     };
     auto headroomEvents = [&] { return read(r + "/events.log").count("\tusage_headroom\t"); };
 
+    // ---- US2 scenario 2: at the limit before any song and with no planned estimate: today's check, "no estimate yet" ----
+    Out z = run(ws, args, stepEnv(report(96, 20), report(96, 20)));
+    check(z.code == 4 && z.out.contains("cli.usage.five_hour_pause") && z.out.contains("no estimate yet") && !sent(1) && headroomEvents() == 0,
+          "96% with no estimate: paused by the figure, the line says no estimate yet: exit " + std::to_string(z.code) + "\n" + z.out.toStdString());
     // two settled songs of 4 points each (five-hour 10 -> 14 -> 18, weekly 20 -> 24 -> 28)
     Out a = run(ws, QStringList(args) << "--cap-cells" << "1", stepEnv(report(10, 20), report(14, 24)));
     Out b = run(ws, QStringList(args) << "--cap-cells" << "1", stepEnv(report(14, 24), report(18, 28)));
