@@ -547,6 +547,8 @@ private slots:
         QCOMPARE(panel.itemCount(), 1);
         QVERIFY(panel.selectRow(0));
         auto pressInList = [&](Qt::Key k) {
+            panel.activateWindow();  // a shortcut needs the active window
+            QVERIFY(QTest::qWaitForWindowActive(&panel));
             list->setFocus();
             QTest::keyClick(list, k, Qt::AltModifier);
         };
@@ -574,7 +576,8 @@ private slots:
         pressInList(Qt::Key_I);
         QVERIFY(sawDialog);
         QCOMPARE(panel.itemCount(), 1);
-        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+        panel.activateWindow();  // the offscreen platform doesn't give the window back its activation after a dialog
+        QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
         QVERIFY(panel.statusText().contains("nothing was saved"));
 
         // Save: the edit waits beside the original and is selected.
@@ -587,7 +590,8 @@ private slots:
         QVERIFY2(panel.rowTexts()[list->indexOfTopLevelItem(list->currentItem())].contains("Edited by you from bass_specialist's candidate"),
                  qPrintable(panel.rowTexts().join(" | ")));
         QCOMPARE(w.song->snapshot("main").value().token.str(), mainBefore);
-        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+        panel.activateWindow();  // the offscreen platform doesn't give the window back its activation after a dialog
+        QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
 
         // Alt+Y: the edit is discarded; the role's candidate still waits.
         pressInList(Qt::Key_Y);
