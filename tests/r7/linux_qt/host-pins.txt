@@ -34,3 +34,7 @@ mgl-grammar-ebnf windows b7e7dfc861dff9d73435e347ebb3eda4147e98b290825eb47c2611e
 # forms are pinned anew; the earlier lines stay as records.
 mgl-grammar-json windows 18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197 midigenesis mgl grammar --json
 mgl-grammar-ebnf windows eccfc5aeecec57b5a07d720a04b2cc7e4db49a4f9e26524e13fbe1980cfa2137 midigenesis mgl grammar
+# MG-2339, MG-2592 and MG-2370 grammar revision 9 (CUE, FOLLOW HARMONY ... RELATIVE, transform words after the THEME of an IN
+# block; snapshot mgl-1.r9.grammar.json in the MGL grammar versions manifests): both grammar forms are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows 55931b953256eaff07c6effaf7e64f227b3ad0d45cb5b3f3579ef9941692f0b1 midigenesis mgl grammar --json
+mgl-grammar-ebnf windows 0682bd209e40e61888530b82c56796345b084a1e221263d0e6f225a11d8fae41 midigenesis mgl grammar
