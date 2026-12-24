@@ -49,3 +49,8 @@ T005 (core check file) and T006 (command-line test file) can be written at the s
 ## Implementation strategy
 
 MVP: US1 (T002 to T006). US2 guards the recorded values; both are P1 and land together.
+
+## Phase 6: Convergence
+
+- [ ] T013 Run the three planted-fault patches (planted-4191-table, -tie, -vocab) once each on a clean checkout of this code, record which of backlog.mg_4191.* fail in a named log, and name the log in converge.md, per FR-008 and SC-004 (partial: no planted run is recorded; T011 is open)
+- [ ] T014 Write the before-and-after list of changed outputs (song, tick, new detail, and `spans` entries that now read a name) from the T001 and T011 runs, and name it in converge.md, per SC-003 (partial: the reader tests pass in the gate, but no list exists; T001 and T012 are open)
