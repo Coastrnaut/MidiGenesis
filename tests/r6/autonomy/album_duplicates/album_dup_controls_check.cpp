@@ -11,7 +11,8 @@
 // copy masked away (declaring the copied notes a motif) is the code plant planted-2704-unrelated-masked.patch outside the
 // repository, rejected by the unrelated_copy == caught check below.
 // Edge cases: a one-song album (probes run, palette and baseline empty, unrelated copy not_applicable); a drums-only
-// song (probes not_applicable). Rerun byte-identical; the four-song album under 60 s.
+// song (probes not_applicable). Rerun byte-identical; the four-song album under 60 s. FR-008: after the controls every
+// song has the same notes and track order and the album the same order (code plant planted-2704-song-changed.patch).
 // Usage: album_dup_controls_check <tests/fixtures>
 #include "mg_test_main.h"
 
@@ -99,6 +100,7 @@ MG_TEST_MAIN_ARGS(album_dup_controls_check, int argc, char** argv) {
     // ---- four-song album: probes, palette, baseline ----
     std::vector<AlbumSongInput> in;
     for (std::size_t i = 0; i < base.size(); ++i) in.push_back({ids[i], &base[i]});
+    const std::vector<Composition> before = base;  // FR-008: the controls change no song and no album order
     const auto t0 = std::chrono::steady_clock::now();
     auto rep = albumDuplicates(in, {});
     CHECK_MSG(rep.ok(), rep.ok() ? "" : rep.error().message);
@@ -107,6 +109,13 @@ MG_TEST_MAIN_ARGS(album_dup_controls_check, int argc, char** argv) {
     const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::printf("four-song album with controls: %.1f s\n", secs);
     CHECK(secs < 60.0);
+    for (std::size_t i = 0; i < base.size(); ++i) {
+        CHECK_MSG(in[i].id == ids[i] && in[i].song == &base[i], "FR-008: album order changed");
+        CHECK_MSG(sameNotes(base[i], before[i]), std::string("FR-008: the controls changed song ") + ids[i]);
+        for (std::size_t t = 0; t < base[i].tracks.size(); ++t)
+            CHECK_MSG(base[i].tracks[t].id == before[i].tracks[t].id && base[i].tracks[t].name == before[i].tracks[t].name,
+                      std::string("FR-008: track order changed in ") + ids[i]);
+    }
 
     CHECK(ctl->probes.size() == 12);
     for (std::size_t i = 0; i < base.size(); ++i)
