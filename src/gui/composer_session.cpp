@@ -710,6 +710,7 @@ void ComposerSessionService::cancel() {
         coordinator_->run();  // records the cancellation
         finishRefresh();
         setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+        addRolesSentence();  // MG-3013
         persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
         emit updated();
         return;
@@ -980,14 +981,17 @@ void ComposerSessionService::finishRefresh() {
     }
     // MG-3013: the roles' state as its own sentence after the song line: a session is never shown only as completed
     // while a role did not finish.
-    if (c.status() != orch::SessionStatus::AwaitingApproval && c.status() != orch::SessionStatus::Idle) {
-        const std::string roles = orch::roleCompletionText(orch::roleCompletions(c.roleOrder(), c.usage(), c.roleOutcomes(), c.status()));
-        if (!roles.empty()) setStatus(status_ + QLatin1Char(' ') + q(roles));
-    }
+    if (c.status() != orch::SessionStatus::AwaitingApproval && c.status() != orch::SessionStatus::Idle) addRolesSentence();
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
         note_.clear();
     }
+}
+
+void ComposerSessionService::addRolesSentence() {
+    const auto& c = *coordinator_;
+    const std::string roles = orch::roleCompletionText(orch::roleCompletions(c.roleOrder(), c.usage(), c.roleOutcomes(), c.status()));
+    if (!roles.empty()) setStatus(status_ + QLatin1Char(' ') + q(roles));
 }
 
 std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposalRows() const {

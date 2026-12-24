@@ -344,6 +344,7 @@ private:
     void runAsync();
     void afterDecision();
     void finishRefresh();
+    void addRolesSentence();  // MG-3013: which roles finished, after the sentence shown
     void setStatus(const QString& s) { status_ = s; }
     ws::SessionRecord buildRecord() const;
     bool approveRestored(int row);
