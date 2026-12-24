@@ -261,7 +261,9 @@ Status ToolRegistry::add(ToolSpec spec) {
     if (containsForbiddenToken(spec.name)) return Status::fail("mcp.registry.forbidden_name", "tool names may not refer to shell, process, file or network access");
     if (containsCodeExecutionToken(spec.name)) return Status::fail("mcp.registry.forbidden_name", "tool names may not refer to code execution");
     if (!cleanText(spec.title, 80) || !cleanText(spec.description, 1024))
-        return Status::fail("mcp.registry.bad_text", "title (1..80 bytes) and description (1..1024 bytes) are required, without control characters");
+        return Status::fail("mcp.registry.bad_text", "tool '" + spec.name + "': title (1..80 bytes, here " + std::to_string(spec.title.size()) +
+                                                         ") and description (1..1024 bytes, here " + std::to_string(spec.description.size()) +
+                                                         ") are required, without control characters");
     if (spec.version < 1) return Status::fail("mcp.registry.bad_version", "version must be >= 1");
     if (spec.capabilities.empty()) return Status::fail("mcp.registry.bad_capability", "at least one capability is required");
     std::set<std::string> seen;

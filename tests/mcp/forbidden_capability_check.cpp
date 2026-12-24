@@ -12,6 +12,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <exception>
 #include <set>
 #include <string>
 #include <vector>
@@ -85,6 +86,14 @@ int modeCode() {
     longText.description = std::string(1025, 'a');
     if (refusal(std::move(longText), n) != "mcp.registry.bad_text" || n != 0) return fail("1025-byte description not refused");
     ++size;
+    {  // the refusal names the tool and its length: without that nobody finds the text that stops every server and window
+        mcp::ToolSpec named = makeSpec("test.echo_bar", {"score.read"});
+        named.description = std::string(1025, 'a');
+        mcp::ToolRegistry r;
+        const auto st = r.add(std::move(named));
+        const std::string said = st.ok() ? std::string() : st.error().message;
+        if (said.find("'test.echo_bar'") == std::string::npos || said.find("1025") == std::string::npos) return fail("a too long text without its tool: " + said);
+    }
     if (refusal(makeSpec("test.echo_bar", {"score.read"}), n) != "ok" || n != 1) return fail("the base tool is refused");
     std::printf("forbidden_capability_check: OK code (%d names, %d capabilities refused, %d legal names kept, size limits %d/2)\n",
                 names, caps, legal, size);
@@ -187,7 +196,13 @@ int modePlanted() {
 MG_TEST_MAIN_ARGS(forbidden_capability_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "code") return modeCode();
-    if (mode == "shipped") return modeShipped();
+    if (mode == "shipped") {
+        try {
+            return modeShipped();
+        } catch (const std::exception& e) {  // a tool that the registry refuses, for example for a description over 1,024 bytes
+            return fail(std::string("a shipped registry can't be built: ") + e.what());
+        }
+    }
     if (mode == "planted") return modePlanted();
     return fail("usage: forbidden_capability_check code|shipped|planted");
 }
