@@ -285,6 +285,16 @@ endforeach()
 # MG-2413 (backlog.r8_140.ac01..ac03, extends MG-267): development views (seed sensitivity of takes, melodic and rhythmic
 # novelty apart, refine shuffle check); each _planted test runs the ask's oracle on the MG-267 state and passes only when
 # the oracle rejects it. Qt-free.
+# MG-2420 (backlog.r8_147.ac01..ac03, extends MG-287): the validity extension block (directions, stratified ranking,
+# per-track rhythm readings), made only on request. Qt-free.
+mg_test_program(mg_core_tests mg2420_validity_extension_check core_standalone/mg2420_validity_extension_check.cpp)
+target_link_libraries(mg2420_validity_extension_check PRIVATE mg_core)
+mg_apply_flags(mg2420_validity_extension_check)
+foreach(_mg2420_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_147.${_mg2420_ac} COMMAND mg_core_tests mg2420_validity_extension_check ${_mg2420_ac})
+    set_tests_properties(backlog.r8_147.${_mg2420_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2420_validity_extension_check ${_mg2420_ac}: OK" TIMEOUT 300)
+endforeach()
+
 mg_test_program(mg_core_tests mg2413_development_views_check core_standalone/mg2413_development_views_check.cpp)
 target_link_libraries(mg2413_development_views_check PRIVATE mg_core)
 mg_apply_flags(mg2413_development_views_check)
