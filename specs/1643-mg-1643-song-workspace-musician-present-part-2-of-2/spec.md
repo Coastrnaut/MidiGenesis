@@ -42,6 +42,11 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Does recovery look further than the original's parent folder for copies? → A: No; only the folders directly
   beside the original, at most 200 entries checked (the recovery list limit).
 
+### Session 2026-12-23
+
+- Q: Which acceptance items does MG-1643 build (independent reader aa4d)? → A: Scope: MG-1643 builds AC-1 to AC-4; the
+  proposed size split into MG-1643b is withdrawn (the window's display stays the GUI split MG-1643-gui).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recovery shows what is safe and what is missing (Priority: P1)
@@ -176,5 +181,4 @@ lists exactly that note.
 - The window's display of the listing, the reopen message and the dropped-note list is the GUI split MG-1643-gui
   (studio window slot).
 - Depends on MG-1642 part b (restored-copy label and history comparison) for AC-1.
-- Proposed split (over 3 hours): MG-1643 = AC-3, AC-4 (history move, dropped notes); MG-1643b = AC-1, AC-2 (recovery
-  listing, last branch). Test names keep their ledger names.
+- Scope: MG-1643 builds AC-1 to AC-4 (no size split; Clarifications 2026-12-23). Test names keep their ledger names.

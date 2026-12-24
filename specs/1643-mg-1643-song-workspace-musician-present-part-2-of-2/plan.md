@@ -39,7 +39,7 @@ registered in `tests/core/CMakeLists.txt`
 **Performance Goals**: listing bounded by 200 sibling folders; move detection linear in notes
 **Constraints**: mg_core Qt-free; recovery and reopen read only (the single view preference write happens on switch);
 no network; stored songs replay unchanged
-**Scale/Scope**: about 5 h in total, hence the split (MG-1643 = AC-3, AC-4; MG-1643b = AC-1, AC-2)
+**Scale/Scope**: about 5 h in total, hence the split once proposed (withdrawn 2026-12-23: one id builds all) (MG-1643 = AC-3, AC-4; MG-1643b = AC-1, AC-2)
 
 ## Constitution Check
 

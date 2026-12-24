@@ -9,7 +9,7 @@
 listed in place of the original → ac01; (c) reopen ignores the record and opens main silently → ac02; (d) reopen
 approves the pending candidate → ac02; (e) move detection off → history lists note changes (ac03); (f) a pitch change
 in the moved section hidden by the grouping → ac03; (g) the clash skip not recorded → ac04.
-**Split** (proposed in the spec): MG-1643 = T004-T007 (AC-3, AC-4); MG-1643b = T002-T003 (AC-1, AC-2, after MG-1642b);
+**Split** (withdrawn 2026-12-23, reader aa4d: one id builds all; MG-1642b below means MG-1642, MG-1643b means MG-1643; was): MG-1643 = T004-T007 (AC-3, AC-4); MG-1643b = T002-T003 (AC-1, AC-2, after MG-1642b);
 MG-1643-gui (studio window slot), which also calls `recordLastBranch` when the person switches branches. **Song kinds**: AC-1..AC-3 workspace songs; AC-4 workspace and classic projects.
 
 ## Phase 1: Setup
