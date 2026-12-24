@@ -24,7 +24,7 @@
 #include <map>
 #include <random>
 #include <set>
-#include <thread>
+#include <future>
 #include <vector>
 
 namespace mgevidence {
@@ -318,7 +318,9 @@ Outcome lockCheck(const Parsed& p) {
         if (states[a] != "free") continue;
         mg::platform::NamedProcessLock held(streamLockName(lanes[a]));
         if (!held.acquire(false)) break;
-        std::thread second([&] {
+        // std::async, not std::thread: tools/ledger/process.h on this library's include path hides the CRT's
+        // <process.h> that std::thread's constructor needs (runall.cpp uses std::async in the same library)
+        auto second = std::async(std::launch::async, [&] {
             mg::platform::NamedProcessLock again(streamLockName(lanes[a]));
             exclusive = !again.acquire(false) && !again.createFailed();
             independent = true;
@@ -328,7 +330,7 @@ Outcome lockCheck(const Parsed& p) {
                 independent = independent && other.acquire(false);
             }
         });
-        second.join();
+        second.get();
         break;
     }
     mg::Json r = mg::Json::object();
