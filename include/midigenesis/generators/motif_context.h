@@ -27,6 +27,7 @@ struct MotifApplication {
     int octaveShift = 0;      // semitones applied to the whole motif (multiple of 12)
     int folded = 0;           // other fresh notes moved by octaves into the register
     int leftOut = 0;          // fresh notes left out: after the placed motif's start span, or no register fit
+    int retargeted = 0;       // final-beat note moved to the nearest chord tone inside the register (0 or 1)
 };
 
 // Applies the motif (when requested) and the register (when set) to `fresh` (one track, any order). Errors:

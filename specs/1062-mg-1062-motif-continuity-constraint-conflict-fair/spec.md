@@ -151,11 +151,12 @@ and motif on, the patch's in-region notes match the hook relation.
 - **FR-005**: With a hard register, when the last fresh note lies in the region's final beat and its pitch is not a tone of the
   chord sounding at its onset (the locked adjacent harmony, see Clarifications), and no chord tone within 6 semitones lies inside the register, the
   request MUST fail with `regen.context_conflict` naming the chord and the register. When such a chord tone exists, the last
-  fresh note moves to the nearest one inside the register (ties downward); the report does not count this move.
+  fresh note moves to the nearest one inside the register (ties downward); the report counts this move (final-beat
+  retargets, lead 2026-12-24: FR-006 allows no relaxation without a report).
 - **FR-006**: Every refusal MUST leave the song unchanged (the event hash before equals after) and never rewrite or
   unlock a lock; no constraint is relaxed without a report.
 - **FR-007**: The report MUST give motif placed count, motif unavailable reason, octave shift, register folds and
-  register leave-outs. The motif unavailable reason is one of no_hook, no_fresh_notes, song_start, empty_window or empty
+  register leave-outs and final-beat retargets. The motif unavailable reason is one of no_hook, no_fresh_notes, song_start, empty_window or empty
   (motif placed); the octave shift is a multiple of 12 semitones.
 - **FR-008**: The offline variant generator MUST offer a context mode with the same options; its default is the basic
   arm unchanged.

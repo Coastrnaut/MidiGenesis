@@ -190,6 +190,7 @@ MG_TEST_MAIN(motif_continuity_check) {
             auto r2 = applyMotifAndRegister(fresh2, hook, ctx, req, c.timeMap);
             CHECK(r2.ok());
             CHECK(fresh2.back().pitch == 62);
+            CHECK(r2.value().retargeted == 1);  // MG-1062 FR-005: the final-beat move is counted
         }
         {
             // Motif from anchor 48 spans 48-60; register [60,72] fits only one octave up.
@@ -201,6 +202,7 @@ MG_TEST_MAIN(motif_continuity_check) {
             auto r = applyMotifAndRegister(fresh, hook, ctx, req, c.timeMap);
             CHECK(r.ok());
             CHECK(r.value().placed == 4 && r.value().octaveShift == 12);
+            CHECK(r.value().retargeted == 0);
             CHECK(fresh.front().pitch == 60 && fresh[3].pitch == 72);
             std::printf("us2: octave shift %d, placed %d\n", r.value().octaveShift, r.value().placed);
         }
@@ -267,6 +269,7 @@ MG_TEST_MAIN(motif_continuity_check) {
             for (const auto& n : d.tracks.front().notes)
                 if (n.start == b - 480) lastPitch = n.pitch;
             CHECK(lastPitch == 62);
+            CHECK(ok.value().finalBeatRetargeted == 1);  // the report counts the final-beat move (FR-005, FR-007)
             std::printf("us2: full-path control [60,67] -> last-beat pitch %d\n", lastPitch);
             // An unknown strategy through the same registry is refused and changes nothing.
             Composition u = fixture();
@@ -321,7 +324,8 @@ MG_TEST_MAIN(motif_continuity_check) {
         auto rx = regenerateRegion(x, s);
         auto ry = regenerateRegion(y, s);
         CHECK(rx.ok() && ry.ok() && rx.value().eventHash == ry.value().eventHash);
-        CHECK(rx.value().motifPlaced == 0 && rx.value().registerFolded == 0 && rx.value().leftOutRegister == 0);
+        CHECK(rx.value().motifPlaced == 0 && rx.value().registerFolded == 0 && rx.value().leftOutRegister == 0 &&
+              rx.value().finalBeatRetargeted == 0);
     }
     // ---- US4: native variant generator ----
     {
