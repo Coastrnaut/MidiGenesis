@@ -122,11 +122,22 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     out.reply = r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
+    out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
+    out.stopReasonInferred = r.response.ok && r.response.stopReasonRaw.empty();
     out.modelServed = r.servedModel;
     if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;
+    }
+    // MG-4619 FR-004, FR-005: a reply cut at a limit is shown and never used (MG-4260); an empty reply is named as empty, not declined.
+    if (r.response.ok && (r.response.stopReason == ai::StopReason::MaxTokens || r.response.stopReason == ai::StopReason::ContextWindowExceeded)) {
+        out.ok = false;
+        out.failureCode = "route.cli.reply_cut_off";
+        out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
+    } else if (!r.response.ok && r.response.failure.code == "cli.empty_reply") {
+        out.failureCode = "route.cli.reply_empty";
+        out.failureText = "the AI reply was empty; nothing was used and nothing was sent again";
     }
     return out;
 }
