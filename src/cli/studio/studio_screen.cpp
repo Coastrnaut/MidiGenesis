@@ -250,7 +250,7 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 }
 
 void addScreenCommand(Registry& r) {
-    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)",
+    CommandRow row{"screen", "near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdScreen};
     row.catalog = screenCatalog();
     r.add(std::move(row));
