@@ -188,258 +188,98 @@ everything after a model's output depends on it, not as a differentiator.
 ## 2. Related work
 
 We compared MidiGenesis with sixteen systems, five of them added after an adversarial review; fifteen were read in
-full text. SeraEdit (Gao 2026) was read from
-the author's R1 manuscript and code, not the version of record, so the numbers we give from it (technical report Section 1.3) are the R1 manuscript's. No
-matched comparison with any of these systems was run. Technical report Section 1 gives the full comparison, per-system notes and the
-full comparison table (technical report Table T1). Production practice is a different setting: producers who use AI tools mostly keep a structure built in a
-digital audio workstation (DAW) and value tools that save time (Deruty et al. 2022; McClellan and Morreale 2025). MidiGenesis runs outside any DAW;
-its MIDI and MusicXML exports are the only bridge, and none was opened in a DAW for this study (Section 3.8).
+full text. SeraEdit (Gao 2026) was read from the author's R1 manuscript and code, not the version of record. No
+matched comparison with any of these systems was run. Technical report Section 1 gives the per-system notes and the
+full comparison table (technical report Table T1), and its Section 1.8 keeps this section's longer earlier version.
 
-**Named prior art.** Each part of the MidiGenesis design has a close precedent among the sixteen systems compared
-(Table 1; technical report Section 1). In M6(GPT)3, an LLM writes a JSON song template that a genetic algorithm,
-Markov chains and rules expand into a multitrack MIDI song. Its engines are randomised, and no seed or replay test is
-reported (Poćwiardowski et al. 2025). It is the same architecture class as MGL compiled by engines (technical report
-Section 1.1). In SeraEdit, an LLM writes JSON patches that deterministic operations apply to a MusicXML score. Each
-patch is bound to a fingerprint of its source and refused on a mismatch (Gao 2026, read from the R1 manuscript;
-technical report Section 1.3). In ComposerX, role agents write every note in ABC notation (Deng et al. 2024). In
-MuseCoco, a BERT model, not an LLM, predicts musical attributes, and a trained transformer writes the notes (Lu et al.
-2023). In StruSpec, an LLM writes programs in a bounded, deterministic subset of the Strudel live-coding language,
-checked against verifier contracts. Of 4,000 generations, 81.03% compiled and 15.98% met every hard constraint, so
-admission is not correctness (Ding 2026; technical report Section 1.1). Against these works the remaining difference
-is narrow. A general-purpose LLM writes a plan in a schema- and range-validated language, seeded engines write the
-notes, and the realisation is replayed (Section 1, contribution 4). We did not find that combination among the sixteen
-systems compared. That does not mean it was not done elsewhere. No matched comparison with any of these systems was
-run (technical report Section 1).
+Language models now write music at several levels: every note as text, a program, edits to a score, or a plan that
+other code expands. In ComposerX, role agents write every note in ABC notation (Deng et al. 2024). In MuseCoco, a BERT
+model, not an LLM, predicts musical attributes, and a trained transformer writes the notes (Lu et al. 2023). In
+M6(GPT)3, an LLM writes a JSON song template that a genetic algorithm, Markov chains and rules expand into a multitrack
+MIDI song. Its engines are randomised, and no seed or replay test is reported (Poćwiardowski et al. 2025). It is the
+same architecture class as MGL compiled by engines. In SeraEdit, an LLM writes JSON patches that deterministic
+operations apply to a MusicXML score, and a patch is refused when its source has changed. In StruSpec, an LLM writes
+programs in a bounded, deterministic subset of the Strudel live-coding language, checked against verifier contracts.
+Of 4,000 generations, 81.03% compiled and 15.98% met every hard constraint, so admission is not correctness (Ding 2026).
+Section 5.1 measures the same gap for MGL.
 
-**Table 1.** Closest-work comparison, condensed and cut along the review's axes: what the LLM writes, who writes the
-notes, seeding and replay, validation and repair, persistent edit state, evaluation and code availability (full table
-with roles, tools, edit transactions, evaluation and local models: technical report Table T1). The edit-state and
-evaluation cells were re-checked against the papers in REV-07 (at 2cb5b5766; except three details: ByteComposer's 15 professionals,
-DAWZY's 21 participants and StruSpec's "checker validated"). The code column and parts of the validation column come
-from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re-checked.
+Against these works the remaining difference is narrow. A general-purpose LLM writes a plan in a schema- and
+range-validated language, seeded engines write the notes, and the realisation is replayed. We did not find that
+combination among the sixteen systems compared. That does not mean it was not done elsewhere. Production practice is a
+different setting: producers who use AI tools mostly keep a structure built in a digital audio workstation (DAW) and
+value tools that save time (Deruty et al. 2022; McClellan and Morreale 2025). MidiGenesis runs outside any DAW, and
+none of its exports was opened in a DAW for this study.
 
-| System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair | Persistent edit state | Evaluation | Code |
-|---|---|---|---|---|---|---|---|
-| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal | Revisioned workspace; stale-revision and lock refusal at commit (X4: one command-line principal) | Own metrics and checks only; no listening | Project repository, public on GitHub, without a release, MIT licence; release tag on hold |
-| ComposerX, CoComposer, ChatMusician | Notation (ABC) | The LLM | n/a | No validator described; CoComposer's revision agent fixes ABC timing and format | None | Objective and listening (ComposerX, ChatMusician); an audio-aesthetics predictor, no listening (CoComposer) | Released |
-| Libretto | Notation (note grammar) | The LLM (direct encoding) | n/a | Generate-measure-revise loop with calibrated gates; keeps the best candidate | None | 29 structural axes and gates; no listening | Released |
-| ByteComposer | Attributes + notation | The LLM, or a trained sampler | Sampling; no replay test | Evaluation tools (music21, an ABC parser) and a voter module | A state memory tree; no transactions | Objective error rates; ratings by 15 professionals | No code link found |
-| MuseCoco | Attributes (BERT, not an LLM) | Trained transformer | Sampling; no replay test | None | None | Attribute accuracy; user study | Released |
-| Text2Score | Plan (bar-wise) | Trained decoder | Sampling; no replay test | None; the plan can be inspected and overridden before generation | None | Objective measures; 24 expert musicians; a matched baseline (ComposerX re-run) | Released |
-| M6(GPT)3 | Plan (JSON song template) | Non-neural engines | Randomised, no seed; no replay test | None; the plan is changed by re-prompting | None | Listening test (23 participants, each system's 5 best examples); MusPy statistics | Released |
-| StruSpec, Decomposer, Okuda and Jo | Pattern code (Strudel, TidalCycles) | Deterministic interpretation | n/a | Typed contracts and counterexample-guided repair (StruSpec); none at run time (others) | A preservation set during repair (StruSpec); none (others) | Contracts over 4,000 generations, checker validated (StruSpec); onset F1 and an LLM-judged readability rubric (Decomposer); qualitative (Okuda and Jo) | No code URL found (StruSpec, Okuda and Jo); corpus released (Decomposer) |
-| IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Target and argument checks before each mutation | Transactional revisions and rollback; no locks or stale check | Functional task success; no perceptual evaluation | No code link found |
-| WeaveMuse, MusicAgent | Tool calls | Trained neural tools | Not reported | Constraint schemas and structured decoding (WeaveMuse); none described (MusicAgent) | None | None reported | Released |
-| DAWZY | Scripts and tool calls | Scripts, tools, a trained beat model | Not reported | State refreshed before each mutation | Atomic scripts and undo; no locks | Task success; mean opinion score (MOS) from 21 participants | Anonymous code link |
-| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; no repeat test of the LLM path | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, R1 manuscript); false refusals measured | Released |
+**Table 1.** The compared systems in which a plan or a program stands between the language model and the notes, or in
+which the LLM's output is applied deterministically (the full table with roles, tools, edit state, evaluation and code:
+technical report Table T1).
+
+| System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair |
+|---|---|---|---|---|
+| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal |
+| Text2Score | Plan (bar-wise) | Trained decoder | Sampling; no replay test | None; the plan can be inspected and overridden before generation |
+| M6(GPT)3 | Plan (JSON song template) | Non-neural engines | Randomised, no seed; no replay test | None; the plan is changed by re-prompting |
+| StruSpec, Decomposer, Okuda and Jo | Pattern code (Strudel, TidalCycles) | Deterministic interpretation | n/a | Typed contracts and counterexample-guided repair (StruSpec); none at run time (others) |
+| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; no repeat test of the LLM path | Patch validation; a stale source refused by fingerprint; protected scopes rolled back |
 
 ---
 
 ## 3. System
 
-This section describes the code at the pinned commit (`f30c9b8d`), except where a sentence names another build, with five status words: **implemented** (code
-exists and was read), **tested-repo** (a named repository test exists; the suite was not re-run for this paper),
-**tested-X*n*** (measured in experiment X*n*), **observed** (seen in exploratory provider logs) and **planned** (not
-in the product). Later changes on the main branch are listed in technical report Section 4 (effect on our results: none). Metric,
-operator, template and MCP tool counts come from an unpinned inventory binary, because the pinned build cannot list
-them; technical report Section 2 gives that provenance, the repository gate and code locations.
+This section describes the code at the pinned commit (`f30c9b8d`), on which X1-X8 ran, with five status words:
+**implemented** (code exists and was read), **tested-repo** (a named repository test exists; the suite was not re-run
+for this paper), **tested-X*n*** (measured in experiment X*n*), **observed** (seen in exploratory provider logs) and
+**planned** (not in the product). The RC1 runs used a later build, `3190b5597`, in which several behaviours named here
+had already changed (technical report Table T2). The counts of X1-X8 hold for the pinned build only. Technical report
+Section 2 gives code locations and the provenance of the counts. Its Section 2.9 keeps this section's longer earlier
+version, with the acceptance flow of an edit, the provider layer, export and what was not implemented.
 
 ### 3.1 Architecture
 
 The core library (plan language, engines, analysis, evolution, export) is free of Qt and networking by design;
-provider transport and the two MCP (Model Context Protocol) servers live outside it. The workspace command line, the workspace MCP server (`midigenesis_ws_mcp`), and the studio when a workspace is open, act on one durable song workspace, the single
-authority for the score; the `midigenesis` command line works on project files, and the other MCP server (`midigenesis_mcp`) on read-only copies in memory. In the AI song flow, a brief becomes plan-prompt text; the selected
-provider writes an MGL plan; the plan is validated, with one repair turn and then refusal (no silent offline
+provider transport and the two MCP (Model Context Protocol) servers live outside it. In the AI song flow, a brief
+becomes plan-prompt text; the selected provider, Claude through its official API or a local Qwen model on the loopback
+interface, writes an MGL plan; the plan is validated, with one repair turn and then refusal (no silent offline
 fallback); seeded engines compile it; role tasks may stage proposals; and accepted changes are committed as new
-revisions.
+revisions of one durable song workspace. There are 20 role profiles; the coordinator runs 9 of them, and their tools
+only read, analyse or propose.
 
-**Builds.** Checks dated 2026-12-22 used later development builds. Those are not gated and not frozen, their results are exploratory, and they are never pooled with X1-X8 or RC1. This section describes the pinned build `f30c9b8d`, on which X1-X8 ran. The RC1 runs (Section 6) used a
-later build, `3190b5597`. Before that build the product had already changed several behaviours reported here: the
-fallback to a default genre is announced, truncated integer parameters give a warning, section TENSION and CADENCE
-shape the notes, one soft tempo-range rule is shared, notes inside a locked section are guarded, tool results are
-redacted, the call record has a field for call latency (which the studio does not yet save), a model version can be pinned, and the upload body is sent only once. An album
-layer was added. Technical report Table T2 lists the changes. The counts of X1-X8 hold for the pinned build only and
-were not repeated on the later one.
-
-**Figure 1.** System and evidence flow at the pinned build. Left: the product's stages. Right: the experiments that
-touch each stage.
-
-```text
- PRODUCT STAGE                                             EVIDENCE IN THIS REPORT
- ------------------------------------------------------    -------------------------------------------
- Brief (prose, optional structured fields)                 X2: offline rule parser on 24 briefs
-   |                                                           (Section 5.2)
-   v
- Plan-prompt text
-   |
-   v
- Provider writes an MGL plan                               No X1-X8 run calls a model (Section 1). 
- (Claude API or local Qwen on loopback;                    X8 replays 183 plans recorded earlier
-  offline default, consent, spend caps)                        (Section 5.8)
-   |
-   v
- Validator: syntax, names, parameter ranges  <---------+   X8: recorded plans re-validated
-   |                    |                              |
-   | accepted           | rejected                     |
-   |                    v                              |
-   |           One repair turn (codes and locations) --+
-   |                    |
-   |                    | still rejected
-   |                    v
-   |           Refused (no silent offline fallback)
-   v
- Seeded engines compile plan + seed                        X1: repeat runs; X3: two parameters;
-   |                                                       X8: replay identity (Sections 5.1, 5.3, 5.8)
-   v
- Song workspace: revisions, branches  <------------+
-   |    commit checks: base revision, locks,       |      X4: stale, locked and invalid edits from
-   |    validity                                   |          one command-line principal (Section 5.4)
-   |                                               |
-   |    Role tasks stage proposals ----------------+      Roles and tools: exploratory logs only
-   |    (read, analyse, propose tools only)                   (Sections 3.5, 5.11)
-   |
-   +--> Decompile to MGL, then compile again ............  X5, X8: roundtrip (Sections 5.5, 5.8)
-   |
-   +--> Export: MIDI, MusicXML, bundle (`reproduce`)       No DAW check in this study (Section 3.8)
-   |
-   +--> Metrics and Pareto ranking (diagnostics)           X6: metric behaviour; X7: ranking
-                                                               (Sections 5.6, 5.7)
-
- RC1 exploratory runs on the candidate build: Section 6.
-```
-
-*Caption.* A brief becomes plan-prompt text, and the selected provider writes an MGL plan (Sections 3.1, 3.4). The
-validator checks syntax, name resolution and parameter ranges; a rejected plan gets one repair turn and is then refused,
-with no silent offline fallback (Sections 3.1, 3.2). Seeded engines compile an accepted plan (Section 3.3). When a song
-workspace is open, it is the single authority for the score: role tasks stage proposals, and a commit is refused on a stale base
-revision or a locked item (Sections 3.5, 3.6). The decompile branch is the roundtrip back to MGL, which
-serialises the notes, not the model's plan (Sections 1, 5.5). The right column names the experiment that tested each
-stage; no X1-X8 experiment calls a language model, and X8 replays plans recorded on an earlier build (Sections 1, 5.8).
-Metrics are diagnostics, not measures of musical value (Section 3.7).
-
-### 3.2 The MGL plan language (implemented, tested-repo, tested-X1, tested-X5, tested-X8)
+### 3.2 The MGL plan language
 
 MGL describes sections, arrangement, harmony and metre timelines, named themes and motifs, engine choices with
 parameters, patches and explicit notes. The pinned build lists 126 constructs: 101 change the compiled notes, 9 are
-validated only and 16 are recorded only. The first figure is generous by at least one, because `section.tension` is
-measured by a metric but read by no engine. Energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing are kept in the
-plan but change no notes (explicit theme transforms do, on engine-less theme tracks), and cadence goals are only validated; X8 counts how often model-written plans use such constructs.
-The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks syntax, name resolution and parameter ranges, not musical meaning, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
-engine precondition can still fail at compile after validation (one X8 cell, prompt P019; since 2026-12-03 later builds by default let a simple engine of the same role write such a part and give a warning, which several tools do not pass on); "validated" means this and no more. The
-compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
-cells should not change its stream (not tested on this build; on a later build, a9fe87a1e0, not gated, an exploratory check changed the TENSION of one section in 23 songs, and the notes of all 189 seed-dependent cells in the other sections stayed the same; `research-review-audit/named-follow-ups.md`), while renaming a track or section changes its notes. A decompiler turns
-a project back into MGL, dropping same-pitch overlapping notes with a
-counted warning (2,521 events in X5, Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
-A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
-invalid cases from the grammar-based generator (MG-726). It saw no code outside the register; 76 further registered codes have no seed
-(`docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md` at 3190b5597). The seeds were written from the register itself, so this is a
-product test and says nothing about how often model-written plans fail.
-Section 5.8 divides the 46 failed X8 cells by cause (Table 7). The layer exists to give the generator checkable targets and
-to expose malformed model output to a validator (Lu et al. 2023; Yuan et al. 2024); but see Tam et al. (2024), where
-strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or turned into a gain when the reasoning field came before the answer (Kanishka and Mandora 2026). Whether LLM-written MGL is better than LLM-written
-notes is not tested (technical report Section 3.1).
+validated only and 16 are recorded only. Energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing are kept in
+the plan but change no notes, and cadence goals are only validated; X8 counts how often model-written plans use such
+constructs. A validator checks syntax, name resolution and parameter ranges, not musical meaning; "validated" means
+this and no more. The compiler takes a seed, and each track-section cell has its own random substream keyed by the two
+names. A decompiler turns a project back into MGL, dropping same-pitch overlapping notes with a counted warning.
+Whether LLM-written MGL is better than LLM-written notes is not tested.
 
-### 3.3 Procedural engines (implemented, tested-X1, tested-X3)
+### 3.3 Engines
 
 The engines are seeded C++ generators: 292 strategies and 52 genre profiles in the pinned catalog. Strategies expose
-numeric parameters with declared ranges. An exploratory lab sweep (`docs/lab/params/REPORT.md`, 2026-12-02, at 78cd3859a; technical report Section 2.3) found
-that 5 of 7 lead engines largely ignore the
-chord under each note and that fractional values for integer parameters are truncated without warning, which shaped
-X3. At the pin, genre tempo ranges were handled inconsistently across generation, the genre specialist and the AI layer
-(one shared soft rule since 4f7b94c6, before the RC1 build). Rules
-make written constraints hold by design, whenever the engine returns a result, when they are encoded as hard constraints, at the cost of encoding
-them by hand (Fernández and Vico 2013; Herremans et al. 2017; technical report Section 3.2); rules encoded as soft objectives are only
-minimised (Herremans and Sörensen 2013).
+numeric parameters with declared ranges. Rules make written constraints hold by design when they are encoded as hard
+constraints, at the cost of encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017).
 
-### 3.4 Provider layer (implemented, tested-repo, observed)
-
-A provider-neutral factory serves Claude through its official API and a local Qwen model through LM Studio on the
-loopback interface; model versions are recorded, not pinned, and recorded names can be aliases (pinned snapshots
-exist but the connect step did not use them at the pin; RC1 pinned its model by id, deviation item 35; Abraham and Bucknall 2026 score how providers disclose post-deployment updates).
-The layer is designed for an offline default, recorded consent, a host allowlist, minimised payloads, redacted logs,
-caps on reserved spend (the money bound is an estimate and an overrun is recorded after the call), no automatic resend
-of an uncertain request by the application and no silent
-switch between remote providers. There is one exception, at the pin and in the RC1 build: Generate > Compose asks a local model a second time after any failed call (fixed later by MG-2570). At the pin the HTTP library below the application could also resend on HTTP/1.1, untested; the RC1 build sends the body only once. These parts are tested in the repository, with
-gaps at the pin: the studio put no money cap on a song request and saved no spend or audit row, tool results were not redacted, AI Regenerate, Vary and Revise sent real track names although name sharing was off (also in the RC1 build), nothing checks that the local server binds to loopback, and the
-product audit recorded no latency (the validation tool's developer wire log did). There is no traffic capture, so we claim no privacy guarantee. The layer is design
-rationale, not an evaluated result (technical report Sections 3.3 and 2.4).
-
-### 3.5 Roles and tools (implemented, tested-repo, observed)
-
-There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 tools (some from the musical tool registry that the stdio MCP server also serves, some song tools that exist only inside the program) that only read,
-analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools. At the pinned build a role answer cut off at the output token limit is refused (`src/orchestration/role.cpp:400` at f30c9b8d), and the role keeps only its offline result (for example `src/orchestration/theorist.cpp:444-462` at f30c9b8d; a refused comment is dropped, `src/orchestration/specialist_util.cpp:162-164`; Section 8.2, item 19); this role path is separate from plan validation, which refuses an invalid plan with no offline fallback (Section 3.1).
-
-### 3.6 Song workspace (implemented, tested-repo, tested-X4)
+### 3.4 Song workspace
 
 The workspace holds the score with persistent revisions and branches; commits are atomic and validated. A commit
-naming an older base revision is refused (`ws.service.stale`); the check compares the whole branch head, so the
-guarantee is designed for turn-taking or branch-based work: agents work on draft branches, and promotion to a moved
-branch uses a three-way merge when one candidate is accepted (at the pin, promoting a whole session draft replaced the main version instead; it merges since MG-834, also in RC1). In an exploratory check on a later build (a9fe87a1e0, not gated) we tried built pairs of edits on 24 songs (RP-543). All 354 late edits that shared no note with the first were refused, as designed. The merge brought both edits in for most of these pairs, sometimes only after a question. It refused every pair on the same note. It could not bring in a new track lock. It left out a lock of bars and said so. It accepted 22 of 24 planted semitone clashes without naming them. In a second study on 28 songs, a merge of the whole song also dropped a changed chord, section energy or setting without naming it, on every song (RP-399). The pairs were built, so this gives no rate for real use, and no AI agent took part. At the pin, a commit that changes a locked item is refused as well (`ws.service.locked`; X4 tried locked tracks only, 80 of 80 refused, Section 5.4). The other lock types were not tried in X4. Lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
-Locks bind roles, not authenticated callers: only the person may change a lock, and the command line and the GUI
-always act as the person, so a script or an agent with shell access can unlock and then edit (partly fixed later on main; Section 8.2, item 11). An edit supplies a whole replacement score; no workspace command names a track or note by reference.
-Section locks guarded only section metadata, so a whole-score edit to a locked section's notes passed; X4 did not
-test section locks. A request journal, checkpoints, startup recovery and portable archives (archive transfer tested on one machine only; technical report Section 3.4) are covered by at
-least 18 registered repository tests (13 recovery, archive and crash tests and 5 journal and checkpoint tests), not by experiments on the pinned build. On the RC1 build, E08 stopped processes during commits and merges and lost no accepted revision (Section 6.2); autosave, promotion and a power cut were not tested. The mechanisms are standard in transaction work, where commit-time
-validation detects invalidated proposals only at the granularity checked (Kung and Robinson 1981; Berenson et al.
-1995; technical report Section 3.4); but see Pillai et al. (2014), who found crash vulnerabilities in the update protocols of widely
-used applications, so atomic commit holds only where the storage stack behaves as assumed.
+naming an older base revision is refused (`ws.service.stale`), and so is a commit that changes a locked item
+(`ws.service.locked`). Locks bind roles, not authenticated callers: the command line and the GUI always act as the
+person, so a script or an agent with shell access can unlock and then edit. An edit supplies a whole replacement score.
 
-### 3.7 Evaluation layer (implemented, tested-repo, tested-X6, tested-X7)
+### 3.5 Evaluation layer
 
-The metric registry lists 110 metrics (unpinned inventory), of which the command-line `analyze` reports 39. A ranking
-module sorts candidates into non-dominated fronts, orders each front by a weighted preference score and breaks ties by
-crowding distance, so crowding does not keep diversity in the order itself. Components treat unknown objective values
-by four different rules, and the command-line `campaign` evolves on the composite score alone. The composite is a
-fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by hand, encode the
-developers' preferences and are not fitted to listeners. For its melody metrics the analyzer reads only the first lead track (the highest pitched track if there is no lead), and
-on the pinned build, the metric `longform.theme_recurrence` is unknown (not measured) for MGL songs (`melody.motif_recurrence` in Section 5.6 is another metric), because their themes are not tagged as motifs; later builds tag them and measure it. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025), so we treat every metric as a diagnostic, not a quality measure. Read against a genre or corpus band, a metric estimates how typical a piece is of that band, not its novelty, surprise or value. Two pieces of different genres can differ in a score through genre alone: when the program wrote 24 requests under eight genre presets each, the preset explained 84% of the variance of the composite (one seed, exploratory; `research-review-audit/scores-and-genre.md`). The pitch measures assume twelve-tone equal
-temperament, major or minor functional tonality, chord labels and a regular metre. Except the audio descriptors of
-the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
-is declared invariant to a change of instrument, and metrics that take the melody from the lead track read track
-roles, which an imported MIDI file infers from its program numbers.
-In an exploratory check on a later build (a9fe87a1e0, not gated), 36 pairs of offline engines were compared on 12 metrics. One seed gave the
-wrong order or a tie in 17 of 149 cases in which the order over 20 other seeds was clear, and in 43 of 214 cases when the
-unclear ones are counted (`research-review-audit/rp601-rp606-rp214-seed-spread.md`; cases of one song are related). An order
-between engines that rests on one seed is therefore weak evidence.
-In another exploratory check, the parts of our own songs were paired again with parts of other songs. Of 28 comparisons of a
-metric with a pair of parts, only seven told the real pairs from the re-paired ones, six of them because one part is measured
-against the chord map; no rhythm or register measure did (14 to 26 songs each, so small effects would be missed;
-`research-review-audit/rp604-rp505-parts-against-repaired.md`). Those measures therefore do not show that parts answer each other.
+The metric registry lists 110 metrics (unpinned inventory), of which the command-line `analyze` reports 39. The
+composite score is a fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by
+hand, encode the developers' preferences and are not fitted to listeners. A ranking module sorts candidates into
+non-dominated fronts. For its melody metrics the analyzer reads only the first lead track, and metrics that take the
+melody from the lead track read track roles, which an imported MIDI file infers from its program numbers. MIDI export
+drops plan fields for which a standard MIDI file has no event type, among them the chord map and the planned section
+energy and tension. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat every
+metric as a diagnostic, not a quality measure.
 
-### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
-
-An export bundle can be replayed with `reproduce`. MusicXML export drops percussion with a notice, and without one
-writes only the first tempo and one key, drops duplicate pitches and gives every chord note the longest member's
-duration; MIDI export rewrites same-pitch overlaps without a count. MIDI export also drops plan fields: the chord map, motif records and note motif tags, planned section energy and tension, and planned-tension metadata. A standard MIDI file has no event type for them, and our writer does not store them in text events or a side file. After re-import they are empty or at defaults (energy and tension 0.5). Track roles are guessed from the General MIDI (GM) program and channel. No export was opened in a DAW or notation editor for this study. Separately, an automated import of 41 MIDI files into REAPER 7.86 on 2026-12-01 agreed with an independent reader (MG-104); it is an import check only: no person listened, and no use inside a DAW was tested.
-In the frozen build, exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software,
-although both formats have standard places for such marks (MIDI copyright and text meta-events; MusicXML identification
-fields); whether a mark would survive import into a DAW is untested;
-provenance stays in the bundle's separate files. We claim neither deterministic nor lossless roundtrip through these formats.
-
-### 3.9 Not implemented
-
-The pinned build has no album, setlist or collection layer, and no command-line entry point to the reference-overlap
-screening that exists in the core.
-
-Table 2 follows one proposed change from brief to committed revision. Each row names the check, what happens on
-failure, the status word of this section and the limits stated above. Status words are those defined at the start of
-Section 3.
-
-**Table 2.** Acceptance flow of a proposed edit at the pinned build (`f30c9b8d`).
-
-| Step | What enters and what is checked | On failure | Status | Limits | Sources |
-|---|---|---|---|---|---|
-| 1. Brief | A brief in prose, optionally with structured fields, is turned into plan-prompt text. Offline, a rule parser maps the brief's fields and genre name to a preset. | An unrecognised genre name fell back to the default preset without notice (18 of 23 non-default names in X2). | implemented, tested-X2 (offline parser only) | At the pin, an accepted plan's TEMPO and METER replaced the brief's without comparison; nothing checks the plan's stated key, tempo or metre against the brief. | Sections 1, 3.1, 5.2; technical report Sections 2.1, 4 |
-| 2. Plan | The selected provider writes an MGL plan: Claude through its official API, or a local Qwen model on the loopback interface. Before a request: offline default, recorded consent, host allowlist, caps on requests and tokens (for Claude by default; at the pin no money cap in the studio). | In the AI song flow, no automatic resend by the application of a request whose outcome is uncertain; no silent switch between remote providers. | implemented, tested-repo, observed | Model versions are recorded, not pinned. Tool results were not redacted. No traffic capture, so no privacy guarantee. | Sections 3.1, 3.4; technical report Section 2.4 |
-| 3. Validators | Syntax, name resolution and parameter ranges. Parameters are reals with ranges, not types. An accepted plan is then compiled by seeded engines. | One repair turn that sends diagnostic codes and locations, then refusal, with no silent offline fallback. An engine precondition can still fail at compile (one X8 cell, prompt P019). | implemented, tested-repo, tested-X1, tested-X8 | An integer parameter such as PARAM density is truncated. "Validated" is not "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate. | Sections 3.1, 3.2, 3.3, 5.8 |
-| 4. Locks | A role task's change is staged as a proposal; role tools only read, analyse or propose. At commit, locks are checked on tracks, notes, chords, section records and bar-range regions. | Refused with `ws.service.locked` (exit code 7 on the workspace command line). | implemented, tested-repo, tested-X4 (locked tracks, one command-line principal) | Locks bind roles, not authenticated callers; the command line and the GUI act as the person. Section locks guarded only section metadata. X4 had no AI actor. | Sections 3.5, 3.6, 5.4; technical report Section 2.6 |
-| 5. Approval | Only the person may change a lock. Agents work on draft branches; accepting a candidate on a branch that has moved uses a three-way merge; for a whole session draft this holds only since MG-834 (Section 3.6). | A proposal that is not accepted does not reach the main branch (it may stay as a version on a draft branch); a refused proposal is never applied to the committed store. | implemented, tested-repo | No experiment here measured approval or promotion. At the pin only repository tests cover the three-way merge; a later build was tried on built pairs of edits (Section 3.6). Every late edit is refused by design, also one that touches nothing in common (E60: 40 of 40; RP-543: 354 of 354). How often that happens in real use is not measured; RC1 entry E06 measured one narrow case (Section 6.2). | Sections 3.5, 3.6, 5.4; technical report Section 3.4 |
-| 6. Commit | The edit supplies a whole replacement score and names a base revision. The commit is atomic and validated, and the base is compared with the whole branch head. An accepted commit becomes a new revision. | Refused with `ws.service.stale` for an older base revision (exit code 7); invalid content is refused by range or id checks. | implemented, tested-repo, tested-X4 | No workspace command names a track or note by reference. In X4, each stale edit also reverted every intervening commit, so any check would refuse it. Atomic commit holds only where the storage stack behaves as assumed. | Sections 3.6, 5.4; technical report Sections 2.6, 3.4 |
-
-Export and metrics act on committed revisions and are not part of the acceptance flow (Sections 3.7, 3.8).
-
-**Table 3.** Status summary (pinned build).
+**Table 2.** The parts of the system and their status at the pinned build.
 
 | Component | Status |
 |---|---|
@@ -447,19 +287,13 @@ Export and metrics act on committed revisions and are not part of the acceptance
 | Decompile and roundtrip | implemented, tested-repo, tested-X5, tested-X8 |
 | Engines (292 strategies) and parameters | implemented, tested-X1, tested-X3 |
 | LLM-written MGL plans | observed (exploratory provider runs, technical report Section 6.11, Table T10); tested-X8 (183 recorded plans replayed) |
-| Direct-notes path (8-bar windows) | implemented, observed |
 | 20 role profiles (9 run) | implemented, tested-repo |
 | Curated propose-only role tools and MCP server | implemented, tested-repo, observed |
 | Workspace revisions, locks, stale refusal | implemented, tested-repo, tested-X4 |
-| Crash recovery, archives, checkpoints | implemented, tested-repo |
 | Network policy, consent, offline default | implemented, tested-repo; no traffic capture |
-| Budget reservation and caps | implemented, tested-repo, observed (in the validation tool; at the pin the studio saves no reservation) |
 | 110 metrics and validity tooling | implemented, tested-repo, tested-X6 (39 reachable by CLI) |
 | Pareto ranking | implemented, tested-repo, tested-X7 |
-| Reference-overlap screening | implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`) |
 | Album layer | not in the pinned build (technical report Section 4) |
-
----
 
 ## 4. Method
 
