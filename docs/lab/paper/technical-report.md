@@ -1963,6 +1963,52 @@ Agreement with metrics is described only.
 **Slot L.** No session has been held, so there are no counts. On 2026-12-12 the owner decided to hold none before the 400 USD study;
 a later one is a private check and is not cited.
 
+### 7.5 Slot G: method and results per arm
+
+Moved word for word from the manuscript on 2026-12-23. Unprefixed section, slot, table, item and limitation numbers in it are the manuscript's.
+
+**Slot G. Paid supplement and RP-031.** Arms A+B, D and C as run under items 32-35;
+cost per arm; failures. Exploratory; RP-031 has no significance test by its protocol. The three tests below are those registered in the paid supplement. The RR replication supplement
+(items 45 and 47) and the MIDI-lane studies are not part of this slot; they are in Section 6.4. RR lines: Slot K
+only (Section 6.4). Cost is billed USD from the wire logs, with booked but not billed USD beside it. The unexplained part of the ledger gap
+(Section 8.3, item 23) is stated beside every cost total, never as zero.
+
+*Method of Slot G, fixed on 2026-12-12 before any adherence value was seen* (rulings §182). Known at that time was
+only which cells have a valid plan. Briefs with at least one valid plan: arm A 13, arm B 0, arm C 28 and arm D 23 of
+30.
+
+- *Attributes scored.* The registered outcome names two rules that disagree: score only what the brief's text states
+  (the E63 rule), and require at least three verdicts, which would also count the tempo and genre hints. The primary
+  value uses the E63 rule in the frozen scorer. So 7 briefs have one scored attribute, 21 have two and 2 have three.
+  A descriptive row, with no test, adds the tempo hint (within 0.5 BPM) and scores the key as one attribute. Genre
+  has no frozen scorer and is not scored.
+- *Arm C's plan* is the one plan text that its route kept. It does not hold the role edits. The comparison therefore
+  measures arm C's planning step, not the route with several roles. The route's final song is a sensitivity row.
+- *Partly realised plans.* A plan that gives a song at only 1 to 4 of the 5 engine seeds is a failed cell: 0 when
+  every cell counts, dropped in the per-protocol row. Each one is listed.
+- *Missing cell.* R-1 brief P022, sample 2, is operational missingness: R-1 has 89 failures and 1 exclusion.
+- *Engine seeds.* All arms are realised at engine seeds 1-5. Arm R runs at seed 1 only, as registered. Seeds 6-10
+  are not registered and are not run.
+- *Zero differences* are dropped by the frozen test; the number dropped is reported beside each p.
+- *Direction.* The registration says one-sided but names no direction. "C greater" was ruled on 2026-12-09, after the first six briefs had shown which
+  plans were accepted and before any adherence value. The two-sided p values are 0.0006 (C against A) and 0.2344 (C against D).
+- *Plan ranking in R-5* has already run and is not repeated.
+
+*Results, filled on 2026-12-12* (full tables: `paper/v2/rp031-report-v2.md`).
+
+| Arm | Briefs with a value | Median adherence, all 30 briefs | Median, briefs with a value | Range | Median cost per brief, USD |
+|---|---|---|---|---|---|
+| A, one plan, at most one repair call | 13 | 0.000 | 1.000 | 0.000 to 1.000 | 0.121 |
+| B, tool loop | 0 | 0.000 | not estimable | 0.000 to 0.000 | 0.098 |
+| C, role route (plan only) | 28 | 1.000 | 1.000 | 0.000 to 1.000 | 0.579 |
+| D, first ranked of ten plans | 23 | 1.000 | 1.000 | 0.000 to 1.000 | 0.682 |
+| R, offline engine, no model (context) | 30 | 1.000 | 1.000 | 0.000 to 1.000 | 0 |
+
+A failed cell counts 0 in the column for all 30 briefs. Over all 30 briefs the median adherence was 0.000 for arm A, 0.000 for arm B, 1.000 for arm C and 1.000 for arm D, with failed cells
+counted 0. Among the cells that gave a song at all five seeds it was 1.000 (13 cells), 1.000 (28) and 1.000 (23). These
+groups hold different briefs, so their medians are not compared. Arm R, the offline engine with no model, had a median of 1.000 at one seed. It is context only and part of no analysis.
+The final songs of arm C's route had the same median as its plans (1.000). This does not show that the edits changed nothing.
+
 ---
 
 ## 8. Blocked and deferred arms (Table T11)
@@ -2145,7 +2191,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
     samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change
     at the provider over those hours cannot be told apart from a difference between arms. This was found from the
     request times in the stored logs before any adherence value was seen (rulings §190; manuscript Section 8.3, item
-    4). The results are in manuscript Section 6, Slot G, and in `v2/rp031-report-v2.md`. The supplement blocks R-1 to
+    4). The results are in Slot G (Section 7.5 and manuscript Section 6.2) and in `v2/rp031-report-v2.md`. The supplement blocks R-1 to
     R-6 are described, without a test, in the same slot and in `../research-review-audit/rp-paid-items.md` Section 2.
 
 ### 9.3 Claims not made: first-revision list and evidence notes
