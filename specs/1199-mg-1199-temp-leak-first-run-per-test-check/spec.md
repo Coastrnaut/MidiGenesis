@@ -27,8 +27,9 @@ folders after the subjects finished instead of running the subjects again.
 
 Names used below:
 - **subject**: one of the tests on the temp_leak list in tests/governance/CMakeLists.txt (`_mg_temp_leak_tests`).
-- **per-test temporary root**: the folder `<build>/test-temp/<subject name>` that TEMP, TMP and TMPDIR point to while
-  that subject runs.
+- **per-test temporary root**: the folder `<build>/test-temp/lNN` (NN the subject's place in the default list; `e01`
+  for research.r6_e51), recorded in `<build>/temp-leak/<subject>.root`, that TEMP, TMP and TMPDIR point to while that
+  subject runs.
 - **leftover**: any file or folder found in a per-test temporary root after its subject finished, except the one
   documented exception that the current check also does not count (mg_ledger's git-answer cache file for the checkout).
 - **default list / extended list**: the subjects checked in a default-tier run / only in an extended-tier run.
@@ -62,6 +63,13 @@ Names used below:
   because the full name made planted trees inside governance.r6_repo_check_helpers' root pass Windows' 260-character
   path limit (8 self-test cases failed); `lNN` has the length of the old private folder `temp_leak/tmp`. The name is
   written to `<build>/temp-leak/<subject>.root`, and the check reads each root from the subject's registered TEMP.
+
+### Session 2026-12-23
+
+- Q: Which name does FR-001 give the per-test root, now that the implement-time answer above chose `lNN`? → A: The
+  independent reader's repair (reader aa4d, requirements.md R06): FR-001, the names list and the contract say "its own
+  per-test temporary root <build>/test-temp/lNN (NN its place in the default list; e01 for research.r6_e51), recorded
+  in <build>/temp-leak/<subject>.root"; `<build>/test-temp/<subject name>` is no longer used anywhere in this spec.
   "Per-test temporary root" below means this folder.
 - Q: How is a subject's command wrapped, given that add_test cannot change a command after registration? → A: lead
   decision at implement: each of the 18 registrations calls `mg_test_stamp_command(<test> <var> <command>...)` (tests/cmake/
@@ -175,7 +183,8 @@ subject and passes on an extended run.
 ### Functional Requirements
 
 - **FR-001**: Every default subject MUST run with TEMP, TMP and TMPDIR pointing to its own per-test temporary root
-  `<build>/test-temp/<subject name>`, created at configure time, and MUST keep its name, labels, timeout and pass
+  `<build>/test-temp/lNN` (NN its place in the default list; `e01` for research.r6_e51), recorded in
+  `<build>/temp-leak/<subject>.root`, created at configure time, and MUST keep its name, labels, timeout and pass
   expression unchanged. Its command MUST run through the per-test temp helper's stamp runner, which writes
   `<build>/temp-leak/<subject name>.ran` (run id, start and end UTC time, exit code, and whether the registered pass
   expression matched, or exit 0 when there is none) and passes the child's output and
