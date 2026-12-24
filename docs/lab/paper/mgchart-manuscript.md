@@ -78,7 +78,7 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 **Claims.** The primary claim has two halves:
 
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
-   with its first checker, did not: more than half of the control lines in the first-reply charts left nothing in the
+   with its first checker, did not: more than half of the control lines tested in first-reply charts left nothing in the
    delivered MIDI (section 5.3), and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
    the current dialect is not made: silent cases are known (section 2.2), and the claim needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
@@ -836,7 +836,7 @@ against 116 plain ones). The 186 charts scanned here are all from 015-200. Indus
 first-pass dialect; no optimisation claim is made for it.
 <!-- CT-A2/A3 scope; src: research-paper-improvements.md A.14 -->
 
-The figure is not "1,766 failures of intent"; how many lines left nothing in the MIDI is counted in section 5.3. Some lines may have been meant for a
+The figure does not count failures of intent; how many lines left nothing in the MIDI is counted in section 5.3. Some lines may have been meant for a
 scope the model never wrote; some may be harmless. What the figure shows is that the legacy dialect let a large share of
 written directives fall outside any scope where they could act, and that neither the checker nor the expansion said so. It does not show whose fault this is: the two guides sent give the form of a control line, not its place relative to the notes, and the example chart sent with all 186 industrial prompts holds one control line, a bend, which itself falls outside scope in this simulation. The funk example holds none.
 <!-- CT-A3; src: research-r7-d-v2.md §1.1 A4 -->
@@ -863,7 +863,7 @@ Two steps strengthen the legacy measurement without any model call. The first is
 - **Emitted loss in the delivered MIDI.** Each line was taken out of its text and the song built again with the builder of
   that time, which reproduces all 386 delivered files byte for byte. Of the 1,766 lines simulated outside, 1,759 left nothing and 7 sounded; of the 1,610
   inside, 4 were never played and 18 sounded only in part. So 1,763 of 3,376 lines (52.2%) had no effect, in the same 235 charts. A separate MIDI reader agrees
-  wherever it can decide (all but 53 lines), and the first MIDI of the rebuilt bends gives the same result (`research-review-audit/emitted-loss-check.md`).
+  wherever it can decide (all but 53 lines), and the first MIDI of the rebuilt bends gives the same result.
 - **A single-turn sensitivity row.** The count is owed on P-350, the single-turn first calls, so that joined texts do
   not enter as single replies.
 
@@ -876,14 +876,14 @@ research-r7-d-v2.md §1.1 A4, §1.2 ("Those lines were actually dropped" row) --
 ### 5.4 A no-model conformance companion (design)
 
 A model-written chart tests the model and the layer together. To measure the layer alone, we designed a companion with
-no model in it (MG-3674; ownership split by owner decision 209).
+no model in it. Its work is split between two parties.
 
 **Roles.** Engineering builds a seeded generator that writes charts with no model, the chart sets, and a manifest
 listing the directives in each chart, with no expected effects. Research derives the expected effects (for 46 of 50 ids
 from a reference that describes the program as built, see Status) and owns the adjudicator. The two share no code with the product's reader or expander.
 
-**Freeze protocol.** The oracle is frozen only after the normative format reference (MG-3682, section 5.5) lands and
-research has re-derived the oracle from it (owner decision 230). Research then commits to the study seed by hash,
+**Freeze protocol.** The oracle is frozen only after the normative format reference (section 5.5) lands and
+research has re-derived the oracle from it. Research then commits to the study seed by hash,
 freezes the oracle, posts its hash and reveals the seed. The study set is generated; research derives the expected outcomes and posts their hash; only then
 does the operator export the set. Development sets (one of 120 charts, and one of 29 charts for take bounds) are for
 debugging and are never reported.
@@ -895,7 +895,7 @@ of its own, the record says "no product report" and nothing is guessed. Onsets m
 expectations are conditional on the chart being delivered.
 
 **Status.** The oracle (an expander, a decoder and an adjudicator, first derived only from the format documents) is built and
-passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
+passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
 No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
 plan, dev set, oracle built; decision 230, R11 answers); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
@@ -919,9 +919,9 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference now exists (`docs/mgl/chart.md`, MG-3682). On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (`research-review-audit/format-texts-against-reader.md`; eleven differences shown with charts). Its
+denominator is defined ids only, stated in every table. A normative format reference now exists. On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (eleven differences are shown with charts). Its
 acceptance test is that research can re-derive the oracle from that document alone. Research did
-so on 2026-12-18; the oracle is still to be frozen (owner decision 230).
+so on 2026-12-18; the oracle is still to be frozen.
 The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
 may adjudicate more ids than the current one.
 <!-- CT-C3; src: reframe §49 (MG-3682 allocated; decision 226; decision 230 in the R11 answers);
@@ -930,9 +930,9 @@ as they stand, MG-3682 re-derivation as a dated amendment). -->
 
 ### 5.6 The fidelity claim, stated once
 
-The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect with its first checker did not: 1,763 of 3,376 control lines in
-235 of 386 first-reply charts left nothing in the delivered MIDI, unreported, while under a simulation that differs from that MIDI in 11 of these lines none of
-the 2,184 lines in scripted edits fell outside scope. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
+The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect with its first checker did not: more than half of the control lines tested in
+first-reply charts left nothing in the delivered MIDI, unreported (section 5.3), while under a simulation that differs from that MIDI in 11 of these lines none of
+the lines it covers in scripted edits fell outside scope (section 5.2). As of 2026-12-17 the format documents leave part of the directive ids undefined (section 5.5). Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
 <!-- CT-A1, CT-A3; CT-C1, CT-C2, CT-C3 -->
 
@@ -1354,6 +1354,11 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 4.8 | Attempt 2 approved | decision 274 | research-chart2.md §10 |
 | 4.8 | The remedy approved | decision 302 | research-chart2.md §20 |
 | 4.8 | The last set of three changes approved | decision 309 | research-chart2.md §22 |
+| 5.3 | Each line matched to the delivered MIDI | - | `research-review-audit/emitted-loss-check.md` |
+| 5.4 | The no-model companion; who builds which part | MG-3674; decision 209 | work ledger; decision log |
+| 5.4, 5.5, 6 | The format reference | MG-3682 | `docs/mgl/chart.md` in the repository |
+| 5.4, 5.5, 6 | The oracle is derived again from the format reference before it is frozen | decision 230 | decision log |
+| 5.5 | The format reference read against the program | - | `research-review-audit/format-texts-against-reader.md` |
 
 **Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
 
