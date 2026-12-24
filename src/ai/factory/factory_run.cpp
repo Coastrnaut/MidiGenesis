@@ -1166,6 +1166,23 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 for (const auto& r : facts.replies) lost.push_back(Json(r.text));
                 unsaved.push_back(Json(JsonObject{{"file", Json("stream.jsonl")}, {"replies", Json(std::move(lost))}}));
             }
+            // MG-4562: the stop of MG-3930 is set the moment a file is known to be unsaved, under the start lock, so no other
+            // job starts a send meanwhile (the record and the after-send usage reading come later). Its own event goes first.
+            bool ownUnsavedStop = false;
+            std::size_t unsavedTold = 0;
+            const auto stopUnsavedNow = [&] {
+                if (unsaved.size() == unsavedTold) return;
+                std::lock_guard<std::mutex> lock(m);
+                for (; unsavedTold < unsaved.size(); ++unsavedTold)
+                    appendEvent(run, now(), "reply_unsaved", cell->number, attempt, "stopped", unsaved[unsavedTold]["file"].asString());
+                if (halt.empty() || halt == "paused" || haltCode == "factory.model_limit") {
+                    halt = "stopped"; haltCode = "factory.reply_unsaved";
+                    haltMessage = "cell " + std::to_string(cell->number) + ": " + unsaved.front()["file"].asString() +
+                                  " could not be stored; its text is in the attempt's record.json; the run stops";
+                    ownUnsavedStop = true;
+                }
+            };
+            stopUnsavedNow();
             StructuredResponse& resp = out.response;
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
             bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
@@ -1460,6 +1477,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
             rec["ended_at"] = Json(ended);
             rec["ended_at_utc"] = Json(iso(ended));
+            stopUnsavedNow();  // MG-4562 FR-007: every file of the reply is stored by now; before the after-send reading
             bool settled = true;
             std::optional<UsageReading> after;
             if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
@@ -1496,7 +1514,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 opt.print(Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}, {"state", Json(state)},
                                           {"code", Json(code)}}).dump());
             // A spend stop outranks a pause another worker set meanwhile (a used-up reading, a cap): the run stops.
-            if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause"))) {
+            // MG-4562 FR-005: this cell's own early unsaved stop gives way to its weekly, credit, login, check or spend stop;
+            // a pause or a model limit leaves factory.reply_unsaved in place (MG-3930).
+            const bool unsavedOwn = ownUnsavedStop && halt == "stopped" && haltCode == "factory.reply_unsaved";
+            const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
+            if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn)) {
                 const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
@@ -1543,6 +1565,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
                 }
+            }
+            if (unsavedOwn && !(halt == "stopped" && haltCode != "factory.model_limit" && haltCode != "factory.reply_unsaved")) {
+                halt = keptHalt; haltCode = keptCode; haltMessage = keptMessage;
             }
             // MG-3930: no further paid send into this folder. After a model limit an interleave would go on with other arms.
             if (!unsaved.empty() && (halt.empty() || halt == "paused" || haltCode == "factory.model_limit")) {
