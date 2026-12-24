@@ -88,6 +88,23 @@ Engineering keeps its own frozen contracts under `../engineering/` (for example
 - **Holdout.** The experiments' holdout (test material that stays closed) is sealed.
 - **Licence.** The repository is MIT. No copied music, corpora or source text is included.
 
+## Header convention for research documents
+
+A new or rewritten research document starts with five short lines (RP-757), so a reader knows at once what it is and
+whether it is current:
+
+| Line | What it says |
+|---|---|
+| Purpose | One sentence: what question the document answers. |
+| Owner | The session that keeps it (research, engineering or Music). |
+| Status | One of: current, draft, superseded (with the replacing file), or frozen (read-only, cited by sha256). |
+| Source commit | The commit or run folder its facts were read from. |
+| Next | A link to the next document to read, or to the one that replaces it. |
+
+The status block at the top of this guide plays that role here. Existing documents take the header when they are next
+rewritten or merged at the cut; frozen and registered records never get one, because they are not changed. Generated
+files carry their generator line instead.
+
 ## Rebuilding the generated files
 
 Two scripts write the generated files. Run both with `python -I` from `docs/lab/paper`. Do not edit their outputs by

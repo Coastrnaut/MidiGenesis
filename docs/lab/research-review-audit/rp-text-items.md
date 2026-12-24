@@ -73,3 +73,19 @@ three uncounted records keep a short list until a source is at hand.
 
 **Open:** line 19 of `SOURCES.md` says "all 540 contrary entries". The number is fixed text in `build_sources.py:719`, so
 it needs a tool change. The other chores of RP-757 were not part of this task. **Proposed status of RP-757: partial.**
+
+## RP-757, remaining chores (24 December 2026)
+
+| Chore (finding) | State | Reason or place |
+|---|---|---|
+| `SOURCES.md` "all 540 contrary entries" (open above) | done before | `SOURCES.md` now says 534 contrary entries (lines 8 and 22); the fixed text in the tool is gone |
+| Replace the empty `neto2026.pdf` in MG-doc (i7077) | owner | MG-doc is read-only for research; only the owner can replace the file. The paper already marks it unavailable |
+| Narrowed literature-audit scope, XR-25 (i7588, i7593) | done before | The owner's acceptance is in `xc28-owner-disposition-packet.md`; MS Section 8.2 item 18 says so |
+| Current-versus-historical engineering and cycle index from the ledger, CLEAN-05 (i7627) | engineering | Needs a generator over `.autonomy/ledger.json`; it is engineering-owned and outside the paper folders |
+| Generate `sources.csv`, `SOURCES.md`, `assertionoutline.md` and the matrix on demand instead of tracking them (i7630) | waits for the cut | Tests, scripts and frozen records read these files by name (paper `README.md`, "What this package is"); untracking them belongs to the consolidation cut and the C++ rewrite of the two tools |
+| Documentation header convention (i7636) | done now | Defined in paper `README.md`, "Header convention for research documents"; documents take it when next rewritten or merged, frozen records never |
+| Refresh stale ledger baselines and the RP-105 title (i7711) | lead | Agents never edit `ledger.json`; the research lead does it with the next ledger commit |
+| One paper artifact manifest from a committed generator for X1-X8, with exact commands and the unlogged X6/X7 analyze runs (i7793) | open | `artifact-manifest.json` is a record of the pinned run (`source_sha` f30c9b8df): it lists commands for X1-X3 and X5-X7 runs, X4 as "(pending)", no X8 and no post-hoc analyze commands. A generator is a new script, and the X6/X7 analyze runs cannot be logged without rerunning them; the record is not rewritten by hand |
+| Back up `.autonomy/evidence` into MidiGenesis-out by robocopy (i6506) | engineering | An engineering heartbeat task outside the paper folders |
+
+**Proposed status of RP-757: partial.** One chore done now, two done before, the other six listed with their owner.
