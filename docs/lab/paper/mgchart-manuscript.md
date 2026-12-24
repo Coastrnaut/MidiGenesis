@@ -1,19 +1,15 @@
 # MGChart: a translation layer between a language model and MIDI, and an audit of the score that steered its edit loop
 
-**Status: working draft, unfrozen (owner decision 224, 2026-12-17).** Scope is the three-column claims table
-(research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
-comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
-parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
-(parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). The works cited in section 8 were checked against the cached texts
+**Status: working draft, unfrozen (2026-12-17).** The scope is a table of claims in three columns: defensible today, waiting for a gated
+build, and waiting for new experiments. Nothing here is a result of record. A *gated* build is one that passed the project's test gate; a *prototype* build did not go
+through it. Every number that comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
+parity proof on a gated build that holds the guard E1 (section 4.5). That build passed its gate on 2026-12-18, and the proof has not been run yet. Every number from the parity run over the 400 songs
+comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). Decision numbers, feature ids, file hashes, builds and session names stand in Appendix D, by section. The works cited in section 8 were checked against the cached texts
 in docs/lab/pdf. All 44 cited works have an entry in bibliography.bib and stand in the reference list at the end; the four data sources of section 4.8 were not read as texts. Many cited works are
 preprints, and none has been checked against its version of record.
 
-**How to read the comments.** Each claim carries an HTML comment naming its claims-table row and its source file.
-Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
-column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed" line under the table.
-
-**Venue.** The sources name an audit-first ISMIR systems/evaluation paper with a reproducibility appendix as research's
-recommendation (research-r8-assessment.md, Part A §36, OD-A). The owner has not decided the venue or the byline. Venue
+**Venue.** Research recommends an audit-first ISMIR systems/evaluation paper with a reproducibility appendix.
+The venue and the byline are not decided. Venue
 dates, AI-use policy and prior-publication rules are unchecked.
 
 **Scope line (applies to every result table).** Two first-pass dialects (funk, industrial); optimisation on funk only;
@@ -1292,6 +1288,27 @@ revisers (owner decision 228e).
 | T-A5 | One frozen replay of every registered step beside the dated history | after the gated build |
 
 <!-- src: research-paper-improvements.md A.11 -->
+
+## Appendix D. Internal records behind the text
+
+The text says what was decided or built. This table gives the number of the decision, the feature id, the build, the file or
+the session behind it, by section of the paper. "Decision" is an entry in the project owner's decision log, which is
+not public; the source comments name the research record that quotes it. "MG-" is a feature in the project's work ledger
+(`.autonomy/ledger.json` in the repository). A hash is the first digits of a sha256 or of a git commit. Files named without a folder lie in
+the project's research records; most are not public (see "Data and code"). Session names are process identifiers, not authors.
+
+**How to read the comments in the source of this paper.** Each claim carries an HTML comment naming its claims-table row and its source file.
+Row ids: CT-A1..A9 are the "Defensible today" column, rows 1-9; CT-B1..B9 the "Needs gated parity (or a gated build)"
+column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed" line under the table.
+
+**Table D1. Decisions, features, builds, files and sessions, by section.**
+
+| Section | What it is | Id, hash or name | Where to look |
+|---|---|---|---|
+| Front matter | Status of this draft; claims table and its fixed text | decision 224 (2026-12-17); decision 211; sha256 585a8c84… | research-r7-d-v2.md §1.3 |
+| Front matter | Parity proof on a gated E1 build before a scorer value is cited | decisions 180, 182, 203 | decision log |
+| Front matter | Parity run over the 400 | parity400b | section 2.2 below |
+| Front matter | Advice on the venue | OD-A | research-r8-assessment.md, Part A §36 |
 
 ## Data and code
 
