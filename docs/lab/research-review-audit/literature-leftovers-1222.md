@@ -152,3 +152,40 @@ hits are in the TSV" is not true; say "were not saved". `screening-redteam-C18.c
 - **Not done:** no other forward search for papers against the claims; the 45 rows not read in main text; every page behind a paywall or bot check.
 
 Downloads, hashes and scripts: `C:/GIT/MidiGenesis-tmp/runs26-lit/` (`dl/`, `SHA256SUMS`, `rowcheck.py`, `open49.json`). No PDF is in the repository.
+
+# R181: proposed dated paragraph for RP-285 (for `research-review-audit/rp285-citation-health.md`, after "Not done")
+
+Nothing below was written into the repository. Work tables: `C:/GIT/MidiGenesis-tmp/research-r/R181/`
+(`lookups.tsv`, `r181-lookups.json`, `r181-forward.tsv`, `r181-forward-leads.tsv`, `r181-requests.log`, scripts).
+
+## Second pass, 2026-12-24 (R181)
+
+Metadata only: Crossref (bibliographic search and `updates:` notices), OpenAlex free tier without a key
+(about 0.04 USD of the shared free daily budget; no key was made or used), the arXiv API, DataCite and a few publisher
+pages. Only titles, first-author surnames and identifiers were sent. No full text was read and no PDF was saved.
+
+- **Claims.** No counted claim changes. The 69 works of the 12-22 leftover rows (the 2 needs_check matches, the 21
+  look-ups, the 8 identifier-less works, the 26 venue rows, the 3 numbers-against-VoR rows, the date and newer-version rows
+  and the 23 retraction-gap rows) were looked up again. None is marked retracted in OpenAlex (46 records), and Crossref
+  holds no update notice for any of the 17 DOIs asked. The 2 needs_check matches stay false matches. No new published
+  version that the register lacks was found.
+- **Venues.** One more counted venue is confirmed: 2505.00212 (Zhang et al., failure attribution) is in PMLR volume 267,
+  the 42nd ICML (proceedings.mlr.press/v267/zhang25cq). Six counted venues stay open: Guo 2020 and Dai 2020 (CSMC-MuMe
+  2020, no proceedings record anywhere), Peeperkorn 2024 (the ICCC 2024 proceedings are a single 246 MB PDF, not
+  downloaded), Bouthillier 2021 (the MLSys 2021 site lists no papers without a script; its arXiv comment says only
+  "Submitted to MLSys2021"), the CMMR 2025 paper 2511.19342 (only an author upload on Zenodo), and the AAAI 2027 demo
+  2611.29225 (not yet published). dblp refused automated requests.
+- **Identity and retraction gaps.** The Bernstein, Hadzilacos and Goodman book, Metastable Failures in the Wild (OSDI 2022)
+  and the MEC 2019 abstract still have no index record, so they still have no retraction answer. Crossref's nearest hits
+  for three identifier-less works are different papers (HotOS 2021 for the OSDI paper, VLDB 1975 for the 1976 lock
+  paper, CiSE 2012 for the 2011 CDE paper); the register keeps the works it cites.
+- **Numbers against versions of record** (SeraEdit, M6(GPT)3, eIT 2026): still open; the texts are closed or refuse
+  automated reads. arXiv 2609.04217 still shows v1 dated 2026-06-25 with no comment; it stays uncounted and supplementary.
+- **Forward-citation scan, logged.** For 303 of the 313 counted works with an OpenAlex id, every citing work published
+  from 2026-11-15 on was listed (303 requests, 0 errors): 209 works have such citations, 5,745 rows in all, and every
+  title is saved this time (`r181-forward.tsv`). A title screen for music together with LLM, agent or evaluation terms
+  left 33 distinct works (`r181-forward-leads.tsv`); these are leads, not read. Closest to our design: "Verification Is
+  the Hard Part: An Accountability Case Study of an Agent-Built DAW Bridge" (Zenodo 10.5281/zenodo.25394093, 2026-12-18,
+  cites 2 counted works), Mnemotif (already reported on 12-22), "Beyond File-Level Splits: Rethinking Symbolic Music
+  Evaluation via Multi-View Alignment" (arXiv 2611.28765, cites 3, for C13), "Towards Intelligent Instruments: From
+  One-Shot Tools to Collaborative Music AI" (cites 3) and "Agent-as-a-Verifier" (arXiv 2611.34132, cites 2).
