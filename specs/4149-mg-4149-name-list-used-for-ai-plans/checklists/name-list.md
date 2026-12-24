@@ -17,7 +17,7 @@
 
 - [x] CHK005 Is "cannot be read" broken down into cases that can each be tried? [Clarity, Spec §FR-005] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 - [x] CHK006 Is it clear which text of a refusal may hold a name, and why? [Clarity, Spec §Edge Cases] -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] CHK007 Is "a letter with an accent next to a match" clear enough to decide a single case? [Clarity, Spec §FR-008] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [x] CHK007 Is "a letter with an accent next to a match" clear enough to decide a single case? [Clarity, Spec §FR-008] -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): FR-008 names accented Latin (also the accent as its own character), Greek and Cyrillic, and says what happens for punctuation and other scripts; plan_artist_scan_check.cpp:98-107 tries each kind
 
 ## Requirement Consistency
 

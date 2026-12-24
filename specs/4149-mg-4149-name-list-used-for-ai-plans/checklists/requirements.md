@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] Requirements are testable and unambiguous -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [ ] Requirements are testable and unambiguous -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look -> wrong, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): "Every other character ends a word" also covered plain English letters and digits, which the program counts as part of the word (plan_artist_scan.cpp:11); FR-008 now says so; open for a second look
 - [x] Success criteria are measurable -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 - [x] Success criteria are technology-agnostic (no implementation details) -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 - [x] All acceptance scenarios are defined -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader OO: open until a run on the final commit
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader OO: open until a run on the final commit -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001..004 shown (#4017, #4016, #3117, #1707); SC-005 wants the planted faults caught (T022), no plant log
 - [x] No implementation details leak into specification -> right on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md)
 
 ## Notes
