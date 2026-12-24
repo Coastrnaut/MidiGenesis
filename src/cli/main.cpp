@@ -69,6 +69,7 @@
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/part_clip.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
 #include "midigenesis/generators/harmonize.h"
@@ -152,6 +153,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
                        "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
+        {"part-clip", {{"part", "section", "start-bar", "lead-in", "tail", "dir"}, {}}},  // MG-3482
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
@@ -308,6 +310,7 @@ const char* usageText() {
                  "  midigenesis shape FILE.mgproj|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis beat-feel FILE.mgproj|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R | --regions A-B:R[,...]] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis bass-lag FILE.mgproj|FILE.mid --bass NAME --drums NAME [--window TICKS]\n"
+                 "  midigenesis part-clip FILE.mgproj|FILE.mid --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR   (MG-3482: one part of one section as a named clip, NAME.mid and an audition NAME.wav with that part alone)\n"
                  "  midigenesis kick-lock SONG.mid|SONG.mgproj|SONG.mgchart --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT.mid|OUT.mgproj|OUT.mgchart\n"
                  "  midigenesis harmonize FILE.mgproj|FILE.mid --melody NAME [--grammar pop|classical|jazz|trance|ambient|modal] [--name TRACK] [--no-split] --out FILE.mgproj|FILE.mid\n"
                  "  midigenesis restyle FILE.mgproj|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj|FILE.mid\n"
@@ -2087,6 +2090,41 @@ int cmdBassLag(const Args& a) {
     } else {
         std::cout << "constant lag: none\n";
     }
+    return 0;
+}
+
+// MG-3482: one part of one section as a named MIDI clip and an audition sound file (exporter::makePartClip). The song is
+// only read; every refusal writes nothing. Contract: specs/3482-mg-3482-part-clip-and-bounce/contracts/part-clip.md.
+int cmdPartClip(const Args& a) {
+    if (a.positional.size() != 1 || !a.has("part") || (!a.has("section") && !a.has("start-bar")) || a.get("dir").empty())
+        return fail(2, "part-clip needs SONG --part NAME|ID (--section LABEL | --start-bar N) [--lead-in SECONDS] [--tail SECONDS] --dir DIR");
+    exporter::PartClipRequest q;
+    q.part = a.get("part");
+    q.section = a.get("section");
+    if (a.has("start-bar")) {
+        auto v = cli::wholeOption("start-bar", a.get("start-bar"), true, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(v) < 1 || std::get<long long>(v) > 100000) return fail(2, "--start-bar must be 1..100000");
+        q.startBar = static_cast<int>(std::get<long long>(v));
+    }
+    if (a.has("lead-in") && !parseReal(a.get("lead-in"), q.leadInSeconds)) return fail(2, "--lead-in needs a number of seconds, not '" + a.get("lead-in") + "'");
+    if (a.has("tail") && !parseReal(a.get("tail"), q.tailSeconds)) return fail(2, "--tail needs a number of seconds, not '" + a.get("tail") + "'");
+    std::error_code ec;
+    if (!std::filesystem::is_directory(pathFromUtf8(a.get("dir")), ec)) return fail(3, "--dir '" + a.get("dir") + "' is not an existing folder");
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(4, loaded.error().message);
+    auto clip = exporter::makePartClip(loaded.value(), q);
+    if (!clip) return fail(5, "[" + clip.error().code + "] " + clip.error().message + "; nothing was written");
+    auto files = exporter::writePartClip(clip.value(), a.get("dir"));
+    if (!files) return fail(6, "[" + files.error().code + "] " + files.error().message);
+    const auto& c = clip.value();
+    const std::size_t notes = c.clip.tracks.empty() ? 0 : c.clip.tracks.front().notes.size();
+    char secs[32];
+    std::snprintf(secs, sizeof secs, "%.3f", c.sectionSeconds);
+    std::cout << "part_clip name=\"" << c.name << "\" notes=" << notes << " section_seconds=" << secs
+              << " audio_frames=" << c.audio.frames() << "\n"
+              << "midi: " << files.value().midi << "\n"
+              << "wav: " << files.value().wav << "\n";
     return 0;
 }
 
@@ -3907,6 +3945,7 @@ int runMain(int argc, char** argv) {
         if (cmd == "shape") return cmdShape(a);
         if (cmd == "beat-feel") return cmdBeatFeel(a);
         if (cmd == "bass-lag") return cmdBassLag(a);
+        if (cmd == "part-clip") return cmdPartClip(a);
         if (cmd == "kick-lock") return cmdKickLock(a);
         if (cmd == "harmonize") return cmdHarmonize(a);
         if (cmd == "restyle") return cmdRestyle(a);
