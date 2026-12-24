@@ -75,7 +75,7 @@ void addHarmony(Composition& c, const std::string& name, int below, int notes) {
     for (int i = 0; i < notes; ++i) addNote(c, c.tracks.size() - 1, i * Q, melodyPitch(i) - below);
 }
 
-std::size_t versions(WorkspaceService& svc) { return svc.history("main", 100000)->size(); }
+std::size_t versions(WorkspaceService& svc) { return svc.history("main", 1000)->size(); }
 std::string headScope(WorkspaceService& svc) { return svc.snapshot("main")->revision.scope; }
 
 template <class F>
