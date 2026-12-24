@@ -33,4 +33,4 @@
 
 - Every box is open on purpose (lead's ruling of 2026-12-22): a reader who didn't write the specification judges them.
 
-- [ ] **Which public page names this behaviour, and does it change with this feature?** All pages in the table of its specification; that is the feature.
+- [x] **Which public page names this behaviour, and does it change with this feature?** All pages in the table of its specification; that is the feature. -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): the pages of its table were opened: privacy-security.md:180-216, ai-composer.md:1201-1203, docs/mcp/README.md:215-229, docs/cli/README.md:3445-3472
