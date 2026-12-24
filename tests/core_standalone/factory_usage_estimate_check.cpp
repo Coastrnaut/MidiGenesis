@@ -42,7 +42,7 @@ void record(const fs::path& run, int cell, const std::string& label, bool settle
             double weekAfter) {
     Json b(JsonObject{{"settled", Json(settled)},
                       {"usage_before", Json(JsonObject{{"five_hour_percent", Json(fiveBefore)}, {"weekly_percent", Json(weekBefore)}})},
-                      {"usage_after", settled ? Json(JsonObject{{"five_hour_percent", Json(fiveAfter)}, {"weekly_percent", Json(weekAfter)}}) : Json()}});
+                      {"usage_after", Json(JsonObject{{"five_hour_percent", Json(fiveAfter)}, {"weekly_percent", Json(weekAfter)}})}});  // an unsettled record may still hold a reading
     Json rec(JsonObject{{"label", Json(label)}, {"budget", b}, {"state", Json("replied")}});
     char name[8];
     std::snprintf(name, sizeof name, "%03d", cell);
@@ -58,7 +58,7 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
         const fs::path run = root / "run1";
         record(run, 1, a.label, true, 10, 14, 20, 21);   // 4 five-hour points, 1 weekly
         record(run, 2, a.label, true, 14, 17, 21, 23);   // 3 and 2
-        record(run, 3, a.label, false, 17, 0, 23, 0);    // unsettled: left out
+        record(run, 3, a.label, false, 17, 40, 23, 40);  // unsettled, with a reading of 23 points: left out
         record(run, 4, a.label, true, 30, 2, 40, 40);    // a reset (negative) and 0: left out
         record(run, 5, "other-arm", true, 0, 50, 0, 50); // another arm: left out
         const UsageEstimate e = usageEstimate(run, a);
