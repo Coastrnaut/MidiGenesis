@@ -73,4 +73,12 @@ None.
 
 ## Results
 
-(filled from build and test logs after the lead's word)
+2026-12-24, slot-5 at 9532f1d356 (feat/group-8-evidence-tools after merging main fc642405e1), Ninja Release:
+- Build of mg_evidence, mg_core_tests, midigenesis, midigenesis_studio_core (and mg_evidence_poll, which the run-all
+  selfcheck needs): rc 0, no warnings.
+- `evidence.run_all_resume_rerun_all` Passed (22 checks); `evidence.run_all_*` 7/7 and `governance.r6_pipeline_*`
+  (plan, order, not_run, reuse) 4/4 Passed in the final run on the reverted build (23/23).
+- Planted fault planted-MG-4536-resume-plans-rerun-false.patch: the test failed exactly RRA-002, RRA-003 and RRA-005
+  (SC-003); reverted, slot clean, rebuilt.
+- JRS-013 (MG-971) is covered here by RRA-010; the MG-971 journal tests of tests/r6/pipeline/resume are not registered
+  on this branch (named gap).
