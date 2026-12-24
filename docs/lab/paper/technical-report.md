@@ -3717,28 +3717,9 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    The search rules call for a retraction check when a work is a candidate (`search-design.md`). On 2026-12-12 the identifiers of the whole source register (693 works) were looked up once in Crossref, DataCite and arXiv (RP-285). No work found there was marked as retracted or withdrawn. Two have a published correction: one concerns two misprinted figures, the other the analysis of a study that we do not count. Not covered on 2026-12-12: 27 works without a DOI or arXiv number, one DOI that neither index holds, and any retraction that the indexes do not record. A second check on 2026-12-22 (RP-285, `research-review-audit/rp285-citation-health.md`) found an index record with is_retracted false for every work without an identifier except four: the Bernstein, Hadzilacos and Goodman book, the MEC 2019 extended abstract, Metastable Failures in the Wild (OSDI 2022) and X7, a repository experiment rather than literature. For those four there is still no retraction answer. For six works read in an older copy the published edition was open; every number we use is the same there (2026-12-22, `research-review-audit/literature-leftovers-1222.md`). The other texts were not compared with newer versions.
   Of the 501 recorded links, 111 name a published work that was read in an arXiv copy without saying so in the record
   (`validation-report.md`). Whether those copies differ from the published texts was not checked.
-19. **Cut role answers, and who wrote the notes.** This concerns the paid lines whose route asks several roles:
-    RP-031 arms C and C2, and supplement lines R-3, R-4 and R-6. Together they gave 146 songs (rulings §186;
-    `research-review-audit/xc13-role-truncation.md`).
-    *The larger limit.* In these songs the model wrote the plan and, at most, short comments. After the plan, all
-    note edits came from offline rules: 303 edits in 133 songs. No edit proposed by the model was kept. This is how
-    the route works. So arm C is "a model-written plan with model comments, edited by offline rules". This paper
-    does not call its songs written by several model roles, and it does not claim that model roles improved the
-    notes.
-    *Cut answers.* In 128 of the 146 songs at least one role answer was cut at the token limit and discarded without
-    notice. These answers are comments and change no notes. In total 462 answers were cut and none was retried. The
-    wire log marks 423 of them as ok. Counting every cause, 139 of the 146 songs lost at least one answer.
-    *Not announced.* The evidence build (3190b5597) did not report these losses as a fallback. Its result file never
-    says that a role fell back to its offline result. That breaks the product's own rule that a fallback is
-    announced. On the main branch MG-1141 (2026-12-12), after the evidence build,
-    records and announces such a fallback per role.
-    *What cannot be measured.* Of the cut answers, 116 belonged to two roles that can also propose edits. Their
-    content was not stored, so it is not known whether any was the start of an edit.
-    *Scope.* The counts cover these lines only. The same code runs in the MIDI lanes and the later studies, where
-    these answers were not traced to their causes. The pinned build refuses cut answers in the same way (`src/orchestration/role.cpp:400` and
-    `src/orchestration/theorist.cpp:444-462` at f30c9b8d). What the exploratory provider runs of Section 5.11 lost was not counted either. X1-X8
-    called no model and are unaffected. The comparisons of arm C use its plan, so they are unaffected too. The plan
-    validator is a separate path: it refuses an invalid plan and has no silent fallback (Section 3.1).
+19. **Cut role answers, and who wrote the notes.** The same limit as Section 9.2a, item 14, which gives the counts
+    and the code. The main paper's version also cites `src/orchestration/theorist.cpp:444-462` at f30c9b8d for the
+    cut answers.
 20. **Limits that appeared only in the RC1 run outputs (Slot J).**
     (a) Several results that met their criterion reach less than their names suggest (Section 6.2). E04's motif
     finder has high recall but flags most songs without a planted copy. E08 counts 1,000 histories, of which 595 had
