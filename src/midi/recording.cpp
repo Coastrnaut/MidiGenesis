@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 #include "midigenesis/orchestration/state.h"
 
@@ -95,6 +96,46 @@ std::vector<Note> quantizePreview(const std::vector<Note>& notes, Tick grid, int
         if (n.start < 0) n.start = 0;
     }
     return out;
+}
+
+Result<std::vector<CapturedNote>> compensate(const std::vector<CapturedNote>& take, int offsetMs) {
+    if (offsetMs < 0 || offsetMs > kMaxRecordOffsetMs)
+        return Result<std::vector<CapturedNote>>::fail("record.offset_range", "the recording offset must be 0 to " + std::to_string(kMaxRecordOffsetMs) +
+                                                                                  " ms; got " + std::to_string(offsetMs) + " ms");
+    std::vector<CapturedNote> out = take;
+    for (auto& n : out) {
+        const std::int64_t on = std::max<std::int64_t>(0, n.onMs - offsetMs);
+        n.offMs = std::max<std::int64_t>(on + 1, n.offMs - offsetMs);
+        n.onMs = on;
+    }
+    return out;
+}
+
+Result<KeepResult> applyTakeMode(Composition& c, StableId trackId, const std::vector<Note>& notes, TakeMode mode, Tick spanStart, Tick spanEnd) {
+    auto it = std::find_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == trackId; });
+    if (it == c.tracks.end()) return Result<KeepResult>::fail("record.no_track", "the armed track no longer exists");
+    if (it->locked) return Result<KeepResult>::fail("edit.locked", "the track is locked: unlock it to record into it");
+    if (notes.empty()) return Result<KeepResult>::fail("record.empty", "the take has no notes");
+    if (spanEnd < spanStart) return Result<KeepResult>::fail("record.span", "the take ends before it starts");
+    const auto inSpan = [&](const Note& n) { return n.start >= spanStart && n.start < spanEnd; };
+    KeepResult kept;
+    Composition next = c;
+    if (mode == TakeMode::Replace) {
+        Track& t = next.tracks[static_cast<std::size_t>(it - c.tracks.begin())];
+        for (const Note& n : t.notes)
+            if (n.locked && inSpan(n)) return Result<KeepResult>::fail("edit.locked", "a locked note starts inside the take: unlock it to replace it");
+        const std::size_t before = t.notes.size();
+        t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), inSpan), t.notes.end());
+        kept.removed = before - t.notes.size();
+    }
+    // The take is appended as applyTake does (same ids, same order rules and lock check, region locks included).
+    if (auto st = applyTake(next, trackId, notes); !st) return st.error();
+    // The removal itself is checked against the locks of the song before the take (classic songs too).
+    if (auto v = orch::lockViolations(c, next); !v.empty())
+        return Result<KeepResult>::fail("edit.locked", "the take would change locked material: " + v.front());
+    kept.added = notes.size();
+    c = std::move(next);
+    return kept;
 }
 
 Status applyTake(Composition& c, StableId trackId, const std::vector<Note>& notes) {
