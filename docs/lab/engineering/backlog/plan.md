@@ -13819,3 +13819,71 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4594 — listen --dry-run writes nothing
 
 **Dependency:** none. **Spec slug:** mg-4594-listen-dry-run-writes-nothing. **Scope:** MG-662 audit: studio listen packet/unblind still writes under --dry-run. **Acceptance:** AC-1: --dry-run writes no file and says what it would write; a planted file stays byte-identical.
+
+#### MG-4595 — A join-check hold has its own code
+
+**Dependency:** MG-4251. **Spec slug:** mg-4595-check-hold-has-own-code. **Scope:** A hold by a join check gets factory.seam_unresolved, the same code as a seam hold; only joined.checks.signs[].held tells them apart today; give the join-check hold a code of its own. T4, small. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a factory join held by a join check reports its own diagnostic code and a seam hold still reports factory.seam_unresolved, through the factory command on a planted held join [planted: join-check hold reuses seam_unresolved].
+
+#### MG-4596 — The AI verbs send what the privacy summary says
+
+**Dependency:** MG-2356. **Spec slug:** mg-4596-ai-verbs-send-what-summary-says. **Scope:** T1 PRIVACY. Title and track names go out in the decompiled MGL (verbs.cpp:512/:622, decompiler.cpp:101) although the summary says withheld (privacy_summary.cpp:60, ai-composer.md:1429); first check whether a later filter removes them. Widened: the AI verbs send the whole song, not a summary (verbs.cpp:714-715 vs privacy_summary.cpp:52), and the s5a critique plan to a local model is left out of the summary (privacy_summary.cpp:58-65, privacy-security.md:842). Any change to text sent to an AI needs a spec FR and the owner's yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: through an AI verb on a song with a title and named tracks, the captured outbound payload and the privacy summary shown before the send agree on title, track names and how much of the song is sent, and the s5a critique plan to a local model is listed [planted: summary says title withheld while the payload holds it].
+
+#### MG-4597 — The header's offline line counts the Claude Code route
+
+**Dependency:** MG-397, MG-3588. **Spec slug:** mg-4597-header-offline-counts-cli-route. **Scope:** T1 PRIVACY. The project header says "Offline, nothing is sent" while the Claude Code CLI route is chosen (project_header.cpp:279, project_header_bar.cpp:99 counts only the Models-panel choice). Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with the Claude Code CLI backend chosen and no Models-panel provider, the studio window's project header (offscreen) does not say nothing is sent and names the CLI route [planted: header ignores the CLI route].
+
+#### MG-4598 — Texts say loopback sends are exempt and audits are kept
+
+**Dependency:** MG-171, MG-4207. **Spec slug:** mg-4598-texts-loopback-exempt-and-audit-kept. **Scope:** T1 PRIVACY TEXT. The texts say local sends ask first, but loopback is exempt by default (MG-171, consent_policy.h:23); fix the three texts (project_header.cpp:286 needs the owner's text yes; ai-composer.md:735, engines.md:193); the MG-171 exemption stays. Widened: the "no provider record" lines (privacy-security.md:406, :666; ai-composer.md:1322) are wrong since MG-4207's persistent_audit (provider_factory.cpp:465-476). Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: the header string and the three pages say loopback sends do not ask by default, and the pages say a provider record is kept; a test pins the header text against consent_policy's default and the page lines are checked against the code [planted: header says local sends ask first].
+
+#### MG-4599 — The annotation panel says when a note is sent
+
+**Dependency:** MG-503. **Spec slug:** mg-4599-annotation-panel-says-when-sent. **Scope:** The annotation panel says notes are not sent (candidate_annotation_panel.cpp:104) but revision_request.cpp:274 sends them when ticked; the text must match. Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with the send box ticked the panel text says the note is sent and the revision request payload holds it; unticked, it says not sent and the payload lacks it [planted: text says not sent while ticked].
+
+#### MG-4600 — A local critique run declares its send
+
+**Dependency:** none. **Spec slug:** mg-4600-local-critique-declares-send. **Scope:** critique run --provider local:qwen declares side effect "write" though it sends to a loopback model (README:5359 vs studio_critique.cpp:445). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: studio critique run --provider local:qwen declares the loopback send in its side effects and the CLI reference says the same [planted: side effect stays write].
+
+#### MG-4601 — The per-role call budget is enforced or not promised
+
+**Dependency:** none. **Spec slug:** mg-4601-role-call-budget-enforced. **Scope:** roleProviderBudget has no caller (role_configuration.cpp:157/:196); callBudget is only displayed; either enforce the "at most N provider requests per task" limit or stop promising it. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a role task with call budget N makes at most N provider requests through the stand-in provider and the next one is refused with a named code, or the text no longer promises a limit [planted: budget ignored].
+
+#### MG-4602 — A never-sent request's card offers send, not retry
+
+**Dependency:** MG-460. **Spec slug:** mg-4602-never-sent-card-offers-send. **Scope:** The next-action card always says "retry or abandon" (next_action.cpp:109), but a never-sent request should read "send or abandon" (request_journal.cpp:686). Changed UI strings need the owner's text yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a journalled never-sent request shows "send or abandon" and a sent-uncertain one "retry or abandon" on the task card [planted: card always says retry].
+
+#### MG-4603 — Run offline later actually runs
+
+**Dependency:** MG-462, MG-2518. **Spec slug:** mg-4603-run-offline-later-runs. **Scope:** LOST WORK. Choosing "run offline later" never runs: offline_fallback.cpp:170 only records an assignment; launchAssignedTask (task_launch.cpp:52) has no caller and offlineChosen (offline_fallback_panel.cpp:189) is unconnected. Same root as the MG-2518 converge gap. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: in the studio (offscreen), choosing run offline later on a refused task runs the offline engine and stores its candidate; after a kill and restart the task is neither lost nor run twice [planted: offlineChosen unconnected].
+
+#### MG-4604 — Wire the correction, candidate and verb panels
+
+**Dependency:** MG-456. **Spec slug:** mg-4604-wire-correction-candidate-verb-panels. **Scope:** Unwired UI: the Correction tab's setCandidate is never called (inline_correction_panel.cpp:97); candidate_browser_panel.cpp:95 generationRequested is unconnected; the verb panel records no activity task (ai_activity_view.cpp:122). Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: offscreen, selecting a candidate fills the Correction tab, the candidate browser's generate button starts a generation, and a verb run appears in Working now [planted: one signal left unconnected per check].
+
+#### MG-4605 — Doc and code mismatches from R155 part a
+
+**Dependency:** none. **Spec slug:** mg-4605-r155-doc-code-mismatches. **Scope:** Mismatches: settings_catalog.cpp:71 (scales 200/225), handoff.cpp:43 (scripts/ledger.py), studio_auto.cpp:1059 (resample), cli README:4721 (9th layer track_name), mcp README:533 (Python condition), grammar.md:601 (VOICING applied since MG-1518), briefs/README.md:105 (3 unregistered checks). Test tasks for no-test rows 274 (toolloop.cpp:194), 302 (studioprefs.cpp:259), 309 (lint.cpp:742). Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each named sentence matches the code or the code is fixed, each with a test or a named reason; the three no-test rows get a registered test each [planted: one per new test].
+
+#### MG-4606 — Theme notes move once with a key change
+
+**Dependency:** none. **Spec slug:** mg-4606-theme-notes-move-once. **Scope:** compiler.cpp:1197-1199: theme notes possibly moved twice (by the modulation and again by each chord) without a warning; check with a build first, then fix or close with a note. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: an MGL song with a modulation and a theme compiles with the theme notes moved once (pitches checked) or a warning names the double move, or a note closes it with the test that shows one move [planted: second move added].
+
+#### MG-4607 — Claude Code answers are not kept before Apply
+
+**Dependency:** MG-3588. **Spec slug:** mg-4607-cli-answers-not-kept-before-apply. **Scope:** T1 PRIVACY. The Claude Code route keeps answers on disk as plain text before Apply (cli_studio_route.cpp:822) while the summary says raw transcripts are not kept (privacy_summary.cpp:88-90; ai_new_song_window.cpp:44). Owner rule: raw AI reply text is never stored unless transcripts are on, so the fix is in the code. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: with transcripts off, a stand-in Claude Code CLI reply through the studio new-song route leaves no raw reply text on disk before or after Apply (files under the session folder scanned for the planted reply) and with transcripts on it is stored as the transcript setting says [planted: reply written to disk].
+
+#### MG-4608 — Restore's report knows the transcript cipher
+
+**Dependency:** MG-2535. **Spec slug:** mg-4608-restore-report-knows-cipher. **Scope:** T1 PRIVACY. midigenesis_ws restore builds the archive-open report with no cipher (ws_cli.cpp:973, archive_open_report.cpp:92 default nullptr), so every transcript counts as protected. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: midigenesis_ws restore of an archive holding one unprotected transcript reports it as unprotected [planted: cipher left null].
+
+#### MG-4609 — Storage cleanup says what it deletes
+
+**Dependency:** none. **Spec slug:** mg-4609-storage-cleanup-says-what-it-deletes. **Scope:** LOST WORK. Storage cleanup deletes candidate revisions and branches (service.cpp:1633-1637) while professional.md:146 says nothing is ever deleted from history. Changing cleanup's behaviour is the owner's call, so the default is to fix the text. Plain pages, outside Sphinx/MyST; touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: the page and the cleanup dialog say which revisions and branches cleanup deletes, pinned by a test against the cleanup code; behaviour unchanged unless the owner decides otherwise [planted: page says nothing is deleted].
+
+#### MG-4610 — Studio sends journal their intent
+
+**Dependency:** MG-340. **Spec slug:** mg-4610-studio-sends-journal-intent. **Scope:** LOST WORK. Studio sends save only a ledger reservation; RequestJournal::recordIntent is reached only from lab commands (provider_budget.cpp:847-874) while ai-composer.md:501 says the request is saved before it is sent. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: a studio send through the stand-in provider writes its request intent to the journal before the send; killed after the send, a restart shows the request as uncertain and does not resend it [planted: recordIntent skipped].
+
+#### MG-4611 — Mismatches from R155 part c
+
+**Dependency:** none. **Spec slug:** mg-4611-r155-part-c-mismatches. **Scope:** result.seed on --resume (studio_song.cpp:488); restoreLayout only from tests (integration.cpp:65); Claude critique schema (critic_guided.cpp:226 vs engines.md:419); parameters panel Claude-only (connect_claude_dialog.cpp:149); --dry-run writes files (studio_range.cpp:121-128 and 3 more to confirm); first mood word only (ai.cpp:1111); request preview unused by Compose (provider_factory.cpp:212); privacy-security.md:101 errs safe (track names replaced, privacy.cpp:381-389, add a test); library bundle Discard keeps the journal (guide note). Any change to text sent to an AI needs a spec FR and the owner's yes. Touches nothing of MG-1171..1183 (B10.5). **Acceptance:** AC-1: each named item matches the code or the code is fixed, each with a test or a named reason [planted: one per new test].
