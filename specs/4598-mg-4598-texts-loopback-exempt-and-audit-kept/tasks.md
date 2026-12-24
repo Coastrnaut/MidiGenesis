@@ -8,7 +8,7 @@
 
 ## Phase 3: User Story 1 - The texts match what happens to a local model (P1)
 
-- [ ] T002 [US1] Guide wording check (new case in tests/core_standalone/shell_header_check.cpp or a sibling file registered beside it): the strings "each destination and model asks for consent first" are absent from docs/guides/engines.md; see it red (FR-002, SC-001)
+- [ ] T002 [US1] Guide wording check (new case in tests/core_standalone/shell_header_check.cpp or a sibling file registered beside it; it reads the guides from the source folder passed by CMake as a definition, as other core_standalone checks of repository files do, or T001 notes another way): the strings "each destination and model asks for consent first" are absent from docs/guides/engines.md; see it red (FR-002, SC-001)
 - [ ] T003 [US1] Change docs/guides/engines.md:193 and :586 to the Clarifications engines.md sentence (FR-002)
 - [ ] T004 [US1] AFTER THE OWNER'S YES ONLY: header case in tests/core_standalone/shell_header_check.cpp: with a local provider listed, the tooltip ends with the approved sentence, and `ConsentPolicy{}.loopback == LoopbackConsent::Exempt`; see it red (FR-001, FR-005)
 - [ ] T005 [US1] AFTER THE OWNER'S YES ONLY: change src/shell/project_header.cpp:286 to the approved sentence; rebase on MG-4597 if it merged first (same function)

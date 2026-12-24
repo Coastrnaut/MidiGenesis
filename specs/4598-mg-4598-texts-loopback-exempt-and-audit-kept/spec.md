@@ -96,7 +96,7 @@ feature the texts say so and name the setting that makes it ask.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 product texts say a loopback send asks first by default (today 3: the header and two engines.md lines).
+- **SC-001**: 0 guide lines say a loopback send asks first by default (today 2 in engines.md); after the owner's yes, the header too (today 1).
 - **SC-002**: 0 pages say the studio keeps no audit row (today 3).
 - **SC-003**: The planted fault (header says every send asks first) turns the FR-005 test red.
 
