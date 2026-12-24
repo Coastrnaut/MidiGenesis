@@ -56,6 +56,9 @@ bool downgradeToSchema4(const QString& path) {
     Raw raw(path);
     if (!raw.ok()) return false;
     bool ok = raw.exec(QStringLiteral("DROP TABLE request_journal")) &&
+              raw.exec(QStringLiteral("ALTER TABLE provider_budgets DROP COLUMN max_call_cost_micros")) &&       // 0012 (MG-2529)
+              raw.exec(QStringLiteral("ALTER TABLE provider_budgets DROP COLUMN breaker_threshold")) &&          // 0012 (MG-2529)
+              raw.exec(QStringLiteral("ALTER TABLE provider_attempts DROP COLUMN retained_context_tokens")) &&   // 0012 (MG-2529)
               raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN link_hash")) &&    // 0011 (MG-1718)
               raw.exec(QStringLiteral("ALTER TABLE provider_audit DROP COLUMN chain_hash")) &&   // 0011 (MG-1718)
               raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")) &&    // 0010 (MG-645)

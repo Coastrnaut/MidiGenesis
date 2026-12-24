@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -210,8 +211,13 @@ int longMerge() {
 }  // namespace
 
 MG_TEST_MAIN(merge_finding_approval_check) {
-    if (smallMerge()) return 1;
-    if (longMerge()) return 1;
+    try {
+        if (smallMerge()) return 1;
+        if (longMerge()) return 1;
+    } catch (const std::exception& e) {  // a Result taken on error throws; name it instead of ending without a word
+        std::fprintf(stderr, "merge_finding_approval_check: exception: %s\n", e.what());
+        return 1;
+    }
     std::printf("merge_finding_approval_check: OK (findings listed, held without approval, approval recorded, whole keys and '+<m> more' past 2000 bytes)\n");
     return 0;
 }
