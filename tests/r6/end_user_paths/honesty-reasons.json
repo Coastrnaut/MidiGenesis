@@ -10,6 +10,13 @@
       "reason": "Group 5 end-to-end through midigenesis and midigenesis_ws: an ABC import that does not name the left-out line or stores no plan, a compiled file without the five notes, a layer comparison that is not identical, a preview without the strategy response report, or a repeated import that changes or doubles the stored plan ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
     },
     {
+      "id": "part-clip-mg3482",
+      "programs": [
+        "part_clip.cmake"
+      ],
+      "reason": "MG-3482 midigenesis part-clip. A wrong exit code, a missing clip or audition file, a changed song file, an audition length that does not follow the lead-in and tail to the frame, a refusal that writes a file, or a repeated export that changes or doubles the clip ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
       "id": "preview-response-mg3024",
       "programs": [
         "preview_response.cmake"

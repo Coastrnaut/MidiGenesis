@@ -963,6 +963,11 @@ add_test(NAME cli.beat_feel COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigen
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/beat_feel" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/beat_feel.cmake")
 set_tests_properties(cli.beat_feel PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "beat_feel: OK")
+# MG-3482: midigenesis part-clip writes one part of one section as a named clip and an audition; refusals write nothing.
+add_test(NAME cli.part_clip COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/part_clip" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/part_clip.cmake")
+set_tests_properties(cli.part_clip PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "part_clip: OK")
 # MG-3562: a compile over a base song names the controllers of unlocked tracks that it leaves out.
 mg_test_program(mg_core_tests compile_base_controllers_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/compile_base_controllers_check.cpp")
 target_link_libraries(compile_base_controllers_check PRIVATE mg_core mg_test_harness)
