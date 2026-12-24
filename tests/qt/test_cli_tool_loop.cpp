@@ -341,7 +341,8 @@ private slots:
         CliRunnerOptions ro = runnerOptions("long.json");
         ro.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = path;
         ro.listsMaxTurns = false;
-        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "1000";
+        // Longer than the runner's pause of 2.5 s, so it looks at least once while the call waits and holds it.
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "4000";
         SlowPumpInvoker inv;
         const auto out = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
         QVERIFY(!inv.runs[0].endedByCaller);
