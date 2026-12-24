@@ -38,6 +38,14 @@ target_link_libraries(regen_undo_core_check PRIVATE mg_core)
 mg_apply_flags(regen_undo_core_check)
 add_test(NAME core.regen_undo_standalone COMMAND mg_core_tests regen_undo_core_check)
 set_tests_properties(core.regen_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "regen_undo_check: OK")
+# MG-3494: the note difference after undo, redo and reject (ac01 exact lists; ac02 against the whole-version comparison).
+mg_test_program(mg_core_tests restore_difference_check core_standalone/restore_difference_check.cpp)
+target_link_libraries(restore_difference_check PRIVATE mg_core)
+mg_apply_flags(restore_difference_check)
+add_test(NAME backlog.mg3494.ac01 COMMAND mg_core_tests restore_difference_check ac01)
+add_test(NAME backlog.mg3494.ac02 COMMAND mg_core_tests restore_difference_check ac02)
+set_tests_properties(backlog.mg3494.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "restore_difference_check: OK \\(ac01\\)" TIMEOUT 300)
+set_tests_properties(backlog.mg3494.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "restore_difference_check: OK \\(ac02\\)" TIMEOUT 300)
 # MG-1060 FR-007/FR-010: hook.mid and out.mid read only by the oracle, compared with the hand-written hook_golden.txt.
 add_test(NAME core.regen_import_oracle COMMAND ${CMAKE_COMMAND}
     "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
