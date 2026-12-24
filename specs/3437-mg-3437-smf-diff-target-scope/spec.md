@@ -46,7 +46,8 @@ planted change in another bar (expect more than 0).
 **Acceptance Scenarios**:
 
 1. **Given** a target with bad syntax, an unknown track or a track name used twice, **When** compared, **Then** the
-   command refuses with the MG-3436 code (`smf.scope.syntax`, `smf.scope.unknown_track`, `smf.scope.ambiguous_track`)
+   command refuses with the MG-3436 code (`smf.scope.syntax`, `smf.scope.unknown_track`, `smf.scope.ambiguous_track`,
+   or `smf.scope.metre` for a bar that cannot be placed because of its metre)
    under the command's validation prefix and prints no counts.
 2. **Given** two files with different ticks per quarter note, **When** compared with a target, **Then** the command
    refuses with a usage error naming the reason.
@@ -70,7 +71,7 @@ planted change in another bar (expect more than 0).
 - **FR-003**: A note is inside the cell when it is on the target track and its note-on lies in the target bars of its
   own file.
 - **FR-004**: Bad targets MUST be refused with the MG-3436 codes under the `studio.validation.` prefix (for example
-  `studio.validation.smf.scope.unknown_track`), and files with different ticks per quarter note with
+  `studio.validation.smf.scope.unknown_track`), or a bar that cannot be placed because of its metre (`smf.scope.metre`), and files with different ticks per quarter note with
   `studio.usage.target`; nothing else is printed.
 - **FR-005**: Without `--target`, every existing field and value is unchanged.
 - **FR-006**: The command catalogue and help name the new option.
