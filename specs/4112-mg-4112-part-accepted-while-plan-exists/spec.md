@@ -32,7 +32,8 @@ same cause."
   counts as the same plan as the stored one it becomes with the first change of the music, so such a song is asked a plan
   question only when the plans really differ. Text that cannot be read as a plan is compared as text.
 - Q: Does locking bars take a song off its plan? → A: No (MG-3933). A changed plan can be applied afterwards without
-  `--replace` when it leaves the locked bars as they are; a plan that would change them is refused with the lock named.
+  `--replace` when it leaves the locked bars as they are, the song's plan is attached, no note was edited by hand and no words are
+  fitted to the melody; a plan that would change them is refused with the lock named.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,7 +172,8 @@ file: lock bars, make two edits in two drafts from the same version, merge both;
 - **FR-009**: For a song that has its plan only as text (opened from a project file), that text MUST count as its plan in the
   plan question.
 - **FR-010**: Locking bars MUST leave the plan attached. Applying a changed plan that leaves the locked bars as they are MUST
-  succeed without `--replace` when the song's plan is attached and no note was edited by hand; one that would change them MUST be refused with the lock named and nothing written.
+  succeed without `--replace` when the song's plan is attached, no note was edited by hand and no words are fitted to the melody (MG-4123); one that would
+  change them MUST be refused with the lock named and nothing written.
 
 ### Key Entities
 
