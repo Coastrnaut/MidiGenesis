@@ -35,7 +35,7 @@ function(lead_pat out name shift)
     endforeach()
     set(${out} "PAT ${name} LEAD len=0.9\nG x.x. x.xx x... x.x. :${_names}\n" PARENT_SCOPE)
 endfunction()
-set(_letters C C# D D# E F F# G G# A A# B)
+set(_letters C "C#" D "D#" E F "F#" G "G#" A "A#" B)
 function(export name text)
     file(WRITE "${WORK}/${name}.mgchart" "${text}")
     execute_process(COMMAND "${MG}" midi-export "${WORK}/${name}.mgchart" --dialect funk --out "${WORK}/${name}.mid" --occurrences "${WORK}/${name}.json"

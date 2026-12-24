@@ -43,7 +43,7 @@ const std::vector<int> kPhrase = {60, 62, 64, 65, 67, 65, 64, 62, 60, 67, 72, 71
 
 Track trackOf(const std::string& name, TrackRole role, const std::vector<int>& pitches, StableId& id) {
     Track t;
-    t.id = static_cast<int>(id);
+    t.id = static_cast<int>(id++);  // track and note ids share one id space (score.duplicate_id)
     t.name = name;
     t.role = role;
     for (std::size_t i = 0; i < pitches.size(); ++i) {
