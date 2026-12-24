@@ -26,5 +26,5 @@
 
 - [x] All functional requirements have clear acceptance criteria - FR-001 to FR-004 US1, FR-010 US2, FR-008 and FR-009 US3, FR-005 to FR-007 US4, FR-011 edge case
 - [x] User scenarios cover primary flows - sending, checking, replaying
-- [ ] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2, SC-004 US3, SC-003 US4 (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: reopened: ticked too early, the build-and-run task is open and no run of its tests is named)
+- [x] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2, SC-004 US3, SC-003 US4 (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: reopened: ticked too early, the build-and-run task is open and no run of its tests is named) -> right, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log, core.prompt_directives_text #4610, core.prompt_voicing_text #4609, core.prompt_kit #4604, core.prompt_kit_plan #4605, core.plan_prompt_version_pinned #4608 passed; the four plants of SC-005 are cases inside them
 - [x] No implementation details leak into specification - `plan.kit.unrealised` is a public finding code
