@@ -30,11 +30,13 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/role_model_change.h"
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
@@ -209,6 +211,7 @@ private slots:
     void approveStopsWhenAnEditIsRefused_data();
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
+    void modelChangeShownBeforeSend();               // MG-4558
 };
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
@@ -1184,6 +1187,100 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY(inRecord);
     QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
     QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
+}
+
+// MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock
+// profile with model "mock-model", the second by the offline engines, the third by the model the session now uses, the
+// others none. Start with the mock remote (model "mock-model-2") shows one line for each of the first two, in role order,
+// equal to the program's own model change lines; the lines are in the status and in the session record already when the
+// provider receives request 1, and the start goes on without a question. Before Start nothing is recorded or sent; the
+// offline route names nothing.
+void TestComposerSession::modelChangeShownBeforeSend() {
+    QTemporaryDir dir, consent;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path(), "Model change").ok());
+    doc.loadSong(planSong(), "load");
+    std::vector<std::string> roles;  // the session's provider roles, in order
+    for (const auto& r : orch::defaultSessionRoles())
+        if (const auto* profile = orch::findRoleProfile(r); profile && profile->mayUseProvider) roles.push_back(r);
+    QVERIFY(roles.size() >= 3);
+    const std::vector<std::pair<std::string, std::string>> madeBy{{"mock", "mock-model"}, {"offline", "native"}, {"mock", "mock-model-2"}};
+    std::vector<orch::ProposalDetail> stored;
+    for (std::size_t i = 0; i < madeBy.size(); ++i) {
+        ws::WorkspaceService* svc = doc.workspaceService();
+        QVERIFY(svc && doc.bridge());
+        Composition music = doc.comp();
+        music.tracks[0].notes[0].velocity = static_cast<decltype(music.tracks[0].notes[0].velocity)>(70 + i);
+        auto env = ws::envelopeWithScore(doc.bridge()->head().envelope, music, "earlier draft");
+        QVERIFY(env.ok());
+        auto saved = ws::saveCandidate(*svc, doc.bridge()->head(), "session/earlier-" + std::to_string(i), env.value(), roles[i], "earlier draft",
+                                       "earlier session proposal", ws::ProviderRef{madeBy[i].first, madeBy[i].second});
+        QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+        orch::ProposalDetail d;
+        d.role = roles[i];
+        d.providerProfile = madeBy[i].first;
+        d.model = madeBy[i].second;
+        stored.push_back(d);
+    }
+    std::vector<orch::RoleConfiguration> now;
+    for (const auto& r : roles) {
+        orch::RoleConfiguration c;
+        c.role = r;
+        c.providerProfile = "mock";
+        c.model = "mock-model-2";
+        now.push_back(c);
+    }
+    std::vector<std::string> expected;
+    for (const auto& c : orch::announceRoleModelChanges(roles, stored, now)) expected.push_back(c.text);
+    QCOMPARE(int(expected.size()), 2);
+    QVERIFY(expected[0].find(roles[0]) != std::string::npos && expected[1].find(roles[1]) != std::string::npos);
+
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    const auto requests = mock->requests;
+    auto request = consentRequest();
+    request.model = "mock-model-2";
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock, request] { return ComposerSessionPanel::ProviderAccess{mock, request, {}}; });
+    int asked = 0;
+    p.setConsent(&store, [&](const qt::ConsentRequest&) {
+        ++asked;
+        return qt::ConsentScope::Session;
+    });
+    p.providerCheck()->setChecked(true);
+    p.toolsCheck()->setChecked(false);
+    p.toolTurnsBox()->setValue(orch::kDefaultRoleToolTurns);
+    // second KILL case: nothing is recorded or sent before Start
+    QVERIFY(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).isEmpty());
+    QCOMPARE(requests->load(), 0);
+    QString shownAtFirst;
+    std::vector<std::string> recordedAtFirst;
+    mock->during = [&](int n, bool) {
+        if (n != 1) return;
+        shownAtFirst = p.statusText();
+        auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).toStdString());
+        if (rec.ok()) recordedAtFirst = rec.value().modelChanges;
+    };
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    QVERIFY(requests->load() >= 1);
+    QCOMPARE(asked, 1);  // only the consent question: the change is shown, not asked
+    QCOMPARE(p.service()->modelChangeLines(), expected);
+    for (const auto& line : expected) QVERIFY2(shownAtFirst.contains(QString::fromStdString(line)), qPrintable(shownAtFirst));
+    QCOMPARE(recordedAtFirst, expected);  // recorded before request 1 reached the provider
+    auto rec = ws::parseSessionRecord(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).toStdString());
+    QVERIFY(rec.ok() && rec.value().modelChanges == expected);
+    QCOMPARE(p.coordinator()->usage().providerCalls, requests->load());
+
+    // the offline route names nothing and sends nothing
+    ComposerSessionPanel offline(&doc);
+    offline.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    const int before = requests->load();
+    QVERIFY(offline.startFromPlan());
+    WAIT_IDLE(offline);
+    QVERIFY(offline.service()->modelChangeLines().empty());
+    QCOMPARE(requests->load(), before);
 }
 
 MG_QTEST_MAIN(test_composer_session, TestComposerSession)
