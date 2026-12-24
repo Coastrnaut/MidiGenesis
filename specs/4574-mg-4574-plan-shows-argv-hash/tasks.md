@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `cli.factory_plan_argv` and `cli.factory_argv_mismatch` in tests/cli/CMakeLists.txt beside `cli.factory_cli_route` (MG_WS_EXE, MG_FAKE_CLAUDE, offscreen)
+- [X] T001 (log: MidiGenesis-tmp/t1-build-logs/4462-t2.log, both passed) Register `cli.factory_plan_argv` and `cli.factory_argv_mismatch` in tests/cli/CMakeLists.txt beside `cli.factory_cli_route` (MG_WS_EXE, MG_FAKE_CLAUDE, offscreen)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Move the argv hash into mg_core as `cliArgvSha256` in src/ai/provider/claude_cli_args.cpp (declared in include/midigenesis/ai/claude_cli.h), same bytes ("SHA-256 over the arguments joined by NUL"); src/qt/claude_cli_provider.cpp:17-23 calls it; existing cell-record tests unchanged
+- [X] T002 (log: 4462-t2.log) Move the argv hash into mg_core as `cliArgvSha256` in src/ai/provider/claude_cli_args.cpp (declared in include/midigenesis/ai/claude_cli.h), same bytes ("SHA-256 over the arguments joined by NUL"); src/qt/claude_cli_provider.cpp:17-23 calls it; existing cell-record tests unchanged
 
 ## Phase 3: User Story 1 - The person approves the command line too (P1)
 
-- [ ] T003 [US1] Red test tests/cli/factory/test_factory_plan_argv.cpp: `midigenesis_ws factory plan` on a 2-cell pool with a cli arm shows `argv_sha256 <64 hex>` per cell and cell 1's command line; a plan with effort medium gives other hashes and another plan hash; the label's flags field is cell 1's hash; a mock arm shows `argv_sha256 -`
-- [ ] T004 [US1] In src/ai/factory/factory_run.cpp (pin rows, :394) build each cli cell's `CliInvocation` and store `argv_sha256` ("64 hex chars, or `-` for a mock arm") and cell 1's `argv` in run.json; include both in `planSha256`; set `label["flags"]` (:1779)
-- [ ] T005 [US1] Print the cell lines and cell 1's command line in src/cli/factory_batch_cli.cpp:613-617 exactly as contracts/plan-output.md
+- [X] T003 [US1] (logs: 4462-t2.log; red with planted-4574-not-pinned, spec-handover/4574-plants-run-2026-12-24/round-B.txt) Red test tests/cli/factory/test_factory_plan_argv.cpp: `midigenesis_ws factory plan` on a 2-cell pool with a cli arm shows `argv_sha256 <64 hex>` per cell and cell 1's command line; a plan with effort medium gives other hashes and another plan hash; the label's flags field is cell 1's hash; a mock arm shows `argv_sha256 -`
+- [X] T004 [US1] (log: 4462-t2.log; a cli arm whose command line cannot be made is planned with an empty hash and argv_error, as test_factory_panel needs) In src/ai/factory/factory_run.cpp (pin rows, :394) build each cli cell's `CliInvocation` and store `argv_sha256` ("64 hex chars, or `-` for a mock arm") and cell 1's `argv` in run.json; include both in `planSha256`; set `label["flags"]` (:1779)
+- [X] T005 [US1] (log: 4462-t2.log) Print the cell lines and cell 1's command line in src/cli/factory_batch_cli.cpp:613-617 exactly as contracts/plan-output.md
 
 ## Phase 4: User Story 2 - A send with another command line is refused (P1)
 
-- [ ] T006 [US2] Red test tests/cli/factory/test_factory_argv_mismatch.cpp: plan, consent, then the test sets the fake program's route's test-only argument change (one extra argument, only with `--fake-claude`; help and flags unchanged): exit 4, `factory.argv_mismatch`, 0 starts of the fake; kill and run again: the same; no argument change: 1 start and the record's `argv_sha256` equals the plan's; an old run.json without argv hashes: `factory.plan_without_argv`, 0 starts; `factory rerun --cell 1` with the argument change: the same refusal (spec Edge Cases)
-- [ ] T007 [US2] Pass the planned hash with the request to the route and compare it in `beforeStart` in src/qt/factory_cli_route.cpp:50-54 (`cliArgvSha256(args)`); return `factory.argv_mismatch` with the contract's message
-- [ ] T008 [US2] Map `factory.argv_mismatch` to a pause in src/ai/factory/factory_run.cpp and refuse a cli run.json without `argv_sha256` with `factory.plan_without_argv` before `resolve` (:839)
-- [ ] T009 [US2] Extend tests/core_standalone/factory_run_check.cpp: a planted route whose argv hash differs gives 0 sends and the pause
+- [X] T006 [US2] (logs: 4462-t2.log cli.factory_argv_mismatch passed, written as the mismatch mode of tests/cli/factory/test_factory_plan_argv.cpp; red with planted-4574-no-send-check, round-A.txt) Red test tests/cli/factory/test_factory_argv_mismatch.cpp: plan, consent, then the test sets the fake program's route's test-only argument change (one extra argument, only with `--fake-claude`; help and flags unchanged): exit 4, `factory.argv_mismatch`, 0 starts of the fake; kill and run again: the same; no argument change: 1 start and the record's `argv_sha256` equals the plan's; an old run.json without argv hashes: `factory.plan_without_argv`, 0 starts; `factory rerun --cell 1` with the argument change: the same refusal (spec Edge Cases)
+- [X] T007 [US2] (log: 4462-t2.log) Pass the planned hash with the request to the route and compare it in `beforeStart` in src/qt/factory_cli_route.cpp:50-54 (`cliArgvSha256(args)`); return `factory.argv_mismatch` with the contract's message
+- [X] T008 [US2] (log: 4462-t2.log) Map `factory.argv_mismatch` to a pause in src/ai/factory/factory_run.cpp and refuse a cli run.json without `argv_sha256` with `factory.plan_without_argv` before `resolve` (:839)
+- [X] T009 [US2] (log: 4462-t2.log core.factory_run passed) Extend tests/core_standalone/factory_run_check.cpp: a planted route whose argv hash differs gives 0 sends and the pause
 
 ## Phase 5: Polish
 
-- [ ] T010 [P] Paragraph (FR-007) in docs/cli/README.md, section "Song factory (MG-3656)"; `docs.factory_plan_argv_text` (new)
+- [X] T010 [P] (log: t1.log docs.factory_plan_argv_text passed) Paragraph (FR-007) in docs/cli/README.md, section "Song factory (MG-3656)"; `docs.factory_plan_argv_text` (new)
 - [ ] T011 Run the targeted tests and `cli.factory_cli_route`, `cli.factory_cli_effort`, `cli.factory_auto_usage`, `core.factory_run` (request bytes and mock runs unchanged, FR-006)
 
 ## Dependencies
