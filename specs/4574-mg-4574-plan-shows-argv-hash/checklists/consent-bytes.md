@@ -16,27 +16,27 @@
 ## Requirement Consistency
 
 - [x] CHK005 - Does the plan-time assumption about supported flags agree with the send-time program check (MG-4116, MG-3915)? [Consistency, Spec §Assumptions] (reader a718, 2026-12-24: right)
-- [ ] CHK006 - Does the mismatch pause agree with the consent-stale pause (approve again, nothing resent)? [Consistency, Spec §FR-003, Clarifications]
+- [x] CHK006 - Does the mismatch pause agree with the consent-stale pause (approve again, nothing resent)? [Consistency, Spec §FR-003, Clarifications] (reader a718, 2026-12-24: right)
 - [x] CHK007 - Is the existing text check (MG-3719) kept beside the new one? [Consistency, Spec §FR-006, Plan §Same place] (reader a718, 2026-12-24: right)
 
 ## Scenario and Edge Case Coverage
 
 - [x] CHK008 - Are mock arms, old run folders, reruns and per-cell system texts covered? [Coverage, Spec §Edge Cases] (reader a718, 2026-12-24: right)
-- [ ] CHK009 - Is the case covered where only the model alias's flags change after consent? [Edge Case, Spec §US2]
+- [x] CHK009 - Is the case covered where only the model alias's flags change after consent? [Edge Case, Spec §US2] (reader a718, 2026-12-24: right)
 - [x] CHK010 - Is a kill after a refusal covered, with no start? [Recovery, Spec §User paths] (reader a718, 2026-12-24: right)
 
 ## User paths (B13.6)
 
 - [x] CHK011 - Do both user paths run the real binary? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
-- [x] CHK012 - Does each path's INPUT show the fault, with a NOT control? [Coverage, Spec §User paths] (reader a718, 2026-12-24: right)
+- [ ] CHK012 - Does each path's INPUT show the fault, with a NOT control? [Coverage, Spec §User paths]
 - [x] CHK013 - Is "KILL: not paid" justified for the plan path? [Clarity, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK014 - Does each FR and SC name its test and where it runs? [Traceability, Spec §Tests and planted faults]
+- [x] CHK014 - Does each FR and SC name its test and where it runs? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 
 ## Dependencies and promise texts
 
 - [x] CHK015 - Is decision 201 (approve the exact recorded plan once) named as the reason? [Dependency, Spec §US1] (reader a718, 2026-12-24: right)
-- [ ] CHK016 - Are promise texts listed for converge with their test? [Traceability, Spec §Assumptions]
-- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap]
+- [x] CHK016 - Are promise texts listed for converge with their test? [Traceability, Spec §Assumptions] (reader a718, 2026-12-24: right)
+- [x] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap] (reader a718, 2026-12-24: right)
 
 ## Notes
 
