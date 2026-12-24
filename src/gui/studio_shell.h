@@ -26,7 +26,6 @@
 #include "midigenesis/shell/responsive.h"
 #include "midigenesis/shell/view_history.h"
 #include "midigenesis/shell/view_session.h"
-#include "midigenesis/shell/synced_open_notice.h"
 #include "midigenesis/shell/aux_windows.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
@@ -342,7 +341,6 @@ private:
     // periodic save. Kept in this window only.
     std::optional<mg::shell::ViewSession> refusedView_;
     // MG-1315: songs warned about for their place (synchronised folder, network share) in this session; never stored.
-    mg::shell::SyncedOpenNotices syncedOpen_;
     void noticeSyncedLocation();
     void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();

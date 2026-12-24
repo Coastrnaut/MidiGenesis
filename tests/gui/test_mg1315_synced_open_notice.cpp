@@ -9,6 +9,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <memory>
 #include <QtTest>
 
 #include "document.h"
@@ -65,47 +66,32 @@ void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
     const QString a = d.filePath("OneDrive/Songs/A.mgworkspace");
     const QString b = d.filePath("Dropbox/B.mgworkspace");
     const QString c = d.filePath("Local/C.mgworkspace");
-    QVERIFY(QDir().mkpath(b) && QDir().mkpath(c));  // the song folders exist, as the open dialog gives them
-    const auto attach = [](MainWindow& win, const QString& dir, const QString& title) {
-        const auto st = win.document()->attachWorkspace(dir, title);
-        if (!st.ok()) qWarning("attach %s: %s", qPrintable(title), st.error().message.c_str());
-        return st.ok();
+    // Each studio window opens one song (File > Open song folder opens it in a window of its own); the memory of warned
+    // songs is the studio session's, across its windows.
+    const auto open = [&](const QString& song) {
+        auto w = std::make_unique<MainWindow>(opts(d.path(), song));
+        w->resize(1200, 800);
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) qWarning("the window did not open");
+        settle();
+        return w;
     };
-    MainWindow w(opts(d.path(), a));  // song A is the first song of the window
-    w.resize(1200, 800);
-    w.show();
-    QVERIFY(QTest::qWaitForWindowExposed(&w));
-    settle();
-    QVERIFY(w.document()->attached());
-    auto notes = locationNotices(w);
+    auto wa = open(a);
+    QVERIFY(wa->document()->attached());
+    auto notes = locationNotices(*wa);
     QCOMPARE(int(notes.size()), 1);
     const shell::Notice first = notes[0];
     QVERIFY(first.severity == shell::Severity::Warning);
     QCOMPARE(first.count, std::uint64_t(1));
     QVERIFY2(first.happened.find("'OneDrive' is a synchronised folder") != std::string::npos, first.happened.c_str());
     // It names the File menu action that exists.
-    auto* exportAction = w.findChild<QAction*>(QStringLiteral("actionExportArchive"));
+    auto* exportAction = wa->findChild<QAction*>(QStringLiteral("actionExportArchive"));
     QVERIFY(exportAction);
     QVERIFY2(first.safe.find(plain(exportAction->text()).toStdString()) != std::string::npos, first.safe.c_str());
     QCOMPARE(int(first.actions.size()), 1);
     QCOMPARE(QString::fromStdString(first.actions[0].label), plain(exportAction->text()));
     // The banner shows it (the studio's notice center), and the song opened (nothing blocked).
-    QVERIFY(w.studioShell()->notifications()->center().banner().has_value());
-
-    // A opened again: no second post (repeat count stays 1).
-    QVERIFY(attach(w, c, QStringLiteral("C")));
-    settle();
-    QVERIFY(attach(w, a, QStringLiteral("A")));
-    settle();
-    notes = locationNotices(w);
-    QCOMPARE(int(notes.size()), 1);
-    QCOMPARE(notes[0].count, std::uint64_t(1));
-    // B gets its own warning; the local song C none.
-    QVERIFY(attach(w, b, QStringLiteral("B")));
-    settle();
-    notes = locationNotices(w);
-    QCOMPARE(int(notes.size()), 2);
-    for (const auto& n : notes) QCOMPARE(n.count, std::uint64_t(1));
+    QVERIFY(wa->studioShell()->notifications()->center().banner().has_value());
 
     // The notice's action runs File > Export Portable Archive... (its own dialog is closed without a target).
     QSignalSpy triggered(exportAction, &QAction::triggered);
@@ -114,10 +100,31 @@ void TestMg1315SyncedOpenNotice::warnedOncePerSongPerSession() {
         if (QWidget* m = QApplication::activeModalWidget()) m->close();
     });
     closer.start(200);
-    w.studioShell()->notifications()->runAction(QStringLiteral("exportArchive"), notes[0].id);
+    wa->studioShell()->notifications()->runAction(QStringLiteral("exportArchive"), first.id);
     closer.stop();
     QCOMPARE(triggered.count(), 1);
-    w.close();
+    wa->close();
+    wa.reset();
+
+    // The local song C: no warning. A opened again in this session: no second warning.
+    auto wc = open(c);
+    QVERIFY(wc->document()->attached());
+    QCOMPARE(int(locationNotices(*wc).size()), 0);
+    wc->close();
+    wc.reset();
+    auto wa2 = open(a);
+    QVERIFY(wa2->document()->attached());
+    QCOMPARE(int(locationNotices(*wa2).size()), 0);
+    wa2->close();
+    wa2.reset();
+    // B gets its own warning, naming its folder.
+    auto wb = open(b);
+    QVERIFY(wb->document()->attached());
+    notes = locationNotices(*wb);
+    QCOMPARE(int(notes.size()), 1);
+    QCOMPARE(notes[0].count, std::uint64_t(1));
+    QVERIFY2(notes[0].happened.find("'Dropbox' is a synchronised folder") != std::string::npos, notes[0].happened.c_str());
+    wb->close();
 }
 
 MG_QTEST_MAIN(test_mg1315_synced_open_notice, TestMg1315SyncedOpenNotice)

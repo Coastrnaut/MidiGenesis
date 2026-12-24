@@ -1,5 +1,7 @@
 #include "studio_shell.h"
 
+#include "midigenesis/shell/synced_open_notice.h"
+
 #include "marked_tabs.h"
 #include "ai_verb_panel.h"
 #include "brief_editor.h"
@@ -2583,10 +2585,18 @@ bool StudioShell::restoreViewSession() {
     return applied;
 }
 
+namespace {
+// MG-1315: the songs warned about in this studio session (this process, every window); kept in memory only, never stored.
+mg::shell::SyncedOpenNotices& syncedOpenThisSession() {
+    static mg::shell::SyncedOpenNotices warned;
+    return warned;
+}
+}  // namespace
+
 void StudioShell::noticeSyncedLocation() {
     StudioDocument* doc = w_->document();
     if (!notifications_ || !doc || !doc->attached()) return;  // a classic .mgproj file is never warned about
-    if (auto n = syncedOpen_.onOpened(doc->workspaceFolder().toStdString(), true)) notifications_->center().post(std::move(*n));
+    if (auto n = syncedOpenThisSession().onOpened(doc->workspaceFolder().toStdString(), true)) notifications_->center().post(std::move(*n));
 }
 
 void StudioShell::showViewNotSaved(const shell::ViewSession& v, const std::string& code) {
