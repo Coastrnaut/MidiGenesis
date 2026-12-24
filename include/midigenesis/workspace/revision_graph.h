@@ -54,6 +54,10 @@ public:
     bool isAncestor(const RevisionId& a, const RevisionId& b) const;
     // The common ancestor with the highest sequence; nullopt when none or when a node is absent.
     std::optional<RevisionId> nearestCommonAncestor(const RevisionId& a, const RevisionId& b) const;
+    // MG-1642: every candidate merge base - a common ancestor that is not an ancestor of another common ancestor - in
+    // ascending sequence (a criss-cross history gives two); empty when unrelated or a node is absent. With one base it
+    // equals nearestCommonAncestor.
+    std::vector<RevisionId> mergeBases(const RevisionId& a, const RevisionId& b) const;
     // Structural findings in a deterministic order; never modifies anything.
     GraphReport check() const;
 

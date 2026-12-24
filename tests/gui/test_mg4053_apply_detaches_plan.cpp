@@ -1,6 +1,6 @@
 // MG-4053: a detached plan stays detached after a kept candidate is applied. The person's way, offscreen, no provider and no
 // network: a song workspace in a temporary folder, the composer workbench loads a plan (attached), a kept candidate is
-// applied from the studio's kept candidates list, and the workbench is read. Planted fault (MG_PLANT_MG4053, scratch
+// applied from the studio's kept candidates list, and the workbench is read. Planted fault (the MG-4053 plant, scratch
 // patch): the applied version keeps the plan text, so the workbench offers the old plan's proposals and these slots fail.
 #include "mg_test_main.h"
 #include <QPlainTextEdit>

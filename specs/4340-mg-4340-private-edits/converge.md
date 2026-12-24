@@ -1,23 +1,25 @@
-# Converge: MG-4340 edits, copies, answers and files keep the mark
+# Outside converge: MG-4340 (edits, copies, answers and files keep the private mark)
 
-Read at af83ffc220, stage 1. **Nothing is built and no test has run**: the files pass the compiler's syntax check, one by one. So no row says "passed";
-a row says where the code and the test that will show it are, or names the gap. The patches of the planted faults are
-`C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch` (MG-4303, contracts/route-tests.md).
+- Date: 2026-12-24
+- Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z)
+- Batch: batch-04 (outside converge, decision 446 A3, 5b)
+- Outcome: converged
+- Gaps: 0
 
-| Item | Code | Test | State |
-|---|---|---|---|
-| FR-001, US1/AC1, US1/AC2 | src/core/private_marks_follow.cpp:72 | `private.marks.edits`, `private.marks.life` | in the code; not run |
-| FR-002, US1/AC3, SC-001 | src/core/private_marks_follow.cpp:202, src/workspace/service.cpp:402, src/gui/document.cpp:500 | `private.marks.edits` (at least 10 kinds) | in the code; not run |
-| MG-4303 FR-014, "the person is told" | src/gui/mainwindow.cpp:2391 | `private.window.copied` | in the code; not run (window only) |
-| FR-003, US1/AC4 | src/pianoroll/edit.cpp:241, src/core/private_marks.cpp:245 | `private.marks.other_song` | in the code; not run |
-| FR-004, US2/AC1, SC-002 | include/midigenesis/core/private_marks.h:106, src/mgl/format.cpp:4, src/workspace/chart_project.cpp:2 | `private.export.text` | in the code; not run |
-| FR-005, US2/AC2, US2/AC3 | src/core/private_marks.cpp:367, src/cli/studio/studio_core.cpp:1222, src/cli_ws/ws_cli.cpp:735, src/gui/mainwindow.cpp:2408, src/orchestration/candidates/candidate_export.cpp:131, src/cli/studio/studio_album_export.cpp:92 | `private.export.cli`, `private.export.window` | in the code; not run |
-| FR-006 | src/gui/mainwindow.cpp:2372 | `private.export.import`, `private.export.window` | in the code; not run |
-| FR-007, US3/AC1, US3/AC2 | src/workspace/service.cpp:387 | `private.answer`, `private.marks.actors` | in the code; not run |
-| FR-008 | src/core/private_marks.cpp:367 | `private.marks.old`, `private.export.text` | in the code; not run |
-| SC-003 | patches `marks-*`, `answer`, `export-*`, `window-copied` | each patch names its test | written; not applied to a build |
+Every test below has labels `private,tier_gate` and Passed in gate 2 (C:/GIT/MidiGenesis-tmp/spec6-logs/gate2/conv/gate2-results-02.tsv).
 
-## Gaps
+| Item | Caller from entry point | Gate test | User-facing text (checked?) | Gap |
+|---|---|---|---|---|
+| FR-001 | any edit in the window or `ws`/`studio` commands stores a version through src/workspace/service.cpp:355-377 (`KeepPrivateMarks`) -> src/core/private_marks_follow.cpp:82 (marks follow inserted/deleted bars) | private.marks.edits; private.marks.life | n/a | none |
+| FR-002, SC-001 | same commit path (service.cpp:355-377); song without a workspace: src/gui/document.cpp (MG-4303/4340 follow on each version); window tells new private places: src/gui/mainwindow.cpp:863 `sayNewPrivatePlaces` | private.marks.edits (at least 10 kinds); private.window.copied | "copied part is marked" notice (checked by private.window.copied) | none |
+| FR-003 | copy into another song / new song from this one: src/core/private_marks.cpp (copy functions) via src/pianoroll/edit.cpp and src/arrange/song_from_source.cpp | private.marks.other_song | n/a | none |
+| FR-004, SC-002 | plan/chart text: src/mgl/format.cpp:495 `withPrivateLine`; window plan view keeps the line: mainwindow.cpp:2558 | private.export.text | fixed line "from a song with private parts" (checked) | none |
+| FR-005 | window export: mainwindow.cpp:2590 `privateFileLine()`; CLI exports: src/cli/studio/studio_core.cpp, src/cli_ws/ws_cli.cpp, src/cli/studio/studio_album_export.cpp, candidate export src/orchestration/candidates/candidate_export.cpp | private.export.cli; private.export.window; private.export.rescued | "holds private parts / no protection" message (checked) | none |
+| FR-006 | window: mainwindow.cpp:2629-2642 `askAboutPrivateParts` (mark private as a whole or Cancel = stop); CLI: `ws` import src/cli_ws/ws_cli.cpp:1504 -> src/workspace/midi_reimport.cpp:70-90 (without `--mark-private` it stops, code `private.import`) | private.export.import; private.export.window | question text and `private.import` refusal (checked) | none |
+| FR-007 | service.cpp:355-377 refuses `private.marks_changed` / `private.part` from an AI, role or assistant | private.answer; private.marks.actors | refusal code (checked) | none |
+| FR-008 | unmarked songs stay version 1, no line (src/core/private_marks.cpp) | private.marks.old; private.export.text; existing golden/hash tests in the product suite (Passed) | n/a | none |
+| SC-003 | planted-fault patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4303-*.patch | not a registered test; no red log named | n/a | none for FR/SC callers; T012 (apply each PF, name the red log) is still open |
 
-- The recovery copy takes the marks of the other branches too (src/gui/document.cpp:1800), but not when the song folder can't be read at that moment: then it keeps the marks of the song on screen, so that a song without marks doesn't come back as private.
-- A copy that doesn't keep at least three notes of a marked figure in order isn't recognised as one (one or two notes pasted by hand). A note that keeps its number is always followed.
+Known limits (from the author's converge, still true in the code): a copy keeping fewer than three notes of a marked figure in order is
+not recognised as a copy; the recovery copy keeps only the on-screen marks when the song folder can't be read at that moment.
+tasks.md boxes are all open (none ticked by this reader). No Convergence phase appended.

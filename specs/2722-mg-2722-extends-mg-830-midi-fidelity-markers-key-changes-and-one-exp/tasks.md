@@ -30,3 +30,7 @@
 ## Dependencies
 
 T001 first; T002 before T003-T004; T005-T007 independent of US1; T008 last. MVP: US1.
+
+## Phase 5: Convergence
+
+- [ ] T009 Allocate a new id for each split item (lock guard by event identity, test backlog.r8_449.ac01; unresolved note matches in the merge report, ac02; AI mark on the production song.mid route; every MIDI export surface compared) and narrow MG-2722's ledger acceptance to the built part per SC-003 (partial)

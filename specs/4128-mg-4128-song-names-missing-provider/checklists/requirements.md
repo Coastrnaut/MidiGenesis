@@ -9,7 +9,7 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) (reader W 2026-12-23: the FR-009 clarification named internal functions; now "a safety line without a test", the names in converge.md; the Background's source lines cite the confirmed fault; for the reader) -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [ ] No implementation details (languages, frameworks, APIs) (reader W 2026-12-23: the FR-009 clarification named internal functions; now "a safety line without a test", the names in converge.md; the Background's source lines cite the confirmed fault; for the reader) -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look (reader ae11, 2026-12-23: still wrong; FR-009 and its clarification cut to behaviour, the code notes moved to plan.md; for a second look)
 - [x] Focused on user value and business needs (met: why-this-priority for all three stories)
 - [x] Written for non-technical stakeholders (met: plain wording)
 - [x] All mandatory sections completed (met: all mandatory sections present)
@@ -30,7 +30,7 @@ Each item was judged on its own; the note names the section that meets it.
 - [x] All functional requirements have clear acceptance criteria (met: FR-001..009 map to scenarios)
 - [x] User scenarios cover primary flows (met: three stories cover the flows)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..005 measurable)
-- [ ] No implementation details leak into specification (reader W 2026-12-23: as above; command and notice names are product-facing; for the reader) -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look
+- [ ] No implementation details leak into specification (reader W 2026-12-23: as above; command and notice names are product-facing; for the reader) -> wrong on reader OO at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-oo-gate1.md); the text is repaired by its builder (a7d59 on fix/small-waiting or a612), then a second look (reader ae11, 2026-12-23: still wrong; repaired as the first box, for a second look)
 
 ## Notes
 

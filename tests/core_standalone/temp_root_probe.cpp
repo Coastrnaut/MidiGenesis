@@ -8,6 +8,7 @@
 //   temp_root_probe parent <file>   starts "hold <file>" as a child, then ends at once
 //   temp_root_probe hold <file>     makes <file>.ready and runs until <file> exists (at most a minute)
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -43,6 +44,11 @@ int start(const std::string& runner, const std::string& arguments, bool wait) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(temp_root_probe, int argc, char** argv) {
+#ifdef SIGPIPE
+    // core.test_temp_root starts eight runs at once in one execute_process, which pipes each run's output into the next.
+    // A run whose reader has already ended must end with its own result, as on Windows, not be killed by SIGPIPE.
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
     const std::string mode = argc > 1 ? argv[1] : "";
     const std::string value = argc > 2 ? argv[2] : "0";
     if (mode == "plain") return 0;

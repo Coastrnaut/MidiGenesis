@@ -44,8 +44,16 @@ struct ModelMetadata {
     bool effortKnown = false;            // the metadata says whether effort is supported
     bool effortSupported = false;
     std::vector<std::string> effortLevels;  // supported levels (low..max) when known
+    // MG-1362: the provider's scheduled retirement (UTC calendar date YYYY-MM-DD, empty = not stated), the model's state
+    // ("deprecated" | "retired" | empty for active or not stated) and the stored date a refresh replaced (empty = none).
+    // Each is written to the snapshot only when set, so snapshots from before read and write back unchanged.
+    std::string retiresOn;
+    std::string lifecycle;
+    std::string previousRetiresOn;
 };
 ModelMetadata metadataFromListedModel(const ListedClaudeModel& m);
+// MG-1362: the UTC calendar date (YYYY-MM-DD) of UTC seconds; empty for 0 or less.
+std::string utcDateOf(std::int64_t epochSeconds);
 // MG-589 helper: a local OpenAI-compatible model with the context length the server reports (0 = unknown) and optional
 // capability flags (nullopt = not reported).
 ModelMetadata metadataFromLocalModel(std::string_view modelId, std::int64_t contextTokens, std::optional<bool> toolUse = std::nullopt,
@@ -174,5 +182,15 @@ struct LimitView {
     std::string assumption;  // unknown only: "working assumption N tokens (<source label>)" or "none"
 };
 std::vector<LimitView> limitsView(const DerivedParameters& p);
+
+// MG-1362: the retirement line of the parameters screen (contracts/retirement-view.md). Rules in order: retired ->
+// not_stated -> changed -> overdue -> scheduled. `todayUtc` is YYYY-MM-DD (the panel passes the current UTC date).
+struct RetirementView {
+    std::string state;     // not_stated | scheduled | changed | overdue | retired
+    std::string date;      // YYYY-MM-DD or empty
+    std::string previous;  // YYYY-MM-DD or empty
+    std::string text;
+};
+RetirementView retirementView(const ModelMetadata& m, std::string_view todayUtc);
 
 }  // namespace mg::ai

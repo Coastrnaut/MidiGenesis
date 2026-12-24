@@ -36,34 +36,53 @@ const Pin kPins[] = {
     {"progressive_rock", 1, "8490ad3d0eba573ca2173a72b89bd2bd23e40507aa7b77a9019fb408e491bc11"}, {"progressive_rock", 7, "6d46014568c3d1cce6faa6d96ef8b760304e42ff9663498cc5b59de1ce76c52f"},
 };
 
-std::string defaultSha(const char* preset, std::uint64_t seed) {
+// MG-3844 FR-001: the pins hold for the earlier theme rule. Of these songs only the ones below have a theme statement in a
+// section below its track's entry energy; a new song leaves that statement out.
+const Pin kThemeEntryPins[] = {
+    {"techno", 1, "f3a62a14f383ffdbb813b6d32beef0896be412531a6bb3a8ad65c9941b8fde3b"},
+    {"techno", 7, "1b960dd22f2c6ea52b7bf320c4146a7456d09b94e646a7555ed0f2cd8ff0e067"},
+    {"progressive_trance", 1, "c4fb82931b420afed3cc0ea17f4a0af3d1c59636ddc67070639af8f1ec1e9791"},
+    {"progressive_trance", 7, "7ef1957ee7788f8f0d3f412c1ef2457a281e540b58ecb3b231a4e3add9de16ab"},
+};
+
+std::string defaultSha(const char* preset, std::uint64_t seed, bool earlierThemeRule) {
     ComposeRequest r;
     r.preset = preset;
     r.seed = seed;
+    r.themeBelowEntryEnergy = earlierThemeRule;
     auto c = composeSong(r);
     return c ? smfSha(c.value()) : std::string("error:") + c.error().code;
 }
 
 int printBaseline() {
-    for (const auto& p : kPins) std::printf("%s %llu %s\n", p.preset, static_cast<unsigned long long>(p.seed), defaultSha(p.preset, p.seed).c_str());
+    for (const auto& p : kPins) std::printf("%s %llu %s\n", p.preset, static_cast<unsigned long long>(p.seed), defaultSha(p.preset, p.seed, true).c_str());
     return 0;
 }
 
 int caseParity() {
+    int unexpected = 0;
     for (const auto& p : kPins) {
-        const std::string got = defaultSha(p.preset, p.seed);
+        const std::string got = defaultSha(p.preset, p.seed, true);
         if (got != p.sha) {
             std::fprintf(stderr, "parity: %s seed %llu: %s != pinned %s\n", p.preset, static_cast<unsigned long long>(p.seed), got.c_str(), p.sha);
             return 1;
+        }
+        const std::string now = defaultSha(p.preset, p.seed, false);
+        const char* expected = p.sha;
+        for (const auto& t : kThemeEntryPins)
+            if (p.preset == std::string(t.preset) && p.seed == t.seed) expected = t.sha;
+        if (now != expected) {
+            std::fprintf(stderr, "parity: %s seed %llu, new theme rule: %s\n", p.preset, static_cast<unsigned long long>(p.seed), now.c_str());
+            ++unexpected;
         }
         ComposeRequest off;  // the flag set explicitly to false takes the same route
         off.preset = p.preset;
         off.seed = p.seed;
         off.coordinatedKickBass = false;
         auto c = composeSong(off);
-        CHECK(c && smfSha(c.value()) == got);
+        CHECK(c && smfSha(c.value()) == now);
     }
-    return 0;
+    return unexpected == 0 ? 0 : 1;
 }
 
 // ---------------- swing (AC01) ----------------

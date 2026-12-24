@@ -13,8 +13,15 @@ each send, and its provider judges requests by the network settings it was built
 ### Session 2026-12-22
 
 - Q: Should any network change end a running composer run, or only one that leaves its provider with other settings? → A: Only when the stored network settings now differ from those the run's provider was built with (FR-001, FR-002).
-- Q: Which dropped routes are retired? → A: The Claude API verb route session dropped by MG-4071 for a network change, and one replaced when the route is built anew for the same reason; routes dropped for other reasons keep today's behaviour (FR-003).
+- Q: Which dropped connections are retired? → A: Retired is a Claude API connection that MG-4071 dropped, or that was replaced, because the network settings changed; one dropped for another reason behaves as today (FR-003). (Wording of reader ae11, 2026-12-23.)
 - Q: Is the composer run's stopped request resent or offered again? → A: No; it ends as cancelled (uncertain, may be charged) and the person starts a new run (FR-001).
+
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: How is a retired connection said without internal names? → A: As in the 2026-12-22 answer above, now worded by the
+  reader; FR-003, FR-004 and Edge Cases speak of a Claude API connection, not of an internal route object or function.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -55,9 +62,9 @@ prepare again; nothing is sent.
 
 - A network change written to the settings by another window (not this window's Models panel) does not end a running composer run;
   the next run and the next route read the new settings (MG-4071 FR-001). Named.
-- A running factory batch on Claude Code is not ended here (its routes are built per batch); new batches and sends are refused by
+- A running factory batch on Claude Code is not ended here (its connections are made per batch); new batches and sends are refused by
   MG-4104. Named for a later id.
-- Retiring is final for that route object; a new route is built on the next click (MG-4071).
+- A retired connection stays retired; the next click makes a new Claude API connection (MG-4071).
 - Consent is unchanged by the cancel: a grant stays as it was and the next run asks exactly as today.
 - A run on the AI song flow's own provider is not judged here: MG-4071 already cancels and drops that kept chain on a network
   change.
@@ -67,10 +74,10 @@ prepare again; nothing is sent.
 - **FR-001**: A change of the network settings in the Models panel MUST end a running composer session run whose provider was built
   with other network settings; what arrived is kept, nothing is resent.
 - **FR-002**: Equal network settings MUST NOT end a run.
-- **FR-003**: A Claude API verb route session dropped because of a network change MUST refuse every later send with
-  `route.api.retired` (message: "the AI settings changed after this Claude API route was made; nothing was sent; prepare the
-  change again").
-- **FR-004**: Retiring a route while it sends MUST cancel that send (no resend).
+- **FR-003**: A retired Claude API connection (one that MG-4071 dropped, or that was replaced, because the network settings
+  changed) MUST refuse every later send with `route.api.retired` (message: "the AI settings changed after this Claude API route
+  was made; nothing was sent; prepare the change again").
+- **FR-004**: A Claude API connection retired while it sends MUST cancel that send (no resend).
 - **FR-005**: Checks use scripted mocks only, no key and no network; a planted fault (the retire not
   honoured; the run not ended) is caught.
 

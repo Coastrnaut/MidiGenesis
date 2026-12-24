@@ -105,6 +105,7 @@ public:
         return inner_->write();
     }
     bool readOnly() const override { return inner_->readOnly(); }
+    ReadingOpener readingOpener() const override { return inner_->readingOpener(); }  // the private marks are read before each send
     Fault fault = Fault::None;
     int at = 0;
     int writes = 0;

@@ -306,6 +306,17 @@ Result<ResumeReport> PauseControl::resume(const ws::SessionId& session, const Ta
     if (!decisions.ok()) return decisions.error();
     for (const auto& d : decisions.value())
         if (fresh.value().task(d.attempt.task)) report.pendingRequests.push_back(d.attempt.id);
+    // MG-2454: the recovery point moves to the resume; the latest drafts are carried forward (none when there were none).
+    {
+        const std::string branch = fresh.value().record.branch.str();
+        auto latest = song_->latestCheckpoint(branch);
+        if (!latest.ok()) return latest.error();
+        std::optional<std::string> draft;
+        if (latest.value()) draft = latest.value()->draft;
+        auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, std::move(draft), ws::Actor::user());
+        if (!cp.ok()) return cp.error();
+        report.checkpoint = cp.value().id;
+    }
     std::vector<std::string> rq;
     for (const auto& t : report.requeued) rq.push_back(t.str());
     Json j = Json::object();

@@ -54,3 +54,7 @@ T004 (core) beside T005 (window); T011 beside any task.
 ## Strategy
 
 US1 alone already brings the paid answers back to the screen. US2 covers the harder failure.
+
+## Phase 6: Convergence
+
+- [ ] T016 Add a registered case where only refused answers were kept and the failed end itself cannot be written, and check that the window gives the reason (src/orchestration/contextual_actions.cpp, src/gui/context_action_dialog.cpp storeCandidates; tests/core_standalone/mg4400_earlier_answers_check.cpp or tests/gui/test_mg4400_earlier_answers_listed.cpp) per FR-007 (partial)

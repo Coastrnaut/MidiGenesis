@@ -45,3 +45,9 @@ T005 can be drafted beside T003-T004 (different file).
 ## Strategy
 
 One story; commit after T002, T004, T006 and T007. Split line if long (spec Clarifications Q3): T002 with a pure check is one part, T003-T006 the other.
+
+## Phase 5: Convergence
+
+- [ ] T008 Implement the section-version listing rule `sectionVersions` in src/gui/side_by_side_panel.h/.cpp (agent drafts only, not archived, fork point known, non-empty diff, every change inside the base song's section bars, stored order, olderBase) as T002 describes; nothing exists in the code at fc642405e1, per FR-002, FR-003, SC-001 (missing)
+- [ ] T009 Add the "Section" combo and "Stored versions of this section" list to the side-by-side panel, open rows by Return or double-click into the candidate roll beside the fork-point base, keep Promote off with the status "Read only. Approve this version from the proposals list.", and show "No stored versions for this section." when empty, as T003-T004 describe, per FR-001, FR-004, FR-005, FR-007, FR-008 (missing)
+- [ ] T010 Write the `sectionVersions` slot in tests/gui/test_side_by_side_panel.cpp and register `backlog.r8_271.ac01` in tests/qt/CMakeLists.txt (T005-T006), then apply PF-1..PF-6 one at a time (T007), per FR-006, SC-002, SC-003 (missing)

@@ -4,7 +4,8 @@
 // composer, MG-331 assistant and MG-363 role candidates are saved this way after validation. Two promotions:
 // (1) WorkspaceService::promoteCandidate keeps it as a named alternative (one save, see service.h);
 // (2) stagePromotion stages it as a patch against a target branch with the MG-384 three-way merge (writes nothing) and
-// commitPromotion is the person's compare-and-commit with the candidate as second parent and a `promote` decision.
+// commitPromotion is the person's compare-and-commit with the candidate as second parent and a `promote` decision; the
+// promoted version keeps the candidate's provider label (MG-2547 model credit).
 // Both verify the candidate's content against the hash the person chose. Part of mg_core: no Qt, no network.
 // MG-1240: stagePromotion also lists harmonic-interference findings (merge_conflicts.h) computed from the merge base,
 // the target and the candidate notes this merge takes, for the person to review; advisory, commitPromotion is unchanged.

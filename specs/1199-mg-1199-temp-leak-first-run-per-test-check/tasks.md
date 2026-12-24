@@ -104,3 +104,10 @@ the build token, tests through the test pool, `-j 8` below-normal; stop only pro
 ## Implementation strategy
 
 MVP = Phases 1-4 (the gate saving with the planted proof). US3 and US4 follow in the same branch before the merge.
+
+## Phase 8: Convergence
+
+- [ ] T019 Bring governance.temp_leak and governance.temp_leak_selftest into the gate (drop them from MG_GATE_FULL_GOVERNANCE in tests/gate_scope.cmake, or record an amendment that they are full-tier) per FR-003, FR-005, FR-009, SC-002 (partial)
+- [ ] T020 Reconcile the default subject list (13 in tests/cmake/MidiGenesisParamTests.cmake:70) with FR-007/SC-004 (17) through an amendment naming the removed and added subjects per FR-007 (contradicts)
+- [ ] T021 Add a self-test case where a subject ran in this invocation and failed, asserting the "cannot judge" message per FR-006 (missing)
+- [ ] T022 Record the per-test root naming (test-temp/lNN instead of test-temp/<subject name>) and the AUDIT-02380 DISPOSITION in an amendment per FR-001, FR-008 (contradicts)

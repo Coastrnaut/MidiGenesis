@@ -31,6 +31,8 @@ tests/fixtures/r6/holdout/** -text
 tests/fixtures/r6/brief-targets.schema.json text eol=lf
 # MG-665 overlap fixtures: X8 plans are byte copies of recorded evidence (sha256 in SOURCES.md); goldens compared exactly
 tests/fixtures/r6_decompile_overlap/** -text
+# MG-2304 screen fixtures: the golden holds the SHA-256 of the exact LF bytes of refs.json and ref-line.mgl
+tests/fixtures/mg2304/* -text
 # MG-659 frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text

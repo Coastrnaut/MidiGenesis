@@ -22,7 +22,7 @@ as in MG-2784.
 ## Tests (mg_qt_tests `mg4167_song_locks`)
 | Test name | Case | Checks |
 |---|---|---|
-| `backlog.mg4167.ac01` | ac01 | probe finds the writer's shared lock before and after a read-only open (POSIX; Windows skip); with `headerReadFirstForTest` the "after" answer is no lock (planted fault caught) |
+| `backlog.mg4167.ac01` | ac01 | probe finds the writer's shared lock before and after a read-only open (POSIX; Windows skip); with `headerReadFirstForTest` the "after" answer is no lock on Linux (planted fault caught); on macOS the lock is held in both orders (Apple's SQLite); Windows skips (reader aa4d, 2026-12-23) |
 | `backlog.mg4167.ac01_save` | ac01_save | Linux: both helper files kept after another program closes; the next save is read by a third program (other systems skip) |
 | `backlog.mg4167.ac02` | ac02 | the open-songs list (open, relative path, two stores, close, immutable not counted); fallback of an unopened song still works; a failed read-only open of a song open here returns the first error |
 | `backlog.mg4167.ac03` | ac03 | source check of the header magic; the close compaction's removal runs under the exclusive lock (a second connection's write is refused inside the hook) |

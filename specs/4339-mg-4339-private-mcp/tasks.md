@@ -9,20 +9,20 @@
 **Independent test**: `ctest -R "^private\.route\.r12_song"`
 
 - [ ] T001 [US1] Test `private.route.r12_song` in `tests/mcp/private_marks_mcp_check.cpp` over stdio: every tool and resource of the running list, a mark set during the connection, a song without marks; PF: one tool is left out of the check
-- [ ] T002 [US1] One question before each tool and resource, before every other check, and the list of tools without song content, in `src/mcp/protocol/server.cpp`, `include/midigenesis/mcp/server.h`, `src/mcp/resources.cpp`
-- [ ] T003 [US1] The source of the bound song's marks in `src/cli_ws/mcp_main.cpp`
-- [ ] T004 [US1] The refused attempt with its real reason in the local record in `src/mcp/protocol/server.cpp`
+- [X] T002 [US1] One question before each tool and resource, before every other check, and the list of tools without song content, in `src/mcp/protocol/server.cpp`, `include/midigenesis/mcp/server.h`, `src/mcp/resources.cpp` (reader tick02, 2026-12-24: src/mcp/protocol/server.cpp:234, :292-304, :345-352; include/midigenesis/mcp/server.h:64, :89)
+- [X] T003 [US1] The source of the bound song's marks in `src/cli_ws/mcp_main.cpp` (reader tick02, 2026-12-24: src/cli_ws/mcp_main.cpp:351; src/mcp/protocol/server.cpp:300)
+- [X] T004 [US1] The refused attempt with its real reason in the local record in `src/mcp/protocol/server.cpp` (reader tick02, 2026-12-24: src/mcp/protocol/server.cpp:347-350; private.route.r12_song Passed)
 
 ## Phase 2: User Story 2 - a plan file from a marked song isn't offered (P2)
 
 - [ ] T005 [US2] Test `private.route.r12_files` in `tests/mcp/private_marks_mcp_check.cpp`; PF: the list names the file
-- [ ] T006 [US2] The fixed line in `src/mcp/workspace.cpp` and `src/mcp/tools/workspace_tools.cpp`
+- [X] T006 [US2] The fixed line in `src/mcp/workspace.cpp` and `src/mcp/tools/workspace_tools.cpp` (reader tick02, 2026-12-24: src/mcp/workspace.cpp:157-163, :200, :233-234; private.route.r12_files Passed)
 
 ## Phase 3: Closing
 
-- [ ] T007 Run these tests and all MCP tests; name the logs here
+- [X] T007 Run these tests and all MCP tests; name the logs here (reader tick02, 2026-12-24: .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log: private.route.r12_song, r12_song_states, r12_files and 68 of 69 mcp.* Passed, mcp.export_musicxml_xsd Skipped)
 - [ ] T008 Apply each PF, run, name log and line here
-- [ ] T009 Converge: FR and SC with file and line or test
+- [X] T009 Converge: FR and SC with file and line or test (reader tick02, 2026-12-24: specs/4339-mg-4339-private-mcp/converge.md)
 
 **Dependencies**: MG-4303 first; T001 before T002; T005 before T006.
 

@@ -192,7 +192,13 @@ string(JSON _sc ERROR_VARIABLE _se2 GET "${s1}" result chord_fit tracks 0 span_c
 if(NOT src1 EQUAL 0 OR _se OR _se2 OR _sn LESS 1)
     fail("--segments: exit ${src1} segments ${_sn} (${_se}) count share '${_sc}' (${_se2})")
 endif()
-if("${ws1}" MATCHES "\"segments\"" OR "${ws1}" MATCHES "span_chord_tone_count")
+string(JSON _sg ERROR_VARIABLE _se3 GET "${s1}" result chord_fit groups melody)
+string(JSON _ss ERROR_VARIABLE _se4 GET "${s1}" result chord_fit sections)
+string(JSON _sb ERROR_VARIABLE _se5 GET "${s1}" result chord_fit tracks 0 chord_beat_changes)
+if(_se3 OR _se4 OR _se5)  # MG-2303, MG-2592
+    fail("--segments: no groups, sections or chord-beat rows (${_se3} ${_se4} ${_se5})")
+endif()
+if("${ws1}" MATCHES "\"(segments|groups|chord_beat_changes)\"" OR "${ws1}" MATCHES "span_chord_tone_count")
     fail("segments present without --segments")
 endif()
 

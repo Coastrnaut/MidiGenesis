@@ -1,3 +1,46 @@
+# Outside converge: MG-4188
+
+- date 2026-12-24
+- commit fc642405e1
+- batch batch-00
+- outcome converged
+
+Entry points. (P) `midigenesis factory post`: factory_post_cli.cpp:123 `cmdPost` -> :165 `fp::postReply`
+(factory_post.cpp:811) -> :597-603 (`checkOptions.marks = o.checkMarks`; entries only when the check reads marks and the
+chart is accepted) -> :428 `unplayedRemarks` -> chart check chart_check.cpp:463 -> :397 `unplayedCounts`
+(`isUnplayedControlCode` :400, `notesOn` :378 with copies counted once, `markedGridNames` :358 for G lines, lines sorted
+:412); printed as `note <code>: ...` factory_post_cli.cpp:175 and factory_cli.cpp:488. (R) `factory rebuild`:
+factory_cli.cpp:598 -> factory_rebuild.cpp:174 (event "remarks"). (S) `factory status` (run's song list):
+factory_batch_cli.cpp:440-452 -> factory_songs.cpp:60-71 (`ignoredMarks`, cleared by every rebuild :65) and :102
+`ignoredMarkTotals`. (W) studio Song factory panel: factory_panel.cpp:484-485 (row), :542-551 (notes), :642.
+(V) `factory reprove`: factory_reprove.cpp:594 sets `checkMarks` from the filed rules version.
+
+| Item | (a) caller from entry point (file:line chain) | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
+|---|---|---|---|---|
+| FR-001 collect the five unplayed-control codes after a clean check (ready or held) | (P) -> factory_post.cpp:603 -> chart_check.cpp:397-400 | core.factory_marks_record (fixtures short, not_carried, rest_only, outside, ramp, two; held song factory_marks_check.cpp:160-179); cli.factory_marks; tier_gate; Passed | codes spelled as the check; checked | no |
+| FR-002 one entry per code: lines, count, unit; copy counted once; G-line names; refused chart none | (P) -> chart_check.cpp:358-412; factory_post.cpp:603 (`check.accepted`) | core.factory_marks_record (PAT copies check.cpp:72, GTL :64, refused :145-158); core.unspecified_order (order_sites.tsv:205-206); tier_gate; Passed | "<code>: <count> <unit> on line(s) <lines>"; checked | no |
+| FR-003 run summary per song and run total per code | (S) factory_batch_cli.cpp:447-452 -> factory_songs.cpp:102 | core.factory_marks_songs; cli.factory_marks (status lines); tier_gate; Passed | `<code>: <count> <unit> in <n> song(s)`; checked in cli.factory_marks | no |
+| FR-004 post.json "remarks" after MG-4253's, rebuild event "remarks", only when not empty, no record.json rewrite, no new event kind | (P) factory_post.cpp:600-603; (R) factory_rebuild.cpp:174 | core.factory_marks_record; cli.factory_marks (post and rebuild, factory_marks.cmake:129); tier_gate; Passed | - | no |
+| FR-005 no reason, state, MIDI, count, hold, retry or send change | (P) remarks only | core.factory_marks_record (twin :194, held :176-179); core.factory_marks_planted; cli.factory_deliver; tier_gate; Passed | - | no |
+| FR-006 song without remarks: no new event or field | (P) | core.factory_marks_record (plain1-3 :103); cli.factory_marks; tier_gate; Passed | - | no |
+| FR-007 older records check clean, read as no remarks | (S) factory_songs.cpp:66 (absent list); (V) factory_reprove.cpp:594 | core.factory_marks_songs (song 003); core.chart_rules_versions_reprove (chart_rules_versions_check.cpp:159-160); core.factory_reprove; tier_gate; Passed | - | no |
+| FR-008 entries hold no chart text | chart_check.cpp UnplayedCount message | core.factory_marks_record (:115 "the message carries chart text"); tier_gate; Passed | - | no |
+| FR-009 `note` lines and the Song factory panel show the entries | (P) factory_post_cli.cpp:175, factory_cli.cpp:488; (W) factory_panel.cpp:484-551 | cli.factory_marks; test_factory_panel (:394-411); tier_gate; Passed | "clean; 1 kind of mark with no effect", "Mark with no effect: ..."; checked (test_factory_panel.cpp:405-411) | no |
+| SC-001 5 mock songs, exact counts, entry limited to code/lines/count/unit | (P) | core.factory_marks_record; tier_gate; Passed | checked | no |
+| SC-002 two planted faults fail | n/a (test) | core.factory_marks_planted; cli.factory_marks_planted; tier_gate; Passed | - | no |
+| SC-003 twin with/without: same state and counts, no send | (P) mock | core.factory_marks_record; tier_gate; Passed | - | no |
+| SC-004 3 songs without remarks: no field, no event, same state | (P) | core.factory_marks_record; cli.factory_marks; tier_gate; Passed | - | no |
+| SC-005 every factory fixture folder checks clean | (S) | core.factory_marks_songs; tier_gate; Passed | - | no |
+
+## Gaps
+
+None. Notes: tasks.md T002, T005, T011, T014-T018, T021-T028 are still unticked, but the code and tests they name are
+on disk and the tests ran in the gate (fixtures in tests/fixtures/factory_marks, registrations, honesty-reasons.json
+entry, order_sites.tsv rows, reprove test, panel rows); ticking is the author's job. The author's note that T011 was not
+built is superseded: test_factory_panel passed in gate 2.
+
+## Earlier converge (author's, kept)
+
 # Converge: MG-4188 (2026-12-23, slot agent-alias, branch feat/mg-4188-factory-marks)
 
 State: tip 43895e9f43. The code up to cb9c1775b8 is built and tested. Logs are in

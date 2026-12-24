@@ -809,10 +809,6 @@ does the opposite for one drag.
 - More, Keep the first drag direction, holds a dragged note on its line. The first 6 pixels decide: go sideways and only the
   time changes, go up or down and only the pitch changes, until you let go. It is off at the start of the studio. Without it,
   Shift does the same for one drag, but follows the longer way so far, so the direction can still change.
-- While you hold a note, a change on another track does not take it out of your hand, for example when you accept a new drum
-  part or the song is saved. Your note lands where you let go, as one step to undo. The drag ends and nothing moves when the
-  tracks you can edit change, or one of their notes or locks, the tempo, the metre, the isolated bars or the rows of the
-  folded drum view.
 
 #### Voice-leading findings
 

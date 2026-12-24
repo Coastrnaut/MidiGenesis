@@ -46,6 +46,13 @@ approvals.
 - Q: What is the "request content hash"? → A: SHA-256 of the canonical request (model, system text, turns, output schema,
   tools and settings) computed in memory; only the hash is stored, never the text.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: Is a rate limit one of the uncertain outcomes whose planted replay is refused? → A: No; FR-006 lists the uncertain
+  outcomes and a rate limit is not one of them. After a rate limit FR-007 holds: 0 retries and 0 key changes (SC-003).
+
 ## Operator and agent parts
 
 - **Operator-run (never done by an agent)**: authorizing keys for retries, running paid lanes, and any real credit
@@ -180,8 +187,8 @@ attempt, sends nothing more, and a planted replay of the cell is refused with `k
 - **SC-001**: In the mock run, a confirmed credit rejection on an authorized next key yields exactly one retry with an
   identical content hash, and two separate entries, in 100% of runs.
 - **SC-002**: In every planted case with an unauthorized or ineligible next key, 0 retries are sent.
-- **SC-003**: In every planted ambiguous case (disconnect, timeout, overload, rate limit), 0 retries and 0 key changes
-  happen, and the planted replay is refused.
+- **SC-003**: In every planted ambiguous case (disconnect, timeout, overload) 0 retries and 0 key changes happen and the
+  planted replay is refused; after a rate limit 0 retries and 0 key changes happen.
 - **SC-004**: No cell ever exceeds the attempt bound across 100 planted runs (seeded mixes of credit rejections and
   answers over 1 to 5 keys with 0 to 4 authorized).
 - **SC-005**: All existing key-ring tests pass unchanged on ledgers without the new fields.

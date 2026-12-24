@@ -4,6 +4,7 @@
 #include <QCheckBox>
 #include <algorithm>
 #include <QComboBox>
+#include <QDateTime>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -17,6 +18,9 @@
 namespace mg::gui {
 
 namespace {
+// MG-1362: the current UTC calendar date (YYYY-MM-DD) for the retirement line.
+std::string todayUtc() { return QDateTime::currentDateTimeUtc().date().toString(Qt::ISODate).toStdString(); }
+
 QSpinBox* spin(QWidget* parent, const char* key, int lo, int hi, int step, const QString& accessible, const QString& suffix = {}) {
     auto* s = new QSpinBox(parent);
     s->setObjectName(QString("paramsEdit_%1").arg(key));
@@ -101,6 +105,17 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         values_[row.key] = value;
         sources_[row.key] = source;
     }
+    // MG-1362: the provider's scheduled retirement of the model, read from the saved metadata (never fetched here).
+    ++r;
+    auto* retirementName = new QLabel(tr("Retirement"), this);
+    auto* retirement = new QLabel(this);
+    retirement->setObjectName("paramsRetirement");
+    retirement->setAccessibleName(tr("Retirement"));
+    retirement->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    retirement->setWordWrap(true);
+    grid->addWidget(retirementName, r, 0);
+    grid->addWidget(retirement, r, 1, 1, 3);
+    values_["retirement"] = retirement;
     lay->addLayout(grid);
     message_ = new QLabel(this);
     message_->setObjectName("paramsMessage");
@@ -160,6 +175,14 @@ void ProviderParametersPanel::showValues(const mg::ai::DerivedParameters& p) {
             it->second->setAccessibleDescription(QString::fromStdString(row.note));
         }
     }
+    // MG-1362: a limit neither the provider nor the person stated is labelled assumed, in words (FR-001, FR-011).
+    for (const auto& limit : mg::ai::limitsView(p)) {
+        if (limit.authority != mg::ai::LimitAuthority::Unknown) continue;
+        if (auto it = sources_.find(limit.key); it != sources_.end()) {
+            it->second->setText(tr("assumed: %1").arg(it->second->text()));
+            it->second->setAccessibleDescription(tr("assumed, not stated by the provider"));
+        }
+    }
     context_->setValue(static_cast<int>(std::min<std::int64_t>(p.contextTokens.value, context_->maximum())));
     output_->setValue(p.requestOutputTokens.value);
     effort_->clear();
@@ -179,6 +202,7 @@ void ProviderParametersPanel::refresh() {
     auto m = store_ ? store_->metadata(kind_) : std::nullopt;
     hasModel_ = m.has_value();
     setEnabled(hasModel_);
+    values_["retirement"]->setText(m ? QString::fromStdString(mg::ai::retirementView(*m, todayUtc()).text) : QString());  // MG-1362
     if (!m) {
         message_->setText(tr("Connect a model first; its parameters then appear here."));
         return;

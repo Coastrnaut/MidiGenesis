@@ -76,3 +76,10 @@ description: "Task list for MG-2584 Extends MG-596 Main window layout redesign"
 ## Implementation strategy
 
 MVP = Phases 1-3. Then US2, US4 (finishing 2584a), then US3 (2584b).
+
+## Phase 8: Convergence
+
+- [ ] T018 Add `instrumentBrowserDock` to the Simple Arrange default in src/shell/layout.cpp:71-72 per FR-001 and SC-001 (missing)
+- [ ] T019 Make only the page in front set the stack's minimum (src/gui/studio_shell.cpp page switch) per FR-002 and SC-002 (missing)
+- [ ] T020 Add the Edit top-row overflow "More actions" and the Tracks header elision per FR-003, FR-004, SC-003, SC-004 (missing)
+- [ ] T021 Register and pass backlog.r8_311.ac01..ac05, gui.studio_pages.saved_layouts and gui.studio_pages.compare_views_named in the gate's product scope per FR-005..FR-009, SC-005, SC-006 (missing)

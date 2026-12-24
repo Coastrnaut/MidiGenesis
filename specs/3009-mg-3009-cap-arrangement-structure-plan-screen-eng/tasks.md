@@ -59,3 +59,8 @@ description: "Task list for MG-3009 Arrangement structure on the plan screen"
 ## Implementation strategy
 
 MVP = Phases 1-3 (3009a). Then Phase 4 (3009b) and the polish.
+
+## Phase 6: Convergence
+
+- [ ] T013 Implement the pickup rule (`PickupRule::LeadsInto`, `pickupsMoved/Copied/Dropped`, preview notices) for Move and Duplicate in include/midigenesis/arrange/section_edit.h and src/arrange/section_edit.cpp, set it from the Section inspector's request() (src/gui/section_edit_panel.cpp), and register `backlog.cap_3009.ac01_pickup_and_return_kept` with PF-1/PF-2 and the byte-identity replay — none exists at fc642405e1, per FR-001, FR-002, FR-003, FR-004, FR-005, SC-001, SC-002, SC-003, SC-005 (missing)
+- [ ] T014 Add the "Audition &refrain" button, its enable rules and "Audition out of date" cancellation to src/gui/section_edit_panel.cpp, wire a refrain A/B controller in src/gui/studio_shell.cpp, and register `backlog.cap_3009.ac01_refrain_auditioned` with PF-3/PF-4, per FR-006, FR-007, FR-008, SC-004, SC-005 (missing)

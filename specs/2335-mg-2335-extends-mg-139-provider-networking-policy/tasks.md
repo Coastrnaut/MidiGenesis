@@ -65,3 +65,8 @@ src/qt/llm.cpp, src/qt/localserver.cpp. Touch only the
 
 MVP = Phases 2-3 (live check in the transport and wiring); then US2 and US3 slots; then the alias and governance.
 The GUI wiring of `perUserNetworkSettingsSource()` is a GUI split (plan §Splits), not a task here.
+
+## Phase 7: Convergence
+
+- [ ] T018 Give the studio's local model listing (src/gui/ai_connection_wiring.cpp:105-108, `listCompatibleModels`) the person's live settings source, or record in an amendment that this loopback check keeps fixed settings, and test it, per FR-003 (partial)
+- [ ] T019 Record in an amendment that MG-4227 reads the live settings again after the name lookup (src/qt/llm.cpp:381) and while the call runs (src/qt/llm.cpp:222), replacing FR-011's "read once per request", and add a test of that read order, per FR-011 (contradicts)

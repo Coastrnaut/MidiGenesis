@@ -18,6 +18,11 @@ Predecessor MG-2169 (whole-song proposals merged onto a newer version when nothi
 - Q: How are the two tempos written in the conflict message? → A: In beats per minute at the start of the song, with the fewest decimals, up to 6, that give the stored tempo again when typed in, and with every later change and its place, for example "the song 100 bpm, the proposal 90 bpm with 80 bpm from bar 9". Of a version with more than 8 later changes the first 8 are written and the rest counted, and the first place where the two versions differ is named, so two different tempos never read the same.
 - Q: Does the way the message names to the proposal's tempo always work? → A: Yes. The person accepts the proposal on the newest version (no tempo check runs there, and the song keeps its tempo) and then changes the song's tempo. Setting the tempo first and accepting again is not named: with later changes the start tempo alone was refused once more (reader II, 2026-12-23).
 
+### Session 2026-12-23
+
+- Q: Which tempos must the fewest-decimals rule give back exactly (independent reader aa4d)? → A: Tempos of 8 bpm or
+  more; a slower tempo is written with 6 decimals and its first differing place is named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tempo change of the song does not make a proposal stale (Priority: P1)
@@ -132,7 +137,7 @@ the head, and a note naming `--merge-stale --base A --dry-run`.
   proposal changed the tempo, in which case it takes the proposal's tempo (MG-3563 rule).
 - **FR-003**: When the proposal and the song both changed the tempo, to different values, the accept with
   `--merge-stale` MUST be refused as a conflict (`ws.merge.conflicts`, exit 7) whose message names both tempos in beats
-  per minute, each with the fewest decimals, up to 6, that give the stored tempo again when typed in: at the start of the
+  per minute, each with the fewest decimals, up to 6, that give the stored tempo again when typed in (for tempos of 8 bpm or more; a slower tempo is written with 6 decimals and its first differing place is named): at the start of the
   song and at every later change with its bar (beat and tick when it is not on the bar line), in the song's bars. More than
   8 later changes are counted after the eighth, and the first place where the two versions differ is named. The message
   says what the person can do (accept on the newest version to keep the song's tempo; accept there and then change the song's tempo to the proposal's to take that one); the merge window has no tempo choice, so the message does not name it. Each way it names MUST work without a second refusal; nothing is stored and the refusal is recorded as other refusals are.

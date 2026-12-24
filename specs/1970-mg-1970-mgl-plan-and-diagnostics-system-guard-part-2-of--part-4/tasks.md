@@ -56,3 +56,7 @@ T001 with T003. T006 with T007 (different files).
 ## Implementation strategy
 
 US1 and US2 share the module and the commit check; deliver both together (one small feature, about 2 hours).
+
+## Phase 6: Convergence
+
+- [ ] T014 Resolve the "patch" entry kind of FR-002: patches have no own name (PatchStmt), so either record in an amendment that the kind does not apply, or walk and test the name a patch introduces per FR-002 / SC-002 (partial)

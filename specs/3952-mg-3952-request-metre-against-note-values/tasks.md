@@ -6,38 +6,38 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `ai.prompt_meter_note_words`, `ai.prompt_meter_readers_agree` and `ai.prompt_meter_replay` (cases of prompt_words_check) in tests/core/CMakeLists.txt, tests/governance/gate_core_step/core-step-dropped-tests.tsv and tests/test-audit.tsv
+- [x] T001 Register `ai.prompt_meter_note_words`, `ai.prompt_meter_readers_agree` and `ai.prompt_meter_replay` (cases of prompt_words_check) in tests/core/CMakeLists.txt, tests/governance/gate_core_step/core-step-dropped-tests.tsv and tests/test-audit.tsv (slot-6 145e9d7be1, 2026-12-24: the three tests registered and passed, features-final.log)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the reading value 3 and `statedMeterInPrompt` with the rules of contracts/metre.md in include/midigenesis/ai/ai.h and src/ai/ai.cpp
+- [x] T002 Add the reading value 3 and `statedMeterInPrompt` with the rules of contracts/metre.md in include/midigenesis/ai/ai.h and src/ai/ai.cpp (slot-6 145e9d7be1, 2026-12-24: built; ai.prompt_meter_note_words passed; plant present-pattern red)
 
 ## Phase 3: User Story 1 - Note values stay note values (P1)
 
 **Independent test**: the request table gives the stated metres.
 
-- [ ] T003 [US1] Use `statedMeterInPrompt` in `compilePrompt` for the reading value 3 in src/ai/ai.cpp
-- [ ] T004 [US1] Write the metre table (note words, describing words, both orders, dates, ratios, ordinals, waltz) and the planted earlier pattern in tests/core_standalone/prompt_words_check.cpp
+- [x] T003 [US1] Use `statedMeterInPrompt` in `compilePrompt` for the reading value 3 in src/ai/ai.cpp (slot-6 145e9d7be1, 2026-12-24: built; ai.prompt_meter_note_words passed)
+- [x] T004 [US1] Write the metre table (note words, describing words, both orders, dates, ratios, ordinals, waltz) and the planted earlier pattern in tests/core_standalone/prompt_words_check.cpp (slot-6 145e9d7be1, 2026-12-24: ai.prompt_meter_note_words passed; plant present-pattern red)
 
 ## Phase 4: User Story 2 - An impossible metre is named (P1)
 
 **Independent test**: "a song in 0/4" gives no metre and one note.
 
-- [ ] T005 [US2] Add the conflict line of contracts/metre.md in src/ai/ai.cpp and the cases "0/4" and "33/4" with the planted "zero accepted" in tests/core_standalone/prompt_words_check.cpp
+- [x] T005 [US2] Add the conflict line of contracts/metre.md in src/ai/ai.cpp and the cases "0/4" and "33/4" with the planted "zero accepted" in tests/core_standalone/prompt_words_check.cpp (slot-6 145e9d7be1, 2026-12-24: ai.prompt_meter_note_words passed; plant zero-accepted red)
 
 ## Phase 5: User Story 3 - Studio and command line agree (P1)
 
 **Independent test**: 20 made-up requests, equal metre from both readers.
 
-- [ ] T006 [US3] Give `meterFromText` a reading and use the brief's own in `toCompositionBrief`, `toPlanBrief` and `planDraftFromBrief` in include/midigenesis/composer/brief.h and src/composer/brief.cpp
-- [ ] T007 [US3] Write the 20 requests and the planted "only one reader corrected" in tests/core_standalone/prompt_words_check.cpp
+- [x] T006 [US3] Give `meterFromText` a reading and use the brief's own in `toCompositionBrief`, `toPlanBrief` and `planDraftFromBrief` in include/midigenesis/composer/brief.h and src/composer/brief.cpp (slot-6 145e9d7be1, 2026-12-24: built; ai.prompt_meter_readers_agree passed; plant one-reader-only red)
+- [x] T007 [US3] Write the 20 requests and the planted "only one reader corrected" in tests/core_standalone/prompt_words_check.cpp (slot-6 145e9d7be1, 2026-12-24: ai.prompt_meter_readers_agree passed; plant one-reader-only red)
 
 ## Phase 6: User Story 4 - Stored work stays as it is (P1)
 
 **Independent test**: an unmarked brief with "1/16" gives the earlier request and one note.
 
-- [ ] T008 [US4] Accept the mark value 3, mark a text whose metre readings differ and name the fraction in the note, in src/composer/brief.cpp
-- [ ] T009 [US4] Write the replay check for an unmarked brief and one marked 2, with the planted "new reading for a stored brief", in tests/core_standalone/prompt_words_check.cpp
+- [x] T008 [US4] Accept the mark value 3, mark a text whose metre readings differ and name the fraction in the note, in src/composer/brief.cpp (slot-6 145e9d7be1, 2026-12-24: built; ai.prompt_meter_replay passed)
+- [x] T009 [US4] Write the replay check for an unmarked brief and one marked 2, with the planted "new reading for a stored brief", in tests/core_standalone/prompt_words_check.cpp (slot-6 145e9d7be1, 2026-12-24: ai.prompt_meter_replay passed; plant stored-brief-new-rule red)
 
 ## Phase 7: Polish
 

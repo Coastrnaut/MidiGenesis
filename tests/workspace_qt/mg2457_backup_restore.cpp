@@ -391,6 +391,16 @@ int caseAc05(const QString& root) {
         CHECK(!b.ok() && b.error().code == "ws.store.busy");
     }
     CHECK(QDir(backupRoot).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden).isEmpty());
+    // 1b. A backup that fails after its staging folder exists (a store that cannot write a snapshot file) is refused
+    // with the store's code and leaves nothing either: the staging folder is removed.
+    {
+        MemoryWorkspaceStore mem;
+        auto msvc = WorkspaceService::create(mem, "No file");
+        CHECK_OK(msvc);
+        auto b = createBackup(mem, req, sqliteStoreOpener());
+        CHECK(!b.ok() && b.error().code == "ws.store.not_supported");
+    }
+    CHECK(QDir(backupRoot).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden).isEmpty());
     // 2. After every acknowledged edit the backup holds the live heads and every acknowledged version.
     std::vector<std::string> acknowledged;
     std::vector<std::string> backups;

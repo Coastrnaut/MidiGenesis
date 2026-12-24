@@ -69,3 +69,7 @@ T008 touches other files than the panel.
 ## Implementation strategy
 
 Story 1 alone already stops the loss. Story 2 closes the case of a full disk. Story 3 follows from the new file.
+
+## Phase 7: Convergence
+
+- [ ] T013 Plant amendment 001's SC-005 fault (the panel does not hand the reply to its answer box) on the merged code, confirm the six rows of `refusedReply` in `test_verb_reply_kept` fail, take it back and record the result as one line beside T012 per SC-005 (partial)

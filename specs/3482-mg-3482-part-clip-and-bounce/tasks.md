@@ -29,3 +29,8 @@
 ## Dependencies
 
 T001-T002 first; US1 before US2 (same source file); T007 last. MVP: US1.
+
+## Phase 5: Convergence
+
+- [ ] T008 Give the part clip export a product entry point (a `studio`/`midigenesis` CLI command or MCP tool and, with the split, a studio action) that calls `exporter::makePartClip` and `writePartClip` (src/export/part_clip.cpp:27, :108), which nothing in src/ calls today, and a gate test that drives that entry point (clip name and notes, audition length, refusals with nothing written), per FR-001, FR-002, FR-003, FR-004, SC-001, SC-002 (missing)
+- [ ] T009 Check in the ac01 refusal cases that no file is written (the test checks only the error codes, tests/core_standalone/mg3482_part_clip_check.cpp:112-122), per FR-004 (partial)

@@ -46,7 +46,7 @@
 - [X] T015 Write the 6 planted faults of quickstart.md as patch files in C:/GIT/MidiGenesis-tmp/spec-handover/, checked with `git apply --check`
 - [X] T016 Check every changed source and test file with the compiler's syntax check: 6 files, no finding (2026-12-23; nothing is built or run yet)
 - [X] T017 converge.md: each requirement with its place in the code and its test
-- [ ] T018 Build `mg_studio_tests mg_qt_tests`; green run: `ctest -R "mg4430|provider_settings|provider_parameters|mg_4318"` (SC-004)
+- [X] T018 Build `mg_studio_tests mg_qt_tests`; green run: `ctest -R "mg4430|provider_settings|provider_parameters|mg_4318"` (SC-004) (reader tick01, 2026-12-24: C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261224T082002Z/test-product.log: the 33 matching tests, backlog.mg4430.* and backlog.mg_4318.* among them, Passed)
 - [ ] T019 Run the 6 planted faults: exactly the tests named in quickstart.md fail
 
 ## Dependencies

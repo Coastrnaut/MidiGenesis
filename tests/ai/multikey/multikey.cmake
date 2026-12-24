@@ -24,7 +24,8 @@ if(MIDIGENESIS_BUILD_QT)
     # Both use the Windows credential store (each under its own UUID prefix) and failed once when run beside each other
     # under a full parallel run (test_credentials_multikey is registered by tests/qt/CMakeLists.txt). MG-1198: the store is
     # the shared resource, so the two hold RESOURCE_LOCK windows-credential-store (one at a time with respect to each
-    # other) instead of RUN_SERIAL, and the rest of the suite runs beside them.
-    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey PROPERTIES
+    # other) instead of RUN_SERIAL, and the rest of the suite runs beside them. test_credentials (tests/qt) writes the
+    # same store and failed beside them in gate 2 of 2026-12-23, so it holds the same lock.
+    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey test_credentials PROPERTIES
                          RESOURCE_LOCK windows-credential-store)
 endif()

@@ -61,3 +61,10 @@ src/gui/mainwindow.h  src/gui/mainwindow.cpp  src/cli_ws/ws_cli.cpp
 tests/core_standalone/song_provider_notice_check.cpp (+ tests/composer.cmake or the file's own cmake)
 tests/gui/test_song_provider_notice.cpp  tests/cli/ws/test_mg4128_song_provider_cli.cpp  tests/qt/CMakeLists.txt  tests/cli/CMakeLists.txt
 ```
+
+## Notes moved from spec.md (reader ae11, 2026-12-23)
+
+- FR-009 is proved by backlog.mg_4128.fr009_one_song_per_window. The line that clears the notice when the opened song needs
+  none (`hub->center().resolve("song.provider")` in MainWindow::announceSongProvider, src/gui/mainwindow.cpp) is a safety
+  line without a test; planted-4128-keep, which removes it, is not caught and is not counted among the caught plants
+  (11 of 12; converge.md). If MG-4349 or a later id lets a window change songs, that case must be tested there.

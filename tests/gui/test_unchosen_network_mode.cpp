@@ -13,8 +13,8 @@
 //   storedModeNoNotes    a stored mode shows neither note
 //   tooltipsNameTheBatchThatGoesOn (MG-4438)  the list is opened and the pointer rests on Offline and on Local only: the tooltip shown says
 //                        what the studio stops and names the song batch from the command line that goes on
-// Planted faults (scratchpad patch, environment variables): MG_PLANT_4110_NO_NOTE fails notesWhileUnchosen,
-// MG_PLANT_4110_PICK_NOT_STORED fails pickStoresOffline, MG_PLANT_4110_SAVE_ALL fails listEditsStoreNoMode.
+// Planted faults (scratchpad patch, environment variables): the no-note plant fails notesWhileUnchosen,
+// the pick-not-stored plant fails pickStoresOffline, the save-all plant fails listEditsStoreNoMode.
 #include "mg_test_main.h"
 #include <QAbstractItemView>
 #include <QComboBox>

@@ -85,9 +85,10 @@ struct Bench {
         route->setProgram(p);
         // The guard takes a usage reading only when it is newer than the last start (cli_send_guard.cpp, readingFresh). The
         // dialog stamps a reading with the wall clock in whole seconds and the fake answers at once, so the second ask could
-        // fall into the second of the first start (cli.usage.unknown, nothing sent). The route's clock runs one second behind
-        // the wall clock: a reading entered after a start is then always newer than it, with no wait and the guard unchanged.
-        route->setClock([] { return QDateTime::currentSecsSinceEpoch() - 1; });
+        // fall into the second of the first start (cli.usage.unknown, nothing sent). The dialog and the guard both read
+        // the route's clock, so this clock moves on by one second at every look: a reading entered after a start is always
+        // newer than it, with no wait and the guard unchanged.
+        route->setClock([t = QDateTime::currentSecsSinceEpoch() - 300]() mutable { return ++t; });
         if (!route->recordConsent(svc->info().id.str()).ok()) return false;
         transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
             dlg.setSynchronous(true);

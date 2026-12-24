@@ -17,6 +17,32 @@
       "reason": "MG-3024 strategy response through midigenesis preview --response and --response-role. A wrong exit code, a report without its schema, verdict or seed line, a role list out of id order or whose verdict differs from a single report, a refusal that writes a file, a lead list over 10 s, or a preview without the options whose bytes differ from the earlier build ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
     },
     {
+      "id": "group1-reply-e2e",
+      "programs": [
+        "group1_reply_e2e.cmake"
+      ],
+      "reason": "Group 1 end-to-end run of the real midigenesis binary on a mock factory run (a cell left sending after its booked step, a deleted reply, the status advice, a restart that must send and store nothing, and factory rerun --cell 1). Each step checks its exit code and what is on disk; any difference ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group7-song-commands-e2e",
+      "programs": [
+        "group7_song_commands_e2e.cmake"
+      ],
+      "reason": "Group 7 end-to-end run of the real midigenesis binary (import, branch, commit, note diff, merge dry run and merge, history search, backup, restore and the restore refusal). Each step checks its exit code, its visible answer and what a new process reads back; any difference, or a dry run that changed the song folder, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "lab-propose-fuzz-cli-mg1355",
+      "match": "cli\\.lab_propose_fuzz",
+      "reason": "MG-1355 studio lab propose-fuzz through midigenesis_ws. The command prints outcome \"safe\" only when both routes judged every hostile case safe and every valid control passed; any bypass gives outcome \"unsafe\" (exit 5), a usage or generator fault exits before any outcome line, so the pattern, which needs the quote before safe, cannot match a failing run."
+    },
+    {
+      "id": "cleanup-requires-song-backup-mg1836",
+      "programs": [
+        "song_backup.cmake"
+      ],
+      "reason": "MG-1836 guarded worktree cleanup on a temporary git repository. A wrong exit code, a missing MISSING or REFUSED line, a worktree removed or changed when it must stay, a worktree kept when it must go, or a backup that changed is collected and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
       "id": "mgl-import-abc-end-mg4063",
       "programs": [
         "mgl_import_abc_end.cmake"
@@ -1486,13 +1512,6 @@
       "reason": "MG-2288 analyze --markov-compare. A failed command, a missing block, a stepwise motif that is not closer to the baseline or a block without the option ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
     },
     {
-      "id": "gate2-cadence-options-mg2710",
-      "programs": [
-        "theory_mg2710_cli.cmake"
-      ],
-      "reason": "MG-2710 cadence options of studio theory check. The script compares exit codes, refusal codes and result fields, counts each difference and ends with message(FATAL_ERROR) when there is one; the OK line is its last command."
-    },
-    {
       "id": "gate2-plan-diff-screen-mg2304",
       "programs": [
         "mg2304_plan_diff.cmake",
@@ -1520,6 +1539,34 @@
         "mg2339_cue.cmake"
       ],
       "reason": "MG-2339 the cue length. The script compares the hashes of a plan without CUE and runs the behaviour check, and ends with message(FATAL_ERROR) when a hash or an exit code differs; the OK line is its last command."
+    },
+    {
+      "id": "cap-prefix-mg1350",
+      "programs": [
+        "cap_prefix.cmake"
+      ],
+      "reason": "MG-1350 cap prefix (backlog.cap_0064.ac01): every failed case is collected and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every case passed."
+    },
+    {
+      "id": "provenance-check-mg1833",
+      "programs": [
+        "provenance.cmake"
+      ],
+      "reason": "MG-1833 provenance check (evidence.provenance_check): a wrong exit code, verdict or mismatch kind ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every case passed."
+    },
+    {
+      "id": "job-timing-mg1326",
+      "programs": [
+        "mg_evidence_job_timing_test.exe"
+      ],
+      "reason": "MG-1326 job timing with an injected clock (cases ac01, ac02). Each failed check prints FAIL and the program returns 1, an exception returns 1, and the line job timing: OK is printed only when no check failed."
+    },
+    {
+      "id": "spend-reconcile-mg1336",
+      "programs": [
+        "mg_evidence_spend_reconcile_test.exe"
+      ],
+      "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
     }
   ]
 }

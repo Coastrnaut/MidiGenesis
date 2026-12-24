@@ -1,3 +1,47 @@
+# Converge MG-3844
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
+Outcome: gaps
+Reader: outside converge reader, batch 05
+
+(The evidence this feature's spec names, "listed with old and new value in converge.md of this folder" (Clarifications,
+FR-005), follows below under "Evidence (kept as written by the feature)", unchanged.)
+
+Entry points. CLI `midigenesis generate`: src/cli/main.cpp:3836 -> :724 cmdGenerate -> :749 `gen::composeSong` ->
+src/generators/song.cpp:792 composeSong -> :1331-1378 (after the note ids: theme-track notes of quiet theme sections left
+out unless `req.themeBelowEntryEnergy`; report notes adjusted). Studio compose: src/gui/mainwindow.cpp:2136, :2297, :2378
+(`gen::composeSong`), the request stored at :2141, :2302, :2383 and by the CLI at main.cpp:825 through
+`exporter::requestToJson` (src/export/package.cpp:939 writes `themeEntryEnergy: true` for the new rule). Replay: CLI
+`midigenesis reproduce`: main.cpp:3869 -> :1581 cmdReproduce -> :1589 `exporter::reproduce` -> package.cpp:1154 ->
+requestFromJson (:986) -> :978 (missing key = earlier route); campaign jobs: src/evolution/campaign.cpp:330.
+Gate tests: core.mg3844_theme_entry_energy (#224; tests/core_standalone/theme_entry_energy_check.cpp, registered
+tests/core/CMakeLists.txt:879-883) and core.genre_profiles.blocks_and_energy_entry (#223), both tier_gate in
+ctest-fc64-names.tsv and Passed in test-product.log.
+
+| ID | Entry-point caller (file:line chain) | Gate test (labels, result) | User-facing promise text (checked by) | Gap |
+|----|----|----|----|----|
+| FR-001 | generate / studio compose -> song.cpp:1334-1361 (sections below the theme track's minEnergy, `<`, lyric verse kept, 1/8 beat early rule at :1338-1343) | core.mg3844_theme_entry_energy (tier_gate, Passed; 59 default songs, entryProblem at test :70, :136), core.genre_profiles.blocks_and_energy_entry (Passed) | report note "theme not stated in <section>: energy E below the <track> entry energy M (K notes)" (song.cpp:1371): not printed by `generate` (main.cpp:752-770 prints only other notes) and checked by no test | none |
+| FR-002 | same; removal runs last (song.cpp:1331-1334), so earlier random choices are untouched | core.mg3844_theme_entry_energy (Passed; new theme notes put into the old song give the same MIDI, test :142) | - | none |
+| FR-003 | same | core.mg3844_theme_entry_energy (Passed; metadata and every other track identical with note ids, test :148-154; unchanged songs byte-identical :189) | - | none |
+| FR-004 | store: package.cpp:939 via main.cpp:825 and mainwindow.cpp:2141/2302/2383; replay: main.cpp:3869 -> :1589 -> package.cpp:1154 -> :978; campaign.cpp:330; switch `themeBelowEntryEnergy` include/midigenesis/generators/song.h:134 | core.mg3844_theme_entry_energy (Passed; key removed replays old hash, new request stored with the key, old package reproduces "identical canonical MIDI", test :201-228) | `reproduce` prints "identical: identical canonical MIDI" (main.cpp:1590), checked by the test's reason string | none |
+| FR-005 | check prints one line per changed profile (test :112-189); evidence below | core.mg3844_theme_entry_energy (Passed; count rule) | - | partial: the evidence lists 17 default songs and the goldens re-recorded up to the gate-2 join (fef55f1646, 2026-12-23 12:31 EST) but not the golden changes made after it (commits d08c6b7c28 censuses of 21 of 132 prompts and 6 of 9 contour leads; 26c7172e37 library_v7; 6bfef70223 and 435f93c435 journeys and compose_route_check pin; d4af551c24 rhythm guide and MusicXML song pins; 9d9f64f4f9 composite report pin moved to the earlier rule with a pin of its own), and its line "Windows is re-recorded here" for analyze_composite_all_report.json no longer matches 9d9f64f4f9 |
+| FR-006 | test-only planted note | core.mg3844_theme_entry_energy (Passed; planted note rejected naming its section, test :232-244) | - | none |
+| FR-007 | evidence section "Metric (CHART-read) changes in pinned files" names the composite report; no lock-r2 or Music folder in the change | not a test; evidence only | - | none (but see gap 1 for the composite pin wording) |
+| SC-001 | as FR-001 | core.mg3844_theme_entry_energy (Passed) | - | none |
+| SC-002 | as FR-003/FR-005 (default songs) | core.mg3844_theme_entry_energy (Passed); evidence table of 17 songs | - | none |
+| SC-003 | as FR-004, FR-006 | core.mg3844_theme_entry_energy (Passed) | - | none |
+| SC-004 | as FR-005 (goldens) | core.mg3844_theme_entry_energy, core.genre_profiles.blocks_and_energy_entry (Passed) | - | partial: not every changed golden is named with old and new hash (gap 1) |
+
+## Gaps
+1. FR-005, SC-004: the golden evidence below stops at the gate-2 join; the golden and pin changes of the later MG-3844
+   commits (censuses, library_v7, journeys and compose_route_check, rhythm guide and MusicXML pins, the composite report
+   pin moved to the earlier rule) are not listed with old and new hash, and the composite-report line is out of date.
+Minor, not counted: the per-section report note "theme not stated in ..." is shown nowhere a person reads it and no test
+checks its text (the Clarifications describe it; no FR requires it).
+
+---
+
+## Evidence (kept as written by the feature)
+
 # Evidence: MG-3844 theme respects the theme track's entry energy
 
 ## Old hashes

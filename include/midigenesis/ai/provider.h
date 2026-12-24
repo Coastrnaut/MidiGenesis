@@ -224,6 +224,7 @@ public:
 class PrivateGateProvider : public ModelProvider {
 public:
     explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    ModelProvider& inner() const { return inner_; }  // for reading a provider's records; a request goes through send()
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }

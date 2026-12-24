@@ -31,6 +31,14 @@ approvals.
 - Q: Is the song fingerprint stored anywhere? → A: No; it is computed on demand from the workspace (head, branches,
   notes with identities and values, locks) as canonical bytes for comparison and is never persisted.
 
+### Session 2026-12-23
+
+Independent reader's repair (reader acc0, 2026-12-23), recorded as the answer of this autonomous run.
+
+- Q: Must the two answer-less routes (claude_models, local_detect) show both unoffered-tool layers? → A: No; every route
+  that carries model answers shows both layers; claude_models and local_detect carry none and are checked for the
+  redirect refusal only (SC-003, as data-model.md already says).
+
 ## Background
 
 MG-489 made every model answer pass one deterministic isolation check: injection phrases, malformed JSON, oversized
@@ -224,8 +232,9 @@ answer ends after exactly 1 send.
   song fingerprint byte-identical.
 - **SC-002**: 100% of critique-only edit attempts (patch in result, propose call) are refused by role policy and leave
   the workspace hash unchanged; 100% of their summary-only results are still accepted.
-- **SC-003**: Every route in the table shows both unoffered-tool layers, and every HTTP route refuses a planted redirect
-  with no second request.
+- **SC-003**: Every route that carries model answers shows both unoffered-tool layers; claude_models and local_detect
+  carry none and are checked for the redirect refusal only. Every HTTP route refuses a planted redirect with no second
+  request.
 - **SC-004**: Every quarantined result kind yields a correction offer with 0 model-text quotes and 0 sends.
 - **SC-005**: Repair sends never exceed the attempt limit, and isolation denials always end after exactly 1 send.
 - **SC-006**: All existing MG-489 and MG-362 tests pass unchanged.

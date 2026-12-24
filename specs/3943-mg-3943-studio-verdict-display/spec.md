@@ -22,6 +22,12 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 - Q: Where is the line placed? → A: Directly under the provider studio's "Last status check" line, so the call and its
   verdict are read together.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-006 (spoken text and description)? → A: User Story 1 scenario 5.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the local model followed the reasoning setting (Priority: P1)
@@ -48,6 +54,8 @@ against a planted local stand-in that reports reasoning tokens and read the line
 4. **Given** a call with a reasoning setting whose reply gave no reasoning breakdown, **When** the line is shown, **Then**
    it reads "Reasoning setting: unknown. Reasoning was <setting>, and the local server did not report how many reasoning
    tokens it used." (with thinking off: "Thinking was off, and ...").
+5. **Given** the line shows a verdict, **When** assistive technology reads it, **Then** the whole line is spoken and
+   its description is 'Reasoning setting verdict'.
 
 ---
 

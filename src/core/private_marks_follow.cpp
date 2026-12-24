@@ -164,7 +164,7 @@ bool rangeFoundAgain(const PrivateMark& m, const Composition& before, const Comp
 using Step = std::tuple<int, Tick, Tick, int, Tick, Tick>;  // three notes: steps in pitch and time, and two lengths
 
 std::vector<const Note*> inOrder(std::vector<const Note*> notes) {
-    std::sort(notes.begin(), notes.end(), [](const Note* a, const Note* b) { return std::tie(a->start, a->pitch) < std::tie(b->start, b->pitch); });
+    std::sort(notes.begin(), notes.end(), [](const Note* a, const Note* b) { return std::tie(a->start, a->pitch, a->duration) < std::tie(b->start, b->pitch, b->duration); });
     return notes;
 }
 

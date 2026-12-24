@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/lint.h"
@@ -75,8 +76,17 @@ void caseWarn(const std::string& fx) {
 }
 
 void caseNoneFits(const std::string& fx) {
-    const auto c = mgl::checkPlan(readText(fx + "/none_fits.mgl"));
-    const auto w = fitWarnings(c.diagnostics);
+    // Of the built-in engines one always fits a narrow lead, so the list of engines here holds the refused one only.
+    const auto& builtin = gen::GeneratorRegistry::builtin();
+    gen::GeneratorRegistry one;
+    const auto info = builtin.info("phrase_sentence");
+    check(info.ok() && one.add(info.value(), [&](const gen::StrategyInput& in, RandomStream& rs) { return builtin.run("phrase_sentence", in, rs, false); }).ok(),
+          "none_fits: a registry with phrase_sentence only");
+    const auto p = mgl::parseAny(readText(fx + "/none_fits.mgl"));
+    check(p.ok(), "none_fits: parses");
+    if (!p.ok()) return;
+    const auto found = mgl::checkRegisterFit(*p.document, one);
+    const auto w = fitWarnings(found);
     check(w.size() == 1, "none_fits: one warning");
     if (w.empty()) return;
     std::printf("none_fits: %s\n", w.front()->message.c_str());

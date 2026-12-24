@@ -43,3 +43,8 @@ T001 before T003-T012; each story's implementation before its test run; T013 las
 ## Strategy
 
 US1-US3 first (the ledger's drafted tests), then US4-US5, then T013.
+
+## Phase 8: Convergence
+
+- [ ] T014 Call criticMissingContext, resolveIntentConstraints, rejectedRoundHistory, reopenRejectedRound, critiqueRoundStatuses and falseChromaticEdits from a product entry point (CLI diagnose output or an MCP read tool) per FR-001..FR-006 (missing)
+- [ ] T015 Register a CLI or MCP gate test that runs that entry point and checks its output and the orch.critique.review.* refusal texts per FR-004, SC-001 (missing)

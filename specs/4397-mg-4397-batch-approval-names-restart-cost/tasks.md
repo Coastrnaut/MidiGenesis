@@ -14,7 +14,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 The constant with the text, include/midigenesis/ai/factory.h
+- [X] T002 The constant with the text, include/midigenesis/ai/factory.h (reader tick02, 2026-12-24: include/midigenesis/ai/factory.h:110)
 
 ## Phase 3: User Story 1 - The approval says what comes later (P1)
 
@@ -22,12 +22,12 @@
 
 **Independent Test**: plan a batch in each window and with each command.
 
-- [ ] T003 [US1] Test of the five outputs and the help: the text once, as a line of its own; "nothing is resent" gone from `factory ask`; the other lines as they were, tests/cli/factory_ask.cmake
-- [ ] T004 [P] [US1] Test of the window **Make a batch of songs**: the text stands in the plan before the approval; "nothing is resent" is gone, tests/gui/test_factory_ask.cpp
-- [ ] T005 [P] [US1] Test of the tab **Song factory**: the text stands with the fingerprint before the approval, tests/gui/test_factory_panel.cpp
-- [ ] T006 [US1] The outputs and the help; what is sent and when stays (FR-007), src/cli/factory_batch_cli.cpp
-- [ ] T007 [P] [US1] The window, src/gui/factory_ask_view.cpp
-- [ ] T008 [P] [US1] The tab, src/gui/factory_run_page.cpp
+- [X] T003 [US1] Test of the five outputs and the help: the text once, as a line of its own; "nothing is resent" gone from `factory ask`; the other lines as they were, tests/cli/factory_ask.cmake (reader tick02, 2026-12-24: cli.factory_ask Passed)
+- [X] T004 [P] [US1] Test of the window **Make a batch of songs**: the text stands in the plan before the approval; "nothing is resent" is gone, tests/gui/test_factory_ask.cpp (reader tick02, 2026-12-24: test_factory_ask Passed)
+- [X] T005 [P] [US1] Test of the tab **Song factory**: the text stands with the fingerprint before the approval, tests/gui/test_factory_panel.cpp (reader tick02, 2026-12-24: test_factory_panel Passed)
+- [X] T006 [US1] The outputs and the help; what is sent and when stays (FR-007), src/cli/factory_batch_cli.cpp (reader tick02, 2026-12-24: src/cli/factory_batch_cli.cpp:154, :256, :278, :351, :597)
+- [X] T007 [P] [US1] The window, src/gui/factory_ask_view.cpp (reader tick02, 2026-12-24: src/gui/factory_ask_view.cpp:165)
+- [X] T008 [P] [US1] The tab, src/gui/factory_run_page.cpp (reader tick02, 2026-12-24: src/gui/factory_run_page.cpp:345)
 
 ## Phase 4: User Story 2 - The text is true (P1)
 
@@ -35,8 +35,8 @@
 
 **Independent Test**: a batch with songs in different states; start again, rerun, plan again.
 
-- [ ] T009 [US2] Test on the command line: with a finished, a held, a refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake
-- [ ] T010 [P] [US2] Test in the window: a rerun runs under the same approval; a new plan needs its own, tests/gui/test_factory_panel.cpp
+- [X] T009 [US2] Test on the command line: with a finished, a held, a refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake (reader tick02, 2026-12-24: tests/cli/factory_ask.cmake:147-180; cli.factory_ask Passed)
+- [X] T010 [P] [US2] Test in the window: a rerun runs under the same approval; a new plan needs its own, tests/gui/test_factory_panel.cpp (reader tick02, 2026-12-24: test_factory_panel Passed)
 
 ## Phase 5: User Story 3 - Nothing that was approved changes (P1)
 
@@ -44,15 +44,15 @@
 
 **Independent Test**: the fingerprint of T001.
 
-- [ ] T011 [US3] Test: the same batch has the fingerprint of T001, and the text is in no file of the run folder, tests/cli/factory_ask.cmake
+- [X] T011 [US3] Test: the same batch has the fingerprint of T001, and the text is in no file of the run folder, tests/cli/factory_ask.cmake (reader tick02, 2026-12-24: tests/cli/factory_ask.cmake:133-137; cli.factory_ask Passed)
 
 ## Phase 6: Polish
 
-- [ ] T012 [P] The guides name the three cases, docs/cli/README.md, docs/guides/ai-composer.md, docs/guides/privacy-security.md
+- [X] T012 [P] The guides name the three cases, docs/cli/README.md, docs/guides/ai-composer.md, docs/guides/privacy-security.md (reader tick02, 2026-12-24: docs/cli/README.md:765, docs/guides/ai-composer.md:1779, docs/guides/privacy-security.md:321)
 - [ ] T013 Planted fault `planted-4397-text-missing.patch`: exactly T003 to T005 fail, include/midigenesis/ai/factory.h
 - [ ] T014 Planted fault `planted-4397-restart-sends-failed.patch`: T009 fails, src/ai/factory/factory_run.cpp
 - [ ] T015 Planted fault `planted-4397-text-in-plan.patch`: T011 fails, src/ai/factory/factory_run.cpp
-- [ ] T016 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/cli/CMakeLists.txt
+- [X] T016 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/cli/CMakeLists.txt (reader tick02, 2026-12-24: gate 2 test-product.log, cli.factory_*, test_factory_ask, test_factory_panel and the docs.* and governance.* product guards Passed)
 
 ## Dependencies & Execution Order
 

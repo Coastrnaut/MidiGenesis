@@ -42,3 +42,11 @@ T007 (test) can be drafted beside T003-T006; the source tasks share two files an
 ## Strategy
 
 One story; commit after T004, T006, T008, T009.
+
+## Phase 5: Convergence
+
+- [ ] T010 Record the editor the person came to Retry from and return focus to it when Retry hides, in src/gui/connection_status_indicator.h/.cpp (`returnTo_`, `retryHadFocus_`, focusChanged hook) per FR-001 (missing)
+- [ ] T011 Never leave focus on the hidden Retry; fall back to the window's focus rule when the editor is gone or hidden per FR-003 (missing)
+- [ ] T012 Emit `returnedToEditing` when the check ends (and `checkSkipped()` from AiConnectionWiring::runCheck when no checker runs), and show and politely announce "Back to editing: <context>" for 10 s without replacing a newer message, in src/gui/ai_connection_wiring.cpp per FR-002 (missing)
+- [ ] T013 Add slot `returnsToTheRollAfterRetry` to tests/gui/test_ai_connection_wiring.cpp covering SC-001 (connected and failed again), SC-002 (one line, none after moving away), SC-003 and FR-004 (song, revision, active track, cursor, selection unchanged) and FR-005 (scripted mock, same provider, one check), and register it as backlog.r8_286.ac01 in tests/qt/CMakeLists.txt per FR-006 (missing)
+- [ ] T014 Run the planted faults PF-1..PF-3 against backlog.r8_286.ac01 and record each failure per SC-004 (missing)

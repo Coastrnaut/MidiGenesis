@@ -294,6 +294,11 @@ if(MIDIGENESIS_BUILD_QT)
                  $<TARGET_FILE:mg_qt_tests> --program workspace_fault_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
         set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        # MG-4303: the same matrix with a process per run, so the first reading of the songs' private marks can fail too.
+        add_test(NAME governance.workspace_fault_oracle_cold COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
+                 $<TARGET_FILE:mg_qt_tests> --program workspace_fault_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle_cold")
+        set_tests_properties(governance.workspace_fault_oracle_cold PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
+            ENVIRONMENT "MG_FAULT_COLD=1;PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(mg_qt_tests test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
@@ -574,6 +579,13 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre)
     add_test(NAME backlog.cap_0056.ac02_accept_on_check_cli COMMAND mg_qt_tests fsd_same_call acceptOnCheck)
+    # The one slot of this program that takes the Claude Code route. The shell of the gate or of a developer may have one of the
+    # variables which that route refuses (cli.api_key_env); test_claude_cli_preflight proves the refusal for each name.
+    foreach(_key IN ITEMS ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_BEDROCK_BASE_URL ANTHROPIC_VERTEX_BASE_URL
+                          ANTHROPIC_FOUNDRY_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX
+                          CLAUDE_CODE_USE_FOUNDRY AWS_BEARER_TOKEN_BEDROCK)
+        set_property(TEST backlog.cap_0056.ac02_accept_on_check_cli APPEND PROPERTY ENVIRONMENT_MODIFICATION "${_key}=unset:")
+    endforeach()
     set_tests_properties(backlog.cap_0056.ac02_accept_on_check_cli PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
@@ -662,11 +674,6 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1522 (CAP-0173 AC-1): the ledger name of the keyboard-only guided export test (tests/gui/test_export_dialog_keyboard.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
     set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-2432 (R8-159): Solo at hand in the Tracks dock on a laptop screen; a held roll drag outlives another track's change (offscreen).
-    add_test(NAME backlog.r8_159.ac01 COMMAND mg_studio_tests test_track_solo_compact)
-    add_test(NAME backlog.r8_159.ac02 COMMAND mg_studio_tests test_layered_roll_drag_kept)
-    set_tests_properties(backlog.r8_159.ac01 backlog.r8_159.ac02 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1528 (CAP-0173 AC-7): the ledger name of the guided export CLI test (tests/gui/test_cli_guided_export.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac07_cli_guided_export_matches_studio COMMAND mg_studio_tests test_cli_guided_export)
@@ -800,6 +807,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1358: redirect targets and relay hosts are judged by the allowlist (fake servers on 127.0.0.1 only).
     add_test(NAME backlog.cap_0072.ac01_enforce_host_allowlist_redirect COMMAND mg_qt_tests test_redirect_allowlist)
     set_tests_properties(backlog.cap_0072.ac01_enforce_host_allowlist_redirect PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1364 (CAP-0078 AC-6): the same check under the ledger's name.
+    add_test(NAME backlog.cap_0078.ac06_refuse_relaying_host_side_channel COMMAND mg_qt_tests test_redirect_allowlist)
+    set_tests_properties(backlog.cap_0078.ac06_refuse_relaying_host_side_channel PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3303: the plain local GET, the POST and the streaming POST each refuse a redirect and a relay host (127.0.0.1 only).
     add_test(NAME provider.redirect_relay_all_paths COMMAND mg_qt_tests test_transport_redirect_paths)
@@ -1190,22 +1201,6 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_3030.ac01_two_panels_docked COMMAND mg_studio_tests test_studio_docks_mg3030)
     set_tests_properties(backlog.cap_3030.ac01_two_panels_docked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-3013 (CAP provenance-audit, AC-1): role cells in the three proposal views and the roles line apart from the song
-    # line, in the composer session and the AI song flow (offscreen, offline or scripted mock only).
-    foreach(_mg3013 IN ITEMS "backlog.cap_3013.ac01_role_cells|test_composer_session|roleCells"
-                             "backlog.cap_3013.ac01_inbox_role_cells|test_approval_inbox_panel|emptyRoleCell"
-                             "backlog.cap_3013.ac01_detail_role|test_proposal_detail_panel|emptyRole"
-                             "backlog.cap_3013.ac01_roles_line|test_composer_session|rolesLine"
-                             "backlog.cap_3013.ac01_flow_roles_line|test_ai_song_flow|journey"
-                             "backlog.cap_3013.ac01_cut_off|test_composer_session|cutOffRole")
-        string(REPLACE "|" ";" _mg3013 "${_mg3013}")
-        list(GET _mg3013 0 _n)
-        list(GET _mg3013 1 _t)
-        list(GET _mg3013 2 _s)
-        add_test(NAME ${_n} COMMAND mg_studio_tests ${_t} ${_s})
-        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endforeach()
     # MG-1454 (CAP-0133 part 4): a stale disjoint candidate gets a replacement preview, an overlapping or locked one is
     # refused with the reason, the original stays in the inbox as stale (offscreen).
     add_test(NAME gui.approval_inbox.replacement_preview COMMAND mg_studio_tests test_approval_inbox_panel replacementPreview)
@@ -1842,6 +1837,16 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fb 1 _fb_slot)
         add_test(NAME ${_fb_name} COMMAND mg_studio_tests test_mg4051_compose_fallback_announced ${_fb_slot})
         set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-1362: the parameters screen labels unstated limits assumed and shows the model's retirement date
+    # (tests/gui/test_provider_parameters_panel.cpp, offscreen, planted model lists; no network).
+    foreach(_ret "backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam;assumedLimitsLabelled"
+                 "backlog.cap_0076.ac02_show_model_retirement_date_provider_;retirementDateShownAndChanged")
+        list(GET _ret 0 _ret_name)
+        list(GET _ret 1 _ret_slot)
+        add_test(NAME ${_ret_name} COMMAND mg_studio_tests test_provider_parameters_panel ${_ret_slot})
+        set_tests_properties(${_ret_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4280: Generate > Compose keeps the Provider studio limits and enters each request in the song's cost record

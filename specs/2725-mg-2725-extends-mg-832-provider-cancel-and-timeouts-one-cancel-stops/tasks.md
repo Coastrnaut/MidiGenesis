@@ -59,3 +59,9 @@ src/gui/provider_studio.cpp) need a new id in the studio window slot.
 
 - [X] T017 In tests/core_standalone/cancel_aftermath_check.cpp (`ac01`) cancel a loop during its second round (the cancel flag set by the offline critique after round 1 is stored): round 1's stored record keeps its bytes and no record exists for the stopped round per FR-005 (partial)
 - [X] T018 Exercise the rendering-failure branch of the round's rendered change (a version whose MIDI export fails) and check the record says so (`orch.critique.render`, no fingerprints, not "changed") per FR-003 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T019 Make a cancel set while a critique round is being evaluated stop that round without writing its record (check the cancel flag after iterateCritique returns and before the round record is stored in src/orchestration/durable_critique.cpp), pass a cancel flag from the product loop caller (src/orchestration/full_song_workflow.cpp:956, reached by MCP song.compose_draft), and add the mid-round case to tests/core_standalone/cancel_aftermath_check.cpp (ac01) per FR-005 / US1 AC6 (partial)
+- [ ] T020 Run verification in the studio window when the person opens a session's pending decisions (the GUI split of FR-011), with a registered tier_gate test of that window action, or bind the split id and record it in the ledger notes, per FR-011 (partial)
+- [ ] T021 Add an ac01 case whose round changes more than 64 notes: 64 changes listed in song order, cut flag set, counts equal to the record's added/removed/modified counts, per FR-002 / US1 AC4 (partial)

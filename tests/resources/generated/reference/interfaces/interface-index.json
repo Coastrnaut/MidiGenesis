@@ -1,14 +1,14 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 131,
-    "ia": 160,
+    "cli": 132,
+    "ia": 162,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 427,
+    "schema": 437,
     "sidecar": 1,
-    "studio": 204,
+    "studio": 217,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -1324,6 +1324,16 @@
     },
     {
       "kind": "cli",
+      "name": "take-history",
+      "owner": "MG-2470",
+      "owner_source": "spec",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/2470-mg-2470-extends-mg-372-retry-policy-privacy-provider-consent-or-spen",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
       "name": "validate",
       "owner": "MG-1718",
       "owner_source": "spec",
@@ -1731,6 +1741,15 @@
     {
       "kind": "ia",
       "name": "action:actionPreviousPanel",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "action:actionPrivateParts",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -2190,6 +2209,15 @@
     {
       "kind": "ia",
       "name": "dialog:PayloadInspectorDialog",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:PrivateMarksDialog",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -5469,6 +5497,24 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.model_resolved/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.models/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.notes/1",
       "owner": "MG-3663",
       "owner_source": "source-header",
@@ -5542,6 +5588,15 @@
     {
       "kind": "schema",
       "name": "mg.factory.recovery/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.reply_receipt/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
       "registry": "source",
@@ -5726,6 +5781,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1233-mg-1233-groove-descriptors-with-a-shuffled-pairing-baseline",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.handoff.approval/1",
+      "owner": "MG-461",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/461-mg-461-provider-handoff-ui",
       "support": "supported"
     },
     {
@@ -6195,6 +6259,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/370-mg-370-pause-and-resume",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.phrase_ends/1",
+      "owner": "MG-1966",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1966-mg-1966-mgl-plan-and-diagnostics-system-guard-part-1-of-2",
       "support": "supported"
     },
     {
@@ -6946,6 +7019,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.spend_tariff/1",
+      "owner": "MG-1336",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.stale/1",
       "owner": "MG-364",
       "owner_source": "source-header",
@@ -7423,6 +7505,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.take_history/1",
+      "owner": "MG-2470",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2470-mg-2470-extends-mg-372-retry-policy-privacy-provider-consent-or-spen",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.target.chart/1",
       "owner": "MG-3715",
       "owner_source": "source-header",
@@ -7657,6 +7748,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.transition_report/1",
+      "owner": "MG-1973",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1973-mg-1973-mgl-plan-and-diagnostics-system-interact",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.transitions/1",
       "owner": "MG-1986",
       "owner_source": "source-header",
@@ -7756,11 +7856,29 @@
     },
     {
       "kind": "schema",
+      "name": "mg.ws.kept_edit/1",
+      "owner": "MG-4370",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4370-mg-4370-unsaved-edit-survives-the-end-of-the-session",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.ws.merge/1",
       "owner": "MG-332",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/332-mg-332-cli-bridge",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.ws.scoped_edit_report/1",
+      "owner": "MG-1059",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1059-mg-1059-scoped-regeneration-locks-crossing-notes",
       "support": "supported"
     },
     {
@@ -8089,6 +8207,15 @@
     },
     {
       "kind": "studio",
+      "name": "audit compare",
+      "owner": "MG-677",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/677-mg-677-audit-telemetry-fields-and-audit-export",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "audit export",
       "owner": "MG-677",
       "owner_source": "spec",
@@ -8242,6 +8369,15 @@
     },
     {
       "kind": "studio",
+      "name": "budget breaker-reset",
+      "owner": "MG-685",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "budget check",
       "owner": "MG-685",
       "owner_source": "spec",
@@ -8269,6 +8405,24 @@
     },
     {
       "kind": "studio",
+      "name": "budget uncertainty",
+      "owner": "MG-685",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "budget verify",
+      "owner": "MG-2725",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2725-mg-2725-extends-mg-832-provider-cancel-and-timeouts-one-cancel-stops",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "chart analyze",
       "owner": "MG-3598",
       "owner_source": "spec",
@@ -8288,10 +8442,10 @@
     {
       "kind": "studio",
       "name": "chart check",
-      "owner": "MG-3593",
+      "owner": "MG-4187",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/3593-mg-3593-chart-check",
+      "spec_path": "specs/4187-mg-4187-taught-marks-have-an-effect",
       "support": "supported"
     },
     {
@@ -8382,6 +8536,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "consent rights",
+      "owner": "MG-1290",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/1290-mg-1290-privacy-provider-consent-store-and-dialog-musician-persist",
       "support": "supported"
     },
     {
@@ -8575,6 +8738,24 @@
     },
     {
       "kind": "studio",
+      "name": "handoff show",
+      "owner": "MG-685",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/685-mg-685-provider-consent-and-budget-commands-offline-def",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "harmony",
+      "owner": "MG-2303",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2303-mg-2303-extends-mg-078-harmony-metrics",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "history list",
       "owner": "MG-690",
       "owner_source": "spec",
@@ -8742,6 +8923,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/675-mg-675-planted-transform-suite",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "lab propose-fuzz",
+      "owner": "MG-1355",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard",
       "support": "supported"
     },
     {
@@ -9025,6 +9215,42 @@
     },
     {
       "kind": "studio",
+      "name": "private add",
+      "owner": "MG-4341",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "private list",
+      "owner": "MG-4341",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "private remove",
+      "owner": "MG-4341",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "private settle",
+      "owner": "MG-4341",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "proof-d record",
       "owner": "MG-3592",
       "owner_source": "spec",
@@ -9269,10 +9495,10 @@
     {
       "kind": "studio",
       "name": "snapshot",
-      "owner": "MG-662",
+      "owner": "MG-4292",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi",
+      "spec_path": "specs/4292-mg-4292-muted-part-named-everywhere",
       "support": "supported"
     },
     {
@@ -9426,6 +9652,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/905-mg-905-studio-stats-validate-and-rebind",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "storage cleanup",
+      "owner": "MG-4263",
+      "owner_source": "source-header",
+      "registry": "parity-map",
+      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest",
       "support": "supported"
     },
     {

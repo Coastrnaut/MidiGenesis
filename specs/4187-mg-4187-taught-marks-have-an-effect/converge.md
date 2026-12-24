@@ -1,42 +1,44 @@
-# Converge: MG-4187 (2026-12-23, slot agent-alias, branch feat/mg-4187-4188-chart-marks)
+# Converge MG-4187
+Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
+Outcome: converged
+Reader: outside converge reader, batch 05
 
-State: the code is at 49d0d4dbd2 (rules_used only for rows of several chart versions, the lead's answer 1). It is not built or tested yet: the build stopped at the lead's request before the full
-test run (T037, T039), so every test named below is still to be run. Before the first build, a second read found two faults
-in chart_rules_versions_check, both fixed: a26d97977b (MG_TEST_MAIN_ARGS) and 4b144beb83 (planted prints OK only with no
-failure). Logs will be in C:/GIT/MidiGenesis-tmp/agent-alias-scratch/ (outside the repository): build4187*.log, and the
-test logs to come.
+Entry points that run the chart check (all reach `chart::checkChart`, `src/mgl/chart_check.cpp`, which runs the expander
+`src/mgl/chart_expand.cpp` and `readerDiagnostics` in `src/mgl/chart_diagnose.cpp`):
+(C1) `midigenesis_ws studio chart check FILE --dialect D --json` -> `src/cli/studio/studio_chart.cpp:209` `cmdCheck` -> :243 `checkChart`;
+(M) MCP tool chart.check -> `src/mcp/tools/mgl_tools.cpp:450`; (C2) `midigenesis chart lint` -> `src/cli/chart_identity_cli.cpp:88` `chartLint`;
+(C3) `studio chart check-corpus` -> `studio_chart.cpp:585` `cmdCheckCorpus` -> :614-629; (C4) `midigenesis factory reprove` ->
+`src/cli/main.cpp:3733` -> `src/cli/factory_post_cli.cpp:548,326` `cmdReprove` -> `src/orchestration/factory_reprove.cpp:587-589` ->
+`factory_post.cpp:595-599` (`checkOptions.marks`). Every test below is tier_gate and Passed in test-product.log: `core.chart_marks_remarks` #4096,
+`core.chart_marks_counts` #4097, `core.chart_marks_bytes` #4098, `core.chart_marks_taught` #4099, `core.chart_marks_planted` #4100, `cli.chart_marks` #2957,
+`cli.chart_marks_planted` #2958, `core.chart_rules_versions_table` #581, `_reprove` #582, `_planted` #583, `_corpus` #584, `_corpus_planted` #585,
+`cli.chart_check_corpus_rules` #2959, `cli.chart_check_corpus_rules_planted` #2960, `core.chart_check` #4092, `core.chart_format3` #4095.
 
-| Item | Met by (code) | Test |
-|---|---|---|
-| FR-001 KIT over names the removed patterns, lanes, counts | src/mgl/chart_expand.cpp:297-320 (lost/lostOrder, "note: KIT over removes"); code src/mgl/chart_codes.cpp:120 | core.chart_marks_remarks (funk.over_kit, over_kit_steps, over_kit_kit fixtures; detailProblem tests/mgl/chart_marks_check.cpp:104), cli.chart_marks |
-| FR-002 `!` and `'` on N lines | src/mgl/chart_diagnose.cpp:233 (chart.mark.exact_ignored, in markEffects :207) | core.chart_marks_remarks (exact_marks, exact_marks_v3), core.chart_marks_taught (rows "! on N", "' on N") |
-| FR-003 len= that reaches no G or S line | chart_diagnose.cpp:254 (chart.option.len_unused) | core.chart_marks_remarks (len_unused, len_used), core.chart_marks_taught (len= rows) |
-| FR-004 vel=/len= on a copy with no lines of its own | chart_diagnose.cpp:246 (chart.option.copy_unused) | core.chart_marks_remarks (copy_unused, copy_own_line), core.chart_marks_taught (copy rows) |
-| FR-005 swing in 6/8, 9/8, 12/8 | chart_diagnose.cpp:264 (chart.swing.compound_metre: header, section and PAT swing=) | core.chart_marks_remarks (swing_compound, swing_pat, swing_simple, industrial.swing_compound), core.chart_marks_taught (SWING rows) |
-| FR-006 late @ (chart.velocity.late_at); not_carried as on main | chart_diagnose.cpp:319 onwards (lead, late/lateAt/lateLine), :464 (the note) | core.chart_marks_remarks (at_late, at_late_v3; detail "line(s) 8", "last @60 on line 7"), core.chart_marks_taught (@ rows) |
-| FR-007 LAYER left out names its line, section and use | src/mgl/chart_expand.cpp:447-462 ("note: LAYER into"); code chart_codes.cpp:121 | core.chart_marks_remarks (layer_skipped fire and clean), core.chart_marks_taught ("LAYER where the lane has a pattern") |
-| FR-008 no note, byte or count changes | the remarks are Severity::Note (chart_diagnose.cpp:233-464) and the expander's "note: " lines | core.chart_marks_bytes (24 SHA-256 values of the base drop build-proto-1996e5c352), core.chart_marks_counts, cli.chart_marks (midi-export bytes, warning count, --strict-warnings) |
-| FR-009 stable codes, "line N: ", what to write instead; rules versions /10-/15 | the messages in chart_diagnose.cpp and chart_expand.cpp; include/midigenesis/mgl/chart_check.h:23-31 | core.chart_marks_remarks (rowProblem: each finding starts with its line; JSON rules /10 and /12), core.chart_format3 (/11, /12) |
-| FR-010 every taught mark compared with and without it | tests/mgl/chart_marks_check.cpp:222 (taughtRows) | core.chart_marks_taught, core.chart_marks_planted (faults 5 and 6) |
-| FR-011 stored records stay | no changed code path writes a stored record: factory_reprove.cpp writes only its new report folder (ReproveOptions::out); the notes appear in checks run from now on | core.chart_rules_versions_reprove (each of the twelve versions re-proved without a difference) |
-| FR-012 not an unplayed control | chart_diagnose.cpp:504 (unplayedControlCodes as on main), :510 (isMarksNoteCode) | core.chart_marks_remarks (isMarksNoteCode and !isUnplayedControlCode for all seven), core.chart_marks_counts (unplayed counts the same), cli.chart_marks (chart lint) |
-| FR-013 one table of twelve versions; re-proof by its own; unknown ids refused | src/mgl/chart_check.cpp:235 (checkRulesVersions), :244 (findCheckRules), :255 (ChartCheck::rules), :282 (marks off drops the expander's notes); src/orchestration/factory_reprove.cpp:559-573; factory_post.cpp:519 | core.chart_rules_versions_table, _reprove (unknown id 'mgchart-check/99' refused as reprove.input_mismatch), _planted |
-| FR-014 check-corpus names the rules each row used | chart_check.cpp:407 (side: c.rules()), :487 (checkCorpusRowRules), :495 (checkCorpusRules); src/cli/studio/studio_chart.cpp:614-620, :796-797 (output schema) | core.chart_rules_versions_corpus, _corpus_planted; cli.chart_check_corpus_rules and _planted (the version-1 answer byte for byte against tests/fixtures/chart_rules_corpus/, goldens of build-proto-751711186f with the ids mapped; red on that build for the mixed corpus: red-check-corpus-rules.log); core.chart_check; command reference not yet regenerated (T040) |
-| SC-001 seven cases, each with a twin without its mark | as FR-001 to FR-007 | core.chart_marks_remarks (at least 12 fire and 11 clean rows of tests/fixtures/chart_marks/expected.tsv) |
-| SC-002 MIDI bytes as on the base revision | as FR-008 | core.chart_marks_bytes (tests/fixtures/chart_marks/midi-golden.tsv), cli.chart_marks |
-| SC-003 every row SC-003 lists has an effect or a remark (row "@ later in the line": chart.velocity.late_at) | as FR-010 | core.chart_marks_taught, core.chart_marks_planted (fault 5: 2 rows fail without chart.mark.short_ignored) |
-| SC-004 research run folder and song sheet unchanged | nothing under the research run folder or the song sheet is changed by the branch; no stored record is written (as FR-011) | review of the diff; core.chart_rules_versions_reprove |
-| SC-005 each check has a planted fault it catches | tests/mgl/chart_marks_check.cpp:369 (planted 1-7), tests/core_standalone/chart_rules_versions_check.cpp:312 (planted 1-4) | core.chart_marks_planted, core.chart_rules_versions_planted, cli.chart_marks_planted |
-| SC-006 same acceptance and counts on all test data | chart_marks_check.cpp:160 (countDiffs) | core.chart_marks_counts (at least 100 chart readings, funk and industrial; planted 7 turns a note back into a warning) |
-| SC-007 twelve versions and a joined reply re-prove | as FR-013 | core.chart_rules_versions_reprove |
-| SC-008 check-corpus corpora | chart_rules_versions_check.cpp:233 (corpusFaults: CHART 3 alone, mixed, version 1 plain and filled, rules_used only for the mixed one); tests/cli/chart_check_corpus_rules.cmake | core.chart_rules_versions_corpus, _corpus_planted (today's summary line fails 2 of the 3 corpora), cli.chart_check_corpus_rules, _planted (3 of 3 planted faults) |
-| US1/AC1-AC3 | as FR-001 | core.chart_marks_remarks (over_kit fire, the CONGA after KIT clean, over_kit_kit clean) |
-| US2/AC1-AC7 | as FR-002 to FR-006, FR-008 | core.chart_marks_remarks, core.chart_marks_counts (AC7) |
-| US3/AC1-AC2 | as FR-007 | core.chart_marks_remarks (layer_skipped fire and clean) |
-| US4/AC1-AC2 | as FR-010 | core.chart_marks_taught, core.chart_marks_planted |
-| ledger AC-1 | as FR-010 | core.chart_marks_taught |
-| ledger AC-2 | gap, by design: whether KIT over should spare the hand drums and whether the sheet asks for CHART 3 are research's and the format owner's choices (Assumptions) | open for research |
-| ledger AC-3 | as FR-011 | core.chart_rules_versions_reprove |
+| ID | Entry-point caller (file:line chain) | Gate test (labels, result) | User-facing promise text (checked by) | Gap |
+|----|----|----|----|----|
+| FR-001 | C1/M/C2 -> expander `chart_expand.cpp:326` `say(u.line, "note: KIT over removes ...")`; code `chart_codes.cpp:120` `chart.note.over_kit` | `core.chart_marks_remarks` (exact counts, KIT-first and KIT-over-KIT rows), `cli.chart_marks` (`studio chart check --json`), `core.chart_marks_planted` (KIT notes counted) (Passed) | "line N: note: KIT over removes <pattern> (<lane>, n notes) in ..." (detail checked in `core.chart_marks_remarks`) | - |
+| FR-002 | `chart_diagnose.cpp:233` `chart.mark.exact_ignored` (Note) | `core.chart_marks_remarks`, `core.chart_marks_taught` ("! on N", "' on N") (Passed) | message via `core.chart_marks_remarks` (starts "line N: ") | - |
+| FR-003 | `chart_diagnose.cpp:254` `chart.option.len_unused` | `core.chart_marks_remarks`, `core.chart_marks_taught` (len= rows) (Passed) | as FR-002 | - |
+| FR-004 | `chart_diagnose.cpp:246` `chart.option.copy_unused` | `core.chart_marks_remarks`, `core.chart_marks_taught` (copy rows) (Passed) | as FR-002 | - |
+| FR-005 | `chart_diagnose.cpp:264` `chart.swing.compound_metre` (header, section, PAT `swing=`) | `core.chart_marks_remarks` (incl. industrial), `core.chart_marks_taught` (SWING 4/4, 3/4, 6/8) (Passed) | names the metres (`core.chart_marks_remarks` detail) | - |
+| FR-006 | `chart_diagnose.cpp:464` `chart.velocity.late_at`; `not_carried` unchanged | `core.chart_marks_remarks` (detail "last @60 on line 7"), `core.chart_marks_taught` (@ rows), `core.chart_marks_planted` (late line not listed) (Passed) | "last @60 on line N" (`core.chart_marks_remarks`) | - |
+| FR-007 | `chart_expand.cpp:481` `say(l.line, "note: LAYER into ... is left out of section ...")`; `chart_codes.cpp:121` | `core.chart_marks_remarks` (fire and clean rows, LAYER's line, section, use), `core.chart_marks_planted` (played LAYER) (Passed) | "note: LAYER into <lane> on line N is left out of section \"S\" ..." (`core.chart_marks_remarks`) | - |
+| FR-012 | `chart_diagnose.cpp:504` `unplayedControlCodes` as on main; :510-512 `isMarksNoteCode` | `core.chart_marks_remarks` (`isMarksNoteCode && !isUnplayedControlCode`, test :336-337), `core.chart_marks_counts`, `cli.chart_marks` (chart lint count) (Passed) | chart lint unplayed count (`cli.chart_marks`) | - |
+| FR-008 | all remarks `Severity::Note` (`chart_diagnose.cpp:233-464`) and expander "note: " lines | `core.chart_marks_bytes` (SHA-256 of the base drop), `core.chart_marks_counts`, `cli.chart_marks` (midi-export bytes, warning count, `--strict-warnings`) (Passed) | - | - |
+| FR-009 | codes in `chart_codes.cpp:120-121`, `chart_diagnose.cpp`; ids `include/midigenesis/mgl/chart_check.h:29-34` (`/16`-`/21` after MG-4221, as FR-009 says) | `core.chart_marks_remarks` (each finding starts with its line), `core.chart_format3`, `core.chart_check` (Passed) | the "line N: " prefix (`core.chart_marks_remarks`) | - |
+| FR-013 | `chart_check.cpp:302-310` one table (eighteen rows with MG-4221, per FR-009); `findCheckRules`; reprove by own version `factory_reprove.cpp:587-589`, `factory_post.cpp:597` | `core.chart_rules_versions_table`, `_reprove` (each version and the held joined reply; unknown id refused by name), `_planted` (Passed) | "post.json names the check rules '<id>', which this build does not know" (`factory_reprove.cpp:589`; `core.chart_rules_versions_reprove`) | - |
+| FR-014 | C3 `studio_chart.cpp:614-629` (`rules`, `rules_used`, `marks_notes`), schema :805-807; generated reference holds `rules_used` | `core.chart_rules_versions_corpus`, `_corpus_planted`, `cli.chart_check_corpus_rules` (version-1 answer byte for byte against goldens), `cli.chart_check_corpus_rules_planted` (Passed) | schema descriptions of `rules_used`, `marks_notes` (`cli.chart_check_corpus_rules` checks the JSON fields) | - |
+| FR-010 | test-side requirement | `core.chart_marks_taught` (table of SC-003), `core.chart_marks_planted` (short-mark remark dropped) (Passed) | - | - |
+| FR-011 | no changed path writes a stored record: reprove writes only its report folder; checks run from now on carry the notes | `core.chart_rules_versions_reprove` (twelve old versions re-prove without a difference) (Passed) | - | - |
+| SC-001 | as FR-001..007 | `core.chart_marks_remarks` (fire and clean twin per case) (Passed) | - | - |
+| SC-002 | as FR-008 | `core.chart_marks_bytes`, `cli.chart_marks` (Passed) | - | - |
+| SC-003 | as FR-010 | `core.chart_marks_taught`, `core.chart_marks_planted` (Passed) | - | - |
+| SC-004 | as FR-011 (by reading: no write to records, the research folder or the song sheet) | `core.chart_rules_versions_reprove` (Passed) | - | - |
+| SC-005 | planted modes | `core.chart_marks_planted`, `cli.chart_marks_planted`, `core.chart_rules_versions_planted`, `core.chart_rules_versions_corpus_planted`, `cli.chart_check_corpus_rules_planted` (Passed) | - | - |
+| SC-006 | as FR-008 | `core.chart_marks_counts` (funk and industrial, every fixture chart) (Passed) | - | - |
+| SC-007 | as FR-013 | `core.chart_rules_versions_reprove` (Passed) | - | - |
+| SC-008 | as FR-014 | `core.chart_rules_versions_corpus`, `cli.chart_check_corpus_rules` and their planted tests (Passed) | - | - |
 
-Still open: T037, T039 (build and the targeted tests, with cli.chart_check_corpus_rules and _planted), T040 (command reference and interface index), and the reader's
-boxes in checklists/design.md and checklists/requirements.md.
+## Gaps
+None in code or gate tests. Record note (not a gap of FR/SC): every task box in tasks.md (T001-T041) is still unticked although the
+code and tests they name are present and passed at fc642405e1; this reader ticks nothing.

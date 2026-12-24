@@ -1,33 +1,39 @@
-# Converge: MG-4426 (tests and the gate clean up their temporary folders)
+# Outside converge: MG-4426 (tests and the gate clean up their temporary folders)
 
-Assessed 2026-12-23. "Not run" means: the test is written, but the C++ part has not been compiled yet. Logs of the gate
-part: C:/GIT/MidiGenesis-tmp/spec6-logs/mg4425-4426/.
+- Date: 2026-12-24
+- Commit: fc642405e1 (gate 2, MG-1807 run 20261224T082002Z)
+- Batch: batch-04 (outside converge, decision 446 A3, 5b)
+- Outcome: gaps
+- Gaps: 3 (FR-010..FR-014 + SC-004: their test is not in the gate; FR-015: its tests are not in the gate and the leak check of T011 does not exist; SC-003 test-runner plants not done)
 
-Tests: A = tests/governance/temp_root_test.cmake (core.test_temp_root), B = tests/r6/gate_workflow/temp_test.cmake
-(governance.r6_gate_temp), C = governance.temp_leak_extended.
+Tooling feature: there is no product entry point. The entry points are the ones a person runs: any `ctest` run (every test program
+starts in tests/support/mg_test_runner_main.cpp:57 -> tests/support/mg_temp_root.h `RunTemp`) and the gate
+(`cmake -DGATE_ACTION=run ... -P cmake/gate.cmake`). Results: C:/GIT/MidiGenesis-tmp/spec6-logs/gate2/conv/gate2-results-02.tsv.
 
-| Item | Code | Test | Result |
-|---|---|---|---|
-| FR-001 own folder for each run | tests/support/mg_test_runner_main.cpp (main), mg_temp_root.h `RunTemp` | A part 1 | not run |
-| FR-002 gone at the end, any result | mg_temp_root.h `~RunTemp` | A part 1 (`leave`, `exit`, read-only file) | not run |
-| FR-003 own left-overs go | mg_temp_root.h `sweep` | A part 4 "killed" | not run |
-| FR-004 in use stays | mg_temp_root.h `RunNote::openAlone` | A parts 5, 6, 7 | not run |
-| FR-005 only name and note of this program | mg_temp_root.h `sweep`, `removeLeftOver` | A part 4 "no note", "other program", "other name", "similar name", "protected" | not run |
-| FR-006 a child uses the folder | mg_temp_root.h `RunTemp` (`join`) | A part 6 | not run |
-| FR-007 MG_KEEP_TEMP=1 | mg_temp_root.h, mg_temp_dir.h `keepTemp` | A part 2 | not run |
-| FR-008 no folder: runs as before | mg_temp_root.h `RunTemp` | A part 3 | not run |
-| FR-009 Qt folder in the user's data | tests/support/mg_test_main.h `removeUserData` | A part 8 | not run |
-| FR-010 gate folder for the test steps | cmake/gate.cmake `_gate_temp_open`, `_gate_step_command` | B "pass", "workflow" | pass |
-| FR-011 gone after a pass, kept after a failure | cmake/gate.cmake `_gate_temp_close` | B "pass", "failure" | pass |
-| FR-012 folders of ended gates go | cmake/gate.cmake `_gate_temp_sweep` | B "free", "held", "just used", "no note", "similar name" | pass |
-| FR-013 24 hour rule leaves work folders and protected names | cmake/gate.cmake `_gate_prune_temp`, `_gate_protected_below`, `_gate_remove_around` | B "24 hours", "protected" | pass |
-| FR-014 switches | cmake/gate.cmake `_gate_prune_off` | B "switches" | pass |
-| FR-015 old side of E04, E50, E56, E58 | tests/r6/e04/test_e04_entry.py:206, e50:140, e56:163, e58:160 | C; the function alone was run with stand-ins | stand-ins pass, C not run |
-| FR-016 guide | docs/guides/build.md, "Tests under load" | by reading | met |
-| SC-001, SC-002 nothing left | as FR-002, FR-003 | A parts 1, 4 | not run |
-| SC-003 a planted folder per rule | A, B | table below | gate part pass |
-| SC-004 a passed gate leaves nothing | as FR-011 | B "pass" | pass |
-| SC-005 no single test changed | only the shared start routine and the four Python tests | by the list of changed files | met |
+| Item | Caller from entry point | Gate test | User-facing text (checked?) | Gap |
+|---|---|---|---|---|
+| FR-001, FR-002, SC-001 | ctest -> mg_test_runner_main.cpp:57 `RunTemp` -> mg_temp_root.h (folder made; `~RunTemp` removes it, read-only files too) | core.test_temp_root (tier_gate, Passed; tests/governance/temp_root_test.cmake part 1) | n/a | none |
+| FR-003, FR-005, SC-002 | same, `sweep` / `removeLeftOver` at start | core.test_temp_root (part 4) | n/a | none |
+| FR-004, FR-006 | `RunNote` hold, child `join` | core.test_temp_root (parts 5-7) | n/a | none |
+| FR-007 | `MG_KEEP_TEMP=1` (mg_temp_root.h, mg_temp_dir.h) | core.test_temp_root (part 2) | kept folder path printed (checked) | none |
+| FR-008 | no folder: runs as before | core.test_temp_root (part 3) | n/a | none |
+| FR-009 | tests/support/mg_test_main.h `QtTestIsolation` removes Qt user-data folders of swept runs | core.test_temp_root (temp_root_test.cmake:170-186, Qt probe tests/qt/temp_root_qt_probe.cpp, registered in tests/temp_root.cmake:7) | n/a | none |
+| FR-010, FR-011 | cmake/gate.cmake `_gate_temp_open` :579-587, test steps only, `_gate_temp_close` :612 (called :1738) | governance.r6_gate_temp: labels `full,tier_fast,tier_gate`, **not in the gate** (no result in gate 2). The gate 2 log itself shows it working: "test steps use the run temp folder .../mgg-1224082002" and "run temp folder removed" (C:/GIT/MidiGenesis-tmp/gate-1223g2c.log) | gate log lines (not checked by a gate test) | test not in the gate |
+| FR-012 | `_gate_temp_sweep` :556 | governance.r6_gate_temp (not in the gate) | n/a | same gap |
+| FR-013, FR-014 | `_gate_prune_temp` :624 (called :2143), `_gate_prune_off` :395 | governance.r6_gate_temp (not in the gate) | "output says so" (checked only by that test) | same gap |
+| SC-004 | as FR-011 | governance.r6_gate_temp (not in the gate) | n/a | same gap |
+| FR-015 | tests/r6/e04/test_e04_entry.py, e50, e56, e58 remove the old side | evidence.r7_oracle_e04 / e56 / e58: labels `evidence,full,tier_gate`, not in the gate; `governance.temp_leak_extended` (T011) is not registered | n/a | not in the gate; T011 open |
+| FR-016, SC-006 | docs/guides/build.md "Tests under load" (:629-632) | read | by reading | none |
+| SC-003 | gate part: plants listed below (author's run); test-runner part (mg_temp_root.h rules) not planted (T015 open) | n/a | n/a | test-runner plants missing |
+| SC-005 | only the shared start routine and the four Python tests changed | by the file list | n/a | none |
+
+## Gaps
+
+1. FR-010..FR-014, SC-004: the only test, governance.r6_gate_temp, carries the label `full`, so the product gate does not run it. Either drop `full` from it or accept CI as its proof.
+2. FR-015: the four comparison tests carry `full` and do not run in the gate; T011 (make them subjects of a leak check `governance.temp_leak_extended`) is not done and that test does not exist.
+3. SC-003: T015 (take each keeping rule of mg_temp_root.h out in turn, the test must fail) is not done.
+
+Convergence phase 8 appended to tasks.md: T017 for gap 1; T011 and T015 already name gaps 2 and 3.
 
 ## Rules taken out, one at a time (gate part)
 

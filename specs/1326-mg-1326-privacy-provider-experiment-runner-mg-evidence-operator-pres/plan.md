@@ -97,3 +97,9 @@ driver changes in this feature.
 ## Complexity Tracking
 
 None.
+
+## Results
+
+2026-12-24, slot-5 at 9532f1d356 (branch after merging main fc642405e1), Ninja Release: mg_evidence and
+mg_evidence_job_timing_test built (rc 0); backlog.cap_0040.ac01/ac02/ac03 Passed (testA2). Plants: provider-copied-removed
+1 of 3 red, span-from-queue 3 of 3 red, unavailable-filled-with-job 1 of 3 red; each reverted and rebuilt.

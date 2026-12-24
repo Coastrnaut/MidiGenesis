@@ -3,6 +3,7 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation/refusal, 6 generation/export (mg::mgl::cliExitCode).
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
@@ -909,6 +910,19 @@ int cmdPatch(const Args& a) {
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
     gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
+    if (!r.droppedOverlaps.empty()) {  // MG-1643: new notes left out for a same-pitch overlap (absent when none)
+        Json dropped = Json::array();
+        for (const auto& d : r.droppedOverlaps) {
+            Json e = Json::object();
+            e["track"] = d.track;
+            e["bar"] = d.bar;
+            e["beat"] = d.beat;
+            e["pitch"] = d.pitch;
+            e["reason"] = d.reason;
+            dropped.push(e);
+        }
+        receipt["droppedOverlaps"] = dropped;
+    }
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -973,6 +987,7 @@ int cmdPhraseEnds(const Args& a) {
         printDiagnostics(a.positional[0], r.diagnostics);
         return code(mgl::cliExitCode(r.diagnostics));
     }
+    std::cerr << gen::engineSwapLines(mgl::engineSwaps(r));  // the ends are read from these notes
     const auto ends = mgl::phraseEnds(*doc, *r.composition);
     if (a.has("json")) std::cout << mgl::phraseEndsJson(ends).dump(2) << "\n";
     else std::cout << mgl::phraseEndsText(ends);

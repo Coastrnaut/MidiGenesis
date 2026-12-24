@@ -240,7 +240,8 @@ Result<CommitResult> DocumentBridge::partialMerge(RevisionEnvelope merged, std::
 }
 
 Result<CommitResult> DocumentBridge::promote(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& candidate,
-                                             const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin) {
+                                             const std::string& candidateHash, std::string label, const std::optional<BranchId>& origin,
+                                             const std::optional<ProviderRef>& provider) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the promotion has no valid base revision token"});
@@ -251,6 +252,7 @@ Result<CommitResult> DocumentBridge::promote(RevisionEnvelope merged, std::strin
     req.mergeParents = {candidate};
     req.reason = label;
     req.scope = "promote " + candidate.str();
+    req.provider = provider;  // MG-2547: the candidate's model credit
     req.decision = DecisionInput{DecisionKind::Promote, std::nullopt,
                                  bounded("candidate " + candidate.str() + " " + candidateHash + ": " + label, kMaxReasonBytes)};
     return submitRequest(std::move(req));
@@ -273,6 +275,33 @@ Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, st
     req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
                                  bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
                                          kMaxReasonBytes)};
+    return submitRequest(std::move(req));
+}
+
+Result<CommitResult> DocumentBridge::acceptCombined(RevisionEnvelope proposed, std::string_view baseToken, const std::vector<PartRecord>& parts,
+                                                    std::string label, const std::optional<BranchId>& origin,
+                                                    const std::optional<ProviderRef>& provider) {
+    if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
+    if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
+        return refuse<CommitResult>(Error{"ws.bridge.token", "the combined acceptance has no valid base revision token"});
+    std::string rationale = "combined partial:";
+    std::string scope = "combined partial";
+    for (std::size_t i = 0; i < parts.size(); ++i) {
+        rationale += (i ? "; " : " ") + parts[i].candidate.str() + " " + parts[i].candidateHash + " (" + parts[i].selection + ")";
+        scope += " " + parts[i].candidate.str();
+    }
+    rationale += ": " + label;
+    if (rationale.size() > kMaxReasonBytes)  // MG-3359 FR-003: refused, never shortened
+        return refuse<CommitResult>(Error{"cand.combined.too_long", "the record of this combined acceptance would be longer than " +
+                                                                        std::to_string(kMaxReasonBytes) + " bytes; accept fewer parts at once"});
+    ChangeRequest req;
+    req.baseToken = std::string(baseToken);
+    req.proposed = std::move(proposed);
+    req.kind = ChangeKind::Approval;  // one parent: no candidate is merged as a whole (MG-508)
+    req.reason = std::move(label);
+    req.scope = bounded(std::move(scope), kMaxScopeBytes);
+    req.provider = provider;
+    req.decision = DecisionInput{DecisionKind::Approve, std::nullopt, std::move(rationale)};
     return submitRequest(std::move(req));
 }
 

@@ -74,3 +74,9 @@ US1 is a useful first step alone. Then US2 with US3, because a rename without th
 
 - [X] T023 Test that a brief file with two sections of one name keeps the plan's sections and that the warning gives this reason, in `tests/cli/studio/song/brief_key_check.cpp`, per Edge Cases (partial) **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: ai.brief_key_text #387 passed; the case (brief_key_check.cpp:171-176) is in 336579c95f, the file unchanged since (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv), checked by the record builder)
 - [X] T024 [US3] Compare a row's name with every row before it (`sectionNameProblem` in `src/composer/ai_song_flow.cpp`), so that a third row beside the plan's own `Verse` and `VERSE` is refused with the name and both numbers; four cases in `tests/core_standalone/plan_edit_check.cpp` (case `section`), per FR-008 **Result**: gate 1 on 336579c95f, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log: ai.plan_edit_section #4594 passed; the cases (plan_edit_check.cpp:256-277) are in 336579c95f, the file unchanged since (reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv), checked by the record builder)
+
+## Phase 9: Convergence
+
+- [ ] T025 Test that a brief file with an empty and with a blank `key.value` is refused with `studio.validation.brief`, names `key.value` and saves nothing, in `tests/cli/studio/song/brief_key_check.cpp`, per FR-005 (partial)
+- [ ] T026 Add a docs check that `docs/guides/ai-composer.md` holds the key texts and every row of the FR-008 result table, per FR-008 (partial)
+- [ ] T027 Add a docs check that `docs/guides/ai-composer.md` and `docs/cli/README.md` say which key texts are read (`F#m`, `F# minor`, `E` is E major), per FR-013 (partial)

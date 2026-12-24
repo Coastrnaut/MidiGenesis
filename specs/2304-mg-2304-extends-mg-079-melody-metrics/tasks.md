@@ -63,3 +63,8 @@ T005 with T007; T011 beside either.
 ## Implementation strategy
 
 MVP is US1. Proposed split: MG-2304a = US1 + US2 (about 2 h), MG-2304b = US3 (about 2 h).
+
+## Phase 6: Convergence
+
+- [ ] T013 [US3] Give the bundle export a way to set the screen restriction (studio bundle/export options that fill PackageOptions::screenTracks and screenFeatures, include/midigenesis/export/package.h:213-214); today nothing outside tests sets them, so originality_screen.json can never carry restricted_to per FR-003, US3/AC5 (missing)
+- [ ] T014 [US3] Test the bundle path itself: export a bundle with a restriction and read restricted_to from originality_screen.json (src/export/package.cpp:1771-1772); backlog.r8_031.ac03_bundle calls originalityScreenJson directly per FR-003, US3/AC5 (partial)

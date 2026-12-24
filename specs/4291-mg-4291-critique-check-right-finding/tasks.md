@@ -201,3 +201,7 @@ RF = tests/r6/critique/check/right_finding_check.cpp.
 | SC-004, US1 AC5 a comment and the command with a long dash | | RF commentCases, studioCases | written |
 | Known limits: single bars; the deviation; the track before the word | none | RF rangeSpellingCases ("bars 2 and 7") for the first | stated in the spec |
 | FR-014 in the generated command list | tests/resources/generated/reference/cli/command-catalog.md | governance.r6_studio_catalog_docs | open, T048 |
+
+## Phase 14: Convergence
+
+- [ ] T050 Add a registered docs place check that docs/cli/README.md, "Evidence behind a critique", says how the place of a sentence is compared (bars, section, track, the spellings of a range) per FR-013 (partial)

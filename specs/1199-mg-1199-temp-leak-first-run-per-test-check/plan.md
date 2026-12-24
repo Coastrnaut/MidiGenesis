@@ -7,7 +7,7 @@
 
 ## Summary
 
-Give each temp_leak subject its own temporary root under `<build>/test-temp/<name>` (MG-1034's convention and its reset
+Give each temp_leak subject its own temporary root under `<build>/test-temp/lNN` (`e01` for research.r6_e51; MG-1034's convention and its reset
 fixture `mg_test_temp`), wrap each subject's command in the helper's stamp runner (a `.ran` stamp per run), order
 `governance.temp_leak` after the subjects with DEPENDS, and change
 tests/governance/temp_leak.cmake from "re-run every subject" to "read each subject's root from its first run; re-run only
@@ -78,7 +78,7 @@ feature (gate-time plan, wave A).
    time and exit code and exits with the same code. The reset fixture writes `invocation.start`. A stamp counts only
    when complete and newer than `invocation.start` (research R1).
 1. **Per-test roots.** The deferred `_mg_temp_leak_lock_dir` pass that already adds `temp_leak_<name>` locks to each
-   subject also sets ENVIRONMENT `TEMP|TMP|TMPDIR=<build>/test-temp/<name>` (APPEND after existing entries, replacing
+   subject also sets ENVIRONMENT `TEMP|TMP|TMPDIR=<build>/test-temp/lNN` (APPEND after existing entries, replacing
    none: a subject that already sets TEMP keeps its own value and the check reads that folder) and FIXTURES_REQUIRED
    `mg_test_temp`; the folder is created at configure time.
 2. **Ordering.** `governance.temp_leak` gets DEPENDS on every default subject. DEPENDS orders without pulling, so a

@@ -11,6 +11,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -2593,6 +2594,63 @@ END OF SONG
             R"({"type":"result","result":"two"})" "\n";
         auto t = assistantTurnTexts(stream);
         check(t.size() == 2 && t[0] == "one" && t[1] == "two", "assistant text turns read from the stream");
+    }
+
+    // --- MG-3386: a replied cell whose reply file is gone or changed is incomplete; reading writes nothing; reopening sends nothing
+    {
+        // Every file of the folder with its size and time, to show that reading the status changes nothing.
+        const auto listing = [](const fs::path& dir) {
+            std::map<std::string, std::pair<std::uintmax_t, fs::file_time_type>> l;
+            for (const auto& e : fs::recursive_directory_iterator(dir))
+                if (e.is_regular_file()) l[fs::relative(e.path(), dir).generic_string()] = {e.file_size(), e.last_write_time()};
+            return l;
+        };
+        const auto stateText = [](const CellState& c) { return c.state + "|" + c.code + "|" + c.cls + "|" + c.nextAction; };
+        Runner r;
+        r.run = root / "reply_missing";
+        r.planted.answer = [](int n) { return ok("SONG \"" + std::to_string(n) + "\"\nEND OF SONG\n"); };
+        auto first = r.go(arm, pool(4));
+        check(first.ok() && first.value().state == "done" && r.planted.sends == 4, "MG-3386: four cells replied");
+        const auto reply = [&](int n) { return r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1" / "reply.txt"; };
+        const std::string before = stateText(cellStates(r.run).value()[3]);
+        // reply_missing: cell 1's reply deleted
+        fs::remove(reply(1));
+        // reply_differs: one byte of cell 2's reply changed
+        std::string two = readFile(reply(2));
+        two[0] = two[0] == 'X' ? 'Y' : 'X';
+        writeFile(reply(2), two);
+        // held_missing: cell 3 held (seam unresolved) and its reply deleted
+        Json rec3 = readJson(reply(3).parent_path() / "record.json");
+        rec3["state"] = Json("held");
+        writeFile(reply(3).parent_path() / "record.json", rec3.dump());
+        fs::remove(reply(3));
+        const auto files = listing(r.run);
+        const auto states = cellStates(r.run).value();
+        check(states[0].state == "incomplete" && states[0].code == "factory.reply_missing" && states[0].cls == "incomplete" &&
+                  states[0].nextAction == "the reply file is missing; factory rerun --cell 1 makes a new attempt",
+              "MG-3386 reply_missing: incomplete with its code and advice (" + stateText(states[0]) + ")");
+        check(states[1].state == "incomplete" && states[1].code == "factory.reply_differs" &&
+                  states[1].nextAction == "the reply file was changed; factory rerun --cell 2 makes a new attempt",
+              "MG-3386 reply_differs: incomplete (" + stateText(states[1]) + ")");
+        check(states[2].state == "incomplete" && states[2].code == "factory.reply_missing", "MG-3386 held_missing: a held cell without its reply is incomplete");
+        check(stateText(states[3]) == before && states[3].state == "replied", "MG-3386 reply_present: a matching reply stays replied, unchanged");
+        check(listing(r.run) == files, "MG-3386: reading the status writes, moves and deletes nothing");
+        // reopen_no_send: cell 4 left sending as attempt 2; the runner starts again on the folder and sends nothing.
+        const Json pin = readJson(r.run / "run.json");
+        writeFile(r.run / "cells" / "004" / "attempt-2" / "record.json",
+                  Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"attempt", Json(2)}, {"started_at", Json(r.clock - 100)},
+                                  {"request_sha256", pin["cells"].asArray()[3]["request_sha256"]}}).dump());
+        const int sent = r.planted.sends;
+        auto again = r.go(arm, pool(4));
+        check(again.ok() && r.planted.sends == sent, "MG-3386 reopen_no_send: nothing is sent for uncertain, incomplete or completed cells");
+        check(again.ok() && again.value().state == "incomplete" && again.value().code == "factory.uncertain" && again.value().exitCode == 3 &&
+                  again.value().message.rfind("4 cells are pending, uncertain, refused, failed or incomplete", 0) == 0,
+              "MG-3386: the run is not done and counts the open cells (" + (again.ok() ? again.value().message : again.error().message) + ")");
+        const auto after = cellStates(r.run).value();
+        check(after[0].attempt == 1 && after[1].attempt == 1 && after[2].attempt == 1 && after[3].attempt == 2, "MG-3386: attempt numbers unchanged");
+        check(after[0].nextAction.find("factory rerun --cell 1") != std::string::npos && after[1].nextAction.find("factory rerun --cell 2") != std::string::npos &&
+                  after[3].nextAction.find("factory rerun --cell 4") != std::string::npos,
+              "MG-3386: each open cell names factory rerun --cell N");
     }
 
     std::error_code ec;

@@ -509,6 +509,14 @@
     },
     {
       "coverage": "studio",
+      "id": "action:actionPrivateParts",
+      "kind": "action",
+      "name": "Private parts",
+      "task": "song",
+      "value": "private add"
+    },
+    {
+      "coverage": "studio",
       "id": "action:actionPromoteCandidate",
       "kind": "action",
       "name": "Promote candidate",
@@ -692,12 +700,12 @@
       "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
     },
     {
-      "coverage": "none",
+      "coverage": "studio",
       "id": "action:actionStorageCleanup",
       "kind": "action",
       "name": "Storage and clean-up",
       "task": "settings",
-      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+      "value": "storage cleanup"
     },
     {
       "coverage": "studio",
@@ -914,6 +922,14 @@
       "name": "Payload inspector",
       "task": "ai_setup",
       "value": "provider send"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:PrivateMarksDialog",
+      "kind": "dialog",
+      "name": "Private parts",
+      "task": "song",
+      "value": "private add"
     },
     {
       "coverage": "studio",
@@ -1404,12 +1420,12 @@
       "value": "studio setting; headless commands take their options per call"
     },
     {
-      "coverage": "none",
+      "coverage": "studio",
       "id": "dialog:StorageDialog",
       "kind": "dialog",
       "name": "Storage and clean-up",
       "task": "settings",
-      "value": "workspace backup, archive and storage upkeep of the studio; not a musical command"
+      "value": "storage cleanup"
     },
     {
       "coverage": "none",
@@ -2210,6 +2226,12 @@
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
+      "command": "take-history",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "validate",
       "coverage": "legacy",
       "program": "midigenesis_ws",
@@ -2844,11 +2866,11 @@
         "studio": 17
       },
       "ia": {
-        "none": 110,
-        "studio": 50
+        "none": 108,
+        "studio": 54
       },
       "legacy": {
-        "legacy": 105,
+        "legacy": 106,
         "planned": 5,
         "studio": 21
       },
@@ -2859,8 +2881,8 @@
       }
     },
     "experiments": 18,
-    "ia": 160,
-    "legacy": 131,
+    "ia": 162,
+    "legacy": 132,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0

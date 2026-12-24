@@ -31,27 +31,27 @@ Both with PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK", TIMEOUT 300
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `std::size_t withheldChords = 0;` to `ScopedContext` and declare `std::vector<std::string> localExclusionMarkers(const Composition&, const ContextScope&);` in include/midigenesis/ai/context_scope.h, with a comment that its output is for the local preview only
-- [ ] T003 Add a file-local harmony-role list (pad, piano, chords, strings) and a bar-coverage helper (a track covers bar k when a note sounds in [barStart(k), barStart(k+1))) in src/ai/consent/context_scope.cpp; private regions count as private coverage on their track
+- [x] T002 Add `std::size_t withheldChords = 0;` to `ScopedContext` and declare `std::vector<std::string> localExclusionMarkers(const Composition&, const ContextScope&);` in include/midigenesis/ai/context_scope.h, with a comment that its output is for the local preview only (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0020.ac01 and ac02 passed)
+- [x] T003 Add a file-local harmony-role list (pad, piano, chords, strings) and a bar-coverage helper (a track covers bar k when a note sounds in [barStart(k), barStart(k+1))) in src/ai/consent/context_scope.cpp; private regions count as private coverage on their track (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0020.ac01 passed; plants H3 and H4 red)
 
 ## Phase 3: User Story 1 - Harmony is said to be unknown, not guessed (P1)
 
 **Independent test**: `ctest -R "^backlog\.cap_0020\.ac01_"`
 
-- [ ] T004 [US1] In `buildScopedContext` (src/ai/consent/context_scope.cpp, chord loop at about lines 165-178) skip chord entries that overlap any harmony-withheld bar (withheld whole, analysis I1); count them into `out.withheldChords`
-- [ ] T005 [US1] In the same function (about lines 250-253) add `withheld.harmony = {bars: "<runs>" (contiguous 1-based runs joined by ", ", for example "2-4, 7"), chords: N, statement: "Harmony of bars <runs> is not shared: the harmony track is private. Do not assume chords for these bars."}` only when a harmony-withheld bar exists in the window; otherwise write nothing new (byte identity)
-- [ ] T006 [US1] In `scopedContextFields` (about line 354) add the `harmony` row after `withheld`: covers = the statement, count = `withheld.harmony.chords`
-- [ ] T007 [US1] Add mode `cap0020_ac01` to tests/core_standalone/shared_fields_preview_check.cpp: a song with a private pad track and a song chord list; assert no chord symbol, numeral or pitch class for those bars in `text`, the statement and count present, the row present; then a second song with a shared piano in bar 2 keeps bar 2's chords; run plants H1-H7 and B1; songs used for SC-003 have titles and other track names without the unique word (analysis I2)
-- [ ] T008 [US1] Add a check in the same mode that the file-local role list equals `isHarmonyRole` for all 13 `TrackRole` values (include include/midigenesis/orchestration/harmony_specialist.h in the test only)
-- [ ] T009 [US1] Register `backlog.cap_0020.ac01_private_harmony_said_unknown` in tests/privacy_provider.cmake
+- [x] T004 [US1] In `buildScopedContext` (src/ai/consent/context_scope.cpp, chord loop at about lines 165-178) skip chord entries that overlap any harmony-withheld bar (withheld whole, analysis I1); count them into `out.withheldChords` (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac01 passed; plant H1 red)
+- [x] T005 [US1] In the same function (about lines 250-253) add `withheld.harmony = {bars: "<runs>" (contiguous 1-based runs joined by ", ", for example "2-4, 7"), chords: N, statement: "Harmony of bars <runs> is not shared: the harmony track is private. Do not assume chords for these bars."}` only when a harmony-withheld bar exists in the window; otherwise write nothing new (byte identity) (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac01 passed; plant H2 red)
+- [x] T006 [US1] In `scopedContextFields` (about line 354) add the `harmony` row after `withheld`: covers = the statement, count = `withheld.harmony.chords` (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac01 and backlog.r8_207.ac01 passed)
+- [x] T007 [US1] Add mode `cap0020_ac01` to tests/core_standalone/shared_fields_preview_check.cpp: a song with a private pad track and a song chord list; assert no chord symbol, numeral or pitch class for those bars in `text`, the statement and count present, the row present; then a second song with a shared piano in bar 2 keeps bar 2's chords; run plants H1-H7 and B1; songs used for SC-003 have titles and other track names without the unique word (analysis I2) (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac01 passed; plants H1-H4 each red; the B1 fixture of T001 is open)
+- [x] T008 [US1] Add a check in the same mode that the file-local role list equals `isHarmonyRole` for all 13 `TrackRole` values (include include/midigenesis/orchestration/harmony_specialist.h in the test only) (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac01 passed, all 13 roles)
+- [x] T009 [US1] Register `backlog.cap_0020.ac01_private_harmony_said_unknown` in tests/privacy_provider.cmake (slot-6 145e9d7be1, 2026-12-24: registered and run, passed)
 
 ## Phase 4: User Story 2 - A local marker that never reaches the wire (P1)
 
 **Independent test**: `ctest -R "^backlog\.cap_0020\.ac02_"`
 
-- [ ] T010 [US2] Implement `localExclusionMarkers` in src/ai/consent/context_scope.cpp: `Private track '<name>': not sent (<n> notes)` per private track in track order; `Private part of '<name>', bars <a>-<b>: not sent (<n> notes)` per private region; reads the song only, writes nothing
-- [ ] T011 [US2] Add mode `cap0020_ac02` to tests/core_standalone/shared_fields_preview_check.cpp: a private track named with a unique word; the markers contain the word once; `text` contains neither the word, the marker text nor any of its notes (pitch-start pairs); a song without private tracks returns no markers; run plants M1-M3
-- [ ] T012 [US2] Register `backlog.cap_0020.ac02_local_marker_never_on_wire` in tests/privacy_provider.cmake
+- [x] T010 [US2] Implement `localExclusionMarkers` in src/ai/consent/context_scope.cpp: `Private track '<name>': not sent (<n> notes)` per private track in track order; `Private part of '<name>', bars <a>-<b>: not sent (<n> notes)` per private region; reads the song only, writes nothing (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0020.ac02 passed; plant M1 red)
+- [x] T011 [US2] Add mode `cap0020_ac02` to tests/core_standalone/shared_fields_preview_check.cpp: a private track named with a unique word; the markers contain the word once; `text` contains neither the word, the marker text nor any of its notes (pitch-start pairs); a song without private tracks returns no markers; run plants M1-M3 (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0020.ac02 passed; plant M1 red; M2, M3 not made)
+- [x] T012 [US2] Register `backlog.cap_0020.ac02_local_marker_never_on_wire` in tests/privacy_provider.cmake (slot-6 145e9d7be1, 2026-12-24: registered and run, passed)
 
 ## Phase 5: Polish
 

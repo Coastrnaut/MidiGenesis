@@ -65,12 +65,12 @@ Counts are reported per kind and never summed.
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
 | `edit.undo` | Undo the newest candidate step | candidate_write | candidate.write | candidate_id, expected_revision, session_id | - |
 | `engines.search` | Search generator engines | read_only | catalog.read | - | accepts_shape_notes, category, limit, offset, query, role |
-| `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | baseline, brief, candidate_id, mgl, plan |
+| `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | baseline, brief, candidate_id, mgl, plan, segments |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
 | `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id, sources, tool_results |
 | `evaluate.diagnose` | Localize a metric | read_only | score.read | metric, project_id, session_id | candidate_id, exempt, kinds, max_flagged, threshold |
 | `evaluate.gate` | Run the hard validation gate | read_only | score.read | - | branch, candidate_id, enforce_ranges, exact_bars, project_id, required_roles, session_id |
-| `evaluate.metrics` | Measure the metric vector | read_only | score.read | project_id, session_id | candidate_id, compact, family, from_bar, ids, limit, offset, section, style, to_bar, track |
+| `evaluate.metrics` | Measure the metric vector | read_only | score.read | project_id, session_id | calibration_detail, candidate_id, compact, family, from_bar, ids, limit, offset, section, style, to_bar, track |
 | `evaluate.uncertainty` | Measure metric sensitivity | read_only | score.read | perturbation, project_id, session_id | candidate_id, ids, steps |
 | `evolve.mutate` | Preview a catalog mutation | read_only | score.read | op, project_id, seed, session_id | bars, candidate_id, start_bar, track |
 | `evolve.operators` | List evolution operators | read_only | catalog.read | - | - |
@@ -92,7 +92,7 @@ Counts are reported per kind and never summed.
 | `generator.melody` | Generate a melody | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.run` | Run a generator strategy | read_only | catalog.read | seed, strategy | bars, bpm, chords, controls, follow_chords, guard_pad_bass, high, input_policy, key, low, meter, one_note_riff, params, role, shape_notes, start_bar |
 | `guide.read` | Read MidiGenesis reference material | read_only | catalog.read | uri | - |
-| `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id |
+| `harmony.apply` | Revise harmony bars as a candidate | candidate_write | candidate.write, score.read | base_revision, harmony, project_id, revisions, session_id | candidate_id, preview |
 | `harmony.cadence` | Plan a cadence | read_only | catalog.read | seed, type | bars, key, style |
 | `harmony.modulation` | Plan a modulation | read_only | catalog.read | from, to | - |
 | `harmony.progression` | Generate a chord progression | read_only | catalog.read | seed | bars, bars_per_chord, cadence, exception_rate, key, style |

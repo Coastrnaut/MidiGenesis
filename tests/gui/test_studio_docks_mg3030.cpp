@@ -94,8 +94,12 @@ QString reachProblems(MainWindow& w) {
         const char* dock;
         const char* title;
         const char* neighbour;
+        Workspace page;
     };
-    for (const Want& x : {Want{"dockBoundaryCadences", "Boundary cadences", "dockHarmonyLane"}, Want{"dockPunchJoins", "Punch joins", "dockSectionEdit"}}) {
+    for (const Want& x : {Want{"dockBoundaryCadences", "Boundary cadences", "dockHarmonyLane", Workspace::Arrange},
+                          Want{"dockPunchJoins", "Punch joins", "dockSectionEdit", Workspace::Edit}}) {
+        if (!w.studioShell()->switchTo(x.page)) out << QStringLiteral("%1: its page does not open").arg(x.dock);
+        QApplication::processEvents();  // Qt names the tab group of a dock only while the dock is on the page
         auto* dock = w.findChild<QDockWidget*>(QString::fromLatin1(x.dock));
         if (!dock) {
             out << QStringLiteral("%1: no dock").arg(x.dock);
@@ -168,7 +172,7 @@ private slots:
         QVERIFY(s->showTopTab(shell::TopTab::Panels));
         settle();
         QTreeWidget* tree = s->panelsTab()->tree();
-        for (const QString id : {QStringLiteral("dock:dockBoundaryCadences"), QStringLiteral("dock:dockPunchJoins")}) {
+        for (const auto& id : {QStringLiteral("dock:dockBoundaryCadences"), QStringLiteral("dock:dockPunchJoins")}) {
             QTreeWidgetItem* row = treeItem(tree, id);
             QVERIFY2(row, qPrintable(id));
             tree->setFocus();
@@ -217,8 +221,13 @@ private slots:
             QVERIFY(s->setLevel(Level::Professional));
             QVERIFY(s->switchTo(Workspace::Arrange));
             settle();
-            delete old.findChild<QDockWidget*>("dockBoundaryCadences");  // the studio before MG-3030
-            delete old.findChild<QDockWidget*>("dockPunchJoins");
+            // The studio before MG-3030. Qt keeps the name of a deleted dock in the saved layout, so the name goes first.
+            for (const char* name : {"dockBoundaryCadences", "dockPunchJoins"}) {
+                auto* dock = old.findChild<QDockWidget*>(QString::fromLatin1(name));
+                QVERIFY(dock);
+                dock->setObjectName(QStringLiteral("dockNotKnown"));
+                delete dock;
+            }
             s->saveCurrentLayout();
         }
         MainWindow w(opts(d));

@@ -47,6 +47,13 @@ Autonomous run (lead brief): each answer is a documented reversible default; no 
 - Q: What are the markers and the lyrics of a song here? → A: Its markers are its sections. A song holds no lyrics, so there are
   none to remove or bring back; if lyrics are added to songs later, they must join the deleted material.
 
+### Session 2026-12-23
+
+Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 446, A3), no questions asked.
+
+- Q: Which scenario checks FR-014 (the pickup sentence of the preview)? → A: User Story 1 scenario 4: a pickup on the last
+  beat before the deleted section stays before the cut, one into the next section goes, each said in one sentence.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a songwriter arranging a song in the studio who duplicates, moves
@@ -70,6 +77,8 @@ changes and section labels.
    the delete.
 3. **Given** a section containing material on a locked track, **When** delete is requested, **Then** it is refused with
    `section.locked` and the song is unchanged.
+4. **Given** a pickup on the last beat before the deleted section, **When** the delete is previewed, **Then** one sentence
+   says that it stays before the cut; **Given** a pickup into the next section, **Then** one sentence says that it goes.
 
 ---
 
