@@ -77,6 +77,6 @@ US1 is a useful first step alone. Then US2 with US3, because a rename without th
 
 ## Phase 9: Convergence
 
-- [ ] T025 Test that a brief file with an empty and with a blank `key.value` is refused with `studio.validation.brief`, names `key.value` and saves nothing, in `tests/cli/studio/song/brief_key_check.cpp`, per FR-005 (partial)
-- [ ] T026 Add a docs check that `docs/guides/ai-composer.md` holds the key texts and every row of the FR-008 result table, per FR-008 (partial)
-- [ ] T027 Add a docs check that `docs/guides/ai-composer.md` and `docs/cli/README.md` say which key texts are read (`F#m`, `F# minor`, `E` is E major), per FR-013 (partial)
+- [X] T025 (2026-12-24, test-all-1.log: ai.brief_key_text passed; 3b29329a83) Test that a brief file with an empty and with a blank `key.value` is refused with `studio.validation.brief`, names `key.value` and saves nothing, in `tests/cli/studio/song/brief_key_check.cpp`, per FR-005 (partial)
+- [X] T026 (2026-12-24, test-all-1.log: docs.plan_and_critique_texts passed; 9e1a1fe735) Add a docs check that `docs/guides/ai-composer.md` holds the key texts and every row of the FR-008 result table, per FR-008 (partial)
+- [X] T027 (2026-12-24, test-all-1.log: docs.plan_and_critique_texts passed) Add a docs check that `docs/guides/ai-composer.md` and `docs/cli/README.md` say which key texts are read (`F#m`, `F# minor`, `E` is E major), per FR-013 (partial)

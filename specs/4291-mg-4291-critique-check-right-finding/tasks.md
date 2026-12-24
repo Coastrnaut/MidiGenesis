@@ -204,4 +204,4 @@ RF = tests/r6/critique/check/right_finding_check.cpp.
 
 ## Phase 14: Convergence
 
-- [ ] T050 Add a registered docs place check that docs/cli/README.md, "Evidence behind a critique", says how the place of a sentence is compared (bars, section, track, the spellings of a range) per FR-013 (partial)
+- [X] T050 (2026-12-24, test-all-1.log: docs.plan_and_critique_texts passed; 9e1a1fe735) Add a registered docs place check that docs/cli/README.md, "Evidence behind a critique", says how the place of a sentence is compared (bars, section, track, the spellings of a range) per FR-013 (partial)

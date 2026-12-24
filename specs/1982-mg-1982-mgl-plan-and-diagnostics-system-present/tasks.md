@@ -33,7 +33,7 @@ test run". All cases are in `tests/mgl/plan_honesty_check.cpp`.
 ## Phase 6: Evidence
 
 - [x] T012 Register the eight tests in `tests/mgl/CMakeLists.txt`, add their rows to `tests/test-audit.tsv` and refresh the generated tool list pages.
-- [ ] T013 Run the eight tests (quickstart.md). Run deferred to the final test run.
+- [X] T013 (2026-12-24, group-logs/g4/test-all-1.log: the eight passed) Run the eight tests (quickstart.md). Run deferred to the final test run.
 
 ## Dependencies
 
@@ -64,7 +64,7 @@ Second reader (2026-12-12):
 - [x] T020 [US3] Record in the plan draft which values nobody chose (`PlanDefaults`, not stored and not compared); report them as
   `default`; name a changed tempo or metre once (FR-007). Case `ai.subtranslation_fidelity`, through `planDraftFromBrief`.
 - [x] T021 [US1] Limit and escape the names in the flags (FR-013). Case `mgl.pitched_drum_bass_clash`.
-- [ ] T022 Run both cases. Run deferred to the final test run.
+- [X] T022 (2026-12-24, test-all-1.log: ai.subtranslation_fidelity, mgl.pitched_drum_bass_clash passed) Run both cases. Run deferred to the final test run.
 
 ## Phase 8: Convergence (2026-12-13)
 

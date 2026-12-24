@@ -29,7 +29,7 @@
 ## Phase 5: Polish
 
 - [X] T008 Update the MG-373 header comment in include/midigenesis/orchestration/parallel_roles.h to name the MG-1237 rule and contract
-- [ ] T009 Build Release through the build token and run `core\.parallel_role` tests; record results in quickstart notes of the commit (run deferred to the final test run)
+- [X] T009 (2026-12-24, build-4.log, test-all-1.log: core.parallel_role_context_stale, core.parallel_roles_standalone passed) Build Release through the build token and run `core\.parallel_role` tests; record results in quickstart notes of the commit (run deferred to the final test run)
 
 - [X] T010 Review fix: run the foundation stage of src/orchestration/full_song_workflow.cpp as a harmony batch and then a lead batch on the merged draft, with the check on
 - [X] T011 Review fix: in tests/core_standalone/full_song_check.cpp check that every part of the composed draft is complete (lead included) and that each lead window reads the merged harmony of its bars (written, not run)
