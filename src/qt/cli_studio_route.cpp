@@ -821,7 +821,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     if (!p.projectDir.isEmpty() && !out.response.text.empty())
         out.replyPath = keepNewCallFile(folder, out.callNumber, QStringLiteral(".txt"), out.response.text);
     UsageReading r = reading ? *reading : UsageReading{};
-    out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, out.response.ok ? std::string{} : out.response.failure.code,
+    // MG-4619 FR-006: a reply cut at a limit is recorded as cut off (the verb route refuses it); the stop reason goes beside it.
+    const bool cutReply = out.response.ok && (out.response.stopReason == mg::ai::StopReason::MaxTokens || out.response.stopReason == mg::ai::StopReason::ContextWindowExceeded);
+    const std::string failureCode = cutReply ? std::string("route.cli.reply_cut_off") : out.response.ok ? std::string{} : out.response.failure.code;
+    out.callRecord = studioCliCallRecord(p, out.callNumber, r, cell, replySha, failureCode,
                                          state_.settings.effort, startedAt);
     // Fields known only here: the full flag list (system prompt as a hash) and the auth mode of this start.
     JsonObject rec = out.callRecord.asObject();
@@ -873,6 +876,8 @@ Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const
         {"started_at", isoTime(startedAt)},
         {"run_end", cell["run_end"].asString()},
         {"failure_code", failureCode},
+        {"stop_reason", cell["stream"]["stop_reason"].asString()},  // MG-4619: "" when Claude Code reported none
+        {"stop_reason_inferred", cell["stream"]["stop_reason_inferred"].asBool(false)},
         {"mock", cell["mock"].asBool(false)},
         {"argv_sha256", cell["argv_sha256"].asString()},
         {"binary_sha256", cell["binary_sha256"].asString()},

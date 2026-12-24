@@ -411,6 +411,31 @@ private slots:
         QVERIFY(reopened.load().ok());
         QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
     }
+    // MG-4619 FR-006, FR-013: the call record says how the reply ended (the raw stop reason, or "" and inferred when Claude Code
+    // reported none) and a reply cut at the limit is recorded as cut off; the record holds no reply text. Planted faults P6, P13.
+    void recordSaysHowTheReplyEnded() {
+        struct Case { const char* fixture; const char* stop; bool inferred; const char* failure; };
+        const Case cases[] = {{"max_tokens.jsonl", "max_tokens", false, "route.cli.reply_cut_off"},
+                              {"no_stop_success.jsonl", "", true, ""},
+                              {"empty_result.jsonl", "end_turn", false, "cli.empty_reply"},
+                              {"success.jsonl", "end_turn", false, ""}};
+        for (const auto& c : cases) {
+            Rig r;
+            r.open(true, c.fixture);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started, out.decision.code.c_str());
+            const Json& rec = out.callRecord;
+            QVERIFY2(rec.contains("stop_reason") && rec.contains("stop_reason_inferred"), c.fixture);
+            QCOMPARE(QString::fromStdString(rec["stop_reason"].asString()), QString::fromLatin1(c.stop));
+            QCOMPARE(rec["stop_reason_inferred"].asBool(!c.inferred), c.inferred);
+            QCOMPARE(QString::fromStdString(rec["failure_code"].asString()), QString::fromLatin1(c.failure));
+            const QByteArray line = readAll(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl");
+            QCOMPARE(line.count('\n'), 1);
+            QVERIFY2(!line.contains("Fake plan text"), c.fixture);  // the reply text is in no key of the record
+            QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.studio_cli_call/1"));
+        }
+    }
     // MG-4373: the counter is in the user's settings, the answers are in the song's folder. With the settings lost, the first
     // send is call 1 again: the answer that is there stays as it is, the new one gets the next free name, and its record names it.
     void lostCounterReplacesNoAnswer() {
