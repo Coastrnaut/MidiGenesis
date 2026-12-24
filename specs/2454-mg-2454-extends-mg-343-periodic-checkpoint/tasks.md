@@ -60,3 +60,7 @@
 ## Implementation strategy
 
 - MVP: US1 (ac01). Then US2, then US3. One commit per story.
+
+## Phase 7: Convergence
+
+- [ ] T013 Show the draft age (newer, older or same, with the two times) and the per-item checkpoint times of ws::RecoveryScan in the studio recovery prompt (src/gui, after src/gui/document.cpp:1587), with a registered tier_gate test that opens a planted workspace and reads the shown text, per FR-010 and SC-001 (missing)

@@ -48,3 +48,7 @@ None: the two stories touch the same source file.
 ## Implementation Strategy
 
 Story 1 alone gives the right number. Story 2 comes in the same build, because the old reason would then be false.
+
+## Phase 5: Convergence
+
+- [ ] T010 Refresh planted-4284-preview-old-route.patch so it applies at 8d6b3e0d23 and record a run where cli.mg4284.preview_tempo_equals_file and backlog.mg4284.tempo_line fail with it, per SC-003 (partial)

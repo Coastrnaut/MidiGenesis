@@ -1,3 +1,40 @@
+# Outside converge: MG-4227
+
+- Date: 2026-12-24
+- Commit: 8d6b3e0d23
+- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
+- Reader: outside converge sub-reader (built none of this group)
+- Outcome: **converged**
+
+Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+
+Re-read at 8d6b3e0d23 against the code (line references checked in this copy). Entry points: the studio window's Models
+panel network mode (src/gui/panels.cpp), composer session runs (src/gui/mainwindow.cpp:673-676), every studio chain
+(src/gui/ai_connection.cpp:56, :318), the transport (src/qt/llm.cpp), the Factory tab (src/gui/factory_ask_view.cpp:441,
+src/gui/studio_shell.cpp:1163 -> src/qt/factory_cli_route.cpp:26, :52-54, :83), and the command line critique
+(src/cli_ws/studio_host.cpp:682).
+
+| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
+|---|---|---|---|
+| FR-001 handed-in provider run notes the network key | ComposerSessionService::chooseProvider src/gui/composer_session.cpp:468, :479 | test_running_work_follows_offline (tier_gate) Passed (offlineEndsHandedInRun, offlineEndsResumedRun) | - |
+| FR-002 / FR-003 changed vs equal settings | composer_session.cpp:723-731 | same, Passed | - |
+| FR-004 Offline wording | composer_session.cpp:728 with offline source mainwindow.cpp:675 | same, Passed | "Offline stopped the run; the results that arrived are kept." checked |
+| FR-005 every studio chain reads current settings | ai_connection.cpp:56 (offlineStopsSource), :318 (perUserNetworkSettingsSource) | test_studio_chain_live_network (tier_gate) Passed | - |
+| FR-006 factory routes check stored mode | factory_ask_view.cpp:441, studio_shell.cpp:1163 -> factory_cli_route.cpp:26, :52-54 | test_offline_stops_claude_code (tier_gate) Passed (factoryRouteSendRefusedOffline, Run page case); test_factory_ask (tier_gate) Passed | net.offline checked |
+| FR-007 mocks only, planted fault | test-only | the programs above Passed | - |
+| FR-008 a running call is stopped | llm.cpp:203-261 LiveNetworkWatch (HTTPS and plain HTTP waits, :261, :438); factory_cli_route.cpp:83 OfflineWatch | test_studio_chain_live_network (runningCallStoppedByOffline), test_offline_stops_claude_code (factoryRunningProgramEndedByOffline) Passed | net.uncertain_delivery text checked |
+| FR-009 every request site reads live settings or is listed | source scan | governance.connection_sites (governance;tier_fast;tier_gate) Passed | - |
+| FR-010 a complete answer is kept | claude_cli_provider stopForOffline, llm.cpp finished-answer check | test_offline_stops_claude_code (factoryCompleteAnswerKeptOnOffline), test_studio_chain_live_network Passed | - |
+| FR-011 critique commands refuse Offline (exit 7, 0 connections) | studio_host.cpp:682 | core.studio_critique_local_qwen (tier_gate) Passed (case 8) | - |
+| SC-001..SC-012 | as above | test_running_work_follows_offline, test_studio_chain_live_network, test_offline_stops_claude_code, test_verb_api_route_follows_limits, test_local_detect, test_claude_cli_usage_reader (all tier_gate) Passed | - |
+
+Money/egress/lost work: Offline stops new and running sends across the studio, the factory and the CLI critique; a
+complete answer that arrived is kept; a stopped batch pauses with 0 songs marked failed (SC-010). No gap.
+
+---
+
+## Earlier converge in this folder (kept as written; not relied on)
+
 # Converge: MG-4227 (layer 1 at 15a57fc820; layer 2 with the points of both readers on fix/mg-4279-local-only-claude-code)
 
 Read against the code. Layer 1 was built and run in slot-2b on 22 December 2026 (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/). Update, 23 December 2026 (joint branch

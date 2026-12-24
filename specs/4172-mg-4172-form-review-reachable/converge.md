@@ -1,8 +1,10 @@
 # Outside converge: MG-4172
-Date: 2026-12-24. Commit: fc642405e1. Batch: batch-03 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Date: 2026-12-24. Commit: 8d6b3e0d23. Batch: groups-1378-g7 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
 Outcome: gaps (1)
-Skill result: tasks_appended (Phase 7, T023..T023)
-Replaces the author's converge.md (after implement, nothing run); that one stays in Git history.
+Skill result: the one finding is already task T023 (Phase 7, open) from the gate-2 outside converge; not appended again.
+Re-read on 8d6b3e0d23: the chains below re-checked in this copy (studio_analyze_form_review.cpp:41-57, inspection_tools.cpp:262-274, :556,
+studio_commands.cpp addAnalyzeFormReviewCommand); results now from join-r1-product.log (core.mg4172_form_review, cli.mg4172_form_review
+and the list checks: tier_gate, Passed). The gap of gate 2 is still open: no test names the FR-007 codes.
 
 Chains used below:
 - CLI: `midigenesis_ws studio analyze form-review` (also `midigenesis_studio_core`): registered by
@@ -12,7 +14,7 @@ Chains used below:
 - MCP: tool `score.form` registered src/mcp/tools/inspection_tools.cpp:556 -> `formReview` :262 -> `resolveTarget` :263 ->
   `analyseForm(buildSnapshot(shown, {}, 1, 0))` :266 -> result :270-274.
 
-Gate tests (tier_gate, Passed in gate 2): CK = core.mg4172_form_review (tests/core_standalone/mg4172_form_review_check.cpp),
+Gate tests (tier_gate, Passed on 8d6b3e0d23): CK = core.mg4172_form_review (tests/core_standalone/mg4172_form_review_check.cpp),
 CL = cli.mg4172_form_review (tests/cli/studio/analyze_outputs/form_review_cli.cmake, the real executables), core.r7_form_score,
 cli.r7_form_score; list checks cli.r6_toolsafety_audit, governance.r6_mcp_interop_structural (tier_fast,tier_gate),
 mcp.stdio_modern, governance.r6_studio_catalog_docs, governance.r6_studio_cli_reference, governance.r6_cli_reference_complete,

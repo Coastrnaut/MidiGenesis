@@ -79,3 +79,8 @@ is never a task.
 ## Implementation strategy
 
 MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the AC set. One build agent, about 3 h.
+
+## Phase 8: Convergence
+
+- [ ] T028 Bring the refusal of an unregistered policy (exit 7, no report) and the sealed-path refusal of evidence.spend_reconcile_cli into the gate per FR-016 and FR-011 (partial)
+- [ ] T029 Bring the "no input path in the report" check into the gate per FR-013 (partial)
