@@ -24,7 +24,7 @@ Plants (spec-handover/MG-1832-plants-run-2026-12-24/):
   is at schema 12), so the plant is masked by a second guard, not caught by the check it was written for.
 - planted-1832-d-range-accepts-0.patch: NOT red, for the same reason (0 differs from the snapshot's 12).
 - planted-1832-a-missing-default-current-g2.patch (2026-12-24): a missing version read as this program's own version passes
-  :308; result in the same folder.
+  :308; it turned workspace.archive_cross_machine_roundtrip and test_workspace_archive_import red.
 So the zero case has no single-line fault the test can show: two guards refuse it. Said here, not hidden.
 
 Acceptance (research template):
