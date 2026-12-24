@@ -1216,7 +1216,10 @@ protects private parts, and there is no switch for wider context. A scoped reque
 
 - tempo, meter and key;
 - the notes of the selected tracks that start in the selected bars;
-- the chords and sections in those bars;
+- the chords and sections in those bars, except chords in bars whose only sounding harmony track (pad, piano, chords,
+  strings) is private: those are left out and the request says instead "Harmony of bars ... is not shared: the harmony
+  track is private. Do not assume chords for these bars.", with the number of chords left out (MG-1306). A separate
+  local step lists each private track and part by name and note count for a preview; that list never goes into a request;
 - the locks there, as constraints (locked tracks elsewhere appear only by reference);
 - your constraints, redacted.
 

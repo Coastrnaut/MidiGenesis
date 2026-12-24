@@ -118,6 +118,12 @@ mg_apply_flags(shared_fields_preview_check)
 add_test(NAME backlog.r8_207.ac01 COMMAND mg_core_tests shared_fields_preview_check ac01)
 add_test(NAME backlog.r8_207.ac02 COMMAND mg_core_tests shared_fields_preview_check ac02)
 set_tests_properties(backlog.r8_207.ac01 backlog.r8_207.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
+# MG-1306 (specs/1306-mg-1306-privacy-provider-provider-request-send-preview-paylo-2): a private harmony track's bars are
+# said to be unknown and carry no chord claim (ac01); a local marker names the private track and never reaches the request (ac02).
+add_test(NAME backlog.cap_0020.ac01_private_harmony_said_unknown COMMAND mg_core_tests shared_fields_preview_check cap0020_ac01)
+add_test(NAME backlog.cap_0020.ac02_local_marker_never_on_wire COMMAND mg_core_tests shared_fields_preview_check cap0020_ac02)
+set_tests_properties(backlog.cap_0020.ac01_private_harmony_said_unknown backlog.cap_0020.ac02_local_marker_never_on_wire PROPERTIES
+                     PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
 # MG-2580 (extends MG-590, with MG-2299): a remote timeout reads "no answer in time", a connection failure "not
 # reachable", in the status and the announcement; both keep the offline fallback and Retry; the local names stay; a
 # planted MG-590 mapping (timeout shown as not reachable) is refused (ac01). The studio-window proof with the send count

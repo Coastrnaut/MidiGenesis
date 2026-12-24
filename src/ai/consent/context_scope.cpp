@@ -52,7 +52,75 @@ bool privateNote(const Composition& c, StableId track, const Note& n, const std:
     return false;
 }
 
+// MG-1306: the harmony roles (the harmony-role rule of the harmony specialist: pad, piano, chords, strings).
+bool harmonyRole(TrackRole r) { return r == TrackRole::Pad || r == TrackRole::Piano || r == TrackRole::Chords || r == TrackRole::Strings; }
+
+bool regionCovers(const PrivateRegion& reg, StableId track, int bar, int totalBars) {
+    if (reg.track != 0 && reg.track != track) return false;
+    const int end = reg.bars > 0 ? reg.startBar + reg.bars : totalBars + 1;
+    return inRange(bar, reg.startBar, end);
+}
+
+// MG-1306: the bars of [start, end) whose harmony is withheld. A harmony track covers bar k when a note sounds in it;
+// a covering note is private when its track is private or a private region of its track covers bar k.
+std::vector<int> harmonyWithheldBars(const Composition& c, const ContextScope& scope, const std::set<StableId>& priv, int start,
+                                     int end, int totalBars) {
+    std::vector<int> out;
+    for (int k = start; k < end; ++k) {
+        const Tick a = c.timeMap.barToTick(k), b = c.timeMap.barToTick(k + 1);
+        bool privateCover = false, sharedCover = false;
+        for (const auto& t : c.tracks) {
+            if (!harmonyRole(t.role)) continue;
+            bool sounds = false;
+            for (const auto& n : t.notes)
+                if (n.start < b && n.end() > a) { sounds = true; break; }
+            if (!sounds) continue;
+            bool regionPrivate = false;
+            for (const auto& reg : scope.privateRegions) regionPrivate = regionPrivate || regionCovers(reg, t.id, k, totalBars);
+            if (priv.count(t.id) || regionPrivate) privateCover = true;
+            else sharedCover = true;
+        }
+        if (privateCover && !sharedCover) out.push_back(k);
+    }
+    return out;
+}
+
+// 1-based runs: "2-4, 7".
+std::string barRuns(const std::vector<int>& bars) {
+    std::string s;
+    for (std::size_t i = 0; i < bars.size();) {
+        std::size_t j = i;
+        while (j + 1 < bars.size() && bars[j + 1] == bars[j] + 1) ++j;
+        s += (s.empty() ? "" : ", ") + std::to_string(bars[i] + 1);
+        if (j > i) s += "-" + std::to_string(bars[j] + 1);
+        i = j + 1;
+    }
+    return s;
+}
+
 }  // namespace
+
+std::vector<std::string> localExclusionMarkers(const Composition& c, const ContextScope& scope) {
+    std::vector<std::string> out;
+    const int total = songBars(c);
+    const std::set<StableId> priv(scope.privateTracks.begin(), scope.privateTracks.end());
+    for (const auto& t : c.tracks)
+        if (priv.count(t.id)) out.push_back("Private track '" + t.name + "': not sent (" + std::to_string(t.notes.size()) + " notes)");
+    for (const auto& reg : scope.privateRegions) {
+        std::string name = "every track";
+        std::size_t n = 0;
+        for (const auto& t : c.tracks) {
+            if (reg.track != 0 && reg.track != t.id) continue;
+            if (reg.track != 0) name = t.name;
+            for (const auto& note : t.notes)
+                if (regionCovers(reg, t.id, c.timeMap.tickToBar(note.start).bar, total)) ++n;
+        }
+        const int last = reg.bars > 0 ? reg.startBar + reg.bars : total;
+        out.push_back("Private part of '" + name + "', bars " + std::to_string(reg.startBar + 1) + "-" + std::to_string(last) + ": not sent (" +
+                      std::to_string(n) + " notes)");
+    }
+    return out;
+}
 
 // MG-2531: the builder's own bar count and track references, for the excluded-bar listing (same code, so no drift).
 int contextSongBars(const Composition& c) { return songBars(c); }
@@ -169,10 +237,22 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
     }
     ctx["tracks"] = std::move(tracks);
 
+    // MG-1306: a chord entry overlapping a bar whose harmony is withheld is left out whole (privacy wins).
+    const std::vector<int> harmonyBars = harmonyWithheldBars(c, scope, priv, start, end, total);
+    auto overlapsWithheld = [&](const ChordEvent& ch) {
+        const Tick to = ch.start + std::max<Tick>(ch.duration, 1);
+        for (int k : harmonyBars)
+            if (ch.start < c.timeMap.barToTick(k + 1) && to > c.timeMap.barToTick(k)) return true;
+        return false;
+    };
     Json chords = Json::array();
     int lockedChords = 0;
     for (const auto& ch : c.chords) {
         if (ch.start >= b || ch.start + std::max<Tick>(ch.duration, 1) <= a) continue;
+        if (!harmonyBars.empty() && overlapsWithheld(ch)) {
+            ++out.withheldChords;
+            continue;
+        }
         Json cj = Json::object();
         cj["bar"] = c.timeMap.tickToBar(ch.start).bar;
         cj["symbol"] = redactText(plainValue(ch.symbol), policy, &rep);
@@ -257,6 +337,14 @@ Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScop
     Json withheld = Json::object();
     withheld["privateTracks"] = out.withheldPrivateTracks;
     withheld["privateNotes"] = out.withheldPrivateNotes;
+    if (!harmonyBars.empty()) {  // MG-1306; absent otherwise, so such requests stay byte-identical
+        const std::string runs = barRuns(harmonyBars);
+        Json hj = Json::object();
+        hj["bars"] = runs;
+        hj["chords"] = static_cast<std::int64_t>(out.withheldChords);
+        hj["statement"] = "Harmony of bars " + runs + " is not shared: the harmony track is private. Do not assume chords for these bars.";
+        withheld["harmony"] = std::move(hj);
+    }
     ctx["withheld"] = std::move(withheld);
     ctx["truncated"] = out.truncated;
     out.text = ctx.dump();
@@ -359,6 +447,8 @@ std::vector<SharedFieldRow> scopedContextFields(const Json& ctx) {
     const Json& w = ctx["withheld"];
     const std::int64_t pt = w["privateTracks"].asInt(0), pn = w["privateNotes"].asInt(0);
     addRow(rows, "withheld", "private, counted only: " + std::to_string(pt) + " track(s), " + std::to_string(pn) + " note(s)", pt + pn);
+    if (w["harmony"].isObject())  // MG-1306: shown even when no chord entry was withheld (the statement is sent)
+        rows.push_back({"harmony", w["harmony"]["statement"].asString(), w["harmony"]["chords"].asInt(0)});
     return rows;
 }
 
