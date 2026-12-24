@@ -8,29 +8,29 @@
 
 ## Definitions
 
-- [ ] CHK001 Are "step", "strong", "prepared", "previous note" and "next note" defined in measurable terms? [Clarity, Spec §FR-002, Clarifications Q1, Q3]
-- [ ] CHK002 Is the rule order stated so each segment gets exactly one class? [Completeness, Spec §FR-002, research R2]
-- [ ] CHK003 Is it defined which chord a resolution note is judged against? [Clarity, Spec §FR-002 item 1, Gap]
+- [x] CHK001 Are "step", "strong", "prepared", "previous note" and "next note" defined in measurable terms? [Clarity, Spec §FR-002, Clarifications Q1, Q3] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (step 1 or 2 semitones, strong beat), spec.md:25-26,30
+- [x] CHK002 Is the rule order stated so each segment gets exactly one class? [Completeness, Spec §FR-002, research R2] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (spec.md:118): fixed order, first match counts; the one exception is the fault at CHK004
+- [x] CHK003 Is it defined which chord a resolution note is judged against? [Clarity, Spec §FR-002 item 1, Gap] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (spec.md:118) items 1 and 4, spec.md:38-39
 - [ ] CHK004 Is the later-segment rule (only suspension or unexplained) stated? [Clarity, Clarifications Q2]
 
 ## Classes and flags
 
-- [ ] CHK005 Does each class have a fixed reason text and a stated resolution field? [Completeness, plan Design, data-model]
-- [ ] CHK006 Is the flag rule stated for every class, and the per-track counts defined with all keys? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK007 Are "accented" passing and neighbour tones defined? [Clarity, Spec §FR-002 items 2-3]
-- [ ] CHK008 Are the unclassified common-practice figures named as out of scope with their outcome? [Scope, Assumptions, research R1]
+- [x] CHK005 Does each class have a fixed reason text and a stated resolution field? [Completeness, plan Design, data-model] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Design 'Reasons', data-model.md
+- [x] CHK006 Is the flag rule stated for every class, and the per-track counts defined with all keys? [Completeness, Spec §FR-003, §FR-004] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 (spec.md:133), FR-004 (spec.md:134)
+- [x] CHK007 Are "accented" passing and neighbour tones defined? [Clarity, Spec §FR-002 items 2-3] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-002 (spec.md:118) items 2 and 3
+- [x] CHK008 Are the unclassified common-practice figures named as out of scope with their outcome? [Scope, Assumptions, research R1] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:161-162, research.md R1
 
 ## Edge cases and consistency
 
-- [ ] CHK009 Are missing neighbours, overlapping notes, uncovered segments, chord tones and unresolved suspensions defined, consistently across spec, data-model and plan? [Edge Case, Consistency, Edge Cases, data-model]
-- [ ] CHK010 Is it stated that MG-3375's fields and the default output do not change, and that MCP gives the same keys? [Consistency, Spec §FR-005, §FR-006]
+- [x] CHK009 Are missing neighbours, overlapping notes, uncovered segments, chord tones and unresolved suspensions defined, consistently across spec, data-model and plan? [Edge Case, Consistency, Edge Cases, data-model] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): edges spec.md:99-109, data-model.md (key absent) and plan Tests agree
+- [x] CHK010 Is it stated that MG-3375's fields and the default output do not change, and that MCP gives the same keys? [Consistency, Spec §FR-005, §FR-006] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-005 (spec.md:137), FR-006 (spec.md:139), SC-004 (spec.md:155)
 
 ## Fixtures and scope
 
 - [ ] CHK011 Are fixtures A, B, the walking bass and the root-fifth bass exact (chords, metre, pitches, beats, tensions)? [Measurability, US1, US2]
-- [ ] CHK012 Are the plan's extra cases (accented, neighbour, appoggiatura, unresolved) exact enough to have one answer? [Measurability, plan Tests]
-- [ ] CHK013 Are the three planted faults named with the observable that catches each? [Measurability, plan Tests]
-- [ ] CHK014 Are the dependency on MG-3375, the relation to MG-1054, the no-metric-row rule and the split traced? [Dependency, Traceability, Assumptions, FR-007, plan Complexity]
+- [x] CHK012 Are the plan's extra cases (accented, neighbour, appoggiatura, unresolved) exact enough to have one answer? [Measurability, plan Tests] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Tests: each case gives one class
+- [x] CHK013 Are the three planted faults named with the observable that catches each? [Measurability, plan Tests] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): plan Tests: three faults, each with its result
+- [x] CHK014 Are the dependency on MG-3375, the relation to MG-1054, the no-metric-row rule and the split traced? [Dependency, Traceability, Assumptions, FR-007, plan Complexity] -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): spec.md:159,163,164, FR-007 (spec.md:140), plan Complexity Tracking
 
 ## Notes
 
