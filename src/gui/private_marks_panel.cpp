@@ -22,14 +22,13 @@ namespace mg::gui {
 namespace {
 
 template <class W>
-W* named(W* w, const char* objectName, const QString& accessible) {
-    w->setObjectName(QLatin1String(objectName));
+W* named(W* w, const QString& accessible) {
     w->setAccessibleName(accessible);
     return w;
 }
 
-QLabel* wrapped(QWidget* parent, const char* objectName, const QString& accessible) {
-    auto* l = named(new QLabel(parent), objectName, accessible);
+QLabel* wrapped(QWidget* parent, const QString& accessible) {
+    auto* l = named(new QLabel(parent), accessible);
     l->setTextFormat(Qt::PlainText);
     l->setWordWrap(true);
     l->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
@@ -43,12 +42,12 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     setWindowTitle(tr("Private parts"));
     const Composition song = doc_->comp();
     state_ = new PrivateLine([doc] { return doc->presentPrivateMarks(); }, this);
-    kind_ = named(new QComboBox(this), "privateKind", tr("What to mark private"));
+    kind_ = named(new QComboBox(this), tr("What to mark private"));
     kind_->addItem(tr("Tracks"), int(PrivateMarkKind::Track));
     kind_->addItem(tr("Bars of the ticked tracks"), int(PrivateMarkKind::Bars));
     kind_->addItem(tr("A section"), int(PrivateMarkKind::Section));
     kind_->addItem(tr("The whole song"), int(PrivateMarkKind::Song));
-    tracks_ = named(new QListWidget(this), "privateTracks", tr("Tracks to mark; the space bar ticks a track"));
+    tracks_ = named(new QListWidget(this), tr("Tracks to mark; the space bar ticks a track"));
     int row = 0;
     for (std::size_t i = 0; i < song.tracks.size(); ++i) {
         const auto& t = song.tracks[i];
@@ -59,28 +58,39 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
         if (t.id == track) row = int(i);
     }
     tracks_->setCurrentRow(row);
-    section_ = named(new QComboBox(this), "privateSection", tr("Section to mark"));
+    section_ = named(new QComboBox(this), tr("Section to mark"));
     for (const auto& s : song.sections)
         section_->addItem(tr("%1 (bars %2-%3)").arg(QString::fromStdString(s.label)).arg(s.startBar + 1).arg(s.startBar + s.bars));
     const int bars = std::max(1, song.totalBars());
-    first_ = named(new QSpinBox(this), "privateFirstBar", tr("First bar to mark"));
-    last_ = named(new QSpinBox(this), "privateLastBar", tr("Last bar to mark"));
+    first_ = named(new QSpinBox(this), tr("First bar to mark"));
+    last_ = named(new QSpinBox(this), tr("Last bar to mark"));
     first_->setRange(1, bars);
     last_->setRange(1, bars);
     first_->setValue(endBar > startBar ? startBar + 1 : 1);
     last_->setValue(endBar > startBar ? endBar : 1);
-    mark_ = named(new QPushButton(tr("&Mark private"), this), "privateMark", tr("Mark private"));
+    mark_ = named(new QPushButton(tr("&Mark private"), this), tr("Mark private"));
     mark_->setAutoDefault(false);
-    notice_ = wrapped(this, "privateNotice", tr("What a private mark does"));
-    list_ = named(new QListWidget(this), "privateList", tr("Private parts of this song"));
-    remove_ = named(new QPushButton(tr("&Remove the mark..."), this), "privateRemove", tr("Remove the chosen mark; a question comes first"));
+    notice_ = wrapped(this, tr("What a private mark does"));
+    list_ = named(new QListWidget(this), tr("Private parts of this song"));
+    remove_ = named(new QPushButton(tr("&Remove the mark..."), this), tr("Remove the chosen mark; a question comes first"));
     remove_->setAutoDefault(false);
-    settle_ = named(new QPushButton(tr("&Settle as private song"), this), "privateSettle",
-                    tr("Settle marks that can't be read or lost their place: the whole song becomes private"));
+    settle_ = named(new QPushButton(tr("&Settle as private song"), this), tr("Settle marks that can't be read or lost their place: the whole song becomes private"));
     settle_->setAutoDefault(false);
-    close_ = named(new QPushButton(tr("&Close"), this), "privateClose", tr("Close"));
+    close_ = named(new QPushButton(tr("&Close"), this), tr("Close"));
     close_->setAutoDefault(false);
-    status_ = wrapped(this, "privateStatus", tr("Result"));
+    status_ = wrapped(this, tr("Result"));
+    kind_->setObjectName(QStringLiteral("privateKind"));
+    tracks_->setObjectName(QStringLiteral("privateTracks"));
+    section_->setObjectName(QStringLiteral("privateSection"));
+    first_->setObjectName(QStringLiteral("privateFirstBar"));
+    last_->setObjectName(QStringLiteral("privateLastBar"));
+    mark_->setObjectName(QStringLiteral("privateMark"));
+    notice_->setObjectName(QStringLiteral("privateNotice"));
+    list_->setObjectName(QStringLiteral("privateList"));
+    remove_->setObjectName(QStringLiteral("privateRemove"));
+    settle_->setObjectName(QStringLiteral("privateSettle"));
+    close_->setObjectName(QStringLiteral("privateClose"));
+    status_->setObjectName(QStringLiteral("privateStatus"));
 
     auto* form = new QFormLayout;
     form->addRow(tr("&What:"), kind_);

@@ -300,7 +300,7 @@ above):
 
 ```console mg-verify
 $ midigenesis mgl validate examples/README.md
-examples/README.md: 1:1: error mgl.lex.unexpected_char: unexpected character '#' ...
+examples/README.md: 1:1 "#": error mgl.lex.unexpected_char: unexpected character '#' ...
 [exit 5]
 ```
 
