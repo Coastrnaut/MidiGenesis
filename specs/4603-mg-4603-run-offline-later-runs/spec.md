@@ -42,6 +42,10 @@ Lead decisions, reversible.
   is never run again (the launch step refuses done tasks).
 - Q: What if the offline run fails? → A: The task is failed with the engine's code, as `launchAssignedTask` does; the panel shows the
   code; nothing is sent anywhere.
+- Q: What work does the offline run do? → A: For the offline profile the launch step passes no provider to the work
+  (task_launch.cpp:79-80), so the studio supplies the work: the task's role run by the native offline engine on the task's base
+  snapshot, the same engine the studio's offline compose uses. It runs off the window thread, like the other studio jobs, and the
+  window stays usable.
 - Q: Does this change the handoff dialog (MG-2518)? → A: No; it is named as the same root and left to MG-2518.
 
 ## User Scenarios & Testing *(mandatory)*
