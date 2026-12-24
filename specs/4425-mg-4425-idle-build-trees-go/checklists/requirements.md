@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): The feature is a command for the lead; the names in :11 and :40 are the request's words and a file the person meets in the list. No function or script file in the requirements.
 - [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :12-13: a manual clean-up of the whole disk was needed; about 25 folders of 16 to 20 GB.
 - [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): The reader is the lead; work folder, build tree and protected name are explained in :15-21, each story opens with a plain sentence.
-- [ ] All mandatory sections completed
+- [ ] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 216): repaired with its sentence; open until a reader has seen the repair
 
 ## Requirement Completeness
 
@@ -25,7 +25,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 225): repaired with its sentence; open until a reader has seen the repair
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Read the list, delete, what always stays.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; governance.r6_agent_slot_builds not in gate 1's log
 - [x] No implementation details leak into specification -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): As the first box; FR-001 to FR-015 speak of folders, trees, tokens.
