@@ -27,6 +27,7 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -304,6 +305,61 @@ private slots:
         QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("stops at 100% of the week") &&
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
+    }
+    // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
+    // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
+    void openWindowObeysAWithdrawalMadeElsewhere() {
+        for (const bool byCommand : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto p = r.prepare();
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            const auto window = [&] {
+                auto w = std::make_unique<CliStudioRoute>(file, r.tmp.filePath("data"));
+                w->setClock([&r] { return r.t; });
+                if (w->load().ok()) w->setProgram(r.program());
+                return w;
+            };
+            auto there = window();
+            QVERIFY(there->hasConsent("proj-1"));
+            if (byCommand) QVERIFY(ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+            else QVERIFY(there->withdrawAllConsent().ok());
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started && !QFileInfo::exists(r.record()));
+            // The first window stores a setting, and with it the consent as it remembers it.
+            auto s = r.route->state().settings;
+            QVERIFY(r.route->setSettings(s).ok());
+            QVERIFY(!readJson(file)["consents"]["proj-1"]["withdrawn"].asBool(true));
+            QVERIFY(!r.route->hasConsent("proj-1") && !there->hasConsent("proj-1") && !window()->hasConsent("proj-1"));
+            // A new yes in the other window.
+            QVERIFY(there->recordConsent("proj-1").ok());
+            QCOMPARE(readJson(file)["consents"]["proj-1"]["after"].asInt(0), std::int64_t{1});
+            QVERIFY(there->hasConsent("proj-1") && r.route->hasConsent("proj-1") && window()->hasConsent("proj-1"));
+        }
+    }
+    // MG-4365 US1: without a withdrawal the settings file has no new field and no folder is made. A withdrawal leaves
+    // everything else in the file as it is.
+    void consentFileIsAsBeforeWithoutAWithdrawal() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        const Json before = readJson(file);
+        std::vector<std::string> names;
+        const Json entry = before["consents"]["proj-1"];
+        for (const auto& [k, v] : entry.asObject()) names.push_back(k);
+        QCOMPARE(names, (std::vector<std::string>{"accepted_at", "cli_version", "model", "withdrawn", "wording_sha256"}));
+        QVERIFY(!QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals")));
+        const auto done = r.route->withdrawConsents();
+        QVERIFY(done.stored.ok() && done.cleared.ok() && done.hadConsent);
+        QVERIFY(QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals/000001.json")));
+        Json after = readJson(file);
+        QVERIFY(after["consents"]["proj-1"]["withdrawn"].asBool(false));
+        after["consents"]["proj-1"]["withdrawn"] = false;
+        QCOMPARE(after.dump(), before.dump());
     }
     // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
     void consentWordingIsTheApprovedText() {

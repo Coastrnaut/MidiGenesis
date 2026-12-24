@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QFile>
 #include <QtTest>
 #include <atomic>
 #include <memory>
@@ -13,6 +14,7 @@
 
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -248,6 +250,67 @@ private slots:
         store.grant(other, ConsentScope::Session);
         store.revoke(cr);
         QVERIFY(store.grantFor(other) == ConsentScope::Session);
+    }
+
+    // MG-4365 US1: a second window with a connection that is open. Its consent, "always" or "this session", is withdrawn in
+    // another window or on the command line: its next send asks and nothing goes out; after a new yes it sends again.
+    void openWindowObeysAWithdrawalMadeElsewhere() {
+        for (const ConsentScope scope : {ConsentScope::Persistent, ConsentScope::Session}) {
+            for (const bool byCommand : {false, true}) {
+                MockHttpServer srv;
+                srv.body = kClaudeOk;
+                QTemporaryDir d;
+                ConsentStore here(d.filePath("c.ini"));
+                const auto cr = requestFor(srv, "claude-test-model");
+                here.grant(cr, scope);
+                ProviderFactory f;
+                ProviderChainOptions o;
+                o.entry = ProviderEntryPoint::ComposerSession;
+                o.claude = claudeFor(srv, consentCheckFor(here, cr));
+                o.consentStore = &here;
+                o.consentRequest = cr;
+                auto chain = f.build(std::move(o));
+                QVERIFY(chain);
+                QVERIFY(chain.value()->send(req()).ok);
+                QCOMPARE(srv.connections, 1);
+                const ConsentCheck job = here.standaloneCheck(cr);
+                QVERIFY(job());
+                if (byCommand) {
+                    QVERIFY(ws::ConsentStoreFile(mg::pathFromUtf8(here.storePath().toStdString())).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+                } else {
+                    ConsentStore there(d.filePath("c.ini"));  // the other window
+                    QVERIFY(!there.revoke(cr).notStored);
+                }
+                const auto r = chain.value()->send(req());
+                QCOMPARE(int(r.failure.kind), int(FailureKind::ConsentRequired));
+                QVERIFY(here.grantFor(cr) == ConsentScope::None && !job());
+                QCOMPARE(srv.connections, 1);
+                here.grant(cr, scope);  // the person says yes again
+                QVERIFY(chain.value()->send(req()).ok);
+                QCOMPARE(srv.connections, 2);
+            }
+        }
+    }
+    // MG-4365 US2: the withdrawals can't be read. No consent counts, nothing goes out, and the message says why.
+    void unreadableWithdrawalsSendNothingAndSayWhy() {
+        MockHttpServer srv;
+        srv.body = kClaudeOk;
+        QTemporaryDir d;
+        ConsentStore store(d.filePath("c.ini"));
+        const auto cr = requestFor(srv, "claude-test-model");
+        store.grant(cr, ConsentScope::Session);
+        const auto record = ws::ConsentWithdrawals::at(mg::pathFromUtf8(store.storePath().toStdString()));
+        ws::ConsentWithdrawals::TestSwitches t;
+        t.cannotList = true;
+        record->setTestSwitches(t);
+        ScriptedModelProvider inner("mock", localCompatibleCapabilities(false), std::vector<StructuredResponse>{});
+        ConsentGatedProvider gate(inner, store, cr, true);
+        const auto r = gate.send(req());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("ws.consent.withdrawals_unreadable"));
+        QVERIFY2(r.failure.message.find("no consent counts") != std::string::npos, r.failure.message.c_str());
+        QCOMPARE(gate.requestsSent(), 0);
+        record->setTestSwitches({});
+        QVERIFY(store.grantFor(cr) == ConsentScope::Session);
     }
 
     // MG-2530: a plain grant does not cover imported material (0 requests, consent.rights_required); a grant that records

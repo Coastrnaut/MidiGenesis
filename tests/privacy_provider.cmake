@@ -162,6 +162,11 @@ foreach(_case no_withdrawal_is_lost withdrawn_stays_withdrawn bytes_as_before in
     add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case} "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work")
     set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300)
 endforeach()
+if(MIDIGENESIS_BUILD_QT)  # the window: Claude Code here, the provider ways in test_consent_gate
+    add_test(NAME backlog.mg_4365.open_window_obeys COMMAND mg_qt_tests test_claude_cli_studio_route openWindowObeysAWithdrawalMadeElsewhere)
+    set_tests_properties(backlog.mg_4365.open_window_obeys PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 add_test(NAME backlog.mg_4365.readers_use_the_rule COMMAND mg_core_tests mg4365_withdrawal_check readers_use_the_rule
          "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "${CMAKE_SOURCE_DIR}")
 set_tests_properties(backlog.mg_4365.readers_use_the_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK readers_use_the_rule" TIMEOUT 300)

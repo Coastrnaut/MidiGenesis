@@ -1,6 +1,7 @@
 // MG-171 network consent: no outbound request before an affirmative opt-in; revoking cancels the request in
 // flight and every queued request. All traffic goes to 127.0.0.1 mock servers with a fake key.
 #include "mg_test_main.h"
+#include <QFile>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -53,6 +54,8 @@ private slots:
     void directProviderRequiresConsent();
     void sessionGrantIsNotPersisted();
     void persistentGrantSurvivesAndRevokes();
+    void oldStateBringsNoConsentBack();
+    void undoOfAConnectionIsNoWithdrawal();
     void consentIsPerDestinationAndModel();
     void limitsAreEnforced();
     void revokeCancelsInFlightAndQueuedWork();
@@ -158,6 +161,58 @@ void TestConsent::persistentGrantSurvivesAndRevokes() {
     third.grant(cr, ConsentScope::Persistent);
     third.revokeAll();
     QCOMPARE(ConsentStore(d.filePath("s.ini")).grantFor(cr), ConsentScope::None);
+}
+
+// MG-4365 US1: another program writes back what it had read before the withdrawal. The consent stays withdrawn, in this window
+// and after a restart; only a new yes counts, and it notes the withdrawal.
+void TestConsent::oldStateBringsNoConsentBack() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore window(d.filePath("s.ini"));
+    window.grant(cr, ConsentScope::Persistent);
+    const auto bytes = [&] {
+        QFile f(window.storePath());
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    const QByteArray old = bytes();
+    QVERIFY(!old.contains("after"));
+    const WithdrawalResult w = window.revoke(cr);
+    QVERIFY(!w.notStored && w.leftover.isEmpty() && w.hadConsent);
+    {
+        QFile f(window.storePath());
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(old) == old.size());
+    }
+    QCOMPARE(window.grantFor(cr), ConsentScope::None);
+    ConsentStore restarted(d.filePath("s.ini"));
+    QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
+    ConsentGatedProvider gated(claude, restarted, cr);
+    QCOMPARE(gated.send(req()).failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(srv.connections, 0);
+    restarted.grant(cr, ConsentScope::Persistent);
+    QCOMPARE(window.grantFor(cr), ConsentScope::Persistent);
+    QVERIFY(bytes().contains("\"after\": 1"));
+}
+
+// MG-4365 T010: a failed connection takes its own consent back. That is no withdrawal by the person: no entry is written, and a
+// consent that builds on the same model stays.
+void TestConsent::undoOfAConnectionIsNoWithdrawal() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore store(d.filePath("s.ini"));
+    auto other = cr;
+    other.model = "another-model";
+    store.grant(other, ConsentScope::Persistent);
+    for (const ConsentScope scope : {ConsentScope::Persistent, ConsentScope::Session}) {
+        store.grant(cr, scope);
+        store.undoGrant(cr);
+        QCOMPARE(store.grantFor(cr), ConsentScope::None);
+    }
+    QCOMPARE(store.grantFor(other), ConsentScope::Persistent);
+    QVERIFY(!QFile::exists(d.filePath("consent-withdrawals")));
 }
 
 void TestConsent::consentIsPerDestinationAndModel() {
