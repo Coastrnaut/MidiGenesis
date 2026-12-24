@@ -2686,6 +2686,15 @@ still use the full score. Omit the selector for automatic lead detection.
 (playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
 section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
 fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
+Without `--all`, `midigenesis analyze` also prints reports beside the metrics; none of them is a metric or is read by the
+CHART, a range or a score: `coverage` (each part playing, stray or silent by the bars it sounds in; MG-3043), `density`
+(note counts and sounding time in quarter-note beats per part and per section; MG-3045), `dynamics` (what carries a
+part's swell, accent steps within one part, levels within a role and across roles; MG-3042), `context` (accents and bar
+coverage per role, the key of each section read from its notes with its coverage, and the metre runs; MG-3000), `phrases`
+(the melody phrases as the phrase-length metric splits them, and the section ends where a cadence closes a phrase with or
+without a rest; MG-3027) and `motifReference` (the cell the development metrics measure against, and the theme after a
+leading intro; MG-3003). `--by-role` adds `byRole`: every catalogue metric computed on each role's parts alone, with the
+song's chords, sections, key, tempo and metre and the default rules (MG-3041); without it the output is unchanged.
 For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
 from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
 mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title
