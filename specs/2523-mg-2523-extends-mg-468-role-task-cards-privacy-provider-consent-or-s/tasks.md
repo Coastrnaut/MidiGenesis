@@ -32,7 +32,7 @@ Tests are requested (FR-008).
 ## Phase 5: Polish
 
 - [ ] T005 Register in `tests/agentviz.cmake`: `mg_test_program(mg_core_tests task_card_profile_name_check core_standalone/task_card_profile_name_check.cpp)`, link mg_core, `add_test(NAME backlog.r8_250.ac01 ...)` with `PASS_REGULAR_EXPRESSION "task_card_profile_name_check: OK"`
-- [ ] T006 Run the feature regex through the test token; add a `core-step-dropped-tests.tsv` row only if the core filter drops the test
+- [X] T006 Run the feature regex through the test token; add a `core-step-dropped-tests.tsv` row only if the core filter drops the test (reader PL, 2026-12-24: plant log spec-handover/MG-2523-plants-run-2026-12-24/baseline-f50267de.log: the feature regex, 4 of 4 passed)
 
 ## Dependencies
 
