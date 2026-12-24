@@ -182,6 +182,19 @@ private slots:
         const AuditRecord& r2 = c2->audit().records.back();
         QVERIFY(r2.transcript);
         QCOMPARE(r2.transcript->partText, std::string("the first two bars came"));  // not a denial: kept as today
+        // MG-4612 FR-011 (T017): a response.malformed body the adapter hands over as part text is not a denial: kept as part
+        // text with transcripts on, absent with transcripts off.
+        StructuredResponse bad = reply("");
+        bad.ok = false;
+        bad.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", "the reply could not be read");
+        bad.refusedText = "{\"half\": a body";
+        auto c3 = recordingChain({bad}, std::nullopt);
+        (void)c3->send(request());
+        QVERIFY(c3->audit().records.back().transcript);
+        QCOMPARE(c3->audit().records.back().transcript->partText, std::string("{\"half\": a body"));
+        auto off = chainWith({bad});
+        (void)off->send(request());
+        QVERIFY(!off->audit().records.back().transcript);
     }
     // MG-4612 FR-008 (T006): a request refused before it is sent is a failed record with its code and no response hash.
     void refusedBeforeSendingIsAFailedRecord() {
