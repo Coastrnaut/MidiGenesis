@@ -10,7 +10,7 @@ feature leaves every box open.
 ## Requirement Completeness
 
 - [x] CHK001 - Is "unsaved answer" defined so that two readers count the same changes? [Completeness, Spec §Key Entities, data-model.md] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): Key Entities (from an AI connection, waiting, would not be listed after reopening)
-- [ ] CHK002 - Is every moment named at which the answer is tried again, and every moment at which it isn't? [Completeness, Spec §FR-001, §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): a new session also tries once more to store the answer (plan.md:31, composer_session.cpp mayReplaceSession); FR-006 now says it; open for a second look
+- [x] CHK002 - Is every moment named at which the answer is tried again, and every moment at which it isn't? [Completeness, Spec §FR-001, §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): a new session also tries once more to store the answer (plan.md:31, composer_session.cpp mayReplaceSession); FR-006 now says it; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): every save (FR-001), close (FR-004), new start (FR-006), back on the branch, log-off named; composer_session.cpp:239-251 and mainwindow.cpp:3565-3566 fit, except the log-off that MG-4441 builds
 - [x] CHK003 - Are both ways out of the closing question stated with what they keep and lose? [Completeness, Spec §FR-004, §US2] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): US2-1 and US2-2, FR-004
 - [x] CHK004 - Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-010] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-010; docs/guides/ai-composer.md:82-88 says when it is tried again and that closing asks first
 
@@ -23,7 +23,7 @@ feature leaves every box open.
 ## Requirement Consistency
 
 - [x] CHK008 - Does the closing question agree with that of the other AI windows, and is the one difference (no file) explained? [Consistency, Spec §FR-005, §Assumptions] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-005 has the words of MG-4260's contract; the missing "save as a file" is explained in the Assumptions
-- [ ] CHK009 - Do FR-006 (a start is refused) and the edge case "a song without a song folder" agree? [Consistency, Spec §FR-006, §Edge Cases] -> right before the repair, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-006 agreed with the edge cases; both changed with the lead's decision of 2026-12-23 (no replacement without a question, also without a folder; MG-4441); open for a second look
+- [x] CHK009 - Do FR-006 (a start is refused) and the edge case "a song without a song folder" agree? [Consistency, Spec §FR-006, §Edge Cases] -> right before the repair, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-006 agreed with the edge cases; both changed with the lead's decision of 2026-12-23 (no replacement without a question, also without a folder; MG-4441); open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): FR-006 and the edge cases both ask first without a song folder; stronger than the old text
 - [x] CHK010 - Does the feature leave MG-4103's rules (stop sending, listed for approval) unchanged? [Consistency, Spec §FR-009] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-009, the edge case on another branch; MG-4103 FR-007 was updated to match
 
 ## Scenario and Edge Case Coverage
@@ -37,7 +37,7 @@ feature leaves every box open.
 ## Acceptance Criteria Quality
 
 - [x] CHK016 - Can each success criterion be counted? [Measurability, Spec §SC-001 to §SC-004] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): SC-001 to SC-004 are counts
-- [ ] CHK017 - Does every functional requirement have a scenario or a planted fault? [Traceability, quickstart.md] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-010 had no scenario, criterion or plant; SC-005 added; open for a second look
+- [x] CHK017 - Does every functional requirement have a scenario or a planted fault? [Traceability, quickstart.md] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-010 had no scenario, criterion or plant; SC-005 added; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): SC-005 measures FR-010; ai-composer.md:82-90 names both questions
 
 ## Non-Functional Requirements
 
@@ -47,4 +47,4 @@ feature leaves every box open.
 
 ## Dependencies
 
-- [ ] CHK021 - Are MG-4103, MG-3939, MG-4260 and MG-4349 named with what each one owns? [Dependency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): MG-3939 stood only in brackets; the Assumptions say what it owns (and that MG-4441 owns the question without a folder); open for a second look
+- [x] CHK021 - Are MG-4103, MG-3939, MG-4260 and MG-4349 named with what each one owns? [Dependency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): MG-3939 stood only in brackets; the Assumptions say what it owns (and that MG-4441 owns the question without a folder); open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): spec.md names 4103, 3939, 4260, 4349 and 4441 with what each owns

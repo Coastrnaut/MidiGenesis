@@ -26,8 +26,9 @@ No one was there to ask; each answer is a recorded default that can be changed.
 - Q: Which waiting changes does the closing question protect? → A: Those of a session that used an AI connection (also a
   local model). Results of an offline session cost nothing and can be made again.
 - Q: Is the question asked in a song without a song folder, where a session is never stored? → A: Yes. The loss is the same.
-- Q: May a new session replace an unsaved answer after a question? → A: No question; the start is refused with the reason.
-  Rejecting the change is one press and says clearly what is dropped.
+- Q: May a new session replace an unsaved answer after a question? → A: In a song folder it is refused after one more failed try,
+  with the reason; rejecting the change is one press and says clearly what is dropped. Without a song folder, or read-only, the
+  studio asks first (lead, 2026-12-23; MG-4441).
 - Q: Where is the answer stored when the song was edited meanwhile? → A: On the version it was made from, as MG-4103 does
   for an edit during the run. Approving it later is refused as outdated, as for every such change.
 - Q: What happens to answers that arrive during a run with AI tools? → A: They are stored as they arrive, as without tools (MG-4103).
@@ -159,7 +160,8 @@ refused with the reason, or, without a song folder, asked about first (FR-006). 
   request and close" and "Keep the window open". These are the words that MG-4260 gives the other AI windows (MG-3939), so once both
   features are in the same studio, all of them ask with the same words and the same rule.
 - **FR-006**: A new session MUST NOT replace a session with an unsaved change from an AI connection without a question. In a song
-  folder that can be written it MUST NOT replace it after one more try to save it; the status MUST say why and how to go on. Without
+  folder that can be written the studio MUST try once more to save it: when that succeeds, the new session starts; when it fails, the
+  start MUST be refused, and the status MUST say why and how to go on. Without
   a song folder, or read-only, the studio MUST ask first: Go back (the default), Save as..., or Discard the answer (lead, 2026-12-23;
   MG-4441 builds this question).
 - **FR-007**: The studio MUST NOT send anything to a model by any of this.

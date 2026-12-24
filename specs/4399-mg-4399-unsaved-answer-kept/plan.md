@@ -17,7 +17,8 @@
    and the coordinator calls it for roles with tools too. `arrivedUnsaved_` counts what arrived and isn't stored; the close reads it.
    A cancelled run reviews what had arrived before it ends (`Coordinator::finishCancelled`), so it is listed.
    `mayStopSessionRequest()` asks about a paid request under way and closes the window once the run has ended.
-6. **Starting.** `mayReplaceRestored()` becomes `mayReplaceSession()` and refuses while an answer is unsaved.
+6. **Starting.** `mayReplaceRestored()` becomes `mayReplaceSession()`: it tries once more to store, and refuses while an answer is still unsaved in a song
+   folder; without a song folder, or read-only, the studio asks first (Go back, Save as..., Discard; MG-4441 builds it).
 
 ## Technical Context
 
