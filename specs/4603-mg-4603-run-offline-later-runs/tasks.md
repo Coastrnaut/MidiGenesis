@@ -1,0 +1,54 @@
+# Tasks: "Run offline" really runs (MG-4603)
+
+**Tests**: required (FR-007, SC-001..SC-003), written first and seen red. Offscreen only (QT_QPA_PLATFORM=offscreen, with a timeout).
+Boxes ticked by hand from the implementer's own logs.
+
+## Phase 1: Setup
+
+- [ ] T001 Read what reopen does with a task left in progress by a kill (session recovery under src/orchestration and the studio open
+  path, src/gui/document.cpp:1617-1634); write the answer here; if it stays in progress for ever, add the recovery step of plan
+  Design (interrupted offline task back to queued) as T010b, or split it to a new id if it passes 3 h
+
+## Phase 2: Foundational
+
+- [ ] T002 Test fixture in tests/studio/test_offline_choice_runs.cpp: the studio shell offscreen with a workspace song, a session task
+  refused by a scripted provider (so the panel offers it), and a provider call counter
+
+## Phase 3: User Story 1 - Choosing offline runs the task (P1)
+
+- [ ] T003 [US1] Test: choosing offline on the offered task stores one candidate for it and lists it for review; the provider counter
+  stays 0; see it red (FR-001, FR-002, SC-001, SC-002)
+- [ ] T004 [US1] Test (child process): kill after the choice and before the store; reopen shows the task assigned to offline and offered
+  again; nothing ran on open (FR-003, FR-004)
+- [ ] T005 [US1] Test (child process): kill after the store; reopen shows the task done with one candidate; a second choice is refused
+  as done (FR-003)
+- [ ] T006 [US1] Test: an offline engine failure fails the task with its code and the panel shows it (FR-005); a pause-only offer runs
+  nothing; a read-only song refuses; a second click while running is refused (spec Edge Cases)
+- [ ] T007 [US1] Add the signal `offlineTaskChosen(session, taskKey)` to src/gui/offline_fallback_panel.h and emit it in
+  src/gui/offline_fallback_panel.cpp after a successful choice whose offer had a task (keep `offlineChosen` as is)
+- [ ] T008 [US1] Add src/gui/offline_task_runner.h/.cpp: build `LaunchRequest` {session, key}, a resolver returning null, and
+  `LaunchWork` that runs the role's native offline engine on the base snapshot; run it off the window thread; post the outcome through
+  the panel's `statusPosted` and refresh the panel
+- [ ] T009 [US1] Connect the signal to the runner in src/gui/studio_shell.cpp beside the panel's setup (:1505-1521)
+- [ ] T010 [US1] Panel text: keep today's sentences unless the owner has said yes to the proposed ones in spec Clarifications (FR-006);
+  record which in the converge table
+
+## Phase 4: Polish
+
+- [ ] T011 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4603-unconnected.patch (the T009 connect removed): T003 turns red (SC-003)
+- [ ] T012 Register tests/studio/test_offline_choice_runs.cpp beside the other studio tests; run
+  `ctest --preset agent-ninja-release -R "offline_choice_runs|offline_fallback|task_launch" -j 8` and the studio suite through the test
+  token; tick from that log only
+- [ ] T013 Confirm nothing of MG-1171..1183 and nothing of MG-2518's handoff dialog is touched; converge table
+
+## Dependencies
+
+T001 first; T002 before T003-T006; tests red before T007-T009; T010 any time after T007.
+
+## Parallel examples
+
+T007 and T008 are different files; T003-T006 are cases in one file.
+
+## Implementation strategy
+
+MVP: T003, T005 with T007-T009. Then T004 (with T001's recovery answer) and T006.
