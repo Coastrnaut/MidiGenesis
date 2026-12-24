@@ -4787,6 +4787,195 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
 
 X8 (manuscript Section 5.8, Section 6.8) bears on C01 (plans declare stated attributes; no comparison with direct notes), C08 (compile-decompile-compile on recorded plans), C17 (stated attributes copied into metadata, unchecked by the compiler) and C20 (recorded plans re-execute bitwise on two builds: 181 compared directly, 2 through a validated re-encoder). The node files C01, C08, C17 and C20 record X8 as experiment entries without changing any verdict (C08: 181 of 183 plans roundtrip identical; 8 same-pitch overlaps dropped, none added).
 
+### 12.4 The main paper's front matter, abstract and Section 1 as written before 24 December 2026
+
+Copied word for word from the main paper on 2026-12-24, before the main paper's front matter, abstract and introduction were rewritten. Unprefixed section, slot, table, item and limitation numbers in it are those of the main paper at commit c2afc8fc9a.
+
+**Internal RC1 exploratory research. Not for submission.**
+
+#### Main paper: MidiGenesis RC1: an internal exploratory report on a plan-to-MIDI system
+
+Earlier title: "MidiGenesis: A Deterministic Symbolic-Composition System and an Offline Audit, with a Replay of 183
+Recorded LLM-Written Plans". Repository: MidiGenesis (public on GitHub, no release). Licence: MIT.
+
+**Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
+AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; the planned blind session was not held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
+exploratory and descriptive. By the owner's decision of 2026-12-09, RC1 is registered exploratory: its entries were registered and frozen before the runs, but the freeze and the runs were a dry run of the machinery and the MIDI production system, to develop a strategy for later research worth peer review. Registration fixes what ran and how it is analysed; it makes no result confirmatory. Studies started after the freeze are separate exploratory studies (Section 6.4). The registered primary question is not answered here. The later study planned under a 400
+USD hard cap (the "400 USD study") does not take it up either. Its latest draft asks a narrower question: whether typed musical
+tools help against the same plan-only workflow (Section 10.3). It is the next study. It is a draft (not registered, not sealed), the owner held it on
+2026-12-11, and no part of it has started. It is planned as a pre-specified exploratory study on briefs written by an AI agent session, so it will make no
+confirmatory claim. A paid pilot comes first. Any further paid spending is planned, subject to the owner's funding decision: a
+separate, dated owner decision on fixed arithmetic. The 400 USD study cites this report only as design rationale, never as evidence.
+Section 9 lists the claims this report does not make.
+
+**Terminology.** Rounds were the project's former planning batches; work is now tracked in one living backlog.
+
+---
+
+#### Main paper: Abstract
+
+Language models can write music as every note, as code, as score edits or as a song
+plan that other engines expand (Section 2). In the open-source system MidiGenesis, a
+language model (Claude or a local Qwen) writes a song plan in a language whose
+syntax, names and ranges are checked (MGL). Seeded engines turn the plan into MIDI,
+and a versioned workspace with locks guards edits. None of the sixteen systems we
+compared reports a replay test of what its language model wrote (Table 1). We ask
+two descriptive questions, offline and on one machine: does the deterministic part
+of the system repeat its output for plans it was given, and do the system's own
+metrics pass basic checks? We do not answer the registered primary question, whether
+this combination brings advantages or disadvantages under matched tasks and
+resources: no arm compared plans with direct note writing, or models with each
+other, at a matched budget. We compare no models and claim nothing about musical
+quality.
+
+**Replay.** On one pinned build we replayed the 183 plans that an earlier build had accepted from Claude and Qwen (of 229 recorded
+cells). Of the 183, 58 had needed a second repair, one more than the product allows. All remained valid, and every realisation was
+byte-identical on rerun and matched the earlier build's output (two after a MIDI-export format change). This was expected, because the
+plan language and the engines had not changed between the two builds. A roundtrip from the notes to an engine-free plan and back (it
+does not recover the model's plan) lost 8 overlapping notes. The 176 scored plans stated the asked key and the hinted tempo in their
+metadata, which says nothing about the notes. **Main negative result.** Validated is not realised: 79 of the 183 plans held constructs
+that the compiler accepts but does not generate. The examples we sent to the models showed both kinds, so this share describes our
+instructions as well as the language. Only 2 of 24 generated projects roundtripped exactly, because the engines emit same-pitch
+overlapping notes (Sections 5.5 and 5.8). **Other checks.** Seven experiments, planned before the runs, partly hit ceilings by design.
+What they found is post hoc: a parser that falls back to a default genre, silent integer truncation, the overlapping notes, and two
+metrics that our plan gave to the wrong test. On the later RC1 build the composite score ranked trivial patterns above all 24 test songs
+(E59; less clearly on the seven metrics that every item has), and 39 metrics changed under a control that should leave them unchanged
+(E64). A later check traced those changes to what the first MIDI file loses, mostly the track roles. No result here comes from the
+sealed holdout.
+
+The RC1 runs (42 registered entries, the paid supplement and the registered paid research run RP-031, all on the frozen release-candidate build) are exploratory: a dry run, to plan later research. The owner ended
+them on 2026-12-12, before the planned window closed. Later studies are reported apart (Section 6.4). **RC1 counts (Slot A).** Of the 42 entries, 39 were attempted; 35 attempts completed with a valid outcome and 4
+failed, so 7 entries are not run (E15, E26, E32, E44 and E52; E43 and E63, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the 25, 18 are recorded as support; 15 of them met a registered
+criterion and three had none (E11, E39, E60). Another 3 did not meet their criterion (outcome `null`: E03 has dead zones in swing; in E10 and E17 almost no song differed, so they say little either way) and 4 went
+against their criterion (E41, E49, E59, E64). Most of the 15 carry less than their names suggest (Section 6.2); one, E50, also meets the rule registered to count against it, and only 3 of its 83 error codes could
+show a difference in its main comparison. **Paid lines.** Of 1,064 counted model cells, 736 gave no accepted plan or song (Slot C). Of these, 119 stopped at our own limit of two tool turns, and most of the others
+broke rules that our language reference leaves out or shows in no example. So this is no failure rate of the product, the models or the language. One registered contrast compared plans of the product's role route
+(arm C) with the best ranked of ten single plans (arm D), designed to match arm C's median cost. It did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted p = 0.117, 30
+briefs, of which 10 differed), which does not show that the arms are equal. Arm C always ran after the other arms, had other instructions and one repair call, and failed cells count 0. The score is mostly one check,
+whether the song is in the named key (Slot G). None of these results confirms a claim (Section 6). The later 400 USD study, on typed musical tools against a plan-only workflow, is a draft and has not started (Section
+10.3).
+
+---
+
+#### Main paper 1: Introduction
+
+Large language models (LLMs) can write music in text notations, call tools and coordinate as several agents, and
+recent systems combine these abilities for symbolic composition (Section 2). They differ in what the model writes:
+every note in ABC notation, attributes for a trained generator, a program in a live-coding language, edits to a
+score, or a song plan that other engines expand into notes. These choices bear on validity, control,
+reproducibility and edit safety, but in the sixteen systems we compared (Section 2) none reports a replay test of the LLM's output path, and most report some objective or task check apart from listening, but with different measures (Table 1).
+
+MidiGenesis takes one position in that space. The model writes a plan in a schema- and range-validated language (MGL), seeded non-neural
+engines write the notes, and one revisioned workspace is designed to guard the changes made in it, whether they come from a person, a script
+or a model. Reasons from the literature motivate the design: explicit intermediate attributes give a generator
+checkable targets (Lu et al. 2023; von Rütte et al. 2023), grammar or parse checks expose malformed (unparseable, unresolved or out-of-range) model output, though not semantic errors
+(Yuan et al. 2024; Scholak et al. 2021), and commit-time revision checks detect edits invalidated by intervening
+commits, at the granularity checked (Kung and Robinson 1981; Berenson et al. 1995). These reasons motivate the
+design; they are not evidence that it works.
+
+**What this report answers, and what it does not.** The two questions are stated apart.
+
+- **Answered here (descriptive).** What the deterministic substrate does with plans it is given, on one machine and
+  build, and which of its mechanisms worked, failed or could not be measured as built (Sections 5 and 7). Its most
+  useful results are failures, listed with counts.
+- **Open (deferred).** The registered primary question (`candidate-studies.md`, merged research questions; original `docs/lab/paper/researchquestions.md` at 9b6750ccc) is comparative: "Under matched tasks
+  and resource constraints, what measurable controllability, structural adherence, validity and reproducibility
+  advantages or disadvantages arise from combining general-purpose LLM agents, MGL and deterministic symbolic
+  engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
+  at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study, which comes next, does not test it
+  either. Its latest draft asks whether typed musical tools help against a plan-only workflow; it is not registered
+  and has not started (Section 10.3).
+- **Registered contrast reported in RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
+  matched-budget contrast (paid supplement arm C against arm D) is part of RC1; it is reported in Section 6, Slot G. It does not
+  turn the open question into an answered one. This exploratory comparison did not show higher adherence for arm C (shift 0.000, 95% interval 0.000 to 0.500, Holm-adjusted
+  p = 0.117, 30 briefs), which does not show that the arms are equal. Arm C always ran after arms A, B and D, only its planning step is
+  compared, its instructions were not those of the other arms, only 10 of the 30 briefs differed, and failed cells count 0 (Section 6, Slot G).
+  Median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, but for the plan alone arm D probably spent several times more (Slot G). This does not answer
+  the open question.
+
+Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
+Half of the 392 counted literature links (196) are indirect: 118 by analogy, 78 as background (internal audit REV-09, `research-review-audit/rev09-evidence-separation.md` at 026197f34;
+limitation 15). Paths in this report are relative to docs/lab unless they start with docs/, src/, scripts/ or tools/.
+
+**Words used from here on.** A *slot* is a place in this report that was fixed before the results were known: A in the abstract, B in 4.2, C to H in
+6.2, I in 7.2, J in 8.2 (item 20), K and L in 6.4. *C01 to C20* are the project's twenty claims, and C13-R1 is reason 1 of claim C13. *MG-, RP- and
+REV-* numbers are work items. An *item* is an entry of `deviations.md`. *RC1* is release candidate 1. *Rulings §N* is a section of the research
+rulings file. The front matter of the technical report has the full list.
+
+**Status of results.** This is an internal exploratory report, not for submission. Results from runs are
+exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
+the registration; their results are reported as exploratory associations only. The offline RC1
+results are in Section 6.2 and the paid comparisons in Slot G there. "Registered exploratory" means that the RC1 entries were fixed before the runs and are
+analysed as registered, while RC1 as a whole is exploratory by the owner's decision of 2026-12-09: a dry run of the
+machinery and the MIDI production system, run to develop a strategy for later research worth peer review. Studies
+started after the freeze (T1, T1b, T2, RR, protocol O with its O-min pilot, and plan16k) and the production and cost
+lanes P1, P2, P3 and P5 are separate prospective
+exploratory studies. Each has its own protocol or deviation entry, its own table (Section 6.4) and its own labels; none
+is pooled with RC1. Section 9 lists the claims this report does not make.
+
+**Evidence labels.** Each finding in this report falls under one of seven evidence labels. The label says what kind
+of evidence stands behind the finding and which verbs the text may use for it. The last column gives one example
+from this report.
+
+| Label | Meaning | Verbs used | Never used | Example in this report |
+|---|---|---|---|---|
+| **Observed** | A run record or log shows it happened, with a count and a denominator | ran, produced, refused, matched, failed | "shows that the design works" | All 183 accepted X8 plans realised byte-identically on rerun (Section 5.8) |
+| **Product test** | A repository test, gate or by-construction check passes; the property holds by the code's design | passes, enforces, rejects by construction | "evidence of benefit" | The decompiler drops same-pitch overlapping notes with a counted warning (Section 3.2) |
+| **Exploratory association** | A comparison, correlation or contrast in exploratory data, with an estimate and an interval | was associated with, differed by, was higher in this sample | confirms, proves, causes, improves; "significant" without "exploratory, unadjusted" or "Holm-adjusted, exploratory" | Post hoc, the offline parser produced the requested genre preset in 6 of 24 prose briefs and 24 of 24 structured briefs (Section 5.2) |
+| **Literature** | Another work's finding, with its locator and whether it bears directly or by analogy | reports, found, in [setting] | "supports MidiGenesis", "shows our design works" | Constraint solvers satisfy textbook harmony rules in every solution, yet rule compliance is only syntactic (Pachet and Roy 2001; technical report Section 1.6) |
+| **Post-hoc explanation** | A reason offered after the result was seen | may explain, is consistent with | "because" stated as fact | The parser's genre vocabulary may explain the X2 genre fallback (Section 5.2; Table 10) |
+| **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That tools help a model diagnose or repair a score is untested (Section 7.2) |
+| **Not run / not estimable** | A registered entry, arm or part did not run (reason code from the run list or result file), or ran but the data its primary needs do not exist (reason from the result file); in a Holm family it keeps p = 1 (`paper/v2/decision-rules.md` rules O-5 and O-6) | was not run (reason code), was not estimable (reason), keeps p = 1 in Holm | "null", "no effect", "not distinguished" | Eight arms of the analysis plan could not run (Section 10.1) |
+
+This report covers a system, an offline audit and the RC1 exploratory runs (offline results and paid comparisons). It describes the system at one pinned build and tests, without people
+or provider spending, the engines, plan compiler and decompiler, workspace and metrics (X1-X7), and the recorded output
+of real models passed through them (X8). No X1-X8 experiment calls a language model (the RC1 paid lines and the later exploratory studies do; Section 6): X8 replays plans that Claude and a local
+Qwen model wrote earlier, so it tests what the substrate does with model output, not the models.
+
+**Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of recorded
+LLM-written plans reproducible in the narrow sense of repeatable (same machine, same build, same inputs; repeatability
+in ACM's terms, not reproduction by others). All 183 plans that an earlier build had accepted from Claude and Qwen (of
+229 recorded cells, after up to two validator-guided repair turns) remained valid and realised byte-identically on rerun
+and identically to the output recorded on the earlier build. They also survived decompilation (serialisation of the
+notes into an engine-free plan, not recovery of the model's plan) and recompilation except for 8 same-pitch overlapping
+notes. Of the planned reproduction of the RC1 runs, the Linux step is complete and reviewed; the Windows and macOS steps have not started (reproducibility statement).
+Separately, as a description of what the models wrote rather than of the substrate, the
+176 plans scored declared the stated key and the hinted tempo in their metadata, and the 10 whose prompt stated a
+metre declared it; the compiler does not check these against the brief. Musical quality, and any advantage of plans
+over other designs, lie outside what we test.
+
+**Main negative result.** It stands beside the thesis and rests on the same build (Section 7.1). "Validated" is not
+"realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate (Section 5.8); our own examples showed the model both kinds.
+The engines emit same-pitch overlapping notes, so only 2 of 24 generated projects roundtripped exactly (Section 5.5).
+The rule parser fell back to its default genre for 18 of 23 non-default names without notice (Section 5.2).
+RC1 added four exploratory results against their registered criterion (Section 6.2). On files re-read from MIDI, the
+weight-profile composite ranked trivial chord and arpeggio patterns above all 24 test songs (E59; scored later on the 7 metrics that every item has, the patterns still win more often than they lose, but not always). 39 metrics
+changed under a control that should leave them unchanged (E64); a later check traced this to what the first MIDI file loses, mostly the track roles, not to the way they are computed. Of 898 declared metric relations, 8 were violated and
+73 were not checked (E41). Six of the 8 concern velocity scaling, which the program adds to the registered list. The planned part on 24 songs was not run, so only generated cases were used. The parser rejected 4 generated sentences that the machine-readable grammar allows but the language description forbids (E49); an exploratory rerun on a build of 22 December 2026 again found 4, in 84,368 cases. The paid tool
+arm gave no accepted plan in 119 counted cells (Slot C). Every one stopped at our registered bound of 2 tool turns, so this shows the bound, not the worth of tools.
+
+The scope is narrow by choice: no listening study with participants and no user study (the owner's own blind session was not held, Section 6.4), no claim about musical quality, and no test of whether
+plans beat direct note writing, whether roles help, whether tools improve the songs, or how models compare (Sections 9 and 10). Later studies tested one narrow question about tools: how many plans the validator accepts (Section 6.4).
+
+#### Main paper: Contributions
+
+1. **A system description with status labels** (Section 3). Each component is marked as implemented, tested in the
+   repository, tested here, observed in exploratory logs, or planned. A claims-versus-code audit (Section 5.12) found
+   23 items (20 distinct issues) that needed correction or scoping (17 found by re-reading design-based statements against the code,
+   6 from review rounds and code checks); the description follows the code.
+2. **A replay of 183 recorded LLM-written plans** (X8, Section 5.8), under a plan committed before the run:
+   whether accepted plans stay valid, determinism, identity with the earlier build's output, roundtrip loss, whether plans declare
+   the stated attributes, the constructs the models wrote, and where the product's rule parser misses stated keys.
+3. **Seven offline experiments under an analysis plan committed before the runs** (X1-X7), with their design limits:
+   X1 and X4 checked generic properties, and X2, X3 and X7 were near a ceiling or a null by design. Their informative
+   findings are post hoc (Section 5.9), and two earlier negative results are reported beside them (Section 5.10). X6, these two and the RC1 entries E41, E59 and E64 (Section 6.2) form the audit of the metrics.
+4. **A closest-work comparison** with sixteen systems (Section 2). An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026, related work only, with no reviewed evidence record) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference among the works read and the sixteen systems compared
+   is narrow: an LLM as the author of a plan in a schema- and range-validated language whose notes come from seeded engines, with replay.
+   Persistent locks are checked for every actor, with repository tests for an agent and for MCP. No experiment here shows that they hold against an agent: X4 tested one command-line principal.
+
+Byte-identical replay of a seeded procedural generator is a generic property of such generators. We report it because
+everything after a model's output depends on it, not as a differentiator.
+
 ## 13. Works cited
 
 Copied word for word from the manuscript's list on 2026-12-23. Until the manuscript's own list is cut, the two are the same.
