@@ -1448,6 +1448,64 @@
         "command_line_batches.cmake"
       ],
       "reason": "The sentence about batches started from the command line in three guides: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "gate2-scripts-mg4426",
+      "programs": [
+        "temp_test.cmake",
+        "temp_root_test.cmake"
+      ],
+      "reason": "MG-4426 temporary folders of a gate and of a test program. Each script runs planted gates or programs in a scratch folder, counts every check that fails and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when the count is not 0; the OK line is its last command."
+    },
+    {
+      "id": "gate2-slot-builds-mg4425",
+      "programs": [
+        "slot_builds_test.cmake"
+      ],
+      "reason": "MG-4425 old build trees. The script plants one work folder for each rule, counts every check that fails and hands the count to finish(), which ends with message(FATAL_ERROR) when it is not 0; the OK line is printed last and only without a failure."
+    },
+    {
+      "id": "gate2-markov-compare-mg2288",
+      "programs": [
+        "analyze_markov_compare_mg2288.cmake"
+      ],
+      "reason": "MG-2288 analyze --markov-compare. A failed command, a missing block, a stepwise motif that is not closer to the baseline or a block without the option ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
+      "id": "gate2-cadence-options-mg2710",
+      "programs": [
+        "theory_mg2710_cli.cmake"
+      ],
+      "reason": "MG-2710 cadence options of studio theory check. The script compares exit codes, refusal codes and result fields, counts each difference and ends with message(FATAL_ERROR) when there is one; the OK line is its last command."
+    },
+    {
+      "id": "gate2-plan-diff-screen-mg2304",
+      "programs": [
+        "mg2304_plan_diff.cmake",
+        "mg2304_screen.cmake"
+      ],
+      "reason": "MG-2304 plan diff with melody metrics and the restricted screen. Each script compares rows, values and refusals, counts each difference and ends with message(FATAL_ERROR) when there is one; the OK line is its last command (with the number of rows for the diff)."
+    },
+    {
+      "id": "gate2-merge-rest-mg4263",
+      "programs": [
+        "merge_rest.cmake"
+      ],
+      "reason": "MG-4263 a limited merge keeps the rest of the draft. Each mode counts its failed checks and ends with message(FATAL_ERROR) when there is one, as does an unknown mode; the OK line with the mode's name is the last command."
+    },
+    {
+      "id": "gate2-validate-quote-mg2238",
+      "programs": [
+        "mgl_validate_quote.cmake"
+      ],
+      "reason": "MG-2238 the quoted text of a plan error. Another exit code than 5, a missing quote or a quote in the plain JSON ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
+    },
+    {
+      "id": "gate2-cue-mg2339",
+      "programs": [
+        "mg2339_cue.cmake"
+      ],
+      "reason": "MG-2339 the cue length. The script compares the hashes of a plan without CUE and runs the behaviour check, and ends with message(FATAL_ERROR) when a hash or an exit code differs; the OK line is its last command."
     }
   ]
 }
