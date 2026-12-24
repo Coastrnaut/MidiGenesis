@@ -31,7 +31,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Does a hold stop or pause the run? → A: As the factory's check does today, at both looks: extra usage (`cli.usage.extra_usage`) stops the run (exit 5,
   docs/cli/README.md:1016), because it costs money and lasts 24 hours; every other hold code (`cli.usage.state_unreadable`, another lane's note) pauses it (exit 4).
   This feature does not change that mapping; the last look uses the same one, so both looks give one state per code.
-- Q: Where does the command line find the login's usage state? → A: In the same folder the studio's Claude Code route uses for this login (`usageShareFolder`), through the same reader; the command line adds no new folder or setting.
+- Q: Where does the command line find the login's usage state? → A: In the folder the studio's Claude Code route uses for this login's usage state, through the same reader; the command line adds no new folder or setting.
 - Q: Is the refused song's attempt folder made? → A: Yes, as for other route refusals before a start: an attempt with state `refused` and the code, so the person sees which song was held; it is not "uncertain" and is never resent by itself.
 - Q: Does the hold check read any credential? → A: No. It reads only the usage state and notes, as the studio route; Claude Code's stored credentials are never read.
 
@@ -64,7 +64,7 @@ started; the run stops with `cli.usage.extra_usage`.
 ```
 PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage --fake-claude FAKE
 INPUT     3 cells; after cell 1's end, the test writes an extra-usage mark into the login's usage state folder
-SEES      exit 5 (stopped); line naming cli.usage.extra_usage, the hold's end time and "nothing was started"
+SEES      exit 5 (stopped); line naming cli.usage.extra_usage, the hold's end time and "nothing was sent"
 STORED    cells/002/attempt-1/record.json state refused, code cli.usage.extra_usage; the fake's start count 1
 KILL      kill after the refusal and run again: still refused, start count 1
 NOT       no mark: 3 starts

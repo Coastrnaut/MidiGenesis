@@ -28,7 +28,7 @@
 
 **Independent test**: the line in the output, `factory status` and the Run page.
 
-- [ ] T010 [US2] Message function in src/ai/factory/factory_run.cpp: "<window> usage F% + about E points for one song would pass the limit L%; cell N was not started; nothing was sent"; "no estimate yet" in the status when there is none; used for haltMessage and the event note
+- [ ] T010 [US2] Message function in src/ai/factory/factory_run.cpp: "<window> usage F% + about E points for one song (the largest use of one song so far) would pass the limit L%; cell N was not started; nothing was sent"; "no estimate yet" in the status when there is none; used for haltMessage and the event note
 - [ ] T011 [US2] Red test tests/gui/test_factory_run_page_usage_headroom.cpp (`gui.factory_run_page_usage_headroom`, offscreen, through the MG-4572 runner once it lands): the Run page shows the text of T010; register it in tests/qt/CMakeLists.txt
 - [ ] T012 [US2] `factory status` prints the same line: assert in tests/cli/factory/test_factory_usage_headroom.cpp
 

@@ -45,14 +45,16 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 ### User Story 2 - A send with another command line is refused (Priority: P1)
 
-**Independent Test**: plan and consent; then the program's help no longer lists `--effort`: the send is refused before the program starts, with
-`factory.argv_mismatch`, nothing sent. (A model alias is passed to Claude Code unchanged, so its resolution never changes the command line; that boundary is
+**Independent Test**: plan and consent; then a test-only change makes the fake program's route add one argument to the command line (no earlier check
+looks at it): the send is refused before the program starts, with `factory.argv_mismatch`, nothing sent. A help text without `--effort` is not used as the
+planted input: it is refused earlier (`factory.cli_effort_unavailable`, docs/cli/README.md:741-743), and a flag missing after a program update stops the song
+with `cli.flags_missing` (README.md:747-752). (A model alias is passed to Claude Code unchanged, so its resolution never changes the command line; that boundary is
 MG-3909's and out of scope here.)
 
 **Acceptance Scenarios**:
 
 1. **Given** the command line built at send time differs from the planned one, **Then** nothing is started, the cell is refused with `factory.argv_mismatch`, the run
-   pauses and the message names both hashes and "read the plan and approve it again".
+   pauses and the message is the line of the user path below, word for word.
 2. **Given** they are equal, **Then** the send goes as today, and the cell record's `argv_sha256` equals the planned one.
 
 ### User paths (B13.6)
@@ -68,11 +70,12 @@ TEST      cli.factory_plan_argv (new), gate tier, runs the midigenesis_ws binary
 ```
 ```
 PATH      command: midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage (after factory consent)
-INPUT     the fake program's help changed after consent so the effort flag is not passed
-SEES      exit 4 (paused, as consent.stale); line "cell 1: the command line differs from the approved plan (planned <a>, now <b>); read the plan and approve it again; nothing was sent"
+INPUT     after consent, the test sets the test-only argument change of the fake program's route (one extra argument, used only with --fake-claude);
+          help, effort and flags unchanged, so no earlier check refuses it
+SEES      exit 4 (paused, as consent.stale); line "cell 1: the command line differs from the approved plan (planned <a>, now <b>); read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent"
 STORED    cells/001/attempt-1/record.json state refused, code factory.argv_mismatch; the fake program's start count 0
 KILL      kill after the refusal and run again: the same refusal, 0 starts
-NOT       unchanged help: 1 start, record argv_sha256 equals the plan's
+NOT       no argument change: 1 start, record argv_sha256 equals the plan's
 TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws binary
 ```
 
@@ -107,7 +110,7 @@ TEST      cli.factory_argv_mismatch (new), gate tier, runs the midigenesis_ws bi
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
 | FR-001, FR-002 | `cli.factory_plan_argv` (new), gate, binary | the plan of today (no argv hash) |
-| FR-003 | `cli.factory_argv_mismatch` (new), gate, binary with the fake program, help changed after consent | the text-only check of today (program started) |
+| FR-003 | `cli.factory_argv_mismatch` (new), gate, binary with the fake program, one argument added after consent by the test-only route change | the text-only check of today (program started) |
 | FR-003 | `core.factory_run` (extended): the planted route's argv differs; 0 sends | comparison left off |
 | FR-004 | `cli.factory_argv_mismatch`: an old run.json | the old plan is sent |
 | FR-005 | `cli.factory_plan_argv`: the label's flags field | empty field |

@@ -28,7 +28,7 @@
 ## User paths (B13.6)
 
 - [x] CHK011 - Do both user paths run the real binary? [Traceability, Spec §User paths] (reader a718, 2026-12-24: right)
-- [ ] CHK012 - Does each path's INPUT show the fault, with a NOT control? [Coverage, Spec §User paths]
+- [x] CHK012 - Does each path's INPUT show the fault, with a NOT control? [Coverage, Spec §User paths] (reader a718, 2026-12-24: right)
 - [x] CHK013 - Is "KILL: not paid" justified for the plan path? [Clarity, Spec §User paths] (reader a718, 2026-12-24: right)
 - [x] CHK014 - Does each FR and SC name its test and where it runs? [Traceability, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
 

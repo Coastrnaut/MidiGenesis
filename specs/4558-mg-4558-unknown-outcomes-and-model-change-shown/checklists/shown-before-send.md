@@ -27,7 +27,7 @@
 ## Scenario and Edge Case Coverage
 
 - [x] CHK010 - Are classic projects, offline routes, several roles and mock changes covered? [Coverage, Spec §Edge Cases] (reader a718, 2026-12-24: right)
-- [ ] CHK011 - Is closing before Start covered with nothing sent or recorded? [Recovery, Spec §User paths]
+- [x] CHK011 - Is closing before Start covered with nothing sent or recorded? [Recovery, Spec §User paths] (reader a718, 2026-12-24: right)
 
 ## Non-functional
 

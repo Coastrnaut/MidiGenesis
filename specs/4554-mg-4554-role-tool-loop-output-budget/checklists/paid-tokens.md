@@ -21,7 +21,7 @@
 ## Requirement Consistency
 
 - [x] CHK007 - Do FR-003 and the clarification on `budget.tokens` agree with the existing test row? [Consistency, Spec §Tests and planted faults] (reader a718, 2026-12-24: right)
-- [ ] CHK008 - Is FR-005 (byte-identical when ample) consistent with setting the options on every role loop? [Consistency, Spec §FR-001, FR-005]
+- [x] CHK008 - Is FR-005 (byte-identical when ample) consistent with setting the options on every role loop? [Consistency, Spec §FR-001, FR-005] (reader a718, 2026-12-24: right)
 
 ## Scenario and Edge Case Coverage
 
