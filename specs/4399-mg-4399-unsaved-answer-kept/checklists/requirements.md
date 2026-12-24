@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-010 had none; SC-005; open for a second look
 - [x] User scenarios cover primary flows -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): retry, close, new session
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): gate 1 passed test_unsaved_answer_kept and backlog.mg4399.ac01..ac12; SC-004 wants planted-fault runs, no line in work/plants/results.tsv; FR-006 without a folder waits for MG-4441
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): gate 1 passed test_unsaved_answer_kept and backlog.mg4399.ac01..ac12; SC-004 wants planted-fault runs, no line in work/plants/results.tsv; FR-006 without a folder waits for MG-4441 -> plant tables (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/plants-table.txt, -2.txt): 13 of the 15 plants of quickstart.md caught, no-retry-button names no test (as quickstart.md says), any-folder is in no table; open for that run and for MG-4441
 - [x] No implementation details leak into specification -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): as "No implementation details"
 
 ## Notes

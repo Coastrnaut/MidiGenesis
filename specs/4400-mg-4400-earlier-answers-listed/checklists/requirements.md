@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-009 (the guide) had none; SC-005; open for a second look
 - [x] User scenarios cover primary flows -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): one storing fails; nothing can be written any more
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): gate 1 passed test_mg4400_earlier_answers_listed and backlog.mg4400.ac01..ac03; SC-004 wants planted-fault runs, no line in work/plants/results.tsv
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): gate 1 passed test_mg4400_earlier_answers_listed and backlog.mg4400.ac01..ac03; SC-004 wants planted-fault runs, no line in work/plants/results.tsv -> now right (record builder, by hand): gate 1 (C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T204027Z/test-release.log) passed test_mg4400_earlier_answers_listed and backlog.mg4400.ac01..ac03; all ten plants of quickstart.md are caught on f7e9e85029 (C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/plants-table.txt: returns-at-once, silent-window, button-only-opens, approvals-not-shown; plants-table-2.txt: tab-not-updated, lost-answer-unsaid, locked-numbers-unsaid, listed-unsaid, window-listed-unsaid, listed-not-opened); SC-005 is the guide (CHK013)
 - [x] No implementation details leak into specification -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): as "No implementation details"
 
 ## Notes
