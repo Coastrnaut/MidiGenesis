@@ -256,10 +256,10 @@ scripts outside the app. For each song:
 1. **Brief.** A brief row gave tempo, metre, tuning or swing, scale, groove family, front lanes, riff grid, hook seed,
    form, a surprise and an ending. Funk briefs 005-200 came from a script with a fixed seed (2701) over a spread table,
    and 001-004 were hand-written pilots. Industrial briefs 01-08 were written by Claude Code agents, the authors of
-   09-14 were not found, and 015-200 came from one agent following the PM session's spread rules.
+   09-14 were not found, and 015-200 came from one agent following spread rules set by the coordinating agent session.
 2. **Prompt.** A template filled the brief, a format guide for the dialect, an example chart, and generated text
    listing the lanes, scale notes and the metre counting rule. A fixed system text went with each call. We derived what
-   each song was actually sent from the sent copy archived with its reply, not from the files on disk (Table 2a).
+   each song was actually sent from the sent copy archived with its reply, not from the files on disk (Table D2 gives the hashes).
    - **Funk:** one guide, template, system text and example for all 200.
    - **Industrial 015-200 (186 songs):** one dated guide, template, system text and example. The example sent was an
      older file; the current industrial example file was never sent.
@@ -274,19 +274,10 @@ scripts outside the app. For each song:
      hidden content; 09 also keeps the frame text of its unkept template.
    - Sent prompts match their prompt files except industrial 009, whose file was edited after sending; its sent copy is
      the one archived with the reply.
-
-   **Table 2a. Sent prompt components (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
-
-   | Songs | Guide sent | Template | System | Example | Twist |
-   |---|---|---|---|---|---|
-   | Funk 001-200 | pin funk-used-001-200 (send form 750ac411) | fadea27c | 557edda8 | af453660 | none |
-   | Industrial 015-200 | pin industrial-1212, 0af58319 (send form 663b0b87) | c1c4fd74 | 1ee6769d | 1957246d | 70 songs |
-   | Industrial 01-14, except 09 | none: 68140447 (unpinned) | 4fe1581d | 1ee6769d | 1957246d | none |
-   | Industrial 09 | none: 2f8b42ab (unpinned) | not kept | 1ee6769d | ef42ac07 (not kept) | none |
 3. **Model call.** One headless `claude -p` call per song on the owner's subscription, model claude-opus-5-5 at high
    effort, with a fixed system prompt, no tools and no MCP, isolation flags, and an empty working folder. The model wrote
    the whole chart as text in one reply. The run refused to start if any API key was set.
-4. **Post-processing.** A harness script (factory.py) made no model call. It took the reply (or a hand-written repair),
+4. **Post-processing.** A harness script made no model call. It took the reply (or a hand-written repair),
    built MIDI with the harness's Python builder, measured it with a numbers-only judge (ranges, ghost gaps, stuck notes,
    flat loudness and similar), held failures with a reason, and delivered the rest. There was no checker feedback to
    the model; a held song waited for a hand repair.
@@ -309,8 +300,8 @@ The 14 early industrial songs and the 70 twist songs are separate strata. Any in
 from the 116 plain songs of 015-200.
 <!-- CT-A9; src: research-handoff-check.md actions 16, 19, 21 (twist stratum); eng-twist-flags.md counts. 116 = 186 - 70. -->
 
-**Operators.** The industrial factory was run by the PM session. The funk factory was run by an agent of the lead
-session on 2026-12-13, 20:26-23:04 EST, per the run logs on disk. Session names are process identifiers, not authors.
+**Operators.** Each of the two factories was run by an agent session, the funk factory
+on 2026-12-13, 20:26-23:04 EST, per the run logs on disk.
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 disclosure items; research-r8-assessment.md Part C §7 (executor
 conflict resolved to disk evidence) -->
 
@@ -318,14 +309,14 @@ conflict resolved to disk evidence) -->
 
 A single "first-pass rate" hides several different things: re-calls, two-turn replies that a script joined, and hand
 repairs. We therefore count only under named predicates. The checker is mgchart-check/1, run through `studio chart
-check-corpus` on a prototype build (997b3248f), not a gated build.
+check-corpus` on a prototype build, not a gated build.
 
 **Table 1. First-reply counts by predicate (population: the 400 delivered ids).**
 
 | Predicate | Input | Test | Count |
 |---|---|---|---|
-| P-382 | archived reply text (reply.txt) | accepted by mgchart-check/1 | 382/400 |
-| P-384 | delivered effective source (source.txt, after joins and repairs) | accepted by mgchart-check/1 | 384/400 |
+| P-382 | archived reply text | accepted by mgchart-check/1 | 382/400 |
+| P-384 | delivered effective source (after joins and repairs) | accepted by mgchart-check/1 | 384/400 |
 | P-373 | P-382, restricted to the song's first CLI call | as P-382 | 373 |
 | P-350 | P-373, restricted to single-turn calls | as P-382 | 350 |
 | P-349 | P-350, excluding hand-delivered 009 | as P-382 | 349 |
@@ -353,12 +344,12 @@ as a sum.
 | Intervention | Ids | n |
 |---|---|---|
 | Hand edit, author unknown (2 lines) | 102 | 1 |
-| Hand repair by the PM session on the owner's order | 148 | 1 |
+| Hand repair by an agent session on the owner's order | 148 | 1 |
 | Automatic seam join of a two-turn reply (script, no model) | 032 035 043 052 073 075 079 088 101 117 118 125 129 158 171 184 185 191 | 18 |
 | Re-call (13 extra calls over 9 songs) | 002 005 010 011 012 013 014 112 129 | 9 |
 | Hand delivery; prompt file rewritten after the call | 009 | 1 |
 | Prompt reworded after three refusals | 112 | 1 |
-| MIDI rebuilt by fix_bends.py, source text unchanged | 001-032, 034-049, 051-083, 085-087, 192-199 | 92 |
+| MIDI rebuilt by a script that corrects bends, source text unchanged | 001-032, 034-049, 051-083, 085-087, 192-199 | 92 |
 
 The union is 106 industrial ids with at least one intervention, or 29 without the 92 bend rebuilds; 94 industrial ids
 have none. Twenty-five delivered songs came from two-turn calls; 18 of them needed a seam join and 7 had an empty second
@@ -370,18 +361,18 @@ turn. Further interventions are reported by the sources but not yet verified by 
 are flagged and excluded from first-dispatch claims (P-350). The 92 bend rebuilds are a separate artifact version: text
 counts are unchanged, but those songs are excluded from any original-export fidelity claim until the pre-fix MIDI is
 pinned. Before this section is final, five facts must be closed: the author of 102's edit, the authors of industrial
-briefs 09-14, the per-song effect of fix_bends, the scope of MG-3572's check, and the model id against run manifests.
+briefs 09-14, the per-song effect of the bend rebuild, the scope of the readback check, and the model id against run manifests.
 A per-id disclosure table with all predicates as columns belongs in the appendix (Table A1, to be built). The 400's
-system text and prompt template are to be added to the repository with fingerprints (owner decision 214).
+system text and prompt template are to be added to the repository with fingerprints.
 <!-- CT-A9; src: research-r8-assessment.md addendum; research-paper-improvements.md A.8; reframe §49 decision 214 -->
 
 ### 3.4 The judge in force today
 
 The harness judge held or passed songs when they were made. A later judge, applied to the same 400 during the parity
-run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
-(the same 8 on the gated build 5a4c65af3e). In the rerun (parity400b), funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
-hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked "held by
-today's judge-400" (owner decision 219).
+run of the product port, holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
+(the same 8 on the gated build of section 2.2). In the rerun, funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
+hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked as held by
+today's judge.
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 (parity-400.json; decision 219) and "parity400 rerun after the 067 fix"
 (parity400b 7853e87f…). The rerun reports funk 199 agree + 1 differ and industrial 193 agree + 7 held: 392 + 8. -->
 
@@ -390,10 +381,10 @@ today's judge-400" (owner decision 219).
 The loop scored every funk step against a reference chart, O. O is not the model's first reply. On all 200 funk titles,
 the ledger's O MIDI and source hashes match the installed "V2" revision files written on 2026-12-15, and none of the 200
 match the MIDI the factory built from the reply. O is therefore defined here as **the V2 revision of 12-15**. It was
-made under the owner's direction by the Codex Music sessions (A coordinating, three workers, B submissions). Music A
-revised, coordinated and installed it, using three worker sessions and Music B's 80 submissions (63 installed unchanged,
+made under the owner's direction by sessions of a coding agent, Codex. One session
+revised, coordinated and installed it, using three worker sessions and 80 submissions of another session (63 installed unchanged,
 17 superseded). No per-edit record ties each edit to a session. No clean build commit can be named for it: the working
-tree had 21 modified tracked files against 599c732da.
+tree had 21 modified tracked files.
 <!-- O definition; src: reframe-mgchart-study2.md (Music N-1; R10-1 makers, research-r10-assessment.md; R9 closing facts);
 research-r9-assessment.md (R9-27); worker attribution per research-handoff-check.md §2 item 11 (R10-1 synthesis, codex-r10
 L21, L82, L87): the three workers are Music A's, not Music B's -->
@@ -401,59 +392,14 @@ L21, L82, L87): the three workers are Music A's, not Music B's -->
 Three consequences follow. Every O-based figure in section 4 (the counterfactual study's parents, the v2 bound, every
 delta against O and every E1 value) is measured against V2 revisions. The legacy-loss figure in section 5 is measured on
 reply texts, a different object. The two must never be joined as a "reply to final" chain until a per-title record links
-reply, factory MIDI and V2. That record is allocated as N1 (owner decision 225) and split into a historical V1-to-V2
-record and a forward record (decision 228). Industrial O has not been checked the same way.
+reply, factory MIDI and V2. That record is split into a historical V1-to-V2
+record and a forward record. Industrial O has not been checked the same way.
 <!-- CT-A3 vs O-based rows; src: reframe §49 (Music N-1 note on chaining); research-r9-assessment.md addendum (industrial
 not checked); reframe §49 decisions 222-226 -->
 
-### 3.6 Side study, used by neither claim: an exploratory comparison with today's factory (Factory-200)
+### 3.6 A side study outside both claims
 
-Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
-exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
-one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. By its file time,
-the protocol was created about 2 h 24 min before the first send. It was edited later, and no hash of the first version was kept.
-<!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
-
-**Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
-song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
-with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
-distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
-binary (lock r2) under the same rules, in report mode only: funk through the R&B profile of the corpus-graded CHART v2 (section 4.8, scale 0 to 1; not the v2 of section 2.4), industrial through
-its metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
-we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
-resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
-"inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
-<!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
-compare.json ecae344d) -->
-
-**Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
-0.36]) [after parity], and chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1). Bars are inconclusive (+0.06 [-0.10, 0.21]);
-the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
--0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
-higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
-sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). More of them fail a check. Chart-text
-errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
-points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
-error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
-charts were counted at their first reply, with one attempt each in our records and no repair. Below our factory, Claude Code by itself sent three funk requests (cells 038, 060, 076) a second time after the first got no answer; whether those first requests were processed is unknown, and our records did not show it (found 2026-12-23). Without the three songs no funk verdict changes (largest change in delta 0.025); counted as failures instead, 5 rather than 2 of 100 funk cells fail; one industrial chart (041, never built, so in no score) was cut off at the output limit and continued by the CLI under its own resume message, and our factory kept only the second part. Joined, the two parts have no chart-text error, so one of the 21 errors and one of the 5 unbuilt songs are faults of our software, not of the model.
-<!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
-
-**Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
-before publication are invisible, so the industrial error gap may partly reflect survivorship, and judge-400 was not
-run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
-industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
-than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
-hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
-time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
-skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
-55 industrial cells that overlap funk in time, every verdict holds except length in seconds, which becomes
-inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
-the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
-MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
-energy_arc from inconclusive (-0.04 [-0.17, 0.08]) to similar (+0.01 [-0.12, 0.14]). Nobody listened to these songs for research, and nothing here describes how
-they sound.
-<!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
-
+An exploratory comparison of 200 songs from today's factory with the 400, used by neither claim, is in Appendix C.
 ## 4. Metric audit
 
 The audit asks what CHART rewards and how its guards came to be. Its evidence is of three kinds, kept apart. First, a
@@ -1295,6 +1241,54 @@ revisers (owner decision 228e).
 
 <!-- src: research-paper-improvements.md A.11 -->
 
+## Appendix C. Side study, used by neither claim: an exploratory comparison with today's factory (Factory-200)
+
+Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
+exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
+one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. By its file time,
+the protocol was created about 2 h 24 min before the first send. It was edited later, and no hash of the first version was kept.
+<!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
+
+**Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
+song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
+with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
+distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
+binary (lock r2) under the same rules, in report mode only: funk through the R&B profile of the corpus-graded CHART v2 (section 4.8, scale 0 to 1; not the v2 of section 2.4), industrial through
+its metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
+we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
+resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
+"inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
+<!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
+compare.json ecae344d) -->
+
+**Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
+0.36]) [after parity], and chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1). Bars are inconclusive (+0.06 [-0.10, 0.21]);
+the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
+-0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
+higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
+sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). More of them fail a check. Chart-text
+errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
+points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
+error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
+charts were counted at their first reply, with one attempt each in our records and no repair. Below our factory, Claude Code by itself sent three funk requests (cells 038, 060, 076) a second time after the first got no answer; whether those first requests were processed is unknown, and our records did not show it (found 2026-12-23). Without the three songs no funk verdict changes (largest change in delta 0.025); counted as failures instead, 5 rather than 2 of 100 funk cells fail; one industrial chart (041, never built, so in no score) was cut off at the output limit and continued by the CLI under its own resume message, and our factory kept only the second part. Joined, the two parts have no chart-text error, so one of the 21 errors and one of the 5 unbuilt songs are faults of our software, not of the model.
+<!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
+
+**Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
+before publication are invisible, so the industrial error gap may partly reflect survivorship, and today's judge (section 3.4) was not
+run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
+industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
+than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
+hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
+time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
+skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
+55 industrial cells that overlap funk in time, every verdict holds except length in seconds, which becomes
+inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
+the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
+MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
+energy_arc from inconclusive (-0.04 [-0.17, 0.08]) to similar (+0.01 [-0.12, 0.14]). Nobody listened to these songs for research, and nothing here describes how
+they sound.
+<!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
+
 ## Appendix D. Internal records behind the text
 
 The text says what was decided or built. This table gives the number of the decision, the feature id, the build, the file or
@@ -1333,6 +1327,27 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 2.3 | Registration script and acceptance script | stepreg; accept.py | reframe-mgchart-study2.md §12, §49 |
 | 2.4, 4.3 | CHART v2 has no threshold | decision 205 | decision log |
 | 2.4 | Frozen definition of CHART v2 | 8b625170 | reframe-mgchart-study2.md §46 |
+| 3.1 | Session whose spread rules shaped the briefs of industrial 015-200, and that ran the industrial factory | PM session | research-r8-assessment.md, Part C §7 |
+| 3.1 | Session whose agent ran the funk factory | lead session | run logs; research-r8-assessment.md, Part C §7 |
+| 3.1 | Harness script after the model call | factory.py | research-factory-howitworks.md |
+| 3.2 | Prototype build that ran the checker over the 400 | 997b3248f | check-400.tsv 8f27494f |
+| 3.2 | Archived reply; delivered effective source | reply.txt; source.txt | the harness's folder for each song |
+| 3.3 | Session that repaired industrial 148 by hand | PM session | research-r8-assessment.md, Part E §2-4 |
+| 3.3 | Script that rebuilt the MIDI of 92 songs | fix_bends.py | research-r8-assessment.md, Part E §2-4 |
+| 3.3 | System text and prompt template go into the repository | decision 214 | decision log |
+| 3.4 | The 8 held songs stay delivered, marked "held by today's judge-400" | decision 219 | decision log |
+| 3.5, 7, 9 | Sessions that made O: Music A revised, coordinated and installed it, using three worker sessions and the 80 submissions of Music B | Codex Music sessions (A coordinating, three workers, B submissions) | research-r10-assessment.md |
+| 3.5 | Commit against which the working tree had 21 modified files | 599c732da | reframe-mgchart-study2.md |
+| 3.5 | Record linking reply, factory MIDI and V2; its split in two | N1, decision 225; decision 228 | decision log |
+
+**Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
+
+| Songs | Guide sent | Template | System | Example | Twist |
+|---|---|---|---|---|---|
+| Funk 001-200 | pin funk-used-001-200 (send form 750ac411) | fadea27c | 557edda8 | af453660 | none |
+| Industrial 015-200 | pin industrial-1212, 0af58319 (send form 663b0b87) | c1c4fd74 | 1ee6769d | 1957246d | 70 songs |
+| Industrial 01-14, except 09 | none: 68140447 (unpinned) | 4fe1581d | 1ee6769d | 1957246d | none |
+| Industrial 09 | none: 2f8b42ab (unpinned) | not kept | 1ee6769d | ef42ac07 (not kept) | none |
 
 ## Data and code
 
