@@ -134,7 +134,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     issues_->setWordWrap(true);
     root->addWidget(issues_);
 
-    root->addWidget(new PrivateLine([this] { return doc_->presentPrivateMarks(); }, this));  // MG-4341
+    root->addWidget(new PrivateLine([this] { return doc_ ? doc_->presentPrivateMarks() : PrivateMarks{}; }, this));  // MG-4341; New song... has no song yet
     plan_ = new QPushButton(tr("&Plan song"), this);
     plan_->setObjectName(QStringLiteral("briefPlan"));
     plan_->setAccessibleName(tr("Plan song"));

@@ -14,6 +14,7 @@
 #include <optional>
 #include <QAction>
 #include <QDockWidget>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
@@ -291,6 +292,42 @@ private slots:
         auto* wizard = w.findChild<QDialog*>("quickStartWizard");
         QVERIFY(wizard && wizard->isVisible());
         QVERIFY(!w.document()->attached());
+        wizard->reject();
+    }
+
+    // The page for a new song's brief has no song behind it yet, so its line about private parts has nothing to read.
+    void newSongWithoutASong_data() {
+        QTest::addColumn<bool>("fromPanel");
+        QTest::newRow("File > New song...") << false;
+        QTest::newRow("a panel's New song... button") << true;
+    }
+    void newSongWithoutASong() {
+        QFETCH(bool, fromPanel);
+        QTemporaryDir d;
+        MainWindow w(opts(d, false));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        if (fromPanel) {
+            w.showPanel(QStringLiteral("dockAiActivity"));
+            QPushButton* button = nullptr;
+            const auto shown = [&] {
+                for (auto* b : w.findChildren<QPushButton*>(QStringLiteral("panelHelpPrimary")))
+                    if (b->isVisible() && b->text() == QStringLiteral("New song...")) button = b;
+                return button != nullptr;
+            };
+            QVERIFY(QTest::qWaitFor(shown, 5000));
+            QTest::mouseClick(button, Qt::LeftButton);
+        } else {
+            menuAction(w, "actionNewSong")->trigger();
+        }
+        QCoreApplication::processEvents();
+        auto* wizard = w.findChild<QDialog*>("quickStartWizard");
+        QVERIFY(wizard && wizard->isVisible());
+        auto* line = wizard->findChild<QLabel*>("privateLine");
+        QVERIFY(line);
+        QCOMPARE(line->text(), QStringLiteral("No part of this song is marked private."));
+        QTest::qWait(2200);  // the line reads again every two seconds
+        QCOMPARE(line->text(), QStringLiteral("No part of this song is marked private."));
         wizard->reject();
     }
 
