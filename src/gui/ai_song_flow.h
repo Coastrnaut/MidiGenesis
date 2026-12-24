@@ -99,7 +99,6 @@ public:
         orch::SessionStatus status = orch::SessionStatus::Completed;
         int open = 0;             // changes waiting for a decision
         QString details;          // the session service's own sentence (the reason of a failure is there)
-        QString roles;            // MG-3013: whether every role finished, as its own sentence ("" when the details hold it)
         QString notRun;           // MG-3517: the specialists that did not work, as a sentence
         QStringList staged;       // "<role> <count>"
         QStringList waiting;      // MG-1592: sections with changes waiting, "<label> (bars a-b): <count>"

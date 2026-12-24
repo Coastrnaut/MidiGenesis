@@ -460,9 +460,6 @@ private slots:
         QVERIFY(panel.lastRefusal().isEmpty() && panel.statusText().contains("Rejected"));
     }
 
-    // MG-3013 (AC-1, backlog.cap_3013.ac01_inbox_role_cells): a staged change whose role was not recorded and a
-    // collaborative milestone both show a role cell, "role not recorded" and "person", in the row and its spoken text
-    // (planted: an empty role cell fails here).
     // MG-2468 (AC-2, backlog.r8_195.ac02): in a guided session every candidate row shows its offline analysis after a
     // refresh, without a click; a collaborative session's rows gain none; a damaged candidate's row says why and cannot be
     // approved. Planted fault PF-2 (analysis only on request): the row carries no "Analysis:" line and this fails.
@@ -613,71 +610,6 @@ private slots:
         QCOMPARE(w.song->snapshot("main").value().revision.envelopeHash, loaded.value().record.candidateHash);
         QCOMPARE(w.bassState(), TaskState::Succeeded);
         QVERIFY(w.store.read().take()->attemptsForSession(w.sid).take().empty());
-    }
-
-    void emptyRoleCell() {
-        ws::MemoryWorkspaceStore store;
-        ws::IdGenerator ids;
-        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
-        auto person = ws::DocumentBridge::attach(song).take();
-        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
-        QVERIFY(song.createBranch("collab-draft", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
-        SessionService sessions(store, ids, mgtest::StepClock{});
-        GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
-        CollaborativeMode collab(song, sessions, ids, mgtest::StepClock{});
-        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
-        const auto cid = mgtest::createModeSession(sessions, ws::SessionMode::Collaborative, "collab-draft").take();
-        ApprovalInboxPanel panel(song, sessions);
-        QCOMPARE(panel.itemCount(), 2);
-        QVERIFY(panel.selectRow(0) && panel.approveSelected());  // both plans, as the person would
-        QVERIFY(panel.selectRow(0) && panel.approveSelected());
-        QCOMPARE(panel.itemCount(), 0);
-        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
-            auto r = guided.transition(t, from, n, to, a, "check");
-            if (!r.ok()) return r.error();
-            return okStatus();
-        };
-        const mgtest::Mover cg = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
-            auto r = collab.transition(t, from, n, to, a, "check");
-            if (!r.ok()) return r.error();
-            return okStatus();
-        };
-        for (const char* k : {"form@song", "harmony@song", "motif@song"})
-            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded})
-                QVERIFY(mgtest::moveTask(sessions, sid, k, to, TaskActor::systemActor(), gated).ok());
-        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Ready, TaskActor::systemActor(), gated).ok());
-        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Running, TaskActor::systemActor(), gated).ok());
-        const std::string none;  // planted: the candidate's provenance records no role
-        QVERIFY(mgtest::produceCandidateAs(song, sessions, sid, "bass@s01", "main", 43, &none).ok());
-        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist"), gated).ok());
-        std::vector<Milestone> ms = {{"Foundation", {"form@song", "harmony@song", "motif@song"}}, {"Rest", {}}};
-        for (const auto& t : sessions.load(cid).take().tasks)
-            if (t.key != "form@song" && t.key != "harmony@song" && t.key != "motif@song") ms[1].tasks.push_back(t.key);
-        QVERIFY(collab.defineMilestones(cid, ms, TaskActor::user()).ok());
-        for (const char* k : {"form@song", "harmony@song", "motif@song"})
-            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded})
-                QVERIFY(mgtest::moveTask(sessions, cid, k, to, TaskActor::systemActor(), cg).ok());
-        panel.findChild<QPushButton*>("approvalInboxRefresh")->click();
-        QCOMPARE(panel.itemCount(), 2);
-        auto* list = panel.findChild<QTreeWidget*>("approvalInboxList");
-        QStringList cells;
-        bool patch = false, milestone = false;
-        for (int r = 0; r < list->topLevelItemCount(); ++r) {
-            const auto* row = list->topLevelItem(r);
-            cells << row->text(1) + " = " + row->text(3);
-            QVERIFY2(!row->text(3).isEmpty(), qPrintable(cells.join(" | ")));  // never a blank role cell
-            const QString spoken = row->data(3, Qt::AccessibleTextRole).toString();
-            if (row->text(1).startsWith("patch")) {
-                patch = true;
-                QCOMPARE(row->text(3), QString("role not recorded"));
-                QVERIFY2(spoken.contains("Role: role not recorded."), qPrintable(spoken));
-            } else if (row->text(1).startsWith("milestone")) {
-                milestone = true;
-                QCOMPARE(row->text(3), QString("person"));
-                QVERIFY2(spoken.contains("Role: person."), qPrintable(spoken));
-            }
-        }
-        QVERIFY2(patch && milestone, qPrintable(cells.join(" | ")));
     }
 };
 

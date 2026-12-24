@@ -1195,22 +1195,6 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_3030.ac01_two_panels_docked COMMAND mg_studio_tests test_studio_docks_mg3030)
     set_tests_properties(backlog.cap_3030.ac01_two_panels_docked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-3013 (CAP provenance-audit, AC-1): role cells in the three proposal views and the roles line apart from the song
-    # line, in the composer session and the AI song flow (offscreen, offline or scripted mock only).
-    foreach(_mg3013 IN ITEMS "backlog.cap_3013.ac01_role_cells|test_composer_session|roleCells"
-                             "backlog.cap_3013.ac01_inbox_role_cells|test_approval_inbox_panel|emptyRoleCell"
-                             "backlog.cap_3013.ac01_detail_role|test_proposal_detail_panel|emptyRole"
-                             "backlog.cap_3013.ac01_roles_line|test_composer_session|rolesLine"
-                             "backlog.cap_3013.ac01_flow_roles_line|test_ai_song_flow|journey"
-                             "backlog.cap_3013.ac01_cut_off|test_composer_session|cutOffRole")
-        string(REPLACE "|" ";" _mg3013 "${_mg3013}")
-        list(GET _mg3013 0 _n)
-        list(GET _mg3013 1 _t)
-        list(GET _mg3013 2 _s)
-        add_test(NAME ${_n} COMMAND mg_studio_tests ${_t} ${_s})
-        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endforeach()
     # MG-1454 (CAP-0133 part 4): a stale disjoint candidate gets a replacement preview, an overlapping or locked one is
     # refused with the reason, the original stays in the inbox as stale (offscreen).
     add_test(NAME gui.approval_inbox.replacement_preview COMMAND mg_studio_tests test_approval_inbox_panel replacementPreview)

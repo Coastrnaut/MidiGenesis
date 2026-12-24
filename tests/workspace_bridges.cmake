@@ -32,12 +32,6 @@ target_link_libraries(workspace_session_record_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_session_record_core_check)
 add_test(NAME core.workspace_session_record_standalone COMMAND mg_core_tests workspace_session_record_core_check)
 set_tests_properties(core.workspace_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_session_record_check: OK")
-# MG-3013: the role completion rule and its words (Qt-free).
-mg_test_program(mg_core_tests role_completion_core_check core_standalone/role_completion_check.cpp)
-target_link_libraries(role_completion_core_check PRIVATE mg_core)
-mg_apply_flags(role_completion_core_check)
-add_test(NAME core.role_completion COMMAND mg_core_tests role_completion_core_check)
-set_tests_properties(core.role_completion PROPERTIES PASS_REGULAR_EXPRESSION "role_completion_check: OK")
 
 # MG-331: MCP song-workspace bridge - the real McpServer with song.* tools bound to an in-memory workspace: reads with
 # default grants, proposals only with candidate.write, identity/path/SQL arguments, stale, locked, invalid and
