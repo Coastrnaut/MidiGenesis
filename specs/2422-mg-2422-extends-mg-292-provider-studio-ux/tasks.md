@@ -46,3 +46,7 @@ MVP is US1 + US2 together (AC-1 needs both the pass and the failure on revert). 
 slot): `backlog.r8_149.ac01_window`, an offscreen QTest in tests/gui that walks the live window along `offlineJourney()`
 by keyboard only, reads accessible names and announced texts, and counts zero transport attempts and consent prompts;
 it wires any window path the walk finds missing. Not planned here.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add an offscreen window test that walks the 8 offlineJourney() steps in a real MainWindow by their keyboard paths (start screen Alt+O, Ctrl+K Provider studio Enter, ... Export MIDI), asserts each step's spoken name and announcement on the live widgets, and asserts 0 outbound connections and 0 consent prompts, per FR-003, FR-006, FR-007 (partial)

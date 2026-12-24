@@ -1,3 +1,36 @@
+# Outside converge: MG-4104
+
+- Date: 2026-12-24
+- Commit: 8d6b3e0d23
+- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
+- Reader: outside converge sub-reader (built none of this group)
+- Outcome: **converged**
+
+Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+
+Re-read at 8d6b3e0d23; every line reference below was checked in this copy. All tests run inside
+test_offline_stops_claude_code (tier_gate, Passed in join-r1-product.log) unless named.
+
+| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
+|---|---|---|---|
+| FR-001 refuse before preview | AI verbs / Create on the simple page -> CliRouteVerbTransport -> `CliStudioRoute::prepare` src/qt/cli_studio_route.cpp:488 `offlineRefusal` | refusesBeforePreview, Passed | "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it choose Approved remote in Models > Network mode" (cli_studio_route.cpp:454-464), checked by refusesOffline helper |
+| FR-002 earlier preview refused | preview Send -> `CliStudioRoute::send` :633 (and :706 after Send pressed) | refusesBeforePreview, Passed; test_cli_send_preview (tier_gate) Passed | as FR-001 |
+| FR-003 factory batch refused | src/gui/factory_ask_view.cpp:415 (arm), :432 (resolver); src/gui/studio_shell.cpp:1148 (Run page) | factoryResolversRefuse in the same program, Passed; test_factory_ask (tier_gate) Passed | code net.offline checked |
+| FR-004 running send ended | Models panel mode box (src/gui/panels.cpp:582) -> ModelManager::providerChanged -> src/gui/ai_connection.cpp:1186 -> `stopForOffline` cli_studio_route.cpp:607; other window: OfflineWatch :792 | runningProgramEnded, runningCompleteAnswerKept, runningProgramEndedByOtherWindow, Passed; test_offline_switch_stops_sending (tier_gate) Passed | "... it may be charged; what arrived is kept and nothing is resent" (cli_studio_route.cpp:477-481), checked |
+| FR-005 how to go online | cli_studio_route.cpp:462-463 | Passed | names only "Approved remote"; spec also names Local only, which the later MG-4279 made refuse Claude Code too. Superseded wording, consistent with MG-4279, no task |
+| FR-006 no stored mode keeps old route | `networkHoldFrom` cli_studio_route.cpp:466-468 | noStoredModeOldRoute, Passed | - |
+| FR-007 read at each send | src/gui/ai_connection_wiring.cpp:170-172 opens the settings file per call | runningProgramEndedByOtherWindow, Passed | - |
+| FR-008 stand-in only, planted fault | test-only by design | plantedModeNotRead, Passed | - |
+| FR-009 picking the shown entry stores it | src/gui/panels.cpp:582 `activated` -> pick -> setNetworkMode | noStoredModeOldRoute (pick Offline once, then net.offline), Passed | - |
+| SC-001..SC-005 | as FR-001..004, FR-006, FR-008, FR-009 | same slots, Passed | - |
+
+Privacy/egress/money: the refusal comes before any program start (0 starts asserted); the stop-while-running text
+tells the person the request may be charged and nothing is resent. No gap.
+
+---
+
+## Earlier converge in this folder (kept as written; not relied on)
+
 # Converge MG-4104
 Date: 2026-12-24 · Commit: fc642405e1 · Batch: batch-05 (outside converge, decision 446, dialogue A, A3; 5b)
 Outcome: converged
