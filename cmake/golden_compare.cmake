@@ -2,8 +2,8 @@
 # songs, byte for byte? Report only: research judges each changed hash as a fault or a named change.
 #
 #   cmake -DBIN=<folder with midigenesis.exe> -DSHA=<commit the binaries were built from>
-#         [-DOUT=C:/GIT/MidiGenesis-tmp/golden] [-DMUSIC=<Music's golden folder>] [-DRESEARCH=<research's golden folder>]
-#         [-DTIMEOUT=120] -P cmake/golden_compare.cmake
+#         [-DNAME=<name of this run, default SHA>] [-DOUT=C:/GIT/MidiGenesis-tmp/golden]
+#         [-DMUSIC=<Music's golden folder>] [-DRESEARCH=<research's golden folder>] [-DTIMEOUT=120] -P cmake/golden_compare.cmake
 #
 # MUSIC defaults to C:/GIT/MidiGenesis-out/runs/info/golden and RESEARCH to C:/GIT/MidiGenesis-out/golden/research-combined.
 # Both are read only: the script opens only the files named below and writes nothing there.
@@ -26,14 +26,20 @@
 #   Music, plan/expected.json: `midigenesis factory plan --arm arm.json --pool pool.json --run <new folder>` with copies
 #     of the three plan files (each must still have its files_sha256). The run.json it writes gives pool_sha256 and the
 #     first cell's request_sha256, brief_sha256 and system_sha256; each is one item.
-#   Research, SHA256SUMS: one item per .mid. Its README says how they were made only for these:
-#     NAME.mid with NAME.mgl beside it: "compiled with seed 1", so `midigenesis mgl compile NAME.mgl --out OUT.mid
-#     --seed 1`; s4-chart-bend-ring.mid: "s4-chart-bend-ring.mgchart (funk, CHART 3)" and "Chart lint and export", so
-#     `midi-export s4-chart-bend-ring.mgchart --dialect funk`. s6-drums-swing-tempo.mid was made with beat-feel, whose
-#     --track the README does not name, and the README does not say which file and options made each other file
-#     (the s3 bases and plans, the s6 straight and delay files): refused.
+#   Research, SHA256SUMS: one item per .mid, made in this order:
+#     1. The README's table of exact commands: rows "| FILE.mid | `$B ARGS` |". They run in the table's order in one
+#        folder, work-<NAME>/research/run, which holds copies of the list's .mgl, .mgproj and .mgchart files (never its
+#        .mid files). The copies are put back before each command, so every command reads the stored files (a command's
+#        --project output never replaces a stored base for a later command), while a .mid made by an earlier command
+#        stays for a later one (the s6 beat-feel files read the straight file made first). ARGS are split on spaces; a
+#        command other than `mgl compile`, `beat-feel` or `midi-export`, a path that leaves the folder, or an --out other
+#        than FILE.mid is refused.
+#     2. Otherwise NAME.mid with NAME.mgl beside it: "compiled with seed 1", so `mgl compile NAME.mgl --out OUT.mid
+#        --seed 1`; s4-chart-bend-ring.mid: "s4-chart-bend-ring.mgchart (funk, CHART 3)" and "Chart lint and export",
+#        so `midi-export s4-chart-bend-ring.mgchart --dialect funk`.
+#     3. Any other file: refused (the README does not say how it was made).
 #
-# Results, one row each in OUT/compare-<SHA>.tsv (list, item, expected, got, result, reason):
+# Results, one row each in OUT/compare-<NAME>.tsv (list, item, expected, got, result, reason):
 #   same      the new output has the recorded hash
 #   changed   it has another hash
 #   refused   not re-made: the list does not say how it was made (the reason says what is missing), or, for a row with
@@ -41,9 +47,9 @@
 #   exported  made, but the list records no hash to compare it with (the output stays in the work folder)
 #   missing   an input the list names is not there, or the program ended well but wrote no output
 #   error     the program failed or ran over its time bound, or an input no longer has its recorded hash
-# The last line printed, also written to OUT/compare-<SHA>-summary.txt, is
-#   "golden compare <SHA>: N items, S same, C changed, R refused, X exported, M missing, E error".
-# Outputs: OUT/bin-<SHA>/, OUT/work-<SHA>/ (made again on every run) and the two files above. Nothing else is written.
+# The last line printed, also written to OUT/compare-<NAME>-summary.txt, is
+#   "golden compare <NAME>: N items, S same, C changed, R refused, X exported, M missing, E error".
+# Outputs: OUT/bin-<SHA>/, OUT/work-<NAME>/ (made again on every run) and the two files above. Nothing else is written.
 # Exit codes: 0 nothing changed, missing or in error; 1 something changed or is missing; 3 an error; 2 a usage error or
 # QUIET, before anything runs.
 # Portable rule: standard CMake only (execute_process); no shell.
@@ -65,6 +71,12 @@ foreach(_v BIN SHA)
 endforeach()
 if(NOT SHA MATCHES "^[0-9a-f]+$")
     _gc_usage("-DSHA is a commit in lower-case hex, not '${SHA}'")
+endif()
+if(NOT DEFINED NAME OR NAME STREQUAL "")
+    set(NAME "${SHA}")
+endif()
+if(NOT NAME MATCHES "^[A-Za-z0-9._-]+$")
+    _gc_usage("-DNAME is letters, digits, '.', '_' and '-', not '${NAME}'")
 endif()
 if(NOT DEFINED OUT)
     set(OUT "C:/GIT/MidiGenesis-tmp/golden")
@@ -125,7 +137,7 @@ file(TO_NATIVE_PATH "${_gc_windows}/System32" _gc_sys_native)
 set(_gc_env "${CMAKE_COMMAND}" -E env "PATH=${_gc_bin_native}\;${_gc_sys_native}" QT_QPA_PLATFORM=offscreen
     --unset=ANTHROPIC_API_KEY --unset=ANTHROPIC_AUTH_TOKEN --unset=CLAUDE_API_KEY --unset=OPENAI_API_KEY)
 
-set(_gc_work "${OUT}/work-${SHA}")
+set(_gc_work "${OUT}/work-${NAME}")
 file(REMOVE_RECURSE "${_gc_work}")
 file(MAKE_DIRECTORY "${_gc_work}")
 
@@ -143,14 +155,15 @@ macro(_gc_row list item expected got result reason)
     message("golden compare: ${result}  ${list}  ${item}")
 endmacro()
 
-# _gc_run(dir cmd...): runs the copied program in dir; sets _gc_rc and _gc_msg (the first line of its error output)
-function(_gc_run dir)
+# _gc_run(dir log cmd...): runs the copied program in dir, its output in dir/<log>.stdout.txt and .stderr.txt; sets
+# _gc_rc and _gc_msg (the first line of its error output)
+function(_gc_run dir log)
     file(MAKE_DIRECTORY "${dir}")
     execute_process(COMMAND ${_gc_env} "${_gc_exe}" ${ARGN} WORKING_DIRECTORY "${dir}" TIMEOUT ${TIMEOUT}
-        RESULT_VARIABLE rc OUTPUT_FILE "${dir}/stdout.txt" ERROR_FILE "${dir}/stderr.txt")
+        RESULT_VARIABLE rc OUTPUT_FILE "${dir}/${log}.stdout.txt" ERROR_FILE "${dir}/${log}.stderr.txt")
     set(msg "")
-    if(EXISTS "${dir}/stderr.txt")
-        file(STRINGS "${dir}/stderr.txt" lines LIMIT_COUNT 1)
+    if(EXISTS "${dir}/${log}.stderr.txt")
+        file(STRINGS "${dir}/${log}.stderr.txt" lines LIMIT_COUNT 1)
         string(SUBSTRING "${lines}" 0 200 msg)
     endif()
     set(_gc_rc "${rc}" PARENT_SCOPE)
@@ -219,7 +232,7 @@ else()
             continue()
         endif()
         set(_dir "${_gc_work}/music/chart-${_i}")
-        _gc_run("${_dir}" midi-export "${MUSIC}/${_chart}" --dialect "${_dialect}" --out "${_dir}/out.mid")
+        _gc_run("${_dir}" export midi-export "${MUSIC}/${_chart}" --dialect "${_dialect}" --out "${_dir}/out.mid")
         _gc_compare(music "${_chart}" "${_midi_sha}" "${_dir}/out.mid" "${_note}")
     endforeach()
 endif()
@@ -249,7 +262,7 @@ else()
     endforeach()
     set(_keys pool_sha256 request_sha256 brief_sha256 system_sha256)
     if(_plan_ok)
-        _gc_run("${_dir}" factory plan --arm "${_dir}/in/arm.json" --pool "${_dir}/in/pool.json" --run "${_dir}/run")
+        _gc_run("${_dir}" plan factory plan --arm "${_dir}/in/arm.json" --pool "${_dir}/in/pool.json" --run "${_dir}/run")
     endif()
     set(_run "")
     if(_plan_ok AND _gc_rc STREQUAL "0" AND EXISTS "${_dir}/run/run.json")
@@ -286,6 +299,46 @@ if(NOT EXISTS "${RESEARCH}/SHA256SUMS")
 else()
     file(STRINGS "${RESEARCH}/SHA256SUMS" _gc_sums)
     foreach(_line IN LISTS _gc_sums)
+        if(_line MATCHES "^([0-9a-f]+) [ *]?(.+)$")
+            set(_want_${CMAKE_MATCH_2} "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    # 1. the README's exact commands, in its order, in one folder of fresh copies
+    set(_done "")
+    set(_cmds "")
+    if(EXISTS "${RESEARCH}/README.md")
+        file(STRINGS "${RESEARCH}/README.md" _cmds REGEX "^\\| [^ |]+\\.mid \\| `\\$B [^`]+` \\|")
+    endif()
+    set(_rdir "${_gc_work}/research/run")
+    file(MAKE_DIRECTORY "${_rdir}")
+    file(GLOB _stored "${RESEARCH}/*.mgl" "${RESEARCH}/*.mgproj" "${RESEARCH}/*.mgchart")
+    foreach(_line IN LISTS _cmds)
+        string(REGEX REPLACE "^\\| ([^ |]+\\.mid) \\| `\\$B ([^`]+)` \\|.*" "\\1" _mid "${_line}")
+        string(REGEX REPLACE "^\\| ([^ |]+\\.mid) \\| `\\$B ([^`]+)` \\|.*" "\\2" _args "${_line}")
+        string(STRIP "${_args}" _args)
+        string(REGEX REPLACE " +" ";" _argv "${_args}")
+        set(_want "${_want_${_mid}}")
+        list(APPEND _done "${_mid}")
+        set(_why "")
+        if(NOT _args MATCHES "^(mgl compile|beat-feel|midi-export) ")
+            set(_why "the command is not mgl compile, beat-feel or midi-export: ${_args}")
+        elseif(_args MATCHES "(^| )(/|[A-Za-z]:|[.][.])" OR _args MATCHES "[\\\\]")
+            set(_why "the command names a path outside the list's folder: ${_args}")
+        elseif(NOT _args MATCHES " --out ${_mid}( |$)")
+            set(_why "the command's --out is not ${_mid}: ${_args}")
+        endif()
+        if(NOT _why STREQUAL "")
+            _gc_row(research "${_mid}" "${_want}" "" refused "${_why}")
+            continue()
+        endif()
+        if(_stored)
+            file(COPY ${_stored} DESTINATION "${_rdir}")  # put the stored inputs back before every command
+        endif()
+        _gc_run("${_rdir}" "${_mid}" ${_argv})
+        _gc_compare(research "${_mid}" "${_want}" "${_rdir}/${_mid}" "made by: ${_args}")
+    endforeach()
+    # 2. and 3. the other files
+    foreach(_line IN LISTS _gc_sums)
         if(NOT _line MATCHES "^([0-9a-f]+) [ *]?(.+)$")
             continue()
         endif()
@@ -293,17 +346,17 @@ else()
         set(_mid "${CMAKE_MATCH_2}")
         string(REGEX REPLACE "\\.mid$" "" _name "${_mid}")
         set(_dir "${_gc_work}/research/${_name}")
-        if(_name STREQUAL "s6-drums-swing-tempo")
-            _gc_row(research "${_mid}" "${_want}" "" refused "the README says it was made with beat-feel --regions 1-4:0.6,5-8:0.66 but names no --track or input file")
+        if("${_mid}" IN_LIST _done)
+            continue()
         elseif(_name STREQUAL "s4-chart-bend-ring")
             if(NOT EXISTS "${RESEARCH}/${_name}.mgchart")
                 _gc_row(research "${_mid}" "${_want}" "" missing "${_name}.mgchart not found")
             else()
-                _gc_run("${_dir}" midi-export "${RESEARCH}/${_name}.mgchart" --dialect funk --out "${_dir}/out.mid")
+                _gc_run("${_dir}" export midi-export "${RESEARCH}/${_name}.mgchart" --dialect funk --out "${_dir}/out.mid")
                 _gc_compare(research "${_mid}" "${_want}" "${_dir}/out.mid" "")
             endif()
         elseif(EXISTS "${RESEARCH}/${_name}.mgl")
-            _gc_run("${_dir}" mgl compile "${RESEARCH}/${_name}.mgl" --out "${_dir}/out.mid" --seed 1)
+            _gc_run("${_dir}" compile mgl compile "${RESEARCH}/${_name}.mgl" --out "${_dir}/out.mid" --seed 1)
             _gc_compare(research "${_mid}" "${_want}" "${_dir}/out.mid" "")
         else()
             _gc_row(research "${_mid}" "${_want}" "" refused "the README does not say which file and options made it")
@@ -313,9 +366,9 @@ endif()
 
 # ---- write the table and the summary
 math(EXPR _gc_total "${_gc_n_same} + ${_gc_n_changed} + ${_gc_n_refused} + ${_gc_n_exported} + ${_gc_n_missing} + ${_gc_n_error}")
-set(_gc_summary "golden compare ${SHA}: ${_gc_total} items, ${_gc_n_same} same, ${_gc_n_changed} changed, ${_gc_n_refused} refused, ${_gc_n_exported} exported, ${_gc_n_missing} missing, ${_gc_n_error} error")
-file(WRITE "${OUT}/compare-${SHA}.tsv" "${_gc_rows}")
-file(WRITE "${OUT}/compare-${SHA}-summary.txt" "${_gc_summary}\n")
+set(_gc_summary "golden compare ${NAME} (binaries of ${SHA}): ${_gc_total} items, ${_gc_n_same} same, ${_gc_n_changed} changed, ${_gc_n_refused} refused, ${_gc_n_exported} exported, ${_gc_n_missing} missing, ${_gc_n_error} error")
+file(WRITE "${OUT}/compare-${NAME}.tsv" "${_gc_rows}")
+file(WRITE "${OUT}/compare-${NAME}-summary.txt" "${_gc_summary}\n")
 message("${_gc_summary}")
 if(_gc_n_error GREATER 0)
     cmake_language(EXIT 3)
