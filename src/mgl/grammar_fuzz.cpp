@@ -321,7 +321,7 @@ private:
     std::string terminal(const std::string& cls, const std::string& prod) {
         const std::string& kw = lastWord_;
         if (cls == "Integer") {
-            if (prod == "number") return kw == "TEMPO" ? intText(pick<long long>({90, 100, 120, 132})) : kw == "=" ? intText(pick<long long>({1, 2, 4})) : intText(rng_.range(0, 1));
+            if (prod == "number") return kw == "TEMPO" ? intText(pick<long long>({90, 100, 120, 132})) : kw == "CUE" ? intText(pick<long long>({5, 8, 12, 30})) : kw == "=" ? intText(pick<long long>({1, 2, 4})) : intText(rng_.range(0, 1));
             if (prod == "interval_step") return intText(pick<long long>({-5, -3, -2, -1, 1, 2, 3, 4}));
             if (prod == "ratio") return intText(pick<long long>({2, 3}));
             if (prod == "beat") return intText(rng_.range(1, 4));
