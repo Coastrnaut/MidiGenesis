@@ -3304,6 +3304,11 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
 
+`midigenesis_ws import` names in the same line form, one line each, a channel that changes to another instrument after
+its first note (`import.channel_instrument_change`, value `instrument <old> -> <new>`, 1-based, in any file format): the
+notes of that channel stay in one part, which keeps the change. A format 0 file gives one part per channel, named
+`<track name> ch<channel>` (MG-1606).
+
 The other `midigenesis` commands that read a song file (`render`, `analyze` and the rest) print the same warnings on the
 error output, one line each: the line above after `warning `, every other import warning as `warning [<code>] <message>`
 (for example `import.meta_unsupported` for a lyric the song cannot keep). Their output and files do not change (MG-2742).

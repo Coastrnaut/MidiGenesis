@@ -48,3 +48,8 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T010 -> T011; T0
 
 MVP is US1 (T001-T005: the test of the existing split). Then US2. Estimate about 2 h; no split beyond the studio display. Offline; no provider call
 or spend; no stored field; stored projects replay unchanged.
+
+## Phase 6: Convergence
+
+- [ ] T012 Run the person's way through the real binary: `midigenesis_ws import` of a made-up format 0 file with and without a mid-song change (text and `--json`), the parts named in the exported song, and a compose killed after the import with the song checked after the restart, in tests/cli/ws_paths/midi_import_part_e2e.cmake registered as `cli.g16_midi_import_e2e` per FR-004 (missing)
+- [ ] T013 Test several changes on one channel (one warning each), a drum-kit change on channel 10, and a channel with only controllers (no warning) in tests/core_standalone/song_open_check.cpp per Edge Cases (partial)

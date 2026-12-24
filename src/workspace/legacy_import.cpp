@@ -173,9 +173,9 @@ Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, c
         r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
     std::map<std::string, int> codes;
     for (const auto& w : rep.warnings)
-        if (!midi::isPlausibilityWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
+        if (!midi::isPlacedImportWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
     for (const auto& w : rep.warnings) {
-        if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879: one line each, with its place
+        if (midi::isPlacedImportWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879, MG-1606: one line each, with its place
         if (w.code == midi::kReleaseVelocity) r.dropped.push_back({"midi.release_velocity", w.message});  // MG-1604
         else if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
     }
