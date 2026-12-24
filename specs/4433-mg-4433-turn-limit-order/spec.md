@@ -118,9 +118,9 @@ before: the same tool calls, the same records.
 ### Functional Requirements
 
 - **FR-001**: When the runner keeps the turn limit itself (`enforced_by_parent`), the runner MUST serve the n-th tool call
-  (or refused tool) of the bridge only after the stream has shown at least n tool uses within the budget. The count is what the bridge saw: a tool use whose
-  result the stream shows without a call having come over the bridge is taken out of the count, so it never opens room for one
-  more call.
+  (or refused tool) of the bridge only after the stream has shown at least n tool uses within the budget. The count is what the bridge saw (amendment 001, rule 1): a call is
+  answered only against a tool use of the bridge read within the budget, with the same name, no result read yet and not used by
+  another call. A tool use whose result the stream shows without a call having come over the bridge never opens room for one more call.
 - **FR-002**: A tool call that the stream has not shown yet MUST be held: not answered and not run, while the runner goes on
   reading the stream.
 - **FR-003**: A tool use that the stream shows only after the budget's last turn MUST NOT count; its tool call MUST never
