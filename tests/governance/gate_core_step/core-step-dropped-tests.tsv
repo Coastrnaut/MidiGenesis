@@ -805,6 +805,9 @@ backlog.r8_433.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_434.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac03	same test, same sources, runs in test-release	yes
