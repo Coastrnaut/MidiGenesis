@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 435,
+    "schema": 434,
     "sidecar": 1,
     "studio": 216,
     "trace": 2
@@ -7600,15 +7600,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/1270-mg-1270-theme-check-verifies-that-tagged-notes-realise-the-theme",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.theory.cadence_audition/1",
-      "owner": "MG-2710",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/2710-mg-2710-extends-mg-753-located-harmony-and-cadence-checkers",
       "support": "supported"
     },
     {

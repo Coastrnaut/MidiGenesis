@@ -5961,7 +5961,7 @@ Parameter schema:
       "type": "string"
     },
     "segments": {
-      "description": "MG-3375: list each part of each note under its own chord, with the share of chord tones by count and by time, and why a note is not a chord tone (MG-3380)",
+      "description": "MG-3375: list each part of each note under its own chord, with the share of chord tones by count and by time, and why a note is not a chord tone (MG-3380), and the chord-beat, section and melody and voicing rows (MG-2592, MG-2303)",
       "type": "boolean"
     }
   },
@@ -5991,7 +5991,7 @@ Output schema (`result`):
       "type": "string"
     },
     "chord_fit": {
-      "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks (MG-2592: each also chord_beat_chord_tones, chord_beat_changes, chord_beat_reason), sections (MG-2592: [{section, first_bar, last_bar, key, key_source, tracks [{track, in_scale_time}]}] in each section key), groups (MG-2303: melody and voicing {chord_tone_time, tracks, reason}); with --segments (MG-3375) each track also has track_index and span_chord_tone_count, and segments [{track, track_index, note, pitch, start, end, ticks, chord {symbol, start} or null, chord_tone true, false or null}] lists each part of each note; a part with chord_tone false also has class (suspension, passing, neighbour, appoggiatura or unexplained), reason, flag (flagged for unexplained, else advisory) and, where it resolves, resolves_to {pitch, start}, and each track non_chord (how many parts per class) and flagged, both null when no chord sounds under it (MG-3380)",
+      "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks (with --segments, MG-2592: each also chord_beat_chord_tones, chord_beat_changes, chord_beat_reason), with --segments sections (MG-2592: [{section, first_bar, last_bar, key, key_source, tracks [{track, in_scale_time}]}] in each section key), and groups (MG-2303: melody and voicing {chord_tone_time, tracks, reason}); with --segments (MG-3375) each track also has track_index and span_chord_tone_count, and segments [{track, track_index, note, pitch, start, end, ticks, chord {symbol, start} or null, chord_tone true, false or null}] lists each part of each note; a part with chord_tone false also has class (suspension, passing, neighbour, appoggiatura or unexplained), reason, flag (flagged for unexplained, else advisory) and, where it resolves, resolves_to {pitch, start}, and each track non_chord (how many parts per class) and flagged, both null when no chord sounds under it (MG-3380)",
       "type": "object"
     },
     "declared_key": {
@@ -16817,22 +16817,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
-    "audition": {
-      "description": "MG-2710, with cad.type: add families.cadence.cadence_audition (mg.theory.cadence_audition/1): per phrase end both modes' subtypes, agreement, the source of a disagreement, the realised spans' coverage and closure",
-      "type": "boolean"
-    },
     "branch": {
       "description": "branch whose head is checked (--project)",
       "maxLength": 256,
       "minLength": 1,
-      "type": "string"
-    },
-    "cadence_definitions": {
-      "description": "MG-2710, with cad.type: 1 (default) the MG-753 cadence checker, 2 the theory-definitions version 2 entry point (an MGL plan is read as a score, a recorded song as performed)",
-      "enum": [
-        "1",
-        "2"
-      ],
       "type": "string"
     },
     "details": {
@@ -16852,13 +16840,6 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
-    "preprocessing": {
-      "description": "MG-2710, with --cadence-definitions 2: snap a performed song's pitched notes with pre/1 first (a performed song without it is refused with theory.preprocessing_missing)",
-      "enum": [
-        "pre/1"
-      ],
-      "type": "string"
-    },
     "rules": {
       "description": "all (default) or comma-separated rule ids: the eight vl.* ids, the six metric.voice.* ids, cad.type",
       "maxLength": 4096,
@@ -16870,14 +16851,6 @@ Parameter schema:
       "enum": [
         "none",
         "power_chords"
-      ],
-      "type": "string"
-    },
-    "voice_separation": {
-      "description": "MG-2710, with cad.type: sep/1 reads each polyphonic part as its monophonic lines (MG-890; default none)",
-      "enum": [
-        "none",
-        "sep/1"
       ],
       "type": "string"
     }
@@ -16896,7 +16869,7 @@ Output schema (`result`):
       "type": "object"
     },
     "families": {
-      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes; MG-2710: definitions_version 2 and its fields with --cadence-definitions 2, cadence_audition with --audition); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
+      "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
     },
     "family_outcomes": {

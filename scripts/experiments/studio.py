@@ -1685,9 +1685,8 @@ class api:
         return client.call("storage cleanup", *words, **given(locals()))
 
     @staticmethod
-    def theory_check(client, *words, audition: bool = None, branch: str = None, cadence_definitions: str = None,
-                     details: bool = None, humanize: str = None, notes: str = None, preprocessing: str = None,
-                     rules: str = None, style: str = None, voice_separation: str = None, **host) -> Result:
+    def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
+                     rules: str = None, style: str = None, **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod
