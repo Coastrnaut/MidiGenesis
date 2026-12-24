@@ -33,4 +33,4 @@
 
 - Every box is open on purpose (lead's ruling of 2026-12-22): a reader who didn't write the specification judges them.
 
-- [ ] **Which public page names this behaviour, and does it change with this feature?** docs/guides/privacy-security.md (exports are complete); it changes with MG-4342 in the same batch.
+- [x] **Which public page names this behaviour, and does it change with this feature?** docs/guides/privacy-security.md (exports are complete); it changes with MG-4342 in the same batch. -> right, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): docs/guides/privacy-security.md, 'What a mark does not do', says it
