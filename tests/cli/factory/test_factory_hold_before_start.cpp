@@ -166,9 +166,12 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
         check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
         write(c.note, QByteArray::number(QDateTime::currentSecsSinceEpoch()) + " 0");
-        Out two = run(ws, withFake(c.args, fake), c.env);
+        // FR-007: through the wrapper, whose every check of the program asks --version (counted in versions.versions)
+        const QString versions = c.share + "/versions";
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + versions + "|99|x");
         check(two.code == 5 && two.out.contains("cli.usage.extra_usage") && two.out.contains("held until") && two.out.contains("nothing was started"),
               "a note after cell 1: stopped (exit 5) with the code and the hold's end: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        check(!QFileInfo::exists(versions + ".versions"), "FR-007: the runner's look refused cell 2 before any check of the program");
         check(refusedWith(c, 2, "cli.usage.extra_usage") && !QFileInfo::exists(cell(c, 3)),
               "cell 2 has a refused attempt with the code and no stream.jsonl; cell 3 untouched");
         // KILL: the same command again starts nothing
