@@ -598,7 +598,9 @@ a plan whose approval names no roles, the page shows the boxes and asks you firs
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
+  of the provider studio is not in it; the provider studio counts that. **Stop the batch** asks the provider to stop it: requests
+  that it has already begun may still finish and be charged, so the batch stays open, and says so, until the provider has ended it.
+  **Stop** and **Get the batch results** use the account that sent the batch, also when you have chosen another one since. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
