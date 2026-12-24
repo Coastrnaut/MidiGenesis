@@ -1808,7 +1808,6 @@ orchestration.role_change_report	same test, same sources, runs in test-release	y
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
 orchestration.role_output_budget	same test, same sources, runs in test-release	yes
 orchestration.taste_loop	same test, same sources, runs in test-release	yes
-policy.private_no_song	same test, same sources, runs in test-release	yes
 private.answer	same test, same sources, runs in test-release	yes
 private.cli.assistant	same test, same sources, runs in test-release	yes
 private.cli.person	same test, same sources, runs in test-release	yes
