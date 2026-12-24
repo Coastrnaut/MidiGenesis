@@ -18,6 +18,18 @@ usage read waits up to 300 s (MG-3930 FR-003)". Ledger AC-1: with two jobs and a
   the next send") holds today only with one job, or when the read is quick.
 - The existing two-job test (`tests/core_standalone/factory_run_check.cpp:1093-1112`) uses the mock route, which takes no after-send reading, so it cannot show this.
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: Is the stop set for any unsaved file, or only for `stream.jsonl`? → A: For any file of the reply (reply, joined, stream), as MG-3930 collects them; the stream is the case the audit found, the rule is the same.
+- Q: Does the after-send usage read still run for the held cell? → A: Yes, after the stop is set: the receipt is settled as today, so the spend is known; only new sends are stopped.
+- Q: How does the binary test make the after-send read slow? → A: Through the fake Claude program's planted usage report (the fixtures of `cli.factory_auto_usage`) with a test-only delay of 5 s; never the real `claude` or the network. A test seam only; no product option.
+- Q: Does a cell whose send started after the failure but before the old stop count as "under way"? → A: No such cell may exist after this feature; the test counts it as the fault.
+- Q: Does the run stop or pause? → A: Stop with exit code 5, as MG-3930; a pause would invite a resume into a folder that does not take files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No paid send after a reply that could not be stored (Priority: P1)
@@ -77,6 +89,7 @@ TEST      core.factory_run (extended), gate tier; this one calls the runner, the
 
 - **FR-001**: As soon as a reply's file could not be stored, the runner MUST set the run's stop (`factory.reply_unsaved`, exit code 5) under the lock, before the
   record is finished and before any after-send usage read.
+- **FR-007**: The rule MUST hold for every file of a reply that MG-3930 collects (reply, joined, stream); the after-send read of the held cell still settles its receipt after the stop is set.
 - **FR-002**: No send MAY start after FR-001, whatever the number of jobs and however long the after-send read takes.
 - **FR-003**: Sends already under way MUST finish and be stored as today; the held cell's text stays in its record (MG-3930).
 - **FR-004**: The stop MUST be written as an event before the after-send read starts; the printed line and the record are those of MG-3930.
