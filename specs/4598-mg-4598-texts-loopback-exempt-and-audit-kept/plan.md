@@ -29,8 +29,8 @@ three old audit sentences and the two old engines.md sentences are gone from the
 |---|---|---|
 | src/shell/project_header.cpp:286 | "Nothing is sent without your consent." | the Clarifications sentence, after the owner's yes |
 | docs/guides/engines.md:193, :586 | "each destination and model asks for consent first" | the Clarifications engines.md sentence |
-| docs/guides/ai-composer.md:1329 | "Not switched on yet ... do not fill it" | the Clarifications audit sentence |
-| docs/guides/privacy-security.md:408, :671 | "Not switched on yet ..." | the same audit sentence |
+| docs/guides/ai-composer.md:1329 | "Not switched on yet ... do not fill it" | the Clarifications audit sentence; the next sentence gains "this audit row" |
+| docs/guides/privacy-security.md:408, :671 | "Not switched on yet ..." | the same audit sentence; the next sentence gains "this audit row" |
 
 ai-composer.md:733-737 and :1322 stay.
 

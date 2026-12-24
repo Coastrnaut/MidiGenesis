@@ -33,9 +33,13 @@ but the studio keeps one per exchange (MG-4207). The MG-171 exemption stays; onl
 
 Lead decisions, reversible.
 
-- Q: What does the header tooltip say? → A: Proposed, WAITING FOR OWNER: "Cloud providers ask for your consent before the first send. A
-  model server on this computer is used without asking, unless you switch on *Ask before contacting model servers on this computer*."
-  Until the owner says yes the header string stays as it is, and only the pages change.
+- Q: What does the header tooltip say? → A: Proposed, WAITING FOR OWNER: "A provider on another computer asks for your consent before
+  the first send. A model server on this computer is used without asking, unless you switch on *Ask before contacting model servers on
+  this computer*." (Reader T1R, 2026-12-24: the first proposal began "Cloud providers ask ...", which left out a model server on another
+  computer of the local network, which always asks; the wording now matches the engines.md sentence. Still waiting for the owner.)
+  Until the owner says yes the header string stays as it is, and only the pages change. The yes is recorded in an "Owner decisions"
+  section at the end of this spec.md (date, time in EST, the owner's words verbatim, the relaying session) and named in the ledger
+  notes.
 - Q: Does the header text follow the setting? → A: No; the sentence names both cases, so it is right under either setting. A test ties it
   to the consent default so a change of the default is noticed.
 - Q: What do the engines.md lines say? → A: "Accepting a URL does not contact it. A destination on another computer asks for your consent
@@ -44,7 +48,10 @@ Lead decisions, reversible.
 - Q: The ledger names ai-composer.md:735 as wrong; is it? → A: No, at the copy's commit it already says a local server needs no consent by
   default; it stays (FR-006), recorded so the converge does not look for a change there.
 - Q: What do the audit lines say? → A: "The studio fills this table: one row for every AI exchange of a song that is open for writing.
-  The command lines do not." The rest of each section is unchanged.
+  The command lines do not." It replaces the "Not switched on yet ..." sentence at each place. The sentence right after it, which lists
+  what is kept of a request today (budget rows, and for Claude Code one line in `calls.jsonl`), gains "this audit row" at its start so it
+  does not read as the whole list (reader T1R, 2026-12-24: without that, the next sentence at ai-composer.md:1329-1330,
+  privacy-security.md:408-409 and :671-672 still said only budget rows are kept). The rest of each section is unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,9 +105,11 @@ feature the texts say so and name the setting that makes it ask.
 
 - **SC-001**: 0 guide lines say a loopback send asks first by default (today 2 in engines.md); after the owner's yes, the header too (today 1).
 - **SC-002**: 0 pages say the studio keeps no audit row (today 3).
-- **SC-003**: The planted fault (header says every send asks first) turns the FR-005 test red.
+- **SC-003**: The planted fault (header says every send asks first) turns the FR-005 test red and no other test; the CTest log is kept
+  outside the repository (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4598-ctest.log).
 
 ## Assumptions
 
 - The page lines are plain Markdown outside Sphinx and MyST; nothing of MG-1171..1183 is touched (B10.5).
 - MG-4597 changes the same header file (project_header.cpp:286 area); the implementer of the second merges onto the first.
+- Text only: nothing sent to an AI, no consent rule, no send, resend or switch, and nothing stored changes (FR-004).
