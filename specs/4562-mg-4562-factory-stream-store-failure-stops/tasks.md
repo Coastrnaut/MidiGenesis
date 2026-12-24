@@ -12,7 +12,7 @@
 
 **Independent test**: two jobs, cell 1's stream blocked, a 5 s after-send read: 2 sends, cell 3 never started, exit 5.
 
-- [ ] T003 [US1] Red test in tests/core_standalone/factory_run_check.cpp: a planted route with `usesSubscriptionGuard()` true, jobs 2, cell 1 `streamUnsaved`, `opt.usage` for cell 1's after-send read held until cell 2's gate has asked; expects `factory.reply_unsaved`, exit 5, planted sends 2, no cells/003/attempt-1
+- [ ] T003 [US1] Red test in tests/core_standalone/factory_run_check.cpp: a planted route with `usesSubscriptionGuard()` true, jobs 2, cell 1 `streamUnsaved`, `opt.usage` for cell 1's after-send read held until cell 2's gate has asked; expects `factory.reply_unsaved`, exit 5, planted sends 2, no cells/003/attempt-1; the same with reply.txt blocked instead of the stream (FR-007); cell 1's record has `budget.settled` true after the stop (FR-007)
 - [ ] T004 [US1] Red test tests/cli/factory/test_factory_unsaved_two_jobs.cpp over `midigenesis_ws factory run --auto-usage --jobs 2` with the fake program and the 5 s delay (T001); NOT case without the blocking folder: 4 sends; kill during the delay and run again: cell 1 held, not resent
 - [ ] T005 [US1] In src/ai/factory/factory_run.cpp right after the store (:1168) take the lock and apply MG-3930's rule (halt empty, paused or model_limit -> stopped, `factory.reply_unsaved`) for every unsaved file of the reply; keep the block at :1548-1551 as a guard
 - [ ] T006 [US1] Same test (T003): a weekly stop reached at the same time keeps its code (FR-005); the going cell 2 is stored with state replied (FR-003)
