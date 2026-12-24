@@ -24,7 +24,7 @@ tests/fixtures/r6_adherence/*.json and every MIDI byte.
 **Independent test**: SC-001, SC-003, SC-004.
 
 - [ ] T004 [US1] Create tests/core_standalone/chord_fit_segments_check.cpp and register `evaluation.chord_fit_segments` in tests/adherence.cmake (links mg_studio_cli and mg_mcp, PASS_REGULAR_EXPRESSION "chord_fit_segments_check: OK", TIMEOUT 300): the held-E song saved as .mgproj, read with `studio adherence --plan --score --segments` with and without `--json` (segments, `track_index`, the text lines), without the flag (report equal to the flagged one without its new keys) and through MCP `evaluate.adherence` (`segments` true with `plan`; refused with `mcp.evaluate.brief` without it).
-- [ ] T005 [US1] Cases `held_e`, `uncovered`, `sums`, `no_chords`, `rewritten` (the same chord as a new event: two segments) in tests/core_standalone/chord_fit_span_check.cpp (fixtures declare no tensions); planted fault "onset only".
+- [X] T005 [US1] Cases `held_e`, `uncovered`, `sums`, `no_chords`, `rewritten` (the same chord as a new event: two segments) in tests/core_standalone/chord_fit_span_check.cpp (fixtures declare no tensions); planted fault "onset only". (reader PL, 2026-12-24: plant log spec-handover/MG-3375-plants-run-2026-12-24/planted-3375-onset-only.log: evaluation.chord_fit_span and chord_fit_segments fail; baseline-98beec08.log 5 of 5 passed)
 - [ ] T006 [US1] `--segments` in src/cli/studio/studio_adherence.cpp: call `addChordFitSegments` after the builder; input schema `segments` (boolean); output schema `chord_fit.segments`, `span_chord_tone_count`, `text`; `text` (the contract's lines) set only with the flag and printed by `printsText`. Case in tests/cli/studio/adherence/r6_studio_adherence.cmake (the `cli.r6_studio_adherence` script, which already compares the default output with the goldens in tests/fixtures/r6_adherence): one more run with `--segments` checks the keys; the existing golden comparisons catch planted fault "default changed".
 - [ ] T007 [US1] `segments` on evaluate.adherence in src/mcp/tools/evaluation_tools.cpp, keys under `instrument`, refusal `mcp.evaluate.brief` without `plan`; case in the `mcp.r6_evaluate_adherence` program.
 
@@ -32,13 +32,13 @@ tests/fixtures/r6_adherence/*.json and every MIDI byte.
 
 **Independent test**: SC-002.
 
-- [ ] T008 [US2] Case `count_vs_time` in tests/core_standalone/chord_fit_span_check.cpp and through the command in tests/core_standalone/chord_fit_segments_check.cpp (C major over two bars, whole-bar F, eight eighth-note chord tones: time 0.5, count 0.888889); planted fault "count equals time".
+- [X] T008 [US2] Case `count_vs_time` in tests/core_standalone/chord_fit_span_check.cpp and through the command in tests/core_standalone/chord_fit_segments_check.cpp (C major over two bars, whole-bar F, eight eighth-note chord tones: time 0.5, count 0.888889); planted fault "count equals time". (reader PL, 2026-12-24: plant log spec-handover/MG-3375-plants-run-2026-12-24/planted-3375-count-equals-time.log: evaluation.chord_fit_span and chord_fit_segments fail; baseline-98beec08.log 5 of 5 passed)
 
 ## Phase 5: Polish
 
 - [ ] T009 Pages: `--segments` in docs/cli/README.md (the `adherence` row of the studio table) and `segments` in docs/mcp/README.md (`evaluate.adherence`).
 - [ ] T010 Regenerate the goldens named above with cmake/goldens_update.cmake (classes mcp and the catalogs) and name them in the commit; confirm tests/fixtures/r6_adherence/*.json have no diff.
-- [ ] T011 `ctest -N -R` with the regex (not empty), then the regex through the test token; record the three planted-fault lines.
+- [X] T011 `ctest -N -R` with the regex (not empty), then the regex through the test token; record the three planted-fault lines. (reader PL, 2026-12-24: plant log spec-handover/MG-3375-plants-run-2026-12-24/planted-3375-onset-only.log, planted-3375-count-equals-time.log, planted-3375-default-changed-2026-12-24.log, all red; baseline-98beec08.log 5 of 5 passed)
 
 ## Dependencies
 
