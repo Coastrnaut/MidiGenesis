@@ -101,7 +101,7 @@ void findKey(const QJsonValue& v, const QString& key, QStringList& found) {
     }
 }
 QString arm(const QString& route, const QString& effort) {
-    return QStringLiteral(R"({"schema":"mg.factory.arm/1","route":"%1","model":"claude-opus-5-5",%2"max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})")
+    return QStringLiteral(R"J({"schema":"mg.factory.arm/1","route":"%1","model":"claude-opus-5-5",%2"max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J")
         .arg(route, effort.isEmpty() ? QString() : QStringLiteral(R"("effort":"%1",)").arg(effort));
 }
 const char* kPool = R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1},)"
