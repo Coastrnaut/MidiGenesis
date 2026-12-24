@@ -422,6 +422,7 @@ int evalReferences(const fs::path& repo, bool print, int& total) {
         gen::ComposeRequest r;
         r.preset = preset;
         r.seed = seed;
+        r.themeBelowEntryEnergy = true;  // the frozen songs were made before MG-3844
         auto c = gen::composeSong(r);
         if (!c) { fail(name + ": compose failed"); continue; }
         bool ok = midiHash(c.value()) == (*rec)["midi_sha256"].asString();

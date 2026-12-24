@@ -259,12 +259,16 @@ Result<Composition> generateArmImpl(const std::string& arm, const Prompt& p, std
         req.key = c.key;
         if (c.meter) { req.meterNumerator = c.meter->first; req.meterDenominator = c.meter->second; }
         req.seed = seed;
+        req.themeBelowEntryEnergy = cfg.themeBelowEntryEnergy;
         comp = gen::composeSong(req, &made);
     } else {
         auto plan = ai::planFromConstraints(c, seed);
         if (!plan) comp = R::fail("bench.generation_failed", "planner: " + plan.error().message);
-        else if (arm == "A0") comp = gen::composeSong(ai::requestFromPlan(plan.value(), seed), &made);
-        else comp = viaMgl(plan.value(), seed);
+        else if (arm == "A0") {
+            auto req = ai::requestFromPlan(plan.value(), seed);
+            req.themeBelowEntryEnergy = cfg.themeBelowEntryEnergy;
+            comp = gen::composeSong(req, &made);
+        } else comp = viaMgl(plan.value(), seed);
     }
     if (!comp) {
         if (cell) { cell->error = comp.error().code + ": " + comp.error().message; cell->millis = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); }

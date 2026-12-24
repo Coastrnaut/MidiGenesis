@@ -79,6 +79,7 @@ struct BenchConfig {
     int resamples = 10000;                             // preregistered
     std::uint64_t bootstrapSeed = 20261130;            // preregistered
     double alpha = 0.05;
+    bool themeBelowEntryEnergy = false;  // MG-3844: true makes the songs of A0 and A3 by the rule of a report from before it; not written to the report
 };
 Status validateConfig(const BenchConfig& c);          // bench.bad_config
 
