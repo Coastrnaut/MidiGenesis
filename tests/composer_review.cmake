@@ -50,8 +50,8 @@ set_tests_properties(core.approval_inbox PROPERTIES PASS_REGULAR_EXPRESSION "app
 mg_test_program(mg_core_tests repreview_equivalent_check core_standalone/repreview_equivalent_check.cpp)
 target_link_libraries(repreview_equivalent_check PRIVATE mg_core)
 mg_apply_flags(repreview_equivalent_check)
-add_test(NAME backlog.mg2010.repreview_equivalent_head COMMAND mg_core_tests repreview_equivalent_check)
-set_tests_properties(backlog.mg2010.repreview_equivalent_head PROPERTIES PASS_REGULAR_EXPRESSION "repreview_equivalent_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0435.ac01_re_preview_safe_work_after_equivalen COMMAND mg_core_tests repreview_equivalent_check)
+set_tests_properties(backlog.cap_0435.ac01_re_preview_safe_work_after_equivalen PROPERTIES PASS_REGULAR_EXPRESSION "repreview_equivalent_check: OK" TIMEOUT 300)
 
 # MG-455: proposal detail - provenance, per-note changes with bar and beat, exact changed region, measures (unknown kept
 # unknown), linked audit rows, stale base; rationale records validated, idempotent, honestly labelled (never reasoning).
