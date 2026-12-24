@@ -1,0 +1,49 @@
+# Hold timing checklist: the usage hold before each song (MG-4462)
+
+**Purpose**: unit tests for the requirements of when and where the hold is asked
+**Created**: 2026-12-24
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: reviewer-owned. `[x]` means the reviewer found the requirement well written; it says nothing about the code.
+
+## Requirement Completeness
+
+- [ ] CHK001 - Is "the usage hold" defined with all its sources (extra usage, a lane's note, an unreadable state)? [Completeness, Spec §The usage hold, Key Entities]
+- [ ] CHK002 - Is the place of the last look named relative to the program check and the start? [Completeness, Spec §FR-001, contracts]
+- [ ] CHK003 - Are both entry points (command line, studio) required to ask the same hold? [Completeness, Spec §FR-004]
+- [ ] CHK004 - Are the refused song's record and the run's state defined? [Completeness, Spec §FR-007, data-model]
+
+## Requirement Clarity
+
+- [ ] CHK005 - Is "right before its start" exact enough to place it after the program check? [Clarity, Spec §US1-2, FR-001]
+- [ ] CHK006 - Is the message given with the hold's end time? [Clarity, Spec §US1-1]
+
+## Requirement Consistency
+
+- [ ] CHK007 - Does "unknown is a hold" agree with MG-4198 FR-005? [Consistency, Spec §Edge Cases, FR-002]
+- [ ] CHK008 - Does the stop agree with today's handling of `cli.usage.extra_usage` and with `--wait-for-reset`? [Consistency, Spec §Clarifications, Edge Cases]
+- [ ] CHK009 - Is the relation to MG-4321's AC-3 stated without editing that feature? [Dependency, Spec §Assumptions]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK010 - Are two jobs, a hold that ends, typed figures and the mock route covered? [Coverage, Spec §Edge Cases, FR-003]
+- [ ] CHK011 - Is the kill-and-rerun case covered, with no start? [Recovery, Spec §User paths]
+
+## Non-functional
+
+- [ ] CHK012 - Is it stated that the hold check reads no credential? [Security, Spec §FR-007, Clarifications]
+
+## User paths (B13.6)
+
+- [ ] CHK013 - Do the user paths run the real binary and the Run page offscreen? [Traceability, Spec §User paths]
+- [ ] CHK014 - Does each path's INPUT show the fault, with a NOT control? [Coverage, Spec §User paths]
+- [ ] CHK015 - Does each FR and SC name its test and where it runs? [Traceability, Spec §Tests and planted faults]
+
+## Dependencies and promise texts
+
+- [ ] CHK016 - Are promise texts listed for converge with their test? [Traceability, Spec §Assumptions]
+- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Gap]
+
+## Notes
+
+- `/speckit-implement` reads these markers and does not change them.
