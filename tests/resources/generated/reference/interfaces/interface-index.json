@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 132,
+    "cli": 133,
     "ia": 162,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 437,
+    "schema": 439,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -830,6 +830,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/3687-mg-3687-hook-lead-occurrence-lock",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "part-clip",
+      "owner": "MG-3482",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/3482-mg-3482-part-clip-and-bounce",
       "support": "supported"
     },
     {
@@ -6983,6 +6993,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.smf.layers/1",
+      "owner": "MG-3335",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3335-mg-3335-full-review-group-draft-04b",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.smf.risks/1",
       "owner": "MG-3334",
       "owner_source": "source-header",
@@ -7132,6 +7151,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/905-mg-905-studio-stats-validate-and-rebind",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.strategy_response/1",
+      "owner": "MG-256",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/256-mg-256-generator-ux",
       "support": "supported"
     },
     {
