@@ -28,7 +28,7 @@ Every box stays open for a reader who did not write the spec.
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: stays open; mgl.engine_callers will be red (seeds-compare, 2 calls against 1); SC-003, SC-004 compared only in T032 (open); SC-005 by reading only
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> reader NN: stays open; mgl.engine_callers will be red (seeds-compare, 2 calls against 1); SC-003, SC-004 compared only in T032 (open); SC-005 by reading only -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, SC-002 shown (#3209, #1551, #4299-#4306, #4000); SC-003/SC-004 (T032 comparison) have no log, SC-005 fails on the comment score.h:58
 - [x] No implementation details leak into specification -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes

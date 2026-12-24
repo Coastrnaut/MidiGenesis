@@ -218,6 +218,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - The routes in the window that make a song from a prompt or a brief tell a swap already (MG-1696); they stay as they are.
 - The auto album and its loop are the work of MG-4262. The list of callers names MG-4262 in their rows.
 - The album loop panel shows what the auto album tells; it belongs to MG-4262.
+- The docked album panel's "Add track" with a plan ("Track MGL plan", album_panel.cpp:119, :145, :241) makes notes from a plan and
+  is an engine caller. That the panel drops the reply's warnings and swaps after "Add track" (album_panel.cpp:207-256) is MG-4453.
 - What a saved song stores about engines was decided by the research session on 2026-12-23: it stays the asked engine.
 - The answers of FR-006 are read by registered experiments (E48, E56) or are arms of an experiment themselves.
 - The adherence check plays a plan only to know its bars and chords and throws the notes away. It has no engine to name, so nobody is told.
