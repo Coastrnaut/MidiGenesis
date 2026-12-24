@@ -543,6 +543,42 @@ MG_TEST_MAIN_ARGS(role_tool_use_check, int argc, char** argv) {
         }
     }
 
+    // ---- MG-4619 FR-011: a turn with no stop reason reported (Claude Code) is read as the answer, as end_turn is ----
+    {
+        int ran = 0;
+        ai::ClientTool key;
+        key.definition = {"get_key", "Current key of the song", parse(R"({"type":"object","properties":{},"additionalProperties":false})"), true};
+        key.handler = [&ran](const Json&) {
+            ++ran;
+            return ai::ToolOutcome{true, "C minor"};
+        };
+        ai::StructuredResponse noStop = endTurn(R"({"answer":"C minor"})");
+        noStop.stopReason = ai::StopReason::None;
+        noStop.stopReasonRaw = "";
+        {
+            ai::ScriptedModelProvider p("claude-mock", ai::claudeCapabilities(), {noStop});
+            const auto r = ai::runToolLoop(p, request(), {key});
+            check(r.ok && r.text == R"({"answer":"C minor"})" && p.calls() == 1, "MG-4619: a turn with no stop reported and no tool calls is the answer");
+        }
+        {
+            ai::StructuredResponse withCalls = noStop;
+            withCalls.toolCalls = {{"toolu_1", "get_key", parse("{}")}};
+            ai::ScriptedModelProvider p("claude-mock", ai::claudeCapabilities(), {withCalls});
+            const auto r = ai::runToolLoop(p, request(), {key});
+            check(!r.ok && r.failure.code == "tool.protocol" && ran == 0, "MG-4619: tool calls with no stop reported are still tool.protocol");
+        }
+        {
+            ai::ToolLoopOptions o;
+            o.maxIterations = 1;
+            o.finalTurnWithoutTools = true;
+            ai::ScriptedModelProvider p("claude-mock", ai::claudeCapabilities(), {toolUse({{"toolu_1", "get_key", parse("{}")}}), noStop});
+            const auto r = ai::runToolLoop(p, request(), {key}, o);
+            check(r.ok && r.text == R"({"answer":"C minor"})" && p.calls() == 2,
+                  "MG-4619: the final turn without tools with no stop reported is the answer, not tool.final_turn_invalid");
+        }
+    }
+
+
     if (failures) return 1;
     std::printf("role_tool_use_check: OK\n");
     return 0;
