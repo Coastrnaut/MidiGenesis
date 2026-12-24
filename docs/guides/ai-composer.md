@@ -189,6 +189,11 @@ In a song session of a workspace project:
 - **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
   reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
   **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
+- **While Regenerate, Vary or Revise with AI asks the model**, its window shows which alternative is being made and the time.
+  You can go on working in the studio. **Cancel request** ends the request and sends no further one; alternatives that have
+  arrived stay in Approvals, and the cancelled request may be charged all the same. One such action asks at a time. If you
+  close its window or the studio meanwhile, you are asked whether to stop the paid request; after **Stop the request and
+  close** the window closes when the request has ended. It stays open when an answer arrived that could not be stored.
 - **An action that stops early** keeps the answers it already has: they wait in Approvals, and the window says how many
   of how many were stored and why the rest stopped.
 - **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The

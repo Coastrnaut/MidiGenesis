@@ -41,6 +41,7 @@
 #include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/qt/providersettings.h"
+#include "off_ui_thread.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -577,7 +578,8 @@ void TestMg4048VaryKeepsPaid::varyKeepsPaidAnswers() {
     ws::WorkspaceService* svc = w->document()->workspaceService();
     QVERIFY(svc);
     const std::string head = svc->snapshot("main").value().revision.id.str();
-    adapter->storedNow = [svc] { return candidateEvents(*svc); };
+    // MG-4443: the request is on a worker; the song is read on the window's thread.
+    adapter->storedNow = onThreadOf(w.get(), std::function<std::size_t()>([svc] { return std::size_t(candidateEvents(*svc)); }));
 
     // Connect Claude the person's way: start screen -> Compose with AI -> Connect Claude -> paste the key.
     StartScreenDialog* s = w->studioShell()->openStartScreen();

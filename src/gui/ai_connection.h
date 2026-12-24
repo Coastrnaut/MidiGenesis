@@ -24,6 +24,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <vector>
 
@@ -130,7 +131,9 @@ public:
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
     QString planLimitsText(int layers) const;
-    // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route().
+    // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route(). MG-4443: called on
+    // the window's thread, where the questions are asked and the answers are stored; each request runs on a worker thread, and
+    // the window goes on handling keys and clicks until it has ended.
     Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call);
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);
@@ -193,6 +196,7 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
+    std::shared_ptr<std::timed_mutex> chainTurn_;  // MG-4443: held by the one request that chain_ is sending
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
     std::shared_ptr<mg::ai::ModelProvider> verbChain_;

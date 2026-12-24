@@ -164,10 +164,14 @@ struct ContextProviderCall {
     // it) over here before it sends the next one; the answer is then judged and stored at once. A non-ok Status (the
     // song could not be written) means: send nothing more for this action.
     std::function<Status(const Json& roleResult, const std::string& servedModel)> onAnswer;
+    // MG-4443: set by the action's window. A seam calls it right before each request: which one (from 1), of how many, and how
+    // to end that request while it runs. False: the person has cancelled; nothing more is sent (kContextCancelled).
+    std::function<bool(int number, int of, std::function<void()> stop)> onRequest;
     // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
     // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
     ai::sendrights::Material material;
 };
+inline constexpr const char* kContextCancelled = "ctx.cancelled";  // MG-4443: not asked for, because the person had cancelled
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.
 inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";
 inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";

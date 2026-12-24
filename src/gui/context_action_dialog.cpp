@@ -8,12 +8,17 @@
 #include <QDateTime>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
+#include <QProgressBar>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSpinBox>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/send_rights.h"
@@ -22,6 +27,11 @@
 namespace mg::gui {
 
 using namespace mg::orch;
+
+namespace {
+// MG-4443: the one action window that asks a model now. A second action would have to end before the first could go on.
+QPointer<ContextActionDialog> askingWindow;
+}  // namespace
 
 ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString branch, ContextActionRequest request, ContextProviderInfo provider,
                                          QWidget* parent)
@@ -123,6 +133,29 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     lay->addWidget(status_);
 
     lay->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
+    progressRow_ = new QWidget(this);  // MG-4443: shown while a model is asked
+    auto* row = new QHBoxLayout(progressRow_);
+    row->setContentsMargins(0, 0, 0, 0);
+    progress_ = new QProgressBar(progressRow_);
+    progress_->setObjectName(QStringLiteral("contextActionProgress"));
+    progress_->setAccessibleName(tr("Alternatives that have ended"));
+    progress_->setFormat(tr("%v of %m"));
+    row->addWidget(progress_, 1);
+    elapsed_ = new QLabel(progressRow_);
+    elapsed_->setObjectName(QStringLiteral("contextActionElapsed"));
+    elapsed_->setAccessibleName(tr("Time since the action started"));
+    row->addWidget(elapsed_);
+    cancel_ = new QPushButton(tr("Ca&ncel request"), progressRow_);
+    cancel_->setObjectName(QStringLiteral("contextActionCancel"));
+    cancel_->setAutoDefault(false);  // a second press of Enter must not cancel what the first one started
+    row->addWidget(cancel_);
+    progressRow_->hide();
+    lay->addWidget(progressRow_);
+    tick_ = new QTimer(this);
+    tick_->setInterval(1000);
+    connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+    connect(cancel_, &QPushButton::clicked, this, &ContextActionDialog::cancelRequest);
+
     auto* buttons = new QDialogButtonBox(this);
     refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
@@ -140,7 +173,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
     connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
-    connect(close, &QPushButton::clicked, this, &QDialog::reject);
+    connect(close, &QPushButton::clicked, this, &ContextActionDialog::reject);
     auto again = [this] { (void)refreshPreview(); };
     connect(count_, &QSpinBox::valueChanged, this, again);
     connect(seed_, &QSpinBox::valueChanged, this, again);
@@ -237,6 +270,90 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
 }
 
+// MG-4443: the status after Cancel, when an alternative is missing because of it.
+QString ContextActionDialog::cancelledText(const ContextActionView& view) const {
+    if (view.state == ContextActionState::Stored) {
+        const QString more = view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString();
+        const QString refused = view.refused > 0 ? QLatin1Char(' ') + QString::fromStdString(view.refusedText()) : QString();
+        return tr("%1 of %2 alternatives stored; they wait in Approvals. You cancelled the rest after %3 request(s); nothing was sent again. "
+                  "The song has not changed.").arg(view.candidates.size()).arg(view.count).arg(view.requests) + more + refused;
+    }
+    if (view.requests == 0) return tr("Cancelled: nothing was sent, and no candidate was stored.");
+    return tr("Cancelled after %1 request(s): no candidate was stored. The request may be charged all the same. Nothing was sent again.")
+               .arg(view.requests) + (view.refused > 0 ? QLatin1Char(' ') + QString::fromStdString(view.refusedText()) : QString());
+}
+
+void ContextActionDialog::startAsking() {
+    askingWindow = this;
+    asking_ = true;
+    const bool createHadFocus = create_->hasFocus();
+    offMeanwhile_.clear();
+    for (QWidget* w : std::vector<QWidget*>{count_, seed_, editKind_, amount_, words_, density_, register_, contour_, route_, refresh_, create_, approvals_})
+        if (w->isEnabled()) {
+            offMeanwhile_.push_back(w);
+            w->setEnabled(false);
+        }
+    if (createHadFocus) previewBox_->setFocus();  // not on Close, where the next press of Enter would go
+    progress_->setRange(0, preview_->request.count);
+    progress_->setValue(0);
+    cancel_->setEnabled(true);
+    since_.start();
+    showElapsed();
+    tick_->start();
+    progressRow_->show();
+    status_->setText(tr("Checking the connection. Nothing has been sent yet."));
+}
+
+void ContextActionDialog::stopAsking() {
+    asking_ = false;
+    stopRequest_ = {};
+    askingWindow = nullptr;
+    tick_->stop();
+    progressRow_->hide();
+    for (QWidget* w : offMeanwhile_) w->setEnabled(true);
+    offMeanwhile_.clear();
+}
+
+void ContextActionDialog::showElapsed() {
+    const qint64 s = since_.elapsed() / 1000;
+    elapsed_->setText(QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0')));
+}
+
+bool ContextActionDialog::paidRequestRuns() const { return asking_ && !stopped_ && !provider_.mock; }
+
+void ContextActionDialog::cancelRequest() {
+    if (!asking_ || stopped_) return;
+    stopped_ = true;
+    cancel_->setEnabled(false);
+    status_->setText(tr("Cancelling. An answer that still arrives is stored; nothing more is sent."));
+    if (stopRequest_) stopRequest_();
+}
+
+// The words of MG-4399's question. Here every answer that arrives is stored at once, so there is nothing to ask about later.
+bool ContextActionDialog::mayStopRequest() {
+    QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
+                    tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
+                       "arrive. You will be asked about every answer that has arrived."), QMessageBox::NoButton, this);
+    box.setObjectName("sessionRequestRunsBox");
+    auto* stop = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
+    auto* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    return box.clickedButton() == stop;
+}
+
+void ContextActionDialog::reject() {
+    if (!asking_) {
+        QDialog::reject();
+        return;
+    }
+    if (closesWhenEnded_) return;  // it closes when the request has stopped
+    if (paidRequestRuns() && !mayStopRequest()) return;
+    closesWhenEnded_ = true;
+    cancelRequest();
+}
+
 // MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
     const QString said = unfinished_->listed
@@ -309,14 +426,52 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (!preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
+    if (asking_ || !preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
+    stopped_ = false;
+    asked_ = 0;
+    if (preview_->request.route != ContextRoute::Provider) return storeCandidates(provider_.seam);
+    if (askingWindow) {
+        status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
+        return false;
+    }
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return false;
     }
+    // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
+    startAsking();
+    const bool stored = storeCandidates([this](const ContextProviderCall& call) {
+        ContextProviderCall shown = call;
+        shown.onRequest = [this](int number, int of, std::function<void()> stop) {
+            if (stopped_) return false;
+            ++asked_;
+            stopRequest_ = std::move(stop);
+            progress_->setRange(0, of);
+            progress_->setValue(number - 1);
+            status_->setText(of == 1 ? tr("Asking the model. The answer is stored as soon as it arrives.")
+                                     : tr("Asking the model for alternative %1 of %2. Each answer is stored as soon as it arrives.").arg(number).arg(of));
+            return true;
+        };
+        return provider_.seam(shown);
+    });
+    emit requestEnded(answersKept_);
+    if (closesWhenEnded_ && answersKept_) QDialog::reject();
+    closesWhenEnded_ = false;
+    return stored;
+}
+
+bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
-    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam, &unfinished_);
+    auto v = [&] {
+        const auto ended = qScopeGuard([this] {
+            if (asking_) stopAsking();
+        });
+        const ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        return svc.create(branch_.toStdString(), p.request, p.digest, TaskActor::user(), seam, &unfinished_);
+    }();
+    // An answer that arrived and is nowhere in the song: the window stays open and says so (MG-4443).
+    answersKept_ = v.ok() ? v.value().unstored == 0 : unfinished_ ? unfinished_->unstoredText.empty() : asked_ == 0;
     if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
         create_->setEnabled(false);
         showUnfinished();
@@ -331,10 +486,10 @@ bool ContextActionDialog::createCandidates() {
     create_->setEnabled(false);
     const auto& view = v.value();
     if (view.state == ContextActionState::Stored) {
-        status_->setText(storedStatusText(view));
+        status_->setText(stopped_ && !view.failure.empty() ? cancelledText(view) : storedStatusText(view));
         approvals_->setEnabled(true);
     } else {
-        status_->setText(QString::fromStdString(view.stateText()));
+        status_->setText(stopped_ ? cancelledText(view) : QString::fromStdString(view.stateText()));
     }
     emit created(QString::fromStdString(view.id));
     return view.state == ContextActionState::Stored;

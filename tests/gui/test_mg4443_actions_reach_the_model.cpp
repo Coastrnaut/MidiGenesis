@@ -1,0 +1,740 @@
+// MG-4443: Regenerate, Vary and Revise on a selection reach the connected model in the studio as the program starts it. main()
+// names its thread as the window's thread (jobs::registerUiThread), and the studio's transport refuses a provider request on that
+// thread (net.ui_thread). The other tests of these actions don't name it, or use a stand-in in place of the transport.
+//   - actionsReachTheModel: the thread is named as in main(). The person connects a local model from the start screen, marks Bass
+//     notes, opens each action and presses "Create candidate". The model gets one request each time and its answer waits in Approvals.
+//   - sameWayWithoutTheThread (control): the same steps in a program that doesn't name the thread. It shows that the stand-in, the
+//     answer and the steps are right.
+//   - composeReachesTheModel (control): the thread is named, and Generate > Compose, which asks from a job, reaches the same model.
+//   - oneRequestPerPress: three alternatives are three requests, each answer is stored before the next one, the window says which is
+//     being made, its own controls are off, and the song can be edited meanwhile.
+//   - cancelStopsTheRest: a real click on Cancel ends the request under way; what was stored stays, nothing more is sent.
+//   - oneActionAsks: a second action window can't ask meanwhile; the offline engine works there.
+//   - composeWithAiKeepsItsRequest: "Compose with AI" uses the same connection. One waits for the other, and Cancel in one leaves the
+//     other's request alone.
+//   - closingTheWindowAsks, closingTheStudioAsks: Escape keeps the window; Stop ends the request, an answer that came while the question
+//     was open is stored, and the window closes by itself.
+//   - standInClosesWithoutQuestion: a stand-in model isn't a paid one.
+//   - unstoredAnswerKeepsItOpen: the song can't be written when the answer arrives: the window stays open and says so.
+//   - noSendWithoutConsentOrNetwork: No at the consent question sends nothing; after the switch to Offline nothing more is sent.
+// The model is a stand-in server on 127.0.0.1 behind the studio's real transport. No request can leave the computer.
+#include "mg_test_main.h"
+#include <QApplication>
+#include <QComboBox>
+#include <QDir>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPointer>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtConcurrent>
+#include <QtTest>
+#include <atomic>
+#include <functional>
+#include <memory>
+#include <thread>
+#include <vector>
+
+#include <qpa/qwindowsysteminterface.h>
+
+#include "../core_standalone/session_mode_fixture.h"
+#include "../support/studio_accounts.h"
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "context_action_dialog.h"
+#include "context_ai_actions.h"
+#include "document.h"
+#include "midigenesis/core/jobs.h"
+#include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "pianoroll_raster.h"  // LayeredRollWidget
+#include "start_screen.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using namespace mg::orch;
+
+namespace {
+
+// The window's thread is named as main() does it, before the window is made, until the end of the test.
+struct NamedWindowThread {
+    NamedWindowThread() { jobs::registerUiThread(); }
+    ~NamedWindowThread() { jobs::unregisterUiThread(); }
+};
+
+const char* const kModel = "test/stand-in-27b";
+// What a local server says about its models: one is loaded.
+QByteArray modelList() {
+    return QByteArray(R"({"models":[{"type":"llm","publisher":"test","key":"MODEL","display_name":"Stand-in 27B",)"
+                      R"("loaded_instances":[{"id":"MODEL","config":{"context_length":66048,"parallel":1}}],"max_context_length":262144,)"
+                      R"("format":"gguf","capabilities":{"vision":false,"trained_for_tool_use":true}}]})")
+        .replace("MODEL", kModel);
+}
+// A chat answer: one Bass note of `pitch` is added in bar 5.
+QByteArray answer(int pitch) {
+    NotePatch p;
+    p.add = {NoteAdd{"Bass", pitch, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+    Json message = Json::object();
+    message["role"] = Json("assistant");
+    message["content"] = Json(roleResultDocument("stand-in answer", {}, p).dump());
+    Json choice = Json::object();
+    choice["index"] = Json(0);
+    choice["message"] = message;
+    choice["finish_reason"] = Json("stop");
+    Json choices = Json::array();
+    choices.push(choice);
+    Json usage = Json::object();
+    usage["prompt_tokens"] = Json(400);
+    usage["completion_tokens"] = Json(60);
+    Json j = Json::object();
+    j["id"] = Json("stand-in-" + std::to_string(pitch));
+    j["model"] = Json(kModel);
+    j["choices"] = choices;
+    j["usage"] = usage;
+    return QByteArray::fromStdString(j.dump());
+}
+
+template <class T>
+T* shown(QObject* root) {
+    T* found = nullptr;
+    for (int i = 0; i < 500 && !found; ++i) {
+        for (auto* c : root->findChildren<T*>())
+            if (c->isVisible()) found = c;
+        if (!found) QTest::qWait(20);
+    }
+    return found;
+}
+
+// The studio with a new song whose Bass notes of bars 5 and 6 are marked, and the stand-in connected from the start screen.
+struct Studio {
+    mgtest::NoWayOut noWayOut;
+    QTemporaryDir d;
+    mgtest::MockHttpServer model;
+    std::unique_ptr<MainWindow> w;
+    ContextAiActions* acts = nullptr;
+    MainWindow::Options o;
+    int holdFrom = 1000;  // from this request on the model takes the request and doesn't answer
+    qt::AdapterBuilder standIn;  // set: this stand-in answers in place of the server
+
+    void setOptions() {
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("song.mgworkspace");
+        o.credentialStore = std::make_shared<mgtest::AccountStore>();
+    }
+    void open() {
+        model.body = modelList();
+        // Runs when a request comes in, before it is read.
+        QObject::connect(&model.server, &QTcpServer::newConnection, &model, [this] { model.silent = asked() + 1 >= holdFrom; });
+        setOptions();
+        w = std::make_unique<MainWindow>(o);
+        if (standIn) w->providerFactory().setAdapterBuilder(standIn);
+        auto* connection = findStudioAiConnection(w.get());
+        QVERIFY(connection);
+        connection->setDetectPorts({int(model.port())});
+        w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+        QString why;
+        QVERIFY2(w->document()->flushAutosave(&why), qPrintable(why));
+
+        StartScreenDialog* start = w->studioShell()->openStartScreen();
+        QVERIFY(start);
+        start->composeAiButton()->click();
+        auto* offer = shown<LocalModelOfferDialog>(w.get());
+        QVERIFY2(offer, "the local model is offered");
+        offer->useButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!start->isVisible(), 10000);
+        QCOMPARE(w->studioShell()->onlineOffer().mode(), ai::OfferMode::Connected);
+
+        markTheBass();
+    }
+    void markTheBass() {
+        acts = w->findChild<ContextAiActions*>("contextAiActions");
+        QVERIFY(acts);
+        QVERIFY2(acts->providerAvailable(), "the actions offer the connected model");
+        std::vector<StableId> bass;
+        const auto snap = song().snapshot("main");
+        QVERIFY(snap.ok());
+        for (const auto& t : snap.value().envelope.score.tracks)
+            if (t.name == "Bass")
+                for (const auto& n : t.notes)
+                    if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+        QVERIFY(!bass.empty());
+        QVERIFY(w->studioShell()->selection().setNotes(bass));
+    }
+    ws::WorkspaceService& song() const { return *w->document()->workspaceService(); }
+    int asked() const {  // requests for an answer; the lists of models are read with GET
+        int n = 0;
+        for (const QByteArray& r : model.requests) n += r.startsWith("POST ") ? 1 : 0;
+        return n;
+    }
+    // The model answers the requests that it has held back.
+    void answerHeld(const QByteArray& body) {
+        for (QTcpSocket* s : model.server.findChildren<QTcpSocket*>())
+            if (s->state() == QAbstractSocket::ConnectedState) {
+                s->write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + QByteArray::number(body.size()) +
+                         "\r\nConnection: close\r\n\r\n" + body);
+                s->disconnectFromHost();
+            }
+    }
+    QString songFile() const { return QDir(o.workspaceDir).filePath(QString::fromUtf8(ws::kDatabaseFileName)); }
+    int waiting() const {  // changes that wait in Approvals
+        SessionService sessions(song().store());
+        const auto inbox = buildApprovalInbox(song(), sessions);
+        int n = 0;
+        if (inbox.ok())
+            for (const auto& i : inbox.value().items) n += i.kind == InboxItemKind::Patch ? 1 : 0;
+        return n;
+    }
+    int stored() const {  // answers stored in the song, listed in Approvals or not yet
+        auto read = song().store().read();
+        if (!read.ok()) return -1;
+        const auto events = read.value()->events(100000);
+        int n = 0;
+        if (events.ok())
+            for (const auto& e : events.value()) n += e.kind == kCandidateStoredEvent ? 1 : 0;
+        return n;
+    }
+    ContextActionDialog* action(ContextActionKind kind, int alternatives) const {
+        ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), kind, ContextTargetKind::Selection);
+        if (!dlg) return nullptr;
+        dlg->routeBox()->setCurrentIndex(1);  // Connected model
+        if (dlg->countBox()->isEnabled()) dlg->countBox()->setValue(alternatives);
+        dlg->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
+        return dlg;
+    }
+};
+
+// What the person does while "Create candidate" waits for the model: each step when its condition holds, one after the other, also
+// while a question is open. After 60 s, or when a step has failed, the wait is ended, so that the test fails instead of hanging.
+class Meanwhile {
+public:
+    struct Step {
+        std::function<bool()> when;
+        std::function<void()> act;
+    };
+    Meanwhile(Studio& s, std::vector<Step> steps) : studio_(&s), steps_(std::move(steps)) {
+        clock_.start();
+        next();
+    }
+    bool done() const { return at_ == steps_.size() && !gaveUp_; }
+    QString text() const { return QStringLiteral("step %1 of %2%3").arg(at_).arg(steps_.size()).arg(gaveUp_ ? QStringLiteral(", gave up") : QString()); }
+
+private:
+    void next() {
+        QTimer::singleShot(10, &context_, [this] { next(); });  // first, so that it goes on under a question that a step opens
+        if (gaveUp_ || clock_.elapsed() > 60000 || QTest::currentTestFailed()) {
+            gaveUp_ = true;
+            if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) box->reject();
+            studio_->holdFrom = 1000;
+            studio_->answerHeld(answer(39));
+            return;
+        }
+        if (at_ == steps_.size() || !steps_[at_].when()) return;
+        const auto act = steps_[at_++].act;
+        act();
+    }
+    Studio* studio_;
+    std::vector<Step> steps_;
+    std::size_t at_ = 0;
+    bool gaveUp_ = false;
+    QElapsedTimer clock_;
+    QObject context_;
+};
+
+QMessageBox* question() { return qobject_cast<QMessageBox*>(QApplication::activeModalWidget()); }
+void press(QMessageBox* box, const QString& button) {
+    for (QAbstractButton* b : box->buttons())
+        if (b->text() == button) {
+            b->click();
+            return;
+        }
+    QFAIL(qPrintable("the question has no button " + button));
+}
+// Holds from `ms` after it was asked for the first time.
+std::function<bool()> after(int ms) {
+    auto since = std::make_shared<QElapsedTimer>();
+    return [since, ms] {
+        if (!since->isValid()) since->start();
+        return since->elapsed() >= ms;
+    };
+}
+// A click as the system sends it: it waits in the queue of keys and clicks until the program takes it.
+void realClick(QWidget* w) {
+    QWindow* window = w->window()->windowHandle();
+    const QPointF at = w->mapTo(w->window(), w->rect().center());
+    const QPointF onScreen = window->mapToGlobal(at);
+    using Input = QWindowSystemInterface;
+    Input::handleMouseEvent<Input::AsynchronousDelivery>(window, at, onScreen, Qt::LeftButton, Qt::LeftButton, QEvent::MouseButtonPress);
+    Input::handleMouseEvent<Input::AsynchronousDelivery>(window, at, onScreen, Qt::NoButton, Qt::LeftButton, QEvent::MouseButtonRelease);
+}
+// The question of MG-4399.
+void isTheQuestion(QMessageBox* box) {
+    QVERIFY(box);
+    QCOMPARE(box->windowTitle(), QStringLiteral("The AI is still working"));
+    QVERIFY2(box->text().startsWith(QStringLiteral("A paid request to the AI is still running.")), qPrintable(box->text()));
+    QVERIFY(box->defaultButton());
+    QCOMPARE(box->defaultButton()->text(), QStringLiteral("Keep the window open"));
+}
+
+// A stand-in in place of the transport. It works until it is cancelled.
+class PatientStandIn : public ai::ModelProvider {
+public:
+    explicit PatientStandIn(std::shared_ptr<std::atomic<int>> asked) : asked_(std::move(asked)) {}
+    std::string name() const override { return "scripted-local-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        ai::ProviderCapabilities c;
+        c.kind = ai::ProviderKind::LocalCompatible;
+        c.structuredOutput = c.systemPrompt = true;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ++*asked_;
+        for (int i = 0; i < 6000 && !cancelled_; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled"));
+    }
+    void cancel() override { cancelled_ = true; }
+    void resetCancel() override { cancelled_ = false; }
+
+private:
+    std::shared_ptr<std::atomic<int>> asked_;
+    std::atomic<bool> cancelled_{false};
+};
+
+// Each action once, with one answer each. A red action doesn't hide the next ones.
+void eachAction(Studio& s) {
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    int n = 0;
+    QStringList faults;
+    for (const ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+        const QByteArray name = QByteArray::fromStdString(std::string(contextActionName(kind)));
+        ++n;
+        s.model.body = answer(40 + n);
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg);
+        QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(name + ": " + dlg->statusText()));
+        const QString before = dlg->statusText();
+        const int asked = s.asked(), waiting = s.waiting();
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        (void)QTest::qWaitFor([&] { return s.asked() == asked + 1 && s.waiting() == waiting + 1; }, dlg->statusText() == before ? 20000 : 2000);
+        qInfo("mg4443 %s: %d request(s) at the model, %d change(s) in Approvals, the window says: %s", name.constData(), s.asked() - asked,
+              s.waiting() - waiting, qPrintable(dlg->statusText()));
+        if (s.asked() != asked + 1) faults << name + " did not reach the model: " + dlg->statusText();
+        else if (s.waiting() != waiting + 1) faults << name + " stored nothing: " + dlg->statusText();
+        else if (!s.model.lastBody().contains("a busier bass")) faults << name + ": the request doesn't hold the person's words";
+        dlg->close();
+    }
+    QVERIFY2(faults.isEmpty(), qPrintable(faults.join(QStringLiteral("; "))));
+}
+
+}  // namespace
+
+class TestMg4443ActionsReachTheModel : public QObject {
+    Q_OBJECT
+private slots:
+    void actionsReachTheModel();
+    void sameWayWithoutTheThread();
+    void composeReachesTheModel();
+    void oneRequestPerPress();
+    void cancelStopsTheRest();
+    void oneActionAsks();
+    void composeWithAiKeepsItsRequest();
+    void closingTheWindowAsks();
+    void closingTheStudioAsks();
+    void standInClosesWithoutQuestion_data();
+    void standInClosesWithoutQuestion();
+    void unstoredAnswerKeepsItOpen_data();
+    void unstoredAnswerKeepsItOpen();
+    void noSendWithoutConsentOrNetwork();
+};
+
+void TestMg4443ActionsReachTheModel::actionsReachTheModel() {
+    NamedWindowThread asInMain;
+    Studio s;
+    eachAction(s);
+}
+
+void TestMg4443ActionsReachTheModel::sameWayWithoutTheThread() {
+    QVERIFY(!jobs::onUiThread());
+    Studio s;
+    eachAction(s);
+}
+
+void TestMg4443ActionsReachTheModel::composeReachesTheModel() {
+    NamedWindowThread asInMain;
+    QVERIFY(jobs::onUiThread());
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(45);  // no plan: the studio's own planner makes the song; only the request counts here
+    CompositionWizard dialog;
+    s.w->configureWizard(dialog);
+    dialog.promptEdit()->setPlainText(QStringLiteral("synthwave at 100 bpm in E minor, 1 minute"));
+    dialog.applyPrompt();
+    QVERIFY2(dialog.llmCheck()->isEnabled(), qPrintable(dialog.llmCheck()->toolTip()));
+    dialog.llmCheck()->setChecked(true);
+    const int job = s.w->composeFromWizard(dialog);
+    QVERIFY2(job > 0, qPrintable(s.w->statusText()));
+    QVERIFY(s.w->jobs()->waitFor(job, 120000));
+    qInfo("mg4443 compose: %d request(s) at the model, the job ended as %s", s.asked(), qPrintable(s.w->jobs()->state(job)));
+    QVERIFY2(s.asked() >= 1, "Compose reaches the model with the window's thread named");
+    QTest::qWait(200);  // what follows the job runs on the window's thread
+}
+
+void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.bodies = {answer(41)};
+    s.model.body = answer(43);
+    s.holdFrom = 2;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    auto* row = dlg->findChild<QPushButton*>("contextActionCancel");
+    QVERIFY(row && !row->isVisible());
+    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] {
+        QCOMPARE(s.stored(), 1);  // before the second is asked for; Approvals lists it when the action has ended
+        QVERIFY2(dlg->statusText().contains(QStringLiteral("alternative 2 of 3")), qPrintable(dlg->statusText()));
+        QVERIFY(row->isVisible() && row->isEnabled());
+        QCOMPARE(dlg->findChild<QProgressBar*>("contextActionProgress")->value(), 1);
+        QVERIFY(dlg->findChild<QLabel*>("contextActionElapsed")->text().contains(QLatin1Char(':')));
+        QVERIFY(!dlg->countBox()->isEnabled() && !dlg->routeBox()->isEnabled() && !dlg->wordsBox()->isEnabled());
+        QVERIFY(!dlg->createButton()->isEnabled());
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);  // the person presses again
+        QVERIFY(!dlg->createCandidates());
+        QVERIFY2(s.w->document()->apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "Edited meanwhile";
+            return okStatus();
+        }), "the song can be edited while the model works");
+        s.holdFrom = 1000;
+        s.answerHeld(answer(42));
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 3);
+    QVERIFY2(s.waiting() == 3, qPrintable(dlg->statusText()));
+    QVERIFY(!row->isVisible() && dlg->countBox()->isEnabled() && !dlg->requestRuns());
+}
+
+void TestMg4443ActionsReachTheModel::cancelStopsTheRest() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    s.holdFrom = 2;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg);
+    const auto cancel = [&] { realClick(dlg->findChild<QPushButton*>("contextActionCancel")); };
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 2; }, cancel}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 2);
+    QCOMPARE(s.waiting(), 1);
+    QVERIFY2(dlg->statusText().contains(QStringLiteral("1 of 3 alternatives stored")) &&
+                 dlg->statusText().contains(QStringLiteral("You cancelled the rest after 2 request(s)")), qPrintable(dlg->statusText()));
+    QVERIFY(dlg->isVisible());
+
+    // Cancelled before any answer; then the same window can ask again.
+    dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg);
+    s.holdFrom = 3;
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 3; }, cancel}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QCOMPARE(s.waiting(), 1);
+    QVERIFY2(dlg->statusText().contains(QStringLiteral("Cancelled after 1 request(s): no candidate was stored")), qPrintable(dlg->statusText()));
+    s.holdFrom = 1000;
+    s.model.body = answer(44);
+    QVERIFY(dlg->refreshPreview() && dlg->createButton()->isEnabled());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(s.asked(), 4);
+    QVERIFY2(s.waiting() == 2, qPrintable(dlg->statusText()));
+}
+
+void TestMg4443ActionsReachTheModel::oneActionAsks() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.holdFrom = 1;
+    ContextActionDialog* first = s.action(ContextActionKind::Vary, 1);
+    ContextActionDialog* second = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(first && second && first != second);
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] {
+        QTest::mouseClick(second->createButton(), Qt::LeftButton);
+        QVERIFY2(second->statusText().contains(QStringLiteral("another AI action is asking the model")), qPrintable(second->statusText()));
+        QCOMPARE(s.asked(), 1);
+        second->routeBox()->setCurrentIndex(0);  // the offline engine asks no model
+        QVERIFY2(second->createCandidates(), qPrintable(second->statusText()));
+        s.answerHeld(answer(41));
+    }}});
+    QTest::mouseClick(first->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QCOMPARE(s.asked(), 1);
+    QVERIFY2(s.waiting() == 2, qPrintable(first->statusText()));
+}
+
+void TestMg4443ActionsReachTheModel::composeWithAiKeepsItsRequest() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    // The request of "Compose with AI", as its flow sends it: from a worker, through the connection that the window gives it.
+    const auto song = findStudioAiConnection(s.w.get())->songConnection();
+    QVERIFY2(song.provider, qPrintable(song.unavailable));
+    ai::StructuredRequest req;
+    req.model = song.model.toStdString();
+    req.turns.push_back(ai::ChatTurn{"user", "a plan", {}, {}});
+    req.maxTokens = 500;
+    const auto ask = [&] { return QtConcurrent::run([p = song.provider, req] { return p->send(req); }); };
+
+    // It runs, and an action is cancelled while it waits for its turn.
+    s.holdFrom = 1;
+    QFuture<ai::StructuredResponse> plan = ask();
+    QTRY_COMPARE_WITH_TIMEOUT(s.asked(), 1, 20000);
+    ContextActionDialog* dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg);
+    {
+        Meanwhile person(s, {{[&] { return dlg->requestRuns(); }, [] {}}, {after(500), [&] {
+            QCOMPARE(s.asked(), 1);
+            dlg->findChild<QPushButton*>("contextActionCancel")->click();
+        }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QVERIFY2(dlg->statusText().contains(QStringLiteral("Cancelled: nothing was sent")), qPrintable(dlg->statusText()));
+    QTest::qWait(300);
+    QVERIFY2(!plan.isFinished(), "Cancel in the action ended the request of Compose with AI");
+    s.answerHeld(answer(41));
+    QVERIFY(QTest::qWaitFor([&] { return plan.isFinished(); }, 20000));
+    QVERIFY2(plan.result().ok, plan.result().failure.message.c_str());
+
+    // The other way round: the action asks, and the plan's request is cancelled while it waits.
+    s.holdFrom = 2;
+    QVERIFY(dlg->refreshPreview());
+    {
+        Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { plan = ask(); }},
+                             {after(500), [&] { song.provider->cancel(); }},
+                             {[&] { return plan.isFinished(); }, [&] {
+                                 QVERIFY(!plan.result().ok && ai::failedBeforeSending(plan.result().failure));
+                                 QVERIFY(dlg->requestRuns());
+                                 s.answerHeld(answer(42));
+                             }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+    }
+    QCOMPARE(s.asked(), 2);
+    QVERIFY2(s.waiting() == 1, qPrintable(dlg->statusText()));
+}
+
+void TestMg4443ActionsReachTheModel::closingTheWindowAsks() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.holdFrom = 1;
+    QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+    QVERIFY(dlg);
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); }},
+                         {[] { return question() != nullptr; }, [] {
+                             isTheQuestion(question());
+                             QTest::keyClick(question(), Qt::Key_Escape);
+                         }},
+                         {[] { return question() == nullptr; }, [&] {
+                             QVERIFY(dlg->isVisible() && dlg->requestRuns());
+                             dlg->close();
+                         }},
+                         {[] { return question() != nullptr; }, [&] { s.answerHeld(answer(41)); }},  // it arrives while the question is open
+                         {after(500), [] { press(question(), QStringLiteral("Stop the request and close")); }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTRY_VERIFY(!dlg || !dlg->isVisible());
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 1);
+    QVERIFY(s.w->isVisible());
+}
+
+void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    s.holdFrom = 2;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg);
+    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); }},
+                         {[] { return question() != nullptr; }, [] {
+                             isTheQuestion(question());
+                             QTest::keyClick(question(), Qt::Key_Escape);
+                         }},
+                         {[] { return question() == nullptr; }, [&] {
+                             QVERIFY(s.w->isVisible() && dlg->requestRuns());
+                             s.w->close();
+                         }},
+                         {[] { return question() != nullptr; }, [] { press(question(), QStringLiteral("Stop the request and close")); }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTRY_VERIFY(!s.w->isVisible());
+    QCOMPARE(s.asked(), 2);
+    // The first answer is there when the song is opened again.
+    s.w.reset();
+    s.w = std::make_unique<MainWindow>(s.o);
+    QVERIFY(s.w->document()->workspaceService());
+    QCOMPARE(s.waiting(), 1);
+}
+
+void TestMg4443ActionsReachTheModel::standInClosesWithoutQuestion_data() {
+    QTest::addColumn<bool>("studio");
+    QTest::newRow("the action window") << false;
+    QTest::newRow("the studio") << true;
+}
+void TestMg4443ActionsReachTheModel::standInClosesWithoutQuestion() {
+    QFETCH(bool, studio);
+    NamedWindowThread asInMain;
+    const auto asked = std::make_shared<std::atomic<int>>(0);
+    Studio s;
+    s.standIn = [asked](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<PatientStandIn>(asked); };
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+    QVERIFY(dlg);
+    QWidget* closed = studio ? static_cast<QWidget*>(s.w.get()) : dlg.data();
+    Meanwhile person(s, {{[&] { return *asked == 1; }, [&] {
+        closed->close();  // comes back at once, without a question; the window waits for the stand-in
+        QVERIFY(dlg->requestRuns() && !dlg->paidRequestRuns());
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTRY_VERIFY(studio ? !s.w->isVisible() : (!dlg || !dlg->isVisible()));
+    QCOMPARE(asked->load(), 1);
+    QCOMPARE(s.asked(), 0);
+}
+
+void TestMg4443ActionsReachTheModel::unstoredAnswerKeepsItOpen_data() { standInClosesWithoutQuestion_data(); }
+void TestMg4443ActionsReachTheModel::unstoredAnswerKeepsItOpen() {
+    QFETCH(bool, studio);
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.holdFrom = 1;
+    QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+    QVERIFY(dlg);
+    QWidget* closed = studio ? static_cast<QWidget*>(s.w.get()) : dlg.data();
+    const QString other = QStringLiteral("mg4443_other");
+    bool planted = false;
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] {
+                              {  // another program: from now on the song takes no candidate
+                                  QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), other);
+                                  db.setDatabaseName(s.songFile());
+                                  planted = db.open() && QSqlQuery(db).exec(QStringLiteral(
+                                      "CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind = 'candidate.stored' BEGIN SELECT RAISE(ABORT, 'no space left'); END"));
+                              }
+                              QSqlDatabase::removeDatabase(other);
+                              closed->close();
+                          }},
+                         {[] { return question() != nullptr; }, [&] { s.answerHeld(answer(41)); }},
+                         {after(500), [] { press(question(), QStringLiteral("Stop the request and close")); }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QVERIFY(planted);
+    QTest::qWait(500);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+    QVERIFY2(dlg && dlg->isVisible(), "the window closed over an answer that is nowhere in the song");
+    QVERIFY2(dlg->statusText().contains(QStringLiteral("no space left")), qPrintable(dlg->statusText()));
+    QVERIFY(s.w->isVisible());
+    if (studio) QCOMPARE(s.w->statusText(), QStringLiteral("Not closed: an AI answer isn't saved in the song."));
+}
+
+void TestMg4443ActionsReachTheModel::noSendWithoutConsentOrNetwork() {
+    NamedWindowThread asInMain;
+    {  // The network is switched off while the second of three alternatives is asked for.
+        Studio s;
+        s.open();
+        if (QTest::currentTestFailed()) return;
+        s.model.body = answer(41);
+        s.holdFrom = 2;
+        ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+        QVERIFY(dlg);
+        Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->models()->setNetworkMode(qt::NetworkMode::Offline); }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+        QTest::qWait(300);
+        QCOMPARE(s.asked(), 2);
+        QVERIFY2(s.waiting() == 1, qPrintable(dlg->statusText()));
+    }
+    // Claude is set up and network use was never allowed: the action asks, and No sends nothing.
+    Studio s;
+    s.setOptions();
+    auto keys = std::make_shared<mgtest::AccountStore>();
+    keys->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = mgtest::keyOf(mgtest::kStored);
+    s.o.credentialStore = keys;
+    {
+        qt::ProviderSettings p;
+        p.provider = qt::ProviderChoice::Claude;
+        p.claudeModel = mgtest::kStudioModel;
+        p.claudeEndpoint = QStringLiteral("http://127.0.0.1:%1").arg(s.model.port());
+        p.limits.maxOutputTokens = 1000;
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::LocalOnly;
+        QSettings ini(s.o.settingsFile, QSettings::IniFormat);
+        qt::saveProviderSettings(ini, p);
+        qt::saveNetworkSettings(ini, n);
+    }
+    s.w = std::make_unique<MainWindow>(s.o);
+    int questions = 0;
+    auto reply = qt::ConsentScope::None;
+    s.w->setConsentPrompter([&](const qt::ConsentRequest&) {
+        ++questions;
+        return reply;
+    });
+    s.w->show();
+    s.w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+    QVERIFY(s.w->document()->flushAutosave());
+    s.markTheBass();
+    if (QTest::currentTestFailed()) return;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Regenerate, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(questions, 1);
+    QCOMPARE(s.asked(), 0);
+    QVERIFY2(dlg->statusText().contains(QStringLiteral("no candidate was stored")), qPrintable(dlg->statusText()));
+    // Yes: the same press sends one request (the stand-in's answer is no answer of Claude's, so nothing is stored).
+    reply = qt::ConsentScope::Session;
+    QVERIFY(dlg->refreshPreview());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QCOMPARE(questions, 2);
+    QCOMPARE(s.asked(), 1);
+}
+
+MG_QTEST_MAIN(test_mg4443_actions_reach_the_model, TestMg4443ActionsReachTheModel)
+#include "test_mg4443_actions_reach_the_model.moc"
