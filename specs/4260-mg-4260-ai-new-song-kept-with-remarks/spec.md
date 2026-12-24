@@ -192,11 +192,13 @@ change can be applied, and the remark is shown first.
   person reads the up-to-date line first. A request that is already running goes on and is kept in the song that was open when it was prepared.
 - The program crashes or the power fails while an API answer is unsaved: the answer is lost, and no question can come. The panel and the
   guide say so beforehand.
-- Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370), then
-  the answer is tried once more to be stored; only if a paid answer is still held by the window alone does the question stay, and the
-  log-off waits for it. MG-4441 builds this (today the studio closes without a question). Keeping such an answer by itself,
+- Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370). An
+  unsaved paid answer is not stored by a retry (a Claude API answer with transcripts off is never stored by itself, FR-010); its
+  question stays, and the log-off waits for it. MG-4441 builds this (today the studio closes without a question). Keeping such an answer by itself,
   without the question, is MG-4451 (later). This is an exception to MG-345 FR-009
   (amendment 002 there).
+- The song's store can't be opened (FR-019): Apply is not offered for an edit, and the answer can be shown, copied and saved; it counts
+  as not used, so the next Send and closing ask about it.
 - The answer holds an e-mail address, a file path or a key: the panel says so above the Save button and in the question. The answer isn't
   changed; a file that the person saves holds these parts too.
 - The person applies a new song, but the song's folder can't be made: the answer counts as not applied again. It is shown, can be saved, and
