@@ -534,6 +534,9 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+  Each Claude API call record keeps a resend key (never sent to the provider); a resend of an uncertain call needs that
+  key, is allowed once while the record is still open, and passes the same consent and cost limit as a first send. The
+  studio has no resend button yet (MG-1364).
   After a rate limit (HTTP 429) the request fails with its reason, and you start it again. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
   sending and streams that ended early may already have been processed and charged: the request is held as *outcome
   unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
