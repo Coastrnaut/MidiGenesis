@@ -67,9 +67,9 @@ MG_TEST_MAIN(mg1367_timing_terms_check) {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "Timing terms");
     CHECK(svc.ok());
-    auto run = orch::startRun(svc.value(), "scripted", true, ws::Actor::user());
+    auto run = orch::sentence::startRun(svc.value(), "scripted", true, ws::Actor::user());
     CHECK(run.ok());
-    auto prepared = orch::prepareBrief(svc.value(), run.value(), "funk at 104 bpm in E minor with a slap bass");
+    auto prepared = orch::sentence::prepareBrief(svc.value(), run.value(), "funk at 104 bpm in E minor with a slap bass");
     CHECK(prepared.ok());
     const auto briefMatches = ai::findTimingTerms(prepared->text, "turn 1");
     report("sentence brief request", briefMatches);
