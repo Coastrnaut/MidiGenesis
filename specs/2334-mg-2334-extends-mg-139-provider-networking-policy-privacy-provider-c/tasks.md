@@ -57,3 +57,7 @@ one comparison named below; merge main first if MG-2335 has landed.
 
 MVP = US1 (truthful consent text, AC-1), then US2 (checked address, AC-2), then aliases and governance. The consent
 dialog warning line and the studio window's embedded-consent wiring are a GUI split (plan §Splits).
+
+## Phase 6: Convergence
+
+- [ ] T017 Extend the originTable slot in tests/qt/test_mg2334_local_network_consent.cpp to at least 6 mismatched pairs (host, port, scheme, IPv6 form, trailing dot, case) and drive each through guardedPostJson, asserting net.unchecked_destination and no network object per SC-003 (partial)
