@@ -73,6 +73,8 @@ std::vector<Command> builtinCommands() {
     all.push_back(benchPresentCommand());     // MG-1354 (bench_present.cpp)
     all.push_back(capPrefixCommand());       // MG-1350 (cap_prefix.cpp)
     all.push_back(provenanceCheckCommand());  // MG-1833 (provenance_check.cpp)
+    all.push_back(spendStreamCommand());      // MG-1334 (spend_stream.cpp)
+    all.push_back(spendReconcileCommand());   // MG-1336 (spend_reconcile.cpp)
     for (auto& c : jobTimingCommands()) all.push_back(std::move(c));  // MG-1326 (job_timing_commands.cpp)
     return all;
 }

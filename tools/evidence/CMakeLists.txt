@@ -221,6 +221,8 @@ add_library(mg_evidence_lib STATIC
     cap_prefix.cpp  # MG-1350: cap-prefix (capped run equals the uncapped prefix)
     provenance_check.cpp  # MG-1833: provenance-check (run calls, models, effort and timeout against the frozen plan)
     job_timing.cpp  # MG-1326: job timing record builder and check
+    spend_stream.cpp  # MG-1334: stream create|show|lock-check|hold (one spend stream per paid lane)
+    spend_reconcile.cpp  # MG-1336: spend-reconcile
     job_timing_commands.cpp)  # MG-1326: job-timing record | check | show
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no

@@ -1527,6 +1527,13 @@
         "mg_evidence_job_timing_test.exe"
       ],
       "reason": "MG-1326 job timing with an injected clock (cases ac01, ac02). Each failed check prints FAIL and the program returns 1, an exception returns 1, and the line job timing: OK is printed only when no check failed."
+    },
+    {
+      "id": "spend-reconcile-mg1336",
+      "programs": [
+        "mg_evidence_spend_reconcile_test.exe"
+      ],
+      "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
     }
   ]
 }
