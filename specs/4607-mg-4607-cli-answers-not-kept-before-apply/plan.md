@@ -13,8 +13,9 @@ encrypted MG-491 workspace store. Flip the tests that pin the old files; change 
 **Language/Version**: C++20; Qt 6 in src/qt and src/gui; the MG-491 store is Qt-free (src/workspace)
 
 **Primary Dependencies**: `keepExchangeTranscript` (include/midigenesis/workspace/transcripts.h:133) with the DPAPI cipher
-(include/midigenesis/qt/transcript_cipher.h); the person's retention setting (`transcriptRetentionDays`,
-include/midigenesis/qt/studioprefs.h:36)
+(include/midigenesis/qt/transcript_cipher.h); the song's transcript setting (`TranscriptSettings.enabled`,
+include/midigenesis/workspace/transcripts.h:41-44), which `keepExchangeTranscript` checks itself (reader T1R, 2026-12-24: not the
+provider studio's `transcriptRetentionDays`, which belongs to the MG-179 files)
 
 **Storage**: none new; files no longer written under `<data>/projects/<id>/replies/`
 

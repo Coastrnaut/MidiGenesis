@@ -14,7 +14,12 @@ is never stored unless transcripts are on." Repairs the Claude Code studio route
 
 - **Answer**: the raw text Claude Code sends back for one studio request (AI verbs tab or "New song with AI").
 - **Raw stream**: the line-by-line output Claude Code wrote while it answered.
-- **Transcripts on**: the person's opt-in transcript retention (1 to 365 days) in the studio's provider settings (`transcriptRetentionDays`, include/midigenesis/qt/studioprefs.h:36); 0 days, the default, is off.
+- **Transcripts on**: the open song's encrypted workspace transcripts are switched on (Tools > Transcripts, the song's
+  `TranscriptSettings.enabled`, include/midigenesis/workspace/transcripts.h:41-44, MG-491/MG-4207); off is the default. This is the
+  setting `keepExchangeTranscript` checks (transcripts.h:133). (Reader T1R, 2026-12-24: the earlier definition named the provider
+  studio's `transcriptRetentionDays`, studioprefs.h:36, which governs the separate MG-179 per-session files and not the store FR-003
+  writes to; it is not used by this feature.) A new song in the "New song with AI" window has no store before Apply, so its
+  transcripts are off until then.
 - **Encrypted transcript store**: the store of MG-491: only already-redacted text, only as ciphertext for the person's Windows
   account, with an expiry, deletable without touching music; it has no plain-text path.
 - **Musical result**: the song, chart or candidate that the studio checked and made from an answer.
@@ -104,7 +109,10 @@ project folders for a planted phrase from the answer.
 
 ### Edge Cases
 
-- An answer over the transcript size limit (1 MiB of text): not kept, and the window says so; nothing is cut.
+- With transcripts on, an answer over the transcript size limit (1 MiB of text, `kMaxTranscriptPlaintext`,
+  include/midigenesis/workspace/transcripts.h:24): not kept, and the window says so; nothing is cut. With transcripts off the limit does
+  not apply, as nothing is kept.
+- "New song with AI": before Apply there is no song store, so the answer is never kept, whatever another song's setting is.
 - A kill after the answer arrived and before the musical result was stored: on restart nothing is resent (no automatic resend) and the
   call record shows the call as answered with no stored result.
 - Discarding an answer: the in-memory text is dropped; the call record stays.
@@ -115,7 +123,11 @@ project folders for a planted phrase from the answer.
 ### Functional Requirements
 
 - **FR-001**: With transcripts off, the studio MUST NOT write the text of a Claude Code answer, in whole or in part, to any file, before or
-  after Apply, except as part of the musical result the person applies.
+  after Apply, except as part of the musical result the person applies. "Any file" includes the `replies/` folder, the call record, the
+  song's project folder, the studio's logs and a Claude Code stream transcript (the studio route MUST keep giving Claude Code no
+  transcript folder; today only the factory route gives one, src/qt/factory_cli_route.cpp:46, and src/qt/claude_cli.cpp:285 writes the
+  stream only when one is given). "Part of the musical result" means the notes, and the chart text when the answer had one; the words
+  around the chart and any other answer text are not part of it.
 - **FR-002**: With transcripts off, the studio MUST NOT write the raw stream of a Claude Code send to any file.
 - **FR-003**: With transcripts on, the answer MUST go only into the encrypted transcript store, already redacted, linked to its call record;
   if that store refuses or the cipher is missing, nothing is stored and the person is told.
@@ -125,11 +137,21 @@ project folders for a planted phrase from the answer.
 - **FR-007** (shown text; WAITING FOR OWNER): proposed replacement for the MG-4398 consent sentence: "MidiGenesis does not store the answer
   text unless you switch transcripts on; then it keeps it encrypted for your Windows account. The song itself can contain parts of an
   answer, such as the chart, once you apply it." Proposed new-song window sentence: "The new song is kept in memory until you apply the AI's
-  song; the answer text is not saved unless transcripts are on." The summary's "transcripts" statement stays and becomes true.
+  song; the answer text is not saved." (Reader T1R, 2026-12-24: "unless transcripts are on" was dropped from this proposal, because a
+  new song has no store and no transcripts before Apply; still waiting for the owner.) The owner's yes is recorded in an "Owner
+  decisions" section at the end of this spec.md (date, time in EST, the owner's words verbatim, the relaying session, and which of
+  FR-007 or FR-008 was chosen) and named in the ledger notes; until then nothing of this feature is built. The summary's "transcripts" statement stays and becomes true.
 - **FR-008** (fallback, only if the owner keeps the earlier decisions): the summary and the new-song window say "Claude Code answers are
   kept as readable text in the data folder" and the code is unchanged.
 - **FR-009**: tests/gui/test_verb_reply_kept.cpp:962-976 (and the other tests that expect the answer file) MUST change their expectation
-  in the same commit, each change named in the commit message.
+  in the same commit, each change named in the commit message. At the copy's commit the studio tests that name the answer or stream
+  files are (reader T1R, 2026-12-24, by a search for `replyPath`, `replyFile`, `keptReplyPlace`, `replies/call` and `.stream.jsonl`):
+  tests/gui/test_verb_reply_kept.cpp, tests/gui/test_ai_verbs_gui.cpp, tests/gui/test_offline_stops_claude_code.cpp,
+  tests/gui/test_proof_e_gui.cpp, tests/qt/test_claude_cli_mg4067_reply_kept.cpp and tests/qt/test_claude_cli_studio_route.cpp. Each is
+  checked; one that pins only the factory route (tests/core_standalone/factory_provenance_check.cpp) stays unchanged.
+- **FR-010**: The new no-file test MUST be the one test that searches the data and project folders for the planted phrase (it measures
+  SC-001), and its CTest log of the planted run is kept outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4607-ctest.log).
 
 ### Key Entities
 
@@ -140,11 +162,17 @@ project folders for a planted phrase from the answer.
 
 - **SC-001**: In each story 1 scenario, 0 files under the data and project folders hold the planted phrase.
 - **SC-002**: With transcripts on, the only copy of the phrase is ciphertext in the transcript store (0 plain copies).
-- **SC-003**: A planted fault (the answer file written again) turns exactly the FR-001 test red.
-- **SC-004**: After a kill between answer and Apply, the restart shows the stored musical result (when it was stored) and sends nothing.
+- **SC-003**: A planted fault (the answer file written again) turns exactly the FR-001 test (the FR-010 no-file test) red.
+- **SC-004**: After a kill between answer and Apply, the restart shows the stored musical result (when it was stored) and its call record
+  as answered, offers no Resend by itself, and the stand-in Claude Code program records 0 new starts.
 
 ## Assumptions
 
 - The stand-in Claude Code program of the test suite answers without a `claude` process or network.
 - Earlier answer files are left in place (owner's call to delete).
-- The API route keeps no answer files today; T-task checks this and names it in the converge table.
+- The API route keeps no answer files today; T-task checks this and names it in the converge table. (Reader T1R, 2026-12-24: the
+  `keepNewCallFile` writes are in src/qt/cli_studio_route.cpp only, :104-107 and :821-822; src/ai/api_verb_route.cpp and
+  src/gui/api_verb_transport.cpp open no file at the copy's commit; the API route's text goes only to the encrypted, opt-in workspace
+  store, src/gui/mainwindow.cpp:321. The task re-checks this at implement.)
+- No send rule changes: no automatic resend (FR-006), no switch to the API route or another provider when an answer cannot be kept, and
+  the offline path is unchanged.
