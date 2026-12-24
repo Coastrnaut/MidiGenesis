@@ -11,7 +11,7 @@
 //                rejected by the interval checker.
 //   conflict     AC-1: with --compare-detectors each reference gets every subsystem's own verdict; an exact copy is a match
 //                everywhere with no conflict; the same notes with a changed rhythm are a conflict (top-line screen and the
-//                guard's 16-note run on the no-match side, the interval representation on the match side); unrelated music
+//                guard's 16-note run on the no-match side, the contour representation on the match side); unrelated music
 //                has no match; an exact copy of an 8-note reference leaves the guard's run unknown, on neither side.
 //   terms        AC-3: the studio command's summary and report, the score.screen description and the bundle's
 //                originality_screen.json carry the statement and detector (reports) or say near-literal and not a
@@ -334,7 +334,7 @@ int conflictMode(const fs::path& dir) {
         std::fprintf(stderr, "swung: %s\n%s\n", why.c_str(), swungJ.dump().c_str());
     CHECK(why.empty() && swungJ["entries"].asArray().front()["conflict"].asBool());
     CHECK(onSide(swungJ, "no_match_side", "near_literal_screen.top") && onSide(swungJ, "no_match_side", "reference_guard.note_run"));
-    CHECK(onSide(swungJ, "match_side", "representation.interval"));
+    CHECK(onSide(swungJ, "match_side", "representation.contour"));  // the contour ignores rhythm; the interval steps do not
     // 3. Unrelated music: nothing says match, no conflict.
     const Json other = compare("unrelated.mgproj", "refs.json");
     why = comparisonDefects(other);
@@ -392,6 +392,7 @@ std::string readAll(const fs::path& p) {
 }
 
 int collectSurfaces(const fs::path& dir, std::vector<Surface>& out) {
+    fs::create_directories(dir);
     CHECK(saveSong(dir / "song.mgproj") && saveReference(dir / "phrase.mgproj"));
     writeManifest(dir / "refs.json");
     // The studio command's catalog entry and its report.
@@ -407,6 +408,7 @@ int collectSurfaces(const fs::path& dir, std::vector<Surface>& out) {
     out.push_back({"score.screen description", spec->description, false});
     // The bundle's file, written as the studio window's bundle does.
     const fs::path bundle = dir / "bundle";
+    fs::create_directories(bundle);
     std::vector<std::string> args = {"studio", "export", "--input", (dir / "song.mgproj").string(), "--format", "package",
                                      "--originality-screen", "--out", bundle.string(), "--clock", "2026-01-01T00:00:00Z", "--json"};
     std::ostringstream o, e;
