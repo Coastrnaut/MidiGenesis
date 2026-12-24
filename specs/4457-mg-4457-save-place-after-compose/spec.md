@@ -96,6 +96,29 @@ Someone who edits a song with a file, or works in a song folder, sees no differe
 - The place chosen is the old file: the file window asks before it replaces the file. That is the person's answer.
 - The composed song gets its place while a question or a file window is open: MG-4434 applies as before.
 
+### User paths (B13.6)
+
+Added 2026-12-24 by the spec writer (part S); describes the built code of cac1767b43, no requirement changed.
+
+```
+PATH      window: studio (offscreen) > File > Open old.mgproj > Compose > put the composed song in place > File > Save
+INPUT     a song with the file old.mgproj; Compose puts another song in its place
+SEES      Save asks for a place; the suggested name is not old.mgproj
+STORED    old.mgproj byte for byte as before; the composed song only where the person chose
+KILL      close the window before choosing: old.mgproj unchanged; the recovery journal holds the composed song
+NOT       an edit of the old song, then Save: written into old.mgproj (FR-005)
+TEST      gui.save_keeps_the_song (tests/gui/test_save_keeps_the_song.cpp), gate tier, offscreen
+```
+```
+PATH      window: as above > Save As new.mgproj > Edit > Undo (back to the old song) > File > Save
+INPUT     Undo brings the song before Compose back into the window
+SEES      Save asks for a place
+STORED    new.mgproj byte for byte as saved; old.mgproj unchanged
+KILL      as above
+NOT       Undo of an edit inside one song: the file is kept
+TEST      gui.save_keeps_the_song, gate tier, offscreen (the composer session's song: MG-4465)
+```
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
