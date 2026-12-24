@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria — FR-001..FR-004 map to Stories 1-2 (Requirements).
 - [x] User scenarios cover primary flows — Round trip and refusal are the two flows (User Stories 1-2).
-- [x] Feature meets measurable outcomes defined in Success Criteria — SC-001..SC-003 follow from FR-001..FR-004 (Success Criteria).
+- [ ] Feature meets measurable outcomes defined in Success Criteria — SC-001..SC-003 follow from FR-001..FR-004 (Success Criteria). (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
 - [x] No implementation details leak into specification — Only product-facing names (test names, diagnostic codes) appear (Requirements).
 
 ## Notes
