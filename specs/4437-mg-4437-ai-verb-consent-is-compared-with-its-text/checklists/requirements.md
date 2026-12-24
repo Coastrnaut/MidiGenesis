@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-001 and the edge case said a changed key asks again; the guide (privacy-security.md:330) and the code (ai_connection.cpp:1178, label "studio") say not; now "a changed key does not ask again today; that is MG-4337" (lead 2026-12-23); open for a second look
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable: after gate 2; its tests are not in gate 1's log
 - [ ] No implementation details leak into specification
 
 ## Notes
