@@ -38,7 +38,7 @@ Plants of T034-T040 (spec-handover/planted-4207-g2-*.patch; logs in spec-handove
   test_workspace_portable_transcripts (defaultArchiveCarriesNoTranscript) red.
 - c, the window neither tells nor deletes (FR-013, FR-014): test_mg4207_session_record (readOnlySongRecordsNothing,
   recordsWithoutTextAreToldAndDeleted) red.
-- d, a provider's change links the newest row (FR-010, T040): see the log planted-4207-g2-d-newest-row.ctest.log.
+- d, a provider's change links the newest row (FR-010, T040): test_mg4207_session_record (approvalLinksTheAcceptedScore) red.
 Not planted by this builder: "a number is given twice" (T034) and the protected-archive control (T035).
 
 Acceptance (research template, the two points of T034-T040):
