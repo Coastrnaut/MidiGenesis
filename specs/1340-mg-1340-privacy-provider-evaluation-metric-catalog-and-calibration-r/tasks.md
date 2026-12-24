@@ -56,3 +56,8 @@ written beside the code (separate files).
 ## Strategy
 
 MVP is US1 (the k-1 planted fault). US2 adds the budget rules. No splits.
+
+## Phase 6: Convergence
+
+- [ ] T013 Plant a dry run whose effort alone differs from the registration and expect evidence.arm_registration.model per FR-003 (partial)
+- [ ] T014 Plant a record with two faults and check that both reasons are listed per FR-006 (partial)
