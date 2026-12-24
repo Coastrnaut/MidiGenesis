@@ -730,7 +730,7 @@ CITED_ONLY = [
      "licence": "not stated", "license_from": "Crossref", "read_on": "2026-12-23"},
     {"key": "FielPeres2026effect", "id": "doi:10.11613/bm.2026.010101", "file": "doi-10.11613_bm.2026.010101-fiel-peres.pdf",
      "sha256": "91b78b40ace5ae1f63a8016bb2eaa78c3bdd51d091eab7bb2e44e2e32465c255",
-     "paper": "manuscript.md", "cited_as": "Fiel Peres (2026)",
+     "paper": "technical-report.md", "cited_as": "Fiel Peres (2026)",
      "licence": "CC BY 4.0", "license_from": "page", "read_on": "2026-12-23"},
     {"key": "Li2024music", "id": "arxiv:2406.15885", "file": "arxiv-2406.15885.pdf",
      "sha256": "1c19b064cb5c9ad31a4c1410b0442c23e6f3f5ff1b2fe035ad1f7abdb6ad49c7",

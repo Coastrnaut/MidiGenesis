@@ -4982,7 +4982,7 @@ everything after a model's output depends on it, not as a differentiator.
 
 ## 13. Works cited
 
-Copied word for word from the manuscript's list on 2026-12-23. Until the manuscript's own list is cut, the two are the same.
+Copied word for word from the manuscript's list on 2026-12-23. On 2026-12-24 the manuscript's own list was cut to the works it still cites; this full list stays here.
 
 **Preprint** marks works read only as a preprint (a preprint server or a non-archival workshop version). Provenance notes on how each entry was
 identified and read are in technical report Section 12.2. The list also serves the technical report, which cites some works not cited here. Two works in the evidence record are recorded as contrary entries for claim C04-R1 but are not cited in the text, so they have no entry below: Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, arXiv:2601.12307), both preprints.
