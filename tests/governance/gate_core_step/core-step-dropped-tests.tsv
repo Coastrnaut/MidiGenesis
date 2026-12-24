@@ -521,6 +521,9 @@ backlog.mg_3048.ac02_history_closed	same test, same sources, runs in test-releas
 backlog.mg_3050.ac01_proposal_states	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac02_conflicting_stale_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac03_merge_flags_dependent_parts	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_explicit_reseed_changes_notes	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_planted_name_keyed_stream_rejected	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_renamed_track_same_notes	same test, same sources, runs in test-release	yes
 backlog.mg_3110.ac01_unused_words	same test, same sources, runs in test-release	yes
 backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
