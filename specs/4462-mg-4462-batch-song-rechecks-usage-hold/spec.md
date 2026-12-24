@@ -23,6 +23,18 @@ sends of this login are held for 24 hours (`cli.usage.extra_usage`), also when f
 - The gate runs before the send; the route then runs the program check, which may ask Claude Code for its version and help (`factory_cli_route.cpp:31-34`,
   MG-4116), and only then starts. The last look before the start (`beforeStart`, :50-54) checks Offline only. A hold set by another lane during that time is not seen.
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: Is the gate's own check of the hold kept as well? → A: Yes, and widened to `--auto-usage`: the gate's check stops the run early (before a program check), the route's check is the last look. Two looks at the same hold, one code.
+- Q: Does a hold stop or pause the run? → A: Stop, as today for `cli.usage.extra_usage` (factory_run.cpp:1064): extra usage costs money and lasts 24 hours; the person starts again after it.
+- Q: Where does the command line find the login's usage state? → A: In the same folder the studio's Claude Code route uses for this login (`usageShareFolder`), through the same reader; the command line adds no new folder or setting.
+- Q: Is the refused song's attempt folder made? → A: Yes, as for other route refusals before a start: an attempt with state `refused` and the code, so the person sees which song was held; it is not "uncertain" and is never resent by itself.
+- Q: Does the hold check read any credential? → A: No. It reads only the usage state and notes, as the studio route; Claude Code's stored credentials are never read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A hold set during a batch stops the next song (Priority: P1)
@@ -84,6 +96,7 @@ TEST      gui.factory_run_page_hold (new), gate tier, offscreen (MG-4572 runner 
 - **FR-002**: A hold MUST refuse the song with its own code and message (nothing started) and stop the run; an unreadable state MUST count as a hold.
 - **FR-003**: The hold MUST be asked with `--auto-usage` and with typed figures alike.
 - **FR-004**: `factory run|rerun|interleave` on the command line MUST install the same hold as the studio's Run page.
+- **FR-007**: The gate's own check MUST stay and also run with `--auto-usage`; the refused song gets an attempt with state `refused` and the hold's code; the check reads no credential.
 - **FR-005**: Nothing refused is sent later by itself; no route or key switch.
 - **FR-006**: With no hold, records and sends MUST be as today.
 
