@@ -2246,6 +2246,14 @@ target_link_libraries(metrics_batch_check PRIVATE mg_core)
 mg_apply_flags(metrics_batch_check)
 add_test(NAME core.metrics_batch_units COMMAND mg_core_tests metrics_batch_check units)
 set_tests_properties(core.metrics_batch_units PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK" TIMEOUT 300)
+# MG-3044: the lead-lookup state of every listed song (mapped, missing, no_match, invalid, not_looked_up) and two planted
+# wrong reports (PF-1 no match shown as invalid, PF-2 missing counted as mapped).
+add_test(NAME core.metrics_batch_lead_states
+         COMMAND mg_core_tests metrics_batch_check lead_states "${CMAKE_CURRENT_BINARY_DIR}/mg3044_lead_states")
+set_tests_properties(core.metrics_batch_lead_states PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check lead_states: OK" TIMEOUT 300)
+add_test(NAME core.metrics_batch_lead_states_planted
+         COMMAND mg_core_tests metrics_batch_check lead_states_planted "${CMAKE_CURRENT_BINARY_DIR}/mg3044_lead_states_planted")
+set_tests_properties(core.metrics_batch_lead_states_planted PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check lead_states_planted: OK" TIMEOUT 300)
 # MG-2998: the per-metric coverage report of a batch (counts, failure condition, top reason; four planted reports).
 add_test(NAME backlog.mg_2998.ac01_eligible_missing_condition
          COMMAND mg_core_tests metrics_batch_check coverage-units "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_units")

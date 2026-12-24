@@ -11,6 +11,9 @@
 //   MG-2998 coverage report:
 //   mg_core_tests metrics_batch_check coverage-units <dir>    (five entries: three songs with chords, one without, one missing)
 //   mg_core_tests metrics_batch_check coverage-planted <dir>  (four planted reports, each rejected by validateCoverage)
+//   MG-3044 lead-lookup states:
+//   mg_core_tests metrics_batch_check lead_states <dir>          (songs A-F: mapped, missing, no_match, invalid x3; counts)
+//   mg_core_tests metrics_batch_check lead_states_planted <dir>  (the checker rejects PF-1 and PF-2)
 // A part-mode table (header column 5 is `part`) is checked by `table` too; its expect lines may name the window:
 // `<file cell><TAB><window><TAB><json>`.
 // expect.tsv lines: `<file cell><TAB><analyze --all JSON path>` for a scored row, or `<file cell><TAB>error: <reason>` for a
@@ -20,6 +23,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -559,6 +563,151 @@ void coveragePlanted(const std::string& dir) {
     if (!failures) std::printf("metrics_batch_check: OK coverage-planted (%d rejected)\n", rejected);
 }
 
+// ---------------------------------------------------------------- MG-3044 lead-lookup states
+
+struct LeadCase {
+    std::string file;
+    std::vector<std::pair<std::string, TrackRole>> tracks;  // name, role; every track sounds
+    std::string lead;                                       // the map value ("" = no map line)
+};
+
+const std::vector<LeadCase>& leadCases() {
+    static const std::vector<LeadCase> cases = {
+        {"A.mgproj", {{"Lead", TrackRole::Lead}, {"Bass", TrackRole::Bass}}, "Lead"},             // mapped
+        {"B.mgproj", {{"Lead", TrackRole::Lead}, {"Bass", TrackRole::Bass}}, ""},                 // missing
+        {"C.mgproj", {{"Lead", TrackRole::Lead}, {"Bass", TrackRole::Bass}}, "Vocal"},            // no_match
+        {"D.mgproj", {{"Lead", TrackRole::Lead}, {"Drums", TrackRole::Drums}}, "Drums"},          // invalid (drums)
+        {"E.mgproj", {{"Lead", TrackRole::Lead}, {"Bass", TrackRole::Bass}, {"Pad", TrackRole::Pad}}, "#9"},  // invalid (past the end)
+        {"F.mgproj", {{"Lead", TrackRole::Lead}, {"Lead", TrackRole::Lead}}, "Lead"},             // invalid (two share it)
+    };
+    return cases;
+}
+
+Composition leadSong(const LeadCase& lc) {
+    Composition c;
+    c.title = "MG-3044 " + lc.file;
+    c.timeMap = TimeMap(480);
+    c.timeMap.setTempo(0, 100.0);
+    int k = 0;
+    for (const auto& [name, role] : lc.tracks) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = name;
+        t.role = role;
+        t.channel = role == TrackRole::Drums ? 9 : k;
+        for (int i = 0; i < 16; ++i) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = Tick(i) * 480;
+            n.duration = 480;
+            n.pitch = role == TrackRole::Drums ? 36 + (i % 2) * 2 : 60 + ((i * 2 + k) % 12);
+            n.velocity = 90;
+            t.notes.push_back(n);
+        }
+        c.tracks.push_back(t);
+        ++k;
+    }
+    return c;
+}
+
+// The state the lookup should give, recomputed from the song and the map value alone.
+std::string expectedLeadState(const Composition& c, const std::string& value) {
+    if (value.empty()) return "";
+    auto sounding = [](const Track& t) { return !t.notes.empty() && t.role != TrackRole::Drums && t.role != TrackRole::Percussion; };
+    if (auto index = mg::analysis::leadTrackIndex(value)) return *index < c.tracks.size() && sounding(c.tracks[*index]) ? "mapped" : "invalid";
+    std::size_t named = 0;
+    const Track* one = nullptr;
+    for (const auto& t : c.tracks)
+        if (t.name == value) {
+            ++named;
+            one = &t;
+        }
+    if (named == 0) return "no_match";
+    return named == 1 && sounding(*one) ? "mapped" : "invalid";
+}
+
+std::vector<mg::analysis::BatchRow> leadRows(const std::string& dir, std::vector<Composition>& songs) {
+    std::filesystem::create_directories(dir);
+    std::vector<mg::analysis::BatchRow> rows;
+    for (const auto& lc : leadCases()) {
+        songs.push_back(leadSong(lc));
+        EXPECT(saveProject(dir + "/" + lc.file, songs.back()).ok(), "write " + lc.file);
+        rows.push_back(mg::analysis::scoreBatchEntry({lc.file, std::filesystem::path(dir) / lc.file}, lc.lead));
+    }
+    return rows;
+}
+
+// The checker: every row's state and status agree with the recomputed state, and the counts agree with the rows.
+int leadStateDefects(const std::vector<mg::analysis::BatchRow>& rows, const std::vector<Composition>& songs,
+                     const std::map<std::string, std::uint64_t>& counts) {
+    int defects = 0;
+    std::map<std::string, std::uint64_t> want;
+    for (std::size_t i = 0; i < rows.size() && i < songs.size(); ++i) {
+        const std::string expected = expectedLeadState(songs[i], leadCases()[i].lead);
+        const auto& r = rows[i];
+        if (r.leadState != expected) {
+            std::printf("  %s: state '%s', expected '%s'\n", r.file.c_str(), r.leadState.c_str(), expected.c_str());
+            ++defects;
+        }
+        const bool failed = expected == "no_match" || expected == "invalid";
+        if (failed != !r.ok() || (failed && r.status.rfind("error: melody-track: " + expected + ": ", 0) != 0)) {
+            std::printf("  %s: status '%s'\n", r.file.c_str(), r.status.c_str());
+            ++defects;
+        }
+        ++want[expected.empty() ? "missing" : expected];
+    }
+    for (const char* k : {"mapped", "missing", "no_match", "invalid", "not_looked_up"}) {
+        const auto got = counts.count(k) ? counts.at(k) : 0;
+        const auto exp = want.count(k) ? want.at(k) : 0;
+        if (got != exp) {
+            std::printf("  count %s: %llu, expected %llu\n", k, static_cast<unsigned long long>(got), static_cast<unsigned long long>(exp));
+            ++defects;
+        }
+    }
+    return defects;
+}
+
+void leadStates(const std::string& dir) {
+    std::vector<Composition> songs;
+    const auto rows = leadRows(dir, songs);
+    const char* want[] = {"mapped", "", "no_match", "invalid", "invalid", "invalid"};
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        EXPECT(rows[i].leadState == want[i], rows[i].file + ": state '" + rows[i].leadState + "', want '" + want[i] + "'");
+    EXPECT(rows[2].status.rfind("error: melody-track: no_match: ", 0) == 0, "C's status: " + rows[2].status);
+    EXPECT(rows[3].status.rfind("error: melody-track: invalid: ", 0) == 0, "D's status: " + rows[3].status);
+    EXPECT(rows[1].ok() && rows[1].leadTrack.empty(), "B is scored with the default line and an empty lead column");
+    // SC-001: the five songs A-E give 1 mapped, 1 missing, 1 no_match, 2 invalid.
+    const std::vector<mg::analysis::BatchRow> five(rows.begin(), rows.begin() + 5);
+    const auto counts = mg::analysis::leadStateCounts(five);
+    EXPECT(counts.at("mapped") == 1 && counts.at("missing") == 1 && counts.at("no_match") == 1 && counts.at("invalid") == 2 &&
+               counts.at("not_looked_up") == 0,
+           "the counts of A-E are 1, 1, 1, 2, 0");
+    EXPECT(leadStateDefects(rows, songs, mg::analysis::leadStateCounts(rows)) == 0, "the checker passes the real rows");
+    // a missing file is not looked up, with or without a lead value
+    const auto gone = mg::analysis::scoreBatchEntry({"gone.mgproj", std::filesystem::path(dir) / "gone.mgproj"}, "Lead");
+    EXPECT(!gone.ok() && gone.leadState == "not_looked_up", "a missing file: not_looked_up");
+    if (!failures) std::printf("metrics_batch_check lead_states: OK\n");
+}
+
+void leadStatesPlanted(const std::string& dir) {
+    std::vector<Composition> songs;
+    const auto rows = leadRows(dir, songs);
+    const auto counts = mg::analysis::leadStateCounts(rows);
+    EXPECT(leadStateDefects(rows, songs, counts) == 0, "the checker passes the real rows");
+    int rejected = 0;
+    auto pf1 = rows;  // PF-1: no match merged into invalid
+    pf1[2].leadState = "invalid";
+    pf1[2].status = "error: melody-track: invalid: " + pf1[2].status.substr(std::string("error: melody-track: no_match: ").size());
+    if (leadStateDefects(pf1, songs, mg::analysis::leadStateCounts(pf1)) > 0) ++rejected;
+    else fail("PF-1 (C shown as invalid) was accepted");
+    auto pf2 = counts;  // PF-2: missing merged into mapped
+    pf2["mapped"] += pf2["missing"];
+    pf2["missing"] = 0;
+    if (leadStateDefects(rows, songs, pf2) > 0) ++rejected;
+    else fail("PF-2 (B counted as mapped) was accepted");
+    if (!failures && rejected == 2) std::printf("metrics_batch_check lead_states_planted: OK\n");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
@@ -577,6 +726,10 @@ MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
         fixture(argv[2]);
     } else if (mode == "extract" && argc >= 4 && argc <= 6) {
         extract(argv[2], argv[3], argc > 4 ? argv[4] : "", argc > 5 ? argv[5] : "");
+    } else if (mode == "lead_states" && argc == 3) {  // MG-3044
+        leadStates(argv[2]);
+    } else if (mode == "lead_states_planted" && argc == 3) {
+        leadStatesPlanted(argv[2]);
     } else if (mode == "coverage-units" && argc == 3) {  // MG-2998
         coverageUnits(argv[2]);
         if (!failures) std::printf("metrics_batch_check: OK coverage-units\n");
@@ -584,7 +737,8 @@ MG_TEST_MAIN_ARGS(metrics_batch_check, int argc, char** argv) {
         coveragePlanted(argv[2]);
     } else {
         std::printf("usage: metrics_batch_check units | table <table.tsv> <expect.tsv> | index <song> [<track name>] | part-units |"
-                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>] | coverage-units <dir> | coverage-planted <dir>\n");
+                    " fixture <dir> | extract <song> <dir> [<map>|-] [<bars>] | coverage-units <dir> | coverage-planted <dir> |"
+                    " lead_states <dir> | lead_states_planted <dir>\n");
         return 2;
     }
     if (failures) {

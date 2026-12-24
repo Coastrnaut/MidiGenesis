@@ -5,7 +5,8 @@
 #   B3 refusals: no --all, no --list, --jobs 0 and 17 (2); missing list (3); empty list, duplicate entry, map entry not in
 #      the list, map entry twice (5); existing table without --overwrite (7, table unchanged); --overwrite replaces it;
 #   B5 a lead map value `#N` selects the track at index N (equal to --melody-track on that track);
-#   B4 the summary counts rows, scored and failed rows and names the scorer digest; no output holds the work folder path.
+#   B4 the summary counts rows, scored and failed rows and names the scorer digest; no output holds the work folder path;
+#      MG-3044: with a lead map it counts the lead-lookup states (lead_states), without one it has none.
 #   MG-3708 part mode (synthetic songs written by metrics_batch_check fixture, plus two MIDI fixtures):
 #   B6 `--part drums` rows equal `analyze --all` on the drum-part extract saved as a project; a song without drums fails;
 #   B7 `--window-bars 4 --drum-map` rows equal analyze on each window extract; a song shorter than a window fails;
@@ -114,6 +115,17 @@ string(LENGTH "${_scorer}" _len)
 if(_e OR NOT _len EQUAL 64)
     fail("B4 summary scorer_sha256 '${_scorer}'")
 endif()
+# MG-3044 (B4): the lead-lookup states with the map: 2 mapped, 1 no_match, 2 not looked up (missing.mid, broken.mid),
+# 5 missing, 0 invalid, adding up to the 10 rows.
+foreach(_k mapped=2 missing=5 no_match=1 invalid=0 not_looked_up=2)
+    string(REPLACE "=" ";" _p "${_k}")
+    list(GET _p 0 _key)
+    list(GET _p 1 _want)
+    string(JSON _got ERROR_VARIABLE _e GET "${_out}" result lead_states ${_key})
+    if(_e OR NOT _got EQUAL _want)
+        fail("B4 lead_states ${_key}: '${_got}' (want ${_want})")
+    endif()
+endforeach()
 file(TO_CMAKE_PATH "${WORK}" _workPath)
 foreach(_text "${_out}")
     string(FIND "${_text}" "${_workPath}" _at)
@@ -127,6 +139,9 @@ if(NOT _cr EQUAL 0)
     fail("B1 the table differs from analyze --all")
 endif()
 file(READ "${WORK}/t1.tsv" _t1)
+if(NOT _t1 MATCHES "\terror: melody-track: no_match: ")
+    fail("B4 the NO_SUCH_TRACK row's status does not start with error: melody-track: no_match:")
+endif()
 string(FIND "${_t1}" "${_workPath}" _at)
 if(NOT _at EQUAL -1)
     fail("B4 the table holds the work folder path")
@@ -426,6 +441,11 @@ string(TIMESTAMP _p1 "%s%f")
 string(JSON _none ERROR_VARIABLE _absent GET "${_out}" result coverage)
 if(NOT _absent)
     fail("B10 a run without --coverage names a coverage file")
+endif()
+studio(_rc _out --list list.tsv --all --out c4.tsv)
+string(JSON _none ERROR_VARIABLE _absent GET "${_out}" result lead_states)
+if(NOT _absent)
+    fail("B4 a run without --lead-lane-from has lead_states (MG-3044)")
 endif()
 math(EXPR _with "(${_c1} - ${_c0}) / 1000")
 math(EXPR _without "(${_p1} - ${_p0}) / 1000")
