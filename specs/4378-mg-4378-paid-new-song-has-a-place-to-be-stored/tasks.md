@@ -44,8 +44,8 @@
 - [ ] T010 [US2] Tests in tests/gui/test_ai_answer_in_ai_song.cpp: actions (three actions, stand-in model and offline engine; Vary with three alternatives: three requests, no row "interrupted"). In
   tests/core_standalone/mg4378_proposal_in_ai_song_check.cpp: an action and a Vary job that no person started (no step given): reason in words, answer among the refused answers, row not interrupted, requests unchanged after Continue
 - [ ] T011 [US2] The person's step from the window to the store: include/midigenesis/orchestration/contextual_actions.h, include/midigenesis/orchestration/variant_jobs.h, src/orchestration/contextual_actions.cpp, src/orchestration/variants/variant_jobs.cpp, src/gui/context_action_dialog.cpp,
-  src/gui/context_ai_actions.cpp, src/gui/variant_generation_panel.cpp (FR-005)
-- [ ] T012 [US2] A refusal by the song is kept as a refused answer in src/orchestration/contextual_actions.cpp and as a result row plus a kept answer in src/orchestration/variants/variant_jobs.cpp; codes `ws.store.*`, `ws.blob.*`, `ws.id.*` stop as today (FR-006)
+  src/gui/variant_generation_panel.cpp (FR-005)
+- [ ] T012 [US2] A refusal by the song is kept as a refused answer in src/orchestration/contextual_actions.cpp and as a result row plus a kept answer in src/orchestration/variants/variant_jobs.cpp; codes `ws.store.*`, `ws.blob.*`, `ws.id.*` and `ws.service.read_only` stop as today (FR-006)
 
 ## Phase 6: User Story 3 - The command says it before it costs anything (P1)
 
@@ -62,7 +62,7 @@
 
 - [ ] T018 [P] docs/guides/ai-composer.md: AI steps in a song that the AI made (FR-011)
 - [ ] T019 [P] docs/cli/README.md: when song create refuses and the ways on; `--plan-out` at review; the generated command list when its text changed (FR-011)
-- [ ] T020 Register backlog.mg_4378.ac01 to ac03 in tests/qt/CMakeLists.txt and tests/cli/CMakeLists.txt
+- [ ] T020 Register backlog.mg_4378.ac01 and ac03 in tests/qt/CMakeLists.txt (window) and ac02 in tests/merge_faults_r7.cmake (the rule)
 - [ ] T021 Planted faults, each seen red in exactly the check that spec.md names: the step left out for the session; the step left out for the actions; the exception for the whole line; the mark taken from the line's name; the
   rule off for agents; the proposal stored on the main line; Vary's early return; the check of song create after the plan; the plan file only behind generate; a second request after a refusal
 - [ ] T022 Targeted run: `^(core\.chart_project|ws\.mg4378_proposal_in_ai_song|ws\.mg4109_draft_together.*|test_ai_answer_in_ai_song|test_ai_song_flow.*|test_composer_session.*|test_context_ai_actions|test_variant_generation_panel|cli\.r6_studio_song|cli\.studio_song_launch|backlog\.mg_4378\.ac0[1-3])$`

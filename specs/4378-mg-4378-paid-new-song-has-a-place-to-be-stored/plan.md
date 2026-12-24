@@ -46,17 +46,17 @@ After the design: no change, no violation.
 1. **Proposal of a step** (`include/midigenesis/workspace/workbench_bridge.h`, `src/workspace/workbench_bridge.cpp`): `saveCandidate` gets an optional last argument
    `PersonsStep{ws::Actor person; std::string id;}`. With it the line and its version are stored by a form of `commitOnNewBranch` that writes the line as the person's own
    (MG-4447's `runId` of `writeBranch`) and the version as the agent's, with `ChangeRequest::ownRun` = the step's id, in one transaction. Without it: today's code.
-   An empty leftover line is used again only when it carries the same mark, else a new line is made.
+   An empty leftover line is never used again by a step: its mark is written only together with the line, so it can't carry one.
 2. **Service** (`include/midigenesis/workspace/service.h`, `src/workspace/service.cpp`): the form of `commitOnNewBranch` with the person and the step's id. It refuses a person who
    is not one in an interactive program (`ws.service.not_permitted`), as `createRunBranch` does. The rule in `prepare` is MG-4447's and is not touched.
 3. **Candidate store** (`candidate_store.h/.cpp`): `CandidateStoreOptions` gets the same optional step and hands it on.
 4. **Who gives the step**: `composer_session.cpp` at both places (the session's id, `ws::Actor::user()`); `contextual_actions.cpp` for the provider and the offline route (the action's id) and
    `variant_jobs.cpp` (the job's id). Both take the person from the window's request (`ContextActionRequest`, `VariantRunOptions`), not from the task's actor, because the
-   task's actor can't tell a program from a person. `context_action_dialog`, `context_ai_actions` and `variant_generation_panel` set it.
-5. **Refused all the same**: `contextual_actions.cpp`: when the song refuses an answer (every code but those of the store itself: `ws.store.*`, `ws.blob.*`, `ws.id.*`), it goes through `keepRefused` with the refusal's code and
+   task's actor can't tell a program from a person. `context_action_dialog` and `variant_generation_panel` set it (`context_ai_actions` only opens the dialog).
+5. **Refused all the same**: `contextual_actions.cpp`: when the song refuses an answer (every code but those of the store itself: `ws.store.*`, `ws.blob.*`, `ws.id.*` and `ws.service.read_only`; one function, `isStoringTrouble`), it goes through `keepRefused` with the refusal's code and
    sentence, and the next alternative goes on. A store error stops as today. `variant_jobs.cpp` `finish`: the same refusal becomes a result row (Refused, code, words, requests and
    tokens counted) and a kept refused answer, instead of returning before the row is written.
-6. **song create** (`src/cli/studio/studio_song.cpp`): `chartproj::holdsAiNotes(score)` (new, `chart_project.h/.cpp`, the first half of `checkAiChartNotes`). After the flow record is read
+6. **song create** (`src/cli/studio/studio_song.cpp`): `chartproj::holdsAiNotes(score)` (new, `chart_project.h/.cpp`: the song names an AI as its writer, because a compile drops that name and is refused for it even when no note names a chart line). After the flow record is read
    and before `createBranch`: the start version is the draft's head when the flow exists, else the head of `--branch`. When it holds AI notes and (a provider is given, the plan step isn't
    reached and the call goes past brief) or (generate isn't reached and the call goes to it): refuse. Reading the draft comes first, the new branch after. The plan file is written at review
    already when `--until review` is given. `studio_core.cpp`: `ws.service.ai_notes_protected` ends with exit 7 (today 3, the default of unknown codes).
@@ -87,11 +87,11 @@ specs/4378-mg-4378-paid-new-song-has-a-place-to-be-stored/
 ```text
 include/midigenesis/workspace/{service,workbench_bridge,chart_project}.h   src/workspace/ (the same three)
 include/midigenesis/orchestration/{candidate_store,contextual_actions,variant_jobs}.h   src/orchestration/ (candidates/, variants/)
-src/gui/{composer_session,context_action_dialog,context_ai_actions,variant_generation_panel}.cpp
+src/gui/{composer_session,context_action_dialog,variant_generation_panel,document,mgl_editor}.cpp
 src/cli/studio/{studio_song,studio_core}.cpp
 tests/core_standalone/mg4378_proposal_in_ai_song_check.cpp (new)
 tests/gui/test_ai_answer_in_ai_song.cpp (new)
-tests/cli/studio/song/song_flow_check.cpp
+tests/cli/studio/song/{song_cli_check,song_launch_check}.cpp
 docs/guides/ai-composer.md   docs/cli/README.md
 ```
 
