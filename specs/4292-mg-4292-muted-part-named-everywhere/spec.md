@@ -90,6 +90,8 @@ muted part.
 An assistant exports through MCP `export.midi`, `export.musicxml` or `song.export`. The reply has a new field
 `muted_parts`; every field it had before is unchanged.
 
+**Why this priority**: an assistant's reply is the only place the person can read it.
+
 **Independent Test**: call each tool on a project whose song has a muted part.
 
 **Acceptance Scenarios**:
@@ -106,6 +108,10 @@ An assistant exports through MCP `export.midi`, `export.musicxml` or `song.expor
 prints the `muted_part:` line before its `wrote` line. The commands of `midigenesis` that change or show an existing song
 and write it as MIDI do the same: `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`,
 `song-from-source` and `av`.
+
+**Why this priority**: an assistant's reply is the only place the person can read it.
+
+**Independent Test**: run each command over a project with a muted part and read its output.
 
 **Acceptance Scenarios**:
 

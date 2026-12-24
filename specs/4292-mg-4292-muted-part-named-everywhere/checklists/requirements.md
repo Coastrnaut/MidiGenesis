@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md names commands, fields and window texts only; the code places stand in research.md.
 - [x] Focused on user value and business needs -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): spec.md:16-18 and 47: a part plays in the file although it is muted, and nothing says so.
 - [x] Written for non-technical stakeholders -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): The four stories (spec.md:41-118) are in the words of a person who exports.
-- [ ] All mandatory sections completed
+- [ ] All mandatory sections completed -> wrong, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): US3 lacked "Why this priority", US4 that and an Independent Test; added as SS wrote them; open for a second look
 
 ## Requirement Completeness
 
@@ -27,7 +27,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-002 US1, FR-003 US2 and US3, FR-004 US2/1, FR-005 US3/2, FR-006 US3/1, FR-007 US1/4 and US3/3, FR-008 US2/3.
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Window, commands, assistant, the rest (spec.md:41-118).
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): four of five tests passed in gate 1; backlog.mg_4292.ws_album_export (US2 AC4) not in the log, so 1 of the 22 paths of SC-001 has no run
 - [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): As the first box.
 
 ## Notes
