@@ -89,7 +89,14 @@ bool refused(WorkspaceService& s, DocumentBridge& person, const std::string& ver
     const bool ok = !r.ok() && r.error().code == code && (part.empty() || r.error().message.find(part) != std::string::npos) &&
                     stored(s) == before && s.snapshot("main")->token.str() == head;
     if (!ok) {
-        if (r.ok()) std::fprintf(stderr, "revert of %s unexpectedly stored %s\n", version.c_str(), r->commit.revision.str().c_str());
+        if (r.ok()) {
+            std::fprintf(stderr, "revert of %s unexpectedly stored %s\n", version.c_str(), r->commit.revision.str().c_str());
+            auto locks = regionLocksOf(person.score());
+            std::fprintf(stderr, "  region locks now: %d\n", locks.ok() ? static_cast<int>(locks->size()) : -1);
+            for (const auto& t : person.score().tracks)
+                if (t.name == "Bass" && t.notes.size() > 6)
+                    std::fprintf(stderr, "  bass note 7 start %lld\n", static_cast<long long>(t.notes[6].start));
+        }
         else std::fprintf(stderr, "revert of %s: %s %s (wanted %s %s)\n", version.c_str(), r.error().code.c_str(), r.error().message.c_str(),
                           code.c_str(), part.c_str());
     }
