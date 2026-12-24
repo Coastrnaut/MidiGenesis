@@ -11,15 +11,15 @@ Limits: `motifSearchLimits` :225 and `motifSearchReportJson(song, report, true)`
 
 | Item | Code | Registered test (labels) | Status |
 |------|------|--------------------------|--------|
-| FR-001 changed bars and notes (added, removed, modified) | change_localization.cpp:49-110 | backlog.r8_143.ac01 (tier_gate), cli.localize_change_mg2416 | met |
-| FR-002 per-bar before/after/change, ranked | :112-140 | backlog.r8_143.ac04 | met |
-| FR-003 regions at the threshold, merged | :142-150 | backlog.r8_143.ac05 | met |
-| FR-004 finding status stable/changed/new/gone | :152-172 | backlog.r8_143.ac06 | met |
+| FR-001 changed bars and notes (added, removed, modified) | change_localization.cpp:62-124 | backlog.r8_143.ac01 (tier_gate), cli.localize_change_mg2416 | met |
+| FR-002 per-bar before/after/change, ranked | :98-132 | backlog.r8_143.ac04 | met |
+| FR-003 regions at the threshold, merged | :134-142 | backlog.r8_143.ac05 | met |
+| FR-004 finding status stable/changed/new/gone | :144-171 | backlog.r8_143.ac06 | met |
 | FR-005 opt-in limits; hit bar and tick ranges | :225-262 | backlog.r8_143.ac02, ac03 | met |
 | FR-006 inputs and song-level values unchanged | read-only; ac04 compares the input JSON | backlog.r8_143.ac04 | met |
 | FR-007 stored motif reports replay unchanged | default route is the MG-687 function | backlog.r8_143.ac02 | met |
 | FR-008 studio surfaces | GUI split (spec Notes) | none | split |
-| FR-009 errors | :52-56 | backlog.r8_143.ac04, cli.localize_change_mg2416 | met |
+| FR-009 errors | :52-56 (errors of localizeMetric pass through) | backlog.r8_143.ac04, cli.localize_change_mg2416 | met |
 | SC-008 200 bars under 1 s | timed in ac01 | backlog.r8_143.ac01 | met |
 
 ```

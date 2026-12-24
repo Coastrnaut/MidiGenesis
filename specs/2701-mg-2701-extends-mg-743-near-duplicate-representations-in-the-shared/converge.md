@@ -10,11 +10,11 @@ Entry points (no binary entry point): src/analysis/near_duplicates.cpp `groupIde
 
 | Item | Code | Registered test (labels) | Status |
 |------|------|--------------------------|--------|
-| FR-001 identical notes grouped, ties apart | :50-80 | backlog.r8_428.ac01, ac02 (tier_gate) | met |
-| FR-002 suppression walk, top kept | :88-125 | backlog.r8_428.ac03 | met |
+| FR-001 identical notes grouped, ties apart | :50-71 | backlog.r8_428.ac01, ac02 (tier_gate) | met |
+| FR-002 suppression walk, top kept | :88-123 | backlog.r8_428.ac03 | met |
 | FR-003 copies and flag-rate table | not built | none | open |
-| FR-004 section pairs, unknown, never "copy" | :144-200 | backlog.r8_428.ac05 | met |
-| FR-005 verse-repeat flag with threshold | :178 | backlog.r8_428.ac06 | met |
+| FR-004 section pairs, unknown, never "copy" | :144-180, text :182 | backlog.r8_428.ac05 | met |
+| FR-005 verse-repeat flag with threshold | :176 | backlog.r8_428.ac06 | met |
 | FR-006 per-representation goldens | not built | none | open |
 | FR-007 read-only; MG-743 functions unchanged | module apart | core.r6_simrepr_* green (test-b1.log) | met |
 | FR-008 no registry row | none added | (by reading) | met |
