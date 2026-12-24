@@ -46,3 +46,9 @@ T003 ‖ T004 (different files).
 ## Strategy
 
 MVP: US1. 10 tasks (US1 5, US2 1). About 1.5 h; no split.
+
+## Phase 6: Convergence
+
+- [ ] T011 Add `ProviderResponse::refused` and set it in `ModelPlanProvider::complete`, `ProviderChain::complete` and `OpenAiCompatibleProvider::complete` from the refusal stop reason or failure kind per FR-001 (missing)
+- [ ] T012 Return `plan.refused` from `requestPlan` on a refusal with no repair turn, and stop `planWithFallback` and `planWithStructuredFallback` from making an offline plan after it (the studio's "Plan with local LLM / Claude and compose" routes, mainwindow.cpp:2367 and :2286) per FR-002, FR-004 (contradicts)
+- [ ] T013 Write `tests/core_standalone/mg1370_refusal_stop_check.cpp` with the three refusal shapes, the repair case and PF-1..PF-3, and register `backlog.cap_0084.ac01_stop_song_api_refusal_stop_reason` plus the alias names of T008 in tests/privacy_provider_r7.cmake per FR-003, FR-006, SC-001..SC-003 (missing)
