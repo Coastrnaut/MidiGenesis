@@ -68,3 +68,9 @@ T005 (GUI file) runs beside T002 to T004 (core file).
 ## Implementation strategy
 
 All tests first, one red run, then the three fixes in one change of `finishAsync`, since they share its branches.
+
+Note (2026-12-23, group 2): read against the code copy at 50da34ec22: T017 (src/workspace/autosave.cpp finishAsync, the
+combinedLabel of the refused steps and the first newer one), T019 (tests/core_standalone/mg4265_newer_edits_check.cpp
+arrivedRestStaysKept), T020 (confirmArrived keeps `kept_` for what is left), T021 (P26 in planted-4132-4265-2.patch) and T022
+(docs/guides/professional.md:166) are written. T014-T021 boxes stay open until the joint build and its run (T014, T015 with
+MG_PLANT), then converge.md is renewed with the 5b table (T016).
