@@ -20,7 +20,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 [P] The user guide's Claude keys paragraph (docs/guides/) says what the ring governs and where the studio's budget is set (promise text, A8, backlog.mg_4535.ac01)
+- [ ] T007 [P] docs/cli/README.md:3889 (`studio keys import` row) and its command catalog entry: no key text is shown, "masked last 4 at most" removed (spec FR-008); new CI docs test `docs.mg_4535_keys_text`
+- [ ] T007a The window's clock seam (plan Design 2): optional `now` in src/gui/keys_panel.h; `backlog.mg_4535.ac01` covers a time before and after the stop date
 - [ ] T008 Run `backlog.mg_4535.*`, `backlog.mg_4060.*`, the keys CLI checks and the key ring core test; no change in caps or sends (FR-006)
 
 ## Dependencies

@@ -25,10 +25,22 @@ isolated credential prefix).
    include/midigenesis/ai/key_ring.h: returns the facts (combined cap line "for the lanes that use the key ring", "stopped since" or "stops at", empty ring)
    as a small struct; the panel renders it with `tr()` and adds "The studio's own sends use the Claude account key and the budget in Provider studio > Cost
    and budget."
-2. The stop date is parsed from `kKeyRingHardStopText` (EST) once; the panel passes `QDateTime::currentDateTime()`; tests pass fixed times.
+2. Clock seam (new; KeysPanel takes no clock today, src/gui/keys_panel.h:27): the constructor gains an optional `std::function<QDateTime()> now` (default
+   `QDateTime::currentDateTime`). The stop date is parsed from `kKeyRingHardStopText` (EST) once. `backlog.mg_4535.ac01` builds the panel with a time before the
+   stop ("stops at") and one after it ("stopped since"). `setHardStop` of a session (key_ring.h:211) is not used for the window.
 3. `studio keys import`: remove `r["masked"]` and `maskedLast4`; drop `masked` from the JSON schema near :505; the result's `imported` rows hold `line`,
    `label`, `cap_usd`.
 4. The keys CLI check scans every `studio keys` command's output and the ledger for any 4-character window of each fixture key (extends :619).
+
+5. Public page: docs/cli/README.md:3889 (the `studio keys import` row) loses "masked last 4 at most"; the command catalog entry is regenerated from the
+   command's description; `docs.mg_4535_keys_text` (new, CI docs) checks both.
+
+## Code places (from the spec's gap)
+
+The window: src/gui/keys_panel.cpp:106-136 (summary :130-135), opened from src/gui/provider_studio.cpp:208-221; the date `kKeyRingHardStopText`
+(include/midigenesis/ai/key_ring.h:40). The ring's credential source `makeKeyRingCredentialSource` (src/qt/key_ring_vault.cpp:54), called only by tests and
+real_validation.cpp:3271 and :6980; `connectCredentialSource` (:63) has no caller. The masked field: src/cli/studio/studio_keys.cpp:308 and :390. Tests: the
+masked assertion at tests/cli/studio/keys/keys_cli_check.cpp:559 and the output scan at :619.
 
 ## Same place, other ids
 
@@ -42,7 +54,8 @@ src/gui/keys_panel.cpp                                                summary se
 src/cli/studio/studio_keys.cpp                                        masked field removed, schema
 tests/gui/claude_key_routes_check.cpp, tests/qt/CMakeLists.txt        keysPanelSaysWhatGoverns, backlog.mg_4535.ac01
 tests/cli/studio/keys/keys_cli_check.cpp (+ its CMake)                masked inverted, backlog.mg_4535.ac02
-docs/guides/ (the Claude keys paragraph)                              promise text
+docs/cli/README.md:3889 and the command catalog entry                README row of spec FR-008
+src/gui/keys_panel.h                                                  clock seam
 ```
 
 ## Complexity Tracking
