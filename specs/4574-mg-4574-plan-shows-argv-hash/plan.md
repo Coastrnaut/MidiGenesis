@@ -32,6 +32,9 @@ The command line is built by `buildCliArgs` (src/ai/provider/claude_cli_args.cpp
 src/qt/claude_cli_provider.cpp:17-23 and :168. The last check is `makeFactoryTransmitCheck` (src/qt/factory_cli_route.cpp:132-139). The label's `flags` reads
 `flags_sha256` (factory_run.cpp:1779), which `CliRoute::identity` (factory_cli_route.cpp:122-127) never fills. A model alias is passed unchanged as the model
 argument (factory_cli_route.cpp:58, `allowModelAlias`); its resolution is MG-3909's boundary check (factory_run.cpp:997-1000), out of scope.
+Planted input for `cli.factory_argv_mismatch`: a test-only change in the fake program's route (only with `--fake-claude`, never in the product route)
+adds one argument after consent. A help without `--effort` cannot be used: it is refused earlier with `factory.cli_effort_unavailable`
+(src/qt/factory_cli_route.cpp:158-161), and a flag missing after an update gives `cli.flags_missing` (docs/cli/README.md:747-752).
 The mismatch pause and the old-plan refusal exit 4, as `consent.stale` and `factory.plan_changed` (docs/cli/README.md:1018).
 
 ## Design
