@@ -33,17 +33,19 @@ struct Out {
     int code = -1;
     QString out;
 };
+QStringList usageEnv;  // added to every invocation (the mismatch mode's planted usage report)
 Out run(const QStringList& args, const QStringList& addEnv = {}) {
     QProcess p;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_BEDROCK_BASE_URL",
                           "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
                           "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "FAKE_CLAUDE_HELP",
-                          "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_FIXTURE"})
+                          "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_ONCE",
+                          "FAKE_CLAUDE_USAGE_DELAY_MS", "FAKE_CLAUDE_COUNT", "MG_TEST_USAGE_SHARE_DIR"})
         env.remove(QString::fromLatin1(k));
     env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));
     env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
-    for (const QString& kv : addEnv) env.insert(kv.section('=', 0, 0), kv.section('=', 1));
+    for (const QString& kv : usageEnv + addEnv) env.insert(kv.section('=', 0, 0), kv.section('=', 1));
     p.setProcessEnvironment(env);
     p.start(QStringLiteral(MG_WS_EXE), args);
     if (!p.waitForFinished(120000)) {
@@ -112,7 +114,8 @@ int modePlan(const QString& d) {
     write(d + "/pool.json", kPool);
     write(d + "/high.json", arm("cli", "high").toUtf8());
     write(d + "/medium.json", arm("cli", "medium").toUtf8());
-    write(d + "/mock.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock-a","max_tokens":8192})");
+    write(d + "/mock.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"script.json"})");
+    write(d + "/script.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
     const Out high = run({"factory", "plan", "--arm", d + "/high.json", "--pool", d + "/pool.json", "--run", d + "/high"});
     const QString h1 = cellArgv(high.out, 1), h2 = cellArgv(high.out, 2);
     check(high.code == 0 && h1.size() == 64 && h2.size() == 64, "plan: each cell line shows argv_sha256 <64 hex>:\n" + high.out.toStdString());
@@ -143,29 +146,40 @@ int modePlan(const QString& d) {
 
 int modeMismatch(const QString& d) {
     const QString fake = QStringLiteral(MG_FAKE_CLAUDE);
-    write(d + "/pool.json", kPool);
+    write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},{"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
+    // the route opens stream.jsonl right after the program starts: no such file means the program never started for that cell
+    auto started = [&](const QString& run, int cell) { return QFile::exists(QStringLiteral("%1/cells/00%2/attempt-1/stream.jsonl").arg(run).arg(cell)); };
     write(d + "/arm.json", arm("cli", "high").toUtf8());
     const QString r = d + "/run";
-    const Out plan = run({"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r});
+    const Out plan = run({"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--auto-usage"});
     const QString h1 = cellArgv(plan.out, 1);
     check(plan.code == 0 && run({"factory", "consent", "--run", r, "--plan-sha256", planSha(plan.out)}).code == 0, "plan and consent");
-    check(run({"factory", "usage", "--run", r, "--five-hour", "10", "--weekly", "20"}).code == 0, "reading");
     const QString rec = d + "/fake-record.json";
-    const QStringList args = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--fake-claude", fake};
-    for (int i = 0; i < 2; ++i) {  // the second time: kill and run again gives the same
+    // the usage is read from the fake's planted report before each send (no shared reading, so every read is fresh)
+    write(d + "/usage.txt", "Usage\nCurrent session: 10% used\nresets 3pm\nCurrent week (all models): 20% used\n");
+    QDir().mkpath(d + "/home");
+    usageEnv = {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/usage.txt", "MG_TEST_USAGE_LOCK_DIR=" + d + "/home", "MG_FACTORY_USAGE_RETRY_MS=50",
+                "HOME=" + d + "/home", "USERPROFILE=" + d + "/home"};
+    const QStringList args = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--fake-claude", fake,
+                              "--auto-usage", "--jobs", "1"};
+    for (int i = 0; i < 2; ++i) {  // the second time: kill and run again gives the same (for the next cell; a refused one waits for rerun)
         const Out m = run(QStringList(args) << "--fake-extra-arg" << "--planted-extra", {"FAKE_CLAUDE_RECORD=" + rec});
+        const QString planned = i == 0 ? h1 : cellArgv(plan.out, 2);
         check(m.code == 4 && m.out.contains("factory.argv_mismatch") &&
-                  m.out.contains("cell 1: the command line differs from the approved plan (planned " + h1 + ", now ") &&
+                  m.out.contains(QStringLiteral("cell %1: the command line differs from the approved plan (planned ").arg(i + 1) + planned + ", now ") &&
                   m.out.contains("read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent"),
               "mismatch " + std::to_string(i + 1) + ": exit 4, factory.argv_mismatch, both hashes: exit " + std::to_string(m.code) + "\n" + m.out.toStdString());
-        check(!QFile::exists(rec), "mismatch: the fake program never started");
+        check(!started(r, i + 1) && !QDir(QStringLiteral("%1/cells/00%2/attempt-1").arg(r).arg(i + 2)).exists(),
+              "mismatch: the program never started for the cell, and no later cell was tried");
     }
-    // NOT: the same plan without the change sends cell 1, once
+    // NOT: the same plan without the change sends the next cell (3), once
     const Out ok = run(QStringList(args) << "--cap-cells" << "1", {"FAKE_CLAUDE_RECORD=" + rec});
-    check(QFile::exists(rec) && !QDir(r + "/cells/002/attempt-1").exists(), "NOT: without the change cell 1 is sent once:\n" + ok.out.toStdString());
+    check(started(r, 3) && !QDir(r + "/cells/003/attempt-2").exists() && !QDir(r + "/cells/001/attempt-2").exists(),
+          "NOT: without the change cell 3 is sent once:\n" + ok.out.toStdString());
     // An older cli plan (no argv_sha256) is refused before anything starts
     const QString o = d + "/old";
-    const Out p2 = run({"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", o});
+    const Out p2 = run({"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", o, "--auto-usage"});
     QJsonObject pin = QJsonDocument::fromJson(read(o + "/run.json")).object();
     QJsonArray cells = pin["cells"].toArray();
     for (int i = 0; i < cells.size(); ++i) {
@@ -176,11 +190,11 @@ int modeMismatch(const QString& d) {
     }
     pin["cells"] = cells;
     write(o + "/run.json", QJsonDocument(pin).toJson(QJsonDocument::Compact));
-    QFile::remove(rec);
-    const Out old = run({"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", o, "--fake-claude", fake}, {"FAKE_CLAUDE_RECORD=" + rec});
+    const Out old = run({"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", o, "--fake-claude", fake, "--auto-usage"},
+                        {"FAKE_CLAUDE_RECORD=" + rec});
     check(p2.code == 0 && old.code == 4 && old.out.contains("factory.plan_without_argv") &&
               old.out.contains("this run folder was planned before command lines were pinned; plan again in a new run folder; nothing was sent") &&
-              !QFile::exists(rec),
+              !QDir(o + "/cells/001/attempt-1").exists(),
           "old plan: factory.plan_without_argv, exit 4, nothing started: exit " + std::to_string(old.code) + "\n" + old.out.toStdString());
     return 0;
 }

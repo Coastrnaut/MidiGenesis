@@ -101,15 +101,14 @@ MG_TEST_MAIN_ARGS(factory_usage_headroom, int argc, char** argv) {
     check(plan.code == 0 && run(ws, {"factory", "consent", "--run", r, "--plan-sha256", planSha(plan.out)}).code == 0, "plan and consent");
     const QStringList args = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", r, "--fake-claude", fake, "--auto-usage"};
     int step = 0;
-    // One invocation whose first usage read answers `first` (the reading before the send) and every later one `then`; its own
-    // shared-reading folder, so no reading of an earlier step is reused.
+    // One invocation whose first usage read answers `first` (the reading before the send) and every later one `then`.
     auto stepEnv = [&](const QByteArray& first, const QByteArray& then) {
         ++step;
         const QString s = d + "/step" + QString::number(step);
         write(s + "/first.txt", first);
         write(s + "/then.txt", then);
-        QDir().mkpath(s + "/share");
-        return QStringList{"FAKE_CLAUDE_USAGE_ONCE=" + s + "/first.txt", "FAKE_CLAUDE_USAGE_FIXTURE=" + s + "/then.txt", "MG_TEST_USAGE_SHARE_DIR=" + s + "/share"};
+        // no shared reading (MG_TEST_USAGE_SHARE_DIR): a shared reading would serve the after-send read from the one before it
+        return QStringList{"FAKE_CLAUDE_USAGE_ONCE=" + s + "/first.txt", "FAKE_CLAUDE_USAGE_FIXTURE=" + s + "/then.txt"};
     };
     auto sent = [&](int cell, int attempt = 1) {
         return QFileInfo::exists(QStringLiteral("%1/cells/%2/attempt-%3").arg(r, QString::number(cell).rightJustified(3, '0'), QString::number(attempt)));
