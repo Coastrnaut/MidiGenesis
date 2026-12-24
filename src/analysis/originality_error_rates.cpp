@@ -27,8 +27,8 @@ Json wilsonIntervalJson(int count, int of) {
     j["count"] = static_cast<std::int64_t>(count);
     j["of"] = static_cast<std::int64_t>(of);
     j["rate"] = p;
-    j["low"] = std::max(0.0, centre - half);
-    j["high"] = std::min(1.0, centre + half);
+    j["low"] = std::clamp(centre - half, 0.0, p);   // rounding must not put the low end above the rate (0 of n)
+    j["high"] = std::clamp(centre + half, p, 1.0);  // nor the high end below it (n of n)
     j["level"] = 0.95;
     j["rule"] = "wilson";
     return j;
