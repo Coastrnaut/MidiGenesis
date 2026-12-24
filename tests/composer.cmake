@@ -16,6 +16,12 @@ target_link_libraries(composer_quickstart_check PRIVATE mg_core)
 mg_apply_flags(composer_quickstart_check)
 add_test(NAME core.composer_quickstart COMMAND mg_core_tests composer_quickstart_check)
 set_tests_properties(core.composer_quickstart PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
+# MG-2777 ac03/ac06: a POSIX song location is accepted: proven on Linux and macOS CI; on Windows the same check proves a
+# POSIX path is still refused there.
+foreach(_ac ac03 ac06)
+  add_test(NAME backlog.r8_504.${_ac} COMMAND mg_core_tests composer_quickstart_check)
+  set_tests_properties(backlog.r8_504.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "composer_quickstart_check: OK" TIMEOUT 300)
+endforeach()
 
 # MG-449: prompt templates (schema refusals, hidden-character / override / artist tables, every built-in template
 # renders a valid brief equal to its preview, typed-value refusals, catalogue properties).

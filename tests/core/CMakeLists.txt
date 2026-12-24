@@ -2546,7 +2546,15 @@ foreach(_r7seam r7_platform_seam_check r7_campaign_identity_check)
   mg_apply_flags(${_r7seam})
 endforeach()
 add_test(NAME core.r7_platform_seam COMMAND mg_core_tests r7_platform_seam_check)
-set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300)
+set_tests_properties(core.r7_platform_seam PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300 RESOURCE_LOCK r7_platform_seam)
+# MG-2777: the ledger's test names over the seam check (one fixed lock name and folder, so never at the same time).
+# ac01/ac04 macOS seam bodies (memory, load, processor name, file lock): proven on macOS CI; Windows and Linux run the
+# same check on their own bodies. ac02/ac05 SQLite special names refused by the no-follow open: proven on macOS CI,
+# the same refusal checked on every platform.
+foreach(_ac ac01 ac02 ac04 ac05)
+  add_test(NAME backlog.r8_504.${_ac} COMMAND mg_core_tests r7_platform_seam_check)
+  set_tests_properties(backlog.r8_504.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "r7_platform_seam_check: OK" TIMEOUT 300 RESOURCE_LOCK r7_platform_seam)
+endforeach()
 # MG-5233: off Windows the named process lock lies in one folder per user, whatever TMPDIR says (Windows: a mutex without a folder).
 if(NOT WIN32)
   mg_test_program(mg_core_tests posix_lock_folder_check core_standalone/posix_lock_folder_check.cpp)
