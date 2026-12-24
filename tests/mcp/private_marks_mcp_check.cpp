@@ -75,6 +75,7 @@ std::string textOf(const Json& r) { return r["result"]["content"].isArray() && !
 bool refused(const Json& r) { return r["result"]["isError"].asBool() && textOf(r) == kRefused && !r["result"].contains("structuredContent"); }
 
 bool store(const std::string& dir, const mg::Composition& c) {
+    if (!QDir().mkpath(QString::fromStdString(dir))) return false;
     auto opened = ws::openWorkspaceDirectory(dir, "test-private-mcp");
     if (!opened.ok() || opened->readOnly) return false;
     auto made = ws::WorkspaceService::create(*opened->store, "Voliere");
@@ -93,6 +94,7 @@ bool change(const std::string& dir, bool mark) {
     auto svc = ws::WorkspaceService::open(*opened->store);
     if (!svc.ok()) return false;
     ws::PrivateMarksChange c;
+    c.branch = "main";
     if (mark) c.add = pc::trackMark(svc->snapshot("main").value().envelope.score, 2);
     else
         for (const auto& m : svc->presentPrivateMarks().marks.marks) c.remove.push_back(m.id);

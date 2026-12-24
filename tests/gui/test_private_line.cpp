@@ -2,6 +2,7 @@
 // button, for each state of the marks, without a click, also after a mark was set in another window of the same song. Offscreen,
 // original music, no provider, no network.
 #include "mg_test_main.h"
+#include <QAccessible>
 #include <QApplication>
 #include <QLabel>
 #include <QPushButton>
@@ -125,7 +126,9 @@ void TestPrivateLine::every_place() {
             // Nobody clicks: the line follows by itself.
             QTRY_VERIFY2_WITH_TIMEOUT(line->text().startsWith(QString::fromUtf8(state.words)),
                                       qPrintable(QString::fromUtf8(p.name) + ", " + state.name + ": " + line->text()), 8000);
-            QCOMPARE(line->accessibleName(), line->text());
+            auto* read = QAccessible::queryAccessibleInterface(line);
+            QVERIFY2(read, p.name);
+            QCOMPARE(read->text(QAccessible::Name), line->text());
         }
     }
 

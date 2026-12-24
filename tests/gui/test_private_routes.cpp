@@ -17,6 +17,7 @@
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QElapsedTimer>
+#include <QSettings>
 #include <QTimer>
 #include <QtTest>
 #include <map>
@@ -27,6 +28,8 @@
 #include "../qt/claude_cli_test_util.h"
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
+#include "ai_new_song_window.h"
+#include "brief_panel.h"
 #include "ai_connection_wiring.h"
 #include "ai_song_flow.h"
 #include "ai_verb_panel.h"
@@ -106,6 +109,10 @@ public:
     int calls() const {
         std::lock_guard<std::mutex> l(m_);
         return calls_;
+    }
+    std::string text() const {
+        std::lock_guard<std::mutex> l(m_);
+        return text_;
     }
 
 private:
@@ -202,6 +209,17 @@ struct Studio {
         watch.start(20);
         return done;
     }
+    // What the person enters in the Provider studio before a paid request: a cost limit and the model's prices.
+    void setLimits() {
+        QSettings f(d.filePath("settings.ini"), QSettings::IniFormat);
+        qt::StudioProviderPrefs limits = qt::loadStudioProviderPrefs(f);
+        limits.budgetMaxCost = 5.0;
+        limits.priceModel = qt::loadProviderSettings(f).claudeModel;
+        limits.inputPerMTok = 10.0;
+        limits.outputPerMTok = 50.0;
+        qt::saveStudioProviderPrefs(f, limits);
+        f.sync();
+    }
     ws::WorkspaceService& song() { return *w->document()->workspaceService(); }
     bool set(const Composition& c) {
         QString why;
@@ -263,6 +281,7 @@ private slots:
     void r5_generate();
     void r6_region();
     void r7_window();
+    void new_song_window();
     void pasted_text();
     void files_window();
     void rescued_window();
@@ -281,6 +300,7 @@ void TestPrivateRoutes::overTheApi(ai::verbs::Verb verb, const QString& sentence
         ++s.questions;
         return true;
     });
+    s.setLimits();
     const QString route = s.conn->buildVerbApiRoute();
     QVERIFY2(route.isEmpty(), qPrintable(route));
     auto transport = currentVerbTransport();
@@ -358,6 +378,7 @@ void TestPrivateRoutes::r2_cli() {
     p.timeoutMs = 60000;
     p.idleTimeoutMs = 60000;
     route->setProgram(p);
+    QVERIFY(route->recordConsent("proj-1").ok());
     int previews = 0;
     bool markWhileOpen = false;
     CliRouteVerbTransport transport(route, s.d.filePath("data"), [&](CliSendPreviewDialog& dialog) -> std::optional<qt::CliSendOutcome> {
@@ -460,6 +481,7 @@ void TestPrivateRoutes::r6_region() {
             std::vector<StableId> bass;
             for (const auto& n : c.tracks[1].notes)
                 if (n.start < c.timeMap.barToTick(2)) bass.push_back(n.id);
+            s.w->studioShell()->selection().clearNotes();
             if (!s.w->studioShell()->selection().setNotes(bass)) return "no selection";
             ContextActionDialog* dialog =
                 actions->openAction(s.w->studioShell()->layeredRoll(), kind, orch::ContextTargetKind::Selection);
@@ -494,6 +516,39 @@ void TestPrivateRoutes::r7_window() {
     ROUTE_HOLDS(s, attempt);
 }
 
+// "New song with AI" starts from nothing: it isn't refused while a marked song is open, and it sends what the person types there,
+// nothing of the open song: no name, no title and not the brief that is stored in it.
+void TestPrivateRoutes::new_song_window() {
+    Studio s;
+    QVERIFY(s.open() && s.connectClaude());
+    s.conn->setVerbApiConsentRunner([](const ai::apiroute::Preview&, const QString&) { return true; });
+    s.setLimits();
+    const QString route = s.conn->buildVerbApiRoute();
+    QVERIFY2(route.isEmpty(), qPrintable(route));
+    for (const auto& state : states()) {
+        QVERIFY(s.set(state.song));
+        composer::SongBrief brief;
+        brief.prompt = "Regenschirm waltz for the open song";
+        BriefPanel(s.w->document()).setBrief(brief);
+        QVERIFY(s.w->document()->flushAutosave());
+        QCOMPARE(BriefPanel(s.w->document()).brief().prompt, brief.prompt);
+        const int calls = s.receiver->calls();
+        AiNewSongWindow window(s.w->document(), s.d.filePath("songs"));
+        AiVerbPanel* panel = window.panel();
+        window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+        QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(QString::fromUtf8(state.name) + ": " + panel->statusText()));
+        panel->confirmSend();
+        QVERIFY(QTest::qWaitFor([&] { return !panel->busy(); }, 20000));
+        QVERIFY2(s.receiver->calls() > calls, qPrintable(QString::fromUtf8(state.name) + ": " + panel->statusText()));
+        const std::string sent = s.receiver->text();
+        QVERIFY(sent.find("a funk song at 100 BPM") != std::string::npos);
+        QVERIFY2(pc::foundIn(sent).empty(), state.name);
+        for (const std::string& own : {brief.prompt, std::string("Regenschirm"), state.song.title})
+            QVERIFY2(sent.find(own) == std::string::npos, (std::string(state.name) + ": " + own).c_str());
+        window.close();
+    }
+}
+
 // The open song has no mark, but the person's words hold the text of a song that has one: refused with the reason, and nothing is
 // asked, recorded or sent. The same words without that text reach the stand-in (r1 to r6).
 void TestPrivateRoutes::pasted_text() {
@@ -503,6 +558,7 @@ void TestPrivateRoutes::pasted_text() {
         ++s.questions;
         return true;
     });
+    s.setLimits();
     const QString route = s.conn->buildVerbApiRoute();
     QVERIFY2(route.isEmpty(), qPrintable(route));
     QVERIFY(s.set(pc::song()));
@@ -633,6 +689,7 @@ void TestPrivateRoutes::files_window() {
     QVERIFY(s.w->document()->switchBranch(QStringLiteral("Early")));
     QVERIFY(!hasPrivateMarks(s.w->document()->comp()));
     QString copy;
+    QVERIFY(QDir(s.d.path()).mkpath(QStringLiteral("rescue")));
     QVERIFY(s.w->document()->saveRecoveryCopy(s.d.filePath("rescue"), &copy).ok());
     const auto rescued = loadProject(copy.toStdString());
     QVERIFY(rescued.ok() && privateMarksOf(rescued.value()).marks.size() == 3);
@@ -703,6 +760,7 @@ void TestPrivateRoutes::rescued_window() {
     QVERIFY(doc.attachWorkspace(folder).ok());
     QCOMPARE(doc.keptEdits().size(), 1);
     QString copy;
+    QVERIFY(QDir(d.path()).mkpath(QStringLiteral("rescue")));
     QVERIFY(doc.saveKeptEditCopy(doc.keptEdits().first().id, d.filePath("rescue"), &copy).ok());
     const auto second = loadProject(copy.toStdString());
     QVERIFY(second.ok());

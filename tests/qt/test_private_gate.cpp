@@ -107,6 +107,7 @@ struct Song {
     SongContent content() { return SongContent::of(score(), svc->privateMarksSource()); }
     bool mark(std::size_t track = 2) {
         ws::PrivateMarksChange change;
+        change.branch = "main";
         change.add = pc::trackMark(score(), track);
         return svc->changePrivateMarks(change, ws::Actor::user()).ok();
     }
@@ -197,6 +198,7 @@ private slots:
         auto second = ws::WorkspaceService::open(song.store);
         QVERIFY(second.ok());
         ws::PrivateMarksChange change;
+        change.branch = "main";
         change.add = pc::trackMark(song.score(), 1);
         QVERIFY(second.value().changePrivateMarks(change, ws::Actor::user()).ok());
         const auto r = c.chain->send(waiting);

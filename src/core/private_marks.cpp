@@ -290,7 +290,7 @@ Result<PrivateMark> privateMarkFor(const Composition& c, const PrivateMarkPlace&
 std::string privateTrackWord(const PrivateMarks& m, StableId track) {
     if (m.state == PrivateState::Unreadable || m.state == PrivateState::Whole || m.state == PrivateState::Unsettled) return "private";
     for (const auto& x : m.marks)
-        if (privateMarkCovers(x, track)) return "private";
+        if (x.kind == PrivateMarkKind::Track && privateMarkCovers(x, track)) return "private";  // a section or bars: only a part of it
     return trackHasPrivatePart(m, track) ? "partly private" : "";
 }
 

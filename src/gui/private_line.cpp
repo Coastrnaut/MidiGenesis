@@ -23,8 +23,7 @@ PrivateLine::PrivateLine(std::function<PrivateMarks()> marks, QWidget* parent) :
 void PrivateLine::refresh() {
     const QString now = QString::fromStdString(ai::privateSendLine(marks_()));
     if (now == text()) return;
-    setText(now);
-    setAccessibleName(now);
+    setText(now);  // also what a screen reader reads: the line has no other name
 }
 
 bool PrivateLine::event(QEvent* e) {

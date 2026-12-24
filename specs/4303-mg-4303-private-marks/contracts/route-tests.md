@@ -24,6 +24,7 @@ In stage 1 the expected result is a refusal in every row with a song, and for R3
 | `private.route.r12_files` | R12 `midigenesis_mcp`, every tool and resource | refused | `workspace.list_projects` gives the name |
 | `private.route.r12_song` | R12 `midigenesis_ws_mcp`, every tool | left out or refused (I) | `song.history` gives reason and scope |
 | `private.route.unknown` | any new entry | refused | the gate lets a missing statement pass |
+| `private.route.new_song_window` | R3, **New song with AI** while a marked song is open | not refused; the request holds the typed sentence and nothing of the open song, not even its stored brief | the open song's brief is put in |
 | `private.route.pasted_text` | R1, R3 to R6 with an unmarked song and words that hold the text of a marked one | refused (`private.text`) | the words aren't read |
 | `policy.private_no_song` | every place that states "no song" | stands in a fixed list with its reason | Ask states "no song"; a check sends other words than its two fixed sentences |
 
@@ -108,6 +109,7 @@ Folder `C:/GIT/MidiGenesis-tmp/spec-handover/`, each `planted-4303-<name>.patch`
 | `route-r12-list` | private.route.r12_song |
 | `cli-line` | private.route.r8_critique |
 | `docs-old-sentence` | private.docs |
+| `new-song-brief` | private.route.new_song_window |
 | `text-words` | private.gate.rule, private.route.pasted_text |
 | `text-create` | private.route.pasted_text |
 | `text-tool-answer` | private.gate.rule |

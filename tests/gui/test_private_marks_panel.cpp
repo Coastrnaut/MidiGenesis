@@ -222,10 +222,10 @@ void TestPrivateMarksPanel::sent_before() {
         QVERIFY(first.attachWorkspace(d.path()).ok());
         QVERIFY(put(first, pc::song()));
         ws::ProviderAuditLog log(first.workspaceService()->store());
-        QVERIFY(log.append(request("model-a", "2026-11-03T10:00:00Z", false, ws::AuditOutcome::Completed)).ok());
-        QVERIFY(log.append(request("model-b", "2026-11-04T10:00:00Z", true, ws::AuditOutcome::Completed)).ok());   // a stand-in
-        QVERIFY(log.append(request("model-c", "2026-11-05T10:00:00Z", false, ws::AuditOutcome::Refused)).ok());  // never left
-        QVERIFY(log.append(request("model-d", "2026-11-06T10:00:00Z", false, ws::AuditOutcome::Failed)).ok());   // may have left
+        QVERIFY(log.append(request("model-a", "2026-11-03T10:00:00.000Z", false, ws::AuditOutcome::Completed)).ok());
+        QVERIFY(log.append(request("model-b", "2026-11-04T10:00:00.000Z", true, ws::AuditOutcome::Completed)).ok());   // a stand-in
+        QVERIFY(log.append(request("model-c", "2026-11-05T10:00:00.000Z", false, ws::AuditOutcome::Refused)).ok());  // never left
+        QVERIFY(log.append(request("model-d", "2026-11-06T10:00:00.000Z", false, ws::AuditOutcome::Failed)).ok());   // may have left
     }
     QVERIFY(QDir(d.path()).mkpath(QStringLiteral("provider/claude-cli")));
     QFile calls(d.filePath(QStringLiteral("provider/claude-cli/calls.jsonl")));
