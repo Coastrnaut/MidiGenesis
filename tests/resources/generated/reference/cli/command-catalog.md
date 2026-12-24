@@ -3243,7 +3243,7 @@ Output schema (`result`):
 
 ## studio keys import
 
-import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)
+import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -3323,6 +3323,7 @@ Output schema (`result`):
     },
     "imported": {
       "items": {
+        "additionalProperties": false,
         "properties": {
           "cap_usd": {
             "type": "number"
@@ -3332,16 +3333,12 @@ Output schema (`result`):
           },
           "line": {
             "type": "integer"
-          },
-          "masked": {
-            "type": "string"
           }
         },
         "required": [
           "line",
           "label",
-          "cap_usd",
-          "masked"
+          "cap_usd"
         ],
         "type": "object"
       },
