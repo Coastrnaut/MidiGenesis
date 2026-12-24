@@ -33,3 +33,8 @@ TEST      cli.factory_usage_headroom
 Not tested at the binary level: `--jobs 2` with a song still going (the core test `core.factory_usage_estimate` covers the count of two estimates).
 The test reads usage without a shared reading: a shared reading answers the after-send read with the reading before the send, so no song would
 show a use; that is MG-3929 behaviour and is not changed here.
+
+Fix after the product run (4e294559ad): a song refused at the limit gave its reading after it (the limit) as one song's use, so
+with `--wait-for-reset` the run waited for ever after a limit refusal (`core.factory_reset_wait` timed out). A refused song now gives no
+estimate (writer's decision: a refusal made no song; failed and uncertain songs still count, the careful side); `core.factory_usage_estimate`
+has the refused case.

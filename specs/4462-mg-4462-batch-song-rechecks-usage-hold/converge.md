@@ -34,3 +34,7 @@ only). The shared hold function of plan T002 is the studio route's own `storedUs
 new free function: one reader, no copy. Behaviour change named for the owner: a song held at the runner's look now gets a refused attempt
 (FR-007); the MG-3929 amendment 001 test (`test_factory_panel`) was updated to it. The studio's Ask view route (src/gui/factory_ask_view.cpp)
 gets no hold of its own here (not named by the spec).
+
+After the product run: `cli.factory_auto_usage` (MG-3929 FR-014) checked that the song after an extra-usage reply has no attempt folder;
+with MG-4462 that song is held at the gate and keeps a refused attempt with no stream. The check now accepts a refused, unsent attempt
+(99d2b4d34a), as `test_factory_panel` does.

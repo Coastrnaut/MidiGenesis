@@ -11,7 +11,7 @@ code and a passing test; planted faults C:/GIT/MidiGenesis-tmp/spec-handover/pla
 | FR-003 | src/qt/factory_cli_route.cpp:53-60 (`beforeStart` compares), factory_run.cpp:1284-1286 (pin per cell), :302 and :1680 (pause) | `cli.factory_argv_mismatch` (exit 4, both hashes, no stream.jsonl), `core.factory_run` | passes; red with planted-4574-no-send-check |
 | FR-004 | factory_run.cpp:459, :888 (`factory.plan_without_argv`, exit 4) | `cli.factory_argv_mismatch` (old-plan case) | passes |
 | FR-005 | factory_run.cpp:1943 (label `flags`) | `cli.factory_argv_mismatch` (unchanged run: record hash = planned hash = flags) | passes |
-| FR-006 | the prompt text is untouched; mock rows pin "-" | `core.factory_run` (mock pins "-"), `cli.factory_cli_route` | passes; see the note |
+| FR-006 | the prompt text is untouched; mock rows pin no command line (the plan prints `argv_sha256 -`) | `core.factory_run` (a mock row has no argv_sha256), `cli.factory_cli_route`, `cli.factory_ask`, `cli.factory_compound_tempo` (mock plan hashes of before) | passes; see the note |
 | FR-007 | docs/cli/README.md, "Song factory (MG-3656)" | `docs.factory_plan_argv_text` | passes |
 | SC-001 / SC-002 / SC-003 | as FR-002 / FR-003 / FR-005 | `cli.factory_plan_argv` / `cli.factory_argv_mismatch` / `cli.factory_argv_mismatch` | pass |
 
@@ -25,5 +25,8 @@ KILL      run again with the same change: cell 2 is refused the same way; the re
 NOT       without the extra argument: cell 3 sent once; record argv_sha256 = planned
 TEST      cli.factory_plan_argv, cli.factory_argv_mismatch
 ```
-Note for the owner: mock plans now carry `argv_sha256: "-"` per row (plan.md), so a mock run's plan hash differs from one made before this
-change; mock runs otherwise run as before (FR-006 reads "as today"). The test seam is the fake program's `--fake-extra-arg`, refused for real runs.
+Note: the first build pinned `argv_sha256: "-"` in mock rows, which changed every mock plan hash and broke the frozen mock hashes of
+`cli.factory_ask` and `cli.factory_compound_tempo` (approvals of before would no longer count). Fixed in 99d2b4d34a: a mock row pins
+nothing, so mock plans and their hashes are as before (FR-006); the plan output still prints `argv_sha256 -`. A cli arm whose command
+line cannot be made (an unknown model) is planned with `argv_sha256 ""` and `argv_error`, and the route refuses its send as before
+(7ebb54254c). The test seam is the fake program's `--fake-extra-arg`, refused for real runs.
