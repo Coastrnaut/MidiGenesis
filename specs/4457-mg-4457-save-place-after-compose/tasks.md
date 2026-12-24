@@ -44,7 +44,7 @@ None: no new file in the build, no new tool.
 
 - [ ] T007 docs/guides/quickstart.md, both parts: Save asks for a place after Compose, and after Undo back to the song before it
 - [ ] T008 Tests backlog.mg_4457.ac01 to ac03 in tests/qt/CMakeLists.txt
-- [ ] T009 Build, run the tests of quickstart.md, run the planted faults planted-4457-compose.patch and planted-4457-undo.patch (each must fail its slot), then
+- [ ] T009 Build, run the tests of quickstart.md, run the planted faults planted-4457-compose.patch, planted-4457-undo.patch and planted-4457-session.patch (each must fail its slot), then
   specs/4457-mg-4457-save-place-after-compose/converge.md
 
 ## Dependencies
