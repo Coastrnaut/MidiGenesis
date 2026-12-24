@@ -218,6 +218,7 @@ struct Cli {
     std::shared_ptr<VerbTransport> transport;
     QString lines;
     bool ok = false;
+    std::shared_ptr<std::string> last = std::make_shared<std::string>();  // the last send's guard and call record, for failure messages
     static bool write(const QString& file, const std::string& reply, const char* base) {
         std::string quoted = Json(reply).dump();
         quoted = quoted.substr(1, quoted.size() - 2);
@@ -245,12 +246,20 @@ struct Cli {
         p.timeoutMs = 20000;
         p.idleTimeoutMs = 10000;
         route->setProgram(p);
+        // The guard takes a usage reading only when it is newer than the last start (cli_send_guard.cpp, readingFresh).
+        // The panel stamps a reading with the wall clock in whole seconds, and the fake answers at once, so a second send
+        // could fall into the second of the first start. The route's clock runs one second behind the wall clock: a
+        // reading entered after a start is then always newer than it, with no wait and no change to the guard.
+        route->setClock([] { return QDateTime::currentSecsSinceEpoch() - 1; });
         ok = route->recordConsent(svc.info().id.str()).ok();
-        transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [](CliSendPreviewDialog& dlg) -> std::optional<qt::CliSendOutcome> {
+        transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"), [last = last](CliSendPreviewDialog& dlg) -> std::optional<qt::CliSendOutcome> {
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
-            (void)dlg.pressSend();
-            return dlg.outcome();
+            const QString shown = dlg.pressSend();
+            auto o = dlg.outcome();
+            *last = o ? "guard " + o->decision.code + " (" + o->decision.message + "), started " + std::to_string(o->started) + ", call " + o->callRecord.dump()
+                      : "nothing sent; Send gave " + shown.toStdString() + ": " + dlg.statusText().toStdString();
+            return o;
         });
     }
 };
@@ -2111,6 +2120,7 @@ struct BriefRoute {
     std::shared_ptr<VerbTransport> transport() const { return code ? code->transport : api->transport; }
     int requests() const { return code ? code->route->programStarts() : api->provider->calls(); }
     bool next(const std::string& reply) const { return !code || code->setReply(reply); }  // what Claude Code answers next
+    std::string lastSend() const { return code ? *code->last : std::string(); }
 };
 
 int mainVersions(ws::WorkspaceService& svc) { return static_cast<int>(svc.history("main", 1000).value().size()); }
@@ -2145,7 +2155,7 @@ void TestVerbReplyKept::writeInAnAiSong() {
     brief->setSentence(kBand);
     QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
     QVERIFY(brief->sendButton()->isEnabled());
-    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText() + QStringLiteral(" | ") + QString::fromStdString(route.lastSend())));
     QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
     QCOMPARE(route.requests(), 1);
     const auto draft = s.svc->snapshot(brief->run()->branch);
@@ -2160,7 +2170,7 @@ void TestVerbReplyKept::writeInAnAiSong() {
     QCOMPARE(mainVersions(*s.svc), versions);
     // A second run, then Apply: the main line takes the song as one new version.
     QVERIFY2(brief->write(), qPrintable(brief->statusText()));
-    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText() + QStringLiteral(" | ") + QString::fromStdString(route.lastSend())));
     QCOMPARE(route.requests(), 2);
     QCOMPARE(dumpOf(*s.svc), before);
     QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
@@ -2195,7 +2205,7 @@ void TestVerbReplyKept::writeAndRepairInAnAiSong() {
     const std::string before = dumpOf(*s.svc);
     brief->setSentence(kMetal);
     QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
-    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText() + QStringLiteral(" | ") + QString::fromStdString(route.lastSend())));
     QCOMPARE(shown.size(), 1);
     QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
     QVERIFY2(brief->resultText().contains(QStringLiteral("Repair: repaired")), qPrintable(brief->resultText()));
@@ -2269,7 +2279,7 @@ void TestVerbReplyKept::emptySongWritesAsToday() {
     const std::string before = dumpOf(*s.svc);
     brief->setSentence(kBand);
     QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
-    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText() + QStringLiteral(" | ") + QString::fromStdString(route.lastSend())));
     QCOMPARE(route.requests(), 1);
     QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
     QCOMPARE(cp::chartSourceOf(s.svc->snapshot(brief->run()->branch).value().envelope.score).value(), chartIn(reply));
