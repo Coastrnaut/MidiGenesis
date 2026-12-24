@@ -17,9 +17,9 @@
 **Goal**: with both settings off, no title and no track name in the outbound text of any verb, on both routes.
 **Independent Test**: tests/gui/test_api_verb_route.cpp and tests/gui/test_ai_verbs_gui.cpp capture the outbound text of one verb.
 
-- [ ] T003 [P] [US1] Write the API route test (song "Winter Letters", tracks "Anna's bass" and "Lead"; settings off then on) in tests/gui/test_api_verb_route.cpp; see it red
+- [ ] T003 [P] [US1] Write the API route test (song "Winter Letters", tracks "Anna's bass" and "Lead"; settings off then on; every note of the song is still in the text, FR-004) in tests/gui/test_api_verb_route.cpp; see it red
 - [ ] T004 [P] [US1] Write the Claude Code route test with the stand-in CLI (same song and settings) in tests/gui/test_ai_verbs_gui.cpp; see it red
-- [ ] T005 [P] [US1] Write the reply-mapping test (a reply that edits `bass 1` lands on "Anna's bass"; a reply using the real name maps as today; an unknown name is refused) in tests/unit/test_privacy.cpp or the verbs unit test beside it; see it red
+- [ ] T005 [P] [US1] Write the reply-mapping test (a reply that edits `bass 1` lands on "Anna's bass"; a reply using the real name maps as today; an unknown name is refused; the call record holds no name map, FR-009) in tests/unit/test_privacy.cpp or the verbs unit test beside it; see it red
 - [ ] T006 [US1] In src/ai/verbs.cpp write `(title withheld)` and role names (songTrackAliases, include/midigenesis/ai/privacy.h:77) into the song text, the plain event lines, the locks text and the maps when the settings are off; track names before redaction (FR-001, FR-002, edge cases)
 - [ ] T007 [US1] In checkVerbReply (src/ai/verbs.cpp) map role names back to the base song's tracks before checking and applying (FR-006); the name map is never stored (FR-009)
 
