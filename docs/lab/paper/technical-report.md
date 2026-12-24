@@ -1447,7 +1447,7 @@ Holm-corrected test rejected the null. The direction was **opposite to the prere
 critique (A2 vs A1) gave an O3 difference not distinguishable from zero (+0.012 over 87 pairs from 29 prompts, 95% interval over prompts -0.009 to +0.042, record of 2026-12-06). In a later exploratory test (2026-12-23, ungated build, 24 made-up songs, 80 proposals per arm), critic-guided search raised the shared score less than random search did: -0.111 [-0.147, -0.077] (`research-review-audit/partly-met-1223.md`). Objectives O1 and O2 were unknown for the MGL
 arms because they had no chord map. The sealed holdout evaluation of that protocol was never run. The critique fitness
 of arm A1 includes two metrics that MG-287 later found gameable (leap recovery and accent alignment). So this result
-is also partly circular. None of the experiments X1-X8 tests revision; a later post hoc comparison of plan repair with fresh plans is in manuscript Section 7.2. The literature supports bounded revision only
+is also partly circular. None of the experiments X1-X8 tests revision; a later post hoc comparison of plan repair with fresh plans is in Section 9.6. The literature supports bounded revision only
 with a sound deterministic check the reviser cannot edit. Even then, gains depend on the model, and resampling is a competitive baseline in code and math studies. In text tasks with stacked constraints, resampling beat revision when the feedback was strong and did poorly when it was weak (Ferraz et al. 2024). For two small models at six constraints it fell behind repair with located tool feedback and past examples (36.3% against 49.2%, and 6.8% against 23.6%; Zhang et al. 2025b). The product's reviser instead reseeds a window against the window's
 distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`). The default studio session runs one pass. The multi-round loop runs only in
@@ -1846,8 +1846,8 @@ set the conceded flag on every reason such an entry lists, also outside its own 
 | C20-R3 | E41, E49 | W-2 | B → B | C20: B → B |
 
 The narrowing that decides E59's row is frozen: the composite is removed from quality wording in the paper, and for the
-E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Sections
-7.2 and 9), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
+E41 check C13-R1 is narrowed to the components that hold. The manuscript carries both (Section 6.2, Slot E, and Section
+9; Section 9.6 here repeats them), so the grade is C under rule O-4, not D, and claim C13 follows it (rulings §183). No grade rises in this record.
 
 **Count under rule RL-1 (m = 17).** Seven of the 17 members have a Holm-adjusted p (m = 17, exploratory) below 0.05:
 E02, E03, E04, E05, E06, E08 and E47. E03's outcome is `null`, so six reasons count as newly backed: C02-R1, C04-R3,
