@@ -24,6 +24,18 @@
 - `studio keys import --file PATH` prints `"masked": "...abcd"` per key (`src/cli/studio/studio_keys.cpp:308`, `:390`): the last four characters of each
   secret, in output that is logged and pasted.
 
+## Clarifications
+
+### Session 2026-12-24
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: How can a person tell their imported keys apart without any key characters? → A: By line number and label only (k1..k5, given at import); no fingerprint or hash prefix, because a short hash of a key can still help an attacker match it.
+- Q: Is the old `masked` field kept empty or removed from the import JSON? → A: Removed; the JSON schema of `studio keys import` drops it and its schema test changes with it (a changed public contract under this id).
+- Q: Where does the window name the studio's budget? → A: "Provider studio > Cost and budget", the box title as shown on that page; one sentence, no link.
+- Q: Is the window's "Combined cap" line kept? → A: Yes, labelled "for the lanes that use the key ring"; the numbers stay, only what they govern is said.
+- Q: Does the date check use the computer's clock? → A: Yes, the local clock at the moment the window is shown; a test sets the date through the panel's existing time seam or by a fixture ledger with a past stop.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The window tells the truth about what stops a send (Priority: P1)
@@ -89,6 +101,7 @@ TEST      backlog.mg_4535.ac02 (keys_cli_check, its masked assertion inverted), 
 - **FR-003**: The window MUST NOT claim a cap or stop for sends it does not govern.
 - **FR-004**: `studio keys import` and every other `studio keys` command MUST print no characters of any key, in any output, the ledger or a log.
 - **FR-005**: Import results MUST identify lines by line number, label and cap only.
+- **FR-007**: The import JSON MUST drop the `masked` field (schema changed with it); no fingerprint or hash prefix replaces it.
 - **FR-006**: Nothing about the keys, caps or sends changes; the change is in words and output only.
 
 ### Tests and planted faults
