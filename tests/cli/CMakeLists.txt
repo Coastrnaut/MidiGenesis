@@ -626,7 +626,7 @@ set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.pre
 add_test(NAME cli.preview_response
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_response"
-            "-DBASE_SHA=TO_BE_RECORDED_FROM_THE_BASE_BUILD"
+            "-DBASE_SHA=6ce18427dab80b4e2e69abab4ae8d51c081f2caa9bb19c2381b9a1496843e0f3"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_response.cmake")
 set_tests_properties(cli.preview_response PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_response: OK" TIMEOUT 600)
 # Group 5 end-to-end (MG-4063 import, MG-3335 layer comparison, MG-3024 strategy response) through the real binaries.
