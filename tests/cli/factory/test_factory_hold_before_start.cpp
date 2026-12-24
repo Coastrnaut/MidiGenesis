@@ -1,0 +1,239 @@
+// MG-4462 cli.factory_hold_before_start: `midigenesis_ws factory run` over the fake Claude Code program (every record a mock;
+// no model, no network). The login's stored usage hold (an extra-usage note beside the usage state, or a usage state that
+// cannot be read) is asked before each song and again right before the program starts, after the check of the program:
+// - a note written after cell 1 refuses cell 2 at the runner's look: exit 5, cli.usage.extra_usage, the hold's end time,
+//   cells/002/attempt-1 refused with the code and no stream.jsonl (the program never started); run again: still nothing;
+// - a note written during cell 2's check of the program (the fake writes it at its --version answer) is seen at the last look;
+// - an unreadable usage state pauses (exit 4) at both looks;
+// - typed figures instead of --auto-usage give the same refusal;
+// - NOT: no note, 3 songs sent; credential canaries never appear in any output or file of the run.
+#include "mg_test_main.h"
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <cstdio>
+#include <string>
+
+#include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/ai/live_call_guard.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+const char* kCanary = "MG4462-CANARY-CREDENTIAL-do-not-read-5c1e";
+QString gHome, gAllOutput;
+
+QProcessEnvironment environment(const QStringList& addEnv) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_BEDROCK_BASE_URL",
+                          "ANTHROPIC_VERTEX_BASE_URL", "ANTHROPIC_FOUNDRY_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                          "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "AWS_BEARER_TOKEN_BEDROCK", "CLAUDE_CONFIG_DIR",
+                          "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_DELAY_MS",
+                          "FAKE_CLAUDE_COUNT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_VERSION_MARK", "MG_TEST_USAGE_LOCK_DIR"})
+        env.remove(QString::fromLatin1(k));
+    env.remove(QStringLiteral("MG_BUILD_TOKEN_DIR"));
+    env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");
+    env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+    env.insert("HOME", gHome);
+    env.insert("USERPROFILE", gHome);
+    env.insert("APPDATA", gHome + "/AppData/Roaming");
+    env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
+    for (const QString& kv : addEnv) env.insert(kv.section('=', 0, 0), kv.section('=', 1));
+    return env;
+}
+struct Out {
+    int code = -1;
+    QString out;
+};
+Out run(const QString& exe, const QStringList& args, const QStringList& addEnv = {}) {
+    QProcess p;
+    p.setProcessEnvironment(environment(addEnv));
+    p.start(exe, args);
+    if (!p.waitForFinished(180000)) {
+        p.kill();
+        p.waitForFinished(5000);
+    }
+    Out o;
+    o.code = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -2;
+    o.out = QString::fromUtf8(p.readAllStandardOutput()) + QString::fromUtf8(p.readAllStandardError());
+    gAllOutput += o.out;
+    return o;
+}
+void write(const QString& path, const QByteArray& bytes) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly)) (void)f.write(bytes);
+}
+QByteArray read(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QString planSha(const QString& text) {
+    const qsizetype at = text.indexOf("plan sha256 ");
+    return at < 0 ? QString() : text.mid(at + 12, 64);
+}
+QByteArray report(int fiveHour, int weekly) {
+    return QStringLiteral("Usage\nCurrent session: %1% used\nresets 3pm\nCurrent week (all models): %2% used\n").arg(fiveHour).arg(weekly).toUtf8();
+}
+// A wrapper that starts the fake: the factory asks a program that starts another file for its version before every song
+// (MG-4116), so the fake's --version answer runs between the runner's look at the hold and the route's last look.
+QString wrapper(const QString& dir, const QString& fake) {
+    const QByteArray marker = QByteArray::fromStdString(mg::ai::plantedStandInMarker());
+#ifdef _WIN32
+    const QString path = dir + "/claude-wrap.cmd";
+    write(path, "@\"" + QDir::toNativeSeparators(fake).toUtf8() + "\" %*\r\n@exit /b %errorlevel%\r\n" + marker + "\r\n");
+#else
+    const QString path = dir + "/claude-wrap";
+    write(path, "#!/bin/sh\nexec \"" + fake.toUtf8() + "\" \"$@\"\n" + marker + "\n");
+    QFile(path).setPermissions(QFile(path).permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser);
+#endif
+    return path;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    QTemporaryDir tmp;
+    const QString ws = QStringLiteral(MG_WS_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
+    const QString d = tmp.path();
+    gHome = d + "/home";
+    QDir().mkpath(gHome);
+    // FR-007: credential canaries where Claude Code keeps its login; the hold never reads them.
+    for (const QString& c : {gHome + "/.claude/.credentials.json", gHome + "/.claude/settings.json", gHome + "/.claude.json"})
+        write(c, QByteArray("{\"claudeAiOauth\":{\"accessToken\":\"") + kCanary + "\"}}\n");
+    write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5",)"
+                           R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
+    write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
+                            R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
+                            R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})");
+    const QString wrap = wrapper(d, fake);
+    const std::string key = mg::ai::usageLoginKey(std::string());
+    int n = 0;
+    struct Case {
+        QString run, share, state, note;
+        QStringList args;
+        QStringList env;
+    };
+    // A fresh run folder and share folder, planned and approved; `typed`: typed figures instead of --auto-usage.
+    auto fresh = [&](bool typed) {
+        Case c;
+        ++n;
+        c.run = d + "/run" + QString::number(n);
+        c.share = d + "/share" + QString::number(n);
+        QDir().mkpath(c.share);
+        c.state = c.share + "/" + QString::fromStdString(mg::ai::usageStateFileName(key));
+        c.note = c.state + ".extra-usage";
+        QStringList plan = {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", c.run};
+        if (!typed) plan << "--auto-usage";
+        Out p = run(ws, plan);
+        check(p.code == 0 && run(ws, {"factory", "consent", "--run", c.run, "--plan-sha256", planSha(p.out)}).code == 0,
+              "plan and consent: " + p.out.toStdString());
+        c.args = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", c.run, "--jobs", "1"};
+        if (!typed) c.args << "--auto-usage";
+        write(c.share + "/report.txt", report(10, 20));
+        c.env = {"MG_TEST_USAGE_SHARE_DIR=" + c.share, "FAKE_CLAUDE_USAGE_FIXTURE=" + c.share + "/report.txt"};
+        return c;
+    };
+    auto typedFigures = [&](const Case& c) {  // a fresh typed reading (MG-3770), so the runner's own checks pass
+        const qint64 now = QDateTime::currentSecsSinceEpoch();
+        write(c.run + "/usage.json", QStringLiteral(R"({"five_hour_percent":10,"weekly_percent":20,"read_at":%1,"source":"entered"})").arg(now).toUtf8());
+    };
+    auto cell = [](const Case& c, int number, int attempt = 1) {
+        return QStringLiteral("%1/cells/%2/attempt-%3").arg(c.run, QString::number(number).rightJustified(3, '0'), QString::number(attempt));
+    };
+    auto started = [&](const Case& c, int number, int attempt = 1) { return QFileInfo::exists(cell(c, number, attempt) + "/stream.jsonl"); };
+    auto refusedWith = [&](const Case& c, int number, const QString& code) {
+        const QByteArray rec = read(cell(c, number) + "/record.json");
+        return rec.contains("\"state\":\"refused\"") && rec.contains(code.toUtf8()) && !started(c, number);
+    };
+    auto withFake = [&](QStringList a, const QString& program) { return a << "--fake-claude" << program; };
+
+    // ---- SC-001, FR-001, FR-002: a note written after cell 1 refuses cell 2; extra usage stops the run (exit 5) ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        write(c.note, QByteArray::number(QDateTime::currentSecsSinceEpoch()) + " 0");
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        check(two.code == 5 && two.out.contains("cli.usage.extra_usage") && two.out.contains("held until") && two.out.contains("nothing was started"),
+              "a note after cell 1: stopped (exit 5) with the code and the hold's end: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        check(refusedWith(c, 2, "cli.usage.extra_usage") && !QFileInfo::exists(cell(c, 3)),
+              "cell 2 has a refused attempt with the code and no stream.jsonl; cell 3 untouched");
+        // KILL: the same command again starts nothing
+        Out again = run(ws, withFake(c.args, fake), c.env);
+        check(again.code == 5 && !started(c, 2) && !started(c, 2, 2) && !started(c, 3), "run again: still refused, only cell 1 ever started");
+    }
+    // ---- NOT (FR-006): no note, 3 songs sent ----
+    {
+        Case c = fresh(false);
+        Out all = run(ws, withFake(c.args, fake), c.env);
+        check(all.code == 0 && started(c, 1) && started(c, 2) && started(c, 3), "no note: 3 sends: " + all.out.toStdString());
+    }
+    // ---- SC-002, FR-001: the note appears during cell 2's check of the program; the last look sees it ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.note + "|1|now");
+        check(QFileInfo::exists(c.note), "the fake wrote the note at cell 2's check of the program");
+        check(two.code == 5 && two.out.contains("cli.usage.extra_usage") && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
+              "a note during the check of the program: the last look refuses cell 2 (exit 5): exit " + std::to_string(two.code) + "\n" +
+                  two.out.toStdString());
+    }
+    // ---- FR-002: an unreadable usage state pauses (exit 4) at the runner's look ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        write(c.state, "{ this is not a usage state");
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        check(two.code == 4 && two.out.contains(QString::fromLatin1(mg::ai::kUsageStateUnreadableCode)) &&
+                  refusedWith(c, 2, QString::fromLatin1(mg::ai::kUsageStateUnreadableCode)) && !started(c, 3),
+              "an unreadable state at the runner's look: paused (exit 4), cell 2 refused: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- FR-002: the same at the last look (the state turns unreadable during the check of the program) ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "cell 1 is sent: " + one.out.toStdString());
+        Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.state + "|1|{ not a usage state");
+        check(two.code == 4 && refusedWith(c, 2, QString::fromLatin1(mg::ai::kUsageStateUnreadableCode)) && !started(c, 3),
+              "an unreadable state at the last look: paused (exit 4) as at the runner's look: exit " + std::to_string(two.code) + "\n" +
+                  two.out.toStdString());
+    }
+    // ---- FR-003: typed figures instead of --auto-usage give the same refusal ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "typed figures: cell 1 is sent: " + one.out.toStdString());
+        write(c.note, QByteArray::number(QDateTime::currentSecsSinceEpoch()) + " 0");
+        typedFigures(c);
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        check(two.code == 5 && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
+              "typed figures: the note refuses cell 2 (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- FR-007: no credential canary in any output or any file of the runs ----
+    bool canaryFound = gAllOutput.contains(QString::fromLatin1(kCanary));
+    for (QDirIterator it(d, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
+        const QString f = it.next();
+        if (f.startsWith(gHome)) continue;
+        if (read(f).contains(kCanary)) canaryFound = true;
+    }
+    check(!canaryFound, "no credential canary in any output or run file");
+
+    if (failures == 0) std::printf("factory_hold_before_start: OK\n");
+    return failures == 0 ? 0 : 1;
+}
