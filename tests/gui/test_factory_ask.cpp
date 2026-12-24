@@ -208,6 +208,10 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY(!v.approveButton()->isDefault() && !v.approveButton()->autoDefault());
     QVERIFY(!v.approveButton()->accessibleName().isEmpty() && !v.releaseButton()->accessibleName().isEmpty());
     QCOMPARE(attemptCount(v.runDir()), 0);
+    // MG-4574 plan version (lead, decision 449): the Ask view plans its own new pool as a version-2 plan, whose hash covers
+    // the command lines
+    const std::string pinText = readAll(v.runDir() + "/run.json");
+    QVERIFY2(pinText.find("\"plan_version\": 2") != std::string::npos || pinText.find("\"plan_version\":2") != std::string::npos, pinText.c_str());
     QVERIFY(!QFile::exists(v.runDir() + "/consent.json"));
     QFile cells(v.runDir() + "/cells.json");
     QVERIFY(cells.open(QIODevice::ReadOnly));

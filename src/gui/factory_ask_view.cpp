@@ -224,6 +224,7 @@ bool FactoryAskView::stop() {
 
 void FactoryAskView::runStep() {
     fac::RunOptions ro;
+    ro.planVersion = fac::kPlanVersionArgv;  // MG-4574: the Ask view plans its own new pool (a planned folder keeps its version)
     ro.runDir = run_;
     ro.programSha256 = thisProgramSha256();  // MG-4369: a consent of another program no longer covers the batch
     ro.attended = true;

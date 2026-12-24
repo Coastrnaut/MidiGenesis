@@ -21,6 +21,9 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+
 namespace {
 int failures = 0;
 void check(bool ok, const std::string& what) {
@@ -198,6 +201,52 @@ int modeMismatch(const QString& d) {
           "old plan: factory.plan_without_argv, exit 4, nothing started: exit " + std::to_string(old.code) + "\n" + old.out.toStdString());
     return 0;
 }
+// MG-4574 plan version (lead, decision 449): `factory plan` and `factory interleave` plan a pool naming plan_version 2 as a
+// version-2 plan whose hash covers the command lines, and a pool from before as before (the hash leaves argv out).
+mg::Json pinAt(const QString& path) {
+    auto j = mg::Json::parse(read(path).toStdString());
+    return j.ok() ? j.value() : mg::Json();
+}
+QString hashWithoutArgv(const mg::Json& pin) {
+    mg::Json copy = mg::Json::parse(pin.dump()).value();
+    for (mg::Json& row : copy.mutObject()["cells"].mutArray())
+        for (const char* k : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(k);
+    return QString::fromStdString(mg::sha256Hex(copy.dump()));
+}
+QString hashWhole(const mg::Json& pin) { return QString::fromStdString(mg::sha256Hex(pin.dump())); }
+void checkVersions(const std::string& what, const QString& printed, const mg::Json& v1, const mg::Json& v2, const QString& printed2) {
+    check(v1.isObject() && !v1.contains("plan_version") && v1["cells"].asArray().front()["argv_sha256"].asString().size() == 64 &&
+              printed == hashWithoutArgv(v1) && printed != hashWhole(v1),
+          what + ": a pool from before: no plan_version, argv pinned, and the hash leaves argv out (as before MG-4574)");
+    check(v2.isObject() && v2["plan_version"].asInt() == 2 && printed2 == hashWhole(v2) && printed2 != hashWithoutArgv(v2),
+          what + ": a pool naming plan_version 2: a version-2 plan whose hash covers the command lines");
+}
+
+int modeVersions(const QString& d) {
+    const QString fake = QStringLiteral(MG_FAKE_CLAUDE);
+    QByteArray v2pool(kPool);
+    v2pool.replace("{\"schema\":\"mg.factory.cells/1\",", "{\"schema\":\"mg.factory.cells/1\",\"plan_version\":2,");
+    write(d + "/pool.json", kPool);
+    write(d + "/pool2.json", v2pool);
+    write(d + "/high.json", arm("cli", "high").toUtf8());
+    const Out p1 = run({"factory", "plan", "--arm", d + "/high.json", "--pool", d + "/pool.json", "--run", d + "/v1"});
+    const Out p2 = run({"factory", "plan", "--arm", d + "/high.json", "--pool", d + "/pool2.json", "--run", d + "/v2"});
+    check(p1.code == 0 && p2.code == 0, "plan: both pools plan:\n" + p1.out.toStdString() + p2.out.toStdString());
+    checkVersions("factory plan", planSha(p1.out), pinAt(d + "/v1/run.json"), pinAt(d + "/v2/run.json"), planSha(p2.out));
+    write(d + "/il.json", R"({"schema":"mg.factory.interleave/1","order_seed":7,"runs":[)"
+                          R"({"name":"a","arm":"high.json","pool":"pool.json","run":"ilA"},)"
+                          R"({"name":"b","arm":"high.json","pool":"pool2.json","run":"ilB"}]})");
+    const Out il = run({"factory", "interleave", "--plan", d + "/il.json", "--out", d + "/ilOut", "--fake-claude", fake, "--dry-run"});
+    QString a, b;
+    for (const QString& line : il.out.split('\n')) {
+        if (line.startsWith("run a ")) a = planSha(line);
+        if (line.startsWith("run b ")) b = planSha(line);
+    }
+    check(il.code == 0 && a.size() == 64 && b.size() == 64, "interleave: the dry run plans both runs:\n" + il.out.toStdString());
+    checkVersions("factory interleave", a, pinAt(d + "/ilA/run.json"), pinAt(d + "/ilB/run.json"), b);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(factory_plan_argv, int argc, char** argv) {
@@ -206,7 +255,8 @@ MG_TEST_MAIN_ARGS(factory_plan_argv, int argc, char** argv) {
     const QString mode = argc > 1 ? QString::fromLatin1(argv[1]) : QString();
     if (mode == "plan") modePlan(tmp.path());
     else if (mode == "mismatch") modeMismatch(tmp.path());
-    else check(false, "mode is plan or mismatch");
+    else if (mode == "versions") modeVersions(tmp.path());
+    else check(false, "mode is plan, mismatch or versions");
     if (failures == 0) std::printf("factory_plan_argv: OK %s\n", qPrintable(mode));
     return failures == 0 ? 0 : 1;
 }

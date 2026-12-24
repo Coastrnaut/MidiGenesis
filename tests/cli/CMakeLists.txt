@@ -2986,9 +2986,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_plan_argv)
     add_dependencies(factory_plan_argv midigenesis_ws)
-    foreach(_mg4574 plan mismatch)
+    foreach(_mg4574 plan mismatch versions)
         if(_mg4574 STREQUAL "plan")
             set(_mg4574_name cli.factory_plan_argv)
+        elseif(_mg4574 STREQUAL "versions")
+            set(_mg4574_name cli.factory_plan_versions)  # MG-4574 plan version: factory plan and factory interleave
         else()
             set(_mg4574_name cli.factory_argv_mismatch)
         endif()

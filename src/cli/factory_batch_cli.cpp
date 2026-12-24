@@ -241,6 +241,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         l.arm = std::move(arm.value());
         auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
+        l.planVersion = mg::factory::poolPlanVersion(r.pool);  // MG-4574: a pool from before hashes as before
         l.cells = std::move(pool.value());
         if (io.dryRun && warned.insert(r.arm.generic_string()).second) warnContinuation(err, l.arm);
         return l;

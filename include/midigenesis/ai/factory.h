@@ -687,6 +687,7 @@ struct LoadedRun {
     std::string poolSha256;
     std::string poolSchema = kCellsSchema;
     std::string dialect = "unknown";
+    int planVersion = 1;  // MG-4574: the pool's plan_version (a pool from before: 1)
 };
 using RunLoader = std::function<Result<LoadedRun>(const InterleaveRun&)>;
 
