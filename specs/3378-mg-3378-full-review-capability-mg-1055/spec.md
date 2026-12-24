@@ -30,13 +30,18 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Does the report's one-sentence text change? → A: Yes, it adds one clause per track ("notes sound N beats, the pedal
   holds M more; the arrangement is K beats"); the CLI JSON only gains fields.
 
+### Session 2026-12-23
+
+- Q: Does the pedal-sustained time include pedal down before the track's first note? → A: Yes: it is the MG-3056 pedal_held time, the gap before the first note included, as Clarifications Q1 and FR-001 say; User Story 1 now says so too (reader acac, 2026-12-23, requirements.md #6).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The playing report gives three separate lengths (Priority: P1)
 
 A musician or agent reads the playing report for a song or a scope. For each pitched track it shows the written note
 time (when at least one note of the track sounds by its written length) and the pedal-sustained time (when no note sounds
-by its written length but the sustain pedal is down after a note of that track); for the report it shows the arrangement
+by its written length but the sustain pedal is down, counted as the MG-3056 pedal_held time, the gap before the first note
+included); for the report it shows the arrangement
 length of the scope. Each is given in beats and in seconds.
 
 **Why this priority**: the full review's ask; it is the measuring basis for the finding in US2.

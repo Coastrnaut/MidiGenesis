@@ -12,19 +12,19 @@ description: "Task list for MG-2994 theory check report"
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `include/midigenesis/theory/check_report.h` declaring `Json checkReport(const Json& checkResult, const Composition* song)` and `src/theory/check_report.cpp` with the fixed convention table (vl.* -> theory-definitions.md sections 3-10, `vl.dim_to_perfect_fifth` -> theory-definitions-v2.md V11, `cad.type` -> section 11, `metric.voice.*` -> "voice.* formulas version 1")
+- [x] T001 Create `include/midigenesis/theory/check_report.h` declaring `Json checkReport(const Json& checkResult, const Composition* song)` and `src/theory/check_report.cpp` with the fixed convention table (vl.* -> theory-definitions.md sections 3-10, `vl.dim_to_perfect_fifth` -> theory-definitions-v2.md V11, `cad.type` -> section 11, `metric.voice.*` -> "voice.* formulas version 1")
 
 ## Phase 2: User Story 1 - each finding says rule, version and notes (P1)
 
-- [ ] T002 [US1] Entries in `src/theory/check_report.cpp`: family (definitions | metric | cadence); scope from `evidence.scope` ("sourced" | "convention"), "metric" for metric findings, "classification" for cadence; definitions_version from the hash (v1 or v2), metric: formula version and `definitions_sha256: null`
-- [ ] T003 [US1] Located notes in `src/theory/check_report.cpp`: from `voices`/`tracks` and `evidence.from/to` (role from/to) or the single pitch and tick (role at); no pitch -> one note per voice, pitch null, pitch_name "pitch not recorded"; bar and beat from the tick and the song meter (note lists: the list's meter); local sharp spelling, 60 = "C4"
-- [ ] T004 [US1] Wire `--report` in `src/cli/studio/studio_theory.cpp`: `check.flags = {"details", "report"}` (line 844), `j["report"] = theory::checkReport(j, song)` after line 339, catalog params/output schema entries at lines 722-743
+- [x] T002 [US1] Entries in `src/theory/check_report.cpp`: family (definitions | metric | cadence); scope from `evidence.scope` ("sourced" | "convention"), "metric" for metric findings, "classification" for cadence; definitions_version from the hash (v1 or v2), metric: formula version and `definitions_sha256: null`
+- [x] T003 [US1] Located notes in `src/theory/check_report.cpp`: from `voices`/`tracks` and `evidence.from/to` (role from/to) or the single pitch and tick (role at); no pitch -> one note per voice, pitch null, pitch_name "pitch not recorded"; bar and beat from the tick and the song meter (note lists: the list's meter); local sharp spelling, 60 = "C4"
+- [x] T004 [US1] Wire `--report` in `src/cli/studio/studio_theory.cpp`: `check.flags = {"details", "report"}` (line 844), `j["report"] = theory::checkReport(j, song)` after line 339, catalog params/output schema entries at lines 722-743
 
 ## Phase 3: User Story 2 - rules that cannot apply are marked (P1)
 
-- [ ] T005 [US2] Rule lines in `src/theory/check_report.cpp`: one per selected rule from `rule_outcomes` ("findings | classified | clean | not_applicable | refused"); not-applicable reasons and causes from each family's `not_applicable` list, tick-level entries with bar and beat; refusals[] with family, code and message
-- [ ] T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
-- [ ] T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(3 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
+- [x] T005 [US2] Rule lines in `src/theory/check_report.cpp`: one per selected rule from `rule_outcomes` ("findings | classified | clean | not_applicable | refused"); not-applicable reasons and causes from each family's `not_applicable` list, tick-level entries with bar and beat; refusals[] with family, code and message
+- [x] T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
+- [x] T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(3 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
 
 ## Phase 4: Polish
 

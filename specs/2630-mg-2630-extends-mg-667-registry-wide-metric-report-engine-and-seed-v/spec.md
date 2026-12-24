@@ -30,6 +30,10 @@ approvals.
   `seed_spread` (boolean), `interval` (boolean) and `note`; in MG-502 it is a separate accessor outside the comparison's
   JSON and fingerprint.
 
+### Session 2026-12-23
+
+- Q: What does a rule report when the song has leaps but none qualifies (for gap fill, the only leap is the last move)? → A: Coverage 0 (measured) and share null with its metric's reason (FR-009); repair from the independent reader (reader acac, 2026-12-23, requirements.md #6).
+
 ## Background
 
 MG-667 gave one registry-wide metric report engine and a seed-variance summary of one generator spec
@@ -175,7 +179,8 @@ the share; the share equals the registered metric's value.
   Immediate recovery answers only at step 1, so its late count is always 0; gap fill answers at step 1, 2 or 3.
 - **FR-009**: With no leap, coverage and share MUST be undefined (null with the reason "no leaps"), never 0. A rule MUST
   be unknown, with its registered metric's reason, exactly when that metric is unknown because the melody line is missing
-  or too short; the other rule is still reported.
+  or too short; the other rule is still reported. A rule with leaps but no qualified leap has coverage 0 (measured) and
+  share null with its metric's reason.
 - **FR-010**: The per-leap report MUST be reachable as `studio analyze leaps` on a song input (`--input FILE` or `--project`), read-only,
   listing at most 4,096 leaps with `leaps_listed` and `leaps_total`.
 - **FR-011**: Every report MUST stay offline: no provider call, zero outbound connections, nothing written, 0 USD; results

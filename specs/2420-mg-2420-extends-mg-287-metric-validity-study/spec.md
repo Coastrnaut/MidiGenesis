@@ -20,6 +20,10 @@ Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible 
 - Q: What is a stratum and when is it excluded? → A: A stratum is one prompt of the benchmark report; it is excluded when fewer than two arms have a value for the outcome in it.
 - Q: Which metrics get the per-track rhythm reading? → A: The registered metrics whose family is the rhythm family (ids beginning `rhythm.`); any other id is refused with `validity.not_rhythm_metric`.
 
+### Session 2026-12-23
+
+- Q: How is the observed direction of a known-groups row decided, which has no tolerance? → A: Unchanged when the absolute median signed change is at most 1e-9; otherwise up or down by the sign; invariance rows keep their tolerance rule (reader acac, 2026-12-23, validity.md CHK003, requirements.md #6).
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-287 states expectations before each no-listener check (invariance, known groups) and reports rank stability of
@@ -90,7 +94,7 @@ details show the unchanged combined value plus two per-track readings that diffe
 
 ### Functional Requirements
 
-- **FR-001**: Each invariance and known-groups row MUST carry the stated direction (up, down, unchanged, none stated), the observed direction and an agreement flag; observed is "unchanged" when the largest absolute change is within the row's tolerance (AC-1).
+- **FR-001**: Each invariance and known-groups row MUST carry the stated direction (up, down, unchanged, none stated), the observed direction and an agreement flag; observed is "unchanged" when, for an invariance row, the largest absolute change is within its tolerance, and for a known-groups row, the absolute median signed change is at most 1e-9; otherwise up or down by the sign (AC-1).
 - **FR-002**: The rank section MUST add, beside the pooled ranking, a stratified ranking: per stratum (prompt) rank the arms by mean metric value, then order arms by mean within-stratum rank; report per-arm stratum counts and excluded strata (AC-2).
 - **FR-003**: For a rhythm-family metric, the details MUST list the unchanged combined value and per-track readings computed with the unchanged metric definition on single-track slices (MG-272 track slices) (AC-3).
 - **FR-004**: No metric value, metric definition, registry row, stored score or CHART input changes. Making per-track rhythm a scored metric, or changing the rhythm metrics to read tracks separately, needs research or owner ruling and is out of this feature.

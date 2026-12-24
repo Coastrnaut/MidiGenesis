@@ -63,3 +63,8 @@ Parallel: T003 with T002; T010, T011, T012 touch different files [P]; T007 and T
 MVP is US1 (AC-1 seed-aware comparison). US2 completes AC-1 for the single-sample reports, US3 delivers AC-2. Split:
 showing the sample statement in the compare metrics panel (src/gui/compare_metrics_panel.cpp) and the per-leap list in
 the studio needs a new id in the studio window slot.
+
+## Phase 7: Convergence
+
+- [ ] T023 Show the MG-502 sample statement (`orch::comparisonSample`) where a person sees the MG-502 comparison (compare metrics panel, src/gui/compare_metrics_panel.cpp) or in another product entry point; today only seed_comparison_check calls it, so the fourth listed report is not reached, per FR-005, SC-003 (partial; the plan's GUI split, needs a new id: left open)
+- [x] T024 Turn backlog.r8_357.ac01/ac02 and cli.r8_357_analyze_* red with the code plants planted-2630-{unknown-zero,late-fill,sample-spread}.patch (outside the repository), per SC-002, SC-005, FR-005 and group brief rule 4 (missing)

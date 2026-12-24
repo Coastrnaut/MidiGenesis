@@ -19,7 +19,12 @@ struct ScreenErrorCounts {
 // Measured at the default threshold kScreenDefaultThreshold.
 ScreenErrorCounts publishedErrorCounts(ScreenMode mode);
 
-// The report's `error_rates` block; `threshold` is the one of the present run.
-Json errorRatesJson(ScreenMode mode, double threshold);
+// The report's `error_rates` block; `threshold` is the one of the present run. MG-2634: with `uncertainty` each of
+// false_hits and misses also gives rate (count / of) and its 95% Wilson score interval (low, high, level 0.95, rule
+// "wilson"); without it the block is unchanged.
+Json errorRatesJson(ScreenMode mode, double threshold, bool uncertainty = false);
+
+// MG-2634: {count, of, rate, low, high, level 0.95, rule "wilson"}; z = 1.959963984540054. `of` must be at least 1.
+Json wilsonIntervalJson(int count, int of);
 
 }  // namespace mg::analysis

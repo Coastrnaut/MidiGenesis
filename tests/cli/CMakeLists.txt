@@ -1574,6 +1574,18 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2994: `studio theory check --report` (named, versioned, located findings; one line per rule; planted reports).
+    foreach(_mg2994 "ac01_report_named_located;report;theory_report: OK report" "ac01_planted;planted;theory_report: OK planted \\(3 rejected\\)")
+        list(GET _mg2994 0 _mg2994_name)
+        list(GET _mg2994 1 _mg2994_mode)
+        list(GET _mg2994 2 _mg2994_pass)
+        add_test(NAME backlog.mg_2994.${_mg2994_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                    "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "-DMODE=${_mg2994_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_report_cli.cmake")
+        set_tests_properties(backlog.mg_2994.${_mg2994_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg2994_pass}" TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
     foreach(_mg2700 details commands key_phrase)
         add_test(NAME cli.studio_theory_${_mg2700}
@@ -1929,6 +1941,15 @@ if(TARGET midigenesis AND TARGET midigenesis_studio_core)
                 "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metrics_batch"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metrics_batch/metrics_batch_cli.cmake")
     set_tests_properties(cli.metrics_batch PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_cli: OK" TIMEOUT 900)
+endif()
+# Group 6 (evaluation) end-to-end test on a person's way: analyze (MG-3378), theory check --report (MG-2994), melody
+# recurrence recall (MG-3047), metrics batch with a lead map and coverage (MG-3044, MG-2998), stored files kept on rerun.
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+    add_test(NAME cli.group6_evaluation_e2e
+        COMMAND ${CMAKE_COMMAND} "-DANALYZE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group6_evaluation_e2e" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group6_evaluation_e2e.cmake")
+    set_tests_properties(cli.group6_evaluation_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group6_evaluation_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-733: `studio metrics card --results/--markdown` through the real midigenesis_ws from the repository root
 # (cited result fields, refusals, byte-identical runs, Markdown pages; cmake -P, offline).
@@ -2507,6 +2528,18 @@ if(TARGET midigenesis_ws)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_analyze_reports.cmake")
     set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# MG-2996: `studio analyze --all --trace FILE` on charts exported with their occurrence sidecar (marked repeats, loop-filled leads).
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+    foreach(_mg2996 "ac01_marked_repeat_not_penalised;marked" "ac03_loop_filled_flagged;loop")
+        list(GET _mg2996 0 _mg2996_name)
+        list(GET _mg2996 1 _mg2996_mode)
+        add_test(NAME backlog.mg_2996.${_mg2996_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMODE=${_mg2996_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_analyze_trace_${_mg2996_mode}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_analyze_trace.cmake")
+        set_tests_properties(backlog.mg_2996.${_mg2996_name} PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_trace: OK ${_mg2996_mode}" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()
 # MG-1724: `studio album create --tracks N / --track-titles` writes the bible and the planned track list in one command.
 if(TARGET midigenesis_ws)

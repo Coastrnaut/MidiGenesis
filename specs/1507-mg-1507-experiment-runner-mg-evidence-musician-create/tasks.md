@@ -29,7 +29,7 @@
 
 - [X] T007 Describe the beat and key rule and remove the two old limits in `docs/lab/reference/evolution/mutation-catalog.md` (FR-008).
 - [X] T008 Add the row of `test_mutation_meter_key` to `tests/test-audit.tsv`.
-- [ ] T009 Run the tests `test_mutation_meter_key` and `test_mutation_catalog` (quickstart.md). Run deferred to the final test run.
+- [x] T009 Run the tests `test_mutation_meter_key` and `test_mutation_catalog` (quickstart.md). Run deferred to the final test run.
 
 ## Dependencies
 
@@ -47,4 +47,8 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 - [X] T014 [US3] Write `tests/unit/test_mutation_recorded_songs.cpp` with ten operators and empty places for their hashes, failing while one is empty (FR-013), and add its row to `tests/test-audit.tsv`.
 - [ ] T015 Record the ten hashes at `c1d3f0447` with the command in the header of `tests/unit/test_mutation_recorded_songs.cpp`. Open: never from the code of this feature.
 - [X] T016 Regenerate the tool list page, its fingerprints and the tool safety census (`tests/resources/generated/mcp/tool-catalog.md`, `tests/fixtures/mcp/interop/tools.catalog.txt`, `tests/cli/studio/toolsafety/census.golden.json`). Only `evolve.refine_keep` changes.
-- [ ] T017 Run `test_mcp_evolution`, `test_staged_campaign`, `test_mutation_recorded_songs` and the tests of T009. Run deferred to the final test run.
+- [x] T017 Run `test_mcp_evolution`, `test_staged_campaign`, `test_mutation_recorded_songs` and the tests of T009. Run deferred to the final test run.
+
+## Phase 7: Convergence
+
+- [x] T018 Turn test_mutation_meter_key red with the code plants planted-1507-compound-beat.patch and planted-1507-first-key.patch (outside the repository), per SC-001, SC-002 and group brief rule 4 (missing)

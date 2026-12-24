@@ -15,31 +15,31 @@ order replaced by the pooled order; ac03 per-track list empty.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `DirectionReading`, `StratifiedRanking`, `PerTrackReading`, `ValidityExtension`, `runValidityExtension` and `extensionToJson` declarations to `include/midigenesis/analysis/metric_validity.h` per data-model.md (stated: "up|down|unchanged|none stated"; agree false when stated is "none stated"); existing declarations untouched
+- [x] T001 Add `DirectionReading`, `StratifiedRanking`, `PerTrackReading`, `ValidityExtension`, `runValidityExtension` and `extensionToJson` declarations to `include/midigenesis/analysis/metric_validity.h` per data-model.md (stated: "up|down|unchanged|none stated"; agree false when stated is "none stated"); existing declarations untouched
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create `tests/core_standalone/mg2420_validity_extension_check.cpp` (case dispatch, `mg2420_validity_extension_check acNN: OK`, plant switch) and register `backlog.r8_147.ac01..ac03` on `mg_core_tests` in `tests/core/CMakeLists.txt` (PASS_REGULAR_EXPRESSION, TIMEOUT 300)
+- [x] T002 Create `tests/core_standalone/mg2420_validity_extension_check.cpp` (case dispatch, `mg2420_validity_extension_check acNN: OK`, plant switch) and register `backlog.r8_147.ac01..ac03` on `mg_core_tests` in `tests/core/CMakeLists.txt` (PASS_REGULAR_EXPRESSION, TIMEOUT 300)
 
 ## Phase 3: User Story 1 - expected direction (P1)
 
-- [ ] T003 [US1] Implement direction readings in `src/analysis/metric_validity.cpp`: expectation mapping (invariant, near-invariant -> unchanged; lower -> down; unchanged -> unchanged; else none stated) and observed direction (invariance: unchanged when maxAbsChange <= tolerance, else sign of the largest change; known groups: sign of the median signed change, unchanged when |median| <= 1e-9)
-- [ ] T004 [US1] Case ac01: every invariance and known-groups row on the synthetic reference set has the three fields; a planted contradicting row reads agree=false
+- [x] T003 [US1] Implement direction readings in `src/analysis/metric_validity.cpp`: expectation mapping (invariant, near-invariant -> unchanged; lower -> down; unchanged -> unchanged; else none stated) and observed direction (invariance: unchanged when maxAbsChange <= tolerance, else sign of the largest change; known groups: sign of the median signed change, unchanged when |median| <= 1e-9)
+- [x] T004 [US1] Case ac01: every invariance and known-groups row on the synthetic reference set has the three fields; a planted contradicting row reads agree=false
 
 ## Phase 4: User Story 2 - stratified ranking (P1)
 
-- [ ] T005 [US2] Implement the stratified ranking in `src/analysis/metric_validity.cpp` from the benchmark JSON (arm -> prompt -> mean over seeds; strata with < 2 valued arms excluded; mid-ranks; order by mean rank asc then arm id; pooledOrder copied from the MG-287 ranking; "not run" without a benchmark)
-- [ ] T006 [US2] Case ac02: a four-prompt planted benchmark built in code; pooled order puts A first, stratified order puts A last; one single-arm prompt is listed as excluded; with no benchmark the stratified section reads "not run"
+- [x] T005 [US2] Implement the stratified ranking in `src/analysis/metric_validity.cpp` from the benchmark JSON (arm -> prompt -> mean over seeds; strata with < 2 valued arms excluded; mid-ranks; order by mean rank asc then arm id; pooledOrder copied from the MG-287 ranking; "not run" without a benchmark)
+- [x] T006 [US2] Case ac02: a four-prompt planted benchmark built in code; pooled order puts A first, stratified order puts A last; one single-arm prompt is listed as excluded; with no benchmark the stratified section reads "not run"
 
 ## Phase 5: User Story 3 - per-track rhythm (P2)
 
-- [ ] T007 [US3] Implement per-track readings for `rhythm.*` metrics through `localizeMetric(c, id, {SliceKind::Track})` in `src/analysis/metric_validity.cpp`; other ids refused with `validity.not_rhythm_metric`; combined value = registry value
-- [ ] T008 [US3] Case ac03: syncopated drums plus on-beat bass give two differing per-track readings and a combined value equal to the registry; a one-onset track is unknown with its reason
+- [x] T007 [US3] Implement per-track readings for `rhythm.*` metrics through `localizeMetric(c, id, {SliceKind::Track})` in `src/analysis/metric_validity.cpp`; other ids refused with `validity.not_rhythm_metric`; combined value = registry value
+- [x] T008 [US3] Case ac03: syncopated drums plus on-beat bass give two differing per-track readings and a combined value equal to the registry; a one-onset track is unknown with its reason
 
 ## Phase 6: Polish
 
-- [ ] T009 [P] Add `extended REPO [--out FILE]` to `tests/tools/validity_tool.cpp` (contract in contracts/validity-extension.md); `run` and `check` unchanged
-- [ ] T010 Time the extension block on the synthetic reference set (SC-006, under 2 s) inside case ac01
+- [x] T009 [P] Add `extended REPO [--out FILE]` to `tests/tools/validity_tool.cpp` (contract in contracts/validity-extension.md); `run` and `check` unchanged
+- [x] T010 Time the extension block on the synthetic reference set (SC-006, under 2 s) inside case ac01
 - [ ] T011 Build each planted fault, confirm its case fails, record in `specs/2420-mg-2420-extends-mg-287-metric-validity-study/evidence/results.md`
 - [ ] T012 Targeted tests: feature regex, existing validity tests (`validity_tool check` byte-identical), `^governance\.(interface_index|r6_test_honesty)$`; core-step dropped-list rows if needed
 

@@ -298,6 +298,20 @@ Result<Json> joinTrace(const std::vector<Json>& traces, const std::string& trace
 
 std::int64_t positionTolerance(int ticksPerQuarter) { return std::max<std::int64_t>(1, ticksPerQuarter / 8); }
 
+Result<std::map<std::string, std::string>> rootEventsByMidiId(const Json& sidecar) {
+    using R = std::map<std::string, std::string>;
+    if (!sidecar.isObject() || sidecar["schema"].asString() != kOccurrencesSchema || !sidecar["rows"].isArray())
+        return refuse<R>("occurrences.schema", std::string("not an ") + kOccurrencesSchema + " sidecar");
+    R out;
+    for (const auto& row : sidecar["rows"].asArray()) {
+        if (!row["midi_id"].isString()) continue;
+        const std::string key = row["occurrence"].isString() ? row["occurrence"].asString() : std::string();
+        const auto at = key.find('@');
+        out[row["midi_id"].asString()] = at == std::string::npos ? std::string() : key.substr(0, at);
+    }
+    return out;
+}
+
 Result<std::pair<std::vector<PositionNote>, int>> positionNotes(const std::vector<std::uint8_t>& smf) {
     using R = Result<std::pair<std::vector<PositionNote>, int>>;
     auto file = midi::readSmf(smf);
