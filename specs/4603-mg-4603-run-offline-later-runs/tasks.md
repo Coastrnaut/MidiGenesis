@@ -8,6 +8,12 @@ Boxes ticked by hand from the implementer's own logs.
 - [ ] T001 Read what reopen does with a task left in progress by a kill (session recovery under src/orchestration and the studio open
   path, src/gui/document.cpp:1617-1634); write the answer here; if it stays in progress for ever, add the recovery step of plan
   Design (interrupted offline task back to queued) as an added task, and whether the panel still offers the task (FR-004), or split it to a new id if it passes 3 h
+  Answer (read at f834d3941f): reopen runs ws::recoverSession (src/gui/document.cpp:1617-1619, src/workspace/startup_recovery.cpp:172-186), which
+  calls SessionService::recoverAfterRestart only for Active or Paused sessions; that moves a Running task with no dispatch intent (an
+  offline launch marks none, src/orchestration/task_launch.cpp:107-111) to Interrupted (src/orchestration/session_service.cpp:564-571). A
+  task in a session that is neither stays Running for ever. launchAssignedTask refuses Interrupted as orch.launch.state
+  (task_launch.cpp:68-69). So T014 is needed in both parts: the recovery for the other session states, and the runner taking an
+  Interrupted offline task back through the MG-370 resume move after the person's choice.
 
 ## Phase 2: Foundational
 
