@@ -8,19 +8,19 @@
 
 ## The incomplete rule
 
-- [ ] CHK001 Is "incomplete" defined by which record states, which file and which comparison? [Clarity, Spec §FR-001]
-- [ ] CHK002 Are both codes and their exact advice texts stated? [Completeness, Spec §FR-001, §FR-003, contract]
-- [ ] CHK003 Are records without a reply (failed, refused) and derived files (joined text) excluded explicitly? [Coverage, Edge Cases]
-- [ ] CHK004 Is the case of an unreadable reply file defined? [Edge Case, Spec Edge Cases]
+- [x] CHK001 Is "incomplete" defined by which record states, which file and which comparison? [Clarity, Spec §FR-001] (reader acc0, 2026-12-23: right)
+- [x] CHK002 Are both codes and their exact advice texts stated? [Completeness, Spec §FR-001, §FR-003, contract] (reader acc0, 2026-12-23: right)
+- [x] CHK003 Are records without a reply (failed, refused) and derived files (joined text) excluded explicitly? [Coverage, Edge Cases] (reader acc0, 2026-12-23: right)
+- [x] CHK004 Is the case of an unreadable reply file defined? [Edge Case, Spec Edge Cases] (reader acc0, 2026-12-23: right)
 
 ## Rule order
 
-- [ ] CHK005 Is the order relative to the uncertain, live-runner and recovery rules stated so one cell gets one state? [Consistency, data-model.md]
+- [x] CHK005 Is the order relative to the uncertain, live-runner and recovery rules stated so one cell gets one state? [Consistency, data-model.md] (reader acc0, 2026-12-23: right)
 
 ## Readers
 
-- [ ] CHK006 Are all readers of the cell states named, with which of them change and which stay as they are? [Completeness, Clarifications Q4-Q5, plan Design]
-- [ ] CHK007 Is the "needs a person" view of the watch stated for the new state? [Gap, plan Design]
+- [x] CHK006 Are all readers of the cell states named, with which of them change and which stay as they are? [Completeness, Clarifications Q4-Q5, plan Design] (reader acc0, 2026-12-23: right)
+- [x] CHK007 Is the "needs a person" view of the watch stated for the new state? [Gap, plan Design] (reader acc0, 2026-12-23: right)
 
 ## Open count and exit
 
@@ -28,19 +28,19 @@
 
 ## No resend
 
-- [ ] CHK009 Is it stated that a restarted run sends nothing for cells with an attempt, with where that holds on main? [Completeness, Spec §FR-004, Background]
-- [ ] CHK010 Is `factory rerun --cell N` named as the only way to a new attempt? [Clarity, Spec §FR-003]
+- [x] CHK009 Is it stated that a restarted run sends nothing for cells with an attempt, with where that holds on main? [Completeness, Spec §FR-004, Background] (reader acc0, 2026-12-23: right)
+- [x] CHK010 Is `factory rerun --cell N` named as the only way to a new attempt? [Clarity, Spec §FR-003] (reader acc0, 2026-12-23: right)
 
 ## Read-only and byte identity
 
-- [ ] CHK011 Is it stated that reading the status writes, moves and deletes nothing? [Completeness, Spec §FR-005]
-- [ ] CHK012 Is byte identity stated for folders whose replies are all present? [Completeness, Spec §FR-006]
+- [x] CHK011 Is it stated that reading the status writes, moves and deletes nothing? [Completeness, Spec §FR-005] (reader acc0, 2026-12-23: right)
+- [x] CHK012 Is byte identity stated for folders whose replies are all present? [Completeness, Spec §FR-006] (reader acc0, 2026-12-23: right)
 
 ## Fixtures and planted faults
 
-- [ ] CHK013 Are the fixtures precise (which cell, which file removed or changed, which mock)? [Measurability, Spec §US1, §US2]
-- [ ] CHK014 Are both planted faults named with the observable that catches them? [Measurability, plan Tests]
-- [ ] CHK015 Is each source ask traced and the size stated? [Traceability, Spec AC table, plan Complexity]
+- [x] CHK013 Are the fixtures precise (which cell, which file removed or changed, which mock)? [Measurability, Spec §US1, §US2] (reader acc0, 2026-12-23: right)
+- [x] CHK014 Are both planted faults named with the observable that catches them? [Measurability, plan Tests] (reader acc0, 2026-12-23: right)
+- [x] CHK015 Is each source ask traced and the size stated? [Traceability, Spec AC table, plan Complexity] (reader acc0, 2026-12-23: right)
 
 ## Notes
 
