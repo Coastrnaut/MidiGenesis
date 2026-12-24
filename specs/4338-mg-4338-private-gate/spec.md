@@ -16,7 +16,7 @@ The shared rules, words, codes and the list of routes R1 to R12 are in [MG-4303]
 
 - Q: Which song's marks count when the person opens another song before a prepared request is sent? → A: Those of the song the request was made from.
 - Q: What is a request made in a test or by a future route that says nothing? → A: Refused. There is no exception for tests, because a route that is forgotten looks exactly like that.
-- Q: May a request without any song content go out while a song with marks is open? → A: Yes. A new song from a sentence, a connection check and a batch of new songs send nothing of the open song.
+- Q: May a request without any song content go out while a song with marks is open? → A: Yes for a connection check (R11) and a batch of new songs (R10): they send nothing of the open song. R3 to R5 (New song with AI, Compose with AI, *Generate > Compose*) are refused in stage 1 when asked from inside a marked song, because their brief is stored in it (MG-4303). New song with AI started for a new song beside the marked one sends only what is typed there and is not refused.
 - Q: Is a model on this computer an AI here? → A: Yes (owner question O2, recommended answer).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -33,7 +33,8 @@ A person marked a track. Whatever AI feature they start with this song, nothing 
 
 1. **Given** a song with one marked track, **When** the person uses Ask, Section edit, Global change, Regenerate, Vary, Revise, the Composer's roles, or the critique, **Then** the stand-in receives 0 requests and the person reads that parts of the song are private.
 2. **Given** a song without marks, **When** the same features are used, **Then** the request text is the same, byte for byte, as before this feature.
-3. **Given** a marked song is open, **When** the person asks for a new song from a sentence, checks a connection or starts a batch of new songs, **Then** the request goes out as before and holds nothing of the marked song.
+3. **Given** a marked song is open, **When** the person checks a connection or starts a batch of new songs, **Then** the request goes out as before and holds nothing of the marked song.
+4. **Given** a marked song is open, **When** the person starts New song with AI, Compose with AI or *Generate > Compose* from inside it, **Then** the stand-in receives 0 requests and the person reads that parts of the song are private (stage 1).
 
 ### User Story 2 - A mark set in between counts (Priority: P1)
 
@@ -74,7 +75,7 @@ A person prepares a request, sets a mark, and then sends.
 - **FR-001**: Every request to a model MUST state whether it holds song content and, if so, of which song (MG-4303 FR-020). The statement is never sent and never changes the request's fingerprint.
 - **FR-002**: One common check MUST run directly before each send, for every provider and every attempt, and read the present marks of that song (MG-4303 FR-021).
 - **FR-003**: The check MUST refuse a missing statement, a song that can't be found, unreadable marks and, in stage 1, any mark.
-- **FR-004**: Each route R1, R2 and R6 to R9 MUST ask the same question before consent, cost record, preview and network.
+- **FR-004**: Each route R1, R2 and R6 to R9, and R3 to R5 when asked from inside a marked song, MUST ask the same question before consent, cost record, preview and network.
 - **FR-005**: A refusal MUST count as "nothing was sent": no cost, no call counted, no retry, no other provider or model (MG-4303 FR-023).
 - **FR-006**: Saved, waiting and repeated requests MUST be checked again at each send (MG-4303 FR-022, FR-024).
 - **FR-007**: Requests of songs without marks and requests without song content MUST stay the same, byte for byte (MG-4303 FR-018).

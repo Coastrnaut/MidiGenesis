@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): R3-R5 "goes out as before" against "refused" in MG-4303; repaired as CHK001; open for a second look
 - [ ] Success criteria are measurable
 - [ ] Success criteria are technology-agnostic (no implementation details)
 - [ ] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [ ] All functional requirements have clear acceptance criteria
 - [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; its tests are not in gate 1's log
 - [ ] No implementation details leak into specification
 
 ## Notes
