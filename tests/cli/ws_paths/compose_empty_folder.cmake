@@ -1,13 +1,18 @@
 # MG-878 (RP-178 F8-01): `midigenesis_ws compose` and `album set` on a missing, an empty or an unrelated folder refuse
 # before opening anything (ws.cli.not_found / ws.cli.not_workspace, exit 3, message names create), leave the folder as
 # it was, and a following `create` works; compose on a created workspace still works.
-#   cmake -DWS=<midigenesis_ws> -DWORK=<dir> -P compose_empty_folder.cmake
+# MG-1630 (backlog.cap_0228.ac01_failed_compose_leaves_no_files): after each refusal no song database
+# (workspace.sqlite) and no lock file (workspace.lock) is left in the folder, checked by name as well as by the listing.
+#   cmake -DWS=<midigenesis_ws> -DWORK=<dir> [-DNAME=<test name>] -P compose_empty_folder.cmake
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 foreach(v WS WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "compose_empty_folder: -D${v}=... is required")
     endif()
 endforeach()
+if(NOT DEFINED NAME OR NAME STREQUAL "")
+    set(NAME cli.r6_compose_empty_folder)
+endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 file(WRITE "${WORK}/album.json" "{}")
@@ -61,6 +66,12 @@ foreach(kind missing empty unrelated)
         if(NOT before STREQUAL after)
             message(FATAL_ERROR "${kind} ${cmd}: the folder changed: ${before} -> ${after}")
         endif()
+        # kDatabaseFileName and kLockFileName, include/midigenesis/workspace_qt/project_lock.h
+        foreach(f workspace.sqlite workspace.lock)
+            if(EXISTS "${dir}/${f}")
+                message(FATAL_ERROR "${kind} ${cmd}: ${f} was left in the folder")
+            endif()
+        endforeach()
         if(NOT kind STREQUAL "unrelated")
             ws_run(cr create "${dir}" --title T)
             if(NOT cr_RC EQUAL 0)
@@ -76,4 +87,4 @@ ws_run(ok compose "${WORK}/empty_compose" --seed 7 --rounds 0)
 if(NOT ok_RC EQUAL 0)
     message(FATAL_ERROR "compose on a created workspace exited ${ok_RC}\n${ok_TEXT}")
 endif()
-message("cli.r6_compose_empty_folder: OK refusals=${cases} compose_after_create=0")
+message("${NAME}: OK refusals=${cases} compose_after_create=0")
