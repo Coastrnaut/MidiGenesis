@@ -30,7 +30,7 @@ LayeredRollEditor
 | Locks and approvals | child keep checks scope and locks (store rule); applying the child is still the person's Apply |
 | Transactional changes | keepEdit keeps on a trial store and saves before returning; a refusal keeps nothing |
 | Single workspace service | the window edits a copy document with no workspace; the only write is keepEdit through the song's flow |
-| Qt-free core | no core change |
+| Qt-free core | core stays Qt-free; one function changes (CandidateStore::edit) |
 | Offline | no provider |
 | Owned files | candidate files of slot 6 changed only as named under Constraints, apply in the panel untouched; the panel gains one button and its handler |
 
