@@ -107,7 +107,8 @@ SEES      Save asks for a place; the suggested name is not old.mgproj
 STORED    old.mgproj byte for byte as before; the composed song only where the person chose
 KILL      close the window before choosing: old.mgproj unchanged; the recovery journal holds the composed song
 NOT       an edit of the old song, then Save: written into old.mgproj (FR-005)
-TEST      gui.save_keeps_the_song (tests/gui/test_save_keeps_the_song.cpp), gate tier, offscreen
+TEST      backlog.mg_4457.ac01 (slots composedSongAsksForAPlace, composedSongWithoutAPlace) and backlog.mg_4457.ac02 (NOT: editsKeepTheFile,
+          failedComposeKeepsTheFile), both in tests/gui/test_save_keeps_the_song.cpp, registered at tests/qt/CMakeLists.txt:1026-1033; gate tier, offscreen
 ```
 ```
 PATH      window: as above > Save As new.mgproj > Edit > Undo (back to the old song) > File > Save
@@ -116,7 +117,8 @@ SEES      Save asks for a place
 STORED    new.mgproj byte for byte as saved; old.mgproj unchanged
 KILL      as above
 NOT       Undo of an edit inside one song: the file is kept
-TEST      gui.save_keeps_the_song, gate tier, offscreen (the composer session's song: MG-4465)
+TEST      backlog.mg_4457.ac01 (slot undoneComposeAsksForAPlace), gate tier, offscreen; the composer session's song: backlog.mg_4457.ac03
+          (tests/gui/test_composer_session.cpp, slot sessionFromABriefHasNoFile) and MG-4465
 ```
 
 ## Requirements *(mandatory)*
