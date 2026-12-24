@@ -450,6 +450,10 @@ void StudioShell::buildHeader() {
     column->addWidget(projectHeader_);
     // MG-400: nonmodal notifications - the banner under the project header shows the most severe unresolved notice.
     notifications_ = new NotificationHub(w_);
+    // MG-1315: a song kept in a synchronised folder or on a network share is warned about once per session; the first
+    // song may have been opened before this window part existed.
+    connect(w_->document(), &StudioDocument::projectOpened, this, &StudioShell::noticeSyncedLocation);
+    noticeSyncedLocation();
     banner_ = new NotificationBanner(notifications_, header_);
     column->addWidget(banner_);
     auto* rowHost = new QWidget(header_);
@@ -2577,6 +2581,12 @@ bool StudioShell::restoreViewSession() {
     }
     viewReady_ = true;
     return applied;
+}
+
+void StudioShell::noticeSyncedLocation() {
+    StudioDocument* doc = w_->document();
+    if (!notifications_ || !doc || !doc->attached()) return;  // a classic .mgproj file is never warned about
+    if (auto n = syncedOpen_.onOpened(doc->workspaceFolder().toStdString(), true)) notifications_->center().post(std::move(*n));
 }
 
 void StudioShell::showViewNotSaved(const shell::ViewSession& v, const std::string& code) {

@@ -336,3 +336,12 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1315 (CAP-0029 AC-1): a song opened from a synchronised folder or a network share is warned about once per song per
+# studio session, naming File > Export Portable Archive...; the place is judged by the new-song location check's rules.
+mg_test_program(mg_core_tests synced_open_notice_check core_standalone/synced_open_notice_check.cpp)
+target_link_libraries(synced_open_notice_check PRIVATE mg_core)
+mg_apply_flags(synced_open_notice_check)
+add_test(NAME backlog.cap_0029.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests synced_open_notice_check)
+set_tests_properties(backlog.cap_0029.ac01_warn_project_synced_cloud_folder PROPERTIES
+    PASS_REGULAR_EXPRESSION "synced_open_notice_check: OK" TIMEOUT 300)

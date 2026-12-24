@@ -26,6 +26,7 @@
 #include "midigenesis/shell/responsive.h"
 #include "midigenesis/shell/view_history.h"
 #include "midigenesis/shell/view_session.h"
+#include "midigenesis/shell/synced_open_notice.h"
 #include "midigenesis/shell/aux_windows.h"
 #include "midigenesis/timeline/navigation.h"
 #include "midigenesis/timeline/selection.h"
@@ -340,6 +341,9 @@ private:
     // MG-1620: the last view that was refused for its size; the message is shown once for the same view, not on every
     // periodic save. Kept in this window only.
     std::optional<mg::shell::ViewSession> refusedView_;
+    // MG-1315: songs warned about for their place (synchronised folder, network share) in this session; never stored.
+    mg::shell::SyncedOpenNotices syncedOpen_;
+    void noticeSyncedLocation();
     void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();
     // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
