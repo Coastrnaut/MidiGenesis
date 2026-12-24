@@ -137411,7 +137411,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-24T15:49:07+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -137419,7 +137419,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0328 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (full-review-cap2:13; research-check-R5:14; research-check-R5:15; research-rulings-R5a:4). Dropped ACs: AC-3 covered: Already met on main by the MG-56x fault-injection suite; no new feature.; AC-4 covered: Already met on main; no new feature",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G042 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-2 (fd7b3abed3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "R162 test gap (decision 446, dialogue B, 2026-12-24): test_workspace_archive_import.cpp:351-352 checks only the code; three refusals share ws.archive.manifest, so the test must also check the message"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -155427,7 +155428,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T09:45:00+00:00",
+      "updated_utc": "2026-12-24T15:49:07+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -155437,7 +155438,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G012 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its work is on the branch feat/r7-g012-privacy (a5f91c2ec0), not on main yet.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
-        "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged"
+        "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged",
+        "R162 test gap (decision 446, dialogue B, 2026-12-24): the SC-003 header plants V1-V4 and Q1-Q4 are never run by any test"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229222,7 +229224,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:12+00:00",
+      "updated_utc": "2026-12-24T15:49:07+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -229230,7 +229232,8 @@
       "notes": [
         "split of MG-4171, 2026-12-22",
         "Lead 2026-12-22: AC-2 made precise. The hash-only record of MG-490 is kept with transcripts off because AC-5 needs it; the window must say so, and it can be deleted and stays out of the portable archive by default.",
-        "Lead note 2026-12-23: its work is on the branch feat/mg-4260-3939-one-answer-rule (14e61e81a9), not on main yet."
+        "Lead note 2026-12-23: its work is on the branch feat/mg-4260-3939-one-answer-rule (14e61e81a9), not on main yet.",
+        "R162 test gap (decision 446, dialogue B, 2026-12-24): plan.md:73 names two tests that do not exist; the real ones are backlog.r8_262.ac01, backlog.r8_262.ac03 and backlog.cap_0022.ac01_import_archive_locked_transcript"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -232716,7 +232719,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T09:45:00+00:00",
+      "updated_utc": "2026-12-24T15:49:07+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -232726,7 +232729,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-4374-consent-texts (af1c90104f); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "Lead correction 2026-12-23: spec_path named specs/4331-mg-4331-command-line-batches-and-the-saved-network-mode; the folder on main is specs/4331-mg-4331-guides-name-command-line-batches.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
-        "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged"
+        "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
+        "R162 wording (decision 446, dialogue B, 2026-12-24): T006 here and MG-4439 T016/T018 both say \"exactly\" for the same check; one wording note covers both"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -235704,7 +235708,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T09:45:00+00:00",
+      "updated_utc": "2026-12-24T15:49:07+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -235712,7 +235716,8 @@
       "notes": [
         "lead, 2026-12-23",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
-        "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged"
+        "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged",
+        "R162 wording (decision 446, dialogue B, 2026-12-24): T016/T018 here and MG-4331 T006 both say \"exactly\" for the same check; one wording note covers both"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -240374,9 +240379,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4615",
+      "name": "MCP does not name the parts of a damaged private version",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4114"
+      ],
+      "slug": "mg-4615-mcp-damaged-version-not-named",
+      "spec_path": "specs/4615-mg-4615-mcp-damaged-version-not-named",
+      "scope": "T1 PRIVACY (MCP). Damage to a non-head stored object (the merge base read by the MCP server) passes the private-marks check and the head check, and the song workspace tools then add the damaged version's date, names and part to the error (song_workspace_tools.cpp named(), via ws::withDamageContext), which MG-4114 amendment 001 forbids for a song with private marks. Fix in the code: the damage context is added only after the same private check that guards every other answer, and never for a version that carries private marks",
+      "acceptance": "An MCP tool call on a song whose damaged object is a non-head version with private marks gets the damage code and the words before it, but no version date, names or part; a song without private marks still gets the MG-4114 context; planted fault: the damage context added before the private check",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-24T15:48:11+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "decision 446, dialogue B; research R162 (lines at the research commit: server.cpp:386, :343-351; mcp_main.cpp:264-282; song_workspace_tools.cpp:47)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T15:35:01+00:00",
+  "updated_utc": "2026-12-24T15:49:32+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -240652,7 +240685,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3328,
+    "count": 3329,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
