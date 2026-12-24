@@ -312,9 +312,11 @@ public:
     // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
     void cancel() override;
     void resetCancel() override;
-    const BudgetLedger& ledger() const { return ledger_; }
+    const BudgetLedger& ledger() const { return ledger_; }  // not while a send runs in another thread: see ledgerNow()
+    // MG-4353: a copy, safe in every thread. A request that is running now counts as sent, at its worst case.
+    BudgetLedger ledgerNow() const;
     // MG-4280: count what an earlier provider of the same session used. Call before the first send.
-    void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
+    void continueFrom(BudgetLedger used);
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model
@@ -348,8 +350,11 @@ private:
     std::int64_t startMs_ = 0;
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
-    BudgetLedger ledger_;
+    BudgetLedger ledger_;  // changed under ledgerMutex_
+    std::optional<AttemptRecord> running_;  // MG-4353: the request that is with the provider now; under ledgerMutex_
+    mutable std::mutex ledgerMutex_;
 
+    void chargeWorstCase(AttemptRecord& a, const StructuredRequest& req, const std::string& model) const;
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);

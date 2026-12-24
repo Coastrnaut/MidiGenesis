@@ -59,11 +59,13 @@ QString describeConsentRequest(const ConsentRequest& r);
 
 // MG-4353: what a withdrawal in this window did. `notStored`: it could not be stored, so it holds in this program only (the
 // reason names a file, never a full path). `leftover`: the withdrawal is stored, but this file kept an old entry, which an
-// older version of the program could still read. `hadConsent`: there was a consent that it took back.
+// older version of the program could still read. `hadConsent`: there was a consent that it took back. `stopped`: a request that
+// was with the provider was cancelled.
 struct WithdrawalResult {
     std::optional<mg::Error> notStored;
     QString leftover;
     bool hadConsent = false;
+    bool stopped = false;
 };
 
 // MG-896: a facade over the one per-user consent store shared with the studio CLI (midigenesis/workspace/consent_store.h).
@@ -113,6 +115,8 @@ public:
     // that listen themselves.
     int addWithdrawalOverListener(std::function<void()> fn);
     void removeRevocationListener(int id);  // either kind; a removed listener is not called any more
+    // MG-4353: a listener says that it has cancelled a request that was with a provider (WithdrawalResult::stopped).
+    void noteStoppedRequest() { stoppedRequest_ = true; }
 
 private:
     QString lastRecipient_;  // MG-1291: consentKey, "" before the first request of this window
@@ -133,6 +137,7 @@ private:
     std::recursive_mutex listenersMutex_;  // held during a call: a listener is never gone while it runs
     std::map<int, Listener> listeners_;
     int nextListener_ = 1;
+    bool stoppedRequest_ = false;  // of the withdrawal that is being told to the listeners
     void notify(const std::vector<QString>& keys);
     void importLegacy();
     std::optional<SessionGrant> sessionGrant(const QString& key) const;
@@ -172,6 +177,7 @@ private:
     int listener_ = 0;
     bool alwaysRequire_ = false;
     std::atomic<bool> revoked_{false};  // written where the person revokes, read where the request runs
+    std::atomic<int> running_{0};       // requests that are with the provider now
     int sent_ = 0;
 };
 

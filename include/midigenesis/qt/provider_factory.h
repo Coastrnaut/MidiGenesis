@@ -218,6 +218,7 @@ public:
     ProviderEntryPoint entry() const { return entry_; }
     mg::ai::ModelProvider& adapter() { return *adapter_; }
     const mg::ai::BudgetLedger& budgetLedger() const;
+    mg::ai::BudgetLedger budgetLedgerNow() const;  // MG-4353: a copy while a request may be running (BudgetedProvider::ledgerNow)
     const mg::ai::SessionAudit& audit() const { return *audit_; }
     // Last OpenAI-compatible exchange as measured by the adapter; otherwise the wall time of the last send.
     qint64 adapterElapsedMs() const;

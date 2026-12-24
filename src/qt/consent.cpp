@@ -194,8 +194,11 @@ WithdrawalResult ConsentStore::revoke(const ConsentRequest& r) {
     auto s = open(settingsFile_);
     s->remove(settingsKeyFor(key));  // an older build must not honour a revoked grant either
     s->sync();
+    stoppedRequest_ = false;
     notify({key});
-    return resultOf(w, *shared_, had);
+    auto result = resultOf(w, *shared_, had);
+    result.stopped = stoppedRequest_;
+    return result;
 }
 
 WithdrawalResult ConsentStore::revokeAll() {
@@ -223,8 +226,11 @@ WithdrawalResult ConsentStore::revokeAll() {
         for (const auto& [id, listener] : listeners_)
             if (!listener.key.isEmpty()) keys.push_back(listener.key);
     }
+    stoppedRequest_ = false;
     notify(keys);
-    return resultOf(w, *shared_, had);
+    auto result = resultOf(w, *shared_, had);
+    result.stopped = stoppedRequest_;
+    return result;
 }
 
 void ConsentStore::undoGrant(const ConsentRequest& r) {
@@ -332,6 +338,7 @@ ConsentGatedProvider::ConsentGatedProvider(mg::ai::ModelProvider& inner, Consent
     listener_ = store_.addRevocationListener([this, mine](const QString& key) {
         if (key != mine) return;
         revoked_ = true;
+        if (running_ > 0) store_.noteStoppedRequest();
         inner_.cancel();  // aborts the request in flight (the transports poll their cancel flag)
     }, mine);
 }
@@ -365,7 +372,9 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "the consented number of requests for this session is used up"));
     }
     ++sent_;
+    ++running_;
     auto r = inner_.send(req);
+    --running_;
     if (revoked_ && !r.ok && r.failure.kind == FailureKind::Cancelled) r.failure.message = "cancelled: consent was revoked";
     return r;
 }

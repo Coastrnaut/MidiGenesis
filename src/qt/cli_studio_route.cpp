@@ -508,6 +508,16 @@ CliStudioRoute::ConsentWithdrawal CliStudioRoute::withdrawConsents() {
     const std::int64_t highest = std::max(highestNote(), ws::ConsentStoreFile(consentPlace_).highestNote());
     if (auto n = withdrawals().withdraw(ws::Withdrawal::claudeCode("studio"), highest); !n.ok()) r.stored = n.error();
     r.cleared = clearConsents();
+    r.stopped = stopForWithdrawal();
+    return r;
+}
+
+CliStudioRoute::ConsentWithdrawal CliStudioRoute::obeyWithdrawal() {
+    ConsentWithdrawal r;
+    r.stopped = stopForWithdrawal();
+    const auto& all = state_.consents;
+    // Without an entry to clear the settings file stays as it is.
+    if (std::any_of(all.begin(), all.end(), [](const auto& e) { return !e.second.withdrawn; })) r.cleared = clearConsents();
     return r;
 }
 
@@ -557,6 +567,16 @@ ProviderFailure offlineStopped(bool started, NetworkHold by) {
                                                   "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
                                : holdChosen(by) + " before Claude Code started; nothing was sent");
 }
+
+namespace {
+// MG-4353: as offlineStopped(), for a consent that was taken back.
+ProviderFailure withdrawalStopped(bool started) {
+    return makeFailure(FailureKind::ConsentRequired, "consent.revoked",
+                       started ? "the consent was withdrawn while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                 "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                               : "the consent was withdrawn before Claude Code started; nothing was sent");
+}
+}  // namespace
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user, const SongContent& content) {
@@ -688,6 +708,16 @@ void CliStudioRoute::stopForOffline(NetworkHold by) {
     auto none = NetworkHold::None;
     (void)stoppedBy_.compare_exchange_strong(none, by.reason);  // the first stop names the mode
     cli->stopForOffline();
+}
+
+bool CliStudioRoute::stopForWithdrawal() {
+    std::lock_guard lock(m_);
+    auto* chain = dynamic_cast<ProviderChain*>(current_.get());
+    auto* cli = chain ? dynamic_cast<ClaudeCodeCliProvider*>(&chain->adapter()) : nullptr;
+    if (!cli) return false;
+    if (stoppedBy_ == NetworkHold::None) stoppedByWithdrawal_ = true;  // the first stop gives the reason
+    cli->stopForOffline();  // an answer that arrived whole stays the result of the send
+    return true;
 }
 
 CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional<UsageReading>& reading) {
@@ -855,6 +885,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::lock_guard lock(m_);
         current_ = live;
         stoppedBy_ = NetworkHold::None;
+        stoppedByWithdrawal_ = false;
     }
     StructuredRequest req;
     req.model = state_.settings.model;
@@ -873,8 +904,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         current_.reset();
     }
     // An answer that arrived whole is paid for and stays the result; only a send that Offline really stopped reports it.
-    if (const NetworkHold by = stoppedBy_.load(); by && !out.response.ok && out.response.failure.code == "cli.cancelled")
-        out.response.failure = offlineStopped(started, by);
+    if (!out.response.ok && out.response.failure.code == "cli.cancelled") {
+        if (stoppedByWithdrawal_) out.response.failure = withdrawalStopped(started);
+        else if (const NetworkHold by = stoppedBy_.load()) out.response.failure = offlineStopped(started, by);
+    }
     out.started = started;
     if (!started) {
         if (out.decision.allow) {  // refused inside the provider (consent, preflight, flags) before the start

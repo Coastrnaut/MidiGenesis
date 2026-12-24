@@ -563,12 +563,16 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     for (std::size_t i = 0; i < crossed.size(); ++i) {
         const auto& o = crossed[i];
         if (!approver_ || !approver_(o)) {
-            for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
+            {
+                std::lock_guard<std::mutex> l(ledgerMutex_);
+                for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
+            }
             const std::string dim = budgetDimensionName(o.dimension);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
                                    "): " + o.reason + "; not approved, nothing was sent");
         }
+        std::lock_guard<std::mutex> l(ledgerMutex_);
         ledger_.recordCapHit(callClass, o.dimension, true);
     }
     *approved = !crossed.empty();
@@ -590,6 +594,28 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     return std::nullopt;
 }
 
+void BudgetedProvider::continueFrom(BudgetLedger used) {
+    std::lock_guard<std::mutex> l(ledgerMutex_);
+    ledger_ = std::move(used);
+}
+
+BudgetLedger BudgetedProvider::ledgerNow() const {
+    std::lock_guard<std::mutex> l(ledgerMutex_);
+    BudgetLedger out = ledger_;
+    if (running_) out.record(*running_);
+    return out;
+}
+
+void BudgetedProvider::chargeWorstCase(AttemptRecord& a, const StructuredRequest& req, const std::string& model) const {
+    TokenUsage worst;
+    worst.inputTokens = estimateInputTokensUpperBound(req);
+    worst.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
+    a.chargedInput = worst.inputTokens;
+    a.chargedOutput = worst.outputTokens;
+    a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
+    a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
+}
+
 void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
                                     const StructuredResponse& r, bool approvedUnpriced) {
     AttemptRecord a;
@@ -604,8 +630,6 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.usage = r.usage;
     a.usageReported = r.usage.reported;
     a.lateCancel = a.sent && !r.ok && r.failure.kind == FailureKind::Cancelled;  // MG-2648
-    // MG-2648: stop reasons of sent attempts per call class (the request's role label, as the cap hits).
-    if (a.sent) ledger_.recordStop(req.role, r.stopReason);
     if (!a.sent) {
         a.cost = {true, 0, {}, "not sent"};
     } else if (r.usage.reported) {
@@ -615,14 +639,12 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     } else if (!r.ok && r.failure.httpStatus >= 400) {
         a.cost = {true, 0, {}, "error response (HTTP " + std::to_string(r.failure.httpStatus) + "), no usage reported; assumed not billed"};
     } else {
-        TokenUsage worst;
-        worst.inputTokens = estimateInputTokensUpperBound(req);
-        worst.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
-        a.chargedInput = worst.inputTokens;
-        a.chargedOutput = worst.outputTokens;
-        a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
-        a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
+        chargeWorstCase(a, req, model);
     }
+    std::lock_guard<std::mutex> l(ledgerMutex_);
+    running_.reset();
+    // MG-2648: stop reasons of sent attempts per call class (the request's role label, as the cap hits).
+    if (a.sent) ledger_.recordStop(req.role, r.stopReason);
     ledger_.record(std::move(a));
 }
 
@@ -658,6 +680,16 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         std::int64_t paced = 0;
         if (auto f = pace(&paced)) return refuse(*f);
         waitBefore += paced;
+        {
+            AttemptRecord now;
+            now.retryIndex = retry;
+            now.sent = true;
+            now.model = model;
+            now.failureCode = "budget.still_running";
+            chargeWorstCase(now, req, model);
+            std::lock_guard<std::mutex> l(ledgerMutex_);
+            running_ = std::move(now);
+        }
         auto r = inner_.send(req);
         lookupMs += r.credentialReadMs;
         r.credentialReadMs = lookupMs;

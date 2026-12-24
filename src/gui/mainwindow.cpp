@@ -562,7 +562,15 @@ void MainWindow::build() {
     }
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
     consent_ = std::make_unique<qt::ConsentStore>(opt_.settingsFile);
-    consent_->addRevocationListener([epoch = consentEpoch_](const QString&) { ++*epoch; });
+    consent_->addRevocationListener([epoch = consentEpoch_, asked = askedByJobs_, store = consent_.get()](const QString& key) {
+        ++*epoch;
+        std::lock_guard<std::mutex> l(asked->m);
+        for (const auto& [provider, consent] : asked->providers) {
+            if (consent != key) continue;
+            provider->cancel();  // MG-4353: the request that is running now, too
+            store->noteStoppedRequest();
+        }
+    });
     library_ = std::make_unique<qt::LibraryDb>();
     if (library_->open(opt_.libraryPath).ok()) { library_->markInterruptedJobs(); libraryPanel_ = new LibraryPanel(library_.get(), this); }
     dock(tracks_, tr("Tracks"), "dockTracks", Qt::LeftDockWidgetArea);
@@ -2173,6 +2181,26 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
 }
 
+// MG-4353: names the provider of a job while it is asked, so that a withdrawal of `consent` stops it. `list`: MainWindow's.
+template <class List>
+class AskedNow {
+public:
+    AskedNow(std::shared_ptr<List> list, ai::ModelProvider& provider, const QString& consent) : list_(std::move(list)), provider_(&provider) {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers[provider_] = consent;
+    }
+    ~AskedNow() {
+        std::lock_guard<std::mutex> l(list_->m);
+        list_->providers.erase(provider_);
+    }
+    AskedNow(const AskedNow&) = delete;
+    AskedNow& operator=(const AskedNow&) = delete;
+
+private:
+    std::shared_ptr<List> list_;
+    ai::ModelProvider* provider_;
+};
+
 // One plan at a time per way, so that two jobs never pass on the same rest of a limit. False: cancelled while waiting.
 bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
     while (!turn.try_lock_for(std::chrono::milliseconds(50)))
@@ -2258,7 +2286,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
-                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_, consent = qt::consentKey(request)](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
@@ -2281,7 +2309,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         ai::StructuredOptions planOptions;
         planOptions.content = content;
-        auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);
+            return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
@@ -2353,7 +2384,8 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     pricing.budgetSession = composeLocalSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_,
+                                                                      consent = consentNeeded ? qt::consentKey(localConsentRequest(*cfg)) : QString()](JobContext ctx) -> Result<Composition> {
         // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
@@ -2368,7 +2400,10 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         ai::FallbackReport rep;
         const std::size_t before = provider.budgetLedger().attempts().size();
         provider.stateContent(content);
-        auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        auto plan = [&] {
+            const AskedNow now(asked, provider, consent);  // without a consent no withdrawal names it
+            return ai::planWithFallback(&provider, p, 2, seed, &rep);
+        }();
         noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();

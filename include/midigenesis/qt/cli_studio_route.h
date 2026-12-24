@@ -184,8 +184,12 @@ public:
         Status stored = okStatus();
         Status cleared = okStatus();
         bool hadConsent = false;
+        bool stopped = false;  // MG-4353: a running send was ended (stopForWithdrawal)
     };
     ConsentWithdrawal withdrawConsents();
+    // MG-4353: after a withdrawal of everything that somebody else put into the record ("Revoke all"): the old entries of the
+    // settings file, and the running send. `cleared` and `stopped` are set.
+    ConsentWithdrawal obeyWithdrawal();
     Status withdrawAllConsent();                          // one action in the AI settings; saved
     // The songs whose stored consent nothing took back.
     int countConsents() const;
@@ -206,6 +210,9 @@ public:
     // result (cancel(), the person's own Stop, leaves it unused); otherwise the send reports net.offline or net.local_only and
     // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
     void stopForOffline(NetworkHold by);
+    // MG-4353: the person took the consent back in this window: the running send ends in the same way, with its own reason
+    // (consent.revoked). False: none was running.
+    bool stopForWithdrawal();
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
@@ -312,6 +319,7 @@ private:
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
+    std::atomic<bool> stoppedByWithdrawal_{false};                   // MG-4353
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
     NetworkCheck offline_;  // MG-4104

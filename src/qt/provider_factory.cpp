@@ -208,6 +208,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
 }
 
 const mg::ai::BudgetLedger& ProviderChain::budgetLedger() const { return budget_->ledger(); }
+mg::ai::BudgetLedger ProviderChain::budgetLedgerNow() const { return budget_->ledgerNow(); }
 
 PayloadPreview ProviderChain::previewPayload(const mg::ai::StructuredRequest& req) const {
     if (cliCfg_) {  // MG-1208: no HTTP body; the command line is hashed into the cell record instead

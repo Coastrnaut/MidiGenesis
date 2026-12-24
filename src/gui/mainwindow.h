@@ -583,6 +583,12 @@ private:
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
+    // MG-4353: the providers that planning jobs are asking now, each with the consent it stands on; a withdrawal cancels them.
+    struct AskedByJobs {
+        std::mutex m;
+        std::map<mg::ai::ModelProvider*, QString> providers;
+    };
+    std::shared_ptr<AskedByJobs> askedByJobs_ = std::make_shared<AskedByJobs>();
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
     // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
     std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
