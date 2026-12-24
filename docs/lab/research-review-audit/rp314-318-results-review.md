@@ -214,3 +214,21 @@ for it were not kept.
 - Model reply text, raw request logs and paid-run checkpoints were not opened. E43 and E63 were not touched.
 - The random-locator expectation and the registered intervals and p values are quoted from the result files, not recomputed.
 - The cause of the 53.2% in E48 was not investigated.
+
+**RP-317, 24 December 2026 (R191, EST).** An independent brief-adherence set of 12 features (A01-A12: section lengths and
+count from boundaries detected in the notes, register against the brief's ranges, density and active parts against the
+brief's levels, roles classified from notes and channels, and the plan fields TENSION, CADENCE and recurrence), with two
+matching rules (M1: sections by count and order, labels never read; M2: parts by a notes-only role classifier) and one
+provenance rule (P0: brief values transcribed before any song is read), was frozen at 18:04 EST as
+`MidiGenesis-tmp/research-r/R191/features.tsv` (sha256 f571a5ff5dd9c9a4a4ea617f7be3b763b8e004ba7c52c866fbe0f38fc83dca65)
+before any tool or metric definition was read. A static overlap check against the MCP tool list (src/mcp/tools/), the metric
+registry that evaluate.metrics exposes and the structure-adherence checks of evaluate.adherence, at research/paper
+f67e2e82a (no tool run), found that no tool computes any of the 12 as defined (0 of 12 exact). 8 of 12 are near: a tool
+measures the same quantity against a plan or brief target but reads the score's declared sections, declared track roles or
+motif tags instead of the notes (A02, A03, A06-A10, A12). 4 are related only (A01, A04, A05, A11). Table:
+`R191/overlap.tsv` (sha256 72e1be4f9cb137eb55528383dd9651be3e8c7c57afee504df450d0f07a8a092c). The set's independence
+is therefore in its inputs, not in its concepts: a model that receives evaluate.adherence or energy and tension metric
+replies gets feedback on the same quantities, and score.notes lets it derive any feature. Limits: the set was designed by a
+reader who had seen the tool names in rp314-318-results-review.md (not their definitions); no feature has been computed on
+any song; the dynamic check (which tools a run actually called) is not done. The acceptance's "frozen and overlap-checked"
+part is met for the static check; the item stays open for the dynamic check and a first computation on the study build.
