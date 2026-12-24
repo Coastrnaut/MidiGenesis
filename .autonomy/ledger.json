@@ -225606,11 +225606,11 @@
       "spec_path": "specs/4112-mg-4112-part-accepted-while-plan-exists",
       "scope": "studio part alternatives makes a part, and studio proposals accept ID --base HEAD then ends with exit 7, plan_not_merged, although nothing else changed: making the part detaches the plan and selective_merge.cpp:829 takes that for a plan conflict. It concerns every song that still has its plan. Way round: merge --answers plan:plan=keep_current",
       "acceptance": "AC-1: import a plan, make one alternative, accept it on the command line and in the studio: accepted, and the plan is shown as detached [planted: today's comparison] | AC-2: a plan that really changed on both sides stays a conflict with its question | AC-3: the proposal is listed as accepted, not as staged",
-      "state": "pass",
+      "state": "pending",
       "attempts": 1,
       "source_revision": "fc642405e1d03f3198eabc6b54a9fe7bb293274b",
       "started_utc": null,
-      "updated_utc": "2026-12-24T09:02:26+00:00",
+      "updated_utc": "2026-12-24T09:06:12+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225652,7 +225652,9 @@
         "research RP-545 and RP-457, 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md on research/paper",
         "Research 2026-12-22, belongs to the acceptance: studio branch merge asks the plan question too when the target never changed (selective_merge.cpp:829), same cause.",
         "Lead note 2026-12-23: its code is on main since 336579c95f (gate MG-1807/20261223T204027Z) and its tests passed there. Not recorded: checklist items CHK021 to CHK027 wait for a reader.",
-        "recorded pass from gate 2 (MG-1807 run 20261224T082002Z at fc642405e1): 14 own tests passed, none skipped; outside converge by reader K (converge.md, Round 3); every checklist box ticked by its readers; decision 446"
+        "recorded pass from gate 2 (MG-1807 run 20261224T082002Z at fc642405e1): 14 own tests passed, none skipped; outside converge by reader K (converge.md, Round 3); every checklist box ticked by its readers; decision 446",
+        "owner reopen 2026-12-24T09:06:12+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: recorded on a converge run before the final main merge; group-brief 5b counts only a converge on the merged commit",
+        "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -239672,7 +239674,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T09:04:01+00:00",
+  "updated_utc": "2026-12-24T09:06:25+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
