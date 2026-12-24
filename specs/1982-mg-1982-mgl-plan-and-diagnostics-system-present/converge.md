@@ -1,6 +1,6 @@
 # Converge (first look, the group 4 builder): MG-1982
 
-Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: OUTCOME. The converge that counts is the outside reader's (5b), which must also
+Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: gaps (FR-003 command output through the binary, FR-005 text). The converge that counts is the outside reader's (5b), which must also
 check that each command of FR-003 shows the flags (the tests below call the checks in process).
 
 Tests: tests/mgl/plan_honesty_check.cpp, registered tests/mgl/CMakeLists.txt:357-364 (mgl.flagged_without_notes,

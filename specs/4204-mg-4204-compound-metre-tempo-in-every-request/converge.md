@@ -1,6 +1,6 @@
 # Converge (first look, the group 4 builder): MG-4204
 
-Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: OUTCOME. The converge that counts is the outside reader's (5b).
+Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: gap (FR-015 text unchecked). The converge that counts is the outside reader's (5b).
 Note for the lead: FR-002/FR-003 change the text of requests sent to a model (compound metres only); that code is already on
 main (before this group); this group changed none of it (brief rule 7).
 

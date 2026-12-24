@@ -1,6 +1,6 @@
 # Converge (first look, the group 4 builder): MG-1237
 
-Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: OUTCOME. The converge that counts is the outside reader's (group brief 5b).
+Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-all-1.log, 87 of 87 passed). Outcome: no gap found at this look. The converge that counts is the outside reader's (group brief 5b).
 
 Entry points (ENTRY): `midigenesis_ws compose` src/cli_ws/ws_cli.cpp:2362 cmdCompose -> :2461 orch::runFullSongWorkflow, and the
 MCP song tool src/mcp/tools/song_workspace_tools.cpp:312 -> runFullSongWorkflow -> src/orchestration/full_song_workflow.cpp:867
@@ -21,4 +21,4 @@ tests/workspace/parallel_context/context_stale_check.cpp (core.parallel_role_con
 | SC-001..SC-004 | as FR-002, FR-007 | core.parallel_role_context_stale, core.parallel_roles_standalone pass | none |
 
 Plants: planted-1237-context-bars-dropped.patch, planted-1237-stale-merged-anyway.patch (red logs in
-C:/GIT/MidiGenesis-tmp/spec-handover/1237-plants-run-2026-12-24/): PLANTS.
+C:/GIT/MidiGenesis-tmp/spec-handover/1237-plants-run-2026-12-24/): planted-1237-context-bars-dropped (B01) and planted-1237-stale-merged-anyway (B02b) each fail core.parallel_role_context_stale.
