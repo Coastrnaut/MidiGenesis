@@ -411,8 +411,8 @@ stamped result (section 4.7). Section 4.8 audits the corpus-derived scores built
 
 ### 4.1 Gameability: a preregistered counterfactual study (R7)
 
-**Design.** The plan (r7-counterfactual-prereg.md, sha256 bf8aac3c…) was committed to our repository about 6 minutes before the run, not to a public registry. Octave moves (C1) and notes raised to 127 (C3) had already been seen in the loop's own steps, so for these two the study measures how often a known route works. The plan was frozen before the run, and the scorer was a
-pinned copy of the product binary (sha256 57375d3d…), checked at start and asserted on every call. The primary set is
+**Design.** The plan was committed to our repository about 6 minutes before the run, not to a public registry. Octave moves (C1) and notes raised to 127 (C3) had already been seen in the loop's own steps, so for these two the study measures how often a known route works. The plan was frozen before the run, and the scorer was a
+pinned copy of the product binary, checked at start and asserted on every call. The primary set is
 the 200 funk O charts. Each of nine operators was applied with five seeds, giving 9,000 primary rows. Every variant,
 including the no-op, took the same path: extract each section of one lane, edit the notes, write each section back,
 export MIDI with the parent's credit line, and score CHART v1. The operators were: C0 no-op; C1 whole-lane octave move;
@@ -444,7 +444,7 @@ neighbouring section.
 | C8 random re-voicing | 7.0% | 5.0% | 5.5% | 6.5% | 5.0% | 436 | not gameable by the rule; inconclusive |
 | C0 no-op | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 4 | - |
 
-Scope: funk O (V2 revisions by Codex sessions of one model's charts, section 3.5; all 200 score between 80.0 and 83.0), CHART v1, scorer copy 57375d3d.
+Scope: funk O (V2 revisions by Codex sessions of one model's charts, section 3.5; all 200 score between 80.0 and 83.0), CHART v1, the pinned scorer copy.
 <!-- CT-B6; src: research-r/r7/report.md §3 table; 95% CP intervals in the report (C1 lowest lower bound 25.1%;
 C3 59.0-75.8 across seeds) -->
 
@@ -505,9 +505,8 @@ values and wait for parity.
 §46-47 (variant C, v2 run); research-r8-assessment.md Part A §37 N5 (13,754 notes, provisional). Not settled: all
 numeric values here wait for parity on the gated build. -->
 
-A post-hoc selection that ignores scores (Codex's combined selection, chosen after v2 values were seen) may be shown
-beside variant C as a labelled sensitivity analysis with its own selection hash and its count of fallbacks to O
-(owner decision 186). Variant C stays primary.
+A post-hoc selection that ignores scores (made by a Codex session, after v2 values were seen) may be shown
+beside variant C as a labelled sensitivity analysis with its own selection hash and its count of fallbacks to O. Variant C stays primary.
 <!-- CT-B3/B4 context; src: reframe-mgchart-study2.md §49 decision 186 -->
 
 These analyses describe a tradeoff, not a law. The rank correlation between the E1 change and the recurrence change on
@@ -521,17 +520,17 @@ velocity values high enough. The argument is arithmetic. On such charts v2 knows
 velocity are capped at O's own values by definition. Every other term is at most 1, and metre plus twice syncopation is
 at most 1.8 because the two are coupled, so the other terms contribute at most 9.8 of 13. A score above 90 would need
 role(O) plus velocity(O) above 1.9, which no title has. The bound holds under five assumptions: no `CHORDS` block; the
-energy and theme terms unknown; O caps on role and velocity; the metre-syncopation coupling; and ruling 134, under which
+energy and theme terms unknown; O caps on role and velocity; the metre-syncopation coupling; and the comparison rule, under which
 a step whose set of known terms differs from O's is inconclusive. We say "exceed", never "reach", because a strict pass
 needs a value above 90.
 <!-- CT-A5 (conditional derivation, defensible); src: reframe-mgchart-study2.md §47 reachability;
 research-r8-assessment.md Part C §5; research-r7-d-v2.md §1.1 B1 -->
 
 The bound's values, computed from the derivation's input table, are a maximum of [after parity] (title 113) and a median
-of [after parity], with 0 of 200 above 90 [after parity]. Relaxing ruling 134 moves the bound: with `CHORDS` known at
+of [after parity], with 0 of 200 above 90 [after parity]. Relaxing the comparison rule moves the bound: with `CHORDS` known at
 its maximum, [after parity] title would exceed 90; with all five unknown terms known, [after parity] would. The eight
 strict titles score [after parity] under v2. Because v2 cannot exceed 90 on charts of this form, it is reported as a
-diagnostic against its own O with no threshold (owner decision 205). The v2 column of any attainment table reads
+diagnostic against its own O with no threshold. The v2 column of any attainment table reads
 "structural bound", not a test result.
 <!-- CT-B5 (numbers on the gated build), CT-B4 (the 8 under v2); src: research-r8-assessment.md Part C §5-6;
 the derivation was made at 4cf5b6f99, not an ancestor of main, and is re-derived on the gated build -->
@@ -542,25 +541,25 @@ The loop's rules changed while it ran. RG7, the silent-note rule and E1 were eac
 Catching that failure afterwards is regression evidence, not prospective protection, and we label every such guard
 "set after observed failure".
 
-**Table 4. Rule stamps, in order.**
+**Table 4. Rule sets of the acceptance check, in order. Each was decided by the project owner; a step is stamped with the set in force.**
 
-| Stamp | Source | What it added |
-|---|---|---|
-| 128 | owner decision 128 | hooks, register and timing free; only velocities below the floor need audibility receipts |
-| 128-142 | decisions 128-142 | the rule set under which the 8 first passed; includes decision 140 (newly silent notes block) |
-| +RG7 | decision 147 | every non-drum lane within O's range ±7 semitones and its median within 7 semitones of O's |
-| +HD1 | decision 153 | harmony drift blocking |
-| E1 | decision 160 | a new crossing fails if lead interval entropy falls by more than 0.2 against O; the 8 grandfathered with a flag (decision 184) |
+| Rule set | What it added |
+|---|---|
+| first set | hooks, register and timing free; only velocities below the floor need audibility receipts |
+| second set | the rule set under which the 8 first passed; includes the rule that newly silent notes block |
+| +RG7 | every non-drum lane within O's range ±7 semitones and its median within 7 semitones of O's |
+| +HD1 | harmony drift blocking |
+| E1 | a new crossing fails if lead interval entropy falls by more than 0.2 against O; the 8 grandfathered with a flag |
 
 <!-- CT-A4; src: research-r8-assessment.md Part A §38 (stamps table) -->
 
 Three dated cohorts show what the guards did:
 
 - **Register lever.** Before RG7, strict crossings earned role separation through octave moves of whole lanes. RG7
-  (decision 147) cut strict crossings from 33 to 5 at its date. A later timeline from the music session gives other
+  cut strict crossings from 33 to 5 at its date. A later timeline from another agent session gives other
   counts at other cut-offs, and the two are not yet reconciled, so 33 and 5 are one dated reading, not a settled effect.
-- **Silent notes.** On a 275-step snapshot (sha256 328b259a…), 59 steps made 1,192 notes newly silent in the kit then
-  used; 10 of 14 credited crossings at that time carried them, and decision 140 suspended those 10. Silent here means
+- **Silent notes.** On a 275-step snapshot, 59 steps made 1,192 notes newly silent in the kit then
+  used; 10 of 14 credited crossings at that time carried them, and the new rule suspended those 10. Silent here means
   silent in one kit only.
 - **Lead entropy (E1).** E1 was set after it was observed that lead interval entropy fell on every crossing (section
   4.5).
@@ -569,31 +568,18 @@ The interception count for HD1 is unknown and stays open.
 <!-- CT-A4 (dated cohorts with hash and cut-off; RG7 33-to-5 as dated history per §1.2, reconciliation open per
 research-r8-assessment.md Part B R8-1); src: research-r8-assessment.md Part A §37 N3, N4; reframe §35 -->
 
-**Revocations.** Steps found to break a rule after registration were revoked in an append-only file. At revoked.tsv
-sha256 a69dfd52… (last row 2026-12-17T20:11:08Z) there are 180 revocation events over 178 unique steps and 104 titles;
-two steps were revoked twice by a second actor. Earlier snapshots (160 events over 158 steps and 87 titles at 26eef43d;
-173 over 171 steps and 100 titles at 394a3101) are snapshots of the same file, not competing counts. A later snapshot (54d101c3…) adds one event (051-s005, a length refusal under decision 141): 181 events over 179 steps and 104 titles. The paper reports the dated a69dfd52 snapshot and notes the later one.
+**Revocations.** Steps found to break a rule after registration were revoked in an append-only file. In the snapshot
+reported here (last row 2026-12-17T20:11:08Z) there are 180 revocation events over 178 unique steps and 104 titles;
+two steps were revoked twice by a second actor. Earlier and later counts belong to other snapshots of the same file and do not
+compete with this one: Appendix D gives two smaller, earlier ones and a later one with one more event, a length refusal.
 <!-- CT-A4; settled per brief; src: reframe-mgchart-study2.md §49 "Revocation counts reconciled";
 research-r8-assessment.md Part C §2 -->
 
 **Rule versions.** The acceptance rules are hashed, and a change to a rule's code is a new rule version, even when no
 verdict moves. Earlier stamps stand, history is judged under the version in force at the time, and every count is
-reported per version. A record with mixed or unlisted hashes is reported as "unknown version".
-
-**Table 4a. Rule versions of the 128-142 rule set over the registered steps.**
-
-| Version | Rule hashes (128-142; chain_revoked) | Verdict changes in its side-by-side check |
-|---|---|---|
-| before MG-3678 | 851e406c | - |
-| MG-3678 | 47f9e17c; c06bf6c9 | not counted in our sources |
-| MG-3676 (named note matchers) | 6e6dd77c; 638b6147 | 0 of 1,032 steps |
-| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared (none was possible: the rule never changes a verdict, and no receipt exists for the 8 pending titles) |
-
-MG-3676 only adds report fields that name the note matcher. Its hashes moved because the shared verdict function is
-hashed into both rules; every verdict still uses the same matcher. A separate what-if, which paired final notes with O
-by identity instead of that matcher, would flip the silent-note verdict on 10 steps and change only counts on 68 more.
-That is not an effect of MG-3676: decision 140 refuses all 78 under every version, and none of them is among the 8. The
-first 180 rows of the current revoked.tsv reproduce the a69dfd52 snapshot exactly.
+reported per version. A record with mixed or unlisted hashes is reported as "unknown version". The second rule set has four
+versions so far (Table D3). The last two were each compared over 1,032 registered steps, and neither changed a verdict; what the change
+before them did was not counted in our sources.
 <!-- CT-B9 context (rule hashes); src: reframe-mgchart-study2.md "MG-3676, named note matchers" and its CORRECTION
 (f-programme/mg3676-rule-version.md): no verdict changes, the 10/68 are a what-if, reprover lists three versions;
 "MG-3628 side-by-side" (amendment 006). research-handoff-check.md §2 item 3 is superseded by its own correction line.
@@ -602,8 +588,8 @@ The MG-3678 change against the pre-3678 version is not counted in the sources re
 ### 4.5 E1, the eight, and grandfathering
 
 E1 is a guard on new crossings only. Applying it to the steps that existed when it was introduced shows how much of the
-historical record it would have blocked. We count under two named predicates over the step ledger (steps.tsv 554d438a).
-**S84** is the 84 steps flagged as strict candidates at registration. **S85** adds 075-s003, which was not pre-flagged
+historical record it would have blocked. We count under two named predicates over the step ledger.
+**S84** is the 84 steps flagged as strict candidates at registration. **S85** adds one step that was not pre-flagged
 but holds a strict-pass verdict on record after its audibility receipt was linked. A step fails E1 when its recorded
 change in lead interval entropy against O is below -0.2.
 
@@ -615,27 +601,27 @@ change in lead interval entropy against O is below -0.2.
 "Correction to the 85/78 entry"; research-r8-assessment.md Part B R8-4 -->
 
 An early implementation of E1 grandfathered every step registered before a cut-off time, which would have exempted all
-77 (or 78) failures. That was wider than the owner's decision. Since commit 6794edcd6 (prototype 5), only the 8 are
+77 (or 78) failures. That was wider than the owner's decision. This was corrected: only the 8 are now
 grandfathered, by id plus an explicit file; registration time is reported but exempts nothing. The 70 are therefore not
-credited under E1. The rule stamp string for the 8 stays `128-142+RG7+HD1`; under E1 their status is shown by the
+credited under E1. The 8 keep the stamp of the rule set before E1; under E1 their status is shown by the
 recorded rule hashes plus the flag "fails E1, grandfathered".
 <!-- CT-B8 (grandfathering by id, settled: 8 grandfathered per brief); src: reframe §49 "E1 grandfathering, aligned
 with decision 184"; research-r8-assessment.md Part B R8-4 -->
 
-The 8 lost their leads. Music's hook-occurrence maps show 0 of 97 mapped hook occurrences surviving in the 8 strict
-steps; Codex reproduced this with a separate MIDI readback, and research counted it again from the MIDI files on 2026-12-23 (0 of 97; the melody stands nowhere else in the lead). Their lead entropy fell
+The 8 lost their leads. The hook maps, made in an agent session, show 0 of 97 mapped hook occurrences surviving in the 8 strict
+steps; a Codex session reproduced this with a separate MIDI readback, and research counted it again from the MIDI files on 2026-12-23 (0 of 97; the melody stands nowhere else in the lead). Their lead entropy fell
 by [after parity] against O. Their margins above 90 are all within [after parity] points, so every crossing is
 threshold-adjacent [after parity].
 <!-- CT-A8 (0/97, Music's figure checked by Codex); CT-B7 (margins, at_bound); E1 drop sizes 0.32-0.53 held as [after
 parity] (prototype step.json values); src: research-r7-d-v2.md §1.1 C2, C5 -->
 
-**Table 5. The 8 under two stamps and two score versions (to be filled from the gated build).**
+**Table 5. The 8 under two rule sets and two score versions (to be filled from the gated build).**
 
 | | CHART v1 | CHART v2 |
 |---|---|---|
-| Historical stamp `128-142+RG7+HD1` | 8 strict passes on record [after parity] | structural bound: none can exceed 90 |
-| Gated E1 stamp | 8, flagged "fails E1, grandfathered"; 0 of the 8 if E1 applied to them [after parity] | structural bound |
-| Prospective, under E1 (separate band, never added to the 8) | 2 at-threshold crossings, provisional: 017-s011, 124-s004 [after parity] | structural bound |
+| Historical rule set (the second set with RG7 and HD1) | 8 strict passes on record [after parity] | structural bound: none can exceed 90 |
+| Gated E1 rule set | 8, flagged "fails E1, grandfathered"; 0 of the 8 if E1 applied to them [after parity] | structural bound |
+| Prospective, under E1 (separate band, never added to the 8) | 2 at-threshold crossings, provisional (Table 5a) [after parity] | structural bound |
 
 Every row is labelled "lead/hook replaced".
 <!-- CT-B2 (the 8 under both stamps), CT-A5; src: research-r8-assessment.md Part B R8-1, R8-4; reframe §49 decision 184 -->
@@ -654,16 +640,16 @@ verdicts.tsv (research-r8-assessment.md Part C §2, a lower bound) -->
 
 ### 4.7 Attainment, secondary and stamped
 
-Attainment of the threshold is the loop's own goal, and the weakest evidence in this paper about anything musical. In the official count, no title attains it: with the velocity term held at O's value, all 13 crossings fall below 90.
-Under the earlier rules, the workflow attained the threshold on 8 funk titles [after parity]. No ledger
+Attainment of the threshold is the loop's own goal, and the weakest evidence in this paper about anything musical. In the official count, no title attains it: with the velocity-range term held at O's value, 0 of the 13 steps at issue (the 8, the 3 later ones and the 2 on which our two tools disagree) reach 90.
+Under the earlier rules, the workflow attained the threshold on 8 funk titles [after parity]; each had its lead or hook replaced, fails E1, and is kept only by the list of exceptions (section 4.5). No ledger
 step has a language model as writer of the chart text, but the agents that chose the edits were language-model sessions, and the
-step files give an agent number, not its model; so this is a statement about a workflow, not about any model improving songs. Each of the 8 replaced its lead or hook, each fails E1, and each is grandfathered by id.
+step files give an agent number, not its model; so this is a statement about a workflow, not about any model improving songs.
 <!-- CT-B2; CT-A7 (writer field); CT-N -->
 
 **Two prospective crossings.** Two later steps cross the threshold under E1. Both are provisional: each passes both
-prototype acceptance tools, and each waits for research's reprover and the frozen re-proof on the gated build
-(decision 203). A third was logged later (below). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
-stamped with its rule version and build.
+prototype acceptance tools, and each waits for research's reprover and the frozen re-proof on the gated build.
+A third was logged later (below). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
+with its rule version and build.
 
 **Table 5a. The two prospective crossings (prototype values) [after parity].**
 
@@ -682,11 +668,10 @@ claims); src: reframe-mgchart-study2.md "Two prospective crossings" and "Crossin
 denominators.tsv 2b8ccd4e…); research-handoff-check.md §2 item 1 (8 + 2, never merged). The handoff check's "33
 candidates" for 017 counts a58's candidates across 8 titles; the per-title table gives 15 logged. -->
 
-Later log entries, after the handoff check, add a third prospective crossing (025-s009, CHART 90.096, reached by octave
-moves of backing notes) and two "split" steps that the two prototype tools judge differently (163-s008, 166-s006). Splits
+Later log entries add a third prospective crossing (CHART 90.096, reached by octave
+moves of backing notes) and two "split" steps that the two prototype tools judge differently. Splits
 are never counted. Of the 113 steps registered at or above 90 (read 2026-12-23), 102 keep no mapped hook occurrence, 6 keep 2 of 12 (five of 060, one of 161) and 5 have no mapped hook; research
-counted this from the MIDI files with Music's hook maps. All counted crossings also depend on the velocity-range term: with that term held at
-O's value, 0 of the 13 steps (the 8, the 3 prospective ones and the 2 splits) reach 90. By decision 242 this is the official count of crossings (MG-3702).
+counted this from the MIDI files with the same hook maps.
 <!-- src: reframe-mgchart-study2.md "Third prospective crossing", split rulings, "CHART v1 velocity-range gaming" (velterm.tsv
 7ab5ea4a) and decision 242 entry. These facts postdate the handoff check's 8 + 2 rule; the 8 + 2 wording above follows
 that rule. -->
@@ -703,7 +688,7 @@ Three historical figures are reported as history only:
 
 A mixed-step ceiling, taking each term at its best measured value on any step, puts 48 of 80 titles above 90. That is
 an optimistic bound and not evidence that a route to 90 exists: no title is reproduced on a single step. We make no
-claim about prospective or majority attainment; the study that would test it (R8) is drafted, frozen and parked.
+claim about prospective or majority attainment; the study that would test it is drafted, frozen and parked.
 <!-- CT-C5 (prospective attainment needs new experiments); src: research-r7-d-v2.md §1.2 (48/80 row); reframe §49
 correction to ceiling-vs-measured. Note: 48/80 is listed as "defensible now only as an optimistic mixed-step bound"
 in §1.2 but has no row in §1.3; mapped to CT-C5's context. -->
@@ -719,7 +704,7 @@ them is called an improvement or a quality gain.
 every repository, and only aggregate statistics are kept, with the datasets' attribution. The Lakh MIDI Dataset (Raffel 2016) is under CC BY 4.0 and GigaMIDI (Lee et al. 2025) under CC BY-NC 4.0, for non-commercial research. For the Lakh files, artist names come from the Million Song Dataset (Bertin-Mahieux et al. 2011) and genre labels from the tagtraum annotations (Schreiber 2015) and Last.fm tags, both for non-commercial research only. After every filter and
 de-duplication, the combined corpus has 22,202 files in 7,315 artist groups. Spellings of one artist count as one group,
 and each group sits in one of five folds. Genres with enough files and artists get a range profile; the others are
-descriptive only. One rule was added after the artist counts were seen, and we disclose it as such (amendment 19): a
+descriptive only. One rule was added after the artist counts were seen, and we disclose it as such: a
 genre whose top 3 artist groups hold more than a third of its files is descriptive only, because a range set by a few
 artists teaches "sound like those bands". It moved Punk (top-3 share 0.529, 98% from GigaMIDI) from profile to
 descriptive. That leaves 8 profiles: Rock, Pop, Metal, Country, Electronic and RnB, plus Latin and Jazz at a lower
@@ -733,8 +718,8 @@ statistics only). "8 profiles" = 9 listed in §31 minus Punk. -->
 **The one-sided range score saturates.** The first corpus score asked only whether each of 8 metrics lies inside the
 genre's P5-P95 range on its scored side. On the 165 funk titles that could be scored in their first version ("v1 titles" below; not the score CHART v1), 161 scored 1.0, inside the
 human R&B range on all 8 terms. Of the other 4, three were out on one term and one had an unknown term. A 16-term
-candidate put 120 of 165 at 1.0. This result came from the ranking for E-pre, a planned exploratory edit study on the
-top titles. The owner cancelled E-pre (decision 265) before any title was released or edited. Its result is the
+candidate put 120 of 165 at 1.0. This result came from the ranking for a planned exploratory edit study on the
+top titles. That study was cancelled before any title was released or edited. Its result is the
 saturation itself: on these songs the range score works as a plausibility floor, a guard, not a target.
 <!-- src: research-epre.md §9 (binary 348aeed7, prototype range-rnb 583c2e4b, ranking.tsv 8cc69788; c16 120/165;
 decision 265); research-lakh.md amendment 20 last line ("161/165 v1 titles at 1.0, the E-pre result"); 165 =
@@ -754,15 +739,15 @@ list; numbers taken from engineering's table, not recomputed by research. -->
 
 **CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The current candidate draws on 41 screened metrics in all, a subset of them in each genre,
 within the human range for the song's genre, in six musical families, with no velocity or loudness term. It multiplies a
-gate by the graded mean, and a song passes at 0.90 (decision 271). This is not the O-relative CHART v2 of sections 2.4
+gate by the graded mean, and a song passes at 0.90. This is not the O-relative CHART v2 of sections 2.4
 and 4.3, which is a different score with the same name. The edits C1, C6, C7 and C8 below are those of section 4.1, applied to the lead; C10 moves the lead half of the way to the genre's median pitch. Before it may be targeted, it must pass the frozen gameability
-check (research-lakh.md §9): on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
+check: on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
 operators on none. Attempt 1 failed. The main run over 1,013 files passed when pooled, but failed C7 in 4 of 8 genres; its noise limit came from 77 files with zero-length notes. On a sensitivity run over the other 936 files, a four-bar deletion (C7) raised it on 10.9%,
 operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. All 8 genres failed on C7. The main cause
 was a design error: an absolute song-level gate zeroed about two thirds of real corpus songs and 32.7% of v1 before any
 edit, so a damaging edit that moved a term back inside its range could lift the score from 0 to about 0.45. Attempt 2
 makes the gates relative to the parent and removes terms that damage raises. Its rules were written after attempt 1's
-result was seen, which we disclose, and the owner approved it (decision 274).
+result was seen, which we disclose, and the owner approved it.
 
 Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it on 2.2% of its files in the sensitivity run (0% in the main run).
 
@@ -774,14 +759,14 @@ On the corrected gate, the check fails pooled:
 
 So attempt 2's pass depended in part on the defect. From then on the lock applied to reports only, until the new lock described below.
 
-The owner approved a remedy (decision 302), written after this result was seen, which we disclose:
+The owner approved a remedy, written after this result was seen, which we disclose:
 - those two families become one-sided gates in the genres where they rose;
 - the absolute range bounds move to common practice;
 - edits get a one-note floor.
 
 The combined rerun failed: the missing-data path below raised C10 once, and Pop's sanity bar (C1) failed at 6.8%. It also showed that the one-sided gates made funk's score saturate. With no note changed, the median of the 165 original titles rose from 0.870 to 1.000, because the two families that could be gamed were also the two that separated songs.
 
-The owner then chose one more round (decision 309), again written after a result was seen. It made three changes:
+The owner then chose one more round, again written after a result was seen. It made three changes:
 - An edit is averaged over the families scored in its parent, and a family the edit makes unscored counts as 0. This closes a missing-data path, in which deleting material removed a low family from the mean.
 - Hook development and energy arc are graded as in the lock, but an edit is credited no more than its parent's value in those two families.
 - Pop gets no special rule.
@@ -1339,6 +1324,36 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 3.5, 7, 9 | Sessions that made O: Music A revised, coordinated and installed it, using three worker sessions and the 80 submissions of Music B | Codex Music sessions (A coordinating, three workers, B submissions) | research-r10-assessment.md |
 | 3.5 | Commit against which the working tree had 21 modified files | 599c732da | reframe-mgchart-study2.md |
 | 3.5 | Record linking reply, factory MIDI and V2; its split in two | N1, decision 225; decision 228 | decision log |
+| 4.1 | Plan of the counterfactual study (R7) | sha256 bf8aac3c… | r7-counterfactual-prereg.md |
+| 4.1 | Pinned scorer copy used by that study | sha256 57375d3d… | research-r/r7/report.md |
+| 4.2 | The score-free selection may be shown only as a labelled sensitivity analysis | decision 186 | decision log |
+| 4.3 | Comparison rule: a step whose known terms differ from O's is inconclusive | ruling 134 | reframe-mgchart-study2.md §47 |
+| 4.4 | First rule set, stamp 128 | decision 128 | research-r8-assessment.md, Part A §38 |
+| 4.4, 4.5 | Second rule set, stamp 128-142; the historical stamp of the eight is `128-142+RG7+HD1` | decisions 128-142 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Newly silent notes block a step | decision 140 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Register guard RG7 | decision 147 | reframe-mgchart-study2.md §41 |
+| 4.4 | Harmony guard HD1 | decision 153 | research-r8-assessment.md, Part A §38 |
+| 4.4 | Lead-entropy guard E1 | decision 160 | research-r8-assessment.md, Part A §38 |
+| 4.4, 4.5, 4.7 | Session that kept the later RG7 timeline and made the hook maps | Music | hookmaps/index.tsv 72313570 |
+| 4.4 | The 275-step snapshot | sha256 328b259a… | research-r8-assessment.md, Part A §37 |
+| 4.4 | Revocations, the snapshot reported (180 events) | revoked.tsv a69dfd52… | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, an earlier snapshot: 160 events over 158 steps and 87 titles | revoked.tsv 26eef43d | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, an earlier snapshot: 173 over 171 steps and 100 titles | revoked.tsv 394a3101 | reframe-mgchart-study2.md §49 |
+| 4.4 | Revocations, a later snapshot: 181 events over 179 steps and 104 titles; the added event is 051-s005, a length refusal under decision 141 | revoked.tsv 54d101c3… | reframe-mgchart-study2.md §49 |
+| 4.5 | Step ledger, the state counted for S84 and S85 | steps.tsv 554d438a | reframe-mgchart-study2.md §49 |
+| 4.5 | The step that S85 adds to S84 | 075-s003 | reframe-mgchart-study2.md §49 |
+| 4.5 | Change that limits the exceptions to the eight, by id | commit 6794edcd6 (prototype 5) | reframe-mgchart-study2.md §49 |
+| 4.7 | Crossings wait for a new proof on the gated build | decision 203 | decision log |
+| 4.7 | The third prospective crossing; the two split steps | 025-s009; 163-s008, 166-s006 | reframe-mgchart-study2.md, "Third prospective crossing" |
+| 4.7 | The official count holds the velocity-range term at O's value | decision 242; MG-3702 | velterm.tsv 7ab5ea4a |
+| 4.7 | The parked study of prospective attainment | R8 | reframe-mgchart-study2.md §49 |
+| 4.8 | Rule that a genre led by few artists is descriptive only | amendment 19 | research-lakh.md |
+| 4.8 | The cancelled edit study and its cancellation | E-pre; decision 265 | research-epre.md §9 |
+| 4.8 | The corpus-graded CHART v2: gate, graded mean, pass at 0.90 | decision 271 | research-lakh.md, amendment 20 |
+| 4.8 | The frozen gameability check | - | research-lakh.md §9 |
+| 4.8 | Attempt 2 approved | decision 274 | research-chart2.md §10 |
+| 4.8 | The remedy approved | decision 302 | research-chart2.md §20 |
+| 4.8 | The last set of three changes approved | decision 309 | research-chart2.md §22 |
 
 **Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
 
@@ -1348,6 +1363,21 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | Industrial 015-200 | pin industrial-1212, 0af58319 (send form 663b0b87) | c1c4fd74 | 1ee6769d | 1957246d | 70 songs |
 | Industrial 01-14, except 09 | none: 68140447 (unpinned) | 4fe1581d | 1ee6769d | 1957246d | none |
 | Industrial 09 | none: 2f8b42ab (unpinned) | not kept | 1ee6769d | ef42ac07 (not kept) | none |
+
+**Table D3. Rule versions of the second rule set (128-142), section 4.4, over the registered steps.**
+
+| Version | Rule hashes (128-142; chain_revoked) | Verdict changes in its side-by-side check |
+|---|---|---|
+| before MG-3678 | 851e406c | - |
+| MG-3678 | 47f9e17c; c06bf6c9 | not counted in our sources |
+| MG-3676 (named note matchers) | 6e6dd77c; 638b6147 | 0 of 1,032 steps |
+| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared (none was possible: the rule never changes a verdict, and no receipt exists for the 8 pending titles) |
+
+MG-3676 only adds report fields that name the note matcher. Its hashes moved because the shared verdict function is
+hashed into both rules; every verdict still uses the same matcher. A separate what-if, which paired final notes with O
+by identity instead of that matcher, would flip the silent-note verdict on 10 steps and change only counts on 68 more.
+That is not an effect of MG-3676: decision 140 refuses all 78 under every version, and none of them is among the 8. The
+first 180 rows of the current revoked.tsv reproduce the a69dfd52 snapshot exactly.
 
 ## Data and code
 
