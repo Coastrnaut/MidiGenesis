@@ -938,8 +938,8 @@ fidelity on the product export, the no-model conformance rate, and the effect of
 
 ## 6. The planned confirming study R2 (design only)
 
-R2 has not run. The owner chose design (i) below, with a quota cap of about 1,700 USD-equivalent (decision 228a said 1,550; the owner raised it on 2026-12-18), but
-no batch plan is approved yet (decision 201). This section records the design so that the confirmatory question is
+R2 has not run. The owner chose design (i) below, with a quota cap of about 1,700 USD-equivalent (raised by the owner on 2026-12-18), but
+no batch plan is approved yet. This section records the design so that the confirmatory question is
 fixed before any data exist. The historical 400 are never R2's control.
 <!-- CT-C2 (CHART 3 / revised-sheet effect needs new experiments); src: research-r7-d-v2.md §2 "Codex (a)";
 reframe §49 decisions 204, 206, 228a -->
@@ -950,8 +950,8 @@ of the package, not of the sheet or the judge separately.
 <!-- CT-C2; src: research-r7-d-v2.md §1.1 A7 -->
 
 **Generation.** Both arms' charts come from MidiGenesis's own in-app song factory calling the model, the path that is to
-replace the external harness that made the 400. The arms differ only in sheet and format version. Under owner decision
-206 the legacy arm reproduces the 400's format guide but not their exact prompts, so it is a fresh paired run, not a
+replace the external harness that made the 400. The arms differ only in sheet and format version. By the owner's
+decision the legacy arm reproduces the 400's format guide but not their exact prompts, so it is a fresh paired run, not a
 re-creation of the 400. Each brief is sent to both arms, in randomised order. Only first attempts count; there is no
 repair turn. The Claude Code CLI route is the primary arm; the API route is a separate, descriptive arm and is never
 pooled with it. Every cell records the model id (claude-opus-5-5, effort high), the CLI version and flags, the arm label,
@@ -967,14 +967,14 @@ test is an exact McNemar test on discordant pairs.
 <!-- CT-C2, CT-C1; src: research-r8-assessment.md Part D §7.1 summary ("the oracle's rule for dropped");
 research-r7-d-v2.md §1.2 (CHART 3 row: "paired risk difference with CI") -->
 
-**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs were drafted
-(decision 204), and the owner chose (i) (decision 228a):
+**Size.** The minimum effect of interest is 0.15 absolute, with a planning discordance of 0.40. Two designs were drafted,
+and the owner chose (i):
 
 - **(i) Per-dialect primaries.** Two primary tests, funk and industrial, with Holm's correction at a family-wise rate of
   0.05: planned at 175 pairs per cell (about 180 on average; power 0.80 with the floor of 155), with one direction-blind look after 40 pairs (floor 155, raised from 120 on 2026-12-18; cap 220). Its expected cost is
-  about 1,260 USD-equivalent (1,229 at 175 pairs). The quota cap is about 1,700. Fixed per-dialect sub-caps are still to be derived from it (under 1,550 they were about 525 for funk and
+  about 1,260 USD-equivalent (1,229 at 175 pairs). Fixed per-dialect sub-caps are still to be derived from the quota cap (under the first cap of 1,550 they were about 525 for funk and
   1,020 for industrial); the 220-pair maximum costs about 1,545 and fits. Research recommended this design because the legacy baselines
-  differ (37.3% against 54.3% of control lines outside scope) and the two dialects are the only replication.
+  differ (Table 6) and the two dialects are the only replication.
 - **(ii) One dialect-standardised primary.** 74 pairs per cell, about 520 USD-equivalent (cap 650). It supports an
   average gain only, never "in both dialects". Not chosen.
 
@@ -992,8 +992,8 @@ adaptation across cells.
 <!-- CT-C2; src: research-r9-assessment.md "The adaptive-test assumptions (R9-37, Part B)" -->
 
 **Prerequisites.** A gated E1 build (there since 2026-12-18), research's scorer parity, the frozen oracle, a trace for every directive
-(section 2.2), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
-201). The oracle has been derived again from MG-3682 and is still to be frozen (decision 230).
+(section 2.2), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan.
+The oracle has been derived again from the format reference and is still to be frozen.
 Smoke runs that test routing and accounting are designated as smoke in every record, never use R2's briefs, and never
 count as study outcomes.
 <!-- CT-C2; src: research-r8-assessment.md addendum "Point 5"; reframe §49 decisions 201, 223 (plan approval) -->
@@ -1359,6 +1359,9 @@ column; CT-C1..C9 the "Needs new experiments" column; CT-N is the "Never claimed
 | 5.4, 5.5, 6 | The format reference | MG-3682 | `docs/mgl/chart.md` in the repository |
 | 5.4, 5.5, 6 | The oracle is derived again from the format reference before it is frozen | decision 230 | decision log |
 | 5.5 | The format reference read against the program | - | `research-review-audit/format-texts-against-reader.md` |
+| 6 | Two designs drafted; design (i) chosen with a first cap of 1,550 USD-equivalent | decision 204; decision 228a | decision log; research-r10-assessment.md O-1 |
+| 6 | One approval of each exact recorded batch plan | decision 201 | decision log |
+| 6 | The legacy arm keeps the format guide of the 400, not their exact prompts | decision 206 | decision log |
 
 **Table D2. Sent prompt components of the 400 songs, section 3.1 (sha256 prefixes; guide pins compared in send form, the pin minus its final LF).**
 
