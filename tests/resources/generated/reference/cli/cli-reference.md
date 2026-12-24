@@ -1634,11 +1634,11 @@ the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --
 
 ### studio smf diff
 
-compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), the tempo and metre maps (maps), or every change by layer, seen (metadata, notation) or heard (notes, timing, programs, controllers) (layers, MG-3335)
+compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `added`, `diffs`, `drop_items`, `events`, `exact`, `f1`, `identical`, `in_scope_changes`, `inputs`, `layers`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `out_of_scope_changes`, `outcome`, `reported`, `schema`, `target`, `tempo_identical`, `unreported`, `what`
+- Answer fields: `added`, `diffs`, `drop_items`, `events`, `exact`, `f1`, `identical`, `in_scope_changes`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `out_of_scope_changes`, `outcome`, `reported`, `schema`, `target`, `tempo_identical`, `unreported`, `what`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio smf write

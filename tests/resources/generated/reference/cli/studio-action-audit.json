@@ -1932,12 +1932,6 @@
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
     },
     {
-      "command": "part-clip",
-      "coverage": "legacy",
-      "program": "midigenesis",
-      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
-    },
-    {
       "command": "pipeline",
       "coverage": "studio",
       "program": "midigenesis",
@@ -2876,7 +2870,7 @@
         "studio": 54
       },
       "legacy": {
-        "legacy": 107,
+        "legacy": 106,
         "planned": 5,
         "studio": 21
       },
@@ -2888,7 +2882,7 @@
     },
     "experiments": 18,
     "ia": 162,
-    "legacy": 133,
+    "legacy": 132,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0
