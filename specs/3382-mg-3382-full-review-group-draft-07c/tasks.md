@@ -38,7 +38,7 @@ and R2 get the same maximum run and the US2 assertion fails.
 ## Phase 6: Polish
 
 - [ ] T008 Byte identity (SC-004, FR-006, FR-007): the `local_summary` case reruns the combined report and compares bytes, and asserts that the top and all_voice reports of its fixture hold no `local_summary` key; `cli.r6_studio_screen` keeps its top-mode golden tests/fixtures/r6_screen/golden_screen.json byte-identical (never rewritten with UPDATE); `core.r6_screen`, `core.screen_*` and `backlog.r8_360.*` stay green.
-- [ ] T009 Run `ctest -N -R` with the regex above (the list must not be empty), then the regex through the test token; apply the planted-fault patch once and record that the case fails.
+- [X] T009 Run `ctest -N -R` with the regex above (the list must not be empty), then the regex through the test token; apply the planted-fault patch once and record that the case fails. (reader PL, 2026-12-24: plant log spec-handover/MG-3382-plants-run-2026-12-24/planted-3382-total-only.log: core.screen_local_summary fails; baseline-1bd45a01.log 21 of 21 passed)
 
 ## Dependencies
 
