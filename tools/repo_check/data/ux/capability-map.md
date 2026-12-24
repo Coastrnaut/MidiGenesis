@@ -1704,6 +1704,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `paramsEdit_effort` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: effort override (empty = the model's own default) |
 | `paramsEdit_structured_output` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: structured output override |
 | `paramsEdit_tool_use` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: tool use override |
+| `paramsRetirement` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-1362: the model's state and scheduled retirement date (UTC) from the saved provider metadata, with a changed date pointed out; read-only, selectable text |
 | `paramsApply` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: validates and saves the overrides |
 | `paramsReset` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters, then Tab | 2 | MG-588: back to the automatic values |
 | `paramsMessage` | control | Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: outcome of apply or reset, in words |
