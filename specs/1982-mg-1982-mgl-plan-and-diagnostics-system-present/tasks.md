@@ -57,7 +57,7 @@ The window and the paid-run client (2026-12-12, after the other lanes had finish
   `final`; `fullsong-summary` counts a flagged song as `flagged` and not as `qualified`. bench already writes the flags of a cell.
   Cases `aisongFlaggedPlan` in `tests/qt/test_real_validation_connect.cpp` and the summary part of
   `tests/core_standalone/fullsong_records_check.cpp`.
-- [ ] T019 Run the three tests of T017 and T018 (quickstart.md). Run deferred to the final test run.
+- [X] T019 (2026-12-24: test_ai_song_flow passed, test-all-1.log; test_real_validation_connect and core.fullsong_records passed, group-logs/g4/test-fullsong-1.log) Run the three tests of T017 and T018 (quickstart.md). Run deferred to the final test run.
 
 Second reader (2026-12-12):
 

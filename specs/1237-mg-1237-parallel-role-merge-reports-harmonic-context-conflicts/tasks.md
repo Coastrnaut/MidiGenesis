@@ -33,7 +33,7 @@
 
 - [X] T010 Review fix: run the foundation stage of src/orchestration/full_song_workflow.cpp as a harmony batch and then a lead batch on the merged draft, with the check on
 - [X] T011 Review fix: in tests/core_standalone/full_song_check.cpp check that every part of the composed draft is complete (lead included) and that each lead window reads the merged harmony of its bars (written, not run)
-- [ ] T012 Run `core.full_song_standalone` and the other full-song tests (run deferred to the final test run)
+- [X] T012 (2026-12-24, group-logs/g4/test-fullsong-1.log: core.full_song_standalone and 41 other full-song tests passed, fullsong.fsc_qualify_local skipped as it needs a local model) Run `core.full_song_standalone` and the other full-song tests (run deferred to the final test run)
 
 ## Dependencies
 
