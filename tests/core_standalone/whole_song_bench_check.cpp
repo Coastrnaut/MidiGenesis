@@ -89,13 +89,14 @@ public:
     StableId hit(std::int64_t x, std::int64_t y) const override { return ProductFrameRenderer::hit(x / 16 * 16, y / 16 * 16); }
 };
 
-void productCase(const char* name, int warm) {
+WholeSongFrameReport productCase(const char* name, int warm, bool enforce = false) {
     auto s = sceneOf(name);
     EXPECT(s.has_value());
-    if (!s) return;
+    if (!s) return {};
     ProductFrameRenderer r(*s);
     BenchOptions o;
     o.warmFrames = warm;
+    o.enforceTarget = enforce;  // MG-3082: honoured in optimized builds only
     const auto rep = measureWholeSong(r, *s, name, o);
     print(rep);
     EXPECT(rep.pass());
@@ -108,6 +109,7 @@ void productCase(const char* name, int warm) {
     // Every note fits horizontally.
     const Viewport vp = wholeSongViewport(*s);
     EXPECT(vp.xOfTick(s->endTick()) <= kWholeSongWidth);
+    return rep;
 }
 
 void ac01() {
@@ -190,6 +192,33 @@ void ac03() {
     EXPECT(a.pixelChecksum == b.pixelChecksum);  // same frames: only the click mapping differs
     EXPECT(b.target33 == a.target33 || b.frames == a.frames);
 }
+// MG-3082 (RR16-0007): on notes100k the 33 ms p95 is required in optimized builds (productCase fails on a miss there), click
+// identity in every build; the planted renderer that does the preparation while drawing fails the required target.
+void rr16() {
+    std::printf("rr16: notes100k at whole-song zoom, p95 under 33 ms required (optimized builds), 0 mismatches\n");
+    const auto rep = productCase("notes100k", 20, true);
+    std::printf("  rr16 notes100k p95=%.2f ms enforced=%s\n", rep.p95, rep.targetEnforced ? "yes" : "no (debug build: reported only)");
+    EXPECT(rep.mismatches == 0);
+    EXPECT(rep.frames == 20);
+#ifdef NDEBUG
+    EXPECT(rep.targetEnforced);
+    EXPECT(rep.p95 < 33.0);
+#endif
+    auto s = sceneOf("notes100k");
+    if (!s) return;
+    DeferredPlant plant(*s);
+    BenchOptions o;
+    o.warmFrames = 3;
+    o.enforceTarget = true;
+    const auto planted = measureWholeSong(plant, *s, "notes100k deferred-plant enforced", o);
+    print(planted);
+#ifdef NDEBUG
+    EXPECT(has(planted.failures, "bench.target_missed"));
+#else
+    EXPECT(!planted.targetEnforced);
+#endif
+    EXPECT(planted.mismatches == 0);
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(whole_song_bench_check, int argc, char** argv) {
@@ -197,6 +226,7 @@ MG_TEST_MAIN_ARGS(whole_song_bench_check, int argc, char** argv) {
     if (which == "ac01" || which == "all") ac01();
     if (which == "ac02" || which == "all") ac02();
     if (which == "ac03" || which == "all") ac03();
+    if (which == "rr16" || which == "all") rr16();
     if (g_fail) {
         std::printf("whole_song_bench_check: %d failure(s)\n", g_fail);
         return 1;
