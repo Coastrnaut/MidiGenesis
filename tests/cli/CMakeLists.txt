@@ -2293,6 +2293,10 @@ target_link_libraries(r6_mcp_promote_merge_check PRIVATE mg_mcp)
 mg_apply_flags(r6_mcp_promote_merge_check)
 add_test(NAME mcp.r6_promote_merge COMMAND mg_core_tests r6_mcp_promote_merge_check)
 set_tests_properties(mcp.r6_promote_merge PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK" TIMEOUT 300)
+# MG-1634 (CAP-0254 AC-1): the assistant's route refuses a stale promote with nothing written; the song tool's route is
+# checked by cli.r6_ws_promote_merge (tests/workspace_qt/test_r6_ws_promote_merge.cpp). Proven on every platform.
+add_test(NAME backlog.cap_0254.ac01_promote_refuses_stale_revision COMMAND mg_core_tests r6_mcp_promote_merge_check stale_promote)
+set_tests_properties(backlog.cap_0254.ac01_promote_refuses_stale_revision PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK \\(stale_promote\\)" TIMEOUT 300)
 
 # cli.r6_ws_promote_merge: `midigenesis_ws merge|promote` in-process on real SQLite workspaces against the studio path on
 # byte-identical copies, plus the real midigenesis_ws_mcp host with and without --grant-merge (Qt builds only).
@@ -2338,6 +2342,19 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(test_mg4737_ws_promote)
     add_test(NAME cli.mg4737.ws_promote COMMAND mg_qt_tests test_mg4737_ws_promote)
     set_tests_properties(cli.mg4737.ws_promote PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+# Group 14 part 1 user path (MG-1634 with MG-4285): the real midigenesis_ws_mcp host refuses a stale song.promote, stores
+# the current one, is killed right after that answer and restarted: the promote is kept once and not stored twice.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp)
+    mg_test_program(mg_qt_tests g14_promote_user_path workspace_qt/test_g14_promote_user_path.cpp)
+    target_link_libraries(g14_promote_user_path PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(g14_promote_user_path PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(g14_promote_user_path PROPERTIES AUTOMOC ON)
+    mg_apply_flags(g14_promote_user_path)
+    add_dependencies(g14_promote_user_path midigenesis_ws_mcp)
+    add_test(NAME cli.mg1634.promote_kill_restart COMMAND mg_qt_tests g14_promote_user_path)
+    set_tests_properties(cli.mg1634.promote_kill_restart PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
