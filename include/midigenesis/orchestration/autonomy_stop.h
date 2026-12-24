@@ -40,9 +40,10 @@ struct StopRules {
 std::optional<std::string> validateStopRules(const StopRules& r);  // reason, or nullopt
 
 // The rule names in check order.
+// MG-2715: fixed_point and revision_cap (opt-in) in their check order, after budget_evaluations and before patience.
 inline constexpr const char* kStopRuleNames[] = {"satisfied",          "budget_requests", "budget_seconds", "budget_cost",
-                                                 "budget_evaluations", "patience",        "max_iterations", "cancelled",
-                                                 "repeat_fail"};
+                                                 "budget_evaluations", "fixed_point",     "revision_cap",   "patience",
+                                                 "max_iterations",     "cancelled",       "repeat_fail"};
 // MG-2715: the opt-in rules, checked after budget_evaluations and before patience (fixed_point, then revision_cap).
 inline constexpr const char* kFixedPointRule = "fixed_point";
 inline constexpr const char* kRevisionCapRule = "revision_cap";
