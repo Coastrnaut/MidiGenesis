@@ -734,8 +734,11 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"] = Json::object();
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = failure.message;
-                    if (failureOutcome == "consent_required" || failureOutcome == "budget_refused")  // MG-2870
-                        er["prerequisites"] = launchPrerequisites(prov.name, failureOutcome == "consent_required" ? "consent" : "budget");
+                    if (failureOutcome == "consent_required" || failureOutcome == "budget_refused") {  // MG-2870
+                        // MG-1379: the refused item and the fallback block name the error's own code beside the prose.
+                        er["prerequisites"] = launchPrerequisites(prov.name, failureOutcome == "consent_required" ? "consent" : "budget", failure.code);
+                        er["fallback"]["reason_code"] = failure.code;
+                    }
                     inv.errorResult = er;
                     return R(failure);
                 }
@@ -1214,7 +1217,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
-    "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
+    "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail; a refused item also has reason_code, the error's code (MG-1379), and the error result's fallback carries the same reason_code"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "received": {"type": "object", "description": "MG-4205, MG-4363: a plan reply that arrived and was neither used nor kept (cut, not a JSON object, or any error after it; error result, also with --fallback offline): text, bytes, sha256, stop_reason, turn, usable; the text is returned here once and is not kept in the song"},
     "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before `received`, in turn order, when two or more were neither used nor kept"},

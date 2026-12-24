@@ -18,16 +18,20 @@ Json item(const char* name, const char* status, const std::string& detail) {
 }
 }  // namespace
 
-Json launchPrerequisites(const std::string& providerName, const std::string& refusedAt) {
+Json launchPrerequisites(const std::string& providerName, const std::string& refusedAt, const std::string& reasonCode) {
     Json a = Json::array();
     a.push(item("brief", "ok", "the brief was read and saved before any request"));
     a.push(item("provider", "ok", "resolved: " + providerName));
     if (refusedAt == "consent") {
-        a.push(item("consent", "refused", "no consent is recorded for this provider class"));
+        Json refused = item("consent", "refused", "no consent is recorded for this provider class");
+        if (!reasonCode.empty()) refused["reason_code"] = reasonCode;  // MG-1379
+        a.push(refused);
         a.push(item("budget", "not_checked", "checked only after consent"));
     } else if (refusedAt == "budget") {
         a.push(item("consent", "ok", "consent is recorded for this provider class"));
-        a.push(item("budget", "refused", "the budget session does not admit the request"));
+        Json refused = item("budget", "refused", "the budget session does not admit the request");
+        if (!reasonCode.empty()) refused["reason_code"] = reasonCode;  // MG-1379
+        a.push(refused);
     } else {
         a.push(item("consent", "ok", "consent is recorded for this provider class"));
         a.push(item("budget", "ok", "the budget session admits the request"));

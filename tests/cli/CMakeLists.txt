@@ -2273,6 +2273,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     # MG-4205 cli.mg4205.cut_privacy: after a cut plan reply, no file in the song folder holds a byte of the reply's text.
     add_test(NAME cli.mg4205.cut_privacy COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mg4205_cut_privacy" cut)
     set_tests_properties(cli.mg4205.cut_privacy PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-1379: a consent or budget refusal of the song flow's launch carries the error's reason code on the refused item.
+    mg_test_program(mg_qt_tests studio_song_reason_code cli/studio/song/song_reason_code_check.cpp)
+    target_link_libraries(studio_song_reason_code PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(studio_song_reason_code)
+    add_test(NAME backlog.cap_0093.ac01_emit_reason_code_dry_run_refusal COMMAND mg_qt_tests studio_song_reason_code "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_reason_code")
+    set_tests_properties(backlog.cap_0093.ac01_emit_reason_code_dry_run_refusal PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_reason_code: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     # MG-4149 cli.studio_song_name_list: the person's private name list with `studio song create` (refused, unreadable, private).
     mg_test_program(mg_qt_tests studio_song_name_list cli/studio/song/name_list_check.cpp)
     target_link_libraries(studio_song_name_list PRIVATE mg_core mg_ws_cli Qt6::Core)
