@@ -422,14 +422,15 @@ bool FactoryRunPage::rerunSelected() {
     if (st != QLatin1String("held") && st != QLatin1String("failed") && st != QLatin1String("refused") && st != QLatin1String("uncertain"))
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
     const int cell = cells_->item(r, 0)->text().toInt();
-    if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
+    const bool uncertain = st == QLatin1String("uncertain");
+    if (uncertain) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
     }
-    return launch(cell);
+    return launch(cell, uncertain);  // MG-4409: only a yes to that question; when the folder has gone on since, the runner refuses
 }
 
-bool FactoryRunPage::launch(std::optional<int> rerunCell) {
+bool FactoryRunPage::launch(std::optional<int> rerunCell, bool acceptUncertain) {
     if (running_) return refuse("factory.running", "a run is going already");
     auto in = readInputs();
     if (!in) return false;
@@ -437,6 +438,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     ro.poolSchema = in->poolSchema;
     ro.dialect = in->dialect;
     ro.rerunCell = rerunCell;
+    ro.acceptUncertain = acceptUncertain;  // MG-4409
     ro.attended = true;  // a person is at the studio (owner decision 207)
     QPointer<FactoryRunPage> self(this);
     ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder

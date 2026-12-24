@@ -727,7 +727,7 @@ midigenesis factory plan    --arm ARM.json --pool POOL.json --run DIR [--pilot N
                             [--protocol-sha256 H --pin-lock-sha256 H] [--dialect funk|industrial|mixed]
 midigenesis factory run     --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run]
                             [--quiet-dir DIR] [--consent-max-age-hours 1..168]
-midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N
+midigenesis factory rerun   --arm ARM.json --pool POOL.json --run DIR --cell N [--accept-uncertain]
 midigenesis factory release --run DIR --author NAME
 midigenesis factory usage   --run DIR --five-hour P --weekly P
 midigenesis factory consent --run DIR --plan-sha256 SHA
@@ -823,7 +823,7 @@ every cell that was measured.
 `uncertain`, and a `network` block with `came_back`: `nothing`, `text` (part of the reply) or `usage` (only usage
 figures). The request may have been processed, so it is never sent again by itself. The run pauses
 (`factory.network`, exit 4); a later `factory run` goes on with the songs that were not sent, and only
-`factory rerun --cell N` sends this one again. Sending it again can cost again.
+`factory rerun --cell N --accept-uncertain` sends this one again. Sending it again can cost again.
 
 The fault is found by the shape of the stream, not by its words. There are two shapes:
 - Claude Code's own error mark with the error class `unknown` and no HTTP status (an assumption: none of the saved
@@ -871,7 +871,11 @@ Each attempt's record
 `route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
 `actor` on the record and on each join) is written before the send and again before its line is
 printed; an attempt with no outcome is `uncertain` and is sent again only by `factory rerun`, which makes attempt K+1 of
-the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
+the same request. An uncertain song may already have been paid for (or counted against your allowance), so `factory rerun`
+refuses it (`factory.rerun_uncertain`, exit 2) before any program starts: check the account first, then add
+`--accept-uncertain` to send it once more. The run's `events.log` then gets a line `uncertain_accepted` that names both
+attempts. A held, failed or refused song needs no option, `rerun --dry-run` says when the option is needed, every other
+`factory` command refuses the option, and `factory run` never asks: it goes on with the other songs. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
 (`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
 every cell has an outcome, 3 a cell is uncertain, refused or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
@@ -983,7 +987,8 @@ midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
-resent, only `factory rerun --cell N` sends it again. `--detach` starts this program's own executable once more without
+resent, only `factory rerun --cell N --accept-uncertain` sends it again. With `--detach` too, an uncertain song is refused
+in your window, before the runner starts. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
 detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
@@ -1149,7 +1154,8 @@ A send that writes nothing (MG-4200). When Claude Code has written nothing at al
 At the first output after that the run prints one more line, `events.log` gets a line `first_output`, and the status no longer shows it.
 Text on the error channel is not output. The message changes nothing: the program is not stopped before the time limit, no exit code
 changes and nothing is sent again by itself, because the request may have gone out. You can wait, or end that one Claude Code program
-yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The first request may already
+yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again (with `--accept-uncertain`
+when the song is uncertain). The first request may already
 have been counted, so `factory rerun` can cost the song a second time. The `STOP` file prevents new sends; it does not end a running one.
 Other Claude Code programs may be running on the same computer, for example your own sessions, and the run doesn't print the number of
 its own one. The right one is a child process of the run: its parent process number is the `pid` in `runner.lock`, and it began right after
@@ -1163,7 +1169,7 @@ held), `status`, `watch`, `status --attention` and the runner's own `status.tsv`
 still sending as `sending (live)` (JSON: state `sending`, class `live`, next action "the live runner is sending this
 cell; wait for its outcome (do not rerun)"). It is not listed as needing a person, `watch` counts it in flight for the
 stall alarm, and `status --json` gains `runner_live`. Only with no live runner does such a cell read uncertain with the
-`factory rerun --cell N` advice, as before. `factory rerun` on a run whose runner is alive is refused
+`factory rerun --cell N` advice, as before (the rerun then needs `--accept-uncertain`). `factory rerun` on a run whose runner is alive is refused
 (`factory.runner_busy`) before anything is sent.
 
 Unattended safeguards (MG-3675). Each lock take raises an ownership `epoch` in `runner.lock`; a stale claim is taken by a

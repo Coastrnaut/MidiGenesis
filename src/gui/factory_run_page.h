@@ -99,7 +99,7 @@ private:
     };
     std::optional<Inputs> readInputs();
     ai::factory::RunOptions options();
-    bool launch(std::optional<int> rerunCell);
+    bool launch(std::optional<int> rerunCell, bool acceptUncertain = false);
     void done(const Result<ai::factory::RunResult>& r);
     void setRunning(bool on);
     void setState(const QString& text);

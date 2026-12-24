@@ -50,6 +50,7 @@ const char* kUsage =
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
+    "            [--accept-uncertain (send a song again whose last send has no known end; it may be paid a second time)]\n"
     "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
     "        of the plan covers it; --cap-cells counts the sends of this start only)\n"
     "       factory release --run DIR --author NAME\n"
@@ -278,7 +279,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
                                                  "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
-                                               "--auto-usage", "--wait-for-reset"};
+                                               "--auto-usage", "--wait-for-reset", "--accept-uncertain"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
@@ -289,6 +290,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
+    if (has("--accept-uncertain") && sub != "rerun")  // MG-4409: refused before anything is read
+        return refuse(err, "cli.usage", "--accept-uncertain is for factory rerun; nothing was sent");
     if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
         return refuse(err, "factory.route_unavailable",
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
@@ -556,7 +559,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
         ro.rerunCell = static_cast<int>(*c);
+        ro.acceptUncertain = has("--accept-uncertain");  // MG-4409
     }
+    const auto refuseRun = [&](const Error& e) {  // MG-4409: the runner's refusal, with this program's way on
+        return refuse(err, e.code, e.message + (e.code == "factory.rerun_uncertain"
+                                                    ? " To send it once more, and maybe pay a second time, add --accept-uncertain."
+                                                    : ""));
+    };
     if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
@@ -564,6 +573,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
                                     Json(), ro.caps, false, false, ro.planDialect); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
+        if (ro.rerunCell && !ro.acceptUncertain)  // MG-4409: said to the person, not into runner.log
+            if (auto s = fac::checkUncertainRerun(run, *ro.rerunCell); !s.ok()) return refuseRun(s.error());
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
@@ -580,12 +591,14 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    if (!res.ok()) return refuseRun(res.error());
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
+        if (ro.rerunCell && !fac::checkUncertainRerun(run, *ro.rerunCell).ok())  // MG-4409
+            out << "cell " << *ro.rerunCell << " may already have been paid for: the real start needs --accept-uncertain\n";
         out << fac::kRestartCostText << "\n";
         if (arm.value().allowContinuation) out << kContinuationLine;
         warnContinuation(err, arm.value());

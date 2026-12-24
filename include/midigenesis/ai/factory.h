@@ -188,6 +188,11 @@ Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::str
 // factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
 // shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
 std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+// MG-4409: refused (factory.rerun_uncertain) when the song's last send has no known end (factory status: uncertain; also a
+// record that cannot be read): a rerun may pay for it a second time and needs RunOptions.acceptUncertain. Fine for a song
+// without a try, one with a known end, and one that a live runner is sending now (that rerun is refused as
+// factory.runner_busy). now 0: the current time. Reads only.
+Status checkUncertainRerun(const std::filesystem::path& runDir, int cell, std::int64_t now = 0, const Liveness& live = {});
 // "" when the attempt (as withAcceptedJoin gives it) is a finished answer that may be filed as a song: class ok and replied, or
 // class safety_retried that a person accepted. Every other class, also one that is not known yet, is named with its reason.
 std::string unfinishedAnswer(const Json& attempt);
@@ -295,6 +300,7 @@ struct RunOptions {
     std::optional<int> capCells;          // sends in this invocation
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
+    bool acceptUncertain = false;         // MG-4409: the person knows that this song may already have been paid for (--accept-uncertain)
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)

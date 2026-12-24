@@ -727,6 +727,28 @@ static std::set<std::pair<int, int>> silentSends(const fs::path& runDir) {
     return silent;
 }
 
+// MG-4409: the number of the song's last try when that send has no known end, else 0. A state this program does not know
+// counts as no known end.
+static int uncertainTry(const fs::path& runDir, int cell, bool runnerLive) {
+    static const std::set<std::string> kKnownEnd{"pending", "sending", "replied", "held", "failed", "refused"};  // "sending" only beside a live runner
+    const auto states = cellStates(runDir, runnerLive);
+    if (!states.ok()) return 0;  // no run folder: the plan check refuses it
+    for (const auto& s : states.value())
+        if (s.number == cell && s.attempt > 0 && !kKnownEnd.count(s.state)) return s.attempt;
+    return 0;
+}
+
+static Status rerunUncertain(int cell) {
+    return Status::fail("factory.rerun_uncertain", "the last send of cell " + std::to_string(cell) +
+                                                       " has no known end; the song may already have been paid for (or counted against "
+                                                       "your allowance). Nothing was sent now. Check the account first.");
+}
+
+Status checkUncertainRerun(const fs::path& runDir, int cell, std::int64_t now, const Liveness& live) {
+    const bool runnerLive = runnerAlive(runDir, now == 0 ? systemNow() : now, live).value_or(false);
+    return uncertainTry(runDir, cell, runnerLive) > 0 ? rerunUncertain(cell) : okStatus();
+}
+
 Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
     if (now == 0) now = systemNow();
     const bool runnerLive = runnerAlive(runDir, now, live).value_or(false);
@@ -833,6 +855,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
                                                             "differently in a new plan (a new run folder), or leave the song out.");
+    // MG-4409: a song that may already have been paid for is sent again only with the person's yes (before any program starts).
+    if (opt.rerunCell && !opt.acceptUncertain)
+        if (auto s = checkUncertainRerun(run, *opt.rerunCell, now(), opt.liveness); !s.ok()) return R(s.error());
     // MG-3911: before any program starts (the CLI's version check included): never another login silently.
     if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
     const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
@@ -869,6 +894,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     "old pid " + std::to_string(taken.value()["old_pid"].asInt()) + " old epoch " +
                         std::to_string(taken.value()["old_epoch"].asInt()) + " new epoch " + epoch);
     (void)recoverSending(run, now());
+    // MG-4409: once more under the lock: another runner may have died after the first look and left this song without an end.
+    const int uncertainBefore = opt.rerunCell ? uncertainTry(run, *opt.rerunCell, false) : 0;
+    if (uncertainBefore > 0 && !opt.acceptUncertain) return R(rerunUncertain(*opt.rerunCell).error());
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run, true);
     std::mutex beatMutex;
@@ -1130,6 +1158,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
                 lastSend = started;
                 appendEvent(run, started, "start", cell->number, attempt, "sending");
+                if (uncertainBefore > 0)  // MG-4409: who asks later sees that this second send was accepted
+                    appendEvent(run, started, "uncertain_accepted", cell->number, uncertainBefore, "uncertain", "attempt " + std::to_string(attempt));
                 ++res.sends;
                 }
             }

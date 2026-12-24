@@ -51,6 +51,7 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Recover** (the default) keeps every stored version and draft. Requests that may have been sent are marked
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
+  On the command line, `factory rerun` sends an uncertain song of a batch again only with `--accept-uncertain`.
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
   An existing file is never overwritten; when nothing could be written, the window says why.

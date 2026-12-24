@@ -730,6 +730,31 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     fac::releaseRunnerLock(run, owner);
     page->refresh();
     QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+
+    // MG-4409 FR-009: the table is older than the folder. It says failed, the send has no known end by now: the runner refuses,
+    // the page shows why and reads the folder again, and the next press asks.
+    const auto plantState = [&](const char* state) {
+        std::ofstream(fac::attemptFolder(run, 1, next) / "record.json", std::ios::binary | std::ios::trunc) << R"({"state":")" << state << R"("})";
+    };
+    plantState("failed");
+    page->refresh();
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("failed"));
+    plantState("sending");
+    asked = 0;
+    answer = true;
+    table->selectRow(0);
+    QVERIFY(!page->rerunSelected());
+    QCOMPARE(asked, 0);
+    QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_uncertain"));
+    QVERIFY2(page->runStateText().contains(QStringLiteral("may already have been paid for")) && !page->runStateText().contains(QStringLiteral("--accept-uncertain")),
+             qPrintable(page->runStateText()));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, next + 1)));
+    QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+    table->selectRow(0);
+    QVERIFY2(page->rerunSelected(), qPrintable(page->runStateText()));  // the yes counts: one new try
+    QCOMPARE(asked, 1);
+    QVERIFY(fs::exists(fac::attemptFolder(run, 1, next + 1) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, next + 2)));
 }
 
 void TestFactoryPanel::runRouteUnavailableAndFlags() {
