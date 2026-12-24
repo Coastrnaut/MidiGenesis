@@ -97,7 +97,7 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
   hand-over; until then the action shows as "outcome unknown".
 - **FR-004**: When the hand-over itself can't be written, the window MUST say that the answers are stored but not listed yet; when only
   the end of the action can't be written, that they are listed but the end isn't recorded yet. "Open approvals" MUST try what is missing
-  again before it opens.
+  again before it opens. When only the end still can't be recorded, it opens all the same and the window says so.
 - **FR-005**: Nothing MUST be sent after a storing failure, by the action or by the later hand-over.
 - **FR-006**: When nothing was stored or kept, the action MUST fail with the reason, as today.
 - **FR-007**: When only refused answers were kept, the action MUST end as failed and the window MUST say where they are kept. When that
@@ -119,10 +119,12 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
   stored.
 - **SC-003**: After the song file is free again, 1 press on "Open approvals" lists 2 of 2.
 - **SC-004**: Each planted fault listed in quickstart.md makes the acceptance test named beside it fail.
+- **SC-005**: docs/guides/ai-composer.md says that the stored answers wait in Approvals.
 
 ## Assumptions
 
 - The answer that couldn't be stored isn't kept in memory for a later try. That would be a new capability; it is named as open.
 - The message comes from the window of the action. A command-line run of the same action has no such window; it gets the same record.
+- FR-001 and FR-002 replace the exception for a failed storing in MG-4048 FR-004 (amendment 001 there).
 - Builds on MG-4048 (each answer stored before the next request), MG-4131 (refused answers kept) and MG-1456 (recovered answers on
   reopening).
