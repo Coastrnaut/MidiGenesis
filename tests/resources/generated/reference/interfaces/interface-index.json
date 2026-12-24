@@ -9183,7 +9183,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9192,7 +9192,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9201,7 +9201,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9210,7 +9210,7 @@
       "owner": "MG-4341",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-marks-in-window-and-command-line",
+      "spec_path": "specs/4341-mg-4341-private-window-cli",
       "support": "supported"
     },
     {
@@ -9624,7 +9624,7 @@
       "owner": "MG-4263",
       "owner_source": "source-header",
       "registry": "parity-map",
-      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest-of-the-draft",
+      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest",
       "support": "supported"
     },
     {
