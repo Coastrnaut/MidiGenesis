@@ -20,6 +20,9 @@ State read: engineering's ledger at main dbccf0228a; code and programs of gate 1
 
 ## Items that can be closed (proposals; no ledger was changed)
 
+**Decided by the lead, 20:25 EST:** closed are RP-221, 447, 448, 555 (into RP-530), 581 and 680. RP-480 stays open because its acceptance asks for long paths, RP-682
+because the rock-section case has neither a test nor an id. RP-518 is narrowed; RP-748 stays open for the overlaps. I repeated RP-221, 447 and 448 on 336579c95f.
+
 | Item and ask | What I saw | Not tested |
 |---|---|---|
 | **RP-221** Twelve symbolic checks, each with a planted pass and a planted fail | Research's own planted files run again: 12 of 12 checks give the right answer on both. The two that had no command now report a tempo change inside a bar and a track on two channels. The missed overlap across two tracks is now found. | A note that rings less than a bar past the end is still not named; the program allows that on purpose |
