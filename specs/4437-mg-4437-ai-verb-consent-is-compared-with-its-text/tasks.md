@@ -56,3 +56,7 @@ T005 beside T003.
 ## Implementation Strategy
 
 User story 1 first; it is complete by itself.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add a registered tier_gate docs test that fails when docs/guides/privacy-security.md no longer says that a changed text of the question asks again for the tab AI verbs with the Claude API per FR-010, SC-006 (missing)
