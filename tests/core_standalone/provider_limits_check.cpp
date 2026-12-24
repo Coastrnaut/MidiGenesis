@@ -135,7 +135,7 @@ int cap0076Ac02() {
     CHECK(metadataFromListedModel(ms[1]).lifecycle.empty());            // active reads as empty
 
     // Snapshots: the new keys are written only when set; an older snapshot reads and writes back byte for byte.
-    const Json old = metadataToJson(metadataFromLocalModel("local-test-model", 8192));
+    const mg::Json old = metadataToJson(metadataFromLocalModel("local-test-model", 8192));
     CHECK(!old.contains("retires_on") && !old.contains("lifecycle") && !old.contains("previous_retires_on"));
     const auto back = metadataFromJson(old);
     CHECK(back.ok() && metadataToJson(back.value()).dump() == old.dump());
@@ -144,10 +144,10 @@ int cap0076Ac02() {
     const auto round = metadataFromJson(metadataToJson(saved));
     CHECK(round.ok() && round.value().retiresOn == "2027-03-01" && round.value().previousRetiresOn == "2027-01-15" &&
           round.value().lifecycle == "deprecated");
-    Json odd = metadataToJson(saved);
-    odd["retires_on"] = Json(20270301);
-    odd["previous_retires_on"] = Json("next spring");
-    odd["lifecycle"] = Json("sunset");
+    mg::Json odd = metadataToJson(saved);
+    odd["retires_on"] = mg::Json(20270301);
+    odd["previous_retires_on"] = mg::Json("next spring");
+    odd["lifecycle"] = mg::Json("sunset");
     const auto ignored = metadataFromJson(odd);
     CHECK(ignored.ok() && ignored.value().retiresOn.empty() && ignored.value().previousRetiresOn.empty() && ignored.value().lifecycle.empty());
 
