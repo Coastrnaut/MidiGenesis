@@ -59,6 +59,7 @@ private slots:
         QVERIFY(panel.providerTexts().join("|").contains("claude-test-model") && panel.providerTexts().join("|").contains("consent"));
 
         QVERIFY(panel.selectRole("bass_specialist"));
+        QVERIFY2(panel.statusText().contains("nothing is saved for this role. It follows the run."), qPrintable(panel.statusText()));  // MG-1313
         QVERIFY(panel.selectProvider(QString::fromStdString(claude.id)));
         panel.setBudget(2, 1024);
         panel.setToolsEnabled(true);
@@ -77,6 +78,7 @@ private slots:
         QTest::keyClick(roleBox, Qt::Key_S, Qt::AltModifier);
         QCOMPARE(prompts, 2);
         QVERIFY2(panel.statusText().contains("version 1"), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().contains("A new run takes these settings."), qPrintable(panel.statusText()));  // MG-1313
         RoleConfigService svc(store, ids);
         auto cur = svc.current("bass_specialist").take();
         QVERIFY(cur && cur->consent.confirmed && cur->config.providerProfile == claude.id);

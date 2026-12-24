@@ -4,6 +4,7 @@
 // Counting mock provider only (isMock true): nothing is sent over any network.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QLabel>
 #include <QSpinBox>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -106,6 +107,8 @@ private slots:
     void panelControl();
     void offlineRoleSendsNothing();
     void handedOffRoleSendsNothing();
+    void unreadableSettingsStopTheRun();
+    void allRolesOfflineAskNothing();
 };
 
 void TestRoleToolOption::toolsOffIsItsOwnArm() {
@@ -210,6 +213,8 @@ void TestRoleToolOption::offlineRoleSendsNothing() {
         auto ai = std::make_shared<mgtest::RoleRecorder>();
         runWith(w, ai);
         if (QTest::currentTestFailed()) return;
+        const QString named = QStringLiteral("Lead Composer (set to offline)");
+        QCOMPARE(w.composerSession()->findChild<QLabel*>("sessionPlan")->text().contains(named), offline);
         QVERIFY2(offline ? ai->of("lead_composer") == 0 : ai->of("lead_composer") > 0,
                  qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(ai->of("lead_composer"))));
     }
@@ -247,6 +252,57 @@ void TestRoleToolOption::handedOffRoleSendsNothing() {
         QVERIFY2(handedOff ? ai->of(bass) == 0 : ai->of(bass) > 0,
                  qPrintable(QStringLiteral("handed off %1: %2 request(s) of the bass").arg(handedOff).arg(ai->of(bass))));
     }
+}
+
+// MG-1313 FR-003: settings that can't be read are not "nothing saved".
+void TestRoleToolOption::unreadableSettingsStopTheRun() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    ws::WorkspaceService& song = *w.document()->workspaceService();
+    ws::IdGenerator ids;
+    {
+        auto tx = song.store().write();
+        QVERIFY(tx.ok());
+        QVERIFY(tx.value()->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().value(), orch::kRoleConfigEvent, song.info().id.str(), "{}", ws::UtcTime{1}}).ok());
+        QVERIFY(tx.value()->commit().ok());
+    }
+    auto ai = std::make_shared<mgtest::RoleRecorder>();
+    ComposerSessionService* svc = w.composerSession()->service();
+    int asked = 0;
+    svc->setProviderSupplier([&] {
+        ++asked;
+        return ComposerSessionService::ProviderAccess{ai, {}, {}};
+    });
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    QVERIFY(!svc->startFromBrief(p));
+    QVERIFY2(svc->statusText().contains(QStringLiteral("can't be read")) && svc->statusText().contains(QStringLiteral("Nothing was sent")),
+             qPrintable(svc->statusText()));
+    QVERIFY(asked == 0 && ai->sent().empty());
+    p.useProvider = false;
+    QVERIFY2(svc->startFromBrief(p), qPrintable(svc->statusText()));  // without the AI it runs
+    waitIdle(*svc);
+}
+
+// MG-1313: when nobody would ask, no AI is taken and no consent question comes.
+void TestRoleToolOption::allRolesOfflineAskNothing() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(mgtest::saveOffline(w, QStringLiteral("bass_specialist")));
+    ComposerSessionService* svc = w.composerSession()->service();
+    int asked = 0;
+    svc->setProviderSupplier([&] {
+        ++asked;
+        return ComposerSessionService::ProviderAccess{std::make_shared<mgtest::RoleRecorder>(), {}, {}};
+    });
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.roles = {"bass_specialist", "reviewer"};
+    QVERIFY2(svc->startFromPlanText(QString::fromUtf8(kPlan), p), qPrintable(svc->statusText()));
+    waitIdle(*svc);
+    QCOMPARE(asked, 0);
+    QCOMPARE(svc->providerModeText(), QStringLiteral("offline"));
+    QVERIFY2(svc->roleNotice().contains(QStringLiteral("(set to offline)")), qPrintable(svc->roleNotice()));
 }
 
 MG_QTEST_MAIN(test_role_tool_option, TestRoleToolOption)
