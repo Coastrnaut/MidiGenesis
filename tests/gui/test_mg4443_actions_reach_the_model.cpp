@@ -787,6 +787,7 @@ void TestMg4443ActionsReachTheModel::markedSongIsNeverSent() {
             c.metadata["source"] = "midi-import";
             s.w->document()->setComposition(c, QStringLiteral("imported"));
             QVERIFY(s.w->document()->flushAutosave());
+            s.w->studioShell()->selection().clearNotes();  // choosing the same notes again would count as no change
             s.markTheBass();
             if (QTest::currentTestFailed()) return;
         }
