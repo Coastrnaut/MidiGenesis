@@ -14,9 +14,9 @@
 ## Phase 3: User Story 1 - A hold set during a batch stops the next song (P1)
 
 - [ ] T003 [US1] Red test tests/cli/factory/test_factory_hold_before_start.cpp over `midigenesis_ws factory run --auto-usage --fake-claude` with 3 cells: an extra-usage mark written after cell 1 gives 1 fake start, a stop with `cli.usage.extra_usage` and the hold's end time; NOT case without mark: 3 starts; kill and rerun: still 1 start; a credential canary beside the usage state is never opened (FR-007, as the canaries of `cli.factory_auto_usage`); with `--jobs 2` each start asks the hold (Edge Cases)
-- [ ] T004 [US1] Same test: the mark written while the fake answers its help for cell 2 (held help reply) gives 1 start; an unreadable state file gives 1 start with the unreadable code; typed figures instead of `--auto-usage` give the same
+- [ ] T004 [US1] Same test: the mark written while the fake answers its help for cell 2 (held help reply) gives 1 start; an unreadable state file gives 1 start with `cli.usage.state_unreadable` and a pause (exit 4), the same at the earlier check and at the last look; extra usage stops with exit 5; typed figures instead of `--auto-usage` give the same
 - [ ] T005 [US1] Add `usageHold` to `FactoryCliRouteFacts` (include/midigenesis/qt/factory_cli_route.h) and ask it in `beforeStart` after the Offline check in src/qt/factory_cli_route.cpp:50-54
-- [ ] T006 [US1] In src/ai/factory/factory_run.cpp change the gate's condition (:1061) to `opt.usageHold` (also with a reader) and map a route refusal with the hold's codes to a stop; the refused song's attempt has state `refused` and the code
+- [ ] T006 [US1] In src/ai/factory/factory_run.cpp change the gate's condition (:1061) to `opt.usageHold` (also with a reader) and map a route refusal with the hold's codes through the gate's own rule (:1064: extra usage stopped, other hold codes paused); the refused song's attempt has state `refused` and the code
 
 ## Phase 4: User Story 2 - The command line and the studio ask the same hold (P1)
 
@@ -26,7 +26,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 [P] The factory guide's sentence on extra usage names `cli.factory_hold_before_start` in the promise list (A8)
+- [ ] T010 [P] Sentence of spec FR-008 at docs/cli/README.md:1016; `docs.factory_hold_before_start_text` (new, CI docs) checks it; it names `cli.factory_hold_before_start` in the promise list (A8)
 - [ ] T011 Run the targeted tests and `cli.factory_auto_usage`, `cli.factory_cli_route`, `core.factory_run`, the studio-route usage tests (unchanged without a hold, FR-006)
 
 ## Dependencies

@@ -26,12 +26,22 @@ The gate's own check runs also with `--auto-usage`.
 
 1. `FactoryCliRouteFacts` (include/midigenesis/qt/factory_cli_route.h) gains `std::function<std::optional<Error>()> usageHold` (unset: no hold, the mock and tests).
 2. `CliSender::send`: `cfg.run.beforeStart` asks Offline (today), then `usageHold`; a hold gives `makeFailure(PolicyRefused, code, message)`; the runner maps
-   `cli.usage.extra_usage` and the unreadable code to a stop, as the gate does (:1064).
+   the route's hold refusal with the gate's own rule (:1064: `cli.usage.extra_usage` stopped, every other hold code paused), one shared mapping function, so the
+   unreadable code pauses at both looks. The gate's mapping is not changed (spec FR-007).
 3. `factoryHostRoutes` (src/cli_ws/factory_host.cpp:46): for a real `cli` arm installs a hold reading the login's usage state through the same function the studio
    route uses (a shared free function made from `storedUsageHold`'s body, so both read one way); with `--fake-claude` the folder comes from the test's environment.
 4. RunOptions: the factory host also sets `ro.usageHold` to the same function (factory_batch_cli.cpp); the gate condition `!opt.usage && opt.usageHold` becomes
    `opt.usageHold`.
 5. Studio: `studio_shell.cpp:1539-1542` passes the same function into the route facts it builds for the Run page.
+
+6. Public page: docs/cli/README.md:1016 gains the sentence of spec FR-008; `docs.factory_hold_before_start_text` (new, CI docs) checks it.
+
+## Code places (from the spec's gap)
+
+The stored hold: `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092); unreadable code `ai::kUsageStateUnreadableCode`
+(include/midigenesis/ai/cli_usage_reader.h:91). The gate asks it only with typed figures: `if (!opt.usage && opt.usageHold)` (src/ai/factory/factory_run.cpp:1061-1065),
+mapping at :1064. Only the studio installs it (src/gui/factory_run_page.cpp:307, studio_shell.cpp:1539-1542); src/cli_ws/factory_host.cpp:46-89 does not. The program
+check: factory_cli_route.cpp:31-34 (MG-4116); `beforeStart` (:50-54) checks Offline only.
 
 ## Same place, other ids
 
