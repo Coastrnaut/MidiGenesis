@@ -1,29 +1,27 @@
-# MG-1787 converge (2026-12-22, slot 5, reading only)
+# Outside converge: MG-1787
+Date: 2026-12-24. Commit: fc642405e1. Batch: batch-03 (outside reader, decision 446, dialogue A, A3; group-brief 5b).
+Outcome: converged
+Skill result: converged
+This replaces the author's own converge.md of 2026-12-22 (slot 5); that version stays in Git history.
 
-Read spec.md, plan.md, tasks.md, contracts/ws-export-refusal.md, src/cli_ws/ws_cli.cpp (formatExtensions table,
-cmdExport :575-600, help :182) and tests/cli/ws_export_extension_guard.cmake (registered
-backlog.cap_0300.ac01_refuse_export_format_not_matching_fi; passes when run directly after the 2026-12-22 --json fix).
-Constitution: CLI change only (no mg_core change); offline; no MGL or workspace format change.
+Entry chain ("EX"): `midigenesis_ws export DIR --out FILE --format F` — src/cli_ws/main.cpp:52 mg::wscli::run →
+src/cli_ws/ws_cli.cpp:2790 cmdExport → :724-751 (format table :706-720; mismatch refusal :741-751, before the
+inside-workspace/exists/folder checks :753-759 and the store open :762).
+Gate test: backlog.cap_0300.ac01_refuse_export_format_not_matching_fi (tier_gate), registered tests/cli/CMakeLists.txt:1376-1381,
+runs the real midigenesis_ws through tests/cli/ws_export_extension_guard.cmake; gate 2: Passed.
 
-| Item | Met by | Result |
-|---|---|---|
-| FR-001 with --format, a target whose last extension is not the format's own is refused, exit 2, ws.cli.usage | ws_cli.cpp:592-600; test 15 pairs + `take` + `take.txt` = 17 refused | met |
-| FR-002 refusal names the format and extensions and says nothing was written; archive keeps its own text | ws_cli.cpp:600 message; test regex on stderr and on the --json message; archive case keeps "must end with .mgarchive" | met |
-| FR-003 refused export leaves the target absent or byte-identical | judge() before/after state per case; keep.mgproj with --overwrite unchanged | met |
-| FR-004 check before any file system access | ws_cli.cpp:578-600: only argument and name checks precede it; exists/inside/folder checks come after | met |
-| FR-005 matching pairs and no --format behave and write as before | write path unchanged; test accepted names write; guessed .mid equals --format mid bytes; guessed .txt still refused | met (same-build comparison; LOW: no old-binary byte comparison) |
-| FR-006 planted `cli-ws-export-output` | test: the outcome of a skipped refuse step (exit 0 and bytes at a mismatched name) fails judge() | met |
-| SC-001 17 refused, target absent or unchanged | test count check `_refused EQUAL 17` | met |
-| SC-002 5 matching pairs write | take.mid, take.MIDI (.midi), take.mgproj, take.json, take.mgarchive, plus take.v2.mid | met |
-| SC-003 planted fault fails the verdict | test planted case | met |
-| SC-004 0 bytes change for matching pairs | as FR-005 | met (LOW as FR-005) |
-| US1/AC1 mid -> take.mgproj refused, nothing written | 15-pair loop | met |
-| US1/AC2 existing file with --overwrite unchanged | keep.mgproj case (format mid); spec names take.json, same rule | met |
-| US1/AC3 letter case (take.MID) | take.MIDI accepted | met (case differs from the spec's example, LOW) |
-| US1/AC4 no --format guesses as before | guess.mid / guess.txt | met |
-| US1/AC5 --json envelope | j.mgproj: code ws.cli.usage, message checked | met |
-| Edges: no extension, unknown extension, several dots, before disk checks, archive text | take, take.txt, take.v2.mid, FR-004 reading, archive case | met |
-| Help and reference text | ws_cli.cpp:182; docs/cli/README.md:4094 | met |
-| Honesty entry | tests/r6/end_user_paths/honesty-reasons.json ws-export-extension-guard-mg1787 | met |
+| Req | Entry point and caller chain (file:line) | Reached | Gate test (labels) | Gate result | User-visible promise | Promise tested by | Gap |
+|-----|------|-----|-----|-----|-----|-----|-----|
+| FR-001 | EX ws_cli.cpp:741-751 (lowerExt, extensionsOf) | yes | backlog.cap_0300.ac01_refuse_export_format_not_matching_fi (tier_gate): 15 pairs + `take` + `take.txt`, `_refused EQUAL 17` (guard :115) | Passed | exit 2 `ws.cli.usage` | ac01 | — |
+| FR-002 | EX ws_cli.cpp:747-749 message; archive text kept :739-740 | yes | ac01 (regex guard :84-88 on stderr and the --json message) | Passed | "--format mid writes .mid or .midi; the name 'take.mgproj' ends with '.mgproj', so nothing was written; give a matching name or leave out --format"; help line ws_cli.cpp:215 | ac01 (refusal text); help line not checked | — |
+| FR-003 | EX: refusal returns before any write | yes | ac01 (state before/after per case; keep.mgproj with --overwrite unchanged) | Passed | — | — | — |
+| FR-004 | EX: check at :741 precedes insideDir :753, exists :756, folder :759, store open :762 | yes | ac01 (refusal independent of disk: missing and existing targets) | Passed | — | — | — |
+| FR-005 | EX: write path :762-785 unchanged; no --format path uses formatForExtension :730 | yes | ac01 (accepted names write; guessed .mid equals --format mid bytes); cli.ws_* suite | Passed | — | — | — (same-build comparison only, LOW) |
+| FR-006 | test-only planted fault (process requirement) | n/a (process: test design) | ac01 planted cli-ws-export-output (guard :170-176) | Passed | — | — | — |
+| SC-001 | as FR-001 | yes | ac01 | Passed | — | — | — |
+| SC-002 | EX accepted names take.mid, take.MIDI, take.mgproj, take.json, take.mgarchive | yes | ac01 | Passed | — | — | — |
+| SC-003 | planted run | n/a (process) | ac01 | Passed | — | — | — |
+| SC-004 | as FR-005 | yes | ac01 | Passed | — | — | — |
 
-Outcome: converged; two LOW notes. tasks.md unchanged.
+## Gaps
+None. (LOW note: FR-005/SC-004 are shown by same-build byte comparison, not against a pre-feature binary.)
