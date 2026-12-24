@@ -13,3 +13,7 @@
 ## R3 Count over segments
 - Decision: count covered segments (Clarifications Q2).
 - Rationale: a note over two chords makes two judgements; counting notes would need a rule for a split verdict.
+
+## Places (moved from spec.md)
+
+- The time-weighted share: src/analysis/chord_fit_span.cpp.

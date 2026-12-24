@@ -6,10 +6,10 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 used the C++ member names chordToneTicks, coveredTicks, uncoveredTicks; now in words with the output name uncovered_ticks; open for a second look
+- [ ] No implementation details (languages, frameworks, APIs) -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): FR-003 used the C++ member names chordToneTicks, coveredTicks, uncoveredTicks; now in words with the output name uncovered_ticks; open for a second look -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 69): repaired with its sentence; open until a reader has seen the repair
 - [x] Focused on user value and business needs -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): :62-65: the person sees that half of a held note clashes; :16-17: both views of a long suspension.
 - [x] Written for non-technical stakeholders -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): US1 (:62-65) tells the held E over C and G in words; field names appear only as what the person reads in the output.
-- [ ] All mandatory sections completed
+- [ ] All mandatory sections completed -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 73): repaired with its sentence; open until a reader has seen the repair
 
 ## Requirement Completeness
 
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-001: SC-001; FR-002: SC-002; FR-003: SC-004; FR-004: US1-3 and SC-003; FR-005: US1-4; FR-006 is its own check (no row).
 - [x] User scenarios cover primary flows -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): Segments on the command line, the refusal over MCP, both shares side by side.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): after gate 2; evaluation.chord_fit_segments not in gate 1's log
-- [ ] No implementation details leak into specification -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): as the first box (FR-003); repaired; open for a second look
+- [ ] No implementation details leak into specification -> wrong, reader TT (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-tt-verdicts.tsv): as the first box (FR-003); repaired; open for a second look -> wrong, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv row 70): repaired with its sentence; open until a reader has seen the repair
 
 ## Notes
 
