@@ -34,3 +34,8 @@ MG-1319 T001-T009 -> T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.
 ## Implementation Strategy
 
 About 1-1.5 hours after MG-1319 on the same group branch; no split.
+
+## Phase 4: Convergence
+
+- [ ] T008 Check the upper-bound sentence in the text output of `studio role run --dry-run` (without `--json`), per FR-002 (partial)
+- [ ] T009 Regenerate the interface index so the `role run` price schema lists `worst_case`, per T005 (partial)
