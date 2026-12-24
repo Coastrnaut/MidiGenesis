@@ -1,131 +1,136 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: The AI verbs send what the privacy summary says
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `spec/t1-privacy-b`
 
-**Created**: [DATE]
+**Created**: 2026-12-24
 
-**Status**: Draft
+**Status**: Draft (WAITING FOR OWNER: FR-003 changes text sent to an AI; FR-005 changes a shown statement)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-4596 (T1 privacy; decision 446, dialogue B; research R155 rows b23, b128, c22, c21 at fc642405e1; R157 second reader).
+"Title and track names go out in the decompiled MGL although the summary says withheld. The AI verbs send the whole song, not a
+summary. The s5a critique plan to a local model is left out of the summary." Repairs the privacy summary of MG-2356 (MG-179).
+
+## Words
+
+- **AI verb**: one of the actions on the **AI verbs** tab (and the new-song window) that sends a sentence and the song to an AI and
+  gets a changed song back. It runs on the Claude API route or on the Claude Code route.
+- **Privacy summary**: the list of "Sent" and "Not sent" statements the person sees before AI work (privacy page and consent).
+- **Share title / Share track names**: the person's privacy settings. Both are off by default.
+- **Outbound text**: the exact bytes of one request as the provider would receive them.
+- **Withheld title**: the text `title withheld` in place of the song's title.
+- **Role name**: a track named by its role and number (for example `bass 1`), in place of the person's track name.
+
+## Facts at the copy's commit (integ/rolling, read 2026-12-24)
+
+- The AI verbs put the song in the request as MGL text made by the decompiler (src/ai/verbs.cpp:511-518, used at :630). The
+  decompiler copies the song title (src/mgl/decompiler.cpp:101). The track names are in the MGL and in the locks text
+  (verbs.cpp:501).
+- Neither route fills the list of track names that the privacy filter renames, and the filter never changes the title (R157), so
+  nothing removes the title or the track names.
+- The summary says "Sent: a musical summary of the song ..." and "Not sent: the song title" / "Not sent: track names" while both
+  settings are off (src/ai/consent/privacy_summary.cpp:52-62).
+- The verbs send the whole song: every note as MGL or chart text, with locks, maps and the critique (verbs.cpp:705-716).
+- For a local server the summary already names the plan sent by `studio critique s5a` as an exception (privacy_summary.cpp:58-65).
+  Whether privacy-security.md says the same is checked in this feature (FR-007).
+
+## Clarifications
+
+### Session 2026-12-24
+
+Lead decisions, recorded as reversible; FR-003 and FR-005 wait for the owner's yes before implement.
+
+- Q: Is the whole song still sent? → A: Yes. The AI must see the song's notes (owner rule). The summary changes, not the send (FR-004).
+- Q: Fix the title and track names in the text or in the code? → A: In the code: with the settings off, the request holds the withheld
+  title and role names (FR-001, FR-002). This changes text sent to an AI, so it needs the owner's yes (FR-003).
+- Q: Does the reply still edit the right tracks after renaming? → A: Yes. Role names map back to the song's tracks before the reply is
+  checked and applied; a reply that names an unknown track is refused as today (FR-006).
+- Q: What if a track name is also used inside a chart text or a comment? → A: The chart text is sent as it is today; the summary
+  says comments inside a chart text are sent (as ai-composer.md:1197 already says). Only the title and track name fields are renamed.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - What I was told is what is sent (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person keeps Share title and Share track names off and runs an AI verb on a song called by its real name with named tracks. Today
+the request holds the title and the names while the summary says they are not sent. With this feature the request holds neither, and
+the summary is true.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: a privacy promise is broken on every AI verb (T1).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run one AI verb through a stand-in provider on each route and search the captured outbound text for the title and
+each track name.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** Share title off and a song titled "Winter Letters" with tracks "Anna's bass" and "Lead", **When** the person runs an AI
+   verb on the Claude API route, **Then** the outbound text holds `title withheld` and role names, and none of the three names.
+2. **Given** the same song and settings, **When** the person runs the same verb on the Claude Code route, **Then** the same holds.
+3. **Given** Share title on and Share track names on, **When** the person runs the verb, **Then** the title and the track names are
+   sent (after redaction) and the summary says "Sent" for both.
+4. **Given** the settings off, **When** the AI's reply changes the track named `bass 1`, **Then** the change lands on "Anna's bass" and
+   the song keeps its own names.
 
----
+### User Story 2 - The summary says the whole song is sent (Priority: P1)
 
-### User Story 2 - [Brief Title] (Priority: P2)
+Before an AI verb the person reads the summary. Today it says a musical summary is sent. With this feature it says the song's notes
+are sent.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: open the privacy summary for each route and compare its "Sent" line with the outbound text of a verb.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** Claude is chosen, **When** the person opens the privacy summary, **Then** a statement says AI verbs send every note of the
+   song, and no statement says only a summary is sent for them.
+2. **Given** a local server is chosen, **When** the person opens the summary, **Then** the `studio critique s5a` plan is named, as on the
+   privacy page.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A song with no title: nothing to withhold; the request holds no title line.
+- Two tracks with the same role: numbered in track order (`bass 1`, `bass 2`).
+- A track name that equals a role name: still replaced, so a name never leaks by chance.
+- The MGL cannot express the song and the plain event lines are sent instead: the same renaming applies.
+- A song with a private part: refused as a whole as today (MG-4342); nothing changes.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: With Share title off, the outbound text of every AI verb on both routes MUST hold `title withheld` in place of the title,
+  and the title MUST NOT appear anywhere in it.
+- **FR-002**: With Share track names off, the outbound text of every AI verb on both routes MUST name each track by role and number,
+  in the song text, the locks text and the maps, and no track name MUST appear in it.
+- **FR-003** (text sent to an AI; WAITING FOR OWNER): FR-001 and FR-002 change the text sent to an AI. Implement only after the owner's
+  yes, recorded in this spec's notes with its time. Until then the fallback is FR-005's text that says the title and names are sent.
+- **FR-004**: The whole song stays in the request (owner rule: the AI must see the notes).
+- **FR-005** (shown text; WAITING FOR OWNER): The privacy summary MUST say what an AI verb sends. Proposed sentence for the
+  `score_context` statement: "Sent: the song's notes (every track and section, as MGL or chart text), its locks and the task's
+  instructions. AI verbs need the notes to change them." The title and track name statements keep their text and become true by
+  FR-001 and FR-002. If the owner declines FR-003, proposed instead: "Sent: the song title and track names, which AI verbs need to
+  edit the song."
+- **FR-006**: A reply that refers to a role name MUST be applied to the track it stands for; the song keeps its own names.
+- **FR-007**: The pages (ai-composer.md around :1195-1197 and :1438-1443, privacy-security.md around :842) MUST say the same as the
+  summary, in the same commit.
+- **FR-008**: A test MUST compare, for each route, the captured outbound text with the summary shown before the send, and fail when the
+  summary says "Not sent" for the title or a track name that the text holds.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Outbound text**: what one request sends; captured by the stand-in provider in tests.
+- **Privacy summary statement**: id, text, sent flag (title, track_names, score_context, local_critic).
+- **Name map**: role name to track, held only on this computer for the time of one request.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: In 100% of AI verb runs with both settings off (each verb, both routes), the title and every track name are absent from the
+  outbound text.
+- **SC-002**: For each route, every "Not sent" statement of the summary is true of the captured outbound text.
+- **SC-003**: A planted fault (the title left in the song text while the summary says withheld) turns exactly the FR-008 test red.
+- **SC-004**: Replies that use role names are applied to the right tracks in 100% of the test cases.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The stand-in provider of the test suite captures the outbound text of both routes without any network or `claude` call.
+- `title withheld` and role names are the forms the summary already promises.
+- The library's short musical summary (ai-composer.md:1197) is not changed by this feature.
+- Owner texts waiting: FR-003 and FR-005 (listed in the report to the lead).
