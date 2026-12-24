@@ -152,7 +152,9 @@ std::string InboxItem::text() const {
         }
         t += ". Source: " + (mock ? std::string("scripted test result (mock), ") : std::string()) + "profile " + providerProfile +
              (model.empty() ? "" : ", model " + model) + ".";
-        if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
+        if (stale && equivalentHead)  // MG-2010
+            t += " The song is back to the version this was prepared on: it is carried onto the newest version for you to approve.";
+        else if (stale) t += " The song changed since this was prepared: approving it is refused; ask for a new candidate.";
         if (!harmony.empty()) t += " " + harmony;
         if (recovered) t += " RECOVERED after an interruption: not approved; promote it to a branch to review it.";
         if (!replacedBy.empty()) t += " Replaced by " + replacedBy.substr(0, 12) + " on a newer version.";
@@ -310,6 +312,7 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                     if (baseSnap.ok()) {
                         auto tr = tracksOf(baseSnap.value().envelope.score, loaded.value().patch);
                         it.tracks.assign(tr.begin(), tr.end());
+                        it.equivalentHead = it.stale && baseSnap.value().revision.envelopeHash == head.value().revision.envelopeHash;  // MG-2010
                         if (it.stale)
                             it.harmony = ws::harmonyWarning(baseSnap.value().envelope.score, head.value().envelope.score, loaded.value().envelope.score);
                         if (it.mode == ws::SessionMode::Guided)
@@ -455,6 +458,24 @@ Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxI
     });
     if (waiting == items.end()) return fail("orch.inbox.gone", "this item is no longer waiting for a decision; the inbox was refreshed");
     if (!waiting->stale) return fail("orch.inbox.not_stale", "this candidate was prepared on the newest version; nothing needs replacing");
+    return replay(*waiting);
+}
+
+Result<std::vector<ReplacementPreview>> ApprovalInboxActions::repreviewEquivalent() {
+    auto inbox = buildApprovalInbox(*song_, *sessions_);
+    if (!inbox.ok()) return inbox.error();
+    std::vector<ReplacementPreview> out;
+    for (const auto& it : inbox.value().items) {
+        if (it.kind != InboxItemKind::Patch || !it.task || !it.equivalentHead || !it.replacedBy.empty()) continue;
+        auto p = replay(it);
+        if (!p.ok()) return p.error();
+        out.push_back(std::move(p).take());
+    }
+    return out;
+}
+
+Result<ReplacementPreview> ApprovalInboxActions::replay(const InboxItem& item) {
+    const InboxItem* waiting = &item;
     auto view = sessions_->load(item.session);
     if (!view.ok()) return view.error();
     auto head = song_->snapshot(view.value().record.branch.str());
