@@ -4,6 +4,8 @@
 # phase only (equal to the same run without fresh samples). Stored: `auto log --run N` in a new process shows the run's
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
+# KILL: the same run is killed at five points (execute_process TIMEOUT); every stored run keeps an intact chain and is
+# finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
 # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
 # Inputs: -DWS= -DSCRIPTS= (the MG-758 mock scripts) -DFIXTURES= -DWORK=
@@ -87,6 +89,57 @@ run(l1b lrc2 studio auto log --project "${_p}" --run ${_run} --json)
 if(NOT l1b STREQUAL l1)
     fail("restart: the stored log of run ${_run} changed after a later run")
 endif()
+string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
+
+# KILL (brief 3b, template field KILL): the process is killed in the middle of a run (execute_process TIMEOUT ends it),
+# at several points; then the same command is started again. Whatever the kill point: every run the workspace holds has
+# an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
+# run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
+# (nothing sent twice, nothing lost, nothing older written back).
+set(_kills 0)
+foreach(_t 0.3 0.6 1.0 1.5 2.5)
+    execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
+        OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
+    if(NOT _krc EQUAL 0)
+        math(EXPR _kills "${_kills} + 1")
+    endif()
+    message(STATUS "kill after ${_t} s: result '${_krc}'")
+endforeach()
+math(EXPR _k "${_restart_run} + 1")
+set(_unfinished 0)
+while(_k LESS 40)
+    run(lk lkrc studio auto log --project "${_p}" --run ${_k} --json)
+    if(NOT lkrc EQUAL 0)
+        break()
+    endif()
+    string(JSON _ki ERROR_VARIABLE _e GET "${lk}" result chain intact)
+    if(NOT _ki)
+        fail("kill: the stored chain of run ${_k} is broken: ${lk}")
+    endif()
+    run(sk skrc studio auto status --project "${_p}" --run ${_k} --json)
+    if(NOT skrc EQUAL 0)
+        string(JSON _kc ERROR_VARIABLE _e GET "${sk}" error code)
+        if(NOT _kc STREQUAL "orch.auto.run_unknown")
+            fail("kill: run ${_k} is neither finished nor named unfinished: ${sk}")
+        endif()
+        math(EXPR _unfinished "${_unfinished} + 1")
+    endif()
+    math(EXPR _k "${_k} + 1")
+endwhile()
+message(STATUS "kill: ${_kills} of 5 starts killed, ${_unfinished} runs stored unfinished and named")
+run(o3 rc3 studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
+foreach(_k outcome evaluations provider_requests iterations)
+    string(JSON _a ERROR_VARIABLE _ea GET "${o}" result ${_k})
+    string(JSON _b ERROR_VARIABLE _eb GET "${o3}" result ${_k})
+    if(NOT rc3 EQUAL 0 OR NOT _a STREQUAL "${_b}")
+        fail("after the kills: ${_k} '${_a}' then '${_b}' (exit ${rc3}): ${o3}")
+    endif()
+endforeach()
+run(l1c lrc3 studio auto log --project "${_p}" --run ${_run} --json)
+if(NOT l1c STREQUAL l1)
+    fail("after the kills: the stored log of run ${_run} changed")
+endif()
+string(JSON _run3 ERROR_VARIABLE _e GET "${o3}" result run)
 
 # A refused setting stores nothing: exit 2 or the options error, and no new run.
 run(ob rcb studio auto run ${_common} --stop "{\"revision_cap\":0,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
@@ -94,7 +147,7 @@ string(JSON _code ERROR_VARIABLE _e GET "${ob}" error code)
 if(rcb EQUAL 0 OR NOT _code STREQUAL "orch.auto.loop.options")
     fail("revision_cap 0: exit ${rcb}, code '${_code}': ${ob}")
 endif()
-math(EXPR _next "${_run} + 2")
+math(EXPR _next "${_run3} + 1")
 run(ln lrcn studio auto log --project "${_p}" --run ${_next} --json)
 if(lrcn EQUAL 0)
     fail("revision_cap 0: a run ${_next} was stored although the settings were refused")
