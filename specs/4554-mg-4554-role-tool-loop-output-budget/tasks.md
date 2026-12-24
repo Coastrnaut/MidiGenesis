@@ -1,0 +1,31 @@
+# Tasks: A role's tool loop starts no tool round it cannot afford (MG-4554)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/role-loop-budget.md, quickstart.md
+**Tests**: required; each red test is seen failing on today's code first.
+
+## Phase 1: Setup
+
+- [ ] T001 Register `backlog.mg_4554.ac01` (mg_studio_tests test_composer_session roleWithLittleBudgetAnswersWithoutTools) in tests/qt/CMakeLists.txt beside the `_mg4457` loop, offscreen environment
+
+## Phase 2: User Story 1 - Too little left: the role answers without tools (P1)
+
+- [ ] T002 [US1] Red rows in tests/core_standalone/role_tool_use_check.cpp (core.role_tool_use), scripted provider: (a) maxLoopOutputTokens 40 with a 1024 turn allowance: the one request has no tools, maxTokens 40, the role's answer parsed, provenance toolsWithheld true, truncated 0; (b) a loop that reports 1000 of 1100 after its first tool round: the second request has no tools; (c) a first reply without usage: the next request has no tools; the existing row at :330-340 still ends with `budget.tokens` and 1 call
+- [ ] T003 [US1] Add `bool toolsWithheld = false;` to `Provenance` in include/midigenesis/orchestration/role.h
+- [ ] T004 [US1] In src/orchestration/roles/role.cpp after the `LoopBudgetGuard` line (:478): `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;`; after `tools->run` set `prov.toolsWithheld = r.toolsWithheld`; a loop failure `tool.budget_exhausted` fails the role with `budget.tokens` and the guard's message
+- [ ] T005 [US1] Red test roleWithLittleBudgetAnswersWithoutTools in tests/gui/test_composer_session.cpp (MockRemote, :57): a session whose remaining output tokens are below the role's turn allowance: the request carries no tools, the session shows the role's answer, the session record shows the request without tools; close and reopen: nothing is resent
+
+## Phase 3: User Story 2 - Enough left: unchanged (P1)
+
+- [ ] T006 [US2] In tests/core_standalone/role_tool_use_check.cpp add a row that compares the request bytes with an ample budget before and after the change (tools offered on every turn, same maxTokens); all existing rows unchanged (FR-005)
+
+## Phase 4: Polish
+
+- [ ] T007 Run `core.role_tool_use`, `backlog.mg_4554.ac01`, the toolloop tests (tests/ai/toolloop_truncated_code_check.cpp) and the orchestration and composer suites of the touched folders
+
+## Dependencies
+
+T001 first; T002 red before T003-T004; T005 after T004; T006 any time after T004.
+
+## Implementation strategy
+
+MVP: US1 in core. Lands with part M on one gate.
