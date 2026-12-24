@@ -12,7 +12,7 @@ In the role tool path (`src/orchestration/roles/role.cpp:475-482`) set `opts.out
 
 **Language/Version**: C++20, mg_core (orchestration), Qt-free. **Dependencies**: none new. **Storage**: none new (provenance gains one flag).
 **Testing**: `core.role_tool_use` new rows (scripted provider); `backlog.mg_4554.ac01` (test_composer_session, offscreen, MockRemote).
-**Constraints**: byte-identical requests when the budget is ample; no paid route touched.
+**Constraints**: byte-identical requests when the budget is ample; the factory and the Claude Code route untouched; the studio's paid API role sends change by design (spec Q5).
 
 ## Constitution Check
 
@@ -20,11 +20,22 @@ In the role tool path (`src/orchestration/roles/role.cpp:475-482`) set `opts.out
 
 ## Design
 
-1. role.cpp after `LoopBudgetGuard guard(...)`: `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;`.
+1. role.cpp after `LoopBudgetGuard guard(...)`: `opts.outputBudgetTokens = tokens; opts.minToolCallTokens = req.maxTokens;
+   opts.withholdOnUnreportedUsage = false;`. The new `ToolLoopOptions` field (default true, so every other caller keeps MG-1954 as built) makes the rule at
+   src/ai/provider/toolloop.cpp:131 (`!usageComplete || left < min`) read `left < min` only; a reply without usage then keeps the tools (spec FR-005).
 2. The guard stays as the second line of defence (its refusal and cap are unchanged).
 3. After `tools->run(...)`: if `r.toolsWithheld`, set `prov.toolsWithheld = true` (new field in `Provenance`, include/midigenesis/orchestration/role.h);
    if the loop's failure code is `tool.budget_exhausted`, the role fails with `budget.tokens` and the guard's message.
 4. `RoleToolSession::run` passes `opts` through unchanged (role_tool_session.h:77); the durable loop keeps `loop` as given (durable_tool_loop.h:60).
+
+5. Public page: docs/guides/ai-composer.md "Budgets" (:964-968) gains the sentence of spec FR-008; `docs.mg_4554_budget_text` (new, CI docs).
+
+## Code places (from the spec's gap)
+
+The role tool path: src/orchestration/roles/role.cpp:475-482 computes `tokens` and gives them only to `LoopBudgetGuard` (:48-100: refusal `budget.tokens`
+at :78, cap at :82). MG-1954's `ToolLoopOptions::outputBudgetTokens` and `minToolCallTokens` (include/midigenesis/ai/toolloop.h:80-87) are read only in
+src/ai/provider/toolloop.cpp (:119-131, the unreported-usage rule at :131). The loop limit: `ProviderBudget::maxLoopOutputTokens`
+(include/midigenesis/orchestration/role.h:59).
 
 ## Same place, other ids
 

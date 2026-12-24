@@ -11,18 +11,16 @@
 ## Words
 
 - **Tool round**: one request to the model that offers the role's tools, so the model may answer with tool calls instead of the role's answer.
-- **Loop output budget**: the output tokens a role's whole tool loop may use (`ProviderBudget::maxLoopOutputTokens`, `include/midigenesis/orchestration/role.h:59`;
-  0 = the per-request allowance times the turns left).
-- **Turn allowance**: the per-request output tokens of the role (`maxOutputTokens`, after the provider's own cap).
+- **Loop output budget**: the output tokens a role's whole tool loop may use (the role budget's loop limit; 0 = the per-request allowance times the turns left).
+- **Turn allowance**: the output tokens one request of the role may use (after the provider's own cap).
 
-**The gap in this version** (read in the code at e38055a034, not reproduced):
+**The gap in this version** (read in the code at e38055a034, not reproduced; code places in plan.md, "Code places"):
 
-- The role tool path (`src/orchestration/roles/role.cpp:475-482`) computes the loop's tokens and gives them only to `LoopBudgetGuard` (:48-100). The guard
-  refuses a send only when nothing is left (`budget.tokens`, :78) and otherwise caps `maxTokens` to what is left (:82), still offering the tools.
-- So with, say, 40 tokens left a tool round is sent: the model starts a tool call, is cut off (`MaxTokens`, counted as truncated), the tokens are paid and the
-  role ends with no answer.
-- The tool loop already has the guard for this (MG-1954: `ToolLoopOptions::outputBudgetTokens` and `minToolCallTokens`, `include/midigenesis/ai/toolloop.h:80-87`):
-  below the minimum it sends the request without tools. No product path sets them (only `src/ai/provider/toolloop.cpp` reads them).
+- When a role uses tools, the studio works out the tokens its loop may still use, but only refuses a request when nothing is left (`budget.tokens`) and
+  otherwise shortens the request to what is left, still offering the tools.
+- So with, say, 40 tokens left a tool round is sent: the model starts a tool call, is cut off (counted as truncated), the tokens are paid and the role ends
+  with no answer.
+- The tool loop already has a rule for this (MG-1954): below a minimum it sends the request without tools. Nothing in the product turns that rule on.
 
 ## Clarifications
 
@@ -34,7 +32,10 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Which code does the person see when the budget is used up? → A: `budget.tokens`, as today: the role maps the loop's `tool.budget_exhausted` to it, so words, records and the existing row stay the same.
 - Q: Does a request sent without tools still ask for the role's answer schema? → A: Yes; it is the same request with the tools removed, so the answer is parsed as any role answer.
 - Q: Is the minimum also applied to the final turn without tools (MG-1101)? → A: That turn has no tools; only its `maxTokens` is capped to what is left, as MG-1954 does.
-- Q: Does this change the paid factory or the CLI route? → A: No; only the role tool path of the studio and its sessions; no paid route sets these options today and none starts to.
+- Q: Does this change the paid factory or the CLI route? → A: The factory and the Claude Code route are not changed. The studio's role sends with tools are, by
+  design, and through the Claude API they are paid: that is the point of the feature (a cut-off tool round is paid for).
+- Q: What about providers whose replies report no usage (for example a local server without usage fields)? → A: Their loops keep their tools as today. MG-1954's
+  rule would withhold tools after any reply without usage, whatever budget is left; the role path turns that part off, so only a known shortfall withholds tools.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -50,11 +51,17 @@ answer comes from it; one request sent.
 1. **Given** a loop budget left below the turn allowance, **When** the role's next request would be sent, **Then** it is sent without tools (one "tools
    withheld" note in the role's record) and its `maxTokens` is the budget left.
 2. **Given** nothing left, **Then** nothing is sent and the role fails with `budget.tokens` as today.
-3. **Given** a reply that reported no usage, **Then** later requests of that loop are sent without tools (MG-1954 rule).
+3. **Given** a reply that reported no usage, **Then** later requests of that loop keep their tools and are shortened to what is left as today (FR-005).
 
 ### User Story 2 - Enough left: unchanged (Priority: P1)
 
 **Independent Test**: the existing `core.role_tool_use` rows pass unchanged; a loop budget of several turns runs its tool rounds as today.
+
+**Acceptance Scenarios**:
+
+1. **Given** a loop budget left of at least one turn allowance on every turn, **When** the role runs its tool rounds, **Then** every request offers the tools and
+   is byte for byte the request of today.
+2. **Given** a provider whose replies report no usage and an ample budget, **When** the role runs, **Then** every request offers the tools, as today.
 
 ### User paths (B13.6)
 
@@ -88,22 +95,31 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 
 ### Functional Requirements
 
-- **FR-001**: The role tool path MUST give the tool loop its output budget (the same tokens the guard has) and a minimum per tool round.
-- **FR-002**: When the budget left is below that minimum, the request MUST be sent without tools, its `maxTokens` capped to the budget left.
+- **FR-001**: When a role uses tools, its loop MUST know the output tokens it may still use (the same figure that refuses a request when nothing is left) and a
+  minimum per tool round.
+- **FR-002**: When the tokens left are below that minimum, the request MUST be sent without tools and its output allowance cut to the tokens left.
 - **FR-003**: When nothing is left, nothing MUST be sent and the role MUST fail with `budget.tokens` as today.
 - **FR-004**: The role's record MUST note that tools were withheld.
-- **FR-005**: With enough budget, the requests MUST be byte for byte as today.
+- **FR-005**: With enough budget, the requests MUST be byte for byte as today. A reply without reported usage MUST NOT withhold the tools by itself: such loops
+  (providers that report no usage) keep their tools and today's shortening.
 - **FR-007**: The tool-round minimum MUST be the role's turn allowance; `tool.budget_exhausted` MUST be shown as `budget.tokens`; the request without tools MUST keep the answer schema.
 - **FR-006**: No resend, no switch of provider, no change of caps.
+- **FR-008**: The AI guide's "Budgets" note (docs/guides/ai-composer.md:964-968) MUST gain one sentence: when a role's tokens left are below one turn, its
+  request is sent without tools, so no tool round is cut off and paid for.
 
 ### Tests and planted faults
 
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
 | FR-001, FR-002, FR-004 | `core.role_tool_use` new rows (tests/core_standalone/role_tool_use_check.cpp), core | options not set (today): tools offered with 40 left |
-| FR-003 | the existing row at :330-340 (`budget.tokens`, 1 call) | the loop's own code shown instead |
-| FR-005 | the existing rows unchanged | minimum set above the turn allowance |
-| FR-002 | `backlog.mg_4554.ac01` (test_composer_session, new), offscreen | |
+| FR-003 | the existing budget-exhausted row of `core.role_tool_use` (`budget.tokens`, 1 call) | the loop's own code shown instead |
+| FR-005 | the existing rows unchanged; new row: replies without usage and an ample budget keep the tools on every turn | minimum set above the turn allowance; tools withheld after a reply without usage |
+| FR-002 | `backlog.mg_4554.ac01` (test_composer_session, new), offscreen | tools offered with less than one turn left |
+| FR-006 | `core.role_tool_use` new rows: one request per turn, no second request after a withheld round; the scripted provider's caps unchanged | a resend of the withheld request with tools |
+| FR-007 | `core.role_tool_use` new rows: minimum equals the turn allowance; `budget.tokens` shown; the request without tools keeps the answer schema | the loop's `tool.budget_exhausted` shown; the schema dropped |
+| FR-008 | `docs.mg_4554_budget_text` (new, CI docs): the sentence in docs/guides/ai-composer.md | page unchanged |
+| SC-001 | `core.role_tool_use` (40 left, 1024 allowance) | as FR-002 |
+| SC-002 | `core.role_tool_use` existing rows | as FR-005 |
 
 ### Key Entities
 
@@ -111,11 +127,12 @@ TEST      backlog.mg_4554.ac01 (test_composer_session roleWithLittleBudgetAnswer
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: With 40 tokens left and a 1024 turn allowance, 0 requests offer tools and 0 replies are cut off.
-- **SC-002**: All existing `core.role_tool_use` rows pass unchanged.
+- **SC-001**: With 40 tokens left and a 1024 turn allowance, 0 requests offer tools and 0 replies are cut off (test `core.role_tool_use`).
+- **SC-002**: All existing `core.role_tool_use` rows pass unchanged (test `core.role_tool_use`).
 
 ## Assumptions
 
 - MG-1954's loop rules are used as built; this feature only wires them into the role path.
 - Same place, other ids: MG-611, MG-1954, MG-1101, MG-1141, MG-832, MG-4535, MG-4558 (part M).
-- Promise texts for converge (A8): none in the user guide today; the role budget note in the AI guide, if any, names `core.role_tool_use`.
+- Promise texts for converge (A8): the sentence of FR-008 in the AI guide's "Budgets" note (docs/guides/ai-composer.md:964-968); tests `docs.mg_4554_budget_text`
+  and `core.role_tool_use`.
