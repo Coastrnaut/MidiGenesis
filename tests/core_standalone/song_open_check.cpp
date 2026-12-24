@@ -726,7 +726,7 @@ int format0Split() {
     for (std::size_t i = 0; i < want.size(); ++i) {
         CHECK(r.song.tracks[i].name == want[i].first);
         CHECK(r.song.tracks[i].role == want[i].second);
-        CHECK(r.song.tracks[i].sourceChannel == std::vector<int>{0, 1, 9}[i]);
+        CHECK(r.song.tracks[i].sourceChannel == (i == 0 ? 0 : i == 1 ? 1 : 9));
     }
     // Every written note is in exactly one part, unchanged.
     auto smf = readSmf(plain);
