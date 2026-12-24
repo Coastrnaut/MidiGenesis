@@ -25,7 +25,7 @@ Acceptance (research template):
 PATH   command: midigenesis_ws compose OLD_SONG --seed 7 --rounds 0  (any write open upgrades the song file)
 INPUT  a song made at schema 4 whose title is "Cafe\u0301 夜曲 🎹" (and one of 64 x U+1F3B9, 256 bytes)
 SEES   the command works on the song; `midigenesis_ws info OLD_SONG` shows the same title
-STORED song.db at the current schema; title bytes, head and every version hash unchanged
+STORED workspace.sqlite at the current schema; title bytes, head and every version hash unchanged
 KILL   n/a in this feature (the migration is one transaction of MG-323)
 NOT    a lossy title ("Caf? ?? ?") is named as different by the same comparison
 TEST   backlog.r8_163.ac01_unicode_title_after_migration (gate tier) - opens SqliteWorkspaceStore, NOT the command: a gap
