@@ -31,7 +31,7 @@ that the program does it. `/speckit-implement` reads the boxes and does not chan
 ## Acceptance Criteria Quality
 
 - [x] CHK013 Can each success criterion be counted without knowing the program's inside? [Measurability, Spec §SC-001 to §SC-005] -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): SC-001 to SC-005 count ways, files, questions and notes seen from outside
-- [ ] CHK014 Does every requirement have a scenario, an edge case or a criterion that would show it as broken? [Traceability, Spec §FR-001 to §FR-014] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-002 had no criterion and US4-1 left out the model of FR-011; SC-006 now names a way that only opens a project or folder, US4-1 "the AI and its model"; open for a second look
+- [x] CHK014 Does every requirement have a scenario, an edge case or a criterion that would show it as broken? [Traceability, Spec §FR-001 to §FR-014] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-002 had no criterion and US4-1 left out the model of FR-011; SC-006 now names a way that only opens a project or folder, US4-1 "the AI and its model"; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): SC-006 covers FR-002, US4-1 names the model; each FR has a scenario, edge case or SC
 
 ## Scenario and Edge Case Coverage
 
@@ -48,7 +48,7 @@ that the program does it. `/speckit-implement` reads the boxes and does not chan
 
 ## Dependencies & Assumptions
 
-- [ ] CHK022 Are the neighbouring ids that are not built here named, with what they keep? [Dependency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): the Assumptions did not name MG-4350 and MG-4399; one sentence added; open for a second look
+- [x] CHK022 Are the neighbouring ids that are not built here named, with what they keep? [Dependency, Spec §Assumptions] -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): the Assumptions did not name MG-4350 and MG-4399; one sentence added; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): spec.md:206-210 names 4259, 4265, 4355, 4431, 4350, 4399 and 4049, in agreement with MG-4350 FR-007 and MG-4399
 
 ## Notes
 

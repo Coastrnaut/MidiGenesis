@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-002 had no criterion that shows it broken; the SC-006 sentence of CHK014; open for a second look
+- [x] All functional requirements have clear acceptance criteria -> wrong, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): FR-002 had no criterion that shows it broken; the SC-006 sentence of CHK014; open for a second look -> second look right, reader VV (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-vv-verdicts.tsv): checked FR by FR: only FR-002 had no criterion, SC-006 gives it one
 - [x] User scenarios cover primary flows -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): all eight ways are in US1 to US4
 - [ ] Feature meets measurable outcomes defined in Success Criteria -> right before the repair, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): gate 1 log names test_other_song_asks and backlog.mg_4349.ac01..ac05 passed; open now, because SC-006 grew (a way that only opens a folder) and no named case shows that part yet
 - [x] No implementation details leak into specification -> right, reader RR (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-rr-verdicts.tsv): as "No implementation details"
