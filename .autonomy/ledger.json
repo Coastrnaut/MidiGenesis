@@ -194927,7 +194927,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T23:31:19+00:00",
+      "updated_utc": "2026-12-24T23:53:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -194935,7 +194935,8 @@
       "notes": [
         "research ask RP-336 (manual reading, unverified)",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "Outside converge CONV-05 says converged, but converge-1378 found the shipped MGL schema fails checkProviderSchema with 140 problems; held until the two are reconciled."
+        "Outside converge CONV-05 says converged, but converge-1378 found the shipped MGL schema fails checkProviderSchema with 140 problems; held until the two are reconciled.",
+        "Lead decision (research R199, reversible): acceptance narrowed to AC-1 plus 'the provider-schema refusal is reported' (core.mgl_schema_provider pins the 140 problems); AC-2 (an accepted schema) moves to reserved MG-4630, a provider version of the MGL schema. Checker not loosened. Record on a later gate after a wording note."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -220868,7 +220869,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
+      "updated_utc": "2026-12-24T23:53:34+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -220876,7 +220877,8 @@
       "notes": [
         "MG-2511 split from passed core work (df571c84cd); lead brief 2026-12-22",
         "Lead note 2026-12-23: its work is on the branch feat/mg-3940-3946-studio-parts (c93d9eb7ac); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge CONVERGED (outcome-06) and judge C right, but no converge.md in the folder; recorded after one is written on a later gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -221077,13 +221079,46 @@
       "spec_path": "specs/3950-mg-3950-plan-prompt-directives-text",
       "scope": "plan.system v2 to v5 (src/orchestration/prompt_kit.cpp:55-58), plan.from_spec.system v1 (:206-220), the songwriting rules (:418) and the form role text (:437) tell the AI that these statements are recorded but not realised. The compiler realises VARIATION (src/mgl/compiler.cpp:812), DEVELOPMENT (:914), FOLLOW HARMONY (:987) and ENERGY ... TO (:1033) since MG-620 and MG-637. The plan check repeats it: plan.kit.unrealised (src/orchestration/llm_song_plan.cpp:224, 239) advises against them. MG-3829 corrected VOICING only. Add new versions of each text; old versions keep their text and hash; the default version stays until a measured comparison. The check follows the prompt version of the request",
       "acceptance": "AC-1: the new version of each of the four texts names none of FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY ... TO as without effect, and names the cases that truly have none. Test core.prompt_directives_text, built like core.prompt_voicing_text [planted: the version 2 text] | AC-2: for each of the four statements a small plan with and without it compiles to different notes or velocities, in the same test, so that the text and the compiler cannot drift apart [planted: a compiler option that ignores VARIATION] | AC-3: the sha256 of every older prompt version is unchanged and the planner default stays version 2. Test core.prompt_kit [planted: version 2 edited in place] | AC-4: with a new version the check gives no plan.kit.unrealised for VARIATION, FOLLOW HARMONY or ENERGY ... TO; with version 2 the finding text is as before. Test core.prompt_kit_plan [planted: the finding left on for the new version]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:53:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mgl_spec_directions_allowed|cli\\.mgl_spec_directions_refused|cli\\.mgl_spec_prompt|cli\\.mgl_spec_prompt_default|cli\\.mgl_spec_prompt_directions|cli\\.mgl_spec_prompt_version_alone|cli\\.mgl_spec_prompt_version_unknown|core\\.plan_prompt_version_pinned|core\\.prompt_directives_text|core\\.prompt_kit|core\\.prompt_kit_plan|core\\.songwriter_guide|core\\.studio_song_plan_prompt)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mgl_spec_directions_allowed|cli\\.mgl_spec_directions_refused|cli\\.mgl_spec_prompt|cli\\.mgl_spec_prompt_default|cli\\.mgl_spec_prompt_directions|cli\\.mgl_spec_prompt_version_alone|cli\\.mgl_spec_prompt_version_unknown|core\\.plan_prompt_version_pinned|core\\.prompt_directives_text|core\\.prompt_kit|core\\.prompt_kit_plan|core\\.songwriter_guide|core\\.studio_song_plan_prompt)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.mgl_spec_directions_allowed|cli\\.mgl_spec_directions_refused|cli\\.mgl_spec_prompt|cli\\.mgl_spec_prompt_default|cli\\.mgl_spec_prompt_directions|cli\\.mgl_spec_prompt_version_alone|cli\\.mgl_spec_prompt_version_unknown|core\\.plan_prompt_version_pinned|core\\.prompt_directives_text|core\\.prompt_kit|core\\.prompt_kit_plan|core\\.songwriter_guide|core\\.studio_song_plan_prompt)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -221092,7 +221127,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-3948-3953-prompt-words (a59ba9497e); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 00, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-06.tsv, decision 450): CONVERGED; judge C: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226716,13 +226752,46 @@
       "spec_path": "specs/4121-mg-4121-mcp-lint-agrees-with-validate",
       "scope": "The MCP tool mgl.lint answers ok true and 0 errors for a plan with an unknown engine (mgl_tools.cpp:190, 214; lint.cpp:308, 700-717)",
       "acceptance": "AC-1: unknown engine, unknown reference and bad key give ok false with validate's code and line [planted: today's handler] | AC-2: over the invalid fixtures lint is never ok where validate isn't | AC-3: valid plans answer as today | AC-4: an archived branch as --grant-merge exits 2 before serving, and the option given twice exits 2",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:53:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0255\\.ac02_mgl_lint_invalid_plan_not_ok|backlog\\.cap_0255\\.ac03_grant_refuses_missing_or_pathlike_branch|mcp\\.mg4121_lint_validate\\.fixtures|mcp\\.mg4121_lint_validate\\.named|mcp\\.mg4121_lint_validate\\.valid)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0255\\.ac02_mgl_lint_invalid_plan_not_ok|backlog\\.cap_0255\\.ac03_grant_refuses_missing_or_pathlike_branch|mcp\\.mg4121_lint_validate\\.fixtures|mcp\\.mg4121_lint_validate\\.named|mcp\\.mg4121_lint_validate\\.valid)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(backlog\\.cap_0255\\.ac02_mgl_lint_invalid_plan_not_ok|backlog\\.cap_0255\\.ac03_grant_refuses_missing_or_pathlike_branch|mcp\\.mg4121_lint_validate\\.fixtures|mcp\\.mg4121_lint_validate\\.named|mcp\\.mg4121_lint_validate\\.valid)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -226730,7 +226799,8 @@
         "Lead note 2026-12-23: its work is on the branch fix/check-faults (9403a941be); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-06.tsv, decision 450): CONVERGED; judge C: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229735,13 +229805,46 @@
       "spec_path": "specs/4202-mg-4202-recovery-counts-a-record-without-its-line-break",
       "scope": "MG-3913 (75a9a7c130) accepts a journal record only if its body ends at a line break or the end of the file (src/core/project.cpp:303). A complete record that was cut just before its line break and is followed directly by the next record is skipped; before MG-3913 it was accepted. If the next record is torn, recovery gives an older state or journal.empty. Found by the independent reader of 2026-12-22, confirmed by reading",
       "acceptance": "AC-1: record A complete without its line break, followed by a torn record: recovery gives A [planted: today's condition] | AC-2: the same with a complete record B after it gives B | AC-3: the damage cases of MG-3913 give the same results as today | AC-4: the time stays proportional to the length of the file, shown by a test on a long damaged journal",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:53:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.workspace_legacy_import_standalone)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.workspace_legacy_import_standalone)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(core\\.workspace_legacy_import_standalone)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -229750,7 +229853,8 @@
         "Lead note 2026-12-23: its work is on the branch fix/recovery-record (4965c20c1e); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-08.tsv, decision 450): CONVERGED; judge C: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229994,20 +230098,54 @@
       "spec_path": "specs/4210-mg-4210-factory-run-keeps-the-planned-dialect",
       "scope": "With a cell list, the dialect given at factory plan isn't used by factory run. Every cut inside a line is then held and the record doesn't say why. Runs from a brief pool name their dialect and aren't affected (research's check of build-proto-1996e5c352, 2026-12-22)",
       "acceptance": "AC-1: factory plan writes the dialect into the plan, and factory run uses it when none is given | AC-2: a different dialect at factory run is refused with a clear message, because the plan was approved with the other one | AC-3: an old plan without a dialect runs as today, and a held cut says that there is no dialect to read against [planted: today's silent hold]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": "2026-12-23T03:45:31+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:53:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|cli\\.factory_from_cell|core\\.factory_interleave|core\\.factory_run)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|cli\\.factory_from_cell|core\\.factory_interleave|core\\.factory_run)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_cli_route|cli\\.factory_from_cell|core\\.factory_interleave|core\\.factory_run)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research, 2026-12-22",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-08.tsv, decision 450): CONVERGED; judge C: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -230491,20 +230629,54 @@
       "spec_path": "specs/4228-mg-4228-from-cell-files-cells-with-stored-briefs",
       "scope": "factory record from-cell rebuilds the request from the pool's brief (src/orchestration/factory_from_cell.cpp:144-178 on main), while a plan such as X3 sends its own stored briefs; the hashes then differ and the cell may be refused. Read by research on fb5dd0b012, not run",
       "acceptance": "AC-1: a planted cell with a stored brief is filed with that brief and its hashes, and the record says that the brief came from the plan [planted: today's rebuild from the pool] | AC-2: a stored brief whose hash differs from the plan's is refused with a message naming the cell and both hashes; nothing is written | AC-3: cells with pool briefs are filed byte-identically to today",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "8d6b3e0d23a2a492a2c3dd382337f9784de6e164",
       "started_utc": "2026-12-23T03:24:10+00:00",
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-24T23:53:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/configure.log",
+          "log_sha256": "1961ea20975fd14e0bff28b4c96f803ae9dc0288f8f171c947b85d47a4138687",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_from_cell|core\\.factory_sent_brief)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/build-release.log",
+          "log_sha256": "09d77d494838b87fc505c11efb21b7b247106dd9da7537f7cdb1c969ee825a20",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_from_cell|core\\.factory_sent_brief)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261224T145510Z/test-product.log",
+          "log_sha256": "77660765332b1aecaac0925e079896b78050aa0571256b82c692a939098e8e40",
+          "kind": "native-windows",
+          "run_id": "20261224T145510Z",
+          "tests": "^(cli\\.factory_from_cell|core\\.factory_sent_brief)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261224T145510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research, 2026-12-22",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Outside converge on 8d6b3e0d23 (conv-r/outcome-08.tsv, decision 450): CONVERGED; judge C: 0 open boxes, converge.md present; recorded pass from gate 3 20261224T145510Z."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241356,7 +241528,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-24T23:39:12+00:00",
+  "updated_utc": "2026-12-24T23:54:00+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
