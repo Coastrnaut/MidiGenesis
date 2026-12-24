@@ -25,4 +25,4 @@ Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3
 
 ## Phase 4: Convergence
 
-- [ ] T007 Add a slot to tests/qt/test_real_validation_connect.cpp: `connect --share research --mock yes` with a key-ring ledger that has no usable key (no active label) ends non-zero, result.json records `keyring.no_usable_key`, requests 0, and no key file is read per FR-005 (missing)
+- [X] T007 (2026-12-24, group 2: the slot is connectWithoutUsableRingKeyRecordsTheReason; test_real_validation_connect passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log; planted-3452-ring-ignored.patch turned it and connectUsesKeyRing red with "keyfile.path_empty", spec-handover/MG-3452-plants-run-2026-12-24/) Add a slot to tests/qt/test_real_validation_connect.cpp: `connect --share research --mock yes` with a key-ring ledger that has no usable key (no active label) ends non-zero, result.json records `keyring.no_usable_key`, requests 0, and no key file is read per FR-005 (missing)
