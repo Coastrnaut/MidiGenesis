@@ -4286,7 +4286,7 @@
    "kind": "research",
    "priority": "P3",
    "acceptance": "Format list committed (sha) before the run; one log per format; local only",
-   "status": "pending","outcome":"duplicate: The useful part is already another item, and the notation comparison would need converters nobody has asked for.",
+   "status": "superseded","outcome":"duplicate: The useful part is already another item, and the notation comparison would need converters nobody has asked for. 2026-12-24: closed as a duplicate, as recorded above.",
    "evidence": ["docs/lab/research-review-audit/rp-loop-y.md"],
    "blockers": [
     "predecessors: T6"
