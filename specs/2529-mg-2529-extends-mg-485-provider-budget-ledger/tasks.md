@@ -60,3 +60,7 @@ MVP is US1 (AC-1). US2 adds AC-2, US3 adds AC-3. Split: the studio window displa
 - [ ] T018 Raise the concurrent-reservation runs in tests/core_standalone/budget_guards_check.cpp (`ac01`) to 100 per rule (retained context, cost policy) and add the breaker race: racing reservers while the K-th failed-after-send attempt settles mid-race, admitted count equal to the allowed count every run per SC-001 (partial)
 - [ ] T019 Add the planted fault of T007 in tests/core_standalone/budget_guards_check.cpp: a reserve that runs the cost-policy or breaker check outside the write transaction must let the racers pass together and fail the case per FR-004 (missing)
 - [ ] T020 In `ac02` compare the stored attempts and usage rows before and after an eligibility check (byte-identical) and race the eligible-then-refused case (eligibility says eligible, racers take the room, the later reserve is refused) per SC-002 / FR-006 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T021 Pass the real retained-context token count into ReservationRequest.retainedContextTokens from the product reservation builders (reservationFor in src/cli/studio/studio_provider.cpp:211 and the studio's budgeted-provider reservations), with a registered tier_gate test that drives a product entry point and shows the retained context counted, or record in the ledger notes that no product call retains context, per FR-001 (partial)
