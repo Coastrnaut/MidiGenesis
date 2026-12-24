@@ -60,6 +60,10 @@ A person exports with a layout that has a note map, a range and a key switch at 
 
 A song exported to a layout without a note map gives the same bytes as today, also when it has key pressure.
 
+**Why this priority**: an export that changes without a map would change every song that never asked for pressure.
+
+**Independent Test**: export the pressure song without a map and compare its checksum with the base build's.
+
 **Acceptance Scenarios**:
 
 1. **Given** a song with key pressure and a layout without a note map, **When** exported, **Then** the lane tracks equal those of today's export event for event.

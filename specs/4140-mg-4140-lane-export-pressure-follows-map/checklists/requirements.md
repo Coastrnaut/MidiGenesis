@@ -9,7 +9,7 @@
 - [x] No implementation details (languages, frameworks, APIs) (met: no code names; tool and command names are product names)
 - [x] Focused on user value and business needs (met: Background: a key that does not sound)
 - [x] Written for non-technical stakeholders (met: plain words)
-- [x] All mandatory sections completed (met: all sections)
+- [x] All mandatory sections completed (met: all sections) -> was wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): US3 had neither "Why this priority" nor "Independent Test"; both added, so the box holds now
 
 ## Requirement Completeness
 
