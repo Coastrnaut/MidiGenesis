@@ -8,17 +8,17 @@
 
 ### Tests (first)
 
-- [ ] T001 [US1] In tests/core_standalone/seed_note_check.cpp add check 5: a planted lead engine `toy_rhythm_only` (roles {Lead}) whose four notes keep pitches 62, 64, 66, 68 and shift their starts by `rng.range(0, 3)` ticks per note (RandomStream::range, include/midigenesis/core/random.h:23); first assert that seeds 1 and 2 give different notes for it, so an unlucky equal draw cannot pass silently; its seed note must start with "seed leaves the pitches unchanged (measured"; add a test-local copy of today's rule (whole-note fingerprint only) and assert it gives the empty note for the same engine (the planted copy that the old code would pass); update the header comment's check list
-- [ ] T002 [US1] In the same file's built-in loop: print each pitched engine whose note now starts with "seed leaves the pitches unchanged" (SC-002) and accept that prefix in the branch that today requires `note.empty()`, only when the pitch measurement says equal
+- [X] T001 [US1] In tests/core_standalone/seed_note_check.cpp add check 5: a planted lead engine `toy_rhythm_only` (roles {Lead}) whose four notes keep pitches 62, 64, 66, 68 and shift their starts by `rng.range(0, 3)` ticks per note (RandomStream::range, include/midigenesis/core/random.h:23); first assert that seeds 1 and 2 give different notes for it, so an unlucky equal draw cannot pass silently; its seed note must start with "seed leaves the pitches unchanged (measured"; add a test-local copy of today's rule (whole-note fingerprint only) and assert it gives the empty note for the same engine (the planted copy that the old code would pass); update the header comment's check list
+- [X] T002 [US1] In the same file's built-in loop: print each pitched engine whose note now starts with "seed leaves the pitches unchanged" (SC-002) and accept that prefix in the branch that today requires `note.empty()`, only when the pitch measurement says equal
 
 ### Implementation
 
-- [ ] T003 [US1] In include/midigenesis/generators/math.h (beside line 151) declare `std::optional<bool> measurePitchSensitivity(const GeneratorRegistry&, const std::string& id, const StrategyInput&)` with a comment (pitches in (start, pitch) order; timing, length, velocity ignored)
-- [ ] T004 [US1] In src/generators/catalog.cpp implement it beside `measureSeedSensitivity` (lines 1002-1007) and, in `seedIndependenceNote` (1014-1021), return "seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence on the catalogue fixture)" + `limited` when the notes differ and the pitches do not; every other text unchanged
+- [X] T003 [US1] In include/midigenesis/generators/math.h (beside line 151) declare `std::optional<bool> measurePitchSensitivity(const GeneratorRegistry&, const std::string& id, const StrategyInput&)` with a comment (pitches in (start, pitch) order; timing, length, velocity ignored)
+- [X] T004 [US1] In src/generators/catalog.cpp implement it beside `measureSeedSensitivity` (lines 1002-1007) and, in `seedIndependenceNote` (1014-1021), return "seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence on the catalogue fixture)" + `limited` when the notes differ and the pitches do not; every other text unchanged
 
 ## Phase 2: Polish
 
-- [ ] T005 After the shared build: run the test; on the command line run the engine description for one engine T002 lists (if any) and check its `seed_note=` line (FR-004); if none is listed, record that the user's way shows the unchanged notes and the new text is proven at the function
+- [X] T005 After the shared build: run the test; on the command line run the engine description for one engine T002 lists (if any) and check its `seed_note=` line (FR-004); if none is listed, record that the user's way shows the unchanged notes and the new text is proven at the function (2026-12-24, slot-6 at c93af93fd8: backlog.cap_0181.ac01 passed, C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log; it lists 5 rhythm-only engines; `midigenesis catalog rg_metric_displacement` prints `seed_note=seed leaves the pitches unchanged (measured: ...)`, group-logs/g5/mg1557-t005.log)
 - [ ] T006 Converge: table of FR-001..FR-004, SC-001, SC-002 and the AC to code line and assertion, by hand
 
 ## Dependencies
