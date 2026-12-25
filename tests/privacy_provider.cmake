@@ -480,3 +480,17 @@ mg_apply_flags(spend_split_check)
 add_test(NAME backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser COMMAND mg_core_tests spend_split_check)
 set_tests_properties(backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser PROPERTIES
                      PASS_REGULAR_EXPRESSION "spend_split_check: OK" TIMEOUT 300)
+
+# MG-1375 (CAP-0089): spend guards. AC-1 the tool loop's input-growth multiple; AC-2 the declared-scope rule against a
+# planted count-only comparator (the program of core.r6_declared_scope, tests/workspace/CMakeLists.txt); AC-3 the estimate
+# overrun report.
+mg_test_program(mg_core_tests spend_guards_check core_standalone/spend_guards_check.cpp)
+target_link_libraries(spend_guards_check PRIVATE mg_core)
+mg_apply_flags(spend_guards_check)
+add_test(NAME backlog.cap_0089.ac01_cap_cumulative_input_growth_tool_loo COMMAND mg_core_tests spend_guards_check growth)
+set_tests_properties(backlog.cap_0089.ac01_cap_cumulative_input_growth_tool_loo PROPERTIES PASS_REGULAR_EXPRESSION "spend_guards_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0089.ac02_check_material_outside_request_prese COMMAND mg_core_tests r6_declared_scope_check planted-count)
+set_tests_properties(backlog.cap_0089.ac02_check_material_outside_request_prese PROPERTIES
+                     PASS_REGULAR_EXPRESSION "refused it[\r\n]+r6_declared_scope_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0089.ac03_check_preflight_token_estimate_again COMMAND mg_core_tests spend_guards_check overruns)
+set_tests_properties(backlog.cap_0089.ac03_check_preflight_token_estimate_again PROPERTIES PASS_REGULAR_EXPRESSION "spend_guards_check: OK" TIMEOUT 300)

@@ -1,0 +1,256 @@
+// MG-1375 (CAP-0089) spend guards, Qt-free, scripted mock providers and planted ledgers only: no network, no spend.
+//   growth   (AC-1) the tool loop's input-growth multiple stops a loop before the send that would pass N x the first
+//            turn's input (reported input plus cache tokens, or the request's estimate when not reported), before the
+//            journal or the provider, with tool.input_growth_exceeded; off by default; the MG-1101 final turn is checked
+//            too; a role configuration carries it (0 or 1..64). A planted per-turn guard is shown to miss the growth.
+//   overruns (AC-3) the estimate overrun report equals hand values for input and output apart; empty gives frequency
+//            none; reading the ledger writes nothing; a planted mean-only report fails the comparison.
+// Usage: spend_guards_check growth|overruns. Prints "spend_guards_check: OK".
+#include "mg_test_main.h"
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/consent_policy.h"
+#include "midigenesis/ai/provider_profile.h"
+#include "midigenesis/ai/toolloop.h"
+#include "midigenesis/orchestration/role_configuration.h"
+#include "midigenesis/workspace/estimate_overrun.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/store.h"
+
+using namespace mg;
+
+namespace {
+int g_fail = 0;
+#define EXPECT(cond, what)                                                                                  \
+    do {                                                                                                    \
+        if (!(cond)) {                                                                                      \
+            std::printf("spend_guards_check: FAIL %s: %s (line %d)\n", #cond, std::string(what).c_str(), __LINE__); \
+            ++g_fail;                                                                                       \
+        }                                                                                                   \
+    } while (0)
+
+Json parse(const std::string& s) {
+    auto j = Json::parse(s);
+    return j ? j.value() : Json::object();
+}
+
+// Always asks for the tool again; reports the scripted input per turn (no entry or -1: usage not reported).
+class Asking : public ai::ModelProvider {
+public:
+    explicit Asking(std::vector<long long> inputs) : inputs_(std::move(inputs)) {}
+    std::string name() const override { return "asking-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        requests.push_back(req);
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.toolCalls = {{"toolu_" + std::to_string(requests.size()), "get_key", parse("{}")}};
+        r.stopReason = ai::StopReason::ToolUse;
+        r.stopReasonRaw = "tool_use";
+        const std::size_t i = requests.size() - 1;
+        const long long in = i < inputs_.size() ? inputs_[i] : -1;
+        if (in >= 0) {
+            r.usage.inputTokens = in;
+            r.usage.outputTokens = 20;
+            r.usage.reported = true;
+        }
+        return r;
+    }
+    std::vector<ai::StructuredRequest> requests;
+
+private:
+    std::vector<long long> inputs_;
+};
+
+std::vector<ai::ClientTool> tools() {
+    ai::ClientTool key;
+    key.definition = {"get_key", "Current key of the song", parse(R"({"type":"object","properties":{},"additionalProperties":false})"), true};
+    key.handler = [](const Json&) { return ai::ToolOutcome{true, "C minor"}; };
+    return {key};
+}
+ai::StructuredRequest base() {
+    ai::StructuredRequest r;
+    r.system = "You help with harmony.";
+    r.turns = {{"user", "What key is the song in?"}};
+    r.maxTokens = 256;
+    return r;
+}
+
+// The planted guard: each turn's input alone against the multiple x the first (what the spec rules out).
+int plantedPerTurnSends(const std::vector<long long>& inputs, int multiple, int maxIterations) {
+    int sends = 0;
+    for (int i = 0; i < maxIterations && i < static_cast<int>(inputs.size()); ++i) {
+        if (i > 0 && inputs[static_cast<std::size_t>(i)] > multiple * inputs[0]) break;
+        ++sends;
+    }
+    return sends;
+}
+
+void growth() {
+    const std::vector<long long> grow = {1000, 1000, 1100, 1200, 1300, 1400, 1500, 1600};
+    {  // multiple 3 (limit 3000): 1000 + 1000 + 1100 are sent; before the fourth 3100 plus its estimate passes 3000.
+        Asking p(grow);
+        ai::ToolLoopOptions o;
+        o.maxIterations = 8;
+        o.maxInputMultiple = 3;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        const long long nextEstimate = ai::estimateInputTokensUpperBound(p.requests.size() >= 2 ? p.requests.back() : base());
+        std::printf("growth x3: %d sends, sent %lld, failure %s: %s\n", r.providerCalls, r.inputSentTokens, r.failure.code.c_str(), r.failure.message.c_str());
+        EXPECT(!r.ok && r.failure.code == ai::kInputGrowthCode && r.failure.kind == ai::FailureKind::LimitExceeded && !r.failure.retryable,
+               "stopped with the growth code: " + r.failure.code);
+        EXPECT(r.providerCalls == 3 && p.requests.size() == 3, "three sends then the stop (1000 + 1000 + 1100 = 3100 > 3000 before the fourth)");
+        EXPECT(r.inputSentTokens == 3100, "the counted input is reported input");
+        EXPECT(r.failure.message.find("3 x 1000 = 3000") != std::string::npos && r.failure.message.find("nothing more is sent") != std::string::npos,
+               "the message names the limit: " + r.failure.message);
+        EXPECT(nextEstimate > 0, "the next request has an estimate");
+        EXPECT(plantedPerTurnSends(grow, 3, 8) == 8, "the planted per-turn guard lets all eight through (it misses the growth)");
+    }
+    {  // off: byte-identical, the iteration limit ends it
+        Asking p(grow);
+        ai::ToolLoopOptions o;
+        o.maxIterations = 8;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        EXPECT(r.failure.code == "tool.loop_limit" && r.providerCalls == 8 && r.inputSentTokens == 0, "off: the old route: " + r.failure.code);
+    }
+    {  // multiple 1: one request only
+        Asking p(grow);
+        ai::ToolLoopOptions o;
+        o.maxInputMultiple = 1;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        EXPECT(r.providerCalls == 1 && r.failure.code == ai::kInputGrowthCode, "multiple 1 sends one request");
+    }
+    {  // usage not reported: each turn counts at its request's estimate
+        Asking p({});
+        ai::ToolLoopOptions o;
+        o.maxInputMultiple = 2;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        const long long first = p.requests.empty() ? 0 : ai::estimateInputTokensUpperBound(p.requests[0]);
+        EXPECT(first > 0 && r.inputSentTokens >= first && r.failure.code == ai::kInputGrowthCode, "unreported usage counts at the estimate");
+        long long counted = 0;
+        for (const auto& q : p.requests) counted += ai::estimateInputTokensUpperBound(q);
+        EXPECT(r.inputSentTokens == counted, "the counted input equals the estimates of the sent requests");
+    }
+    {  // the MG-1101 final turn goes through the same check
+        Asking p(grow);
+        ai::ToolLoopOptions o;
+        o.maxIterations = 2;
+        o.finalTurnWithoutTools = true;
+        o.maxInputMultiple = 2;
+        const auto r = ai::runToolLoop(p, base(), tools(), o);
+        EXPECT(r.providerCalls == 2 && r.finalTurn == ai::FinalTurn::Refused && r.finalTurnReason == ai::kInputGrowthCode,
+               "the final turn is refused before the send: " + r.finalTurnReason);
+    }
+    {  // role configuration: absent key round-trips byte for byte; 65 is refused; the budget carries it
+        orch::RoleConfiguration c = orch::defaultRoleConfiguration("arranger");
+        const std::string text = orch::roleConfigurationToJson(c).dump();
+        auto back = orch::roleConfigurationFromJson(parse(text));
+        EXPECT(back.ok() && orch::roleConfigurationToJson(back.value()).dump() == text && text.find("maxLoopInputMultiple") == std::string::npos,
+               "without the key: byte-identical");
+        c.budget.maxLoopInputMultiple = 65;
+        const ai::ProviderProfileRegistry registry;
+        const auto pv = orch::previewRoleConfiguration(c, std::nullopt, registry, ai::ConsentPolicy{});
+        bool refused = false;
+        for (const auto& pr : pv.problems) refused = refused || pr.message.find("input-growth multiple") != std::string::npos;
+        EXPECT(refused, "65 is refused: " + pv.text());
+        c.budget.maxLoopInputMultiple = 4;
+        const std::string withKey = orch::roleConfigurationToJson(c).dump();
+        auto back4 = orch::roleConfigurationFromJson(parse(withKey));
+        EXPECT(back4.ok() && back4->budget.maxLoopInputMultiple == 4 && orch::roleProviderBudget(back4.value()).maxLoopInputMultiple == 4,
+               "the multiple is read back and carried to the provider budget");
+    }
+}
+
+ws::ProviderAttemptRecord row(ws::AttemptState st, bool dispatched, bool known, long long resIn, long long resOut, long long in, long long out) {
+    ws::ProviderAttemptRecord a;
+    a.state = st;
+    a.dispatched = dispatched;
+    a.reservedInputTokens = resIn;
+    a.reservedOutputTokens = resOut;
+    a.usageKnown = known;
+    if (known) {
+        a.inputTokens = in;
+        a.outputTokens = out;
+    }
+    return a;
+}
+
+void overruns() {
+    using S = ws::AttemptState;
+    std::vector<ws::ProviderAttemptRecord> rows;
+    // 10 comparable: input excesses 50, 200, 1000; output excesses 5 and 30; the rest at or under the estimate.
+    rows.push_back(row(S::Completed, true, true, 1000, 500, 1050, 400));
+    rows.push_back(row(S::Completed, true, true, 1000, 500, 1200, 505));
+    rows.push_back(row(S::FailedSent, true, true, 1000, 500, 2000, 530));
+    for (int i = 0; i < 7; ++i) rows.push_back(row(S::Completed, true, true, 1000, 500, 900, 500));
+    // not comparable: open, uncertain, refused before sending, settled without usage
+    rows.push_back(row(S::Reserved, false, false, 1000, 500, 0, 0));
+    rows.push_back(row(S::Uncertain, true, false, 1000, 500, 0, 0));
+    rows.push_back(row(S::FailedUnsent, false, false, 1000, 500, 0, 0));
+    rows.push_back(row(S::Completed, true, false, 1000, 500, 0, 0));
+    const ws::OverrunReport r = ws::estimateOverruns(rows);
+    EXPECT(r.input.comparable == 10 && r.output.comparable == 10 && r.notComparable == 4, "10 comparable, 4 not");
+    EXPECT(r.input.overruns == 3 && (r.input.sizes == std::vector<std::int64_t>{50, 200, 1000}), "input sizes 50, 200, 1000");
+    EXPECT(r.input.largest == 1000 && r.input.median == 200 && r.input.p95 == 1000, "input largest 1000, median 200, p95 1000");
+    EXPECT(r.output.overruns == 2 && (r.output.sizes == std::vector<std::int64_t>{5, 30}) && r.output.median == 5 && r.output.p95 == 30,
+           "output sizes 5, 30: median 5, p95 30");
+    const Json j = ws::overrunReportJson(r);
+    EXPECT(j["schema"].asString() == "mg.budget.overruns/1" && j["input"]["frequency"]["percent"].asDouble() == 30.0, "JSON frequency 30%: " + j.dump());
+    // Planted: a mean-only report (the mean stands for the median) fails the hand comparison.
+    ws::OverrunReport planted = r;
+    planted.input.median = static_cast<std::int64_t>(planted.input.meanSize);
+    EXPECT(planted.input.median != 200, "the planted mean-only report fails the comparison");
+    // Empty: frequency none.
+    const Json e = ws::overrunReportJson(ws::estimateOverruns(std::vector<ws::ProviderAttemptRecord>{}));
+    EXPECT(e["input"]["frequency"]["percent"].isNull() && e["input"]["median"].isNull() && e["output"]["comparable"].asInt() == 0, "empty: none");
+    // From the ledger: reads only; an unknown session is refused.
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    ws::ProviderBudgetLedger ledger(store, ids);
+    ws::BudgetLimitValues limits;
+    limits.maxRequests = 10;
+    EXPECT(ledger.openSession("song", limits).ok(), "open session");
+    ws::ReservationRequest q;
+    q.sessionLabel = "song";
+    q.role = "melody";
+    q.providerProfile = "pp_00112233aabbccdd";
+    q.model = "mock-model";
+    q.inputTokens = 100;
+    q.outputTokens = 200;
+    auto a = ledger.reserve(q);
+    EXPECT(a.ok() && ledger.markDispatched(a->id).ok(), "reserve");
+    if (a.ok()) EXPECT(ledger.settle(a->id, ws::Settlement{ws::SettleOutcome::Completed, true, 150, 180, std::nullopt, ""}).ok(), "settle");
+    const std::string before = [&] {
+        std::string s;
+        for (const auto& x : ledger.attempts("song").value()) s += x.id.str() + std::to_string(static_cast<int>(x.state)) + std::to_string(x.updatedAt.ms);
+        return s;
+    }();
+    auto lr = ws::estimateOverruns(ledger, "song");
+    EXPECT(lr.ok() && lr->input.overruns == 1 && lr->input.sizes == std::vector<std::int64_t>{50} && lr->output.overruns == 0, "ledger report");
+    std::string after;
+    for (const auto& x : ledger.attempts("song").value()) after += x.id.str() + std::to_string(static_cast<int>(x.state)) + std::to_string(x.updatedAt.ms);
+    EXPECT(before == after, "reading leaves the rows as they were");
+    auto none = ws::estimateOverruns(ledger, "nosuch");
+    EXPECT(!none.ok() && none.error().code == "ws.budget.no_session", "unknown session refused");
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(spend_guards_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    if (which == "growth") growth();
+    else if (which == "overruns") overruns();
+    else {
+        std::printf("usage: spend_guards_check growth|overruns\n");
+        return 2;
+    }
+    if (g_fail) {
+        std::printf("spend_guards_check: %d failure(s)\n", g_fail);
+        return 1;
+    }
+    std::printf("spend_guards_check: OK\n");
+    return 0;
+}
