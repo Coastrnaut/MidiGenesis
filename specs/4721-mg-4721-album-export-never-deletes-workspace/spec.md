@@ -57,6 +57,13 @@ where data could be lost.
 - Q: For `studio listen packet`, is a pre-existing `staging` folder in the key folder refused, or worked around? → A: Worked around: the render staging folder gets a fresh name this run creates exclusively, inside the key folder; it is removed at the end only because this run made it. A pre-existing `staging` folder and its files are never touched. Nothing the packet writes changes.
 - Q: Does this feature also change the studio's own inside-project check, which compares case exactly (`studio_album_export.cpp:111`, `studio_core.cpp:387`)? → A: No. That check guards file writes, not removals, and changing it may refuse folders that work today. It is recorded as an open owner decision with a suggested follow-up id.
 
+### Session 2026-12-25 (outside spec review)
+
+Answered by the outside judge with reversible lead defaults, the conservative option where data could be lost.
+
+- Q: With `--overwrite`, what happens when the album target T is itself a link (or junction) to a folder outside the workspace? → A: Refused before anything is opened, with `ws.cli.exists` and a new owner-wording text: the command never renames or removes a link or the folder it points to. The person names a real folder or a new name. (A link whose folder holds DIR is already refused under FR-001.)
+- Q: Is OD-4721-1 (the studio's exact-case inside-project check) part of this feature? → A: No (reversible lead default OD-4721-1): out of scope here, with a follow-up note in Assumptions; the owner may pull it in or give it its own id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album export never deletes the workspace (Priority: P1)
@@ -130,6 +137,9 @@ key are as before and the marker is unchanged.
 
 - The target is DIR with a trailing separator, or DIR written with `..` parts: refused as today (same folder).
 - The target is a link to DIR, to a folder inside DIR, or to a folder that holds DIR: refused (links are resolved before comparing).
+- The target is a link (or junction) to a folder that neither holds nor lies inside DIR, with `--overwrite`: refused with
+  `ws.cli.exists` before anything is opened; neither the link nor the folder it points to is renamed, removed or written
+  (FR-012). Without `--overwrite` an existing target is refused as today.
 - Old `<target>.mgold` or `<target>.mgtmpN` folders from earlier versions: left alone, never removed or renamed.
 - The target does not exist yet and its name would lie inside DIR or hold DIR: refused before any folder is created.
 - The parent of the target does not exist: refused as today (`ws.cli.io`), nothing created.
@@ -175,10 +185,19 @@ key are as before and the marker is unchanged.
   parent of DIR with `--overwrite`, (b) a pre-existing `<target>.mgold` (and `<target>.mgtmp0`) holding a marker that
   survives an overwrite export, (c) `--out` DIR and its parent spelled with other letter case. Each MUST hash every file under
   the workspace folder before and after and require the same bytes and the same list of files, and a refusal MUST also leave
-  the target unchanged.
+  the target unchanged. They MUST also cover: (d) `candidate export DIR --out H --overwrite` where H is a folder that holds a
+  copy of the workspace (FR-006): refused with `ws.cli.inside_workspace`, H and the workspace unchanged; (e) a successful
+  overwrite export whose final removal of the set-aside old copy fails (FR-005): exit 0, the notice names the kept folder,
+  the JSON reports `old_folder_kept`, the kept folder holds the old target's files with the same bytes, and the target holds
+  exactly the album files; (f) an overwrite export whose target is a link to a folder outside DIR (FR-012): refused, the
+  link and its folder unchanged. A case that needs links or a removal failure the platform cannot plant (for example (e)
+  on Windows, or a run as an administrator or root) MUST print why it was skipped; it is never counted as passed there.
 - **FR-010**: A planted test through the real `studio listen packet` (the `listen.cli_packet` test) MUST show that a
   pre-existing `<key-dir>/staging/marker.txt` survives a successful build.
 - **FR-011**: The core library MUST stay free of Qt and network code; no new scripting language or script is added.
+- **FR-012**: With `--overwrite`, `album export` MUST refuse a target T that is itself a link (a symbolic link or a
+  junction), with `ws.cli.exists`, before any workspace is opened; it MUST never rename, remove or write through the link or
+  the folder it points to. The refusal text is owner wording (contracts/album-export-target.md).
 
 ### Key Entities
 
@@ -191,19 +210,24 @@ key are as before and the marker is unchanged.
 
 ### Measurable Outcomes
 
-- **SC-001**: In all planted cases (parent of DIR, DIR, inside DIR, other case, link), 0 files of the workspace change, appear
+- **SC-001**: In all planted cases (parent of DIR, DIR, inside DIR, other case, link, a candidate or song export file target
+  that holds DIR), 0 files of the workspace change, appear
   or disappear, and the command reports the refusal.
 - **SC-002**: In the planted overwrite with pre-existing `<target>.mgold` and `<target>.mgtmp0`, 100% of their files keep
   their bytes, and the target holds exactly the album files.
 - **SC-003**: In the planted listen build, the pre-existing staging marker keeps its bytes, and the packet's file list and
   WAV hashes equal those of the same build without the marker.
 - **SC-004**: Existing album export tests (ALB-021..ALB-029 in `workspace.album_cli`) and the listen tests pass unchanged.
+- **SC-005**: In the planted failed final removal, the album is in place, the kept folder is named in the notice and the JSON,
+  and 100% of the old target's files keep their bytes under that name.
 
 ## Assumptions
 
-- The studio's own inside-project check compares case exactly (`studio_album_export.cpp:111`, `studio_core.cpp:387`). It
-  guards file writes only and removes no folder, so it is left as is here; changing it is an open owner decision (suggested
-  follow-up id).
+- OD-4721-1 (reversible lead default, outside spec review 2026-12-25): the studio's own inside-project check compares case
+  exactly (`studio_album_export.cpp:111`, `studio_core.cpp:387`). It guards file writes only and removes no folder, so it is
+  out of scope here. Follow-up note: a later id should give those checks the FR-002 case rule (ignore case on Windows and
+  wherever the drive does, refuse more when unsure) and test a differently cased project path on Windows. The owner may
+  reverse this default and pull the change into MG-4721 without a new id.
 - `studio reproduce` (unique folder per new revision id) and the studio dry-run scratch (random name, refuses an existing
   one) are left as they are.
 - No change to the album bundle's files, `manifest.json` or their hashes.

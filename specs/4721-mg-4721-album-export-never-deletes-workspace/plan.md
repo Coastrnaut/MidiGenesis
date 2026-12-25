@@ -80,7 +80,8 @@ include/midigenesis/core/paths.h     # + overlapsDir(a, b): a is b, inside b, or
 src/cli_ws/ws_cli.cpp                 # insideDir (681-695) -> the shared check; album export replace (2257-2288);
                                       # export (754) and candidate export (1402) use the same check
 src/cli/studio/studio_listen.cpp      # staging folder (586-587, 669): fresh exclusive name, removed only when run-owned
-tests/scripts/album_cli_check.cpp     # ALB-047..ALB-054 planted cases with workspace hashes
+tests/scripts/album_cli_check.cpp     # ALB-047..ALB-058 planted cases with workspace hashes (056 candidate export holder,
+                                      # 057 failed final removal, 058 link target)
 tests/cli/studio/listen/listen_cli.cmake  # PART=packet: planted <key-dir>/staging/marker.txt survives
 ```
 
@@ -99,6 +100,13 @@ changed, see research R5).
 ## Post-design Constitution Check
 
 Re-checked after Phase 1: unchanged, all pass. The new refusal and notice texts are marked owner wording in the contract.
+
+## Owner decisions and defaults
+
+- OD-4721-1 (reversible lead default, outside spec review 2026-12-25): the studio's exact-case inside-project checks are out
+  of scope; follow-up note in spec.md Assumptions.
+- Owner wording: every new refusal and notice text in contracts/album-export-target.md is marked; the owner may reword
+  them without a new id (FR-008).
 
 ## Complexity Tracking
 

@@ -12,6 +12,11 @@ All facts at main b75329331c.
   `isInsideDir` with the same rule.
 - **Rationale**: `isInsideDir` (`paths.h:64-77`) already resolves links (weakly canonical) and refuses dangling-link tricks
   (MG-1093b); checking both directions covers "the target holds DIR". Ignoring case more often only refuses more.
+- **Why import and restore stay one-way**: `import` and `restore` create a new workspace. They never replace, rename or
+  remove a folder that existed before the run (import removes only what it created, `removeCreated` at `:1220-1227`;
+  restore writes a new workspace through the library), so a destination that holds the source cannot lose it. Their one-way
+  check refuses only what it refuses today; a both-ways check there would refuse inputs that work and protect nothing.
+  Exports replace or write a target, so they use the both-ways rule.
 - **Alternatives**: patch the local `insideDir` to compare the shorter prefix (rejected: duplicates the shared helper and
   keeps its missing dangling-link rule); `fs::equivalent` on each parent (rejected: only works for existing paths).
 
@@ -47,13 +52,35 @@ All facts at main b75329331c.
 
 - `studio_album_export.cpp:111` and `studio_core.cpp:387` call `isInsideDir` with `CaseRule::Exact`. On Windows a
   differently cased project path passes. These guard file writes only (no folder removal), so this feature leaves them;
-  open owner decision OD-4721-1 proposes a follow-up id to use the same rule as R1.
+  OD-4721-1 is recorded as a reversible lead default (outside spec review 2026-12-25): out of scope, with the follow-up
+  note in spec.md Assumptions (give those checks the R1 case rule under a later id).
+
+## R5b - A target that is itself a link (FR-012)
+
+- **Decision**: with `--overwrite`, refuse a target that is a symbolic link or a junction (`fs::symlink_status` is a link,
+  or on Windows a junction reparse point), `ws.cli.exists`, before anything is opened.
+- **Rationale**: renaming and removing a link behaves differently across platforms and library versions (a junction may be
+  walked by a recursive removal). Refusing is the only rule that loses nothing everywhere; the person names a real folder.
+- **Alternatives**: replace only the link (rejected: needs a per-platform proof that the removal never walks into the
+  pointed-to folder).
 
 ## R6 - Tests
 
 - `album_cli_check.cpp` gains a helper that lists every file under a folder with its SHA-256 (`mgh::sha256File`, already
-  used at `:460`) and new checks ALB-047..ALB-054 (see quickstart). The case variant runs on every platform: on a drive that
-  ignores case it expects the refusal; on a case-sensitive drive it creates no differently cased folder and expects the
-  plain "does not exist" refusal of the parent check, and prints which rule it checked.
+  used at `:460`) and new checks ALB-047..ALB-058 (see quickstart). The case variant runs on every platform and decides
+  its expectation from the drive, not from the platform name: it asks whether the differently cased path names the same
+  folder (`fs::exists` of the other spelling and `fs::equivalent` with DIR or its parent). When it does (Windows, default
+  macOS), the test requires the refusal `ws.cli.inside_workspace`; when it does not (a case-sensitive drive), it requires
+  that the export, refused or not, left every file under DIR unchanged and wrote nothing inside DIR, removes any new
+  differently cased folder it made, and prints "case rule checked: sensitive". The test therefore cannot pass without
+  checking one of the two outcomes.
+- ALB-056 (candidate export, FR-006): the containment check runs before the store is opened, so the test needs no kept
+  candidate; it passes any id. On the unfixed code the target passes the check and the command fails later with another
+  code, so the test fails before the fix.
+- ALB-057 (failed final removal, FR-005): on Linux and macOS the test plants a sub-folder with its write permission removed
+  inside the old target. Renaming the old target still works (it needs write permission on the parent only), but removing
+  the set-aside copy fails, so step 5 fails after the new album is in place. The test restores the permission and cleans up
+  afterwards. It prints a skip reason on Windows (no reliable way to let the rename succeed and the removal fail without a
+  product test hook) and when run as root (permissions are not enforced); Linux and macOS CI run it.
 - `listen_cli.cmake` PART=packet plants `${K}/staging/marker.txt` before the first successful packet build and compares its
   hash afterwards.

@@ -10,48 +10,54 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three overlap relations (target is DIR, inside DIR, holds DIR) stated as refusals for album export? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the moment of the refusal defined relative to opening the workspace and creating, renaming or removing any folder? [Completeness, Spec §FR-001]
-- [ ] CHK003 Are the folders this run may remove enumerated, and is every other folder explicitly protected? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK004 Is the behaviour defined for each failure point of the replace (write, set aside, move into place, final removal)? [Completeness, Spec §FR-005, contracts/album-export-target.md]
-- [ ] CHK005 Are requirements stated for song export and candidate export targets, not only album export? [Completeness, Spec §FR-006]
-- [ ] CHK006 Is the studio listen staging rule specified for both success and refusal after staging was made? [Completeness, Spec §FR-007, contracts/listen-staging.md]
-- [ ] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
+- [x] CHK001 Are all three overlap relations (target is DIR, inside DIR, holds DIR) stated as refusals for album export? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the moment of the refusal defined relative to opening the workspace and creating, renaming or removing any folder? [Completeness, Spec §FR-001]
+- [x] CHK003 Are the folders this run may remove enumerated, and is every other folder explicitly protected? [Completeness, Spec §FR-003, data-model.md]
+- [x] CHK004 Is the behaviour defined for each failure point of the replace (write, set aside, move into place, final removal)? [Completeness, Spec §FR-005, contracts/album-export-target.md]
+- [x] CHK005 Are requirements stated for song export and candidate export targets, not only album export? [Completeness, Spec §FR-006]
+- [x] CHK006 Is the studio listen staging rule specified for both success and refusal after staging was made? [Completeness, Spec §FR-007, contracts/listen-staging.md]
+- [x] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
 
 ## Requirement Clarity
 
-- [ ] CHK008 Is "holds the workspace" defined in terms of resolved paths (links followed) rather than spelling? [Clarity, Spec §FR-002, Clarifications]
-- [ ] CHK009 Is the case rule specified per platform, including what happens when the drive's rule cannot be read? [Clarity, Spec §FR-002]
-- [ ] CHK010 Is "fresh name claimed exclusively" defined precisely enough to test (name shape, number of tries, refusal when none)? [Clarity, Spec §FR-004, research.md R2]
-- [ ] CHK011 Is "nothing changed" defined as the same file list and bytes under the workspace and the target? [Clarity, Spec §SC-001, §FR-009]
+- [x] CHK008 Is "holds the workspace" defined in terms of resolved paths (links followed) rather than spelling? [Clarity, Spec §FR-002, Clarifications]
+- [x] CHK009 Is the case rule specified per platform, including what happens when the drive's rule cannot be read? [Clarity, Spec §FR-002]
+- [x] CHK010 Is "fresh name claimed exclusively" defined precisely enough to test (name shape, number of tries, refusal when none)? [Clarity, Spec §FR-004, research.md R2]
+- [x] CHK011 Is "nothing changed" defined as the same file list and bytes under the workspace and the target? [Clarity, Spec §SC-001, §FR-009]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Do the refusal code and exit status for "holds DIR" agree between spec, clarifications and the contract? [Consistency, Spec §FR-008, contracts/album-export-target.md]
-- [ ] CHK013 Does the final-removal-failure rule (export complete, old copy named) agree with "never leaves a run folder silently" in the edge cases? [Consistency, Spec §FR-005, §Edge Cases]
-- [ ] CHK014 Are the one-way checks kept for import and restore consistent with the both-ways rule for exports, and is the difference explained? [Consistency, research.md R1]
-- [ ] CHK015 Is leaving the studio's exact-case inside-project check unchanged consistent with FR-002's "refuse more, never less" stance, and is it recorded as an owner decision? [Consistency, Spec §Assumptions, research.md R5]
+- [x] CHK012 Do the refusal code and exit status for "holds DIR" agree between spec, clarifications and the contract? [Consistency, Spec §FR-008, contracts/album-export-target.md]
+- [x] CHK013 Does the final-removal-failure rule (export complete, old copy named) agree with "never leaves a run folder silently" in the edge cases? [Consistency, Spec §FR-005, §Edge Cases]
+- [x] CHK014 Are the one-way checks kept for import and restore consistent with the both-ways rule for exports, and is the difference explained? [Consistency, research.md R1]
+- [x] CHK015 Is leaving the studio's exact-case inside-project check unchanged consistent with FR-002's "refuse more, never less" stance, and is it recorded as an owner decision? [Consistency, Spec §Assumptions, research.md R5]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 Is each planted case (parent, link, other case of DIR, other case of parent, old .mgold/.mgtmp0) tied to a measurable outcome and a test id? [Measurability, Spec §FR-009, quickstart.md]
-- [ ] CHK017 Is the expected result on a case-sensitive drive stated so the case-variant test cannot pass vacuously? [Measurability, Spec §Edge Cases, research.md R6]
-- [ ] CHK018 Can SC-003 (listen packet unchanged) be verified objectively from the manifest and hashes? [Measurability, Spec §SC-003]
+- [x] CHK016 Is each planted case (parent, link, other case of DIR, other case of parent, old .mgold/.mgtmp0) tied to a measurable outcome and a test id? [Measurability, Spec §FR-009, quickstart.md]
+- [x] CHK017 Is the expected result on a case-sensitive drive stated so the case-variant test cannot pass vacuously? [Measurability, Spec §Edge Cases, research.md R6]
+- [x] CHK018 Can SC-003 (listen packet unchanged) be verified objectively from the manifest and hashes? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK019 Are recovery requirements defined when the old target cannot be renamed back after a failed move? [Recovery, contracts/album-export-target.md]
-- [ ] CHK020 Are requirements defined for a target that does not exist yet but whose name lies inside or holds DIR? [Edge Case, Spec §Edge Cases]
-- [ ] CHK021 Are requirements defined for a target that is itself a link (what is renamed and what is removed)? [Edge Case, Gap]
-- [ ] CHK022 Is the case of a name collision between choosing and claiming a fresh name addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK019 Are recovery requirements defined when the old target cannot be renamed back after a failed move? [Recovery, contracts/album-export-target.md]
+- [x] CHK020 Are requirements defined for a target that does not exist yet but whose name lies inside or holds DIR? [Edge Case, Spec §Edge Cases]
+- [x] CHK021 Are requirements defined for a target that is itself a link (what is renamed and what is removed)? [Edge Case, Gap]
+- [x] CHK022 Is the case of a name collision between choosing and claiming a fresh name addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional, Wording and Assumptions
 
-- [ ] CHK023 Are all new texts marked owner wording, with the existing texts that stay unchanged named? [Clarity, Spec §FR-008, contracts/]
-- [ ] CHK024 Is the Qt-free core constraint stated for the shared helper's location? [Constraint, Spec §FR-011, plan.md]
-- [ ] CHK025 Is the assumption that the album bundle bytes and manifest are unchanged stated and testable? [Assumption, Spec §Assumptions]
+- [x] CHK023 Are all new texts marked owner wording, with the existing texts that stay unchanged named? [Clarity, Spec §FR-008, contracts/]
+- [x] CHK024 Is the Qt-free core constraint stated for the shared helper's location? [Constraint, Spec §FR-011, plan.md]
+- [x] CHK025 Is the assumption that the album bundle bytes and manifest are unchanged stated and testable? [Assumption, Spec §Assumptions]
 
 ## Notes
 
-- Boxes are left open on purpose (lead brief 2026-12-25): the implementing agent reviews and ticks each item before
-  `/speckit-analyze` sign-off and merge, fixing the spec or plan where an item fails.
+- Outside spec review 2026-12-25: every item judged and ticked. Fixed before ticking: CHK014 (research R1 now says why
+  import and restore stay one-way), CHK015 (OD-4721-1 recorded as a reversible lead default, out of scope, with a follow-up
+  note in spec Assumptions and plan), CHK017 (research R6 and quickstart ALB-049: the expectation is decided from the
+  drive's own answer, so the case test cannot pass vacuously; the earlier "does not exist" expectation was wrong, the
+  parent of a differently cased DIR exists), CHK021 (new FR-012, contract row, research R5b, ALB-058: a link target is
+  refused with `--overwrite`). CHK007 re-checked at origin/main: every `remove_all` and folder `rename` in src/cli_ws and
+  src/cli is in the audit table (the other hits are single-file or empty-folder `fs::remove`). Analyze medium findings
+  closed: FR-009 (d) ALB-056 candidate export target that holds the workspace, (e) ALB-057 failed final removal.
