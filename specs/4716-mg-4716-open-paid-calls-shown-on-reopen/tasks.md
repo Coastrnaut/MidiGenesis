@@ -133,3 +133,11 @@ journal holds the new reservation, the shared file is byte-identical with no `.q
 1. MVP: Phase 1, Phase 2, US1. Stop and validate quickstart scenarios 1-7: the person sees possible charges at reopen.
 2. US3 next (money records per project, limit unchanged, shared journal untouched), then US2.
 3. Polish: checklists, finding to the lead, targeted tests, converge.
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T025 Refuse a send with `route.api.limit_unreadable` (before the open line, nothing sent) when `claude-api/projects/` exists but cannot be listed, instead of counting the other project journals as zero, in src/ai/api_verb_route.cpp, with a case in tests/ai/budget/api_verb_route_check.cpp per FR-008 (contradicts)
+- [ ] T026 Add a limit-lock wait to `Options` (include/midigenesis/ai/api_verb_route.h, 30 s by default) and a case in tests/ai/budget/api_verb_route_check.cpp that holds the named limit lock and expects `journal.lock_timeout`, 0 provider requests and no open line per FR-008 (partial)
+- [ ] T027 Fill `worstMicros`, `mock` and `journal` in `openCalls` (src/ai/api_verb_route.cpp) through the same line reader as `openCallsOf`, with an assertion in the `uncertain` case per T002 (partial)
