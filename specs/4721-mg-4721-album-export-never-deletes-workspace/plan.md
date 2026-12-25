@@ -1,0 +1,105 @@
+# Implementation Plan: Album export never deletes the workspace or a folder it did not create
+
+**Branch**: `spec/high-4720-4721` (feature folder `specs/4721-mg-4721-album-export-never-deletes-workspace`) | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
+
+**Input**: Feature specification from `specs/4721-mg-4721-album-export-never-deletes-workspace/spec.md`
+
+## Summary
+
+`midigenesis_ws album export --overwrite` can delete the workspace (a target that holds DIR passes the inside check,
+`src/cli_ws/ws_cli.cpp:681-695, 2003`, and the old target is removed with `fs::remove_all`, `:2288`) and always deletes a
+pre-existing `<target>.mgold` (`:2274-2275`). `studio listen packet` deletes a pre-existing `<key-dir>/staging`
+(`src/cli/studio/studio_listen.cpp:586-587, 669`). The fix: one both-ways containment check (target is DIR, inside DIR, or
+holds DIR) on the shared `mg::isInsideDir` with a case rule that never compares case on Windows; run-owned folders under
+fresh random names claimed exclusively; removal only of run-owned folders; restoring the old target on failure; planted
+tests that hash the workspace before and after.
+
+## Technical Context
+
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on Linux, Apple Clang on macOS)
+
+**Primary Dependencies**: `std::filesystem`; `include/midigenesis/core/paths.h` (header-only, Qt-free); no new dependency
+
+**Storage**: files and folders only (the album bundle folder, the listen key folder); the workspace store is read only
+
+**Testing**: CTest: `workspace.album_cli` (`tests/scripts/album_cli_check.cpp`, `tests/workspace_cli.cmake:63-76`, run
+through the real `midigenesis_ws`), `listen.cli_packet` (`tests/cli/studio/listen/listen.cmake:16-20`,
+`tests/cli/studio/listen/listen_cli.cmake`), plus `workspace.ws_cli_process` and the CLI suite as touched-area tests
+
+**Target Platform**: Windows x64 (record), Linux x64 and macOS arm64 (development)
+
+**Project Type**: CLI programs (`midigenesis_ws`, `midigenesis_studio_core`) over the Qt-free core
+
+**Performance Goals**: no measurable change; the containment check reads a few path parts and at most one folder listing
+(`mg::caseRuleAt`)
+
+**Constraints**: refuse before opening anything; never remove a folder not created by this run; Windows outputs and the
+album bundle bytes unchanged; Qt-free core
+
+**Scale/Scope**: 3 source files (`src/cli_ws/ws_cli.cpp`, `src/cli/studio/studio_listen.cpp`, optionally
+`include/midigenesis/core/paths.h` for the shared helper), 2 test files
+
+## Constitution Check
+
+*GATE: checked before Phase 0 and again after Phase 1.*
+
+| Principle | Check | Result |
+|-----------|-------|--------|
+| I Native toolchains | No toolchain change; the case rule keeps Windows behaviour (case ignored) and uses the drive's own rule elsewhere | Pass |
+| II Offline deterministic core | Helper stays header-only in `paths.h` (std::filesystem only); no Qt, no network; album bundle bytes unchanged | Pass |
+| III Modular engines | Change stays in the CLI modules and the shared path header | Pass |
+| IV Verified MIDI correctness | "Saves and exports are atomic" is kept and strengthened: no partial album, nothing of the person's removed | Pass |
+| V Proportionate verification | Planted tests through the real binaries, targeted CTest runs; what ran is stated in the converge report | Pass |
+| VI Honest quality | No claims beyond the tests | Pass |
+| VII Provenance/privacy | No logs of paths beyond what the commands already print | Pass |
+| Workflow | MG id with full Spec Kit folder; owner wording marked | Pass |
+
+No violations; Complexity Tracking is empty.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/4721-mg-4721-album-export-never-deletes-workspace/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── album-export-target.md
+│   └── listen-staging.md
+├── checklists/
+└── tasks.md            # /speckit-tasks
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/core/paths.h     # + overlapsDir(a, b): a is b, inside b, or holds b (case rule: never stricter than the drive)
+src/cli_ws/ws_cli.cpp                 # insideDir (681-695) -> the shared check; album export replace (2257-2288);
+                                      # export (754) and candidate export (1402) use the same check
+src/cli/studio/studio_listen.cpp      # staging folder (586-587, 669): fresh exclusive name, removed only when run-owned
+tests/scripts/album_cli_check.cpp     # ALB-047..ALB-054 planted cases with workspace hashes
+tests/cli/studio/listen/listen_cli.cmake  # PART=packet: planted <key-dir>/staging/marker.txt survives
+```
+
+**Structure Decision**: existing modules only. The containment helper goes into the existing shared header
+`include/midigenesis/core/paths.h` next to `isInsideDir` (it is reused by `midigenesis_ws`; the studio's own checks are not
+changed, see research R5).
+
+## Phase 0 and Phase 1 outputs
+
+- [research.md](research.md): decisions R1-R6.
+- [data-model.md](data-model.md): run-owned folders and their lifecycle.
+- [contracts/album-export-target.md](contracts/album-export-target.md): refusals, codes, owner wording, replace steps.
+- [contracts/listen-staging.md](contracts/listen-staging.md): staging folder contract.
+- [quickstart.md](quickstart.md): planted validation runs.
+
+## Post-design Constitution Check
+
+Re-checked after Phase 1: unchanged, all pass. The new refusal and notice texts are marked owner wording in the contract.
+
+## Complexity Tracking
+
+None.
