@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -44,13 +45,32 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
 // stored value is not a Claude key (it is left in place and must not be sent).
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
 
-// Windows Credential Manager (CredReadW/CredWriteW/CredDeleteW, CRED_TYPE_GENERIC, CRED_PERSIST_LOCAL_MACHINE).
+// MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1
+// only targets below "MidiGenesis/test/" reach it: any other read answers "nothing stored", and a write or delete fails
+// with cred.live_refused (specs/4741-mg-4741-credential-store-test-guard/contracts/credential-guard.md).
+
+// The three system calls of the Windows store, so that tests can count them without a real store.
+class WindowsCredentialApi {
+public:
+    virtual ~WindowsCredentialApi() = default;
+    virtual std::optional<QString> read(const QString& target) = 0;
+    virtual unsigned long write(const QString& target, const QString& key) = 0;  // 0 or the Windows error number
+    virtual unsigned long remove(const QString& target) = 0;                     // 0 or the Windows error number
+};
+// CredReadW/CredWriteW/CredDeleteW (CRED_TYPE_GENERIC, CRED_PERSIST_LOCAL_MACHINE); null outside Windows.
+std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi();
+
+// Windows Credential Manager.
 class WindowsCredentialStore : public CredentialStore {
 public:
+    explicit WindowsCredentialStore(std::shared_ptr<WindowsCredentialApi> api = makeWindowsCredentialApi());
     std::optional<QString> read(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Windows Credential Manager"; }
+
+private:
+    std::shared_ptr<WindowsCredentialApi> api_;
 };
 
 // MG-989 credential-store seam. Linux keeps keys in the freedesktop Secret Service (GNOME Keyring, KWallet, ...)
@@ -116,6 +136,9 @@ std::shared_ptr<SecretServiceBackend> makeKeychainBackend(const QString& service
 // The platform credential store: Windows Credential Manager on Windows, the macOS Keychain store on macOS, the Secret
 // Service store elsewhere.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore();
+// Tests only (MG-4741): what makePlatformCredentialStore returns from now on; an empty function restores the platform's
+// own store. Lets a test open a window that names no store over a stand-in.
+void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make);
 
 struct CredentialPolicy {
     QString target = kClaudeCredentialTarget;

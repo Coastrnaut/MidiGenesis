@@ -4,6 +4,7 @@
 
 #include <QUrl>
 
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/lmstudio_log.h"
@@ -54,6 +55,7 @@ KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
 Result<bool> AiAccountService::removeKey() {
     const bool had = store_->read(target_).has_value();
     auto r = store_->remove(target_);
+    if (!r.ok() && r.error().code == mg::ai::kCredentialRefusedCode) return r;  // MG-4741: a refused read looked like "no key"
     if (store_->read(target_).has_value())
         return Result<bool>::fail("cred.remove_failed", "the stored key is still present after the delete; remove it in Windows Credential Manager");
     if (!r.ok() && had) return Result<bool>::fail("cred.remove_failed", r.error().message);
