@@ -26,11 +26,9 @@ Counting rule (research D3): an empty slot is an empty cell in a data row of a r
 rows and the column-definition tables are excluded; a cell pre-filled by design (T1 arm R cost "0 (design ...)", the
 "—" Holm cells of T4's PP rows) counts as filled. "unknown (reason)" and "n/a (reason)" count as filled after T6.
 
-Recount command (Git Bash, worktree root; prints one line per heading and a total):
-
-```sh
-git show HEAD:docs/lab/paper/v2/rp031-report.md | awk -F'|' '/^#/{h=$0} /^\|/{ if($0 ~ /---/){next} n=0; for(i=2;i<NF;i++){ if($i ~ /^ *$/) n++ } if(n>0) c[h]+=n } END{t=0; for(k in c){print c[k]"\t"k; t+=c[k]} print t"\tTOTAL"}'
-```
+To recount by hand, open the report and go through its result tables one by one. In every data row, count the cells that
+have nothing between their two vertical bars. Add the counts of the rows under each heading, then add the headings for
+the total. The numbers below are for the empty skeleton pinned in section 1; no command is needed.
 
 | Table | Empty cells in skeleton | Shape at fill | §5 step that fills it | Source type to cite |
 |---|---|---|---|---|

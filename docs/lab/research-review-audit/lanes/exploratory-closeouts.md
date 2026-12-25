@@ -20,12 +20,9 @@ Fill rule: a section is filled only after the lead's ENDED reference for that la
 each value citing its fact (message time EST or lead log path:line); a field the lead cannot give is "unknown (lead:
 reason)". Each filled section ends with the wording check line (spec FR-010).
 
-Placeholder count (per `##` section; open shells equal b134, filled sections 0; the 3 counted before the first `##`
-heading are the braces of the command itself):
-
-```sh
-awk '/^## /{h=$0} {n=gsub(/\{[^}]*\}/,"&"); c[h]+=n} END{for(k in c) print c[k]"\t"k}' docs/lab/research-review-audit/lanes/exploratory-closeouts.md
-```
+Placeholder count: in each section (from one `##` heading to the next), count the opening curly brackets, for example
+with the search box of a text editor. Each one starts a place still to fill in, so a filled section has 0. While the
+shells were open, each section had the same count as its section in b134. Text before the first `##` heading has none.
 
 ## Protocols (shas at 2026-12-10, research/paper)
 
