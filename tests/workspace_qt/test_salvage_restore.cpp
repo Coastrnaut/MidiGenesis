@@ -191,7 +191,7 @@ private slots:
         auto history = svc->history("main", 100);
         QVERIFY(history.ok() && history->size() == 5);
         // Newest first: #6, #5 (locked lead).
-        auto five = svc->snapshotAt((*history)[1].record.id.str());
+        auto five = svc->snapshotAt(history.value()[1].record.id.str());
         QVERIFY(five.ok() && five->envelope.score.tracks[0].locked);
     }
 
