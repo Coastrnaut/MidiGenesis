@@ -33,6 +33,10 @@ Search: `calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"ro
 | `src/qt/cli_studio_route.cpp:842` (Claude Code route) | appends its own `calls.jsonl` record | Not a reader (writer) | Unchanged |
 | `src/gui/cli_verb_transport.h:7` | comment naming `calls.jsonl` beside `outcomes.jsonl` | Not code | Unchanged |
 
+T014 re-run (2026-12-25 03:40 EST, branch tip 08dd9d5467 plus the test summary commit): the same search over `src/` finds no
+reader beyond this table; the new lines are `openCallsOf` (`api_verb_route.cpp:184`) and the wired check in
+`studio_proof_d.cpp:81-84`.
+
 ## R3. Per-project journal and the studio-wide limit (FR-006, FR-008, OD-1)
 
 - **Facts**: the journal is opened with wide header caps and the person's cap applies per reservation through
