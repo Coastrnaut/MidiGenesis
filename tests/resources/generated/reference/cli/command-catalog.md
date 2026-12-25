@@ -17719,6 +17719,7 @@ Examples:
 
 - `studio melody motifs --input {song} --json` -> exit 0: the literal repeats of every pitched part, ostinatos listed apart
 - `studio melody motifs --input {song} --params {"min_notes":2} --json` -> exit 2: an unknown parameter is refused (studio.usage.params)
+- `studio melody motifs --input {song} --params {"start":"1:1"} --json` -> exit 2: a chosen start without track is refused (studio.usage.params)
 
 Parameter schema:
 
@@ -17729,6 +17730,18 @@ Parameter schema:
     "branch": {
       "description": "branch whose head is read (--project)",
       "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start": {
+      "description": "MG-3004: BAR:BEAT (from 1, the beat in halves, e.g. 1:4.5) where the person says the motif starts; needs track",
+      "maxLength": 16,
+      "minLength": 3,
+      "type": "string"
+    },
+    "start_notes": {
+      "description": "MG-3004: notes of the chosen motif, 4 to 8 (default 4); needs start",
+      "maxLength": 1,
       "minLength": 1,
       "type": "string"
     },
@@ -17748,12 +17761,16 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "chosen": {
+      "description": "MG-3004, only with start: track, start, position, notes, pitches, static, places, relatives, relatives_truncated",
+      "type": "object"
+    },
     "figure_notes": {
       "type": "object"
     },
     "motifs": {
       "items": {
-        "description": "track, notes, pitches, tagged, places [{start, position, end, note_ids, tagged}] (two or more)",
+        "description": "track, notes, pitches, tagged, static, places [{start, position, end, note_ids, tagged, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (two or more), relatives [{kind transposed (semitones) or rhythm_changed (changed_onsets, changed_lengths), start, position, end, note_ids, first_bar, last_bar, loop_bars, section, pickup, downbeat_bar}] (at most 64, never counted as places), relatives_truncated",
         "type": "object"
       },
       "type": "array"
@@ -17766,7 +17783,7 @@ Output schema (`result`):
     },
     "ostinatos": {
       "items": {
-        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged",
+        "description": "track, notes, pitches, run (3 or more back to back), start, position, end, tagged, static, first_bar, last_bar, loop_bars",
         "type": "object"
       },
       "type": "array"

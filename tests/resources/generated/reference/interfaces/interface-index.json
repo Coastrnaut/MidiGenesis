@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 441,
+    "schema": 445,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -5102,6 +5102,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.coverage_report/1",
+      "owner": "MG-3043",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3043-mg-3043-cap-evaluation-metrics-role-coverage-metric-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critic.findings/1",
       "owner": "MG-472",
       "owner_source": "source-header",
@@ -5228,11 +5237,29 @@
     },
     {
       "kind": "schema",
+      "name": "mg.density_report/1",
+      "owner": "MG-3045",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3045-mg-3045-cap-evaluation-metrics-density-metric-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.development.checks/1",
       "owner": "MG-2651",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2651-mg-2651-extends-mg-680-development-detector",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.dynamics_report/1",
+      "owner": "MG-3042",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3042-mg-3042-cap-evaluation-metrics-dynamics-metric-eng",
       "support": "supported"
     },
     {
@@ -6278,6 +6305,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/370-mg-370-pause-and-resume",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.phrase_boundaries/1",
+      "owner": "MG-3027",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3027-mg-3027-cap-evaluation-metrics-phrase-boundary-screen-eng",
       "support": "supported"
     },
     {

@@ -12,16 +12,16 @@ description: "Task list for MG-3023 section energy preview"
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `ControllerMotion` ("kind (cc | pitch_bend)", "direction (up | down | both)"), `SectionPreviewRow`, `sectionEnergyPreview(const Composition&)` and `sectionEnergyPreviewText` in `include/midigenesis/arrange/energy_curve.h`
-- [ ] T002 Create `tests/core_standalone/energy_preview_check.cpp` (modes `layers` and `planted`) and register it in `tests/arrangement.cmake` after line 51 with tests `backlog.mg_3023.ac01_preview_layers_controllers` (PASS_REGULAR_EXPRESSION "energy_preview_check: OK layers") and `backlog.mg_3023.ac01_planted` ("energy_preview_check: OK planted \\(2 faults rejected\\)"), TIMEOUT 300
+- [x] T001 (build-c.log rc 0; declared in the new energy_preview.h beside energy_curve.h) Declare `ControllerMotion` ("kind (cc | pitch_bend)", "direction (up | down | both)"), `SectionPreviewRow`, `sectionEnergyPreview(const Composition&)` and `sectionEnergyPreviewText` in `include/midigenesis/arrange/energy_curve.h`
+- [x] T002 (test-final3.log: backlog.mg_3023.ac01_preview_layers_controllers and ac01_planted passed) Create `tests/core_standalone/energy_preview_check.cpp` (modes `layers` and `planted`) and register it in `tests/arrangement.cmake` after line 51 with tests `backlog.mg_3023.ac01_preview_layers_controllers` (PASS_REGULAR_EXPRESSION "energy_preview_check: OK layers") and `backlog.mg_3023.ac01_planted` ("energy_preview_check: OK planted \\(2 faults rejected\\)"), TIMEOUT 300
 
 ## Phase 2: User Story 1 - see what changes in each section (P1)
 
-- [ ] T003 [US1] Implement `sectionEnergyPreview` in `src/arrange/energy_curve.cpp`: rows from `buildEnergyCurve(song).sections` (target, measured mean); entering and leaving parts from `analysis::partTrajectories(song)` sounding flags (first section: all sounding parts enter); part names "Name (role)" or the role name when unnamed; "no declared sections" when none
-- [ ] T004 [US1] Implement controller motions in `src/arrange/energy_curve.cpp`: per (track, type, number) control changes and pitch bend with ticks in [section start, next section start); >= 2 distinct values; first, last, lowest, highest; direction up when values never fall and last > first, down for the reverse, else both; program changes listed as "program N -> M"; pressure ignored; names volume/pan/expression/sustain/modulation/brightness else "cc N"
-- [ ] T005 [US1] Implement `sectionEnergyPreviewText` per contracts/section-energy-preview.md ("no change" for empty lists)
-- [ ] T006 [US1] `layers` mode: intro (drums), verse (+bass), chorus (+pad, pad volume 70 -> 110), outro (-bass, -pad) gives exactly the four planted rows; a held controller (one value) is not listed; a boundary event belongs to the section that starts there; 200 bars x 16 tracks under 100 ms
-- [ ] T007 [US1] `planted` mode: remove the chorus motion, then the outro exits; both comparisons must report a mismatch
+- [x] T003 (test-final3.log, ac01_preview_layers_controllers passed; in src/arrange/energy_preview.cpp) [US1] Implement `sectionEnergyPreview` in `src/arrange/energy_curve.cpp`: rows from `buildEnergyCurve(song).sections` (target, measured mean); entering and leaving parts from `analysis::partTrajectories(song)` sounding flags (first section: all sounding parts enter); part names "Name (role)" or the role name when unnamed; "no declared sections" when none
+- [x] T004 (test-final3.log, ac01_preview_layers_controllers passed; red under planted-mg3023-controller-motions-dropped in red-g15-all-plants.log; in src/arrange/energy_preview.cpp) [US1] Implement controller motions in `src/arrange/energy_curve.cpp`: per (track, type, number) control changes and pitch bend with ticks in [section start, next section start); >= 2 distinct values; first, last, lowest, highest; direction up when values never fall and last > first, down for the reverse, else both; program changes listed as "program N -> M"; pressure ignored; names volume/pan/expression/sustain/modulation/brightness else "cc N"
+- [x] T005 (test-final3.log, ac01_preview_layers_controllers passed) [US1] Implement `sectionEnergyPreviewText` per contracts/section-energy-preview.md ("no change" for empty lists)
+- [x] T006 (test-final3.log, ac01_preview_layers_controllers passed) [US1] `layers` mode: intro (drums), verse (+bass), chorus (+pad, pad volume 70 -> 110), outro (-bass, -pad) gives exactly the four planted rows; a held controller (one value) is not listed; a boundary event belongs to the section that starts there; 200 bars x 16 tracks under 100 ms
+- [x] T007 (test-final3.log, ac01_planted passed) [US1] `planted` mode: remove the chorus motion, then the outro exits; both comparisons must report a mismatch
 
 ## Phase 3: Polish
 

@@ -1338,7 +1338,8 @@ class api:
         return client.call("melody expectancy", *words, **given(locals()))
 
     @staticmethod
-    def melody_motifs(client, *words, branch: str = None, track: str = None, **host) -> Result:
+    def melody_motifs(client, *words, branch: str = None, start: str = None, start_notes: str = None, track: str = None,
+                      **host) -> Result:
         return client.call("melody motifs", *words, **given(locals()))
 
     @staticmethod
