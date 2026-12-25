@@ -4,13 +4,15 @@
 // whole-song view and 16 scrolled windows are compared with a reference built by plain geometry over the song and the
 // proposal: every note and mark that overlaps a view must be drawn, including those whose onset lies before its left
 // edge. Plant: a renderer whose culling keeps only notes and marks that start inside the view must fail with
-// bench.missing_crossing. Missing the 33 ms target is printed, not asserted. Qt-free; nothing is sent.
+// bench.missing_crossing. The 33 ms target is printed; it fails a run only on request (FR-006, checked with a slow renderer). Qt-free; nothing is sent.
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <thread>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -86,6 +88,53 @@ private:
     std::unordered_map<StableId, const ProposalEntry*> entries_;
     DrawList cut_;
 };
+
+// A renderer whose every frame takes at least `ms`, so a missed 33 ms target can be asked for on any machine.
+class SlowRenderer : public ProductFrameRenderer {
+public:
+    SlowRenderer(const Scene& s, int ms) : ProductFrameRenderer(s), ms_(ms) {}
+    void prepare(const Viewport& vp) override {
+        std::this_thread::sleep_for(std::chrono::milliseconds(ms_));
+        ProductFrameRenderer::prepare(vp);
+    }
+
+private:
+    int ms_;
+};
+
+// FR-006: the 33 ms target fails a run only when the caller asks for it, and only in an optimized build.
+void targetOnRequest(const Scene& scene, const Viewport& vp) {
+    SlowRenderer slow(scene, 40);
+    const HatchedFrameTimes printed = measureHatchedFrames(slow, vp, "slow, not asked", 3);
+    const HatchedFrameTimes asked = measureHatchedFrames(slow, vp, "slow, asked", 3, nullptr, true);
+    std::printf("%s\n%s\n", hatchedFramesLine(printed).c_str(), hatchedFramesLine(asked).c_str());
+    EXPECT(printed.target33 == "missed" && printed.pass() && hatchedFramesLine(printed).find("33ms=missed(not enforced)") != std::string::npos);
+#ifdef NDEBUG
+    EXPECT(asked.targetEnforced && has(asked.failures, "bench.target_missed"));
+    EXPECT(hatchedFramesLine(asked).find("fail: bench.target_missed") != std::string::npos);
+#else
+    EXPECT(!asked.targetEnforced && asked.pass());
+#endif
+    EXPECT(has(measureHatchedFrames(slow, vp, "no frames", 0).failures, "bench.no_frames"));
+}
+
+// The two other refusals of the presence check: a window without a crossing note, and a missing note that starts inside.
+void presenceRefusals(const Scene& scene, const LayerOrder& order, ProductFrameRenderer& renderer, const Viewport& whole) {
+    renderer.prepare(whole);
+    // The view starts at the first tick, so no note can start before it.
+    const auto none = checkCrossingPresence(renderer.drawList(), scene, order, nullptr, whole, "from the first tick", true);
+    EXPECT(none.crossingNotes == 0 && none.failures == std::vector<std::string>{"bench.no_crossing_note"});
+    // Plant: one drawn note is taken out of the list.
+    DrawList cut = renderer.drawList();
+    StableId gone = 0;
+    for (DrawBatch& b : cut.batches)
+        if (b.kind == CmdKind::Rects && (b.layer == DrawLayer::Active || b.layer == DrawLayer::Ghost) && gone == 0 && !b.rects.empty()) gone = b.rects.front().noteId;
+    for (DrawBatch& b : cut.batches) std::erase_if(b.rects, [&](const RectCmd& r) { return gone != 0 && r.noteId == gone; });
+    const auto inside = checkCrossingPresence(cut, scene, order, nullptr, whole, "one note removed", false);
+    std::printf("%s\n", crossingPresenceLine(inside).c_str());
+    EXPECT(gone != 0 && inside.failures == std::vector<std::string>{"bench.missing_note"});
+    EXPECT(inside.missing.size() == 1 && inside.missing.front().noteId == gone && inside.examples.size() == 1);
+}
 }  // namespace
 
 MG_TEST_MAIN(whole_song_crossing_check) {
@@ -149,6 +198,9 @@ MG_TEST_MAIN(whole_song_crossing_check) {
         EXPECT(r.pass());
         EXPECT(r.crossingNotes >= 1);
     }
+
+    targetOnRequest(scene, whole);
+    presenceRefusals(scene, order, plain, whole);
 
     // Plant: start-only culling must be caught as missing crossing notes, with a named example.
     StartCullPlant plant(scene, &d);

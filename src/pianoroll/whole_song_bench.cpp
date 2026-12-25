@@ -310,7 +310,7 @@ Composition benchProposalCandidate(const Composition& base, std::uint64_t seed, 
 }
 
 HatchedFrameTimes measureHatchedFrames(FrameRenderer& renderer, const Viewport& vp, std::string name, int warmFrames,
-                                       const ProposalDiff* overlay) {
+                                       const ProposalDiff* overlay, bool enforceTarget) {
     HatchedFrameTimes t;
     t.name = std::move(name);
     t.width = vp.width;
@@ -323,6 +323,13 @@ HatchedFrameTimes measureHatchedFrames(FrameRenderer& renderer, const Viewport& 
     t.p95 = nearestRankPercentile(t.warmMs, 0.95);
     t.max = t.warmMs.empty() ? 0 : *std::max_element(t.warmMs.begin(), t.warmMs.end());
     t.target33 = t.frames > 0 && t.p95 <= kWholeSongTargetMs ? "met" : "missed";
+    if (t.frames == 0) t.failures.push_back("bench.no_frames");
+#ifdef NDEBUG
+    t.targetEnforced = enforceTarget;
+#else
+    (void)enforceTarget;
+#endif
+    if (t.targetEnforced && t.target33 != "met") t.failures.push_back("bench.target_missed");
 
     std::unordered_map<StableId, ChangeKind> kinds;
     if (overlay)
@@ -351,10 +358,15 @@ std::string hatchedFramesLine(const HatchedFrameTimes& t) {
     char buf[512];
     std::snprintf(buf, sizeof buf,
                   "hatched %s notes=%zu view=%dx%d overlay=%zu added=%zu removed=%zu changed=%zu cold=%.2f p50=%.2f "
-                  "p95=%.2f max=%.2f frames=%d 33ms=%s",
+                  "p95=%.2f max=%.2f frames=%d 33ms=%s%s",
                   t.name.c_str(), t.notes, t.width, t.height, t.overlayMarks, t.marksByKind.added, t.marksByKind.removed,
-                  t.marksByKind.changed, t.coldMs, t.p50, t.p95, t.max, t.frames, t.target33.c_str());
-    return buf;
+                  t.marksByKind.changed, t.coldMs, t.p50, t.p95, t.max, t.frames, t.target33.c_str(), t.targetEnforced ? "" : "(not enforced)");
+    std::string s = buf;
+    if (!t.pass()) {
+        s += " fail:";
+        for (const auto& f : t.failures) s += " " + f;
+    }
+    return s;
 }
 
 std::vector<Viewport> crossingWindows(const Scene& scene, std::size_t count, int zoomFactor) {

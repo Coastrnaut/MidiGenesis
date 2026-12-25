@@ -155,7 +155,10 @@ struct HatchedFrameTimes {
     std::vector<double> warmMs;
     double p50 = 0, p95 = 0, max = 0;
     int frames = 0;              // warm frames measured
-    std::string target33;        // "met" | "missed" (printed, never enforced here)
+    std::string target33;        // "met" | "missed" (always printed)
+    bool targetEnforced = false;  // asked for, in an optimized build
+    std::vector<std::string> failures;  // bench.target_missed (only when enforced), bench.no_frames
+    bool pass() const { return failures.empty(); }
     std::size_t overlayMarks = 0;  // Overlay-layer rectangles in the last frame (0 without an overlay)
     struct Kinds {
         std::size_t added = 0, removed = 0, changed = 0;
@@ -164,12 +167,13 @@ struct HatchedFrameTimes {
 
 // Times the cold frame and `warmFrames` warm frames of one view (each from the start of preparation to the end of
 // drawing into a PixelBackend). Marks are counted by kind through the proposal entry of each note id when `overlay` is
-// given. No click sampling (that is measureWholeSong's check).
+// given. No click sampling (that is measureWholeSong's check). With `enforceTarget`, in an optimized build (NDEBUG), a p95
+// over 33 ms fails with bench.target_missed.
 HatchedFrameTimes measureHatchedFrames(FrameRenderer& renderer, const Viewport& vp, std::string name, int warmFrames = 20,
-                                       const ProposalDiff* overlay = nullptr);
+                                       const ProposalDiff* overlay = nullptr, bool enforceTarget = false);
 
 // "hatched <name> notes=<n> view=WxH overlay=<marks> added=<n> removed=<n> changed=<n> cold=<ms> p50=<ms> p95=<ms>
-// max=<ms> frames=<n> 33ms=<met|missed>".
+// max=<ms> frames=<n> 33ms=<met|missed>[(not enforced)][ fail: <codes>]".
 std::string hatchedFramesLine(const HatchedFrameTimes& t);
 
 // `count` scrolled views of 1,600 x 512 at the whole-song zoom with den / zoomFactor (at least 1); window k has its
