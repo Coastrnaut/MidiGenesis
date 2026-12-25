@@ -13,7 +13,8 @@ pre-existing `<target>.mgold` (`:2274-2275`). `studio listen packet` deletes a p
 holds DIR) on the shared `mg::isInsideDir` with a case rule that never compares case on Windows; run-owned folders under
 fresh random names claimed exclusively; removal only of run-owned folders; restoring the old target on failure; planted
 tests that hash the workspace before and after. After the outside judge J4721 (clarifications 2026-12-25): a folder
-identity check (`fs::equivalent` of T with DIR and every folder above it) beside the path-part check, again just before
+identity check (`fs::equivalent` both ways: T with DIR and every folder above DIR, and T and every folder above T with DIR,
+the latter added after the re-check J4721b N1) beside the path-part check, again just before
 the set-aside copy is removed; a normalized target (trailing separator removed, a drive root refused); a failed final
 removal names what is left; the set-aside name is fresh and checked absent, not claimed exclusively.
 
@@ -80,11 +81,11 @@ specs/4721-mg-4721-album-export-never-deletes-workspace/
 
 ```text
 include/midigenesis/core/paths.h     # + overlapsDir(a, b): a is b, inside b, or holds b (case rule: never stricter than the drive);
-                                      # + holdsByIdentity(t, dir): t exists and is DIR or a folder above DIR by fs::equivalent
+                                      # + holdsByIdentity(t, dir): by fs::equivalent, t is DIR or above it, or t or a folder above t is DIR
 src/cli_ws/ws_cli.cpp                 # insideDir (681-695) -> the shared check; album export replace (2257-2288);
                                       # export (754) and candidate export (1402) use the same check
 src/cli/studio/studio_listen.cpp      # staging folder (586-587, 669): fresh exclusive name, removed only when run-owned
-tests/scripts/album_cli_check.cpp     # ALB-047..ALB-058 planted cases with workspace hashes (056 candidate export holder,
+tests/scripts/album_cli_check.cpp     # ALB-047..ALB-062 planted cases with workspace hashes (056 candidate export holder,
                                       # 057 failed final removal, 058 link target)
 tests/cli/studio/listen/listen_cli.cmake  # PART=packet: planted <key-dir>/staging/marker.txt survives
 ```
@@ -114,6 +115,9 @@ Re-checked after Phase 1: unchanged, all pass. The new refusal and notice texts 
 - J4721 lead defaults (reversible, spec.md Clarifications "outside judge J4721"): B1 identity check and re-check, B2
   "names what is left", H3 three-way case answer, M4 T itself may be replaced, M5 set-aside name not exclusive (risk
   stated), M6 normalized target. Research re-checks the reopened checklist items.
+- J4721b lead defaults (reversible, spec.md Clarifications "outside judge re-check J4721b"): N1 identity walk upward from T
+  (also in the re-check and in export/candidate export), N2 wording, N3 best-effort pre-check, ALB-059 through
+  `\\localhost\<drive>$`, ALB-061 second path inside DIR, ALB-062 drive root; coverage-only rows named in research R6.
 
 ## Complexity Tracking
 

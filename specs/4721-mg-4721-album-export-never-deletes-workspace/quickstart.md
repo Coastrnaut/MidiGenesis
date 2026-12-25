@@ -20,10 +20,13 @@ and requires them equal):
 | ALB-055 | Windows only (printed skip elsewhere): overwrite export while the test holds a file open inside the old target, so setting it aside fails | refused `ws.cli.io` "...nothing was changed"; old target files, `<out>.mgold/marker.txt` and the workspace unchanged; no `<out>.mgtmp-*` left |
 | ALB-056 | a copy of the workspace inside a folder `holder`; `candidate export DIR --id any --out holder --overwrite` | refused `ws.cli.inside_workspace` before the store is opened; holder and the workspace unchanged |
 | ALB-057 | Linux and macOS (printed skip on Windows and as root): overwrite export where every old file sits under a write-protected sub-folder of the old target, so the final removal fails | exit 0; stderr notice and JSON `old_folder_kept` name `<out>.mgold-<16 hex>`; it holds those old files with the same bytes; target = album files only; workspace unchanged |
-| ALB-059 | `--out` = a second path to the parent of DIR (Windows `subst` drive or `\\localhost\c$\...`; Linux bind mount as root; else a printed skip) | refused `ws.cli.inside_workspace`, unchanged |
+| ALB-059 | `--out` = a second path to the parent of DIR (Windows `\\localhost\<drive>$\...`, plus a `subst` row; Linux bind mount as root; else a printed skip naming the form) | refused `ws.cli.inside_workspace`, unchanged; no identity answer for an opened second path fails the case |
+| ALB-061 | `--out` = `\\localhost\<drive>$\...` path to an existing folder inside the workspace copy, `--overwrite` (Windows; printed skip elsewhere) | refused `ws.cli.inside_workspace`, every file unchanged |
+| ALB-062 | `--out X:\` where `X:` is a free drive letter mapped with `subst` to a scratch folder, `--overwrite` (Windows; printed skip elsewhere) | refused `ws.cli.usage`, scratch folder unchanged, mapping removed |
 | ALB-060 | `--out <out>/ --overwrite` (trailing separator) | ok; target = album files only; entries beside the target unchanged |
 | ALB-058 | `--out` = a link (or junction) to a folder outside DIR, `--overwrite` (printed skip where links cannot be made) | refused `ws.cli.exists`; the link and the folder it points to unchanged; workspace unchanged |
 
 `listen.cli_packet`: `<K>/staging/marker.txt` and `<K>/staging/<first item name>` planted before the first successful build
 keep their SHA-256; the packet's manifest equals the run without them. In the failed-render case (`listen.render_failed`) a
-planted `staging/marker.txt` in that key folder keeps its SHA-256 and no `staging-*` folder is left.
+planted `staging/marker.txt` in that key folder keeps its SHA-256 and no `staging-*` folder is left (a guard: the old code
+passed it too).

@@ -1,13 +1,13 @@
 # Research: MG-4721 album export never deletes the workspace
 
-All facts at main b75329331c.
+All facts at main b75329331c. Updated after the re-check J4721b (MidiGenesis-tmp/research-r/J4721/report-b.md).
 
 ## R1 - Which containment check
 
 - **Decision**: add `mg::overlapsDir(a, b)` to `include/midigenesis/core/paths.h`: true when `isInsideDir(a, b, rule)` or
   `isInsideDir(b, a, rule)`. The rule is `CaseRule::Insensitive` on Windows (`platform::kCaseInsensitiveFileNames`) and
-  otherwise `caseRuleAt` of the nearest existing folder of the target, except that any answer that cannot be read counts
-  as Insensitive. `ws_cli.cpp`'s local `insideDir` (`:681-695`) is replaced by calls to it at `:754`, `:1402` and `:2003`;
+  otherwise the three-way rule of R1b (Exact only when the drives of both paths answer "two folders"; no answer counts as
+  one folder). `ws_cli.cpp`'s local `insideDir` (`:681-695`) is replaced by calls to it at `:754`, `:1402` and `:2003`;
   `sameOrInside` (`:1214-1217`, import) and the restore check (`:946`) keep their present one-way meaning by calling
   `isInsideDir` with the same rule.
 - **Rationale**: `isInsideDir` (`paths.h:64-77`) already resolves links (weakly canonical) and refuses dangling-link tricks
@@ -22,15 +22,18 @@ All facts at main b75329331c.
 
 ## R1b - Folder identity (J4721 B1, clarification 2026-12-25)
 
-- **Decision**: add `mg::holdsByIdentity(t, dir)` to `paths.h`: false when `t` does not exist; otherwise true when
-  `fs::equivalent(t, a)` holds for `a` = the canonical DIR or any of its parent folders (walked up to the root; an
-  unreadable answer for one folder is skipped, the comparison by path parts still applies). `album export`, `export` and
+- **Decision**: add `mg::holdsByIdentity(t, dir)` to `paths.h`. It walks both ways (J4721b N1): true when `fs::equivalent(x,
+  d)` holds for any pair where `x` is T or an existing folder above T and `d` is DIR, or where `x` is T and `d` is DIR or a
+  folder above DIR. The first half catches T inside DIR through another name (`\\localhost\c$\...\DIR\store`), the second
+  T holding DIR through another name. Folders that do not exist are skipped (the walk starts at the nearest existing
+  folder of T); an unreadable answer for one pair is skipped, the comparison by path parts still applies. `album export`, `export` and
   `candidate export` refuse with `ws.cli.inside_workspace` when it holds, after the path-part check and before anything is
-  opened. Just before the set-aside copy is removed, `album export` asks `fs::equivalent(setAside, a)` for the same folders
-  (DIR and its parents); if any holds, the copy is kept and named like a failed removal.
+  opened. Just before the set-aside copy is removed, `album export` runs `holdsByIdentity(setAside, DIR)` again (both ways);
+  if it holds, the copy is kept and named like a failed removal. For `export` and `candidate export` the file target's
+  nearest existing folder is walked the same way, so a file written inside DIR through another name is refused too.
 - **Rationale**: path parts cannot see a bind mount, a UNC or admin-share path, or a mapped or `subst` drive. A folder is only
   lost when T exists, and `fs::equivalent` compares the file system's own identity (volume and file id on Windows, device
-  and inode on POSIX), so checking T against DIR and its parents is complete for existing targets. The re-check covers a
+  and inode on POSIX), so checking T and its parents against DIR, and T against DIR's parents, covers every existing target. The re-check covers a
   folder swapped in between the check and the removal.
 - **Case rule (J4721 H3)**: `detail::caseAnswerAt` gives the three-way answer (1 one folder, 0 two folders, -1 no answer);
   `overlapCaseRule` compares case exactly only when both paths answer 0. The identity check makes it a second safeguard.
@@ -93,7 +96,7 @@ All facts at main b75329331c.
 ## R6 - Tests
 
 - `album_cli_check.cpp` gains a helper that lists every file under a folder with its SHA-256 (`mgh::sha256File`, already
-  used at `:460`) and new checks ALB-047..ALB-058 (see quickstart). The case variant runs on every platform and decides
+  used at `:460`) and new checks ALB-047..ALB-062 (see quickstart). The case variant runs on every platform and decides
   its expectation from the drive, not from the platform name: it asks whether the differently cased path names the same
   folder (`fs::exists` of the other spelling and `fs::equivalent` with DIR or its parent). When it does (Windows, default
   macOS), the test requires the refusal `ws.cli.inside_workspace`; when it does not (a case-sensitive drive), it requires
@@ -110,10 +113,24 @@ All facts at main b75329331c.
   product test hook) and when run as root (permissions are not enforced); Linux and macOS CI run it.
 - `listen_cli.cmake` PART=packet plants `${K}/staging/marker.txt` before the first successful packet build and compares its
   hash afterwards. It also plants `staging/<first item name>` (a file with the name of a rendered item) and requires its
-  bytes unchanged, and plants `staging/marker.txt` in the key folder of the failed-render case (FR-011a, `listen.render_failed`)
-  and requires it unchanged and no `staging-*` folder left.
+  bytes unchanged, and plants `staging/marker.txt` in the key folder of the failed-render case (`listen.render_failed`)
+  and requires it unchanged and no `staging-*` folder left. That failed-render row is a guard for the new cleanup, not a
+  plant: the old code also left a pre-existing `staging` folder alone on a failed render (J4721b plant 3).
 - J4721 plant fixes: ALB-048 requires `ws.cli.inside_workspace`; ALB-052 compares the whole entry list of the target's
   parent before and after (the old code's `.mgtmp0`/`.mgold` names would show); ALB-057 puts every old file under the
   protected sub-folder and requires those files in the kept folder; every planted folder sits under `work/mg4721` (ALB-030
-  checks the top of `work`). New: ALB-059 a second path to the parent (Windows `subst` drive, else `\\localhost\c$\...`;
-  Linux bind mount only as root; else a printed skip), ALB-060 `--out <out>/ --overwrite`.
+  checks the top of `work`). New: ALB-059 a second path to the parent, ALB-060 `--out <out>/ --overwrite`.
+- J4721b plant fixes: ALB-059 runs through `\\localhost\<drive>$\...` on Windows (MSVC's weakly canonical form resolves a
+  `subst` drive to its real path, so a `subst` row passes without the identity check; it stays as an extra row) and prints
+  which form ran. When the second path opens but `fs::equivalent` gives no answer, the case fails (never skipped); when
+  the admin share cannot be opened at all (no admin share on the machine), it prints a skip. Linux bind mount as root only;
+  Linux and macOS CI therefore prove the identity check by unit rows only. ALB-061: the same second path to an existing
+  folder inside the workspace copy (N1), `--overwrite`, refused `ws.cli.inside_workspace`, every file unchanged. ALB-062:
+  `--out X:\\ --overwrite` where `X:` is a free drive letter mapped with `subst` to a scratch folder under the test's work
+  folder: refused `ws.cli.usage`, scratch folder unchanged; the mapping is removed afterwards; printed skip when no drive
+  letter is free or not on Windows.
+- Coverage only (J4721b "Plants that would pass with the fix deleted"): the re-check before the removal (no planted case can
+  swap a folder in between; it is covered by a unit row on `holdsByIdentity`), the listen failed-render row (a guard), the
+  `core.util_paths` rows that compare DIR with itself and its parents through the same spelling (a path-part check passes
+  them too; the identity proof is ALB-059/061 and the new two-way unit rows), and `looksRemovable` (ALB-057 passes without
+  it, since the protected files survive `remove_all` anyway; the pre-check is best effort, N3).

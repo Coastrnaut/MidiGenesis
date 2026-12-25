@@ -6,7 +6,7 @@
 |------|------|------|------|
 | T is DIR or inside DIR | `ws.cli.inside_workspace` | as today | unchanged: "exports are copies and are never written inside the workspace directory; choose a folder outside it" |
 | T is the root of a drive after normalizing | `ws.cli.usage` | as today for usage | **owner wording**: "the target must name a folder, not the root of a drive; nothing was changed" |
-| T holds DIR (DIR inside T), through links, case ignored per FR-002, or T is the same folder as DIR or a folder above DIR by folder identity (another path: bind mount, UNC or admin share, mapped or `subst` drive) | `ws.cli.inside_workspace` | same | **owner wording**: "the target folder holds the workspace; an export never replaces the folder of the song it exports, so choose a folder outside it. Nothing was changed" |
+| T holds DIR (DIR inside T), through links, case ignored per FR-002, or T is the same folder as DIR or a folder above DIR by folder identity, or T or a folder above T is the same folder as DIR (another path: bind mount, UNC or admin share, mapped or `subst` drive) | `ws.cli.inside_workspace` | same | **owner wording**: "the target folder holds the workspace; an export never replaces the folder of the song it exports, so choose a folder outside it. Nothing was changed" |
 | T is itself a link or junction (to a folder that neither holds nor lies inside DIR) and `--overwrite` is given (FR-012) | `ws.cli.exists` | as today for `ws.cli.exists` | **owner wording**: "the target is a link; an export never replaces a link or the folder it points to, so choose a real folder or a new name. Nothing was changed" |
 | No fresh temporary name after 8 tries | `ws.cli.io` | as today | **owner wording**: "no free name for a temporary export folder next to the target; nothing was changed" |
 
@@ -19,8 +19,9 @@
 1. Write all album files into `<T>.mgtmp-<16 hex>` (claimed exclusively).
 2. Rename T to `<T>.mgold-<16 hex>` (a fresh name checked absent just before; not claimed exclusively, FR-004).
 3. Rename the temporary folder to T.
-4. Check again that `<T>.mgold-<16 hex>` is not DIR or a folder above DIR (folder identity) and that everything in it may be
-   changed by its owner; then remove it.
+4. Check again, both ways, that `<T>.mgold-<16 hex>` is not DIR, a folder above DIR or a folder inside DIR (folder
+   identity), and that everything in it may be changed by its owner (owner-write permission: a best-effort pre-check, not a
+   promise that the removal cannot stop part way, J4721b N3); then remove it.
 
 - Failure at 1 or 2: remove only the temporary folder; existing text "...; nothing was changed" (unchanged codes).
 - Failure at 3: rename the set-aside folder back to T, remove only the temporary folder; text unchanged. If the rename back
@@ -41,4 +42,4 @@ changed", "the folder that should hold the export does not exist; create it firs
 
 ## Planted tests (workspace.album_cli)
 
-ALB-047..ALB-058, listed with their expected results in [quickstart.md](../quickstart.md).
+ALB-047..ALB-062, listed with their expected results in [quickstart.md](../quickstart.md).
