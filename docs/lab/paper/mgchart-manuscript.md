@@ -721,6 +721,11 @@ human R&B range on all 8 terms. Of the other 4, three were out on one term and o
 candidate put 120 of 165 at 1.0. This result came from the ranking for a planned exploratory edit study on the
 top titles. That study was cancelled before any title was released or edited. Its result is the
 saturation itself: on these songs the range score works as a plausibility floor, a guard, not a target.
+A later reading of the code found a limit in both counts. The longest-repeat term does not follow the lead track named for
+a song. In three of the 4 songs below 1.0 it read a stray line of 2 to 5 notes instead of the named lead. Read on the named
+lead, 161 could be at most 164 and 120 at most 132. Both could also be lower, because in 152 of the 165 songs the named lead
+is not the only lead track. The songs were not rescored, so the corrected counts are open.
+<!-- src: MidiGenesis-tmp/research-r/R276/report.md item 4 (2026-12-25, code read at a29f9a7077, nothing run). -->
 <!-- src: research-epre.md §9 (binary 348aeed7, prototype range-rnb 583c2e4b, ranking.tsv 8cc69788; c16 120/165;
 decision 265); research-lakh.md amendment 20 last line ("161/165 v1 titles at 1.0, the E-pre result"); 165 =
 titles with a v1 CHART (parents-v4.json, decision 245 entry in the research log). -->
@@ -1250,7 +1255,7 @@ revisers.
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |
 | 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001), a third logged later (025-s009 90.096), 0 of 13 in the official reading (velterm.tsv 7ab5ea4a); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… when cited, 6f010e51… on 2026-12-23 (counts unchanged) | provisional; [after parity] and the 203 re-proof |
 | Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json 1cb0d0c8… (after amendment 19; first run fc030899…); genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
-| Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
+| Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled); one term read the wrong line in three songs, not rescored (R276) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
 | CHART v2 (corpus-graded) attempt 1: C7 10.9%, C8 6.0%, C10 1.5% | chart2/s9.json 028b0c9c via research-chart2.md §9 | failed; attempt 2 locked in 7 genres, then report-only |
 | CHART v2 on the corrected gate: C10 5 rises (hook development); C6 eligible 94.7% no gain | chart2/s9-mg3716.md a4b4750c via research-chart2.md §17 | failed; remedy (decision 302) rerun failed (§21) |
@@ -1310,7 +1315,9 @@ compare.json ecae344d) -->
 the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
 -0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
 higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
-sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). More of them fail a check. Chart-text
+sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). Two terms of the
+CHART score depend on length by construction, in opposite directions, and carry up to 0.20 of a score. That is more than the
+gaps between these medians, so length may explain part of the CHART comparison, in either direction. More of them fail a check. Chart-text
 errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
 points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
 error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
