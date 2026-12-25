@@ -157,7 +157,7 @@ private slots:
         auto history = svc->history("main", 100);
         QVERIFY(history.ok());
         std::vector<std::string> mainScores;
-        for (auto it = history->rbegin(); it != history->rend(); ++it) mainScores.push_back(svc->snapshotAt(it->id.str())->revision.scoreHash);
+        for (auto it = history->rbegin(); it != history->rend(); ++it) mainScores.push_back(svc->snapshotAt(it->record.id.str())->revision.scoreHash);
         QCOMPARE(mainScores, (std::vector<std::string>{mainScore_[1], mainScore_[2], mainScore_[3], mainScore_[5], mainScore_[6]}));
         auto alt = svc->snapshot("alternative");
         QVERIFY(alt.ok());
@@ -191,7 +191,7 @@ private slots:
         auto history = svc->history("main", 100);
         QVERIFY(history.ok() && history->size() == 5);
         // Newest first: #6, #5 (locked lead).
-        auto five = svc->snapshotAt((*history)[1].id.str());
+        auto five = svc->snapshotAt((*history)[1].record.id.str());
         QVERIFY(five.ok() && five->envelope.score.tracks[0].locked);
     }
 
