@@ -63,13 +63,46 @@ struct RoleToolIssue {
 std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry,
                                                 const std::vector<orch::RoleToolSet>& sets = orch::roleToolSets());
 
+// MG-2464 (contracts in specs/2464-*/contracts/role-tool-lineage.md): which tracks a staged proposal edits, from the
+// candidate compared with its base revision (ws::diffVersions). Identified by its proposal id: the candidate revision
+// (song.propose and the other registry proposals) or the kept candidate's hash (chart.patch).
+struct LineageTrack {
+    StableId track = 0;
+    std::string name;    // in the candidate (the base when removed); names and ids only, never note content
+    std::string change;  // changed | added | removed
+};
+struct ProposalLineage {
+    bool recorded = false;  // false: written before MG-2464 ("not recorded")
+    std::string proposal;   // the proposal id
+    int callIndex = -1;     // position of the propose call in RoleToolRun::calls
+    std::string tool;
+    bool noop = false;      // the candidate changes no track
+    std::vector<LineageTrack> tracks;  // by track id
+};
+Json lineageToJson(const ProposalLineage& l);
+ProposalLineage lineageFromJson(const Json& j);  // absent or not an object: {"recorded":false,"tracks":[]}
+
 struct StagedProposal {
     std::string tool;               // MCP name
     std::string candidateRevision;  // rev_...
     std::string candidateBranch;    // draft branch name
     std::string candidateHash;
     std::string baseToken;          // revision token the proposal was prepared against
+    ProposalLineage lineage;        // MG-2464
 };
+
+// MG-2464: a tool call the role asked for and was refused because the tool is not offered to it. Reason: not_in_role_set
+// (an admissible registry tool outside the role's set), inadmissible (a registry tool never offered to roles) or unknown.
+// The name is the provider name as asked, at most 64 bytes, every byte outside [A-Za-z0-9_-] written as \xNN.
+struct MissingOperation {
+    std::string role, tool, reason;
+    int calls = 0;
+};
+inline constexpr std::size_t kMaxMissingOperations = 32;  // per role
+// From the loop's log: every event not executed whose note starts "unknown tool". Changes no tool set.
+std::vector<MissingOperation> missingOperations(const ToolRegistry& registry, std::string_view role, const ai::ToolLoopResult& loop);
+Json missingOperationsToJson(const std::vector<MissingOperation>& m);
+std::vector<MissingOperation> missingOperationsFromJson(const Json& j);  // absent: []
 
 struct RoleToolRun {
     std::vector<StagedProposal> proposals;
@@ -79,7 +112,14 @@ struct RoleToolRun {
     // MG-1955: the branch the tools are bound to and the revision id they read (set for every binding).
     std::string boundBranch;
     std::string readRevision;
+    // MG-2464: the song workspace the run is bound to (a propose call naming another song's version is refused with
+    // mcp.roletools.song_mismatch) and the refused tool names of the role.
+    std::string boundWorkspace;
+    std::vector<MissingOperation> missing;
 };
+// MG-2464: {"proposals":[{"tool","candidate_revision","candidate_branch","candidate_hash","base_revision","lineage"}],
+// "missing_operations":[...]} per role.
+Json roleToolRunJson(const RoleToolRun& run);
 
 // MG-1955: the branch a role's workspace tools read (default main: the behaviour before MG-1955, byte for byte). Any other
 // branch is a draft binding: both routes (the core song tools and the registry song tools) read that branch's head as it

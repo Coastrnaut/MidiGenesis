@@ -238,6 +238,7 @@ std::vector<std::string> enteringChanges(const Composition& before, const Compos
             };
             if (valueIn(old, was) != valueIn(fresh, *now)) names += (names.empty() ? "" : ", ") + controllerName(which);
         }
+        if (was.channel != now->channel) names += (names.empty() ? "" : ", ") + std::string("channel");  // MG-3060
         if (!names.empty())
             out.push_back("track '" + was.name + "' would enter bar " + std::to_string(before.timeMap.tickToBar(lock.start).bar + 1) + " with another " + names);
     }
@@ -278,6 +279,34 @@ std::string whatChanges(const Composition& before, const Composition& after, con
     return out;
 }
 
+}  // namespace
+
+std::vector<SettingChange> settingChanges(const Track& was, const Track& now) {
+    std::vector<SettingChange> out;
+    auto add = [&](const char* setting, std::string a, std::string b) {
+        if (a != b) out.push_back({setting, std::move(a), std::move(b)});
+    };
+    auto onOff = [](bool v) { return std::string(v ? "on" : "off"); };
+    auto route = [](const Track& t) {
+        return t.sourcePort < 0 || t.sourceChannel < 0 ? std::string("none")
+                                                       : "port " + std::to_string(t.sourcePort + 1) + " channel " + std::to_string(t.sourceChannel + 1);
+    };
+    add("channel", std::to_string(was.channel + 1), std::to_string(now.channel + 1));
+    add("program", std::to_string(was.program), std::to_string(now.program));
+    add("muted", onOff(was.muted), onOff(now.muted));
+    add("solo", onOff(was.solo), onOff(now.solo));
+    add("role", roleName(was.role), roleName(now.role));
+    add("engine", was.engine, now.engine);
+    add("group", was.group, now.group);
+    add("name", "'" + was.name + "'", "'" + now.name + "'");
+    add("source route", route(was), route(now));
+    if (!(was.controls == now.controls))
+        out.push_back({"controllers", std::to_string(was.controls.size()), std::to_string(now.controls.size()) + " events"});
+    return out;
+}
+
+namespace {
+
 std::string trackPart(const Composition& before, const Composition& after, const std::string& key) {
     for (std::size_t i = 0; i < before.tracks.size(); ++i) {
         const Track& t = before.tracks[i];
@@ -288,7 +317,10 @@ std::string trackPart(const Composition& before, const Composition& after, const
         std::string change = "its settings would change";
         if (!now) change = "it would be gone";
         else if (!bars.empty()) change = barsText(bars) + " would change";
-        return "track " + laneLabel(before, i) + " is locked (" + change + ")";  // MG-3580: the ID when the name is shared
+        std::string which;  // MG-3060: the changed settings, after the existing words (none named: the text as before)
+        if (now && bars.empty())
+            for (const auto& c : settingChanges(t, *now)) which += (which.empty() ? ": " : ", ") + c.setting + " " + c.before + " to " + c.after;
+        return "track " + laneLabel(before, i) + " is locked (" + change + ")" + which;  // MG-3580: the ID when the name is shared
     }
     return key + " is locked";
 }

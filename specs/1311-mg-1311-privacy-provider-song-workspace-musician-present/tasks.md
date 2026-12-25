@@ -30,12 +30,12 @@
 
 ## Phase 3: User Story 1 - kept and new parts after "Continue offline" (P1, MG-1311a)
 
-- [ ] T003 [US1] Create `include/midigenesis/orchestration/continuation_marks.h` and `src/orchestration/continuation_marks.cpp` per the contract:
+- [X] T003 [US1] Create `include/midigenesis/orchestration/continuation_marks.h` and `src/orchestration/continuation_marks.cpp` per the contract:
   - Return no marks unless `AssignmentService::history(task)` holds a version with reason `resume: continue offline`.
   - For each `listCandidates` row: provenance `providerProfile != "offline"` → Kept, with the label (profile label from the optional registry, else the id), plus " (mock)" when mock, plus " - <model>".
   - `"offline"` → New, label "offline".
   - An unreadable record → Unknown.
-- [ ] T004 [US1] Write `tests/core_standalone/mg1311_continuation_marks_check.cpp` (Qt-free, in-memory workspace):
+- [X] T004 [US1] Write `tests/core_standalone/mg1311_continuation_marks_check.cpp` (Qt-free, in-memory workspace):
   1. Start a session whose task is assigned to `pp_0123456789abcdef`.
   2. Store one candidate with that provenance.
   3. Continue offline through `OfflineFallback::chooseOffline` (user actor).
@@ -43,7 +43,7 @@
   5. Assert marks: [Kept "pp_... - model-x", New "offline"].
   6. A second task with no switch: 0 marks. A mock candidate: label contains "(mock)". The switch-back case: offline, then the provider again, then a third provider candidate marked Kept.
   7. Cover PF-1 and PF-2.
-- [ ] T005 [US1] Register `backlog.cap_0025.ac01_mark_retained_new_part_offline_conti` (mg_core, PASS "mg1311_continuation_marks_check: OK") in `tests/privacy_provider_r7.cmake`.
+- [X] T005 [US1] Register `backlog.cap_0025.ac01_mark_retained_new_part_offline_conti` (mg_core, PASS "mg1311_continuation_marks_check: OK") in `tests/privacy_provider_r7.cmake`.
 
 ## Phase 4: User Story 2 - drafts still holding the erased words (P1, MG-1311b)
 

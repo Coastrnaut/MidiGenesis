@@ -287,6 +287,22 @@ Json FullSongReport::toJson() const {
     // MG-4432: only when something is missing or was left empty, so the report of a complete song keeps its bytes.
     if (songOutcome(*this) != SongOutcome::Complete || !leftEmpty.empty()) addSongOutcome(j, *this);
     j["basis"] = kMeasurementBasis;
+    if (stageFailure) {  // MG-1457: only after a salvaged stage failure, so other reports keep their bytes
+        Json f = Json::object();
+        f["stage"] = stageFailure->stage;
+        f["code"] = stageFailure->code;
+        f["message"] = stageFailure->message;
+        Json k = Json::array();
+        for (const auto& d : stageFailure->kept) {
+            Json o = Json::object();
+            o["stage"] = d.stage;
+            o["branch"] = d.branch;
+            o["revision"] = d.revision;
+            k.push(o);
+        }
+        f["kept"] = k;
+        j["stage_failure"] = f;
+    }
     if (timeStop) {  // MG-1631: only after a time stop, so other reports keep their bytes
         Json t = Json::object();
         t["message"] = timeStop->message;
@@ -657,6 +673,15 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     progress.end(1, 0, 0);
     auto base = service.snapshot(skeleton.value().branch);
     if (!base.ok()) return base.error();
+    // MG-1457: the drafts written so far (plan, then each completed stage), kept when a later stage fails.
+    std::vector<KeptDraft> kept{{"plan", base.value().branch.name, base.value().revision.id.str()}};
+    std::optional<StageFailure> failed;
+    // Off: the error is returned unchanged. On: the failure is recorded and the stage loop ends.
+    auto stageError = [&](const std::string& stage, const Error& e) -> std::optional<Error> {
+        if (!options.salvageOnStageFailure) return e;
+        failed = StageFailure{stage, e.code, e.message, kept};
+        return std::nullopt;
+    };
 
     SongStop songStop;  // MG-1370
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
@@ -674,7 +699,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
     for (const auto& stage : stages) {
-        if (songStop.stopped()) break;
+        if (songStop.stopped() || failed) break;
         StageReport sr;
         sr.name = stage.name;
         progress.start(stage.name, static_cast<std::size_t>(std::count_if(windows.begin(), windows.end(), [&stage](const StudyWindow& w) {
@@ -683,7 +708,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                        })));
         for (int parity = 0; parity < 2; ++parity)
             for (const auto& batch : stageBatches(windows, stage, parity)) {
-                if (songStop.stopped()) break;
+                if (songStop.stopped() || failed) break;
                 std::vector<RoleJob> jobs;
                 for (const StudyWindow* window : batch) {
                     const StudyWindow& w = *window;
@@ -865,7 +890,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 po.workers = options.workers;
                 po.storeJobCandidates = false;  // the merged draft is the stage's durable result
                 auto br = runParallelBatch(service, ids, plan.value(), base.value(), jobs, budget, po);
-                if (!br.ok()) return br.error();
+                if (!br.ok()) {
+                    if (auto e = stageError(stage.name, br.error())) return *e;
+                    break;
+                }
                 tally(sr, br.value());
                 progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
@@ -875,13 +903,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 for (const auto& jr : br.value().jobs) ends[jr.key] = WindowEnd{jr.outcome, jr.errorCode.empty() ? jr.conflictKind : jr.errorCode};
                 if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
-                    if (!next.ok()) return next.error();
+                    if (!next.ok()) {
+                        if (auto e = stageError(stage.name, next.error())) return *e;
+                        break;
+                    }
                     base = std::move(next);
                 }
             }
+        if (failed) break;  // MG-1457: the failed stage has no completed draft
         sr.draftBranch = base.value().branch.name;
         sr.draftHash = base.value().revision.envelopeHash;
         report.stages.push_back(sr);
+        kept.push_back({stage.name, base.value().branch.name, base.value().revision.id.str()});
         progress.end(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
     }
 
@@ -924,6 +957,14 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         if (const auto it = songStop.codes().find(w.key); !report.stop && it != songStop.codes().end())
             report.stop = StopRecord{w.key, w.track, w.fromBar, w.toBar, it->second};
 
+    // MG-1457: after a stage failure the song is the last kept draft (a merged batch of the failed stage is not kept).
+    if (failed) {
+        auto last = service.snapshot(failed->kept.back().branch);
+        if (!last.ok()) return last.error();
+        base = std::move(last);
+        report.stageFailure = std::move(failed);
+    }
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
@@ -932,6 +973,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.stageFailure) {  // MG-1457: no review after a stage failure
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
