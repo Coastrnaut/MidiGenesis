@@ -8,6 +8,8 @@
 #   - the executable is defined only inside if(MIDIGENESIS_BUILD_REAL_RUN) and has no install rule (FR-004, FR-006);
 #   - the tier reconciliation refuses it as a test's executable (cmake/tier_manifest.cmake, FR-005; planted cases T8/T9
 #     in tests/cmake/tiers_test.cmake).
+#   - MG-4742: it leaves MG_NO_LIVE_CALLS as given (the test runners turn the guard on), and the tool loop may start a
+#     real program from one place only, for a run that is not a mock.
 # Prints `real_run_split: OK` last.
 cmake_minimum_required(VERSION 3.25)
 foreach(v SOURCE BUILD_DIR)
@@ -43,6 +45,20 @@ endif()
 string(FIND "${qt}" "target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)" mock_reg)
 if(mock_reg EQUAL -1)
     fail("the mock tests no longer link the command library")
+endif()
+
+file(READ "${SOURCE}/tests/tools/real_validation_main.cpp" real_main)
+string(FIND "${real_main}" "prepareHeadlessStart(argc, argv, mg::test::LiveCalls::AsGiven);" as_given)
+if(as_given EQUAL -1)
+    fail("real_validation_main.cpp does not leave MG_NO_LIVE_CALLS as given")
+endif()
+file(READ "${SOURCE}/tests/tools/real_validation.cpp" real_run)
+set(allowed "c.mock ? clibridge::CliPrograms::StandInsOnly : clibridge::CliPrograms::RealAllowed")
+string(FIND "${real_run}" "${allowed}" allowed_at)
+string(FIND "${real_run}" "CliPrograms::RealAllowed" real_first)
+string(FIND "${real_run}" "CliPrograms::RealAllowed" real_last REVERSE)
+if(allowed_at EQUAL -1 OR NOT real_first EQUAL real_last)
+    fail("real_validation.cpp does not let the tool loop start a real program in exactly one place, for runs that are not a mock")
 endif()
 
 file(READ "${SOURCE}/tests/cmake/MidiGenesisTestRunners.cmake" runners)
