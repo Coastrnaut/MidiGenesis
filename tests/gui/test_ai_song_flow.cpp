@@ -202,6 +202,7 @@ private slots:
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
     void editedKeyAndNameAreUsedOrRefused();
+    void retryRateLimitedPlanStep();
 };
 
 void TestAiSongFlow::journey() {
@@ -747,6 +748,133 @@ void TestAiSongFlow::lockSetDuringTheRequest() {
             QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
             QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
         }
+}
+
+// MG-1316 (CAP-0030 AC-1): a rate-limited plan request is told in its own words with Retry this step beside Continue offline.
+// Waiting or refreshing sends nothing. The press sends the same request once (not the Brief tab's later edit), records a retry
+// attempt naming the failed one and saves no brief. After the song is opened again the retry is still offered and sends the
+// stored brief's request. A server error offers no retry.
+void TestAiSongFlow::retryRateLimitedPlanStep() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    ai::StructuredResponse limited;
+    limited.failure = ai::makeFailure(ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests", 429, 30000);
+    ai::StructuredResponse good;
+    good.text = exampleMgl();
+    good.stopReason = ai::StopReason::EndTurn;
+    good.usage.inputTokens = 800;
+    good.usage.outputTokens = 100;
+    good.usage.reported = true;
+    auto mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                            std::vector<ai::StructuredResponse>{limited, limited, good});
+    const auto otherEvents = [](ws::WorkspaceService& svc) {
+        auto rd = std::move(svc.store().read()).take();
+        std::vector<std::string> out;
+        for (const auto& e : rd->events(100000).value())
+            if (e.kind.rfind("plan.llm.", 0) != 0) out.push_back(e.kind + "|" + e.payload);
+        return out;
+    };
+    std::string firstText;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+        composer::SongBrief brief;
+        brief.prompt = "A bright pop song with a clean guitar.";
+        briefTab->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        firstText = mock->lastRequest().turns.empty() ? std::string() : mock->lastRequest().turns.front().text;
+        const QString said = panel->statusLabel()->text();
+        QVERIFY2(said == QStringLiteral("The plan request was rate limited by scripted-flow-mock. Nothing is sent automatically. Retry this "
+                                        "step sends the same request once; Continue offline uses the built-in planner."),
+                 qPrintable(said));
+        QVERIFY(panel->retryButton()->isVisible());
+        QCOMPARE(panel->retryButton()->accessibleName(), QStringLiteral("Retry the rate-limited plan request"));
+        QVERIFY(panel->offlineButton()->isVisible());
+        // Waiting and refreshing send nothing.
+        QTest::qWait(50);
+        QVERIFY(flow->begin());
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        // The Brief tab is edited after the failure; the retry must not read it or save a brief.
+        composer::SongBrief edited = brief;
+        edited.prompt = "An edit made after the rate limit: zebra trombone.";
+        briefTab->setBrief(edited);
+        ws::WorkspaceService& svc = *w->document()->workspaceService();
+        const auto before = otherEvents(svc);
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 2);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QVERIFY(mock->lastRequest().turns.front().text.find("zebra") == std::string::npos);
+        QVERIFY(otherEvents(svc) == before);  // no brief saved, nothing else written
+        orch::SongSessionPlanner planner(svc);
+        auto h = planner.history();
+        QVERIFY(h.ok() && h.value().size() == 2);
+        QCOMPARE(h.value()[1].retryOf, h.value()[0].attempt);
+        QCOMPARE(h.value()[1].provenance.requestDigests.front(), h.value()[0].provenance.requestDigests.front());
+        QVERIFY(panel->retryButton()->isVisible());  // rate limited again: offered again, not sent
+        QCOMPARE(mock->calls(), 2);
+    }
+    {
+        // Opened again: the retry is still offered; the press sends the stored brief's request once.
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QCOMPARE(mock->calls(), 2);
+        QVERIFY(flow->retryAvailable());
+        QVERIFY(panel->retryButton()->isVisible());
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 3);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        QVERIFY(!panel->retryButton()->isVisible());
+    }
+    {
+        // A server error offers no retry, and the slot refuses.
+        QTemporaryDir d2;
+        ai::StructuredResponse server;
+        server.failure = ai::makeFailure(ai::FailureKind::ServerError, "provider.server", "server error", 500);
+        auto bad = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                               std::vector<ai::StructuredResponse>{server, good});
+        auto w = std::make_unique<MainWindow>(opts(d2, "server.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([bad] { return AiSongFlow::Connection{bad, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A short calm piano piece.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(bad->calls(), 1);
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(panel->statusLabel()->text().contains(QStringLiteral("AI planning is not available")));
+        QVERIFY(!flow->retryPlanStep());
+        QCOMPARE(bad->calls(), 1);
+    }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

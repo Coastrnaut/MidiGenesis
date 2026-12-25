@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) (reader ae11, 2026-12-23: wrong, the lead's decisions and FR-009 named files, a function, a branch and commits; moved to plan.md, FR-009 in the reader's sentence; for a second look)
+- [X] No implementation details (languages, frameworks, APIs) (reader ae11, 2026-12-23: wrong, the lead's decisions and FR-009 named files, a function, a branch and commits; moved to plan.md, FR-009 in the reader's sentence; for a second look) (gate 4c review 2026-12-25: met on second look: FR-009 is the reader's behaviour sentence and the decisions no longer name files, functions or commits (moved to plan.md); only the template's Feature Branch header names a branch and commit)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification (reader ae11, 2026-12-23: wrong, as the first box; repaired, for a second look)
+- [X] No implementation details leak into specification (reader ae11, 2026-12-23: wrong, as the first box; repaired, for a second look) (gate 4c review 2026-12-25: met on second look, as the first box)
 
 ## Notes
 

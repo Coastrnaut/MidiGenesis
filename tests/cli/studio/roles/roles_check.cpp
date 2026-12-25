@@ -510,6 +510,51 @@ int modeWorstCase(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- mode output_budget (MG-1365 FR-004, CAP-0079 AC-3) ----------------
+// studio role run --output-budget N --min-tool-tokens M: once less than M output tokens are left, the next request goes
+// without tools (named in the events); without the option the same script runs as before; values out of range are refused
+// before anything is sent.
+int modeOutputBudget(const fs::path& dir) {
+    const auto withUsage = [](Json reply, std::int64_t out) {
+        Json u = Json::object();
+        u["input_tokens"] = Json(std::int64_t(100));
+        u["output_tokens"] = Json(out);
+        reply["usage"] = u;
+        return reply;
+    };
+    const auto run = [&](const std::string& name, std::vector<std::string> extra) {
+        Song song;
+        const auto before = song.head();
+        mg::Composition changed = before.envelope.score;
+        changed.tracks[0].notes[2].pitch += 1;
+        const auto script = mockScript(dir / (name + ".mock.json"),
+                                       {withUsage(toolReply({proposeCall("call_1", before.token.str(), changed)}), 450), withUsage(endReply("done"), 40)});
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "raise the third note", "--provider", "mock:" + script.generic_string(),
+                                   "--max-turns", "4", "--project", "p", "--events"};
+        a.insert(a.end(), extra.begin(), extra.end());
+        return runStudio(a, song.host);
+    };
+    RunOut r = run("budget", {"--output-budget", "600", "--min-tool-tokens", "200"});
+    EXPECT(r.code == 0 && r.result()["provider_calls"].asInt() == 2, "budget run: two calls " + describe(r));
+    EXPECT(r.err.find("tools withheld: budget left 150 < minimum call 200") != std::string::npos, "budget run: the second request went without tools " + describe(r));
+    r = run("plain", {});
+    EXPECT(r.code == 0 && r.result()["provider_calls"].asInt() == 2, "no budget: two calls " + describe(r));
+    EXPECT(r.err.find("tools withheld") == std::string::npos, "no budget: tools are never withheld " + describe(r));
+    r = run("zero", {"--output-budget", "0", "--min-tool-tokens", "200"});
+    EXPECT(r.code == 0 && r.err.find("tools withheld") == std::string::npos, "budget 0 is off " + describe(r));
+    for (const char* bad : {"70000"}) {
+        r = run(std::string("bad") + bad, {"--output-budget", bad});
+        EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("output_budget") != std::string::npos,
+               std::string("--output-budget ") + bad + " is refused by the command's schema " + describe(r));
+    }
+    r = run("badmin", {"--output-budget", "600", "--min-tool-tokens", "0"});
+    EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("min_tool_tokens") != std::string::npos,
+           "--min-tool-tokens 0 is refused by the command's schema " + describe(r));
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK output_budget\n");
+    return 0;
+}
+
 // ---------------- mode role_run ----------------
 int modeRoleRun(const fs::path& dir) {
     Song song;
@@ -973,12 +1018,14 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     std::error_code ec;
     try {
-        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price" || mode == "worst_case") && argc == 3) {
+        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price" || mode == "worst_case" ||
+             mode == "output_budget") && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
             fs::create_directories(dir, ec);
             if (mode == "dry_run_price") return modeDryRunPrice(dir);
             if (mode == "worst_case") return modeWorstCase(dir);
+            if (mode == "output_budget") return modeOutputBudget(dir);
             return mode == "role_run" ? modeRoleRun(dir) : mode == "merge_stale" ? modeMergeStale(dir) : modeProposalAccept(dir);
         }
         if (mode == "cli" && argc == 5) {

@@ -6,7 +6,7 @@
   `pickup` (bool), `downbeat_bar` (1-based, only when `pickup`).
 - **Relative**: occurrence fields plus `kind` ("transposed" | "rhythm_changed"), `semitones` (transposed only, non-zero),
   `changed_onsets`, `changed_lengths` (rhythm_changed only, counts out of the figure's notes), `start`, `position`, `end`, `note_ids`.
-- **Motif** (added): `relatives` (at most 32, by start), `relatives_truncated` (bool), `static` (bool).
+- **Motif** (added): `relatives` (at most 64, by start), `relatives_truncated` (bool), `static` (bool).
 - **Ostinato** (added): `static`, `first_bar`, `last_bar`, `loop_bars`.
 - **Chosen motif** (`chosen`, present only when `start` is given): `track`, `start` ("BAR:BEAT" as given), `notes`, `pitches`,
   `static`, `places` (literal occurrences, the chosen one first, may be 1), `relatives`, `relatives_truncated`.

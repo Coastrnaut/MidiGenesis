@@ -34,7 +34,7 @@ Note from the hand-over note, word for word: "2026-12-22 20:10 EST: the written 
 - [X] T011 [P] [US2] Role tool `evaluate_compare` in src/orchestration/durable_critique.cpp (line ~546): add the same `sample` object to its result JSON; nothing else changes
 - [X] T012 [P] [US2] `orch::comparisonSample(const MetricComparison&)` (one per column) declared in include/midigenesis/orchestration/compare_metrics.h and defined in src/orchestration/compare_metrics.cpp; `MetricComparison::toJson()` and `fingerprint` untouched
 - [X] T013 [US2] Sample cases in tests/core_standalone/seed_comparison_check.cpp (`ac01`): `evaluate.compare` through the MCP tool registry on a planted in-memory project (every earlier member equal to a run without the change: compare the JSON with `sample` removed against a stored expectation), the role tool result on two planted versions, `comparisonSample` on a planted MG-502 comparison with its fingerprint equal before and after; no provider object is created
-- [ ] T014 [US2] Run `governance.r6_role_subset_census` and `cli.r6_toolsafety_audit`; if tests/cli/studio/toolsafety/census.golden.json hashes the `evaluate.compare` output schema, regenerate it in the same commit and say so in the commit message
+- [x] T014 [US2] Run `governance.r6_role_subset_census` and `cli.r6_toolsafety_audit`; if tests/cli/studio/toolsafety/census.golden.json hashes the `evaluate.compare` output schema, regenerate it in the same commit and say so in the commit message (gate 4c review 2026-12-25: governance.r6_role_subset_census and cli.r6_toolsafety_audit passed in gate 4c)
 
 ## Phase 5: User Story 3 - per-leap response report (P2)
 
@@ -49,7 +49,7 @@ Note from the hand-over note, word for word: "2026-12-22 20:10 EST: the written 
 ## Phase 6: Polish
 
 - [X] T020 Register `backlog.r8_357.ac01` (seed_comparison_check, PASS_REGULAR_EXPRESSION "seed_comparison_check: OK", TIMEOUT 300) and `backlog.r8_357.ac02` (leap_response_check, "leap_response_check: OK", TIMEOUT 300) in tests/registry_report.cmake; `cli.r8_357_analyze_seeds_compare` and `cli.r8_357_analyze_leaps` next to `cli.r6_studio_analyze_seeds` in tests/cli/CMakeLists.txt; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them (kept sorted); entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver programs
-- [ ] T021 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new rows `analyze leaps` and `analyze seeds-compare`, schema literals `mg.analyze_seeds.compare.v1` and `mg.leap_report.v1`) and check with -DMODE=check ("0 defects"); document both commands in docs/cli/studio-cli.md
+- [x] T021 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new rows `analyze leaps` and `analyze seeds-compare`, schema literals `mg.analyze_seeds.compare.v1` and `mg.leap_report.v1`) and check with -DMODE=check ("0 defects"); document both commands in docs/cli/studio-cli.md (gate 4c review 2026-12-25: interface-index.json has the rows analyze leaps and analyze seeds-compare, governance.interface_index passed in gate 4c; the commands are documented in docs/cli/README.md (docs/cli/studio-cli.md does not exist))
 - [ ] T022 Build the needed targets, run the test regex above, fill plan Results in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/plan.md
 
 ## Dependencies
@@ -68,3 +68,8 @@ the studio needs a new id in the studio window slot.
 
 - [ ] T023 Show the MG-502 sample statement (`orch::comparisonSample`) where a person sees the MG-502 comparison (compare metrics panel, src/gui/compare_metrics_panel.cpp) or in another product entry point; today only seed_comparison_check calls it, so the fourth listed report is not reached, per FR-005, SC-003 (partial; the plan's GUI split, needs a new id: left open)
 - [x] T024 Turn backlog.r8_357.ac01/ac02 and cli.r8_357_analyze_* red with the code plants planted-2630-{unknown-zero,late-fill,sample-spread}.patch (outside the repository), per SC-002, SC-005, FR-005 and group brief rule 4 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T022 stays open: the build and every test of the regex passed in gate 4c, but plan.md has no Results section.
+- T023 stays open: comparisonSample is still called only by seed_comparison_check (unbuilt product path, FR-005/SC-003).

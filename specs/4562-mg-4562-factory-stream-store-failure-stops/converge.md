@@ -1,0 +1,35 @@
+# Converge (first look, the builder's own): MG-4562
+
+Date 2026-12-24. Commit: feat/t1-parts-b 755f93ebdc (built and run in slot-4; Windows, Release, Ninja). Outcome: every FR and SC has code and a
+passing test; each planted fault (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4562-*.patch) turns its test red
+(spec-handover/4562-plants-run-2026-12-24/). The fake Claude Code program only; no model, no network.
+
+| Item | Entry point | Test (exact ctest name) | State |
+|---|---|---|---|
+| FR-001 | src/ai/factory/factory_run.cpp:1302 (`stopUnsavedNow`, called :1314 after the stream store) | `core.factory_run`, `cli.factory_unsaved_two_jobs` | passes; red with planted-4562-late-stop |
+| FR-002 | factory_run.cpp:1302 (the stop is set under the lock before the after-send reading); the gate stops at its first line | `cli.factory_unsaved_two_jobs` (2 sends, no cells/003/attempt-1), `core.factory_run` (jobs 2, held reading) | passes; red with late-stop |
+| FR-003 | unchanged (the going send ends and is stored) | `core.factory_run` (cell 2 replied), `cli.factory_unsaved_two_jobs` | passes |
+| FR-004 | factory_run.cpp:1306 (`reply_unsaved` event in the same locked block) | `core.factory_run` (event before the reading ends and before the end line) | passes; red with planted-4562-event-after-read |
+| FR-005 | factory_run.cpp:1649 (`unsavedOwn`), :1702 (only weekly, credit, login replace the early code) | `core.factory_run` (weekly, credit, login keep their code; session limit and model limit leave reply_unsaved; another job's weekly stop kept) | passes; red with planted-4562-weekly-hidden |
+| FR-006 | as FR-004 (one more events.log line) | `core.factory_run` (the MG-3930 one-job cases) | passes |
+| FR-007 | factory_run.cpp:1609 (second call after reply.txt and the reply files) | `core.factory_run` (reply.txt blocked; held cell settled) | passes; red with planted-4562-stream-only |
+| SC-001 | as FR-002 | `cli.factory_unsaved_two_jobs` | passes |
+| SC-002 | as FR-004 | `core.factory_run` | passes |
+| SC-003 | as FR-006 | `core.factory_run` | passes |
+
+Promise text (A8): docs/cli/README.md:1172, "The run stops before the next send with `factory.reply_unsaved` and exit code 5", is now also held by
+`cli.factory_unsaved_two_jobs` (no page text changed).
+
+User path (spec B13.6), as built:
+```
+PATH      midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR --auto-usage --jobs 2 --fake-claude (fake program)
+INPUT     4 cells; a folder in the way of cell 1's stream.jsonl; the fake usage report answers read 3 (cell 1's after-send read) after 5 s
+SEES      exit 5; "stream.jsonl could not be stored; its text is in the attempt's record.json; the run stops"
+STORED    cell 1 held, factory.reply_unsaved, unsaved stream.jsonl, budget settled; no cells/003/attempt-1; reply_unsaved event 1.5 s after read 3 began
+KILL      killed after the stop and run again: cell 1 is not resent; cells 3 and 4 are each sent once (the folder in the way is gone)
+NOT       without the folder: 4 sends
+TEST      cli.factory_unsaved_two_jobs
+```
+Reading noted: the spec's KILL line says "cell 3 not started until the folder takes files"; the test removes the folder before the second run and
+checks that cell 1 is never resent and cells 3 and 4 are sent once. Plan.md was corrected by the writer meanwhile (only weekly, credit and login
+replace the early code); the code follows it. Not tested: a stop during the store of reply-N.txt beyond reply.txt (same call path, FR-007).

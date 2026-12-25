@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace/platform_transcript_cipher.h"
 #include "midigenesis/workspace_qt/write_check.h"
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
@@ -36,6 +37,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/orchestration/run_timeline.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/orchestration/run_trace.h"
@@ -970,7 +972,10 @@ int cmdRestore(Ctx& c, const Args& a) {
         } else if (auto rd = store.value()->read(); !rd.ok()) {
             opened = rd.error();
         } else {
-            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+            // MG-4608: this platform's transcript cipher, so a transcript that opens here is not counted as protected; without
+            // a usable cipher each one still counts as protected. The count decrypts in memory only and prints no text.
+            const auto cipher = mg::ws::makePlatformTranscriptCipher();
+            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest), cipher.get());
             if (opened.ok()) opened.value().exchangeRecordsLeftOut = exchangeRecordsLeftOut(report.manifest);  // MG-4207
         }
         if (store.ok())
@@ -2470,6 +2475,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             reviewHash = st.draftHash;
         }
     const bool complete = orch::songOutcome(rep) == orch::SongOutcome::Complete;  // MG-4432: a song with a hole is not done
+    const orch::RunTimeline timeline = orch::runTimeline(rep.windows);  // MG-3034: shown only when a part was not accepted
     if (c.json) {
         Json j = Json::object();
         j["ok"] = complete && mainUnchanged;
@@ -2494,6 +2500,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
         if (a.has("progress")) j["progress"] = progressJson(progress);
         if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
+        if (!timeline.entries.empty()) j["run_timeline"] = orch::runTimelineJson(timeline);  // MG-3034
         c.out << j.dump(1) << "\n";
     } else {
         if (rep.timeStop) {  // MG-1631: the limit message, then the remaining parts as their own list
@@ -2521,6 +2528,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         for (const auto& n : requestNotes) c.out << "note: " << n << "\n";
         if (!unusedWords.empty()) c.out << "note: " << composer::unusedWordsText(unusedWords) << "\n";
         c.out << gen::engineSwapLines(rep.engineSwaps);  // MG-4278
+        if (!timeline.entries.empty()) c.out << orch::runTimelineLine(timeline) << "\n";  // MG-3034
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";

@@ -71,3 +71,9 @@
 ## Implementation strategy
 
 US1 alone already stops the loss at the session's end, but the edit is only of use with the offer (US3). All stories go into one merge.
+
+## Gate 4c review (2026-12-25)
+
+- T005 open: no red-run log of the code before the repair is saved.
+- T026 open: spec-handover/MG-4370-plants-run-2026-12-24/results.tsv: seven plants redden exactly their quickstart tests, but planted-4370-normal-and-nothing-kept also reddened ac01_refused_edit_kept and ac01_failed_save_kept, which quickstart.md:30 does not name.
+- T027 open: gate 4c covers the product-scope governance and docs tests, but no Linux build log and no policy/ux run on the candidate is cited.

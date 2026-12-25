@@ -181,6 +181,7 @@ private slots:
     void approvalNamesRestartAndCoversReruns();
     void runRouteUnavailableAndFlags();
     void runPageTypedFiguresHonourTheStoredHold();
+    void runPagePlanVersions();
     void runPageUsesThePlannedDialect();
 };
 
@@ -838,7 +839,10 @@ void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
     QVERIFY(fac::writeUsage(run, 10, 20, static_cast<std::int64_t>(std::time(nullptr)), true, true).ok());  // typed in
     (void)page->start();
     QVERIFY(looked >= 1);
-    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));  // nothing was sent
+    // nothing was sent; MG-4462 FR-007: the held song has a refused attempt with the hold's code
+    std::ifstream heldFile(fac::attemptFolder(run, 1, 1) / "record.json", std::ios::binary);
+    const std::string held((std::istreambuf_iterator<char>(heldFile)), std::istreambuf_iterator<char>());
+    QVERIFY2(held.find("\"state\": \"refused\"") != std::string::npos && !fs::exists(fac::attemptFolder(run, 1, 1) / "stream.jsonl"), held.c_str());
     QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
              qPrintable(page->lastCode() + " / " + page->runStateText()));
 }
@@ -879,6 +883,45 @@ public:
     }
 };
 }  // namespace
+// MG-4574 plan version (lead, decision 449): the Run page plans a pool naming plan_version 2 as a version-2 plan whose hash
+// covers the command lines, and a pool from before as before (the hash leaves argv out); the shown hash is that one.
+void TestFactoryPanel::runPagePlanVersions() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    put(root / "cells2.json", R"({"schema":"mg.factory.cells/1","plan_version":2,"cells":[)"
+                              R"({"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&mockOnly, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "cli-arm.json").string()));
+    const auto planned = [&](const char* pool, const char* run) {
+        child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / pool).string()));
+        panel.setRunDir(QString::fromStdString((root / run).string()));
+        const bool ok = page->plan();
+        auto pin = Json::parse(readAll(QString::fromStdString((root / run / "run.json").string())).toStdString());
+        return std::make_pair(ok && pin.ok() ? pin.value() : Json(), page->planSha());
+    };
+    const auto withoutArgv = [](const Json& pin) {
+        Json copy = Json::parse(pin.dump()).value();
+        for (Json& row : copy.mutObject()["cells"].mutArray())
+            for (const char* k : {"argv_sha256", "argv", "argv_error"}) row.mutObject().erase(k);
+        return QString::fromStdString(sha256Hex(copy.dump()));
+    };
+    const auto [v1, sha1] = planned("cells.json", "run-v1");
+    // this host has no Claude Code program, so the row pins argv_sha256 "" with argv_error: still left out of a version-1 hash
+    QVERIFY2(v1.isObject() && !v1.contains("plan_version") && v1["cells"].asArray().front().contains("argv_sha256"),
+             qPrintable(page->runStateText()));
+    QCOMPARE(sha1, withoutArgv(v1));  // a pool from before: the hash as before MG-4574
+    QVERIFY(sha1 != QString::fromStdString(sha256Hex(v1.dump())));
+    const auto [v2, sha2] = planned("cells2.json", "run-v2");
+    QVERIFY2(v2.isObject() && v2["plan_version"].asInt() == 2, qPrintable(page->runStateText()));
+    QCOMPARE(sha2, QString::fromStdString(sha256Hex(v2.dump())));  // version 2: the hash covers the command lines
+    QVERIFY(sha2 != withoutArgv(v2));
+}
+
 void TestFactoryPanel::runPageUsesThePlannedDialect() {
     QTemporaryDir tmp;
     const fs::path root(tmp.path().toStdString());

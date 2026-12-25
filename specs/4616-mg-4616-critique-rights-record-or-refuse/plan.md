@@ -1,113 +1,53 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Studio critique keeps its send-rights record or refuses
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+In the `local:qwen` branch of `studio critique`, call `ai::sendrights::appendSongRecord` on the consent store's folder before the
+rights-book grant and the send; return its failure as the command's refusal. Keep the standard-error line and provenance.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (src/cli/studio, no Qt)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: src/cli/studio/studio_critique.cpp:215-229; `appendSongRecord` (include/midigenesis/ai/send_rights.h:115-116,
+src/ai/consent/send_rights.cpp:148-153); `ws::resolveConsentStorePath` (include/midigenesis/workspace/consent_store.h:111, honours
+`MIDIGENESIS_CONSENT_STORE`, :32)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: one appended line in `<settings folder>/send-rights.jsonl` (the same file and line format the studio writes)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: the existing check tests/cli/studio/critique/critique_local_ws_check.cpp (case 9, MG-4036) runs the binary with a
+scratch consent store and a loopback stand-in; it gains the record and the refusal cases
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Constraints**: no new sentence a person sees without the owner (spec FR-005); the person's real settings folder is never used in tests
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Scale/Scope**: under 1 hour
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+## Design (read at the copy's commit)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- Folder: `ws::resolveConsentStorePath().parent_path()`; the command already resolves this path at :200 for the consent check.
+- Order in the `material.imported()` and not-dry-run branch: build `at`; `appendSongRecord(folder, material, kLocalProvider, at)`; on
+  failure return its error (code `send.rights_record_failed`, its existing message); then `songRecordLine` to standard error and to
+  provenance, then `rightsBook().grant`, then the critic's material.
+- Exit status: the command's existing mapping of consent refusals (case 9 expects exit 8 for `studio.consent.*`); the implementer
+  confirms how `send.rights_record_failed` maps and records it in the converge table; the README sentence waits for the owner.
+- MG-4617 may later change the folder rule; this code then reads the rule's function instead of the consent store's folder.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Consent recorded before an outbound send; no silent continuation on a save failure (CLAUDE.md offline rules). Pass.
+- Mocks never count as real models: loopback stand-in only. Pass.
+- Qt-free: src/cli/studio and src/ai stay Qt-free. Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/cli/studio/studio_critique.cpp                         # the write before the grant
+tests/cli/studio/critique/critique_local_ws_check.cpp      # record and refusal cases
+docs/cli/README.md:3812-3814                               # only after the owner's yes
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

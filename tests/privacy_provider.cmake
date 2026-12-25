@@ -352,3 +352,41 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1315 (CAP-0029 AC-1): a song opened from a synchronised folder or a network share is warned about once per song per
+# studio session, naming File > Export Portable Archive...; the place is judged by the new-song location check's rules.
+mg_test_program(mg_core_tests synced_open_notice_check core_standalone/synced_open_notice_check.cpp)
+target_link_libraries(synced_open_notice_check PRIVATE mg_core)
+mg_apply_flags(synced_open_notice_check)
+add_test(NAME backlog.cap_0029.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests synced_open_notice_check)
+set_tests_properties(backlog.cap_0029.ac01_warn_project_synced_cloud_folder PROPERTIES
+    PASS_REGULAR_EXPRESSION "synced_open_notice_check: OK" TIMEOUT 300)
+
+# MG-1320 (CAP-0034): the register of every consent entry point (tests/resources/privacy/consent-entry-points.json). ac01
+# scans src/ and validates it, ac02 runs planted register defects, ac03 the review rules. Reads only the repository.
+mg_test_program(mg_core_tests consent_entry_points_check core_standalone/consent_entry_points_check.cpp)
+target_link_libraries(consent_entry_points_check PRIVATE mg_core)
+mg_apply_flags(consent_entry_points_check)
+foreach(_mg1320 ac01_enumerate_consent_flows ac02_plant_preselected_consent ac03_independent_review_recorded)
+    string(SUBSTRING "${_mg1320}" 0 4 _mg1320_mode)
+    add_test(NAME backlog.cap_0034.${_mg1320} COMMAND mg_core_tests consent_entry_points_check ${_mg1320_mode} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(backlog.cap_0034.${_mg1320} PROPERTIES PASS_REGULAR_EXPRESSION "consent_entry_points_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-1372 (cap_0086 AC-1): a sent call without reported usage counts at its sent output limit in a bound; the observed
+# count is stored as unknown; an independent figure is compared; a bound reported as the actual count is caught.
+mg_test_program(mg_core_tests unreported_usage_check core_standalone/unreported_usage_check.cpp)
+target_link_libraries(unreported_usage_check PRIVATE mg_core)
+mg_apply_flags(unreported_usage_check)
+add_test(NAME backlog.cap_0086.ac01_measure_unreported_token_usage_limit COMMAND mg_core_tests unreported_usage_check)
+set_tests_properties(backlog.cap_0086.ac01_measure_unreported_token_usage_limit PROPERTIES PASS_REGULAR_EXPRESSION "unreported_usage_check: OK" TIMEOUT 300)
+
+# MG-1374 (cap_0088): a cut-off tool call never changes the song (AC-1); the configured per-role output limit is the one
+# sent and reserved, and the record names each sent limit (AC-2).
+mg_test_program(mg_core_tests role_limits_check core_standalone/role_limits_check.cpp)
+target_link_libraries(role_limits_check PRIVATE mg_core)
+mg_apply_flags(role_limits_check)
+add_test(NAME backlog.cap_0088.ac01_partial_tool_call_never_applied COMMAND mg_core_tests role_limits_check ac01)
+set_tests_properties(backlog.cap_0088.ac01_partial_tool_call_never_applied PROPERTIES PASS_REGULAR_EXPRESSION "role_limits_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0088.ac02_configured_role_limit_sent COMMAND mg_core_tests role_limits_check ac02)
+set_tests_properties(backlog.cap_0088.ac02_configured_role_limit_sent PROPERTIES PASS_REGULAR_EXPRESSION "role_limits_check: OK" TIMEOUT 300)

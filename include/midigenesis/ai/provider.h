@@ -197,6 +197,7 @@ struct StructuredResponse {
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
     // written to a record; with transcripts on it is in the song's encrypted copy.
     std::string refusedText;
+    bool isolationDenied = false;  // MG-4612: the outermost checks denied it; no kept transcript holds its text or tool calls
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

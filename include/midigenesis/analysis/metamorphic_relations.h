@@ -102,6 +102,9 @@ Result<CaseResult<mgl::Document>> respellDocument(const mgl::Document& d, Respel
 Result<CaseResult<mgl::Document>> reorderSections(const mgl::Document& d, const std::vector<int>& perm);  // perm[0] == 0
 
 std::vector<int> invertPermutation(const std::vector<int>& perm);
+// MG-1453: the plan's sections in the order `perm` (out.sections[i] = d.sections[perm[i]]), tempo and metre statements
+// moving with their sections, with no first-section rule. `perm` must be a permutation of the section indices.
+mgl::Document permuteDocumentSections(const mgl::Document& d, const std::vector<int>& perm);
 // Enharmonic twin of one pitch name ("C#4" -> "Db4", Full: "C4" -> "B#3"); empty when it has none.
 std::string respellPitchName(std::string_view name, RespellMode mode);
 // Enharmonic twin of an absolute chord symbol (root and slash bass); empty when it has none or does not parse back

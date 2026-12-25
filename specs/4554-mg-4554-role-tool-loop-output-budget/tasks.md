@@ -36,3 +36,7 @@ MVP: US1 in core. Lands with part M on one gate.
 
 - [ ] T008 Close and reopen the composer session in roleWithLittleBudgetAnswersWithoutTools after the role answers: the stored record keeps tools_withheld and nothing is resent, per US1 KILL / T005 (partial)
 - [ ] T009 Decide with the lead whether the changed fixture of the "token budget refusal mid-loop" row (5 -> 400 tokens) is accepted under SC-002 or the criterion is reworded, per SC-002 (contradicts)
+
+## Gate 4c review (2026-12-25)
+
+- T002, T005, T006, T008, T009 stay open: converge.md 'Open items' names real gaps (no close-and-reopen in the window test, T002 (e) not reachable on the role path, T006 not a byte comparison, SC-002 fixture change awaits the lead's decision); core.role_tool_use and backlog.mg_4554.ac01 passed in gate 4c.

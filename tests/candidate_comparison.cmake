@@ -73,6 +73,12 @@ target_link_libraries(reimport_candidate_check PRIVATE mg_core)
 mg_apply_flags(reimport_candidate_check)
 add_test(NAME core.candidate.reimport_against_origin COMMAND mg_core_tests reimport_candidate_check)
 set_tests_properties(core.candidate.reimport_against_origin PROPERTIES PASS_REGULAR_EXPRESSION "reimport_candidate_check: OK" TIMEOUT 300)
+# MG-1453 (CAP-0133 part 3): a section reorder as a candidate on its own draft branch; the inverse restores plan and SMF bytes.
+mg_test_program(mg_core_tests reorder_candidate_check core_standalone/reorder_candidate_check.cpp)
+target_link_libraries(reorder_candidate_check PRIVATE mg_core)
+mg_apply_flags(reorder_candidate_check)
+add_test(NAME core.candidate.section_reorder_inverse COMMAND mg_core_tests reorder_candidate_check)
+set_tests_properties(core.candidate.section_reorder_inverse PROPERTIES PASS_REGULAR_EXPRESSION "reorder_candidate_check: OK" TIMEOUT 300)
 
 # MG-1456 (CAP-0135): Stage fix for a register band overlap finding stores a compiled plan on its own draft branch that
 # lints clean; the current version stays unchanged (planted plan).

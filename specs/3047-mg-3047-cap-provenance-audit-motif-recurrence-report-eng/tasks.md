@@ -32,7 +32,7 @@
 ## Phase 4: Polish
 
 - [x] T009 Implement `validateRecallLabels` (recomputes labels and counts from each place's `note_ids`) in `src/analysis/hook_recurrence.cpp` and add case `recall_planted` with the four faults to `tests/core_standalone/hook_recurrence_check.cpp`
-- [ ] T010 [P] Regenerate `tests/resources/generated/reference/cli/command-catalog.md` and `cli-reference.md`; run the feature and regression regexes
+- [X] T010 [P] Regenerate `tests/resources/generated/reference/cli/command-catalog.md` and `cli-reference.md`; run the feature and regression regexes (gate 4c review 2026-12-25: command-catalog.md carries the recall option (line 17849); governance.r6_cli_reference_deterministic and governance.r6_cli_reference_complete passed, so both generated files are current; backlog.mg_3047.ac01_exact_and_transformed_apart, backlog.mg_3047.ac01_planted and cli.studio_hook_recurrence passed in gate 4c test-product.log)
 
 ## Dependencies
 

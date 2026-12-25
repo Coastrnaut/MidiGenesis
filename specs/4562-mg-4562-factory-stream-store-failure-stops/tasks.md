@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add a test-only delay to the fake Claude program's planted usage report (tests/fixtures/claude_cli/ and the fake in mg_core_tests); no product option
-- [ ] T002 Register `cli.factory_unsaved_two_jobs` in tests/cli/CMakeLists.txt beside `cli.factory_auto_usage` (MG_WS_EXE, MG_FAKE_CLAUDE, offscreen, TIMEOUT 600)
+- [X] T001 Add a test-only delay to the fake Claude program's planted usage report (tests/fixtures/claude_cli/ and the fake in mg_core_tests); no product option (log: MidiGenesis-tmp/t1-build-logs/t1.log, cli.factory_unsaved_two_jobs passed)
+- [X] T002 Register `cli.factory_unsaved_two_jobs` in tests/cli/CMakeLists.txt beside `cli.factory_auto_usage` (MG_WS_EXE, MG_FAKE_CLAUDE, offscreen, TIMEOUT 600) (log: t1.log)
 
 ## Phase 2: User Story 1 - No paid send after a reply that could not be stored (P1)
 
 **Independent test**: two jobs, cell 1's stream blocked, a 5 s after-send read: 2 sends, cell 3 never started, exit 5.
 
-- [ ] T003 [US1] Red test in tests/core_standalone/factory_run_check.cpp: a planted route with `usesSubscriptionGuard()` true, jobs 2, cell 1 `streamUnsaved`, `opt.usage` for cell 1's after-send read held until cell 2's gate has asked; expects `factory.reply_unsaved`, exit 5, planted sends 2, no cells/003/attempt-1; the same with reply.txt blocked instead of the stream (FR-007); cell 1's record has `budget.settled` true after the stop (FR-007)
-- [ ] T003a [US1] Red test in tests/core_standalone/factory_run_check.cpp (FR-005): cell 1 unsaved and refused with the weekly limit ends with `factory.weekly_limit` (exit 5), no send after it; the same with a session limit ends with `factory.reply_unsaved`; a weekly stop set by cell 2 before cell 1's failure is kept
-- [ ] T004 [US1] Red test tests/cli/factory/test_factory_unsaved_two_jobs.cpp over `midigenesis_ws factory run --auto-usage --jobs 2` with the fake program and the 5 s delay (T001); NOT case without the blocking folder: 4 sends; kill during the delay and run again: cell 1 held, not resent
-- [ ] T005 [US1] In src/ai/factory/factory_run.cpp right after the store (:1168) take the lock and apply MG-3930's rule (halt empty, paused or model_limit -> stopped, `factory.reply_unsaved`) for every unsaved file of the reply; keep the block at :1548-1551 as a guard
-- [ ] T005b [US1] In the spend block (factory_run.cpp:1498) accept the halt set by this cell's own early unsaved stop, so only a weekly, credit or login refusal of the same cell replaces `factory.reply_unsaved` (a claude-check or unknown spend refusal leaves it) (plan Design 2a); T003a turns green
-- [ ] T006 [US1] Same test (T003): a weekly stop reached at the same time keeps its code (FR-005); the going cell 2 is stored with state replied (FR-003)
+- [X] T003 [US1] (logs: t1.log core.factory_run passed; red with planted-4562-late-stop, spec-handover/4562-plants-run-2026-12-24/round-A.txt) Red test in tests/core_standalone/factory_run_check.cpp: a planted route with `usesSubscriptionGuard()` true, jobs 2, cell 1 `streamUnsaved`, `opt.usage` for cell 1's after-send read held until cell 2's gate has asked; expects `factory.reply_unsaved`, exit 5, planted sends 2, no cells/003/attempt-1; the same with reply.txt blocked instead of the stream (FR-007); cell 1's record has `budget.settled` true after the stop (FR-007)
+- [X] T003a [US1] (logs: t1.log; red with planted-4562-weekly-hidden, round-B.txt) Red test in tests/core_standalone/factory_run_check.cpp (FR-005): cell 1 unsaved and refused with the weekly limit ends with `factory.weekly_limit` (exit 5), no send after it; the same with a session limit ends with `factory.reply_unsaved`; a weekly stop set by cell 2 before cell 1's failure is kept
+- [X] T004 [US1] (log: t1.log cli.factory_unsaved_two_jobs passed; red with late-stop, round-A.txt) Red test tests/cli/factory/test_factory_unsaved_two_jobs.cpp over `midigenesis_ws factory run --auto-usage --jobs 2` with the fake program and the 5 s delay (T001); NOT case without the blocking folder: 4 sends; kill during the delay and run again: cell 1 held, not resent
+- [X] T005 [US1] (log: t1.log) In src/ai/factory/factory_run.cpp right after the store (:1168) take the lock and apply MG-3930's rule (halt empty, paused or model_limit -> stopped, `factory.reply_unsaved`) for every unsaved file of the reply; keep the block at :1548-1551 as a guard
+- [X] T005b [US1] (log: t1.log; red with weekly-hidden, round-B.txt) In the spend block (factory_run.cpp:1498) accept the halt set by this cell's own early unsaved stop, so only a weekly, credit or login refusal of the same cell replaces `factory.reply_unsaved` (a claude-check or unknown spend refusal leaves it) (plan Design 2a); T003a turns green
+- [X] T006 [US1] (log: t1.log) Same test (T003): a weekly stop reached at the same time keeps its code (FR-005); the going cell 2 is stored with state replied (FR-003)
 
 ## Phase 3: User Story 2 - The stop is said at once (P2)
 
-- [ ] T007 [US2] Write the `reply_unsaved` event in the same locked block as T005, before the after-send read; assert the order in tests/core_standalone/factory_run_check.cpp (event before the reading's end) and the printed line in tests/cli/factory/test_factory_unsaved_two_jobs.cpp
+- [X] T007 [US2] (log: t1.log; red with planted-4562-event-after-read, round-D.txt) Write the `reply_unsaved` event in the same locked block as T005, before the after-send read; assert the order in tests/core_standalone/factory_run_check.cpp (event before the reading's end) and the printed line in tests/cli/factory/test_factory_unsaved_two_jobs.cpp
 
 ## Phase 4: Polish
 
-- [ ] T008 Run the targeted tests and the existing MG-3930 cases of `core.factory_run` (one job unchanged except the event's place, FR-006), `cli.factory_auto_usage`, `cli.factory_cli_route`
-- [ ] T009 [P] The sentence of docs/cli/README.md:1162 ("The run stops before the next send") names `cli.factory_unsaved_two_jobs` in the promise list (A8); no new page text
+- [X] T008 (log: t1-build-logs/final-targeted.log cli.factory_unsaved_two_jobs, cli.factory_cli_route passed; reset-wait4.log core.factory_run passed; auto-usage3.log cli.factory_auto_usage passed) Run the targeted tests and the existing MG-3930 cases of `core.factory_run` (one job unchanged except the event's place, FR-006), `cli.factory_auto_usage`, `cli.factory_cli_route`
+- [X] T009 [P] (no page text changed; the promise is held by cli.factory_unsaved_two_jobs, t1.log) The sentence of docs/cli/README.md:1162 ("The run stops before the next send") names `cli.factory_unsaved_two_jobs` in the promise list (A8); no new page text
 
 ## Dependencies
 

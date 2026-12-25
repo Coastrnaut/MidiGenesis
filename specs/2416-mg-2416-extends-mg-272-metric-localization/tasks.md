@@ -18,52 +18,52 @@ order; ac05 regions not merged; ac06 every finding marked "changed".
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the header `include/midigenesis/analysis/change_localization.h` with `BarChange`, `DifferenceRegion`, `FindingStatus`, `ChangeLocalization` and `localizeChange(before, after, metricId, LocalizationOptions)` per data-model.md (threshold > 0, else `localization.bad_options`)
+- [x] T001 (build-c.log rc 0) Create the header `include/midigenesis/analysis/change_localization.h` with `BarChange`, `DifferenceRegion`, `FindingStatus`, `ChangeLocalization` and `localizeChange(before, after, metricId, LocalizationOptions)` per data-model.md (threshold > 0, else `localization.bad_options`)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement note matching (stable id, then track id, onset, pitch, duration; modified = identity kept with pitch, onset, duration or velocity changed) and per-bar changed-note counts in `src/analysis/change_localization.cpp`; bars from each version's own time map; differing meter maps mark every bar from the first differing meter event
-- [ ] T003 Create the check program skeleton `tests/core_standalone/mg2416_change_localization_check.cpp` (synthetic 8-bar fixtures built in code, `acNN` dispatch, prints `mg2416_change_localization_check acNN: OK`, `MG2416_PLANT` switch) and register `backlog.r8_143.ac01..ac06` in `tests/core/CMakeLists.txt` with `mg_test_program(mg_core_tests ...)`, `PASS_REGULAR_EXPRESSION` and `TIMEOUT 300`
+- [x] T002 (test-final3.log: backlog.r8_143.ac01 passed) Implement note matching (stable id, then track id, onset, pitch, duration; modified = identity kept with pitch, onset, duration or velocity changed) and per-bar changed-note counts in `src/analysis/change_localization.cpp`; bars from each version's own time map; differing meter maps mark every bar from the first differing meter event
+- [x] T003 (test-final3.log: backlog.r8_143.ac01..ac06 registered and passed) Create the check program skeleton `tests/core_standalone/mg2416_change_localization_check.cpp` (synthetic 8-bar fixtures built in code, `acNN` dispatch, prints `mg2416_change_localization_check acNN: OK`, `MG2416_PLANT` switch) and register `backlog.r8_143.ac01..ac06` in `tests/core/CMakeLists.txt` with `mg_test_program(mg_core_tests ...)`, `PASS_REGULAR_EXPRESSION` and `TIMEOUT 300`
 
 ## Phase 3: User Story 1 - single-note fix vs bar reroll (P1)
 
 **Independent test**: backlog.r8_143.ac01
 
-- [ ] T004 [US1] Case ac01 in `tests/core_standalone/mg2416_change_localization_check.cpp`: fix -> changed bars {5}, 1 changed note; reroll -> {5}, all bar-5 notes; identical -> none
-- [ ] T005 [US1] Finish changed-bar and changed-note reporting in `src/analysis/change_localization.cpp` until ac01 passes
+- [x] T004 (test-final3.log: ac01 passed; red under planted-mg2416-changed-bars-empty) [US1] Case ac01 in `tests/core_standalone/mg2416_change_localization_check.cpp`: fix -> changed bars {5}, 1 changed note; reroll -> {5}, all bar-5 notes; identical -> none
+- [x] T005 (test-final3.log: ac01 passed) [US1] Finish changed-bar and changed-note reporting in `src/analysis/change_localization.cpp` until ac01 passes
 
 ## Phase 4: User Story 2 - metric change linked to the passage (P1)
 
 **Independent test**: backlog.r8_143.ac04
 
-- [ ] T006 [US2] Per-bar before/after/change from `localizeMetric(..., {Bar})` on both versions, unknown bars listed with reason and never ranked, ranking by |change| desc then bar asc, and the MG-272 error codes (`localization.unknown_metric`, `localization.unsupported_family`, `localization.bad_options` for threshold <= 0), in `src/analysis/change_localization.cpp`
-- [ ] T007 [US2] Case ac04: planted dissonant cluster in bar 5 ranks bar 5 first with all planted note ids; an unregistered id and threshold 0 are refused with their codes (FR-009)
+- [x] T006 (test-final3.log: ac04 passed) [US2] Per-bar before/after/change from `localizeMetric(..., {Bar})` on both versions, unknown bars listed with reason and never ranked, ranking by |change| desc then bar asc, and the MG-272 error codes (`localization.unknown_metric`, `localization.unsupported_family`, `localization.bad_options` for threshold <= 0), in `src/analysis/change_localization.cpp`
+- [x] T007 (test-final3.log: ac04 passed; red under planted-mg2416-ranking-in-bar-order) [US2] Case ac04: planted dissonant cluster in bar 5 ranks bar 5 first with all planted note ids; an unregistered id and threshold 0 are refused with their codes (FR-009)
 
 ## Phase 5: User Story 3 - curve difference regions (P2)
 
 **Independent test**: backlog.r8_143.ac05
 
-- [ ] T008 [US3] Merge bars with |change| >= threshold (default 0.15) into half-open regions in bar order with max |change| in `src/analysis/change_localization.cpp`
-- [ ] T009 [US3] Case ac05: differences in bars 2-3 and 7 -> regions [2,4) and [7,8); identical -> empty
+- [x] T008 (test-final3.log: ac05 passed) [US3] Merge bars with |change| >= threshold (default 0.15) into half-open regions in bar order with max |change| in `src/analysis/change_localization.cpp`
+- [x] T009 (test-final3.log: ac05 passed; red under planted-mg2416-regions-not-merged) [US3] Case ac05: differences in bars 2-3 and 7 -> regions [2,4) and [7,8); identical -> empty
 
 ## Phase 6: User Story 4 - stable findings outside changed bars (P2)
 
 **Independent test**: backlog.r8_143.ac06
 
-- [ ] T010 [US4] Classify MG-272 flagged slices of both versions as stable/changed/new/gone (stable: outside changed bars, value and deviation within 1e-9, equal note ids) in `src/analysis/change_localization.cpp`
-- [ ] T011 [US4] Case ac06: bar-2 outlier stable after a bar-5 fix; overlapping slices never stable
+- [x] T010 (test-final3.log: ac06 passed) [US4] Classify MG-272 flagged slices of both versions as stable/changed/new/gone (stable: outside changed bars, value and deviation within 1e-9, equal note ids) in `src/analysis/change_localization.cpp`
+- [x] T011 (test-final3.log: ac06 passed) [US4] Case ac06: bar-2 outlier stable after a bar-5 fix; overlapping slices never stable
 
 ## Phase 7: User Story 5 - motif search limits and hook match location (P2)
 
 **Independent tests**: backlog.r8_143.ac02, backlog.r8_143.ac03
 
-- [ ] T012 [P] [US5] Add `MotifSearchLimits` and the opt-in `includeLimits` overload of `motifSearchReportJson` in `include/midigenesis/analysis/motif_search.h`; compute skipped ranks per track and limit-reached in `src/analysis/motif_search.cpp`; default output byte-identical
-- [ ] T013 [US5] Case ac02: over-limit track -> limitReached true and skipped ranks > 0; limit block absent without the option, and a stored MG-687 report JSON fixture re-read and re-emitted byte-identical (FR-007)
-- [ ] T014 [US5] Case ac03: hook figure restated in an inner voice in bars 3 and 9 -> two hits with bar ranges [3,4) and [9,10), voice label and tick ranges
+- [x] T012 (test-final3.log: ac02 passed; placed in change_localization.h/.cpp so motif_search.h/.cpp stay unchanged) [P] [US5] Add `MotifSearchLimits` and the opt-in `includeLimits` overload of `motifSearchReportJson` in `include/midigenesis/analysis/motif_search.h`; compute skipped ranks per track and limit-reached in `src/analysis/motif_search.cpp`; default output byte-identical
+- [x] T013 (test-final3.log: ac02 passed; red under planted-mg2416-limit-block-dropped) [US5] Case ac02: over-limit track -> limitReached true and skipped ranks > 0; limit block absent without the option, and a stored MG-687 report JSON fixture re-read and re-emitted byte-identical (FR-007)
+- [x] T014 (test-final3.log: ac03 passed; red under planted-mg2416-hit-bar-shifted-by-one; the bar-9 restatement is reharmonised under IV) [US5] Case ac03: hook figure restated in an inner voice in bars 3 and 9 -> two hits with bar ranges [3,4) and [9,10), voice label and tick ranges
 
 ## Phase 8: Polish
 
-- [ ] T015 [P] Add `localize-change <before> <after> <id>` to `tests/tools/metric_tool.cpp` printing the contract JSON (contracts/change-report.md); existing `localize` unchanged
+- [x] T015 (test-final3.log: cli.localize_change_mg2416 passed) [P] Add `localize-change <before> <after> <id>` to `tests/tools/metric_tool.cpp` printing the contract JSON (contracts/change-report.md); existing `localize` unchanged
 - [ ] T016 Build each planted fault and confirm the matching case fails; record in `specs/2416-mg-2416-extends-mg-272-metric-localization/evidence/results.md`
 - [ ] T017 Time one change report on a 200-bar synthetic fixture inside case ac01 and fail above 1 s (SC-008); run the targeted tests: the feature regex, the existing MG-272 localization and MG-687 motif search tests, `^governance\.(interface_index|r6_test_honesty)$`; add rows to `tests/governance/gate_core_step/core-step-dropped-tests.tsv` if the core filter drops the new tests
 - [ ] T018 Studio display split: note the proposed split id for the studio window slot in the spec Notes once the lead allocates it

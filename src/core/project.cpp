@@ -242,6 +242,7 @@ void UndoHistory::push(const Composition& c, std::string label) {
 void UndoHistory::dropOldest() {
     bytes_ -= states_.front().bytes;
     states_.erase(states_.begin());
+    ++dropped_;  // MG-4465
     if (cursor_ > 0) --cursor_;
 }
 void UndoHistory::enforceCap() {

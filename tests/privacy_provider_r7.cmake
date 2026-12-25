@@ -9,6 +9,13 @@ mg_apply_flags(mg2355_retention_role_check)
 add_test(NAME backlog.r8_082.ac01 COMMAND mg_core_tests mg2355_retention_role_check)
 set_tests_properties(backlog.r8_082.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2355_retention_role_check: OK" TIMEOUT 300)
 
+# MG-1311a (CAP-0025 AC-1): after Continue offline each candidate of the task is marked kept (provider) or new (offline).
+mg_test_program(mg_core_tests mg1311_continuation_marks_check core_standalone/mg1311_continuation_marks_check.cpp)
+target_link_libraries(mg1311_continuation_marks_check PRIVATE mg_core)
+mg_apply_flags(mg1311_continuation_marks_check)
+add_test(NAME backlog.cap_0025.ac01_mark_retained_new_part_offline_conti COMMAND mg_core_tests mg1311_continuation_marks_check)
+set_tests_properties(backlog.cap_0025.ac01_mark_retained_new_part_offline_conti PROPERTIES PASS_REGULAR_EXPRESSION "mg1311_continuation_marks_check: OK" TIMEOUT 300)
+
 # MG-2579 (extends MG-589) backlog.r8_306.ac01/ac02: the routed run record names the server that received the brief beside the
 # requested instance id (instance) and keeps the model id the answer returned as reported (returned).
 mg_test_program(mg_core_tests mg2579_run_record_check ai/privacy/mg2579_run_record_check.cpp)
@@ -60,6 +67,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     add_test(NAME backlog.r8_027.ac01 COMMAND mg_studio_tests mg2300_play_fallback_reason)
     set_tests_properties(backlog.r8_027.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    # MG-1310 (CAP-0024 AC-1): after "Delete words" and a close, the deleted request's words are only in the song's stored
+    # drafts (byte scan of the database and its write-ahead log); a planted UI-only delete must be caught.
+    mg_test_program(mg_studio_tests mg1310_erase_bytes "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg1310_erase_bytes_test.cpp")
+    target_link_libraries(mg1310_erase_bytes PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Sql)
+    set_target_properties(mg1310_erase_bytes PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg1310_erase_bytes)
+    add_test(NAME backlog.cap_0024.ac01_erased_words_absent_db_wal COMMAND mg_studio_tests mg1310_erase_bytes)
+    set_tests_properties(backlog.cap_0024.ac01_erased_words_absent_db_wal PROPERTIES PASS_REGULAR_EXPRESSION "mg1310_erase_bytes: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-2562 (extends MG-545) backlog.r8_289.ac01: panning a dense chord passage (real wheel events, real paint path) stays
     # within the 100 ms budget at p95; writes mg2562_pan_dense_chord.json into the working folder. RUN_SERIAL: it times.
@@ -201,3 +218,12 @@ foreach(_never_cut IN ITEMS whole refused verbs budgets later records)
     add_test(NAME core.never_cut.${_never_cut} COMMAND mg_core_tests never_cut_check ${_never_cut})
     set_tests_properties(core.never_cut.${_never_cut} PROPERTIES PASS_REGULAR_EXPRESSION "never_cut_check ${_never_cut}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1367 AC-2 (CAP-0081): no timing or allowance words in the requests of the plan, long plan and sentence brief paths
+# (whole words elapsed, remaining, allowance); a planted builder is caught at its place.
+mg_test_program(mg_core_tests mg1367_timing_terms_check "${CMAKE_CURRENT_SOURCE_DIR}/ai/privacy/mg1367_timing_terms_check.cpp")
+target_link_libraries(mg1367_timing_terms_check PRIVATE mg_core)
+mg_apply_flags(mg1367_timing_terms_check)
+add_test(NAME backlog.cap_0081.ac02_keep_timing_allowance_out_request COMMAND mg_core_tests mg1367_timing_terms_check)
+set_tests_properties(backlog.cap_0081.ac02_keep_timing_allowance_out_request PROPERTIES PASS_REGULAR_EXPRESSION "mg1367_timing_terms_check: OK"
+    TIMEOUT 300)

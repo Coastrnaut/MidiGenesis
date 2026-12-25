@@ -49,3 +49,8 @@ MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 s
 ## Phase 7: Convergence
 
 - [ ] T014 Show the consent statement in the window before the local offer dialog (today the local offer opens first and the consent text sits in the Connect Claude dialog), so the walked order matches connectFlowSteps; the statement is new person-visible text and needs owner wording, per FR-004/US2-AC1/SC-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T010-T013 open: checkSavedModelOnReopen, nextStepModel, connectFlowSteps and applyReopenAnswer have no product caller and no gate test through a product entry point.
+- Closed on feat/mg-2576-retired-model after this review: T010-T013 are built and tested through the studio (see their notes above); T014 stays open.

@@ -3,6 +3,7 @@
 // double in memory that takes anything and counts its writes; the clipboard and the model list are scripted; nothing is
 // sent. Synthetic values only.
 #include "mg_test_main.h"
+#include <QTimeZone>
 #include <QApplication>
 #include <QDoubleSpinBox>
 #include <QFile>
@@ -106,6 +107,7 @@ private slots:
     void modelsPanel();
     void connectDialog();
     void keysPanel();
+    void keysPanelSaysWhatGoverns();
     void storedValueIsNamed();
 };
 
@@ -219,6 +221,59 @@ void ClaudeKeyRoutesCheck::keysPanel() {
         QVERIFY(store->items == items);
         QCOMPARE(bytesOf(ledger), before);
     }
+}
+
+// MG-4535: the Claude keys window says which sends the ring governs (the lanes that use it) and that the studio's own sends use
+// the Claude account key and the budget in Provider studio > Cost and budget; a past stop date is "stopped since", a coming one
+// "stops at"; an empty ring governs nothing. Closing and opening the window again gives the same text and changes nothing.
+void ClaudeKeyRoutesCheck::keysPanelSaysWhatGoverns() {
+    QTemporaryDir d;
+    const QString ledger = d.filePath("keyring-ledger.json");
+    auto store = std::make_shared<CountingStore>();
+    auto vault = std::make_shared<qt::CredentialKeyVault>(store);
+    const QString studio = QStringLiteral("The studio's own sends use the Claude account key and the budget in Provider studio > Cost and budget.");
+    const QDateTime before = QDateTime(QDate(2026, 12, 1), QTime(12, 0), QTimeZone::utc());
+    const QDateTime after = QDateTime(QDate(2026, 12, 24), QTime(12, 0), QTimeZone::utc());
+    {
+        KeysPanel empty(vault, ledger, [] { return QString(); }, nullptr, [&] { return after; });
+        empty.refresh();
+        QVERIFY2(empty.summaryText().contains("The key ring is empty and governs no sends.") && empty.summaryText().contains(studio),
+                 qPrintable(empty.summaryText()));
+        QVERIFY(!empty.summaryText().contains("stops at"));
+    }
+    QString clip = kOld;
+    {
+        KeysPanel panel(vault, ledger, [&] { return clip; }, nullptr, [&] { return after; });
+        type(panel, "keysLabel", "k1");
+        press(panel, "keysAdd");
+        clip = kNew;
+        type(panel, "keysLabel", "k2");
+        press(panel, "keysAdd");
+    }
+    QCOMPARE(store->writes, 2);
+    const QByteArray ledgerBytes = bytesOf(ledger);
+    const auto items = store->items;
+    QString shown;
+    for (int open = 0; open < 2; ++open) {  // close and open again: the same text, nothing changed
+        KeysPanel past(vault, ledger, [] { return QString(); }, nullptr, [&] { return after; });
+        past.refresh();
+        const QString t = past.summaryText();
+        QVERIFY2(t.startsWith("Key ring (for the lanes that use it): combined cap") && t.contains("Active key: k1.") &&
+                     t.contains(QStringLiteral("Paid dispatch through the ring stopped since %1.").arg(QString::fromLatin1(ai::kKeyRingHardStopText))) &&
+                     t.endsWith(studio),
+                 qPrintable(t));
+        QVERIFY2(!t.contains("Paid dispatch stops at") && !t.contains("stops at"), qPrintable(t));
+        if (open == 1) QCOMPARE(t, shown);
+        shown = t;
+    }
+    KeysPanel coming(vault, ledger, [] { return QString(); }, nullptr, [&] { return before; });
+    coming.refresh();
+    QVERIFY2(coming.summaryText().contains(QStringLiteral("Paid dispatch through the ring stops at %1.").arg(QString::fromLatin1(ai::kKeyRingHardStopText))) &&
+                 coming.summaryText().endsWith(studio),
+             qPrintable(coming.summaryText()));
+    QCOMPARE(bytesOf(ledger), ledgerBytes);
+    QVERIFY(store->items == items);
+    QCOMPARE(store->writes, 2);
 }
 
 // US2: a wrong value stored by an older version is named before a request, on each of the three places that speak of it.

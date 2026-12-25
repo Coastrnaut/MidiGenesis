@@ -12,7 +12,7 @@
 
 ## Phase 2: Deferred
 
-- [ ] T008 A route for the scoped merge (window or MCP): request to the window lane
+- [x] T008 A route for the scoped merge (window or MCP): request to the window lane (gate 4c review 2026-12-25: the request is held by MG-3969 (specs/3969-mg-3969-rhythm-guide-scoped-merge-route) in the ledger, per the lead ruling of 2026-12-22 recorded in MG-3496's notes)
   (Moved, not done. Lead ruling 2026-12-22: AC-3 moves with T008 to feature rhythm-guide-scoped-merge-route, because no
   product route calls the merge yet.)
-- [ ] T009 Run the tests in the owner's final test run
+- [x] T009 Run the tests in the owner's final test run (gate 4c review 2026-12-25: core.rhythm_guide_clauses_{delay,budget,merge,apart,regions,lag}, core.rhythm_guide and cli.beat_feel passed in gate 4c test-product.log)

@@ -119,8 +119,9 @@ public:
     bool dirty() const;
     QString path() const { return path_; }
     // Forgets the file path so the next Save asks for a location. MG-4457: loadSong(), and undo() and redo() to another song,
-    // do it themselves.
-    void detachPath() { path_.clear(); }
+    // do it themselves. MG-4465: it also remembers the shown undo step as the file boundary: an undo or redo that crosses it
+    // forgets the file again, and the file never comes back by itself (only Save As or Open set it).
+    void detachPath();
     // The compose request that generated the composition (stored like the CLI in metadata["request"], so it
     // survives save/load and undo). Empty for hand-made or imported material.
     std::optional<gen::ComposeRequest> composeRequest() const;
@@ -533,6 +534,8 @@ private:
     std::map<int, std::shared_ptr<ClassicMarks>> classicMarks_;  // by song_
     Composition comp_;
     UndoHistory history_{200};
+    std::optional<std::uint64_t> fileBoundary_;  // MG-4465: history position of a composer session's first approval
+    void dropFileAtBoundary(std::uint64_t before);
     QString path_, journalPath_;
     bool dirty_ = false;
     bool offThreadAllowed_ = true;  // MG-547

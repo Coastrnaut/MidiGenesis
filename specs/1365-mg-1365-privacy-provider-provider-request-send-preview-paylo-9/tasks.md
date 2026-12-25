@@ -30,14 +30,14 @@
 ## Phase 4: User Story 2 - local reading first (P2)
 
 - [ ] T007 [P] [US2] Add case `local_share` to `tests/core/test_proof_e_flow.cpp`: the sentence "funk at 104 bpm in E minor with a slap bass" through a scripted interpreter writes one `mg.local_share/1` line with explicit_fields, total_fields (= `briefFields().size()`), sentence_chars and share, before the send; a sentence with nothing readable gives share 0; PF-3.
-- [ ] T008 [US2] In `src/orchestration/sentence_song.cpp` `prepareBrief`, call `br::localBrief(sentence)` first and fill `PreparedSend::localShare` (new optional member in the header of sentence_song); `localBrief` errors (other than `brief.sentence`) give share 0, not a refusal.
-- [ ] T009 [US2] In `sendBrief`, refuse `proof_e.no_local_read` when `localShare` is absent; write the `mg.local_share/1` line (counts only, "No words") beside the run's send records before `sendOnce`.
+- [x] T008 [US2] In `src/orchestration/sentence_song.cpp` `prepareBrief`, call `br::localBrief(sentence)` first and fill `PreparedSend::localShare` (new optional member in the header of sentence_song); `localBrief` errors (other than `brief.sentence`) give share 0, not a refusal.
+- [x] T009 [US2] In `sendBrief`, refuse `proof_e.no_local_read` when `localShare` is absent; write the `mg.local_share/1` line (counts only, "No words") beside the run's send records before `sendOnce`.
 - [ ] T010 [US2] Register `backlog.cap_0079.ac02_process_free_text_locally_before_clo` (`mg_core_tests proof_e_flow_check` with the fixture dir and the case name) in `tests/core/CMakeLists.txt` next to `core.proof_e_flow`.
 
 ## Phase 5: User Story 3 - budgeted role calls (P2)
 
 - [ ] T011 [P] [US3] Add case `role_output_budget` to `tests/ai/scope/content_scope_check.cpp`: role run with `output_budget` 600 and `min_tool_tokens` 200 against a recording scripted provider reporting usage; every request's maxTokens <= what is left; tools withheld once less than 200 is left; no truncated tool call runs; without the parameter the recorded requests equal today's bytes; PF-4.
-- [ ] T012 [US3] In `src/mcp/studio/studio_roles.cpp` read `output_budget` ("0 or 1..65536", refusal `studio.usage.output_budget`) and `min_tool_tokens` ("1..65536, default 128") and set `opts.outputBudgetTokens` / `opts.minToolCallTokens` only when the budget is non-zero.
+- [x] T012 [US3] In `src/mcp/studio/studio_roles.cpp` read `output_budget` ("0 or 1..65536", refusal `studio.usage.output_budget`) and `min_tool_tokens` ("1..65536, default 128") and set `opts.outputBudgetTokens` / `opts.minToolCallTokens` only when the budget is non-zero.
 - [ ] T013 [US3] Register `backlog.cap_0079.ac03_set_role_call_token_limit_budget` running the T011 case, next to the existing registration of `content_scope_check` in `tests/ai/scope/scope.cmake:4-5`.
 
 ## Phase 6: Polish

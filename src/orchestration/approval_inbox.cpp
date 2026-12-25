@@ -444,6 +444,12 @@ std::string ReplacementPreview::text() const {
 Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxItem& item, const TaskActor& actor) {
     if (actor.kind != TaskActorKind::User)
         return fail("orch.inbox.not_permitted", "only the person asks for a replacement preview");
+    return recheckOnHead(item);
+}
+
+// MG-2013 (shared re-check, MG-2010 T004 shape): the body of previewReplacement after its actor check, so the person's
+// preview and the system rebase replay a stale candidate the same way. Decides and approves nothing.
+Result<ReplacementPreview> ApprovalInboxActions::recheckOnHead(const InboxItem& item) {
     if (item.kind != InboxItemKind::Patch || !item.task)
         return fail("orch.inbox.not_stale", "only a waiting candidate can be carried onto a newer version");
     auto fresh = buildApprovalInbox(*song_, *sessions_);
@@ -483,6 +489,19 @@ Result<ReplacementPreview> ApprovalInboxActions::previewReplacement(const InboxI
         if (p.reasons.empty()) p.reasons.push_back({"recheck", "the candidate could not be replayed"});
     }
     return p;
+}
+
+Result<std::vector<ReplacementPreview>> ApprovalInboxActions::rebaseWaiting() {
+    auto inbox = buildApprovalInbox(*song_, *sessions_);
+    if (!inbox.ok()) return inbox.error();
+    std::vector<ReplacementPreview> out;
+    for (const auto& item : inbox.value().items) {
+        if (item.kind != InboxItemKind::Patch || !item.stale || !item.replacedBy.empty()) continue;
+        auto p = recheckOnHead(item);
+        if (!p.ok()) return p.error();
+        out.push_back(std::move(p).take());
+    }
+    return out;
 }
 
 std::string InboxStaging::text() const {
