@@ -10,7 +10,7 @@
 **Agent scope**: mock providers and planted records only; zero outbound connections; no paid run, no `claude`, no live
 model call. Paid runs and the comparison with the provider's usage page are operator-run and not tasks here.
 
-**Split marker**: tasks marked **[part 2]** belong to the proposed split id (AC-2 per-key reconciliation, AC-5 one
+**Split marker**: tasks marked **[part 2]** (T020-T025) are split out to **MG-4744** and are built there, not here (AC-2 per-key reconciliation, AC-5 one
 worst case and charge rule in both decorators); all other tasks are MG-1337 part 1.
 
 **New test names**: `backlog.cap_0051.ac01_usage_per_attempted_task`, `backlog.cap_0051.ac02_multikey_totals_match_receipts`,
@@ -41,17 +41,17 @@ worst case and charge rule in both decorators); all other tasks are MG-1337 part
 
 - [X] T011 [US1] Add `BudgetedProvider::setSpendRecorder(SpendRecorder)` to include/midigenesis/ai/budget.h and call it at the end of `BudgetedProvider::recordResult` in src/ai/keys/budget.cpp with request, model, retry index, response, `sent` flag and the worst case from `spendWorstCaseMicros`; a recorder error marks the budget so the next `send` is refused with `spend_records.write_failed` (nothing sent)
 - [X] T012 [US1] Add `ProviderChainOptions::spendRecorder` to include/midigenesis/qt/provider_factory.h and pass it to the budget layer next to `setAccountLabel` in src/qt/provider_factory.cpp (around line 402)
-- [X] T013 [US1] Write sub-case `ac03` in tests/core_standalone/spend_record_check.cpp: usage exactly on and one token past a micro-USD boundary, a 0 and an absent cache-write count; amounts equal the answer key after a write/read round trip; plants: a double-rounding pricer and an absent-as-0 reader are both caught
-- [X] T014 [US1] Write sub-case `ac04`: one cache write and one cache read at the same base price give separate billed, booked, uncached-equivalent and write count; plant: read count substituted for write count is caught
-- [X] T015 [US1] Write sub-case `ac06`: a fresh and a cached request with the same counts give the same uncached-equivalent; plant: a reference that applies the cache discount is caught
-- [X] T016 [US1] Write sub-case `ac08`: replay records with missing, endpoint-reported and locally estimated fields; only endpoint values carry `reported`; plant: an estimate labelled `reported` is caught
+- [ ] T013 [US1] Write sub-case `ac03` in tests/core_standalone/spend_record_check.cpp: usage exactly on and one token past a micro-USD boundary, a 0 and an absent cache-write count; amounts equal the answer key after a write/read round trip; plants: a double-rounding pricer and an absent-as-0 reader are both caught
+- [ ] T014 [US1] Write sub-case `ac04`: one cache write and one cache read at the same base price give separate billed, booked, uncached-equivalent and write count; plant: read count substituted for write count is caught
+- [ ] T015 [US1] Write sub-case `ac06`: a fresh and a cached request with the same counts give the same uncached-equivalent; plant: a reference that applies the cache discount is caught
+- [ ] T016 [US1] Write sub-case `ac08`: replay records with missing, endpoint-reported and locally estimated fields; only endpoint values carry `reported`; plant: an estimate labelled `reported` is caught
 
 ## Phase 4: User Story 2 - usage per attempted task (P1)
 
 **Independent test**: `ac01`, `ac07` pass.
 
 - [X] T017 [US2] Implement `spendByTask(records)` in src/ai/keys/spend_record.cpp per data-model TaskSummary (every task with a record counts as attempted, refused included; per-task figures as `{total, denominator, quotient_half_up}`)
-- [X] T018 [US2] Write sub-case `ac01`: three tasks with 1, 2 and 4 mock calls, one refused; all three listed with call counts; plant: a summariser that drops failed tasks is caught and the missing task named
+- [ ] T018 [US2] Write sub-case `ac01`: three tasks with 1, 2 and 4 mock calls, one refused; all three listed with call counts; plant: a summariser that drops failed tasks is caught and the missing task named
 - [X] T019 [US2] Write sub-case `ac07`: fixed usage over 3 and over 4 attempted tasks gives total/3 and total/4 with the denominator printed; plant: a fixed denominator is caught
 
 ## Phase 5: User Story 3 - key totals agree with receipts (P2) [part 2]

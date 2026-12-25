@@ -110,7 +110,9 @@ through the audited Claude route; read the record.
 - **FR-003**: The audit record MUST persist them as optional fields `connect_ms` and `first_byte_ms` beside `latency_ms`,
   written only when measured, numbers only.
 - **FR-004**: Records of calls that never reached the network, and older records, MUST stay byte-identical to the
-  predecessor (no new field appears).
+  predecessor (no new field appears). The older-audit check compares the second write with the first, not with the fixture
+  file: the first write already adds the long-standing defaults of earlier features. That no new field appears is checked by
+  name.
 - **FR-005**: The figures MUST satisfy 0 <= connect_ms <= first_byte_ms <= latency_ms; the key lookup stays out of all
   three (MG-1356 rule kept).
 - **FR-006**: The documented list of optional audit record fields MUST include the two new fields.

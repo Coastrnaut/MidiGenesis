@@ -39,7 +39,7 @@ ledger area, no common file or name).
 - [X] T012 Add the row `backlog.cap_0041.ac01_whole_song_hatching_crossing_notes<TAB>same test, same sources, runs in test-release<TAB>yes` to tests/governance/gate_core_step/core-step-dropped-tests.tsv in sorted position (as the cap_0010 rows)
 - [X] T013 Add a reviewed entry (id `whole-song-crossing-mg1327`, programs `whole_song_crossing_check`, reason: Qt-free bench with an independent geometric reference and a start-only culling plant that must fail) to tests/r6/end_user_paths/honesty-reasons.json; check with `mg_repo_check test-honesty` ("test honesty: OK")
 - [X] T014 Confirm no interface-index change (no CLI, MCP, schema literal or studio action); run the interface index with `-DMODE=check` ("0 defects")
-- [X] T015 Build `whole_song_crossing_check whole_song_bench_check` through the build token and run the regex above through the test token; the MG-1296 rows must still pass; record results in RESUME.md
+- [ ] T015 Build `whole_song_crossing_check whole_song_bench_check` through the build token and run the regex above through the test token; the MG-1296 rows must still pass; record results in RESUME.md
 
 ## Dependencies
 

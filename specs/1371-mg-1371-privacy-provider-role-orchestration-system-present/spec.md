@@ -58,12 +58,12 @@ The notice is off by default. With it off, every request, request hash, journal 
 
 ### Functional Requirements
 
-- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left, counting the request that carries the notice, counted within the conversation's call limit (the final no-tools turn is not counted).
+- **FR-001**: With the budget notice on, every follow-up request of a tool conversation MUST state the provider calls left, counting the request that carries the notice, counted within the conversation's call limit (the final no-tools turn is not counted). A request that answers a pause (`pause_turn`) adds no user turn, so it states nothing new; the paused call counts in the next notice.
 - **FR-002**: When an output budget is set, the notice MUST also state the output tokens left, computed from the reported usage so far. When usage was not reported, it says the number is unknown.
 - **FR-003**: The numbers MUST count down from turn to turn; a fixed starting figure is a failure.
 - **FR-004**: The notice MUST be added only to the newest user turn, after the tool results. It is never added to the first request, the final no-tools turn, the system prompt or the declared song-context turn.
 - **FR-005**: The notice MUST contain only call and token counts and the word "left". It contains no time, date, duration or money term.
-- **FR-006**: The notice MUST be off by default. With it off, requests, hashes, journals and stored runs are byte-identical; a journal saved before this feature replays unchanged.
+- **FR-006**: The notice MUST be off by default: it is a function that the caller gives, which turns the counts into the text; the product gives none until the owner has agreed the sentence. With it off, requests, hashes, journals and stored runs are byte-identical; a journal saved before this feature replays unchanged.
 - **FR-007**: Tests use scripted providers only, with no network and no spend.
 
 ### Key Entities

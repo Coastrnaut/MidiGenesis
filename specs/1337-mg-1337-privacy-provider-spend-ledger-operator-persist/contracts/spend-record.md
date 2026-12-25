@@ -63,4 +63,9 @@ is never `released`.
 
 `spend_records.path_outside_run`, `spend_records.exists`, `spend_records.write_failed` (the run stops before the next
 send), `spend_record.overflow`, `spend_record.negative_count`, `spend_record.parse` (with line number),
-`spend_tariff.not_exact` (a price with more than six fraction digits).
+`spend_tariff.not_exact` (a price with more than six fraction digits; while records are written, the send is refused before
+anything is reserved or sent), `spend_records.cli_backend` (`--spend-records` with `--backend cli`, exit 2, before anything is
+sent: the CLI books no cost).
+
+A request that the key ring refuses before the send (a `keyring.` code without an HTTP status) is `refused_unsent` with 0
+booked. `request_id` numbers count per record file, so a run whose lanes share one FILE writes no id twice.

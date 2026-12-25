@@ -21,11 +21,12 @@ Strict option row (no common options, no authorization, share, key, chain or pro
 |---|---|---|
 | 0 | - | comparison written |
 | 2 | `real.usage` | unknown or missing option |
-| 3 | `real.compare_read` | a file cannot be read or parsed |
+| 3 | `real.compare_read` | a file, or a line of `wire.jsonl`, cannot be read or parsed |
 | 7 | `real.compare_mismatch` | identities differ (command, brief_hash, seed, provider, model, max_tokens, plan_max_tokens, max_calls) |
 | 7 | `real.compare_not_mock` | the run is not a mock run (no `mock_adapter_calls`, or a real provider route) |
 
 Output `mg.real.dry_compare/1` (data-model.md). Marks: a request with reported usage is `within` when both its input
 and output are at most its request-number bound, else `over`; a request beyond the stage's request count is `over`; a
-request without reported usage is `missing`. The output never contains the keys `charged`, `charged_usd`, `spent`,
+request without reported usage is `missing`. A stage is `within: false` with an `over` request, else `"missing"` while a
+request has no usage, else `true`. The output never contains the keys `charged`, `charged_usd`, `spent`,
 `billed` or `cost_usd`.
