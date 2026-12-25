@@ -178,9 +178,10 @@ Result<RecoveryScan> recoverSession(WorkspaceService& service, RequestJournal& j
     auto list = sessions.list();
     if (!list.ok()) return list.error();
     for (const auto& rec : list.value()) {
-        if (rec.status != SessionStatus::Active && rec.status != SessionStatus::Paused) continue;
         // running -> interrupted / uncertain; never dispatches. A session that cannot be read is left untouched and
-        // reported by the scan below.
+        // reported by the scan below. MG-4603 T014 (FR-004): every session, not only Active or Paused ones, so a task
+        // left Running is never kept Running for ever; recoverAfterRestart changes the status of Active and Paused
+        // sessions only.
         (void)sessions.recoverAfterRestart(rec.id);
     }
     return scanRecovery(service, branch, knownHead);

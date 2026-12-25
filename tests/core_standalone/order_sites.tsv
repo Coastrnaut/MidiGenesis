@@ -55,6 +55,7 @@ src/analysis/hook_recurrence.cpp	1	total	MG-3831: the start, then the track line
 src/analysis/hook_recurrence.cpp	1	values	lists of whole numbers	std::sort(groups.begin(), groups.end());
 src/analysis/import_estimate.cpp	1	values	pairs of a number and a bar	std::sort(cuts.begin(), cuts.end());
 src/analysis/import_estimate.cpp	1	values	whole numbers	std::sort(starts.begin(), starts.end());
+src/analysis/lead_repetition.cpp	1	values	pairs compared by both members	for (auto& [bar, list] : out) std::sort(list.begin(), list.end());
 src/analysis/level_summary.cpp	2	values	numbers; 0.0 and -0.0 count as one value	std::sort(v.begin(), v.end());
 src/analysis/listening/blind_listening.cpp	1	total	every rating sits at its own checked schedule position	std::sort(sorted.begin(), sorted.end(), [](const Rating& a, const Rating& b) { return a.position < b.position; });
 src/analysis/listening/blind_listening.cpp	1	total	arm, prompt and seed are checked unique before the sort	std::sort(stimuli.begin(), stimuli.end(), [](const PreparedStimulus& a, const PreparedStimulus& b) {
@@ -74,6 +75,7 @@ src/analysis/metric_seam.cpp	1	values	whole numbers	std::sort(ticks.begin(), tic
 src/analysis/metric_style.cpp	1	total	a second band for one style and metric is refused	std::sort(bands.begin(), bands.end(), [](const StyleBand* a, const StyleBand* b) { return a->metricId < b->metricId; });
 src/analysis/metric_texture.cpp	1	not-output	only the largest end of the earlier starts is used	std::sort(byStart.begin(), byStart.end(), [](const Interval& a, const Interval& b) { return a.start < b.start; });
 src/analysis/metric_texture.cpp	1	not-output	merging takes the largest end, so equal starts give one interval in any order	std::sort(v.begin(), v.end(), [](const Interval& a, const Interval& b) { return a.start < b.start; });
+src/analysis/metric_validity.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(sorted.begin(), sorted.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(on.begin(), on.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(out.begin(), out.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());

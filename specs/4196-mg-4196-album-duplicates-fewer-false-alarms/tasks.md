@@ -36,7 +36,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Header comments naming MG-4196 in album_duplicates.h/.cpp and the new test
-- [ ] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages
+- [x] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages (reader judge B, 2026-12-24: right; gate 3 20261224T145510Z; the tests Passed, no test named album_findings is registered, and the catalog pages are shown only by the green catalog checks, not by a regenerated file)
 
 T001-T013: written, not yet compiled or run.
 - T004 (in tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp, linked with mg_studio_cli; the honesty row is the existing mg_core_tests.exe entry)

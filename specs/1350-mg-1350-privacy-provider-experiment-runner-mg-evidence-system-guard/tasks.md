@@ -8,7 +8,7 @@ Build target: `mg_evidence` only. Spec ahead: a later build agent implements; no
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/RESUME.md
+- [x] T001 ~~Write RESUME.md (stage, open tasks) in specs/1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/RESUME.md~~ (not needed: no RESUME.md, judge D)
 
 ## Phase 2: Foundational
 
