@@ -360,3 +360,13 @@ target_link_libraries(unreported_usage_check PRIVATE mg_core)
 mg_apply_flags(unreported_usage_check)
 add_test(NAME backlog.cap_0086.ac01_measure_unreported_token_usage_limit COMMAND mg_core_tests unreported_usage_check)
 set_tests_properties(backlog.cap_0086.ac01_measure_unreported_token_usage_limit PROPERTIES PASS_REGULAR_EXPRESSION "unreported_usage_check: OK" TIMEOUT 300)
+
+# MG-1374 (cap_0088): a cut-off tool call never changes the song (AC-1); the configured per-role output limit is the one
+# sent and reserved, and the record names each sent limit (AC-2).
+mg_test_program(mg_core_tests role_limits_check core_standalone/role_limits_check.cpp)
+target_link_libraries(role_limits_check PRIVATE mg_core)
+mg_apply_flags(role_limits_check)
+add_test(NAME backlog.cap_0088.ac01_partial_tool_call_never_applied COMMAND mg_core_tests role_limits_check ac01)
+set_tests_properties(backlog.cap_0088.ac01_partial_tool_call_never_applied PROPERTIES PASS_REGULAR_EXPRESSION "role_limits_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0088.ac02_configured_role_limit_sent COMMAND mg_core_tests role_limits_check ac02)
+set_tests_properties(backlog.cap_0088.ac02_configured_role_limit_sent PROPERTIES PASS_REGULAR_EXPRESSION "role_limits_check: OK" TIMEOUT 300)
