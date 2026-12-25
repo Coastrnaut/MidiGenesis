@@ -239,7 +239,8 @@ R cmdKeysTerms(Invocation& inv) {
     });
     if (auto s = session.recordTerms(label, inv.params["version"].asString(), inv.params["source"].asString()); !s.ok()) return s.error();
     if (inv.dryRun) inv.warnings.push_back("dry run: the ledger was not changed");
-    const ai::RingKey* k = session.snapshot().find(label);
+    const ai::KeyRingLedger saved = session.snapshot();  // kept: find() points into it
+    const ai::RingKey* k = saved.find(label);
     Json t = Json::object();
     t["version"] = k->terms->version;
     t["source"] = k->terms->source;

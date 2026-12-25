@@ -453,6 +453,10 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
     }
     p = runWs({"studio", "keys", "caps", "k1", "--clear-exhausted", "--json"});
     EXPECT(p.exit == 0 && !p.env["result"]["exhausted"].asBool(), "10: --clear-exhausted clears the mark");
+    p = runWs({"studio", "keys", "terms", "k1", "--version", "2026-11-01", "--source", "terms-page", "--json"});
+    EXPECT(p.exit == 0 && p.env["result"]["terms"]["version"].asString() == "2026-11-01" && p.env["result"]["terms"]["source"].asString() == "terms-page" &&
+               !p.env["result"]["terms"]["recorded_at"].asString().empty(),
+           "10: keys terms answers with the terms it recorded");
 
     hostDouble(g_work);
 
