@@ -8,8 +8,7 @@
 
 The key store gets one new question, `KeyVault::stored(label)`. One function, `ai::storeNewCredential`, asks it and stores under a
 lock that all programs of the person share; add, import and the panel store keys only through it. The undo compares the stored key
-with the one it stored before it deletes. `ai::updateKeyRingLedger` (MG-4756) gets a step after the save; a removal deletes its key
-there, and the record is put back when that fails. Contract: [contracts/key-store.md](contracts/key-store.md).
+with the one it stored before it deletes. The order of the steps, the way back and the notices are MG-4756's. Contract: [contracts/key-store.md](contracts/key-store.md).
 
 ## Technical Context
 
@@ -48,8 +47,8 @@ Re-checked after the design: no change, no violation to justify.
 ## Project Structure
 
 ```text
-include/midigenesis/ai/key_ring.h        KeyVault::stored, storeNewCredential, StoredCredential, AddedKey, KeyRingChange::afterSave
-src/ai/keys/key_ring.cpp                 the two functions, the order of a removal
+include/midigenesis/ai/key_ring.h        KeyVault::stored, storeNewCredential, StoredCredential, AddedKey
+src/ai/keys/key_ring.cpp                 storing, undoing, the answer after a failed deletion
 include/midigenesis/qt/credentials.h     CredentialStore::holds (three stores)
 src/qt/credentials*.cpp, src/qt/key_ring_vault.cpp
 src/cli_ws/studio_host.cpp               the command line's three vaults answer `stored`
@@ -81,17 +80,10 @@ still holds exactly that key.
 For each new key: (1) a label of the prefix that already holds this key, numbers 1 to 64; (2) the first number that is neither in the record
 nor in the store. All of it runs inside `apply`, on the fresh record. A store that cannot answer ends the import before anything is stored.
 
-### Removal
+### Removal and leftovers
 
-1. `apply`: mark removed, move the active key. 2. Save. 3. `afterSave`: delete the key; a reported fault counts as done when the store then
-says that nothing is stored. 4. On a fault: save the record as it was read, under the same lock. The rollover notice is given only
-after step 3 worked.
-
-A save that is in place but not confirmed goes on with step 3 and reports `keyring.ledger_unconfirmed`.
-
-### Leftovers
-
-`keys list` adds a warning, and the panel the state text, when `stored` is true for a removed entry. The output's fields stay the same.
+MG-4756 deletes after the save and puts the record back on a fault. Here `removeKey` asks `stored` after a reported fault: "nothing is
+stored" makes the removal complete. `leftoverKeyNotices` and the panel ask `stored` instead of `has`, so that a damaged value shows too.
 
 ## Complexity Tracking
 

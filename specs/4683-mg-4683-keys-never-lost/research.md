@@ -12,7 +12,7 @@ could both hear "no".
 program stored since. Alternative: remember and put back the earlier value (as `claude_connect_service.cpp` does); not needed when nothing is
 ever replaced.
 
-**4. A deletion that fails after the record was saved.** Decision: put the record back. Rationale: the person repeats one command, and no key is
+**4. A deletion that fails after the record was saved.** Decision (MG-4756): put the record back. Rationale: the person repeats one command, and no key is
 stored without an entry. Alternative: a "deletion owed" mark in the record; rejected, older versions refuse a record with an unknown field.
 
 **5. Repeating `remove` on a removed entry.** Decision: refuse as today, show a notice in the list. Rationale: the key under that label can belong

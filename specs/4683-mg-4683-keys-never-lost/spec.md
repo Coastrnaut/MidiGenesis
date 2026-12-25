@@ -21,12 +21,14 @@ takes another one with `--ledger`, and a record can be lost.
   lost record this happens by default.
 - When saving the record then fails, the undo step deletes the key under that label. The earlier key is gone as well.
 - `keys remove` deletes the key first and writes the record second. When the second step fails, the key is gone although its
-  entry is still listed.
+  entry is still listed. (MG-4756 repairs this one.)
 
 A lost key has to be created again at the provider, and until someone notices, a run can spend on the wrong key.
 
-This feature builds on MG-4756 (one locked change to the record). It replaces the order "delete the key, then save the record"
-of MG-4756 FR-006 for removals; the rest of MG-4756 stays.
+This feature builds on MG-4756, which owns the order of the two steps for every change: save the record, then store or delete the
+key, and put the record back when that step fails. It also owns the notices about what a killed program leaves behind. User
+story 3 below is therefore met by MG-4756's code; this feature adds only that a store which cannot answer is not taken for an empty
+one. Stories 1 and 2 are this feature's own work.
 
 ## Clarifications
 
@@ -73,17 +75,16 @@ lost or another record is in use.
 
 ### User Story 2 - Undoing takes back only its own key (Priority: P1)
 
-Saving the record fails after a key was stored.
+Storing fails part of the way, for example at the third key of an import.
 
 **Why this priority**: today the undo deletes a key that was there before the command.
 
-**Independent Test**: a store with an earlier key and a record that cannot be written; add and import.
+**Independent Test**: a store with an earlier key that refuses a later one; add and import.
 
 **Acceptance Scenarios**:
 
-1. **Given** the record cannot be written, **When** a new key is added, **Then** the new key is taken out of the store again and
-   every key stored before is unchanged.
-2. **Given** the record cannot be written and A is already stored as `k1`, **When** A is added as `k1`, **Then** A is still
+1. **Given** the record cannot be written, **When** a key is added or imported, **Then** the store is not touched.
+2. **Given** A is already stored as `key-1`, **When** a file with A and B is imported and the store refuses B, **Then** A is still
    stored afterwards.
 3. **Given** an import of three keys in which the store refuses the third, **When** it ends, **Then** the first two are taken out
    again, and keys stored before the import are unchanged.
@@ -138,10 +139,12 @@ A person removes a key and one of the two steps fails.
   that cannot take its turn within 5 seconds MUST refuse.
 - **FR-007**: Undoing an add or import MUST delete only keys that this call stored and that are still exactly those keys. A key it
   could not take back MUST be named by its label.
-- **FR-008**: A removal MUST write the record first and delete the key only when the new record is in place.
+- **FR-008**: A removal MUST write the record first and delete the key only when the new record is in place (MG-4756 FR-006).
 - **FR-009**: When the key cannot be deleted, the entry MUST be put back as it was before, and the message MUST name the failed
-  step. When it cannot be put back, the message MUST say that the entry is removed and the key is still stored.
-- **FR-010**: `keys list` and the Keys panel MUST show when a key is still stored under the label of a removed entry.
+  step. When it cannot be put back, the message MUST say that the entry is removed and the key is still stored
+  (MG-4756 FR-006). A deletion that reported a fault counts as done when the store then says that nothing is stored.
+- **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
+  value included.
 - **FR-011**: No message, record or log MUST hold any part of a key. The record's format MUST stay the same.
 
 ### Key Entities
@@ -158,11 +161,9 @@ New wording a person can see:
 2. `the key store could not say whether a key is already stored under "k1"; nothing was changed`
 3. `try again: another program is storing a key and did not finish within 5 seconds; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
-5. `the key of "k1" could not be deleted (<reason>); "k1" is still in the ring and its key is still stored`
-6. `"k1" is removed from the ring, but its key could not be deleted (<reason>) and is still stored on this computer; delete it in the system's key store`
-7. `a key is still stored under "k1", which is removed from this ring; if no other ring uses it, delete it in the system's key store` (notice of `keys list`); the panel shows the state `removed, key still stored`
+5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756)
 
-Text 7 of MG-4756 ("the credential of ... is already deleted, but ... is still listed") can no longer occur and goes away.
+The wording of a failed removal and of leftovers is MG-4756's (its texts 7 to 9).
 
 ## Success Criteria
 
