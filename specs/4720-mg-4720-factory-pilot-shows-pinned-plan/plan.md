@@ -10,8 +10,10 @@ The Run page shows the pilot and caps from its boxes (`src/gui/factory_run_page.
 asks the person to approve is that of the pinned `run.json`, whose pilot the runner keeps (`src/ai/factory/factory_run.cpp:456,
 486`). The fix: the dry run returns the pinned plan; the page renders pilot rows, pilot count, purpose and USD-eq cap from it
 and refuses (`factory.pilot_pinned`) when the Pilot box differs; the page remembers the box values shown with the plan and
-clears the plan when a box changes; Start and rerun refuse (`consent.required`) without a matching shown plan. The studio's
-resolver moves to a header so the page tests use it.
+clears the plan when a box changes; Start and rerun refuse (`consent.required`) without a matching shown plan. New plans pin
+jobs and the cell cap in `run.json` (`run_options`, OD-4720-1 reversible lead default, research R6), so the approved sha
+covers them; another value on a pinned folder is refused `factory.run_options_changed` on the page and the command line.
+The studio's resolver moves to a header so the page tests use it.
 
 ## Technical Context
 
@@ -19,7 +21,8 @@ resolver moves to a header so the page tests use it.
 
 **Primary Dependencies**: existing `mg::ai::factory` runner, `FactoryRunPage`, `AiConnectionWiring`, `qt::makeCheckedFactoryCliRoute`
 
-**Storage**: the run folder's `run.json` and `consent.json` (read only by the page; formats unchanged)
+**Storage**: the run folder's `run.json` (new plans gain the optional `run_options` field; older plans unchanged) and
+`consent.json` (format unchanged)
 
 **Testing**: Qt Test `test_factory_panel` (`tests/gui/test_factory_panel.cpp`, run by `mg_studio_tests`, timeout at
 `tests/qt/CMakeLists.txt:690-691`), offscreen, scratch folders, scripted mock only (no provider, no network)
@@ -30,10 +33,11 @@ resolver moves to a header so the page tests use it.
 
 **Performance Goals**: none beyond today (one extra read of the dry-run result)
 
-**Constraints**: no send whose bytes differ from an approved cell; no silent fallback, switch or resend; `run.json`, the plan
-sha and the consent file unchanged; the runner stays Qt-free
+**Constraints**: no send whose bytes differ from an approved cell; no silent fallback, switch or resend; every new refusal
+before any route is resolved; older plans and their sha, and the consent file, unchanged; the runner stays Qt-free
 
-**Scale/Scope**: `include/midigenesis/ai/factory.h` (RunResult), `src/ai/factory/factory_run.cpp` (fill it),
+**Scale/Scope**: `include/midigenesis/ai/factory.h` (RunResult, RunOptions, planRun), `src/ai/factory/factory_run.cpp`
+(fill RunResult, pin and check `run_options`), `src/cli/factory_batch_cli.cpp` (plan flags, given flags, detach pre-check),
 `src/gui/factory_run_page.{h,cpp}`, `src/gui/studio_shell.cpp` + new `src/gui/factory_panel_routes.{h,cpp}`,
 `tests/gui/test_factory_panel.cpp`
 
@@ -69,8 +73,12 @@ specs/4720-mg-4720-factory-pilot-shows-pinned-plan/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/factory.h       # RunResult + pinnedPilot, pinnedPurpose, pinnedCaps (Json, null when none)
-src/ai/factory/factory_run.cpp         # fill them from the pin before the dry-run return (858-869)
+include/midigenesis/ai/factory.h       # RunResult + pinnedPilot, pinnedPurpose, pinnedCaps, pinnedRunOptions; RunOptions +
+                                       # pinRunOptions, jobsGiven, capCellsGiven; planRun + runOptions (research R6)
+src/ai/factory/factory_run.cpp         # pin run_options in new plans, refuse factory.run_options_changed, use pinned values;
+                                       # fill RunResult from the pin before the dry-run return (858-869)
+src/cli/factory_batch_cli.cpp          # factory plan --jobs/--cap-cells; given flags; --detach pre-check passes run options
+tests/cli/factory/test_factory_cli_route.cpp  # CLI pin and refusal (or the runner's own factory check that covers caps)
 src/gui/factory_run_page.h/.cpp        # render from the pin; pilot check; shown-values record; clear on box change; launch check
 src/gui/factory_panel_routes.h/.cpp    # new: factoryPanelRoutes(QWidget*) moved out of studio_shell.cpp's unnamed namespace
 src/gui/studio_shell.cpp               # include the header; wiring at 1527 unchanged
@@ -88,6 +96,15 @@ tests/gui/test_factory_panel.cpp       # pages built with factoryPanelRoutes; gu
 ## Post-design Constitution Check
 
 Unchanged: all pass.
+
+## Owner decisions and defaults
+
+- OD-4720-1 (reversible lead default, outside spec review 2026-12-25): jobs and the cell cap are pinned in new plans, the
+  conservative reading of decision 201 (research R6). Reversal removes `run_options`; the page binding stays.
+- Owner wording: the refusals, the state line, the caps-line words and the `factory plan` usage words in
+  contracts/run-page-plan.md.
+- Golden changes this feature names: the plan sha of any newly planned test folder whose sha a test fixes (run.json gains
+  `run_options`); older folders keep theirs.
 
 ## Complexity Tracking
 
