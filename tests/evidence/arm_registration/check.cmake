@@ -72,7 +72,7 @@ foreach(pair "k-minus-1:plan_count" "seed-repeat:seed_repeat" "other-arm:arm" "u
     endif()
 endforeach()
 
-# Two planted faults (a mock dry run with another effort): both reasons in one report, in the text form too (FR-003).
+# Two planted faults (a mock dry run with another effort): both reasons in one report, in the text form too (FR-006).
 check_pair(two-faults)
 string(JSON n ERROR_VARIABLE err LENGTH "${report}" reasons)
 string(JSON code0 ERROR_VARIABLE err2 GET "${report}" reasons 0 code)
