@@ -196,10 +196,7 @@ Result<RoleConfiguration> roleConfigurationFromJson(const Json& j) {
 ProviderBudget roleProviderBudget(const RoleConfiguration& c) {
     ProviderBudget b;
     b.maxCalls = c.budget.maxRequests;
-    if (c.budget.maxOutputTokens > 0) {
-        b.maxOutputTokens = c.budget.maxOutputTokens;
-        b.outputLimitConfigured = true;  // MG-1374: every request of the role sends this limit
-    }
+    if (c.budget.maxOutputTokens > 0) b.maxOutputTokens = c.budget.maxOutputTokens;
     return b;
 }
 

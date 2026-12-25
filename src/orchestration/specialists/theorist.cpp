@@ -440,7 +440,7 @@ TheoryReview reviewHarmony(const Snapshot& snapshot, const TheoryOptions& option
         schema["required"] = reqd;
         schema["additionalProperties"] = false;
         req.outputSchema = schema;
-        req.maxTokens = stepOutputLimit(ctx.budget, 400);  // MG-1374: a configured role limit replaces the 400 default
+        req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
         const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, rv.provenance, ctx.tools.get());
         std::string why;
         if (!ans.ok) {

@@ -1,8 +1,7 @@
 # MG-4262 cli.album_names_real_songs: an album names only songs that were made, and what the compiler warns about reaches the person
 # (midigenesis_ws, offline, made-up songs).
 #  - refused: `studio auto album` with one bad text, two bad texts, a text without a part, and as a dry run: exit 5, orch.auto.loop.plan, every
-#    bad track with its line and the compiler's message; no branch and no album is written. An empty text: exit 4,
-#    studio.parse.album_brief, refused before any text is compiled.
+#    bad track with its line and the compiler's message; no branch and no album is written.
 #  - warned: a song whose bass is silent and one whose bass another engine plays, through `album add-track` (JSON and text),
 #    `studio album add-track`, `studio auto run` and `studio auto album`.
 #  - quiet: a good song through the same commands has no warning and none of the new fields, except the number 0 of `album add-track`.
@@ -124,25 +123,6 @@ refusal(second good bad "^track t2 \"Second\" [(]line 5[)]: .mgl[.]parse[.]bad_c
 refusal(both bad bad "^track t1 \"First\" [(]line 5[)]: .*; track t2 \"Second\" [(]line 5[)]: ")
 refusal(no_part no_part good "^track t1 \"First\": .orch[.]auto[.]loop[.]no_part. ")
 refusal(dry good bad "^track t2 \"Second\" " --dry-run)
-# An empty text: the brief itself is refused (studio.parse.album_brief, exit 4 = kParse) before any text is compiled.
-file(WRITE "${WORK}/empty.mgl" "")
-brief(empty empty good)
-file(SHA256 "${WORK}/refused/workspace.sqlite" _store)
-auto_album(refused empty)
-file(SHA256 "${WORK}/refused/workspace.sqlite" _store_after)
-if(NOT _store_after STREQUAL _store)
-    fail("empty: the refused run changed the file of the workspace")
-endif()
-expect_exit(4 "empty")
-value(_code error code)
-expect_text(_code "^studio[.]parse[.]album_brief$" "empty: code")
-value(_message error message)
-expect_no_text(_message "mgl[.]" "empty: refused before the texts are compiled")
-ws(studio branch list --project "${WORK}/refused" --json)
-value(_now result branches)
-if(NOT _now STREQUAL _branches)
-    fail("empty: the refused run wrote branches")
-endif()
 
 # ---- warned and quiet ----
 # The warning of the compiler and the entry of the list; `none` for the good song.

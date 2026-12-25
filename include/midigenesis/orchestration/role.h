@@ -57,21 +57,6 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
-    // MG-1374: maxOutputTokens is the person's configured per-role limit (roleProviderBudget); every request of the role
-    // then sends it, and a step's own smaller default does not apply (stepOutputLimit).
-    bool outputLimitConfigured = false;
-};
-
-// MG-1374: the output limit a step sends: the configured limit when the role has one, else min(maxOutputTokens,
-// stepDefault).
-int stepOutputLimit(const ProviderBudget& budget, int stepDefault);
-
-// MG-1374: one sent request's output limit and where it came from: "configured" (the role's configured limit),
-// "step_default" (the step's documented default or the run's budget), "provider_max" (lowered to the provider's declared
-// maximum) or "budget_left" (lowered to the tool loop's output tokens left).
-struct OutputLimitSent {
-    int tokens = 0;
-    std::string source;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h
@@ -116,12 +101,6 @@ struct Provenance {
     // MG-4207: the song record row of the exchange whose answer the role used (the last answer of a tool loop); nullopt
     // when none was recorded (offline, no song record, or turns replayed from an earlier run). Not in the JSON record.
     std::optional<std::int64_t> exchange;
-    // MG-1372: sent calls without reported usage and the sum of their sent output limits. JSON usage "unreported_calls"
-    // and "output_tokens_bound" (reported output tokens plus this sum) only when unreportedCalls > 0.
-    int unreportedCalls = 0;
-    std::int64_t unreportedOutputBound = 0;
-    // MG-1374: the output limit of every sent request, in order. JSON "output_limits" only when non-empty.
-    std::vector<OutputLimitSent> outputLimits;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.

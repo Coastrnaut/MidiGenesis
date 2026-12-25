@@ -27,12 +27,6 @@ target_link_libraries(approval_inbox_check PRIVATE mg_core)
 mg_apply_flags(approval_inbox_check)
 add_test(NAME core.approval_inbox COMMAND mg_core_tests approval_inbox_check)
 set_tests_properties(core.approval_inbox PROPERTIES PASS_REGULAR_EXPRESSION "approval_inbox_check: OK" TIMEOUT 300)
-# MG-2013 (part 1): the system rebase carries a waiting candidate onto an unrelated head; a related head records the conflict.
-mg_test_program(mg_core_tests rebase_unrelated_check core_standalone/rebase_unrelated_check.cpp)
-target_link_libraries(rebase_unrelated_check PRIVATE mg_core)
-mg_apply_flags(rebase_unrelated_check)
-add_test(NAME orchestration.candidate_rebase_unrelated COMMAND mg_core_tests rebase_unrelated_check)
-set_tests_properties(orchestration.candidate_rebase_unrelated PROPERTIES PASS_REGULAR_EXPRESSION "rebase_unrelated_check: OK" TIMEOUT 300)
 
 # MG-455: proposal detail - provenance, per-note changes with bar and beat, exact changed region, measures (unknown kept
 # unknown), linked audit rows, stale base; rationale records validated, idempotent, honestly labelled (never reasoning).

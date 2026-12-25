@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 447,
+    "schema": 446,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -6881,15 +6881,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/458-mg-458-milestone-settings",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.run_timeline/1",
-      "owner": "MG-3034",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3034-mg-3034-cap-workspace-locks-run-timeline-eng",
       "support": "supported"
     },
     {

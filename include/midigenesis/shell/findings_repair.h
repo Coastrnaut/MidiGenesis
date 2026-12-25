@@ -22,7 +22,7 @@ std::string songHash(const Composition& c);
 
 struct RepairResult {
     std::string status;                       // repaired | refused
-    std::string code;                         // "" | repair.not_permitted (MG-3493) | repair.locked | repair.outside_scope | repair.no_target |
+    std::string code;                         // "" | repair.locked | repair.outside_scope | repair.no_target |
                                               // repair.unavailable | repair.no_change
     std::vector<std::string> violatedLocks;   // sorted lock keys (repair.locked)
     std::string scopeChange;                  // what would have to change for the repair to be allowed
@@ -34,16 +34,6 @@ struct RepairResult {
 };
 
 RepairResult requestRepair(const Composition& song, const analysis::Finding& finding);
-
-// MG-3493: who asks for a repair. Empty role = the person; otherwise a role id.
-struct RepairRequester {
-    std::string role;
-};
-inline constexpr const char* kRepairNotPermitted = "repair.not_permitted";
-// The same repair, asked by `who`. Refusal order: repair.not_permitted first (a role that is not a known role proposing
-// changes, before any copy is made: status refused, the original hash, nothing else), then requestRepair's refusals. A
-// permitted role, and the person, get exactly requestRepair's result.
-RepairResult requestRepair(const Composition& song, const analysis::Finding& finding, const RepairRequester& who);
 // Scope and lock check of a caller-made copy against the finding (no preview needed for the note scope; the preview,
 // when present, names the only field that may change, else only the finding's notes may differ at all).
 RepairResult checkRepairScope(const Composition& original, const Composition& proposed, const analysis::Finding& finding);

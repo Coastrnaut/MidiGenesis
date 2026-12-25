@@ -3,9 +3,6 @@
 #include "midigenesis/mcp/role_tools.h"
 
 #include <algorithm>
-#include <cctype>
-#include <cstdio>
-#include <map>
 #include <set>
 
 #include "midigenesis/ai/structured.h"
@@ -13,7 +10,6 @@
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/orchestration/song_tools.h"
 #include "midigenesis/orchestration/state.h"
-#include "midigenesis/workspace/version_diff.h"
 
 namespace mg::mcp {
 
@@ -407,169 +403,6 @@ ai::ToolOutcome withReadNote(ai::ToolOutcome outcome, const BoundSongVersion& ve
     return {true, out.dump()};
 }
 
-// ---- MG-2464: lineage, missing operations, song binding ----
-
-namespace {
-
-// True when `token` is the token of a version of this song (any branch, newest 500 versions per branch).
-bool versionOfThisSong(ws::WorkspaceService& song, const std::string& token) {
-    auto branches = song.branches();
-    if (!branches.ok()) return true;  // cannot tell: the registry's own checks decide
-    for (const auto& b : branches.value()) {
-        auto h = song.history(b.name, 500);
-        if (!h.ok()) continue;
-        for (const auto& r : h.value())
-            if (r.token.str() == token) return true;
-    }
-    return false;
-}
-
-// The tracks the candidate at `revision` edits against its first parent. Without a revision (chart.patch keeps a
-// candidate on main), the tracks are not computed: tracks [] with recorded = true.
-ProposalLineage proposalLineage(ws::WorkspaceService& song, const std::string& tool, const std::string& revision, const std::string& proposal,
-                                std::size_t callIndex) {
-    ProposalLineage l;
-    l.recorded = true;
-    l.proposal = proposal;
-    l.tool = tool;
-    l.callIndex = static_cast<int>(callIndex);
-    if (revision.empty()) return l;
-    auto cand = song.snapshotAt(revision);
-    if (!cand.ok() || cand.value().revision.parents.empty()) return l;
-    auto diff = ws::diffVersions(song, cand.value().revision.parents.front().str(), revision);
-    if (!diff.ok()) return l;
-    std::map<StableId, LineageTrack> tracks;
-    for (const auto& t : diff.value().tracks)
-        tracks[t.track] = {t.track, t.name, t.kind == ws::DiffKind::Added ? "added" : t.kind == ws::DiffKind::Removed ? "removed" : "changed"};
-    auto nameIn = [&](StableId id) {
-        for (const auto& t : cand.value().envelope.score.tracks)
-            if (t.id == id) return t.name;
-        return std::string();
-    };
-    for (const auto& n : diff.value().notes)
-        for (StableId id : {n.fromTrack, n.toTrack})
-            if (id != 0 && !tracks.count(id)) tracks[id] = {id, nameIn(id), "changed"};
-    for (auto& [id, t] : tracks) l.tracks.push_back(std::move(t));
-    l.noop = l.tracks.empty() && diff.value().empty();
-    return l;
-}
-
-std::string escapedToolName(std::string_view raw) {
-    std::string out;
-    for (unsigned char c : raw.substr(0, 64)) {
-        if (std::isalnum(c) || c == '_' || c == '-') out += static_cast<char>(c);
-        else {
-            char buf[5];
-            std::snprintf(buf, sizeof buf, "\\x%02X", c);
-            out += buf;
-        }
-    }
-    return out;
-}
-
-}  // namespace
-
-Json lineageToJson(const ProposalLineage& l) {
-    Json j = Json::object();
-    j["recorded"] = l.recorded;
-    Json tracks = Json::array();
-    for (const auto& t : l.tracks) {
-        Json x = Json::object();
-        x["track"] = static_cast<std::int64_t>(t.track);
-        x["name"] = t.name;
-        x["change"] = t.change;
-        tracks.push(std::move(x));
-    }
-    if (l.recorded) {
-        j["proposal"] = l.proposal;
-        j["call_index"] = l.callIndex;
-        j["tool"] = l.tool;
-        j["noop"] = l.noop;
-    }
-    j["tracks"] = tracks;
-    return j;
-}
-
-ProposalLineage lineageFromJson(const Json& j) {
-    ProposalLineage l;
-    if (!j.isObject() || !j.contains("recorded") || !j["recorded"].isBool() || !j["recorded"].asBool()) return l;
-    l.recorded = true;
-    if (j.contains("proposal")) l.proposal = j["proposal"].asString();
-    if (j.contains("call_index")) l.callIndex = static_cast<int>(j["call_index"].asInt());
-    if (j.contains("tool")) l.tool = j["tool"].asString();
-    if (j.contains("noop")) l.noop = j["noop"].asBool();
-    if (j.contains("tracks") && j["tracks"].isArray())
-        for (const auto& t : j["tracks"].asArray())
-            l.tracks.push_back({static_cast<StableId>(t["track"].asInt()), t["name"].asString(), t["change"].asString()});
-    return l;
-}
-
-std::vector<MissingOperation> missingOperations(const ToolRegistry& registry, std::string_view role, const ai::ToolLoopResult& loop) {
-    std::vector<MissingOperation> out;
-    const auto offered = orch::roleToolNames(role);
-    for (const auto& e : loop.log) {
-        if (e.executed || e.note.rfind("unknown tool", 0) != 0) continue;
-        const std::string name = escapedToolName(e.tool);
-        auto it = std::find_if(out.begin(), out.end(), [&](const MissingOperation& m) { return m.tool == name; });
-        if (it != out.end()) {
-            ++it->calls;
-            continue;
-        }
-        if (out.size() >= kMaxMissingOperations) continue;
-        MissingOperation m;
-        m.role = std::string(role);
-        m.tool = name;
-        m.calls = 1;
-        m.reason = "unknown";
-        for (const ToolSpec* spec : registry.tools())
-            if (providerToolName(spec->name) == e.tool) {
-                const bool inSet = std::find(offered.begin(), offered.end(), spec->name) != offered.end();
-                if (classifyTool(*spec) == ToolAdmission::Inadmissible) m.reason = "inadmissible";
-                else if (!inSet) m.reason = "not_in_role_set";
-                break;
-            }
-        out.push_back(std::move(m));
-    }
-    return out;
-}
-
-Json missingOperationsToJson(const std::vector<MissingOperation>& m) {
-    Json a = Json::array();
-    for (const auto& x : m) {
-        Json j = Json::object();
-        j["tool"] = x.tool;
-        j["reason"] = x.reason;
-        j["calls"] = x.calls;
-        a.push(std::move(j));
-    }
-    return a;
-}
-
-std::vector<MissingOperation> missingOperationsFromJson(const Json& j) {
-    std::vector<MissingOperation> out;
-    if (!j.isArray()) return out;
-    for (const auto& x : j.asArray()) out.push_back({std::string(), x["tool"].asString(), x["reason"].asString(), static_cast<int>(x["calls"].asInt())});
-    return out;
-}
-
-Json roleToolRunJson(const RoleToolRun& run) {
-    Json j = Json::object();
-    Json proposals = Json::array();
-    for (const auto& p : run.proposals) {
-        Json x = Json::object();
-        x["tool"] = p.tool;
-        x["candidate_revision"] = p.candidateRevision;
-        x["candidate_branch"] = p.candidateBranch;
-        x["candidate_hash"] = p.candidateHash;
-        x["base_revision"] = p.baseToken;
-        x["lineage"] = lineageToJson(p.lineage);
-        proposals.push(std::move(x));
-    }
-    j["proposals"] = proposals;
-    j["missing_operations"] = missingOperationsToJson(run.missing);
-    return j;
-}
-
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
                                                          RoleToolRun& run, orch::ContentScope scope, const RoleToolBinding& binding) {
     const orch::RoleToolSet* set = orch::roleToolSet(role);
@@ -587,7 +420,6 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
     run.mainToken = bound.token;
     run.boundBranch = bound.branch;
     run.readRevision = bound.revision;
-    run.boundWorkspace = song.info().id.str();  // MG-2464
     const orch::SnapshotPtr snap = bound.snapshot;
     const std::string stopped = draft ? "mcp.roletools.draft_changed: the bound branch '" + bound.branch + "' changed during this run; no further tool calls"
                                       : std::string("mcp.roletools.main_changed: the main branch changed during this run; no further tool calls");
@@ -675,10 +507,6 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                 copy["branch"] = Json(bound.branch);
                 input = Json(std::move(copy));
             }
-            // MG-2464: a proposal prepared against another song's version is refused before anything is staged.
-            if (propose && input.isObject() && input.contains("base_revision") && input["base_revision"].isString() &&
-                !versionOfThisSong(song, input["base_revision"].asString()))
-                return {false, "mcp.roletools.song_mismatch: the base revision does not belong to the song this run is bound to; nothing was staged"};
             auto out = registry.call(name, input, ctx);  // validates the full registry schema
             if (!out) return {false, "unknown tool"};
             run.calls.push_back(name);
@@ -690,16 +518,12 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             if (propose && !out->isError && name == "chart.patch") {
                 // A staged chart patch is one kept candidate on main (MG-3590); a refused patch is a result, not a proposal.
                 const Json& s = out->structured;
-                if (s["verdict"].asString() == "staged") {
-                    run.proposals.push_back({name, std::string(), "main", s["candidate"].asString(), input["base_revision"].asString(), {}});
-                    run.proposals.back().lineage = proposalLineage(song, name, std::string(), s["candidate"].asString(), run.calls.size() - 1);
-                }
+                if (s["verdict"].asString() == "staged")
+                    run.proposals.push_back({name, std::string(), "main", s["candidate"].asString(), input["base_revision"].asString()});
             } else if (propose && !out->isError) {
                 const Json& s = out->structured;
                 run.proposals.push_back({name, s["candidate_revision"].asString(), s["candidate_branch"].asString(), s["candidate_hash"].asString(),
-                                         s["base_revision"].asString(), {}});
-                run.proposals.back().lineage =
-                    proposalLineage(song, name, s["candidate_revision"].asString(), s["candidate_revision"].asString(), run.calls.size() - 1);
+                                         s["base_revision"].asString()});
             }
             if (isSongBoundTool(name) && name.rfind("chart.", 0) == 0)  // MG-3601: chart text and names as plain lines (MG-3551)
                 return out->isError ? ai::ToolOutcome{false, orch::plainChartName(out->text.empty() ? out->structured.dump() : out->text)}
