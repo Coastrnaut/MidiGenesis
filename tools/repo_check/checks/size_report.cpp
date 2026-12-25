@@ -249,11 +249,41 @@ std::string flattenParens(const std::string& s) {
     return out;
 }
 
+bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
+
+// Where the word `word` starts in `s`, searched from `from`, or npos.
+std::size_t findWord(const std::string& s, const std::string& word, std::size_t from) {
+    for (std::size_t k = s.find(word, from); k != std::string::npos; k = s.find(word, k + 1))
+        if ((k == 0 || !isIdentChar(s[k - 1])) && (k + word.size() >= s.size() || !isIdentChar(s[k + word.size()]))) return k;
+    return std::string::npos;
+}
+
+// Blanks every "=" that starts no initializer: the ones in an operator's name (operator=, operator+=, operator==) and the
+// ones of the defaults in `template <class T = int>`. Parameter defaults are gone already (flattenParens).
+std::string withoutNamedEquals(std::string flat) {
+    for (std::size_t k = findWord(flat, "operator", 0); k != std::string::npos; k = findWord(flat, "operator", k + 1)) {
+        std::size_t e = k + 8;
+        while (e < flat.size() && isSpace(flat[e])) ++e;
+        while (e < flat.size() && std::string("+-*/%^&|~!=<>").find(flat[e]) != std::string::npos) flat[e++] = ' ';
+    }
+    for (std::size_t k = findWord(flat, "template", 0); k != std::string::npos; k = findWord(flat, "template", k + 1)) {
+        std::size_t e = k + 8;
+        while (e < flat.size() && isSpace(flat[e])) ++e;
+        for (int depth = 0; e < flat.size(); ++e) {
+            if (flat[e] == '<') ++depth;
+            if (flat[e] == '>') --depth;
+            if (depth <= 0) break;
+            if (flat[e] == '=') flat[e] = ' ';
+        }
+    }
+    return flat;
+}
+
 // Kind of a brace that opens after `head` (the code since the last ';', '{' or '}' at this level).
 enum class Brace { Function, Scope, Other };
 
 Brace classify(const std::string& head, std::size_t* nameEnd) {
-    const std::string flat = flattenParens(head);
+    const std::string flat = withoutNamedEquals(flattenParens(head));
     // An initializer (`= {`, `x = [](...) {`) is never a function.
     for (std::size_t k = 0; k < flat.size(); ++k)
         if (flat[k] == '=' && (k + 1 >= flat.size() || flat[k + 1] != '=') && (k == 0 || std::string("=!<>").find(flat[k - 1]) == std::string::npos))
@@ -332,6 +362,13 @@ std::vector<Func> cppFunctions(const std::string& text, const std::vector<bool>&
                     std::size_t e = headStart + nameEnd;
                     while (e > headStart && (text[e - 1] == ' ' || text[e - 1] == '\t' || text[e - 1] == '\r' || text[e - 1] == '\n')) --e;
                     std::size_t b = e;
+                    // an operator's name is its word and its signs: operator+=, operator*, operator()
+                    const std::string before = text.substr(headStart, e - headStart);
+                    for (std::size_t k = findWord(before, "operator", 0); k != std::string::npos; k = findWord(before, "operator", k + 1)) {
+                        std::size_t s = k + 8;
+                        while (s < before.size() && !isIdentChar(before[s])) ++s;
+                        if (s == before.size()) b = headStart + k;
+                    }
                     while (b > headStart && text[b - 1] != ' ' && text[b - 1] != '\t' && text[b - 1] != '\n' &&
                            text[b - 1] != '\r' && text[b - 1] != '*' && text[b - 1] != '&' && text[b - 1] != '(' &&
                            text[b - 1] != ',' && text[b - 1] != '>')
@@ -863,6 +900,64 @@ void selfTest(Cases& c, const Context&) {
             "\n## Skipped files\n\nnone\n" + kTail;
         c.expect("known-totals-exit-0", o.exit == kExitOk);
         expectReport(c, "known-totals-report", reportOf(t), want);
+    }
+    {  // FR-002, FR-012: a "=" in an operator's name or in a template default starts no initializer; every function after it counts
+        TempTree t("size_report_equals");
+        t.write("src/ops.cpp",
+                "struct S {\n    S& operator=(const S& o) {\n        return *this;\n    }\n    int after_assign() { return 1; }\n"
+                "    int operator()(int a) const { return a; }\n};\n"
+                "S& S::operator+=(const S& o) {\n    a += o.a;\n    return *this;\n}\nint after_plus() { return 2; }\n"
+                "bool operator==(const S& a, const S& b) { return true; }\n"
+                "template <class T = int>\nT pick(T v) {\n\n    return v;\n}\nint after_template() { return 3; }\n"
+                "template <class T = std::vector<int>, int N = 2>\nstruct Box {\n    int inside() { return N; }\n};\n"
+                "int table[] = {1, 2};\nauto twice = [](int v) { return 2 * v; };\nint last_one() { return 4; }\n");
+        const Outcome o = runOn(t, base(t));
+        const std::string got = reportOf(t);
+        const std::string want =
+            "\n## Longest functions\n\n| rank | path | function | lines | code lines | pinned |\n|---|---|---|---|---|---|\n"
+            "| 1 | `src/ops.cpp` | `S::operator+=` | 4 | 4 |  |\n| 2 | `src/ops.cpp` | `pick` | 4 | 3 |  |\n"
+            "| 3 | `src/ops.cpp` | `operator=` | 3 | 3 |  |\n| 4 | `src/ops.cpp` | `after_assign` | 1 | 1 |  |\n"
+            "| 5 | `src/ops.cpp` | `after_plus` | 1 | 1 |  |\n| 6 | `src/ops.cpp` | `after_template` | 1 | 1 |  |\n"
+            "| 7 | `src/ops.cpp` | `inside` | 1 | 1 |  |\n| 8 | `src/ops.cpp` | `last_one` | 1 | 1 |  |\n"
+            "| 9 | `src/ops.cpp` | `operator()` | 1 | 1 |  |\n| 10 | `src/ops.cpp` | `operator==` | 1 | 1 |  |\n"
+            "\n## Change since the last report\n";
+        const std::size_t from = std::min(got.size(), got.find("\n## Longest functions\n")), to = got.find("\nfirst report\n");
+        c.expect("equals-exit-0", o.exit == kExitOk && o.contains("(1 files, 10 functions)"));
+        expectReport(c, "equals-in-names", got.substr(from, to == std::string::npos ? to : to - from), want);
+    }
+    {  // FR-001, FR-002, FR-006, FR-009, FR-010: 21 files and 21 functions (20 are listed), a file with a NUL byte, a generated/ and
+       // a third_party/ path, no --commit, and a run without --write
+        TempTree t("size_report_21");
+        std::string files, funcs;
+        for (int k = 1; k <= 21; ++k) {  // f21 is the longest with 22 lines, f01 the shortest with 2
+            const std::string n = (k < 10 ? "0" : "") + std::to_string(k);
+            t.write("src/f" + n + ".cpp", functionOf("fn" + n, k + 1));
+        }
+        for (int k = 21; k >= 2; --k) {
+            const std::string n = (k < 10 ? "0" : "") + std::to_string(k), rank = std::to_string(22 - k), lines = std::to_string(k + 1);
+            files += "| " + rank + " | `src/f" + n + ".cpp` | " + lines + " | " + lines + " |  |\n";
+            funcs += "| " + rank + " | `src/f" + n + ".cpp` | `fn" + n + "` | " + lines + " | " + lines + " |  |\n";
+        }
+        t.write("src/nul.cpp", std::string("int a() { return 0; }\n\0\n", 24));
+        t.write("src/generated/g.cpp", "int g() { return 0; }\n");
+        t.write("tools/third_party/z.cpp", "int z() { return 0; }\n");
+        const std::string last = "size-report\t1\tabc1234\n";
+        t.write("last.tsv", last);
+        t.write("pinned.txt", "");
+        const Outcome o = runOn(t, {"--out", utf8(t.root() / "out" / "size-report.md"), "--previous", utf8(t.root() / "last.tsv"), "--pinned",
+                                    utf8(t.root() / "pinned.txt")});
+        const std::string got = reportOf(t);
+        auto has = [&](const std::string& s) { return got.find(s) != std::string::npos; };
+        c.expect("twenty-of-21-files", o.exit == kExitOk && o.contains("(21 files, 21 functions)") &&
+                                           has("|---|---|---|---|---|\n" + files + "\n## Longest functions\n"));
+        c.expect("twenty-of-21-functions", has("|---|---|---|---|---|---|\n" + funcs + "\n## Change since the last report\n"));
+        c.expect("nul-file-skipped", has("\n## Skipped files\n\n- `src/nul.cpp`: holds a NUL byte (not text)\n\n## How it counts\n"));
+        c.expect("generated-and-third-party-excluded",
+                 has("\n## Excluded paths\n\n| path | rule |\n|---|---|\n| `src/generated/g.cpp` | generated (a generated/ folder) |\n"
+                     "| `tools/third_party/z.cpp` | third-party code |\n\n## Skipped files\n"));
+        c.expect("no-commit-unknown", has("# Size report\n\ncommit: unknown\n\n"));
+        const auto kept = readText(t.root() / "last.tsv");
+        c.expect("no-write-keeps-last", has("last report: commit abc1234\n") && kept && *kept == last);
     }
     {  // US2: a function shrank by 20 lines since the last report; a file entered and one left
         TempTree t("size_report_change");
