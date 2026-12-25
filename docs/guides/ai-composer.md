@@ -478,9 +478,11 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
 - **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
-  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
-  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
-  the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
+  studio, the requests and tokens per session of the [advanced parameters](#automatic-parameters-mg-588) (the smaller
+  value holds), and the reservations below. The Create page and the composer session count together, resumed runs included;
+  *Generate > Compose...* counts on its own. Each counts everything since you opened the studio, separately for Claude and for
+  a local model; a changed limit does not start the count again. The connection test of the Models panel follows the limits
+  of the provider studio. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
