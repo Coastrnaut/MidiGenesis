@@ -28,3 +28,7 @@ Converge 2026-12-18: all tasks done; targeted tests passed in the slot (build/t3
 - [X] T007 (2026-12-24, group 2: the slot is connectWithoutUsableRingKeyRecordsTheReason; test_real_validation_connect passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log; planted-3452-ring-ignored.patch turned it and connectUsesKeyRing red with "keyfile.path_empty", spec-handover/MG-3452-plants-run-2026-12-24/) Add a slot to tests/qt/test_real_validation_connect.cpp: `connect --share research --mock yes` with a key-ring ledger that has no usable key (no active label) ends non-zero, result.json records `keyring.no_usable_key`, requests 0, and no key file is read per FR-005 (missing)
 - [ ] T008 Check in connectUsesKeyRing that the share's spend file is unchanged after a key-ring connect, besides the ledger's keys per FR-006 (partial)
 - [ ] T009 Check in connectUsesKeyRing that the command's stdout and stderr hold no key text per SC-002 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T008 and T009 open: connectUsesKeyRing (tests/qt/test_real_validation_connect.cpp:245) compares the ledger's keys and scans output files for the key, but checks neither the share's spend file nor stdout/stderr; test_real_validation_connect passed in gate 4c.
