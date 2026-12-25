@@ -53,3 +53,7 @@ Both P1, landed together.
 - [X] T015 [US3] tests/core_standalone/phrase_end_engine_check.cpp: case `lastbar` names each engine's open ends exactly (kOpenAtHalfBar), the same for each seed, all with the reason "no note in the cadence chord"
 - [X] T016 [US3] kOpenAtHalfBar confirmed by the test's own run (mg_core_tests of c8dd57bfd3, 2026-12-23) and the list entered in SC-005 of spec.md
 - [X] T017 [US3] Case `lastbar` also reads a 2/4 plan, where `phrase_elision` needs the lengthening (3 ends counted in compiled notes with an earlier build): run it (core.mg4153_phrase_end_engine.lastbar Passed, group-logs/g5/t2.log)
+
+## Gate 4c review (2026-12-25)
+
+- Checklists judged by an outside reader in this review: all met except requirements.md 'Feature meets measurable outcomes', open because SC-005 records that AC-1 is not met (six engines leave half-bar ends open) and SC-001 waits on MG-4442.
