@@ -1110,6 +1110,88 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-24 22:41 EST, macOS: **`20983f681a`: core 3063/3065, full 5186/5210. All 24 red names of the full run failed again in a second run. 17 are macOS test matters, and the patch below repairs them. `5391b094e6` can't be built here yet: it isn't on GitHub (`integ/rolling` is at `05561f0390`). Please push it.**
+  - **Repaired by the patch (tests only):**
+    - Hang of 300 s each: `test_mg4370_unsaved_edit_survives` and the 8 `backlog.mg4370.*`. They know the question by its title (macOS shows none) and then press Escape every 20 ms, which never takes effect. I ended the hanging processes by hand after I knew the cause, in the last tests of the first run and in the second run.
+    - Title of a message box: `test_mg4443_actions_reach_the_model`, `backlog.mg4443.ac08`, `.ac09`.
+    - Socket path too long: `test_cli_bridge_host`, `test_cli_bridge_server`, `test_cli_tool_loop`, `test_real_validation_cli`, `backlog.r8_502.ac01`.
+    - With the patch all 17 have passed. One caution: `test_mg4443_actions_reach_the_model` failed once with it (`closingTheWindowAsks`, gave up at step 3 of 5, while 9 other tests ran) and then passed 3 of 3 runs. It can be flaky on a busy Mac.
+  - **This Mac is too fast for the test (not in the patch):** `cli.group5_midi_export_e2e` (the 1800 s tail is rendered in under 1 s, before the kill) and `cli.group4.auto_fresh_end_to_end` (every start ends before its limit, also the one of 0.1 s). Proposal: kill at the first stored write, not after a fixed time.
+  - **Can't pass on macOS as written:** `governance.r6_agent_slot_builds`: `cmake/idle_builds.cmake` refuses to remove anything without `/proc` ("this host doesn't show which programs run"), which is right; the test should expect that refusal here. `governance.temp_leak_extended`: `research.r7_equiv_e50` is skipped because this Mac has Python 3.15.2 and not the pinned 3.12, and the check counts a skipped test as failed.
+  - **Not macOS:** `core.unspecified_order` and `docs.jargon_check` (repaired in your next candidate), `research.r6_e34` (known).
+  - **Time of "Test Release offscreen":** I didn't run that step itself. From the times of my full run (`-j 8`, core suite beside it) its 2,159 tests add up to 133 min of test time, so at best 33 min with `-j 4`; tests that run alone make it longer. The hosted run for `cfd2c012eb` (run 51631789783) was stopped at 180 min with 42 of 2,168 tests to go. Its tests added up to 295 min; the 2,079 tests that are green in both took 243 min there and 114 min here, so the hosted Mac is about 2.1 times slower. **About 45 min of it were the 9 hanging `mg4370` tests, and the 8 `backlog` ones run one after another.** I expect the step to fit into 180 min with the patch, without much room (estimate, not measured). Next largest there: `governance.r8_ledger_stale` 654 s, `test_unsaved_answer_kept` 550 s, `governance.r8_ledger_backlog` 480 s, `governance.r8_later_id_ordering` 470 s, `test_workspace_archive_large` 464 s, `governance.r8_status_accounting` 433 s.
+  - Patch against `20983f681a`:
+
+    diff --git a/tests/gui/test_mg4370_unsaved_edit_survives.cpp b/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    index 814d5d57d2..2039fadfc3 100644
+    --- a/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    +++ b/tests/gui/test_mg4370_unsaved_edit_survives.cpp
+    @@ -35,2 +35,11 @@ const QString kOffer = QStringLiteral("Edits that were not saved");
+     const QString kDiscard = QStringLiteral("Discard unsaved edits");
+    +// A question by its text, and by its title where the system shows one (macOS shows none on a message box).
+    +bool isBox(const QMessageBox& box, const QString& title, const char* text) {
+    +#ifndef Q_OS_MACOS
+    +    if (box.windowTitle() != title) return false;
+    +#else
+    +    Q_UNUSED(title);
+    +#endif
+    +    return box.text().startsWith(QLatin1String(text));
+    +}
+     
+    @@ -112,2 +121,3 @@ struct Person {
+         std::function<void()> beforeAnswer;  // while the offer is shown
+    +    QMessageBox* last = nullptr;  // one answer per box: on macOS Escape takes effect 100 ms later, and a new press starts that again
+         QTimer timer;
+    @@ -120,9 +130,11 @@ struct Person {
+             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -        if (!box || !box->isVisible()) return;
+    +        if (!box || !box->isVisible() || box == last) return;
+    +        last = box;
+    +        QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
+             const QString text = box->text() + QLatin1Char('\n') + box->informativeText();
+             QString click;
+    -        if (box->windowTitle() == kRecover) {
+    +        if (isBox(*box, kRecover, "The last session of this song did not close normally.")) {
+                 recovers << text;
+                 click = QStringLiteral("Recover");
+    -        } else if (box->windowTitle() == kOffer) {
+    +        } else if (isBox(*box, kOffer, "An earlier session of this song ended with edits that could not be saved.")) {
+                 offers << text;
+    @@ -130,3 +142,3 @@ struct Person {
+                 click = answers.isEmpty() ? QStringLiteral("Keep for later") : answers.takeFirst();
+    -        } else if (box->windowTitle() == kDiscard) {
+    +        } else if (isBox(*box, kDiscard, "Discard these edits?")) {
+                 ++discardQuestions;
+    diff --git a/tests/gui/test_mg4443_actions_reach_the_model.cpp b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    index c7b454cf45..c0710af56b 100644
+    --- a/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    +++ b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+    @@ -294,3 +294,5 @@ void isTheQuestion(QMessageBox* box) {
+         QVERIFY(box);
+    +#ifndef Q_OS_MACOS  // a message box shows no title on macOS
+         QCOMPARE(box->windowTitle(), QStringLiteral("The AI is still working"));
+    +#endif
+         QVERIFY2(box->text().startsWith(QStringLiteral("A paid request to the AI is still running.")), qPrintable(box->text()));
+    diff --git a/tests/qt/test_cli_bridge_server.cpp b/tests/qt/test_cli_bridge_server.cpp
+    index 43e5c2fc8f..dd200b69ec 100644
+    --- a/tests/qt/test_cli_bridge_server.cpp
+    +++ b/tests/qt/test_cli_bridge_server.cpp
+    @@ -184,3 +184,3 @@ private slots:
+             QLocalServer host;
+    -        const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128);
+    +        const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128).left(16);  // short: macOS limits the path of a local socket to 103 characters
+             QVERIFY(host.listen(name));
+    diff --git a/tests/tools/cli_bridge/bridge_host.cpp b/tests/tools/cli_bridge/bridge_host.cpp
+    index 9c57ca64a6..6604b35d36 100644
+    --- a/tests/tools/cli_bridge/bridge_host.cpp
+    +++ b/tests/tools/cli_bridge/bridge_host.cpp
+    @@ -190,3 +190,4 @@ BridgeHostServer::~BridgeHostServer() {
+     bool BridgeHostServer::listen() {
+    -    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::WithoutBraces).toStdString();
+    +    // Short: off Windows the name is part of a socket path, which macOS limits to 103 characters.
+    +    impl_->name = std::string(kBridgeServerName) + "-" + QUuid::createUuid().toString(QUuid::Id128).left(16).toStdString();
+         impl_->server.setSocketOptions(QLocalServer::UserAccessOption);
+
 - 2026-12-24 22:02 EST, macOS: **`20983f681a`, first part: both trees build without an error; core 3063/3065, both red names failed again alone. The full suite is still running.**
   - `core.unspecified_order`: two new sorts without a row in `tests/core_standalone/order_sites.tsv`: `src/analysis/lead_repetition.cpp:79` and `src/analysis/metric_validity.cpp:424`. Not a macOS matter as far as I can see.
   - `core.gate_core_step_dropped_list`: the list of tests that the core step drops is not renewed. 72 names are missing from it and 4 are listed but no longer dropped. Missing: `backlog.cap_0069.ac01_fuzz_propose_change_app_path`, `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`, `backlog.cap_0078.ac03_redact_cap_tool_result_sent_provider`, `backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i`, `backlog.cap_0078.ac05_refuse_alternate_account_provider_fa`, `backlog.cap_0229.ac05_revert_older_edit_keeps_later`, `backlog.cap_0230.ac01_search_names_change_source`, `backlog.cap_0230.ac03_merge_reports_both_bases`, `backlog.cap_0230.ac05_compare_two_versions_by_id`, `backlog.cap_0231.ac02_last_branch_explicit`, `backlog.cap_0231.ac03_section_move_one_change`, `backlog.cap_0231.ac04_replace_region_reports_dropped`, `backlog.cap_0301.ac02_revision_note_diff_exact`, `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o`, `backlog.mg2473.ac01`, `backlog.mg2473.ac02`, `backlog.mg2473.ac03`, `backlog.mg_2996.ac01_planted`, `backlog.mg_2998.ac01_eligible_missing_condition`, `backlog.mg_2998.ac01_planted`, `backlog.mg_3022.ac01_intended_and_actual`, `backlog.mg_3022.ac01_planted_report_rejected`, `backlog.mg_3022.ac01_prior_score_kept_on_refusal`, `backlog.mg_3047.ac01_exact_and_transformed_apart`, `backlog.mg_3047.ac01_planted`, `backlog.mg_3359.ac01_verse_and_chorus_together`, `backlog.mg_3378.ac01_hanging`, `backlog.mg_3378.ac01_planted`, `backlog.mg_3378.ac01_playing`, `backlog.r8_015.ac01`, `backlog.r8_030.ac01`, `backlog.r8_030.ac02`, `backlog.r8_030.ac03`, `backlog.r8_030.ac04`, `backlog.r8_031.ac02`, `backlog.r8_031.ac03_bundle`, `backlog.r8_066.ac01`, `backlog.r8_097.ac01`, `backlog.r8_103.ac01`, `backlog.r8_103.ac02`, `backlog.r8_103.ac03`, `backlog.r8_142.ac01`, `backlog.r8_142.ac01_planted`, `backlog.r8_142.unchanged`, `backlog.r8_144.ac02`, `backlog.r8_147.ac01`, `backlog.r8_147.ac02`, `backlog.r8_147.ac03`, `backlog.r8_181.ac01`, `backlog.r8_181.ac02`, `backlog.r8_181.ac03`, `backlog.r8_227.ac01`, `backlog.r8_274.ac01`, `backlog.r8_319.ac01`, `backlog.r8_319.ac02`, `backlog.r8_319.ac03`, `backlog.r8_319.ac04`, `backlog.r8_361.ac01_conflict_observable`, `backlog.r8_361.ac01_planted`, `backlog.r8_361.ac02_selected_scope`, `backlog.r8_361.ac03_surface_terminology`, `backlog.r8_361.ac04`, `backlog.r8_361.ac05_error_uncertainty`, `backlog.r8_399.ac01`, `cli.analyze_markov_compare`, `cli.group1_reply_e2e`, `cli.part_clip`, `cli.screen_common_label`, `cli.screen_local_summary`, `evaluation.chord_fit_segments`, `evaluation.non_chord_class`, `repo_check.cleanup_requires_song_backup`. No longer dropped: `backlog.cap_0216.ac01_song_flow_ending`, `cli.chart_check_corpus_rules`, `cli.chart_check_corpus_rules_planted`, `cli.group5_midi_export_e2e`.
