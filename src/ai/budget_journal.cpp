@@ -752,13 +752,9 @@ Result<BlockState> BudgetJournal::blockState(const std::string& blockReservation
     return b;
 }
 
-Result<JournalReadOut> BudgetJournal::readOut() {
+namespace {
+Result<JournalReadOut> readOutOf(const State& s) {
     using R = Result<JournalReadOut>;
-    LockGuard g(lockName_, options_.lockWait);
-    if (!g.held()) return R(lockTimeout(path_).error());
-    auto st = replay(path_);
-    if (!st) return R::fail(st.error().code, st.error().message);
-    const State& s = st.value();
     JournalReadOut out;
     for (const auto& [pot, cap] : s.header.pots) out.pots[pot] = totalsOf(s.header.kappa, potSums(s, pot), cap);
     out.global = totalsOf(s.header.kappa, globalSums(s), s.header.globalCapMicros);
@@ -778,6 +774,28 @@ Result<JournalReadOut> BudgetJournal::readOut() {
         if (!addOk(r.micros, more, r.micros)) return R::fail("journal.overflow", "a request's amount does not fit in 64-bit micro-USD arithmetic");
     }
     return out;
+}
+}  // namespace
+
+Result<JournalReadOut> BudgetJournal::readOut() {
+    using R = Result<JournalReadOut>;
+    LockGuard g(lockName_, options_.lockWait);
+    if (!g.held()) return R(lockTimeout(path_).error());
+    auto st = replay(path_);
+    if (!st) return R::fail(st.error().code, st.error().message);
+    return readOutOf(st.value());
+}
+
+// MG-4716: the replay of open() + readOut() with every write step left out: no journal lock, no quarantine copy, no file made.
+Result<JournalReadOut> BudgetJournal::readTotalsNoWrite(const fs::path& path) {
+    using R = Result<JournalReadOut>;
+    std::error_code ec;
+    if (!fs::exists(path, ec)) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
+    auto text = platform::readLimited(path, kMaxJournalBytes);
+    if (!text) return R::fail(text.error().code == "io.too_large" ? "journal.invalid" : "journal.io_open", text.error().message);
+    auto r = replayText(text.value(), path.generic_string());
+    if (!r) return R::fail(r.error().code, r.error().message);
+    return readOutOf(r.value().state);
 }
 
 std::string journalRequestStateName(JournalRequestState s) {

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <locale>
@@ -11,6 +12,7 @@
 #include <random>
 #include <set>
 #include <sstream>
+#include <thread>
 
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/platform.h"
@@ -114,6 +116,15 @@ std::string consentText(const Preview& p, const std::string& song) {
 
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
 
+std::string limitLockName(const fs::path& folder) {
+    std::error_code ec;
+    return "mg-claude-api-limit-" + sha256Hex(fs::absolute(folder, ec).lexically_normal().generic_string()).substr(0, 16);
+}
+
+namespace {
+OpenCall openCallOf(const Json& j);  // MG-4716, below
+}  // namespace
+
 std::vector<OpenCall> openCalls(const fs::path& folder) {
     std::vector<OpenCall> out;
     std::error_code ec;
@@ -130,11 +141,180 @@ std::vector<OpenCall> openCalls(const fs::path& folder) {
             if (j["event"].asString() == "open") open[n] = j;
             else if (j["event"].asString() == "close") open.erase(n);
         }
-        for (const auto& [n, j] : open)
-            out.push_back(OpenCall{j["id"].asString(), n, j["project"].asString(), j["model"].asString(), j["key_label"].asString(), j["at"].asInt()});
+        for (const auto& [n, j] : open) out.push_back(openCallOf(j));  // MG-4716 T027: the same fields as openCallsOf
     }
     std::stable_sort(out.begin(), out.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
+}
+
+namespace {
+OpenCall openCallOf(const Json& j) {
+    OpenCall c{j["id"].asString(), j["call"].asInt(), j["project"].asString(), j["model"].asString(), j["key_label"].asString(), j["at"].asInt()};
+    c.worstMicros = j["worst_micros"].isInt() && j["worst_micros"].asInt() >= 0 ? j["worst_micros"].asInt() : -1;  // unknown, never 0
+    c.mock = j["mock"].asBool(false);
+    c.journal = j["journal"].asString();
+    return c;
+}
+
+// "yyyy-MM-dd HH:mm UTC" of a time in milliseconds since 1970 (days to civil date: H. Hinnant's algorithm).
+std::string utcMinute(std::int64_t ms) {
+    const std::int64_t minutes = ms / 60000 - (ms % 60000 < 0 ? 1 : 0);
+    std::int64_t days = minutes / 1440 - (minutes % 1440 < 0 ? 1 : 0);
+    const std::int64_t inDay = minutes - days * 1440;
+    days += 719468;
+    const std::int64_t era = (days >= 0 ? days : days - 146096) / 146097;
+    const std::int64_t doe = days - era * 146097;
+    const std::int64_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    const std::int64_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    const std::int64_t mp = (5 * doy + 2) / 153;
+    const std::int64_t d = doy - (153 * mp + 2) / 5 + 1;
+    const std::int64_t m = mp < 10 ? mp + 3 : mp - 9;
+    const std::int64_t y = yoe + era * 400 + (m <= 2 ? 1 : 0);
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "%04lld-%02lld-%02lld %02lld:%02lld UTC", static_cast<long long>(y), static_cast<long long>(m),
+                  static_cast<long long>(d), static_cast<long long>(inDay / 60), static_cast<long long>(inDay % 60));
+    return buf;
+}
+}  // namespace
+
+OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+    OpenCallsRead out;
+    std::error_code ec;
+    // Every step only looks: a missing folder or file is no error and nothing is made; one that is there but is not what it
+    // should be (or cannot be looked at) is reported as unreadable.
+    const fs::path dir = folder / "projects" / projectKey(projectId);
+    for (const fs::path& step : {folder, folder / "projects", dir}) {
+        const bool there = fs::exists(step, ec);
+        if (ec) return out.folderUnreadable = true, out;
+        if (!there) return out;
+        if (!fs::is_directory(step, ec)) return out.folderUnreadable = true, out;
+    }
+    const fs::path file = dir / "calls.jsonl";
+    const bool there = fs::exists(file, ec);
+    if (ec || (there && !fs::is_regular_file(file, ec))) return out.folderUnreadable = true, out;
+    if (!there) return out;
+    std::ifstream in(file, std::ios::binary);
+    if (!in) return out.folderUnreadable = true, out;
+    std::map<std::int64_t, Json> open;
+    std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        auto j = Json::parse(line);
+        if (!j.ok() || !j.value().isObject()) {
+            ++out.unreadableLines;  // a torn or corrupt line: skipped, never repaired
+            continue;
+        }
+        const Json& r = j.value();
+        if (r["schema"].asString() != kCallSchema) continue;
+        if (r["event"].asString() == "open") open[r["call"].asInt()] = r;
+        else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
+        else if (r["event"].asString() == "resend") resentAt.emplace(r["resend_of"].asString(), r["at"].asInt());
+    }
+    // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
+    // A settle line alone says nothing: an uncertain settle keeps the money held.
+    std::map<fs::path, std::optional<std::map<std::string, JournalRequestState>>> journals;  // nullopt: unreadable
+    const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestState>>& {
+        auto found = journals.find(path);
+        if (found != journals.end()) return found->second;
+        std::optional<std::map<std::string, JournalRequestState>> states = std::map<std::string, JournalRequestState>{};
+        std::error_code je;
+        if (fs::exists(path, je)) {
+            std::ifstream jin(path, std::ios::binary);
+            std::stringstream bytes;
+            if (jin) bytes << jin.rdbuf();
+            auto details = journalRequestDetails(bytes.str());
+            if (!jin || !details.ok()) states.reset();
+            else
+                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d.state;
+        } else if (je) {
+            states.reset();
+        }
+        return journals.emplace(path, std::move(states)).first->second;
+    };
+    for (const auto& [n, j] : open) {
+        OpenCall c = openCallOf(j);
+        if (auto r = resentAt.find(c.id); r != resentAt.end()) c.resentAt = r->second;
+        if (const auto path = journalPathFor(folder, j)) {
+            const auto& states = statesOf(*path);
+            if (!states) {
+                out.folderUnreadable = true;  // the call stays held (the safe side)
+            } else if (auto s = states->find(j["reservation"].asString()); s != states->end()) {
+                switch (s->second) {
+                    case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
+                    case JournalRequestState::Charged: c.group = OpenCallGroup::Booked; break;
+                    case JournalRequestState::RateLimited:
+                    case JournalRequestState::SpendRefused:
+                    case JournalRequestState::NotSent: c.group = OpenCallGroup::NoCharge; break;
+                    default: c.group = OpenCallGroup::Held; break;  // reserved, dispatched, or a block's released state: held
+                }
+            }
+        }
+        out.calls.push_back(std::move(c));
+    }
+    std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
+    return out;
+}
+
+std::string reopenNoticeText(const OpenCallsRead& read) {
+    if (read.calls.empty() && read.unreadableLines == 0 && !read.folderUnreadable) return {};
+    // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
+    // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
+    std::string text = "Claude API requests with no known outcome";
+    constexpr std::size_t kListed = 20;
+    std::size_t listed = 0;
+    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
+        std::vector<const OpenCall*> in;
+        bool real = false;
+        for (const OpenCall& c : read.calls)
+            if (c.group == g) in.push_back(&c), real = real || !c.mock;
+        if (in.empty() || listed >= kListed) continue;
+        std::stable_sort(in.begin(), in.end(), [](const OpenCall* a, const OpenCall* b) { return a->at != b->at ? a->at < b->at : a->call < b->call; });  // oldest first
+        const std::string charged = real ? " They may have been charged." : "";
+        const std::string counts = " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+        const bool holds = g == OpenCallGroup::Held || g == OpenCallGroup::NoKnownOutcome;
+        switch (g) {
+            case OpenCallGroup::Held: text += "\n\nThe studio closed while these requests for this song were being sent." + charged + counts; break;
+            case OpenCallGroup::NoKnownOutcome:
+                text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
+                        " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+                break;
+            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them."; break;
+            case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
+        }
+        text += "\n";
+        for (const OpenCall* c : in) {
+            if (listed >= kListed) break;
+            ++listed;
+            text += "\n" + utcMinute(c->at) + " - " + c->model + " (key " + c->keyLabel + ")";
+            if (holds) text += c->worstMicros >= 0 ? ", reserved " + usd(c->worstMicros) : std::string(", reserved amount unknown");
+            if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
+            if (c->mock) text += ", mock, never charged";
+        }
+    }
+    std::string tail;
+    const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
+    if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
+    if (read.unreadableLines > 0) add("Some lines could not be read.");
+    if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
+    if (!tail.empty()) text += "\n\n" + tail;
+    return text;
+}
+
+std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
+    return static_cast<std::size_t>(std::count_if(read.calls.begin(), read.calls.end(), [](const OpenCall& c) {
+        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome;
+    }));
+}
+
+std::optional<fs::path> journalPathFor(const fs::path& folder, const Json& openLine) {
+    const Json& journal = openLine["journal"];
+    if (journal.isNull()) return folder / "budget-journal.jsonl";  // written before MG-4716: the shared journal
+    if (!journal.isString() || journal.asString() != "project") return std::nullopt;
+    const std::string project = openLine["project"].asString();
+    if (project.size() != 16 || project.find_first_not_of("0123456789abcdef") != std::string::npos) return std::nullopt;
+    return folder / "projects" / project / "budget-journal.jsonl";
 }
 
 Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<ModelProvider> provider, Options o) {
@@ -325,12 +505,49 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
+    // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
+    // studio-wide (OD-1): under one named lock, what every other journal holds and spent is taken off the cap first.
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
     JournalHeader h;
     h.globalCapMicros = INT64_C(1000000000000000);
     h.pots[kPot] = INT64_C(1000000000000000);
-    auto journal = BudgetJournal::openOrCreate(o_.folder / "budget-journal.jsonl", h);
+    std::optional<platform::NamedProcessLock> limitLock;
+    limitLock.emplace(limitLockName(o_.folder));
+    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !limitLock->acquire(false);) {
+        if (limitLock->createFailed() || std::chrono::steady_clock::now() >= end)
+            return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    std::vector<fs::path> others{o_.folder / "budget-journal.jsonl"};
+    {
+        // A projects folder that cannot be listed never counts the other journals as zero (FR-008, converge T025).
+        const auto unlisted = [&] {
+            return refuse("route.api.limit_unreadable", "the folder of the other songs' budget journals cannot be read, so the cost limit cannot be checked; nothing was sent");
+        };
+        std::error_code le;
+        fs::directory_iterator it(o_.folder / "projects", le);
+        if (le) return unlisted();
+        for (; it != fs::directory_iterator(); it.increment(le)) {
+            if (it->path().filename() != projectKey(projectId)) others.push_back(it->path() / "budget-journal.jsonl");
+        }
+        if (le) return unlisted();
+    }
+    std::int64_t spentElsewhere = 0;
+    for (const auto& path : others) {
+        auto t = BudgetJournal::readTotalsNoWrite(path);
+        if (!t.ok() && t.error().code == "journal.not_found") continue;  // a journal not made yet counts as zero
+        if (!t.ok())
+            return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() + " cannot be read (" +
+                                                            t.error().code + "), so the cost limit cannot be checked; nothing was sent");
+        const JournalTotals& g = t.value().global;
+        for (const std::int64_t part : {g.settled, g.held, g.reserved}) {
+            if (part < 0 || part > INT64_C(4000000000000000000) - spentElsewhere)
+                return refuse("route.api.limit_unreadable", "the budget journals hold more than can be counted; nothing was sent");
+            spentElsewhere += part;
+        }
+    }
+    auto journal = BudgetJournal::openOrCreate(projectDir(projectId) / "budget-journal.jsonl", h);
     if (!journal.ok()) return refuse(journal.error().code, journal.error().message);
     BudgetJournal j = std::move(journal).take();
     PriceStamp stamp;
@@ -338,8 +555,12 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     stamp.tableSha256 = sha256Hex(o_.model + "|" + o_.keyLabel);
     const std::int64_t call = nextCallNumber();
     const std::string id = "api-call-" + std::to_string(call);
-    auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, o_.capMicros, id);
+    const std::int64_t room = std::max<std::int64_t>(0, o_.capMicros - spentElsewhere);
+    if (o_.afterLimitSumForTest) o_.afterLimitSumForTest();  // test seam: the lock is still held here
+    auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, room, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);
+    if (o_.afterReservationForTest) o_.afterReservationForTest();  // test seam: stored, the lock still held
+    limitLock.reset();  // J4716b N2: the reservation is written; another window may count it now, and the send never holds the lock
 
     // MG-1364: the resend line is durable before the new call's open line; a second resend of the key is refused from it.
     if (resend) {
@@ -373,6 +594,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (resend) open["resend_of"] = resend->callId;
     open["reservation"] = reservation.value();
     open["worst_micros"] = Json(pv.value().worstMicros);
+    open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
     open["at"] = Json(nowMs());
     if (auto s = platform::appendDurable(calls, open.dump() + "\n"); !s.ok()) {
         (void)j.settle(reservation.value(), SettleOutcome::NotSent);
