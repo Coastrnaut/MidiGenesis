@@ -11,6 +11,15 @@ mg_param_tests(FAMILY multikey NAME core.r6_multikey_@CASE@ CASES rollover caps 
     COMMAND mg_core_tests r6_multikey_check @CASE@ "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/@CASE@"
     PASS_REGULAR_EXPRESSION "r6_multikey_check: OK @CASE@")
 
+# MG-4756: one change to the key-ring record under its lock (vault in memory, record in the test's own folder).
+mg_test_program(mg_core_tests key_ring_update_check "${_mg871_dir}/key_ring_update_check.cpp")
+target_link_libraries(key_ring_update_check PRIVATE mg_core)
+mg_apply_flags(key_ring_update_check)
+foreach(_part update session processes)
+    add_test(NAME backlog.mg_4756.${_part} COMMAND mg_core_tests key_ring_update_check ${_part} "${CMAKE_CURRENT_BINARY_DIR}/mg_4756/${_part}")
+    set_tests_properties(backlog.mg_4756.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_update_check: OK ${_part}" TIMEOUT 300)
+endforeach()
+
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
 # Windows credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)
