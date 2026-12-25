@@ -12,21 +12,21 @@ description: "Task list for MG-2990 findings screen anchor and fix status"
 
 ## Phase 1: Setup
 
-- [X] T001 Declare `FixKind`, `FixStatus` (kind "present | partly_removed | removed | cannot_tell"; removed note ids "empty unless partly_removed/removed"; removedAt; beyondCap; reason "cannot_tell only"), `anchorText(const AgentFinding&)` and `findingFixStatus(ws::WorkspaceService&, const FindingsView&)` in `include/midigenesis/orchestration/agent_findings.h`
-- [X] T002 Create `tests/core_standalone/findings_fix_status_check.cpp` (modes `fixed`, `planted`) and register it in `tests/agent_insight.cmake` after line 110 with `backlog.mg_2990.ac01_anchor_fix_removed` (PASS_REGULAR_EXPRESSION "findings_fix_status_check: OK fixed") and `backlog.mg_2990.ac01_planted` ("findings_fix_status_check: OK planted"), TIMEOUT 300
+- [ ] T001 Declare `FixKind`, `FixStatus` (kind "present | partly_removed | removed | cannot_tell"; removed note ids "empty unless partly_removed/removed"; removedAt; beyondCap; reason "cannot_tell only"), `anchorText(const AgentFinding&)` and `findingFixStatus(ws::WorkspaceService&, const FindingsView&)` in `include/midigenesis/orchestration/agent_findings.h`
+- [ ] T002 Create `tests/core_standalone/findings_fix_status_check.cpp` (modes `fixed`, `planted`) and register it in `tests/agent_insight.cmake` after line 110 with `backlog.mg_2990.ac01_anchor_fix_removed` (PASS_REGULAR_EXPRESSION "findings_fix_status_check: OK fixed") and `backlog.mg_2990.ac01_planted` ("findings_fix_status_check: OK planted"), TIMEOUT 300
 
 ## Phase 2: User Story 1 - the anchor stays on its bar (P1)
 
-- [X] T003 [US1] Implement `anchorText` in `src/orchestration/agent_findings.cpp`: "TRACK, bar N" / "TRACK, bars N-M" + " (recorded at revision R8)" with R8 = first 8 characters of the view revision; whole-song findings keep "whole song"
-- [X] T004 [US1] `fixed` mode, part 1: finding on Bass bar 6 citing note 12; after an edit to another track and after deleting note 12 the anchor text is unchanged
+- [ ] T003 [US1] Implement `anchorText` in `src/orchestration/agent_findings.cpp`: "TRACK, bar N" / "TRACK, bars N-M" + " (recorded at revision R8)" with R8 = first 8 characters of the view revision; whole-song findings keep "whole song"
+- [ ] T004 [US1] `fixed` mode, part 1: finding on Bass bar 6 citing note 12; after an edit to another track and after deleting note 12 the anchor text is unchanged
 
 ## Phase 3: User Story 2 - the screen shows that a fix removed the fact (P1)
 
-- [X] T005 [US2] Implement `findingFixStatus` in `src/orchestration/agent_findings.cpp`: head via `history(view.branch, 1)`; notes at R via `resolveFindingAt(song, view.revision, f)`; at head via `resolveFindingAt(song, head, f)`; no cited notes -> cannot_tell "no cited notes"; R not available -> "recorded revision not available"; R not on the first-parent line -> "recorded revision not on this branch"
-- [X] T006 [US2] Removal walk in `src/orchestration/agent_findings.cpp`: `historyFrom(branch, head, 500)` newest first until R, reversed; `snapshotAt` once per revision for all ids missing at the head; earliest absent revision per note; beyond the cap -> beyondCap "removed by or before" the head
-- [X] T007 [US2] `FixStatus::text()` per contracts/fix-status.md
-- [X] T008 [US2] `fixed` mode, part 2: present -> removed at the deleting revision; partly removed with 1 of 3 left; restored note -> present; no-notes finding -> cannot tell; 64 findings x 50 revisions under 1 s; `buildFindingsView(...).text()` byte-identical before and after the call
-- [X] T009 [US2] `planted` mode per the planted fault above
+- [ ] T005 [US2] Implement `findingFixStatus` in `src/orchestration/agent_findings.cpp`: head via `history(view.branch, 1)`; notes at R via `resolveFindingAt(song, view.revision, f)`; at head via `resolveFindingAt(song, head, f)`; no cited notes -> cannot_tell "no cited notes"; R not available -> "recorded revision not available"; R not on the first-parent line -> "recorded revision not on this branch"
+- [ ] T006 [US2] Removal walk in `src/orchestration/agent_findings.cpp`: `historyFrom(branch, head, 500)` newest first until R, reversed; `snapshotAt` once per revision for all ids missing at the head; earliest absent revision per note; beyond the cap -> beyondCap "removed by or before" the head
+- [ ] T007 [US2] `FixStatus::text()` per contracts/fix-status.md
+- [ ] T008 [US2] `fixed` mode, part 2: present -> removed at the deleting revision; partly removed with 1 of 3 left; restored note -> present; no-notes finding -> cannot tell; 64 findings x 50 revisions under 1 s; `buildFindingsView(...).text()` byte-identical before and after the call
+- [ ] T009 [US2] `planted` mode per the planted fault above
 
 ## Phase 4: Polish
 

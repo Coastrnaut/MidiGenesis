@@ -78,19 +78,11 @@ public:
             return refused;
         }
         ai::StructuredRequest r = req;
-        const std::int64_t asked = r.maxTokens > 0 ? r.maxTokens : maxTokens_;
-        r.maxTokens = static_cast<int>(std::min<std::int64_t>(asked, maxTokens_ - outputTokens_));
+        r.maxTokens = static_cast<int>(std::min<std::int64_t>(r.maxTokens > 0 ? r.maxTokens : maxTokens_, maxTokens_ - outputTokens_));
         const std::int64_t t0 = clockMs(budget_);
         ai::StructuredResponse resp = inner_.send(r);
         const std::int64_t ms = clockMs(budget_) - t0;
-        const bool wasSent = !(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure));
-        if (wasSent) ++sent_;
-        if (wasSent && limits_)  // MG-1374: the sent limit; lowered to what the loop has left = budget_left
-            limits_->push_back({r.maxTokens, r.maxTokens < asked ? std::string("budget_left") : limitSource_});
-        if (wasSent && !resp.usage.reported) {  // MG-1372: a sent turn without usage counts at its sent limit
-            ++unreportedCalls_;
-            unreportedBound_ += r.maxTokens;
-        }
+        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
         if (resp.usage.reported) {
             usage_.reported = true;
             usage_.inputTokens += resp.usage.inputTokens;
@@ -112,17 +104,10 @@ public:
         return resp;
     }
     int sent() const { return sent_; }
-    // MG-1374: append each sent turn's output limit to `limits` with `source` unless the loop budget lowered it.
-    void recordLimits(std::vector<OutputLimitSent>* limits, std::string source) {
-        limits_ = limits;
-        limitSource_ = std::move(source);
-    }
     const ai::TokenUsage& usage() const { return usage_; }
     bool mockSeen() const { return mockSeen_; }
     std::int64_t lateMillis() const { return lateMillis_; }
     int truncated() const { return truncated_; }
-    int unreportedCalls() const { return unreportedCalls_; }          // MG-1372
-    std::int64_t unreportedBound() const { return unreportedBound_; }  // MG-1372
     ai::StopReason lastStop() const { return lastStop_; }
     const std::string& lastStopRaw() const { return lastStopRaw_; }
     std::optional<std::int64_t> lastExchange() const { return lastExchange_; }
@@ -140,10 +125,6 @@ private:
     bool mockSeen_ = false;
     std::int64_t lateMillis_ = 0;
     int truncated_ = 0;
-    int unreportedCalls_ = 0;
-    std::int64_t unreportedBound_ = 0;
-    std::vector<OutputLimitSent>* limits_ = nullptr;
-    std::string limitSource_;
     ai::StopReason lastStop_ = ai::StopReason::None;
     std::string lastStopRaw_;
 };
@@ -342,10 +323,6 @@ std::string Provenance::label() const {
     return s;
 }
 
-int stepOutputLimit(const ProviderBudget& budget, int stepDefault) {
-    return budget.outputLimitConfigured ? budget.maxOutputTokens : std::min(budget.maxOutputTokens, stepDefault);
-}
-
 Json provenanceToJson(const Provenance& p) {
     Json j = Json::object();
     j["role"] = p.role;
@@ -370,21 +347,7 @@ Json provenanceToJson(const Provenance& p) {
     u["reported"] = p.usage.reported;
     u["input_tokens"] = p.usage.inputTokens;
     u["output_tokens"] = p.usage.outputTokens;
-    if (p.unreportedCalls > 0) {  // MG-1372 (absent when every sent call reported usage, so earlier records are unchanged)
-        u["unreported_calls"] = p.unreportedCalls;
-        u["output_tokens_bound"] = p.usage.outputTokens + p.unreportedOutputBound;
-    }
     j["usage"] = u;
-    if (!p.outputLimits.empty()) {  // MG-1374 (absent when no request was sent, so earlier records are unchanged)
-        Json limits = Json::array();
-        for (const auto& l : p.outputLimits) {
-            Json e = Json::object();
-            e["tokens"] = l.tokens;
-            e["source"] = l.source;
-            limits.push(e);
-        }
-        j["output_limits"] = limits;
-    }
     return j;
 }
 
@@ -495,9 +458,6 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const auto caps = provider.capabilities();
     const std::optional<Json> answerSchema = req.outputSchema;
     if (!caps.structuredOutput) req.outputSchema.reset();  // the system prompt still asks for one JSON object
-    // MG-1374: the source of the limit sent: the role's configured limit, the step's default, or the provider's maximum.
-    std::string limitSource = budget.outputLimitConfigured && req.maxTokens == budget.maxOutputTokens ? "configured" : "step_default";
-    if (caps.maxOutputTokens > 0 && caps.maxOutputTokens < req.maxTokens) limitSource = "provider_max";
     if (caps.maxOutputTokens > 0) req.maxTokens = std::min(req.maxTokens, caps.maxOutputTokens);
 
     // MG-611: the tool path.
@@ -517,7 +477,6 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             const std::int64_t tokens = budget.maxLoopOutputTokens > 0 ? budget.maxLoopOutputTokens
                                                                        : static_cast<std::int64_t>(budget.maxOutputTokens) * turns;
             LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
-            guard.recordLimits(&prov.outputLimits, limitSource);  // MG-1374
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
@@ -539,13 +498,6 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 prov.usage.outputTokens += u.outputTokens;
                 prov.usage.cacheCreationInputTokens += u.cacheCreationInputTokens;
                 prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
-            }
-            // MG-1372: sent turns without usage count at their sent limit; replayed turns without usage at the request's.
-            prov.unreportedCalls += guard.unreportedCalls();
-            prov.unreportedOutputBound += guard.unreportedBound();
-            if (r.replayedTurns > 0 && !r.usage.reported) {
-                prov.unreportedCalls += r.replayedTurns;
-                prov.unreportedOutputBound += static_cast<std::int64_t>(r.replayedTurns) * req.maxTokens;
             }
             prov.toolCalls += r.toolCallsExecuted;
             prov.exchange = guard.lastExchange();  // MG-4207
@@ -592,11 +544,6 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;
         prov.stopReasonRaw = stopRawOf(resp);
-        prov.outputLimits.push_back({req.maxTokens, limitSource});  // MG-1374
-        if (!resp.usage.reported && (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong)) {  // MG-1372
-            ++prov.unreportedCalls;
-            prov.unreportedOutputBound += req.maxTokens;
-        }
     }
     if (resp.usage.reported) {
         prov.usage.reported = true;

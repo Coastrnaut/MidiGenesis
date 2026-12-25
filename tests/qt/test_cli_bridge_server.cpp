@@ -182,7 +182,12 @@ private slots:
     void processBridgeOverLocalPipe() {
         const auto tools = cellTools();
         QLocalServer host;
+#ifdef Q_OS_WIN
         const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128);
+#else
+        // Short: off Windows the name is part of a socket path, which macOS limits to 103 characters.
+        const QString name = "mgcell-test-" + QUuid::createUuid().toString(QUuid::Id128).left(16);
+#endif
         QVERIFY(host.listen(name));
         QProcess bridge;
         bridge.start(QStringLiteral(MG_QT_TESTS_EXE), {"cli_bridge_server", "--pipe", name});

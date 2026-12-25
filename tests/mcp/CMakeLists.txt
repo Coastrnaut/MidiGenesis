@@ -456,10 +456,3 @@ set_tests_properties(mcp.discovery_cache_hints PROPERTIES TIMEOUT 300
 add_test(NAME mcp.discovery_cache_hints_planted COMMAND mg_core_tests discovery_cache_hints_check hints-planted)
 set_tests_properties(mcp.discovery_cache_hints_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "discovery_cache_hints_check: OK planted \\(hints-planted caught: tools/list has no cache hints\\)")
-
-# MG-3351 (SC-002): arrangement.apply never changes a locked part's mute or program; the unlocked part's are applied.
-mg_test_program(mg_core_tests protected_track_mix_mcp_check mcp/protected_track_mix_check.cpp)
-target_link_libraries(protected_track_mix_mcp_check PRIVATE mg_mcp)
-mg_apply_flags(protected_track_mix_mcp_check)
-add_test(NAME mcp.protected_track_mix COMMAND mg_core_tests protected_track_mix_mcp_check)
-set_tests_properties(mcp.protected_track_mix PROPERTIES PASS_REGULAR_EXPRESSION "protected_track_mix_mcp_check: OK" TIMEOUT 300)

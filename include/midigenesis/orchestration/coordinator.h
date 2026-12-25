@@ -210,10 +210,6 @@ struct SessionUsage {
     int providerCalls = 0;
     bool tokensReported = false;
     std::int64_t inputTokens = 0, outputTokens = 0;
-    // MG-1372: sent calls without reported usage, and reported output tokens plus the sent limits of those calls. The
-    // session stop still uses outputTokens (the reported sum, FR-008).
-    int unreportedCalls = 0;
-    std::int64_t outputTokensBound = 0;
     std::size_t findings = 0, proposals = 0, findingsDropped = 0, proposalsDropped = 0;
     std::vector<std::string> skippedRoles;  // not run because of the step budget
     std::vector<std::string> startedRoles;  // MG-3517: each role whose turn came, also one that proposed nothing
