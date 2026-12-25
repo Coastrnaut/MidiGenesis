@@ -729,4 +729,44 @@ struct InterleaveResult {
 Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
                                        const InterleaveOptions& opt);
 
+// ---- MG-1378: per-song reported tokens (specs/1378-mg-1378-privacy-provider-spend-ledger-system-present) ---------------
+// Read only: every planned cell of the run in cell order, from the usage block of each attempt record. An attempt whose usage
+// is not reported (or that has no usage block, or whose record cannot be read) is missing for every field, whatever numbers
+// it holds; missing values are never summed, averaged or shown as 0. Reasoning comes only from a record's
+// usage.reasoning_tokens of a reported attempt, never derived. Errors: factory.run (not a factory run folder).
+inline constexpr const char* kSongUsageSchema = "mg.factory.song_usage/1";
+struct ReportedTokens {
+    std::int64_t sum = 0;
+    int attempts = 0;  // the attempts that gave this field
+};
+struct SongTokenUsage {
+    int cell = 0;
+    std::string title;
+    int attempts = 0;  // attempt folders found
+    int reported = 0;  // readable records whose usage.reported is true
+    int missing = 0;   // attempts - reported
+    std::optional<ReportedTokens> inputTokens, outputTokens, reasoningTokens;  // nullopt: no attempt gave the field
+    int reasoningMissing = 0;  // attempts without a reasoning breakdown (reported or not)
+    // Per reported attempt, rounded down; denominator = reported. A field is nullopt when not every reported attempt gave it.
+    bool hasMean = false;
+    std::optional<std::int64_t> meanInput, meanOutput;
+    bool complete = true;      // every attempt reported its input and output (a song with no attempt is complete)
+    std::vector<int> unreadable;  // attempt numbers whose record could not be read
+};
+Result<std::vector<SongTokenUsage>> songTokenUsage(const std::filesystem::path& runDir);
+// {"schema": mg.factory.song_usage/1, "run": runName, "songs": [...]} (data-model.md of the spec); runName is a folder name.
+Json songTokenUsageJson(const std::vector<SongTokenUsage>& songs, const std::string& runName);
+// One line per song: cell N attempts A reported R missing M input S|- output S|- reasoning S|- (K of A) complete|incomplete
+std::string songTokenUsageLine(const SongTokenUsage& s);
+
+// ---- MG-1333: the end check of a paid block (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create) ---------
+// Read only: four checks over the files of a finished run folder (options, attempts, model_pin, artifacts) and the tally of
+// every planned cell by its last attempt. Reply and joined files are read only to hash them; the report holds no brief,
+// prompt or reply byte. It takes no lock and writes nothing. Errors: factory.run (no run.json of mg.factory.run/1),
+// factory.runner_busy (a live runner holds runner.lock; the lock is only read). A failing check is a report with pass false.
+inline constexpr const char* kEndCheckSchema = "mg.factory.endcheck/1";
+Result<Json> blockEndCheck(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
+// The guard before every hash: false when p lies outside runDir after normalising, or its path names "holdout" in any case.
+bool endCheckPathAllowed(const std::filesystem::path& runDir, const std::filesystem::path& p);
+
 }  // namespace mg::ai::factory

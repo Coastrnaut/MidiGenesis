@@ -1684,8 +1684,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
-            rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
-                                           {"output_tokens", Json(resp.usage.outputTokens)}});
+            JsonObject usageBlock{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
+                                  {"output_tokens", Json(resp.usage.outputTokens)}};
+            // MG-1378 FR-001: the reasoning share only when the provider gave a breakdown of a reported usage (never 0 for "not given").
+            if (resp.usage.reported && resp.usage.reasoningReported)
+                usageBlock["reasoning_tokens"] = Json(resp.usage.reasoningTokens < 0 ? std::int64_t{0} : resp.usage.reasoningTokens);
+            rec["usage"] = Json(std::move(usageBlock));
             if (!out.identity.isNull()) rec["send_identity"] = out.identity;
             rec["cost_usd_eq"] = out.costUsdEq && std::isfinite(*out.costUsdEq) ? Json(*out.costUsdEq) : Json();  // amendment 002
             rec["ended_at"] = Json(ended);

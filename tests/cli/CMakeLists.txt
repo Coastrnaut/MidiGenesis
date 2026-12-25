@@ -546,6 +546,18 @@ add_test(NAME cli.factory_cells
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_cells"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_cells.cmake")
 set_tests_properties(cli.factory_cells PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_cells: OK" TIMEOUT 300)
+# MG-1333: the end check of a finished factory block (specs/1333-*).
+add_test(NAME cli.factory_endcheck
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_endcheck"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_endcheck.cmake")
+set_tests_properties(cli.factory_endcheck PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_endcheck: OK" TIMEOUT 300)
+# MG-1378: reported tokens per song of a factory run folder (specs/1378-*).
+add_test(NAME cli.factory_song_usage
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_song_usage"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_song_usage.cmake")
+set_tests_properties(cli.factory_song_usage PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_song_usage: OK" TIMEOUT 300)
 # MG-3659: song factory per-song records (specs/3659-*).
 add_test(NAME cli.factory_record
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

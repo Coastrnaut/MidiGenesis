@@ -352,3 +352,23 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1378 (CAP-0092 AC-1): `factory song-usage`, per-song reported tokens with each value's origin; an unreported attempt is
+# missing, never 0; reasoning only from a reported breakdown, which the runner writes as usage.reasoning_tokens
+# (specs/1378-mg-1378-privacy-provider-spend-ledger-system-present). Planted run folders and a planted route; nothing is sent.
+mg_test_program(mg_core_tests factory_song_usage_check core_standalone/factory_song_usage_check.cpp)
+target_link_libraries(factory_song_usage_check PRIVATE mg_core)
+mg_apply_flags(factory_song_usage_check)
+add_test(NAME backlog.cap_0092.ac01_per_song_reported_tokens_tagged COMMAND mg_core_tests factory_song_usage_check)
+set_tests_properties(backlog.cap_0092.ac01_per_song_reported_tokens_tagged PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_song_usage_check: OK" TIMEOUT 300)
+
+# MG-1333 (CAP-0047 AC-1): `factory endcheck`, the end check of a finished block: options, attempts, model pin and artifact
+# hashes, each from the files; planted faults each caught by their own check; hash-only, writes nothing
+# (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create). Mock blocks only; nothing is sent.
+mg_test_program(mg_core_tests factory_endcheck_check core_standalone/factory_endcheck_check.cpp)
+target_link_libraries(factory_endcheck_check PRIVATE mg_core)
+mg_apply_flags(factory_endcheck_check)
+add_test(NAME backlog.cap_0047.ac01_automate_paid_block_end_check COMMAND mg_core_tests factory_endcheck_check)
+set_tests_properties(backlog.cap_0047.ac01_automate_paid_block_end_check PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_endcheck_check: OK" TIMEOUT 300)
