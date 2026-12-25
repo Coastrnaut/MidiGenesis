@@ -3251,6 +3251,54 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
 }
 
 // ---------------- provider chains ----------------
+// The prices of a chain: the confirmed Claude price, or 0 for the local model. A Claude model without a confirmed price
+// gives an empty table (ChainBuilder::init refuses it before any chain is built).
+ai::PriceTable driverPrices(const std::string& provider, const std::string& model) {
+    ai::PriceTable p;
+    ai::ModelPrice mp;
+    mp.model = model;
+    if (provider == "claude") {
+        const auto pr = claudePrice(model);
+        if (!pr) return p;
+        mp.inputPerMTok = pr->in;
+        mp.outputPerMTok = pr->out;
+        mp.cacheWritePerMTok = pr->cacheWrite;
+        mp.cacheReadPerMTok = pr->cacheRead;
+    } else {
+        mp.inputPerMTok = 0.0;
+        mp.outputPerMTok = 0.0;
+        mp.cacheWritePerMTok = 0.0;
+        mp.cacheReadPerMTok = 0.0;
+    }
+    (void)p.set(mp);
+    return p;
+}
+
+// ---------------- MG-1337 per-request cost records (--spend-records FILE) ----------------
+// The open record file of this run (null without the option) and the command name, the task label of a request sent
+// outside a checkpointed cell.
+std::shared_ptr<ai::SpendRecordFile> g_spendRecords;
+std::string g_spendCommand;
+// The record sink of every budget layer this run builds: task = the request's checkpoint key (its cell) or the command,
+// "/" and the role; lane = the share; key = the key-ring label the request was reserved on. A failed write names the
+// file and stops the run (no send without its record).
+ai::SpendRecorder spendRecorderFor(const std::shared_ptr<ai::SpendRecordFile>& file) {
+    auto record = ai::fileSpendRecorder(file, "run", [](const ai::SpendObservation& o) {
+        ai::SpendContext c;
+        const std::string role = o.request && !o.request->role.empty() ? o.request->role : std::string(ai::kUnlabelledCallClass);
+        c.task = (t_requestKey.empty() ? g_spendCommand : t_requestKey) + "/" + role;
+        c.lane = g_share.share;
+        c.key = o.sent ? ai::keyRingLastUsedLabel() : std::string();
+        return c;
+    });
+    const QString path = QString::fromStdWString(file->path().wstring());
+    return [record, path](const ai::SpendObservation& o) {
+        const Status s = record(o);
+        if (!s.ok()) noteRecordFailure(path, "a cost record could not be written (" + s.error().code + ")");
+        return s;
+    };
+}
+
 struct ChainBuilder {
     std::string provider;  // claude | local
     std::string model;
@@ -3353,25 +3401,7 @@ struct ChainBuilder {
         return true;
     }
 
-    ai::PriceTable prices() const {
-        ai::PriceTable p;
-        ai::ModelPrice mp;
-        mp.model = model;
-        if (provider == "claude") {
-            const auto pr = *claudePrice(model);
-            mp.inputPerMTok = pr.in;
-            mp.outputPerMTok = pr.out;
-            mp.cacheWritePerMTok = pr.cacheWrite;
-            mp.cacheReadPerMTok = pr.cacheRead;
-        } else {
-            mp.inputPerMTok = 0.0;
-            mp.outputPerMTok = 0.0;
-            mp.cacheWritePerMTok = 0.0;
-            mp.cacheReadPerMTok = 0.0;
-        }
-        (void)p.set(mp);
-        return p;
-    }
+    ai::PriceTable prices() const { return driverPrices(provider, model); }
 
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
     // MG-4338: every request of this tool is about a song that the tool makes itself.
@@ -3415,6 +3445,7 @@ struct ChainBuilder {
         if (provider == "claude") lim.maxCost = std::max(remainingUsd, 1e-9);
         o.budget = lim;
         o.prices = prices();
+        if (g_spendRecords) o.spendRecorder = spendRecorderFor(g_spendRecords);  // MG-1337
         o.privacy = qt::defaultPrivacyPolicy();
         if (provider == "claude" && g_share.ring) o.keyRing = g_ring;  // MG-871 layer: per-key caps and announced rollover
         auto w = wire;
@@ -3429,6 +3460,61 @@ struct ChainBuilder {
         return ofOwnSongs(factory.build(std::move(o)));
     }
 };
+
+// MG-1337: opens --spend-records FILE before the first send. FILE must lie inside the --out folder and must not exist yet;
+// its first line holds the lane, the tariff and the key ring's spent and reserved amounts. 0 = go on (or no option).
+int openSpendRecords(const Args& a, const std::string& command) {
+    g_spendRecords.reset();
+    g_spendCommand = command;
+    if (!a.v.count("spend-records")) return 0;
+    const QString file = QDir::cleanPath(QFileInfo(a.get("spend-records")).absoluteFilePath());
+    const QString out = a.get("out").isEmpty() ? QString() : QDir::cleanPath(QFileInfo(a.get("out")).absoluteFilePath());
+#if defined(_WIN32)
+    const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+    if (out.isEmpty() || !file.startsWith(out + "/", cs)) {
+        std::fprintf(stderr, "%s: the cost record file must lie inside the run's --out folder; nothing was sent\n", ai::kSpendRecordsPathOutsideRunCode);
+        return 2;
+    }
+    if (QFileInfo::exists(file)) {
+        std::fprintf(stderr, "%s: the cost record file already exists; records are never added to an earlier run's file; nothing was sent\n",
+                     ai::kSpendRecordsExistsCode);
+        return 2;
+    }
+    const std::string provider = a.get("provider", "local").toStdString();
+    const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    const auto tariff = ai::spendTariffFromPrices(driverPrices(provider, model), model);
+    ai::KeyRingLedger ledger;
+    if (g_ring) ledger = g_ring->snapshot();
+    else if (g_share.ring) {
+        auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+        if (!l.ok()) {
+            std::fprintf(stderr, "%s: the key ring could not be read for the opening line (%s); nothing was sent\n", ai::kSpendRecordsWriteFailedCode,
+                         l.error().code.c_str());
+            return 3;
+        }
+        ledger = l.value();
+    }
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    auto opened = ai::SpendRecordFile::open(std::filesystem::path(file.toStdWString()),
+                                            ai::spendOpeningFromLedger(ledger, g_share.share, tariff.ok() ? ai::spendTariffSha256(tariff.value()) : std::string()));
+    if (!opened.ok()) {
+        std::fprintf(stderr, "%s: %s; nothing was sent\n", opened.error().code.c_str(), opened.error().message.c_str());
+        return opened.error().code == ai::kSpendRecordsExistsCode ? 2 : 3;
+    }
+    g_spendRecords = opened.value();
+    return 0;
+}
+// MG-1337: at the end of a run (or its stop) FILE.summary.json; a failed summary is reported and the records stay as written.
+void closeSpendRecords() {
+    if (!g_spendRecords) return;
+    const auto file = std::move(g_spendRecords);
+    g_spendRecords.reset();
+    if (const Status s = file->writeSummary(); !s.ok())
+        std::fprintf(stderr, "%s: %s; the cost records are kept as written\n", s.error().code.c_str(), s.error().message.c_str());
+}
 
 [[noreturn]] void killSelf(const char* why) {
     std::fprintf(stdout, "real_validation: deliberate kill (%s)\n", why);
@@ -10034,7 +10120,7 @@ bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes) {
 // rows covers every name the source reads.
 const std::set<std::string>& commonOptionNames() {
     static const std::set<std::string> k = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
-                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
+                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file", "spend-records",
                                             "variant", "vault-prefix"};
     return k;
 }
@@ -10170,6 +10256,7 @@ int run(const QStringList& args) {
     const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
     if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
         if (const int code = spendRecordsGate(); code != 0) return code;
+    if (const int code = openSpendRecords(a, command); code != 0) return code;  // MG-1337: before the first send
     g_songs.begin(a, cmd);
     const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
     int code = 2;
@@ -10181,6 +10268,7 @@ int run(const QStringList& args) {
     else if (cmd == "aisong") code = cmdAiSong(a);
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
+    closeSpendRecords();  // MG-1337
     stampRecords(a.get("out"), started);
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
         std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),

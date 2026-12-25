@@ -281,4 +281,8 @@ bool keyRingFailureUncertain(FailureKind k);
 // billed answer). Whether one failure was such a refusal is keyRingCostWithoutUsage().
 bool keyRingFailureUnbilled(FailureKind k);
 
+// MG-1337: the key label of this thread's last KeyRolloverProvider::send, set right after its preflight reserved on that
+// key; "" when this thread made none or its last one was refused before a key was chosen. Read by the cost record.
+std::string keyRingLastUsedLabel();
+
 }  // namespace mg::ai

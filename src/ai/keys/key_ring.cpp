@@ -747,7 +747,13 @@ Status KeyRingSession::creditExhausted(const std::string& label) {
 }
 
 // ---------------- decorator ----------------
+namespace {
+thread_local std::string t_lastUsedLabel;  // MG-1337
+}  // namespace
+std::string keyRingLastUsedLabel() { return t_lastUsedLabel; }
+
 StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
+    t_lastUsedLabel.clear();  // MG-1337
     const PreflightEstimate pre = preflightEstimate(req, prices_, req.model);
     if (!pre.cost.known)
         return failedResponse(*this, makeFailure(FailureKind::SpendLimit, "keyring.unreservable",
@@ -760,6 +766,7 @@ StructuredResponse KeyRolloverProvider::send(const StructuredRequest& req) {
     if (!label.ok())  // MG-3528: missing terms is a policy refusal, never a spend refusal (no key switch follows it)
         return failedResponse(*this, makeFailure(label.error().code == "keyring.terms_missing" ? FailureKind::PolicyRefused : FailureKind::SpendLimit,
                                                  label.error().code, label.error().message));
+    t_lastUsedLabel = label.value();  // MG-1337: the key this request is reserved on
     StructuredResponse resp = inner_.send(req);  // exactly one call; never repeated here
     // Every key loaded in this process is a registered session secret; a failure text never carries one onward.
     if (!resp.ok) resp.failure.message = redactText(resp.failure.message, PrivacyPolicy{});

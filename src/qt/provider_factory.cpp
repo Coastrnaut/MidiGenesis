@@ -442,6 +442,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
+        if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send
             none.retryOn.clear();

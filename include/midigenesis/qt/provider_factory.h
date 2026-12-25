@@ -111,6 +111,8 @@ struct ProviderChainOptions {
     // endpoint); without this approval such a request is refused before sending with budget.price_missing.
     bool unpricedApproved = false;
     std::function<std::string()> accountLabel;
+    // MG-1337: the per-request cost record sink of the budget layer (real_validation --spend-records); empty = no record.
+    mg::ai::SpendRecorder spendRecorder;
     // Key-file account failover (Claude only).
     std::shared_ptr<mg::ai::AccountPool> accounts;
     mg::ai::AccountFailoverProvider::NoticeSink accountNotices;

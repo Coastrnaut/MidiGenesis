@@ -468,6 +468,9 @@ if(MIDIGENESIS_BUILD_QT)
     # Serial because it times the reservation check (under 5 ms each) and races two of its own processes over the spend lock.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1337 part 1 (T030): --spend-records FILE, mock adapter only, temporary folders; nothing is sent.
+    target_link_libraries(test_real_validation_spend_records PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_spend_records PROPERTIES TIMEOUT 600)
     # MG-1128: the aisong plan limit, continuation and stop codes (mock adapter only).
     target_link_libraries(test_real_validation_plan_limit PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_plan_limit PROPERTIES TIMEOUT 600)

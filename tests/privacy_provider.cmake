@@ -372,3 +372,22 @@ mg_apply_flags(factory_endcheck_check)
 add_test(NAME backlog.cap_0047.ac01_automate_paid_block_end_check COMMAND mg_core_tests factory_endcheck_check)
 set_tests_properties(backlog.cap_0047.ac01_automate_paid_block_end_check PROPERTIES
                      PASS_REGULAR_EXPRESSION "factory_endcheck_check: OK" TIMEOUT 300)
+
+# MG-1337 part 1 (CAP-0051): one cost record per paid request (mg.spend_record/1) with exact micro-USD amounts and honest
+# origin labels, and usage per attempted task (specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist). Mock
+# providers and planted usage only; nothing is sent. ac02 and ac05 belong to part 2.
+mg_test_program(mg_core_tests spend_record_check core_standalone/spend_record_check.cpp)
+target_link_libraries(spend_record_check PRIVATE mg_core)
+mg_apply_flags(spend_record_check)
+add_test(NAME backlog.cap_0051.ac01_usage_per_attempted_task COMMAND mg_core_tests spend_record_check ac01)
+set_tests_properties(backlog.cap_0051.ac01_usage_per_attempted_task PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac03_integer_micro_usd_round_trip COMMAND mg_core_tests spend_record_check ac03)
+set_tests_properties(backlog.cap_0051.ac03_integer_micro_usd_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac03: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac04_cache_write_read_separate COMMAND mg_core_tests spend_record_check ac04)
+set_tests_properties(backlog.cap_0051.ac04_cache_write_read_separate PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac04: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac06_uncached_reference_invariant COMMAND mg_core_tests spend_record_check ac06)
+set_tests_properties(backlog.cap_0051.ac06_uncached_reference_invariant PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac06: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac07_per_task_denominator COMMAND mg_core_tests spend_record_check ac07)
+set_tests_properties(backlog.cap_0051.ac07_per_task_denominator PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac07: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac08_reported_label_only_endpoint COMMAND mg_core_tests spend_record_check ac08)
+set_tests_properties(backlog.cap_0051.ac08_reported_label_only_endpoint PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac08: OK" TIMEOUT 300)

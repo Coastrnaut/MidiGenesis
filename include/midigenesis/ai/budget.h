@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/ai/spend_record.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 
@@ -329,6 +330,10 @@ public:
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
+    // MG-1337: called once per attempt at the end of recordResult with what it decided (request, model, retry index, answer,
+    // sent, the worst case under the fixed-point tariff of the prices). It only observes: no cost, total or send changes.
+    // When it returns an error, every later send of this provider is refused with spend_records.write_failed, nothing sent.
+    void setSpendRecorder(SpendRecorder r) { spendRecorder_ = std::move(r); }
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
@@ -340,6 +345,8 @@ public:
 private:
     UnpricedAdmission unpriced_;
     std::function<std::string()> accountLabel_;
+    SpendRecorder spendRecorder_;     // MG-1337
+    std::string spendRecordFailure_;  // MG-1337: the code of a failed record write; not empty: nothing more is sent
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;

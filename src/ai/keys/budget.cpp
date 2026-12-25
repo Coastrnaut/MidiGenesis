@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <exception>
 #include <thread>
 
 namespace mg::ai {
@@ -639,7 +640,29 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
+    const bool sent = a.sent;
     ledger_.record(std::move(a));
+    // MG-1337: the cost record observes what was decided above and changes nothing of it.
+    if (spendRecorder_ && spendRecordFailure_.empty()) {
+        SpendObservation o;
+        o.request = &req;
+        o.response = &r;
+        o.model = model;
+        o.retryIndex = retryIndex;
+        o.sent = sent;
+        o.mock = inner_.isMock() || r.isMock;
+        if (auto t = spendTariffFromPrices(prices_, model); t.ok()) {
+            o.worstMicros = spendWorstCaseMicros(req, t.value());
+            o.tariff = std::move(t).take();
+        }
+        Status s = okStatus();
+        try {
+            s = spendRecorder_(o);
+        } catch (const std::exception&) {
+            s = Status::fail(kSpendRecordsWriteFailedCode, "the cost record could not be made");
+        }
+        if (!s.ok()) spendRecordFailure_ = s.error().code;
+    }
 }
 
 StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
@@ -660,6 +683,11 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
     std::int64_t retryWaited = 0;  // MG-177: total retry waiting in this call
     std::int64_t lookupMs = 0;     // MG-1356: the key lookups of every attempt, excluded from latency by the timers
     for (;;) {
+        // MG-1337: no send without its cost record: after a failed record write nothing more is sent.
+        if (!spendRecordFailure_.empty())
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, kSpendRecordsWriteFailedCode,
+                                                      "a cost record of this run could not be written (" + spendRecordFailure_ +
+                                                          "); no further request is sent in this run; nothing was sent"));
         const std::string model = pricingModel(req, nullptr);
         auto refuse = [&](ProviderFailure f) {
             auto r = failedResponse(inner_, std::move(f));
