@@ -1,0 +1,181 @@
+# Feature Specification: No program silently undoes another's change to the key ring
+
+**Feature Branch**: `feat/mg-4756-key-ring-lock` (ledger id MG-4756)
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4756, a money fix: every change to the Claude key-ring record is made on a fresh copy under a lock, so that no
+program silently undoes another's key, cap, terms, removal or spend; a refused change leaves no credential without an entry
+and no entry without its credential unless the person is told; the Keys panel shows the fresh state after a change.
+
+## Background (facts at integ/rolling 9c3edf840f)
+
+The key ring has two halves: a **record** (one file: labels, caps, spend, reservations, terms, the active key, the rollover log;
+never key text) and a **credential** per label in the system's secure store.
+
+Each program reads the whole record, changes its copy and writes the whole copy back. There is no lock and no comparison. What
+another program saved between the read and the write is lost, and neither program says so. A lowered cap can come back, a
+removed key can become live again, and spend can go down.
+
+| Writer | Fault today |
+|---|---|
+| `studio keys add` | yes, and the gap lasts as long as the person needs to type the key |
+| `studio keys caps`, `terms`, `remove`, `import` | yes, short gap (`import` checks the store for every key in it) |
+| Keys panel: add, remove, set cap | yes, short gap (the panel reads the record again at each click) |
+| Paid session on the key ring (used by the real-validation tool) | yes, the gap is the whole session: the record is read once at the start and every reservation and cost writes the whole old copy |
+
+A second fault: `keys remove` deletes the credential first. If the record then cannot be written, it says "nothing was
+changed", which is not true.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Two programs change the key ring and both changes stay (Priority: P1)
+
+A person adds a key in one window and takes their time to paste it. Meanwhile another window, or a running paid session, changes
+the ring. When the paste arrives, the new key is added to the ring as it is now.
+
+**Why this priority**: caps limit what can be spent. A lowered cap that comes back is a money fault.
+
+**Independent Test**: while `keys add` waits for its input, run another change on the same record; then finish the add.
+
+**Acceptance Scenarios**:
+
+1. **Given** `keys add k2` is waiting for the key, **When** another command adds `k3` and the key then arrives, **Then** the record
+   holds `k2` and `k3`, each with its credential.
+2. **Given** the same wait, **When** another command lowers the cap of `k1` from 200 to 50 US dollars, **Then** after the add the
+   cap of `k1` is 50.
+3. **Given** the same wait, **When** another command records terms for `k1`, or removes `k1`, **Then** after the add the terms are
+   there, or `k1` is still removed.
+4. **Given** another program is in the middle of its own change, **When** any of the writers in the table above makes its change,
+   **Then** it waits for the other to finish and both changes are in the record.
+5. **Given** several separate programs that each make many changes to one record at the same time, **When** all have ended,
+   **Then** every change that was reported as made is in the record.
+
+---
+
+### User Story 2 - Recorded spend never goes down (Priority: P1)
+
+A paid session reserves and books cost on the ring while a person changes the ring, or while a second session runs.
+
+**Why this priority**: the caps are checked against the recorded spend. Lost spend allows spending above a cap.
+
+**Independent Test**: two sessions on one record each book a cost; a cap is lowered between them.
+
+**Acceptance Scenarios**:
+
+1. **Given** two sessions opened on one record, **When** each books 1 US dollar on `k1`, **Then** the record shows 2 US dollars.
+2. **Given** an open session, **When** another program lowers the cap of the active key below what the next request can cost,
+   **Then** that request is not sent on that key.
+3. **Given** an open session, **When** another program removes the active key, **Then** the next request is not sent on that key.
+4. **Given** a change that would lower a key's recorded spend, drop a key or bring back a removed key, **When** it is about to be
+   saved, **Then** it is refused and the record is unchanged.
+
+---
+
+### User Story 3 - A refused change is said and leaves the two halves together (Priority: P1)
+
+**Why this priority**: a credential nobody knows about is a security fault; an entry without its credential stops paid work.
+
+**Independent Test**: take the label, remove the key or make the record unwritable while a command waits, then finish it.
+
+**Acceptance Scenarios**:
+
+1. **Given** `keys add k2` is waiting for the key, **When** another command adds `k2` first, **Then** the waiting command is refused
+   with the reason, and the first command's credential for `k2` is untouched.
+2. **Given** a cap or terms change for `k1`, **When** `k1` was removed meanwhile, **Then** the change is refused with the reason.
+3. **Given** a key was put in the secure store, **When** the record cannot be written, **Then** the credential is taken back and the
+   command fails; if it cannot be taken back, the message names the label and says what to do.
+4. **Given** a removal whose credential is already deleted, **When** the record cannot be written, **Then** the message says that the
+   key is still listed without its credential and that removing it again finishes the job.
+5. **Given** the record was replaced but the disk did not confirm it, **When** the change ends, **Then** the credential is kept and
+   the message says that the change is in place.
+6. **Given** another program holds the lock and does not finish, **When** a change waits 5 seconds, **Then** it is refused, says so,
+   and has changed nothing in the record or the secure store.
+7. **Given** a program was killed while it held the lock, **When** another program makes a change, **Then** it is not blocked.
+
+---
+
+### User Story 4 - The Keys panel shows what is there now (Priority: P2)
+
+**Independent Test**: open the panel, change the record from outside, then act in the panel.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open panel, **When** another program added `k3` and the person sets a cap for `k1`, **Then** the table shows `k3`
+   and the new cap.
+2. **Given** an open panel that still lists `k1` as usable, **When** another program removed `k1` and the person sets its cap,
+   **Then** the panel says why it was refused and the table shows `k1` as removed.
+
+### Edge Cases
+
+- The same key is added in two windows under two labels: both stay, as today (only `import` looks for duplicates).
+- `import` picks its free labels and looks for duplicates on the record as it is when it saves, not as it was when it started.
+- `--dry-run` changes nothing and takes no lock.
+- A missing record is an empty ring. A damaged record is refused and never reset, also when it became damaged during the wait.
+- Two ways to write the path of one file use the same lock.
+- A change started from inside another change of the same program is refused at once as busy, never nested.
+- A cost that cannot be booked keeps its worst case reserved and stops further paid requests of that session, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Every program that changes the key-ring record MUST do so through one shared operation that takes the record's lock,
+  reads the record again, applies one change to that fresh copy, checks the ring's rules, saves atomically and releases the lock.
+  This covers `studio keys add`, `remove`, `caps`, `terms` and `import`, the three actions of the Keys panel, and every write of a
+  paid session on the key ring.
+- **FR-002**: The lock MUST NOT be held while a person types, pastes or is asked something, nor while a request is sent.
+- **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
+  rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.
+- **FR-004**: A paid session MUST decide on the fresh record which key a request uses and whether it fits the caps.
+- **FR-005**: When the change no longer applies (label taken, key removed, ring full), it MUST be refused with the reason before the
+  secure store is touched. `keys add` and the panel's add MUST then also say that the given key was not stored.
+- **FR-006**: The credential MUST be stored or deleted while the lock is held, after the change was accepted. When the record is then
+  not saved, a stored credential MUST be taken back. When it cannot be taken back, or was already deleted, the message MUST name
+  the label and say what to do. A failed change MUST NOT say "nothing was changed" when something was.
+- **FR-007**: When the new record is in place although saving reported a fault, the credential MUST be kept and the message MUST say
+  that the change is in place.
+- **FR-008**: A lock that is not free within 5 seconds MUST lead to a refusal with the code `keyring.ledger_busy` (exit code of an
+  input/output failure) that says nothing was changed. A lock whose holder ended or was killed MUST NOT block.
+- **FR-009**: The Keys panel MUST show the record as it is on disk after every action, refused actions included.
+- **FR-010**: The record's format and bytes for the same content MUST stay the same. No message, record or lock name holds key text.
+
+### Owner texts (wait for the owner's yes)
+
+1. `another program is changing the key ring and did not finish within 5 seconds; nothing was changed. Try again`
+2. `...; the key you gave was not stored` (added to the reason of a refused add)
+3. `the change would lower recorded spend or bring back a removed key; nothing was changed`
+4. `the change would leave the key ring invalid; nothing was changed`
+5. `...; the new key-ring record is in place. Check it with studio keys list`
+6. `the credential of "k1" is stored but has no entry in the ring, because it could not be deleted again; add "k1" again and then remove it`
+7. `the credential of "k1" is already deleted, but "k1" is still listed; remove "k1" again`
+8. Keys panel: `The key was not added: <reason>`, `The key was not removed: <reason>`, `The cap was not changed: <reason>`
+
+### Key Entities
+
+- **Key-ring record**: one file; per key its label, cap, spend, reservation, state and terms; the active key; the rollover log.
+- **Credential**: the key text of one label in the system's secure store.
+- **Lock**: belongs to one record file and one user on one computer; held for one change.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With 3 programs making at least 60 changes to one record at the same time, every change reported as made is in the
+  record: 0 lost.
+- **SC-002**: For each of the 8 command and panel writers and for the paid session, a test in which another program saves in between
+  passes with this feature and fails with the old way of saving.
+- **SC-003**: In every refusal tested, the labels with a credential equal the live labels in the record, or the message names the
+  label that differs.
+- **SC-004**: A program waiting on a stuck lock answers within 7 seconds; after the holder is killed the next change needs under
+  2 seconds.
+
+## Assumptions
+
+- Every program that writes the record on this computer is of this version. An older program does not take the lock.
+- All programs run as the same signed-in user on one computer; a record on a network share used from two computers is out of scope.
+- When two people set the cap of one key, the later one holds. This is a change on the fresh record, not a lost change.
+- Only this record is in scope: not the Claude account key, the budget journal or the spend file.
+- Tests use a pretend secure store in memory or in their own temporary folder, and a record in that folder.
