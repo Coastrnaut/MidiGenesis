@@ -1,10 +1,12 @@
-// MG-4735: the Composer session, resumed runs included, follows the same limits as the AI song flow, and both draw on one
+// MG-4735: every paid page of a window, resumed composer runs included, follows the same limits, and all draw on one
 // count per window and way. The person's way through the studio window offscreen (tests/support/studio_accounts.h): the flow's
 // own connection, the Composer session's buttons and its log. Invented keys and a MOCK adapter behind the window's real
 // provider chain; nothing reaches a provider. Protocol evidence only, never a real model run.
 #include "mg_test_main.h"
 #include <QDockWidget>
+#include <QLabel>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QTabWidget>
 #include <QtConcurrent>
 #include <QtTest>
@@ -18,8 +20,10 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/provider_parameters.h"
+#include "midigenesis/shell/notifications.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
+#include "notification_area.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -38,11 +42,14 @@ struct Kind {
     Limit limit;
     const char* code;
     const char* words;
+    const char* page;
 };
-constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "requests limit 3"},
-                           {Limit::PageRequests, "budget.requests", "requests limit 3"},
-                           {Limit::PageTokens, "budget.total_tokens", "tokens limit"},
-                           {Limit::StudioCost, "budget.cost", "cost limit"}};
+constexpr const char* kStudioPage = "The limit is set in the Provider studio (Cost and budget)";
+constexpr const char* kSettingsPage = "The limit is set in AI settings (Provider parameters)";
+constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "your request limit of 3 (used 3, this request up to 1); nothing was sent", kStudioPage},
+                           {Limit::PageRequests, "budget.requests", "your request limit of 3 (used 3, this request up to 1); nothing was sent", kSettingsPage},
+                           {Limit::PageTokens, "budget.total_tokens", "your token limit of 420,000 (used 420,000, ", kSettingsPage},
+                           {Limit::StudioCost, "budget.cost", "your cost limit of 2.7 USD (used 2.7, ", kStudioPage}};
 
 // The limits page of a connected model (MG-588): requests and tokens per session.
 void setPage(StudioWindow& s, Way way, int requests, std::int64_t tokens) {
@@ -179,7 +186,7 @@ void pressResume(StudioWindow& s) {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
 void saysLimit(const QString& said, const Kind& k) {
-    QVERIFY2(said.contains(k.code) && said.contains(k.words) && said.contains("nothing was sent"), qPrintable(said));
+    QVERIFY2(said.contains(k.code) && said.contains(k.words) && said.contains(k.page) && said.contains("nothing was sent"), qPrintable(said));
 }
 
 // N-1 requests in the flow, one of them on its way when the person interrupts; then Resume: one more request, then the limit.
@@ -234,6 +241,13 @@ private slots:
     void sameTimeRequests();
     void sameTimeCost();
     void noLimitBothSend();
+    void otherPagesRefused();
+    void batchCounts();
+    void lostLimitRefuses();
+    void failureNotRepeated();
+    void otherPagesSameTime_data();
+    void otherPagesSameTime();
+    void offlineRolesTold();
 };
 
 // The program is closed and opened again: the new window starts a new count, and the resumed run follows the page's limit in it.
@@ -258,7 +272,7 @@ void TestMg4735OneCount::resumeInNewWindow() {
     pressResume(s);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 4);
-    QVERIFY2(sessionLog(s).contains("requests limit 2"), qPrintable(sessionLog(s)));
+    QVERIFY2(sessionLog(s).contains("your request limit of 2 (used 2, "), qPrintable(sessionLog(s)));
 }
 
 void TestMg4735OneCount::ordinaryRun() {
@@ -289,7 +303,7 @@ void TestMg4735OneCount::runThenPlan() {
     QCOMPARE(s.requests.count(), kLimit);
     const QString said = askForPlan(s);
     QCOMPARE(s.requests.count(), kLimit);
-    QVERIFY2(said.contains("budget.requests"), qPrintable(said));
+    QVERIFY2(said.contains(kKinds[1].words) && said.contains(kSettingsPage), qPrintable(said));
 }
 
 void TestMg4735OneCount::smallerLimitHolds() {
@@ -304,6 +318,7 @@ void TestMg4735OneCount::smallerLimitHolds() {
         s.runSession(6);
         if (QTest::currentTestFailed()) return;
         QCOMPARE(s.requests.count(), 2);
+        QVERIFY2(sessionLog(s).contains(pageSmaller ? kSettingsPage : kStudioPage), qPrintable(sessionLog(s)));
     }
 }
 
@@ -350,7 +365,7 @@ void TestMg4735OneCount::countGoesOn() {
     QVERIFY2(!r.ok && r.failure.code == "budget.requests", r.failure.code.c_str());
 }
 
-// Generate > Compose gets the page's limits too (its count is its own).
+// Generate > Compose gets the page's limits too.
 void TestMg4735OneCount::composeFollowsPage() {
     StudioWindow s;
     open(s);
@@ -386,7 +401,7 @@ void TestMg4735OneCount::sameTimeRequests() {
     later.join();
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 1);
-    QVERIFY2(sessionLog(s).contains("this counts a request that is still on its way") && sessionLog(s).contains("nothing was sent"),
+    QVERIFY2(sessionLog(s).contains("with a request that is still on its way") && sessionLog(s).contains("nothing was sent"),
              qPrintable(sessionLog(s)));
     flow.waitForFinished();
     QVERIFY(flow.result().ok);
@@ -445,7 +460,7 @@ void TestMg4735OneCount::sameTimeCost() {
     later.join();
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 1);
-    QVERIFY2(sessionLog(s).contains("budget.cost") && sessionLog(s).contains("this counts a request that is still on its way"), qPrintable(sessionLog(s)));
+    QVERIFY2(sessionLog(s).contains("budget.cost") && sessionLog(s).contains("with a request that is still on its way"), qPrintable(sessionLog(s)));
     flow.waitForFinished();
     s.runSession(1);
     if (QTest::currentTestFailed()) return;
@@ -461,6 +476,223 @@ void TestMg4735OneCount::noLimitBothSend() {
     s.runSession(6);
     if (QTest::currentTestFailed()) return;
     QVERIFY2(s.requests.count() > 6, qPrintable(QString::number(s.requests.count())));
+}
+
+namespace {
+// The other pages that send. Each presses once and returns the text the person sees.
+QString pressVerb(StudioWindow& s) {
+    const auto r = findStudioAiConnection(s.w.get())->route(qt::ProviderEntryPoint::StudioVerbApi, QStringLiteral("a test"));
+    if (!r.provider) return r.unavailable;
+    const auto a = r.provider->send(request());
+    return a.ok ? QStringLiteral("answered") : QString::fromStdString(a.failure.message);
+}
+QString pressCompose(StudioWindow& s) {
+    s.compose();
+    QString said;
+    if (auto* hub = s.w->findChild<NotificationHub*>())
+        for (const auto& n : hub->center().notices()) said += QString::fromStdString(n.title + " " + n.happened + " " + n.safe + " " + n.notSaved + " " + n.details + " ");
+    return said;
+}
+QString pressTest(StudioWindow& s) {
+    s.w->models()->findChild<QPushButton*>("testLlmConnection")->click();
+    return s.w->models()->findChild<QLabel*>("llmTestResult")->text();
+}
+QString pressCheck(StudioWindow& s) {
+    auto* studio = s.w->providerStudio();
+    studio->findChild<QPushButton*>("studioCheck")->click();
+    return studio->findChild<QLabel*>("studioLastCheck")->text();
+}
+struct Page {
+    const char* name;
+    Way way;
+    QString (*press)(StudioWindow&);
+};
+constexpr Page kPages[] = {{"AI verb", Way::Claude, pressVerb}, {"Generate > Compose", Way::Claude, pressCompose}, {"Generate > Compose, local model", Way::Local, pressCompose},
+                           {"Test connection", Way::Local, pressTest}, {"status check", Way::Claude, pressCheck}, {"status check, local model", Way::Local, pressCheck}};
+
+}  // namespace
+
+// The flow used all requests of the parameters page: every other page sends nothing and says why, in the same words. The other
+// order: what a page used is gone for the flow.
+void TestMg4735OneCount::otherPagesRefused() {
+    for (const Page& p : kPages) {
+        for (const bool flowFirst : {true, false}) {
+            StudioWindow s;
+            open(s, p.way);
+            if (QTest::currentTestFailed()) return;
+            setLimit(s, Limit::PageRequests, 1, p.way);
+            if (flowFirst) useInFlow(s, 1);
+            if (QTest::currentTestFailed()) return;
+            const QString said = p.press(s);
+            QVERIFY2(s.requests.count() == 1, qPrintable(QString("%1: %2 requests with a limit of 1; %3").arg(p.name).arg(s.requests.count()).arg(said)));
+            if (flowFirst) {
+                QVERIFY2(said.contains("your request limit of 1 (used 1, ") && said.contains("nothing was sent") && said.contains(kSettingsPage),
+                         qPrintable(QString(p.name) + ": " + said));
+            } else {
+                const auto c = flowConnection(s);
+                QVERIFY2(c.provider, qPrintable(c.unavailable));
+                QVERIFY2(!c.provider->send(request()).ok && s.requests.count() == 1, p.name);
+            }
+        }
+    }
+}
+
+// A batch: refused when the other pages used the limit; while it is open it counts for them.
+void TestMg4735OneCount::batchCounts() {
+    StudioWindow s;
+    open(s);
+    if (QTest::currentTestFailed()) return;
+    auto* studio = s.w->providerStudio();
+    s.server.body = R"({"id":"msgbatch_W1","type":"message_batch","processing_status":"in_progress","results_url":null})";
+    setLimit(s, Limit::PageRequests, 2);
+    const QString offer = studio->offerBatch();
+    QVERIFY2(offer.contains("Accept and send"), qPrintable(offer));
+    useInFlow(s, 2);  // after the offer was shown
+    if (QTest::currentTestFailed()) return;
+    const QString late = studio->sendBatch();
+    QVERIFY2(s.server.connections == 0 && late.contains("your request limit of 2 (used 2, ") && late.contains("nothing was sent"), qPrintable(late));
+    const QString again = studio->offerBatch();
+    QVERIFY2(again.contains("your request limit of 2 (used 2, ") && again.contains(kSettingsPage), qPrintable(again));
+
+    setLimit(s, Limit::PageRequests, 4);
+    (void)studio->offerBatch();
+    const QString sent = studio->sendBatch();
+    QVERIFY2(s.server.connections == 1, qPrintable(sent));
+    s.runSession(6);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 3);  // 4 allowed, one of them is the open batch
+    QVERIFY2(sessionLog(s).contains("your request limit of 4 (used 4, "), qPrintable(sessionLog(s)));
+}
+
+// FR-007: a limit that is gone from the settings refuses; nothing takes over.
+void TestMg4735OneCount::lostLimitRefuses() {
+    StudioWindow s;
+    Start how;
+    how.paidAddress = true;  // the MOCK answers; no request goes out
+    how.maxRequests = 5;
+    s.open(how);
+    if (QTest::currentTestFailed()) return;
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 1);
+    {
+        QSettings ini(s.ini(), QSettings::IniFormat);
+        QVERIFY(ini.contains("studio/budgetMaxRequests"));
+        ini.remove("studio/budgetMaxRequests");
+    }
+    s.runSession(3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 1);
+    QVERIFY2(sessionLog(s).contains("budget.limits_unconfirmed") && sessionLog(s).contains("the request limit cannot be read"), qPrintable(sessionLog(s)));
+}
+
+// FR-007, FR-009: a failed request is not sent again and nobody else is asked; it counts and has its entry.
+void TestMg4735OneCount::failureNotRepeated() {
+    StudioWindow s;
+    open(s);
+    if (QTest::currentTestFailed()) return;
+    setLimit(s, Limit::PageRequests, 1);
+    s.requests.rateLimited = true;
+    const auto c = flowConnection(s);
+    QVERIFY2(c.provider, qPrintable(c.unavailable));
+    QVERIFY(!c.provider->send(request()).ok);
+    QCOMPARE(s.requests.count(), 1);
+    s.requests.rateLimited = false;
+    s.runSession(3);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 1);
+    QCOMPARE(s.server.connections, 0);
+    QCOMPARE(int(s.songRecord().size()), 1);
+}
+
+// A page's request is on its way with a limit of 2. The flow or the session sends meanwhile: 2 in all, then the refusal.
+void TestMg4735OneCount::otherPagesSameTime_data() {
+    QTest::addColumn<int>("page");
+    QTest::addColumn<bool>("session");
+    for (int i = 0; i < int(std::size(kPages)); ++i)
+        for (const bool session : {false, true})
+            QTest::newRow(qPrintable(QString("%1 with %2").arg(kPages[i].name, session ? "session" : "flow"))) << i << session;
+}
+void TestMg4735OneCount::otherPagesSameTime() {
+    QFETCH(int, page);
+    QFETCH(bool, session);
+    const Page& p = kPages[page];
+    StudioWindow s;
+    open(s, p.way);
+    if (QTest::currentTestFailed()) return;
+    setLimit(s, Limit::PageRequests, 2, p.way);
+    // The flow's connection is built first: the pages press on the window's thread, which then waits in the MOCK.
+    const auto c = flowConnection(s);
+    QVERIFY2(c.provider, qPrintable(c.unavailable));
+    ComposerSessionService* svc = service(s);
+    if (session) {  // everything but the send is ready before
+        s.w->mglEditor()->setPlanText(QStringLiteral(
+            "MGL 1\nCOMPOSITION \"Same time\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nHARMONY { C | Am | F | G }\n"
+            "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n"));
+        s.w->composerSession()->providerCheck()->setChecked(true);
+        s.w->composerSession()->callsBox()->setValue(6);
+    }
+    std::atomic<bool> first{true}, release{false};
+    std::atomic<int> meanwhile{-1};
+    QStringList said;
+    s.requests.onSend = [&] {
+        if (!first.exchange(false)) return;
+        // The page's request is on its way here.
+        if (!session) {
+            for (int i = 0; i < 2; ++i) {
+                const auto r = c.provider->send(request());
+                if (!r.ok) said << QString::fromStdString(r.failure.message);
+            }
+            meanwhile = s.requests.count();
+            return;
+        }
+        const auto run = [&] { (void)s.w->composerSession()->startFromPlan(); };
+        if (QThread::currentThread() == qApp->thread()) run();
+        else QMetaObject::invokeMethod(svc, run, Qt::BlockingQueuedConnection);
+        for (int i = 0; i < 3000 && svc->isRunning(); ++i) {
+            if (QThread::currentThread() == qApp->thread()) QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 10);
+            else std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        meanwhile = s.requests.count();
+    };
+    (void)p.press(s);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc->isRunning(), 60000);
+    for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    s.requests.onSend = nullptr;
+    if (session) said << sessionLog(s);
+    QVERIFY2(meanwhile == 2 && s.requests.count() == 2,
+             qPrintable(QString("%1 while the page's request was on its way, %2 in all, limit 2").arg(meanwhile.load()).arg(s.requests.count())));
+    QVERIFY2(said.join(' ').contains("your request limit of 2 (used 2, this request up to 1, with a request that is still on its way); nothing was sent"),
+             qPrintable(said.join(' ')));
+}
+
+// A limit stops the run: before the approval the person reads how many roles were done offline, which and why.
+void TestMg4735OneCount::offlineRolesTold() {
+    StudioWindow s;
+    open(s);
+    if (QTest::currentTestFailed()) return;
+    s.runSession(6);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(!s.w->composerSession()->statusText().contains("were done offline"), qPrintable(s.w->composerSession()->statusText()));  // control
+    setLimit(s, Limit::StudioRequests, s.requests.count() + 1);
+    const int before = s.requests.count();
+    s.runSession(6);
+    if (QTest::currentTestFailed()) return;
+    const QString status = s.w->composerSession()->statusText(), log = sessionLog(s);
+    QCOMPARE(s.requests.count(), before + 1);
+    QVERIFY2(status.contains("await your approval") || status.contains("approve or reject"), qPrintable(status));
+    static const QRegularExpression told("(\\d+) role\\(s\\) were done offline \\(([^)]*)\\), because a request was not sent: ");
+    const auto m = told.match(status);
+    QVERIFY2(m.hasMatch(), qPrintable(status));
+    const QStringList roles = m.captured(2).split(", ");
+    QCOMPARE(int(roles.size()), m.captured(1).toInt());
+    QVERIFY2(status.contains("your request limit of") && status.contains("nothing was sent") && status.contains(kStudioPage) && status.contains("not asked again"),
+             qPrintable(status));
+    for (const QString& role : roles) {
+        bool named = false;
+        for (const QString& line : log.split('\n')) named |= line.contains("[" + role + "/") && line.contains("your request limit of");
+        QVERIFY2(named, qPrintable(role + "\n" + log));
+    }
 }
 
 MG_QTEST_MAIN(test_mg4735_one_count, TestMg4735OneCount)

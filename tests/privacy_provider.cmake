@@ -229,7 +229,7 @@ set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 mg_test_program(mg_core_tests shared_spend_count_check core_standalone/shared_spend_count_check.cpp)
 target_link_libraries(shared_spend_count_check PRIVATE mg_core)
 mg_apply_flags(shared_spend_count_check)
-foreach(_part threads held booked)
+foreach(_part threads held booked batch said)
     add_test(NAME core.mg_4735_shared_count.${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
     set_tests_properties(core.mg_4735_shared_count.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
 endforeach()

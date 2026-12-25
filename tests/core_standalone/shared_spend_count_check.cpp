@@ -1,7 +1,8 @@
 // MG-4735: several providers (the AI song flow and the Composer session) draw on one SpendCount. Each looks at the limit and
 // holds its worst case in one step, so that together they never pass a request, token or cost limit, also at the same time.
 // Parts: threads (N of many simultaneous sends), held (a request on its way and what frees it), booked (no reported use, an
-// unknown price, separate counts). Scripted provider only: no network, no spend. Qt-free.
+// unknown price, a lost answer, an HTTP error, separate counts), batch (a batch held in the same count), said (the sentence of
+// a refusal). Scripted provider only: no network, no spend. Qt-free.
 #include "mg_test_main.h"
 #include <atomic>
 #include <chrono>
@@ -9,6 +10,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -34,6 +36,10 @@ public:
         StructuredResponse r;
         r.model = "test-model";
         r.providerName = name();
+        if (failure) {
+            r.failure = *failure;
+            return r;
+        }
         if (notSent) {
             r.failure = makeFailure(FailureKind::CredentialMissing, "test.no_key", "no key; nothing was sent");
             return r;
@@ -46,6 +52,7 @@ public:
     std::atomic<int> sends{0};
     std::function<void()> onSend;
     bool notSent = false, reports = true;
+    std::optional<ProviderFailure> failure;
 };
 
 PriceTable prices() {
@@ -116,6 +123,7 @@ int threads() {
 int held() {
     BudgetLimits l;
     l.maxCost = worstCost() * 1.5;  // room for one worst case, not for two
+    l.costPlace = "page C";
     auto count = std::make_shared<SpendCount>();
     Way flow(l, count), session(l, count);
     StructuredResponse meanwhile;
@@ -123,7 +131,7 @@ int held() {
     CHECK(flow.budget.send(request()).ok);
     CHECK(!meanwhile.ok && session.inner.sends == 0);
     CHECK(meanwhile.failure.code == "budget.cost");
-    CHECK(meanwhile.failure.message.find("this counts a request that is still on its way") != std::string::npos);
+    CHECK(meanwhile.failure.message.find("with a request that is still on its way") != std::string::npos);
     CHECK(meanwhile.failure.message.find("nothing was sent") != std::string::npos);
     flow.inner.onSend = nullptr;
     CHECK(session.budget.send(request()).ok);  // the answer cost less than its worst case: the rest is free again
@@ -131,6 +139,7 @@ int held() {
 
     BudgetLimits one;
     one.maxRequests = 1;
+    one.requestsPlace = "page R";
     auto count2 = std::make_shared<SpendCount>();
     Way a(one, count2), b(one, count2);
     a.inner.notSent = true;
@@ -140,7 +149,7 @@ int held() {
     const auto refusal = b.budget.send(request());
     CHECK(refusal.failure.code == "budget.requests");
     CHECK(refusal.failure.message.find("on its way") == std::string::npos);
-    CHECK(refusal.failure.message.find("requests limit 1 (used 1") != std::string::npos);
+    CHECK(refusal.failure.message.find("your request limit of 1 (used 1, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
     return 0;
 }
 
@@ -161,6 +170,17 @@ int booked() {
     CHECK(unlimited.budget.send(request("no-price")).ok);
     CHECK(!meanwhile.ok && meanwhile.failure.code == "budget.cost" && limited.inner.sends == 0);
 
+    // Nobody knows what became of the first request: it counts at its worst case. An HTTP error counts as a request without cost.
+    for (const bool lost : {true, false}) {
+        auto count3 = std::make_shared<SpendCount>();
+        Way way(l, count3);
+        way.inner.failure = lost ? makeFailure(FailureKind::Network, "test.lost", "the connection broke")
+                                 : makeFailure(FailureKind::ServerError, "test.http", "server error", 500);
+        CHECK(!way.budget.send(request()).ok);
+        CHECK(count3->totals().requestsSent == 1);
+        CHECK(std::fabs(count3->totals().knownCost - (lost ? worstCost() : 0)) < 1e-9);
+    }
+
     // Another count is another way.
     BudgetLimits one;
     one.maxRequests = 1;
@@ -169,11 +189,76 @@ int booked() {
     CHECK(!claude.budget.send(request()).ok);
     return 0;
 }
+
+int batch() {
+    BudgetLimits l;
+    l.maxRequests = 3;
+    l.maxTotalTokens = 100000;
+    l.maxCost = 1;
+    BudgetTotals two;
+    two.requestsSent = 2;
+    two.inputTokens = 1000;
+    two.knownCost = 0.4;
+    auto count = std::make_shared<SpendCount>();
+    Way page(l, count);
+    std::optional<OverCapRequest> meanwhile;
+    page.inner.onSend = [&] { meanwhile = count->holdBatch([&] { auto x = l; x.maxRequests = 2; return x; }(), two); };
+    CHECK(page.budget.send(request()).ok);
+    CHECK(meanwhile && meanwhile->dimension == BudgetDimension::Requests && meanwhile->used == 1);  // the request on its way counts
+    CHECK(count->totals().requestsSent == 1);  // a refused batch holds nothing
+    page.inner.onSend = nullptr;
+    CHECK(!count->holdBatch(l, two));
+    CHECK(count->totals().requestsSent == 3 && count->totalsWithoutBatches().requestsSent == 1);
+    CHECK(!page.budget.send(request()).ok && page.inner.sends == 1);  // the batch counts for the page
+    count->setBatches({});  // it was refused by the provider: free again
+    CHECK(page.budget.send(request()).ok);
+
+    auto other = std::make_shared<SpendCount>();
+    BudgetTotals big = two;
+    big.outputTokens = 100000;
+    CHECK(other->holdBatch(l, big)->dimension == BudgetDimension::TotalTokens);
+    big = two;
+    big.knownCost = 1.1;
+    CHECK(other->holdBatch(l, big)->dimension == BudgetDimension::Cost);
+    big = two;
+    big.unknownCostAttempts = 1;
+    CHECK(other->holdBatch(l, big)->dimension == BudgetDimension::Cost);
+    CHECK(other->totals().requestsSent == 0);
+    return 0;
+}
+
+int said() {
+    BudgetLimits l;
+    l.requestsPlace = l.totalTokensPlace = "AI settings (Provider parameters)";
+    l.costPlace = "the Provider studio (Cost and budget)";
+    using D = BudgetDimension;
+    CHECK(limitReachedText(l, {D::TotalTokens, 2000000, 1999000, 5000, 0, {}}, true) ==
+          "it could go past your token limit of 2,000,000 (used 1,999,000, this request up to 5,000, with a request that is still on its way); "
+          "nothing was sent. The limit is set in AI settings (Provider parameters)");
+    CHECK(limitReachedText(l, {D::Cost, 5, 4.99, 0.0204, 0, {}}, false, "USD") ==
+          "it could go past your cost limit of 5 USD (used 4.99, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
+          "studio (Cost and budget)");
+    CHECK(limitReachedText(l, {D::InputTokens, 5, 5, 1, 0, {}}, false).empty());  // no page sets it
+    CHECK(limitReachedText(BudgetLimits{}, {D::Requests, 5, 5, 1, 0, {}}, false).empty());  // the command line keeps its own text
+
+    // The two sentences about a cost that cannot be checked, as the budget layer says them.
+    l.maxCost = 1;
+    auto count = std::make_shared<SpendCount>();
+    Way page(l, count), unlimited(BudgetLimits{}, count);
+    std::string text = page.budget.send(request("no-price")).failure.message;
+    CHECK(text == "your cost limit of 1 cannot be checked: this model has no price; nothing was sent. The limit is set in the Provider studio (Cost and budget)");
+    CHECK(unlimited.budget.send(request("no-price")).ok);
+    text = page.budget.send(request()).failure.message;
+    CHECK(text == "your cost limit of 1 USD cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in the "
+                  "Provider studio (Cost and budget), or open the studio again to start a new count");
+    CHECK(("budget: provider failed: limit_exceeded (budget.cost): " + text).size() <= 300);  // one line of the session's log
+    return 0;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
     const std::string part = argc > 1 ? argv[1] : "";
-    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : 2;
+    const int rc = part == "threads" ? threads() : part == "held" ? held() : part == "booked" ? booked() : part == "batch" ? batch() : part == "said" ? said() : 2;
     if (rc == 0) std::printf("shared_spend_count_check: OK\n");
     return rc;
 }
