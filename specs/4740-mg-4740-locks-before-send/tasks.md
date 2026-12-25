@@ -24,7 +24,7 @@
 - [ ] T006 [US1] Check Create in `buildVerbRequest` in src/ai/verbs.cpp against the open song that src/gui/ai_verb_panel.cpp hands over (code `ai.verb.locked`)
 - [ ] T007 [US1] Add `setNextRequestCheck` to `SongSessionPlanner` in src/orchestration/llm_song_plan.cpp and its header: asked before a repair or continuation request is recorded; a text ends the attempt with its reasons and kept text and no further request
 - [ ] T008 [US1] Set it in src/gui/ai_song_flow.cpp with the lock test that `clearedToSend` uses, and show the refusal (contract wording 4)
-- [ ] T009 [P] [US1] Test brief, Write, a lock after the preview, unlock and ask again, and the repair request in tests/core/test_proof_e_flow.cpp
+- [ ] T009 [P] [US1] Test brief, Write, a lock after the preview, unlock and ask again, the repair request, and a lock set while Write is under way (the paid song stays on its draft, FR-009) in tests/core/test_proof_e_flow.cpp
 - [ ] T010 [P] [US1] Test the repair request of the AI song page in tests/gui/test_ai_song_flow.cpp: a lock set while the first answer is held, 0 further requests, the first answer kept
 
 ## Phase 4: User Story 2 - A change of locked bars or lanes costs nothing (P1)
@@ -36,7 +36,7 @@
 - [ ] T013 [US2] Check a provider action in `ContextActionService::preview` in src/orchestration/contextual_actions.cpp (code `ctx.locked`), hand `stillAllowed` over with the call, and show the reason in the state text
 - [ ] T014 [US2] Ask `stillAllowed` before each request in `contextReply` in src/gui/ai_connection.cpp, and take back a refused preview in src/gui/context_action_dialog.cpp
 - [ ] T015 [P] [US2] Test the builder in tests/core/test_ai_verbs.cpp: locked section, locked lanes, Global change, Create
-- [ ] T016 [P] [US2] Test Section edit, Vary, several alternatives and a lock after the preview in tests/gui/test_locks_before_send.cpp
+- [ ] T016 [P] [US2] Test Section edit, Vary, Regenerate, several alternatives and a lock after the preview in tests/gui/test_locks_before_send.cpp
 
 ## Phase 5: User Story 3 - A lock somewhere else does not get in the way (P1)
 

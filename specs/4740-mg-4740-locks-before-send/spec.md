@@ -128,7 +128,7 @@ request with those of today.
 
 - **FR-001**: Before a request to an AI for a song change is offered for sending, the program MUST check whether at least one change within the
   request's reach could be stored in the song with its locks as they are. Covered: the AI brief, Write, Create, Section edit, Global change,
-  and Vary, Regenerate and Revise through a provider.
+  and Vary, Regenerate and Revise through a provider. The repair request of a plan on the AI song page is checked at the moment of sending (FR-006).
 - **FR-002**: The answer MUST come from the same lock rule that decides at the commit (MG-3931), asked with trial changes. No second rule is written.
 - **FR-003**: When no change could be stored, the request MUST be refused: nothing sent, no sent request recorded, no budget reserved.
 - **FR-004**: The refusal MUST name the locks in the way (track, section, region, chord or notes, with bars where they have any) and say how to go
