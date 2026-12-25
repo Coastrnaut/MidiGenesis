@@ -94,6 +94,8 @@
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/song_open.h"
@@ -2909,6 +2911,19 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     return okStatus();
 }
 
+// MG-4754: one question that names every file; No is the default, and closing the window is No.
+bool MainWindow::confirmReplace(const QString& folder, const QStringList& names) {
+    if (replaceAnswer_) return replaceAnswer_(names);
+    QMessageBox box(QMessageBox::Question, tr("Replace files"),
+                    tr("These files already exist in %1 and would be replaced:").arg(QDir::toNativeSeparators(folder)) + QLatin1String("\n\n") +
+                        names.join(QLatin1Char('\n')) + QLatin1String("\n\n") + tr("Replace them?"),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setObjectName(QStringLiteral("replaceFilesQuestion"));
+    box.setTextFormat(Qt::PlainText);
+    box.setDefaultButton(QMessageBox::No);
+    return box.exec() == QMessageBox::Yes;
+}
+
 Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes) {
     ++exportAttempts_;  // MG-1077: one attempt per command
     lastExportPlanReport_.clear();
@@ -2920,9 +2935,22 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
         showExportFailure(planned.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
         return planned.error();
     }
+    // MG-4754: the save dialog asked about the chosen name only; every other file that would be replaced is asked about here.
+    std::vector<std::string> others;
+    std::vector<FileToWrite> toWrite;
     for (const auto& f : planned.value().files) {
-        const Status st = midi::writeFileAtomic(f.name, f.bytes);
-        if (!st) { showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName()); return st; }
+        if (!isSameFile(pathFromUtf8(f.name), pathFromUtf8(path.toStdString()))) others.push_back(f.name);
+        toWrite.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
+    }
+    QStringList older;
+    for (const auto& name : existingFiles(others)) older << QFileInfo(QString::fromStdString(name)).fileName();
+    if (!older.isEmpty() && !confirmReplace(QFileInfo(path).absolutePath(), older)) {
+        statusBar()->showMessage(tr("Export cancelled; nothing was written."));
+        return Status::fail("export.cancelled", "export cancelled; nothing was written");
+    }
+    if (const Status st = writeFilesTogether(toWrite); !st) {
+        showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
+        return st;
     }
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
     const auto& plan = planned.value().plan;

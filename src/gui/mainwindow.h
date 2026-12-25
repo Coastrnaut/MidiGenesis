@@ -314,11 +314,15 @@ public:
     // as "<name>-port<N>.mid" beside `path`; without it a song that needs more ports is refused (export.channels.needs_ports)
     // and nothing is written. `keepSourceRoutes` unset: on when a lane has a source route (an imported file). The report
     // lines (ports, every lane's route, shares, files) are kept in lastExportPlanReport() and shown in the status bar.
+    // MG-4754: when a file to be written other than `path` exists, one question lists them all; without a yes nothing is
+    // written and the status is export.cancelled. The files are replaced together or not at all.
     Status exportPlannedMidiTo(const QString& path, bool split, std::optional<bool> keepSourceRoutes = std::nullopt);
     const QStringList& lastExportPlanReport() const { return lastExportPlanReport_; }
     // Test seam: replaces the save dialog of File > Export MIDI file... and skips its choices (defaults: no split, source
     // routes on when the song has them); an empty answer is a cancelled choice.
     void setMidiFilePathProvider(std::function<QString()> f) { midiFilePathProvider_ = std::move(f); }
+    // MG-4754 test seam: answers the question about existing port files (their names) in place of the message box.
+    void setReplaceAnswer(std::function<bool(const QStringList&)> f) { replaceAnswer_ = std::move(f); }
     // MG-1077: export attempts made by this window (bundle, production MIDI incl. the Compose page, guided export);
     // each command counts once and a failure is never retried. The test hook makes the next export fail after writing
     // the named relative file (empty = off).
@@ -507,6 +511,8 @@ private:
     QStringList exportReportView_;                        // MG-1533: rows of the last bundle export report
     QStringList lastExportPlanReport_;                    // MG-3591
     std::function<QString()> midiFilePathProvider_;       // MG-3591
+    std::function<bool(const QStringList&)> replaceAnswer_;  // MG-4754
+    bool confirmReplace(const QString& folder, const QStringList& names);  // MG-4754: asks once; true replaces them
     std::string nextExportFail_;                          // MG-1077 test hook
     void showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack = false);  // MG-1077; putBack: MG-1041
     TransportStatusLabel* transportStatus_ = nullptr;   // MG-525

@@ -61,6 +61,7 @@
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/loop_region.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
@@ -206,6 +207,9 @@ Args toArgs(const cli::ParsedOptions& p) {
     return a;
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
+
+// MG-4755: a file option as outputClash names it; an option that was not given has an empty path and is skipped.
+NamedFile optionFile(const Args& a, const std::string& name) { return {"--" + name, a.get(name)}; }
 
 // MG-3749: a chart refusal whose code says a named thing does not exist or an option value has the wrong form is a bad
 // argument (2); every other refusal is a rule's (5). The message keeps the bracketed code either way.
@@ -735,6 +739,8 @@ int cmdReadBack(const Args& a) {
 int cmdGenerate(const Args& a) {
     if (a.has("read-back")) return cmdReadBack(a);  // MG-3329
     if (!a.has("out")) return fail(2, "--out is required");
+    if (const auto clash = outputClash({optionFile(a, "out"), optionFile(a, "project"), optionFile(a, "fit-report")}, {{"the --fit-parent file", a.get("fit-parent")}}); !clash.empty())
+        return fail(2, clash);  // MG-4755
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
     const bool strict = a.has("strict");
     if (a.has("seed")) {
@@ -1417,16 +1423,24 @@ int cmdExportPlanned(const Args& a) {
             return fail(5, "[export.routing.moved] the routing file puts lanes on one channel that cannot share it: " + all);
         }
     }
-    if (routingToWrite) {
-        const auto& [rp, text] = *routingToWrite;
-        auto st = midi::writeFileAtomic(rp, std::vector<std::uint8_t>(text.begin(), text.end()));
-        if (!st) return fail(3, st.error().message);
+    // MG-4754: with more than one port the written names are not the one typed, so each is compared before the first write.
+    const auto& files = planned.value().files;
+    std::vector<NamedFile> outputs;
+    std::vector<std::string> names;
+    std::vector<FileToWrite> toWrite;
+    if (routingToWrite) toWrite.push_back({routingToWrite->first, routingToWrite->second});
+    for (const auto& f : files) {
+        outputs.push_back({files.size() > 1 ? "the file for port " + std::to_string(f.port + 1) : "--out", f.name});
+        names.push_back(f.name);
+        toWrite.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
     }
-    for (const auto& f : planned.value().files) {
-        auto st = midi::writeFileAtomic(f.name, f.bytes);
-        if (!st) return fail(3, st.error().message);
-        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
-    }
+    if (const auto clash = outputClash(outputs, {{"the input file", a.positional[0]}, {"the --routing file", a.get("routing")}}); !clash.empty())
+        return fail(2, clash);
+    // An older file with an output's name is replaced, as one --out file always was; a name the person did not type is told.
+    const auto replaced = files.size() > 1 ? existingFiles(names) : std::vector<std::string>();
+    if (const auto st = writeFilesTogether(toWrite); !st) return fail(3, st.error().message);
+    for (const auto& n : replaced) std::cerr << "replaced: " << pathToUtf8(pathFromUtf8(n).filename()) << " (it existed before this export)\n";
+    for (const auto& f : files) exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
     for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
     // MG-4195: each muted part is in the MIDI file; named without the hint to --exclude-muted, which --out refuses.
@@ -2827,6 +2841,10 @@ int cmdChartMidiExport(const Args& a) {
                        "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--sound-programs]");
     const auto& path = a.positional.front();
     if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
+    for (const char* output : {"out", "occurrences"})  // MG-4755
+        if (const auto clash = outputClash({optionFile(a, output)}, {{"the --lineage-sidecar file", a.get("lineage-sidecar")}, {"the --lineage-trace file", a.get("lineage-trace")}});
+            !clash.empty())
+            return fail(2, clash);
     auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
     if (!source) return fail(3, source.error().message);
     chart::ExpandOptions options;
@@ -3125,6 +3143,9 @@ int cmdOccurrences(const Args& a) {
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
+    if (const auto clash = outputClash({optionFile(a, "out")}, {{"the --trace file", a.get("trace")}, {"the --before file", a.get("before")}, {"the --after file", a.get("after")}});
+        !clash.empty())
+        return fail(2, clash);  // MG-4755
     std::string text[3];
     Json json[3];
     const char* keys[3] = {"trace", "before", "after"};
@@ -3448,6 +3469,10 @@ int previewResponse(const Args& a) {
 int cmdPreview(const Args& a) {
     if (a.has("response") || a.has("response-role")) return previewResponse(a);
     if (a.positional.size() != 1) return usage();
+    if (const auto clash = outputClash({optionFile(a, "out"), optionFile(a, "manifest"), optionFile(a, "fit-report")},
+                                       {{"the --pins file", a.get("pins")}, {"the --fit-parent file", a.get("fit-parent")}});
+        !clash.empty())
+        return fail(2, clash);  // MG-4755
     gen::PreviewRequest r;
     r.strategy = a.positional[0];
     const bool strict = a.has("strict");
@@ -3601,6 +3626,8 @@ int cmdPreview(const Args& a) {
 // project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
 int cmdPipeline(const Args& a) {
     if (a.positional.size() != 1) return usage();
+    if (const auto clash = outputClash({optionFile(a, "out")}, {{"the pipeline file", a.positional[0]}, {"the --project file", a.get("project")}}); !clash.empty())
+        return fail(2, clash);  // MG-4755
     auto text = readText(a.positional[0], 1024 * 1024);
     if (!text) return fail(3, text.error().message);
     auto p = gen::parsePipelineText(text.value());
