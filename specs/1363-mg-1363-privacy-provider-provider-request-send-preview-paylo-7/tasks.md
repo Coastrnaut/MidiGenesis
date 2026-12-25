@@ -55,3 +55,12 @@ T004 and T008 are in different files and can be written together; T005/T006 and 
 ## Strategy
 
 MVP is US1. Total 14 tasks (US1 4, US2 5). About 2.5 h; no split proposed.
+
+## Phase 6: Convergence
+
+- [ ] T015 Record that the verdict and the hold are library-only: no command, studio action or MCP tool calls `verifyCeiling` or `holdNextAfterRateLimit`, per FR-001, FR-003 and FR-004 (partial)
+- [ ] T016 Keep the hold when its wait is cancelled (src/ai/keys/budget.cpp), with a third send in the test, per FR-004 (partial)
+- [ ] T017 Refuse a hold that ends after the session time limit (`budget.pace`) before the wait starts, per FR-004 (partial)
+- [ ] T018 Make `verifyCeiling` fail when the transport count is below the loop count and when an authorized final turn ended Refused or NotSent (`ceiling.missing_call`, `ceiling.final_not_answered`), per FR-001 (partial)
+- [ ] T019 Tell a 429 without a retry-after header apart from a retry-after of 0 in the ledger text, per FR-003 (partial)
+- [ ] T020 Put the planted faults into the tests: a layer that really sends twice, a replay after the 429 and a rollover on the 429, per SC-002 (partial)

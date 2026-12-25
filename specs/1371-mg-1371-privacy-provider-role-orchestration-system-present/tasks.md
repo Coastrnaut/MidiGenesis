@@ -45,3 +45,12 @@ T003 ‖ T005 skeleton; otherwise sequential (one source file).
 ## Strategy
 
 MVP: US1. 9 tasks (US1 2, US2 2). About 1.5 h; no split.
+
+## Phase 6: Convergence
+
+- [ ] T010 (waits for the owner) Add the notice sentence to the product, turn it on from one role path and test that path, also for the words "remaining", "elapsed" and "allowance", per FR-002 and FR-005 (missing)
+- [ ] T011 Compare the notice-off requests with hashes recorded from the code before the change, per FR-006 and SC-002 (partial)
+- [ ] T012 Add the journal replay case, per FR-006 (partial)
+- [ ] T013 Put the fixed-figure fault into the test program, so that every gate repeats it, per SC-003 (partial)
+- [ ] T014 State and test that a request after `pause_turn` carries no new counts, because nothing may be added to it, per FR-001 (partial)
+- [ ] T015 Bring the spec, plan, data model and contract in line with the code: a function the caller supplies, per plan: option and contract (contradicts)

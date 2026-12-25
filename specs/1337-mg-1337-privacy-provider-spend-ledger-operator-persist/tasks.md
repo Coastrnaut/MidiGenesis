@@ -94,3 +94,11 @@ worst case and charge rule in both decorators); all other tasks are MG-1337 part
 
 MVP: Phase 1-2 plus US1 (records with exact amounts and honest labels). Then US2 and the driver (T026). Part 2 (per-key
 reconciliation and the shared rule in both decorators) is a separate id, merged after MG-1377.
+
+## Phase 8: Convergence
+
+- [ ] T031 Record a request that the key ring refuses before sending as `refused_unsent` with a cost of 0 (`failedBeforeSending` in src/ai/keys/budget.cpp), with a test that sends ring refusals through the recorder, per FR-015 (contradicts)
+- [ ] T032 Number the requests per record file, so that a run with two lanes writes no id twice (src/ai/keys/spend_record.cpp), with a test of two chains on one file and of the `production` command, per FR-010 (partial)
+- [ ] T033 Refuse `--spend-records` with `--backend cli` before anything is sent, with its own code (`spend_records.cli_backend`, tests/tools/real_validation.cpp), per FR-014 (partial)
+- [ ] T034 Run the planted failures of AC-1, AC-3 (missing read as zero), AC-4, AC-6 and AC-8 and name their red logs, per SC-002 (partial)
+- [ ] T035 Refuse to send when a price cannot be turned into the exact tariff while records are written (`spend_tariff.not_exact`), per FR-016 (partial)

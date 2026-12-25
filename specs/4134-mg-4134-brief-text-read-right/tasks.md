@@ -79,3 +79,10 @@ First delivery: US1 (the tempo a hundred off). Then refusals and corrections, th
 - [ ] T025 [US2] Add ai::requestNoteLines (one rule with the read-back) and composer::requestNotes, and show them on studio song create --brief (src/cli/studio/studio_song.cpp) and midigenesis_ws compose --brief (src/cli_ws/ws_cli.cpp)
 - [X] T026 [US3] Write the red rows first: "no 140 bpm stuff", "no, make that", "no wait", a sentence end, "a hundred and twenty bpm", "not 140 bpm, 90 bpm" and more in tests/core_standalone/prompt_words_check.cpp
 - [X] T027 [US3] Words of correction in any sequence and across a sentence end; "no" or "not" before a tempo refuses it; a number not taken is named (tempoCorrection, currentTempi, compilePrompt in src/ai/ai.cpp; readSpokenTempoWords in src/ai/number_words.cpp); show the request notes in the brief panel (src/gui/brief_panel.cpp)
+
+## Phase 12: Convergence
+
+- [ ] T028 [US2] Apply the refusal rule to named instruments (src/ai/instrument_requests.cpp, src/ai/ai.cpp), with test rows for every catalogued name with "without" and "no", and for "without electric bass", per FR-002 and SC-002 (contradicts)
+- [ ] T029 [US2] Count a refusal only when nothing but blanks or one hyphen stands between the words, with the row "120 bpm, no, drums up front", per FR-002 (partial)
+- [ ] T030 Run the recorded plan and MIDI hash checks and name the log, per SC-005 (partial)
+- [ ] T031 [US3] Name a correction in number words that is not taken ("one twenty bpm, no, one twenty-six"), per FR-003 (partial)

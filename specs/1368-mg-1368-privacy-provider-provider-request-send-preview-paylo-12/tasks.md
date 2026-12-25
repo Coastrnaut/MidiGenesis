@@ -49,3 +49,9 @@ T004 ‖ T005 ‖ T007 (different files); T008 then T009/T010.
 ## Strategy
 
 MVP: US1. 13 tasks (US1 4, US2 4). About 1.5 h; no split.
+
+## Phase 6: Convergence
+
+- [ ] T014 Do not mark the song-context turn in the product until the owner has agreed the wording: the Models panel tooltip and docs/guides/privacy-security.md say that only instructions and tools are kept. Make the mark a caller's option that is off (`ToolLoopOptions::cacheSongContext`) and propose the sentences, per US1/AC1 (contradicts)
+- [ ] T015 Put the planted faults PF-1 (marker on the last turn) and PF-2 (settings not recorded) into the tests, per SC-003 (partial)
+- [ ] T016 Test that a caller's own declared turn is kept, per FR-003 (partial)

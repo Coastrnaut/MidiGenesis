@@ -50,3 +50,10 @@ T003/T004 [P] with each other (different headers) but listed sequentially for cl
 
 MVP is US1 (fields measured, carried and persisted, with the plant); US2 proves compatibility and is required before
 the gate.
+
+## Phase 6: Convergence
+
+- [ ] T017 Add the case `plantTotalOnlyFails` (a decorator that clears both response fields before the audit wrapper) to tests/qt/test_provider_transport_timing.cpp, per FR-008 and SC-004 (partial)
+- [ ] T018 Add the policy-refusal case (https://203.0.113.1, 0 connections, neither field), per FR-004 (partial)
+- [ ] T019 Compare the hashes of two real calls in `hashesUnchanged`, one with the two fields stripped before the audit wrapper, so that the test can fail, per FR-009 (partial)
+- [ ] T020 Record in the spec that the older-audit check compares the second pass with the first, not with the file, and why, per FR-004 and SC-003 (partial)

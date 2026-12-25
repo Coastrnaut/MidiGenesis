@@ -59,3 +59,12 @@ US2 and US3 need the US1 code (T005..T008) but not its test.
 ## Implementation strategy
 
 MVP is US1 (T002..T009, T012); US2 adds only a test; US3 adds the accounting test and the old-ledger byte check.
+
+## Phase 7: Convergence
+
+- [ ] T016 (waits for the owner) Build the second attempt on the outer provider chain, so that the consent gate, a booked budget and the key-ring checks all run before it, and prove each refusal with 0 calls. Stop the program after the used mark and restart: nothing is sent twice. Per FR-004 to FR-006 and SC-001 (missing)
+- [ ] T017 (wording waits for the owner) Name the carry-over id in the refusal message and announce a stored carry-over, per FR-002 and FR-011 (partial)
+- [ ] T018 Say that the carry-over list is full (`carryover_full` notice, src/ai/keys/key_ring.cpp), per FR-011 (partial)
+- [ ] T019 Run `studio keys list --json` on a ledger with a carry-over in a test, and add `carryovers` to the command's documented result, per FR-012 (partial)
+- [ ] T020 Name request hash version 2 (ruling R168) as the identity in the spec, research, contract and data model, per FR-003 (contradicts)
+- [ ] T021 Compare a ledger file written by the program before carry-overs with the bytes this version saves, and test a price with an input part, per SC-003 and SC-004 (partial)

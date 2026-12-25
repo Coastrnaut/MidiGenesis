@@ -53,3 +53,11 @@ US1 and US2 are independent (different files).
 ## Implementation strategy
 
 MVP is US1 (the per-song report, Qt-free); US2 follows in the Qt paid-run driver.
+
+## Phase 6: Convergence
+
+- [ ] T015 Leave out `usage.reasoning_tokens` when the provider reports a negative number (src/ai/factory/factory_run.cpp), with a test, per FR-001 (partial)
+- [ ] T016 Remove "charged", "charges" and "spend" from the dry run's cost texts (tests/tools/real_validation.cpp) and test a local dry run, per FR-010 (partial)
+- [ ] T017 Refuse a wire log with an unreadable line (`real.compare_read`), so that no later request number moves, per FR-008 (partial)
+- [ ] T018 Do not mark a stage `within: true` when some of its requests have no usage: `within` is then "missing", per FR-008 (partial)
+- [ ] T019 Test an "over" request, a request beyond the call count, an unknown price and the refusal codes by name, per FR-007 to FR-009 (partial)

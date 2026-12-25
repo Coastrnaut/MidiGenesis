@@ -48,3 +48,8 @@ T002, T003 → T004 → T005 → T006, T007 → T008 → T009 → T010 → T011.
 ## Implementation strategy
 
 MVP is US1 plus US2 together (the acceptance item needs both); US2's plant is required before the gate.
+
+## Phase 6: Convergence
+
+- [ ] T016 Let the hatched timing enforce the 33 ms target when asked in an optimized build (`bench.target_missed`), per FR-006 (missing)
+- [ ] T017 Test `bench.no_crossing_note` and `bench.missing_note`, per FR-002 and FR-003 (partial)

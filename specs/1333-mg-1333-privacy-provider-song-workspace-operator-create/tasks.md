@@ -79,3 +79,12 @@ contains no reply byte.
 
 - MVP: Phases 1-3 (one command, clean block, refusals). Then US2's planted faults, then US3's hash-only proof, then the
   interface index and the targeted run.
+
+## Phase 7: Convergence
+
+- [ ] T018 Compare the served model of a recovered reply, from `reply-receipt.json` (src/ai/factory/factory_endcheck.cpp), per FR-004 (partial)
+- [ ] T019 For an alias arm, compare each answer with the run's resolved model and its accepted changes (`model-resolved.json`), per FR-004 (partial)
+- [ ] T020 Fail `attempts` when `events.log` is missing or unreadable while attempts exist, and fail an earlier attempt left sending without needing the log, per FR-003 (partial)
+- [ ] T021 Apply the path guard before anything in the block is hashed, per FR-006 (partial)
+- [ ] T022 Hash `joined.txt` of a recovered reply against the receipt's `joined_sha256`, per FR-005 (partial)
+- [ ] T023 Compare `route_actual` with the arm's route, and test options.label, options.seed, options.flags, attempts.unreadable, attempts.event_unmatched, artifacts.missing_file and the pilot tally, per FR-002 and SC-002 (partial)
