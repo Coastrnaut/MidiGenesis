@@ -869,6 +869,10 @@ Status KeyRingSession::creditExhausted(const std::string& label, const std::stri
     });
     if (!s.ok()) return blockWhenUnsavedLocked(s);
     if (rec) recordLocked(*rec, isStopReason(rec->reason) ? "stop" : "rollover");
+    if (full)  // said, never silent: the send below this call has only the provider's refusal to return
+        noticeLocked(KeyRingNotice{"carryover_full", "The list of requests that a Claude key refused for credit is full (" +
+                                                         std::to_string(kMaxCarryoverRecords) +
+                                                         " entries). The key change was recorded, but this request was not added to the list. Nothing was sent again."});
     if (full)
         return bad("keyring.carryover_full", "the carry-over list holds " + std::to_string(kMaxCarryoverRecords) +
                                                  " records; the rollover was recorded and no carry-over was stored");

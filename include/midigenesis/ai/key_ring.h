@@ -205,7 +205,7 @@ public:
 
 // ---------------- session ----------------
 struct KeyRingNotice {
-    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed | journal_write_failed | ledger_unsaved
+    std::string kind;  // rollover | stop | skipped_missing_credential | key_removed | journal_write_failed | ledger_unsaved | carryover_full
     std::string text;  // labels, reasons and amounts only
 };
 

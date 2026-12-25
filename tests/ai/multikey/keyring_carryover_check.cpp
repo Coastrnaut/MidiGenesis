@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -100,7 +101,9 @@ public:
     std::string name() const override { return "claude"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
+    std::function<void()> onSend;  // runs while the request is out
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        if (onSend) onSend();
         auto r = script_.at(std::min<std::size_t>(calls, script_.size() - 1));
         ++calls;
         return r;
@@ -249,6 +252,15 @@ int ac01() {
         CHECK(l.active == "b" && l.rollovers.size() == 1 && l.carryovers.size() == ai::kMaxCarryoverRecords);
         CHECK(!rig.session->openCarryover(identity));
         CHECK(rig.writes.size() == 1);
+        CHECK(countKind(rig.notices, "carryover_full") == 1 && countKind(rig.notices, "rollover") == 1);
+        // ... and through a send, whose own reply stays the provider's refusal: the full list is said, one call was made.
+        Rig sent(planted);
+        Double d({failReply(ai::FailureKind::SpendLimit, 400)});
+        ai::KeyRolloverProvider p(d, *sent.session, prices());
+        const auto r = p.send(req);
+        CHECK(!r.ok && r.failure.code == "test.spend_limit" && d.calls == 1);
+        CHECK(countKind(sent.notices, "carryover_full") == 1);
+        for (const auto& n : sent.notices) CHECK(n.text.find(identity) == std::string::npos);
     }
     // 5. A direct call: an identity that already has a used carry-over gets no second one, the rollover still happens.
     {
@@ -405,6 +417,31 @@ int ac03(const fs::path& dir) {
         empty["carryovers"] = Json::array();  // never written empty
         CHECK(ai::ledgerFromJson(empty).error().code == "keyring.ledger_corrupt");
     }
+    // 1b. A price with an input part: the released amount is the one held while the request was out, and a reported answer
+    //     costs its input and its output tokens (oracle: 1 micro-USD per input token, 3 per output token).
+    {
+        ai::PriceTable both;
+        ai::ModelPrice m;
+        m.model = kModel;
+        m.inputPerMTok = 1.0;
+        m.outputPerMTok = 3.0;
+        (void)both.set(m);
+        Rig rig(ring({"a", "b"}));
+        auto answer = okReply(500);
+        answer.usage.inputTokens = 100;
+        Double d({failReply(K::SpendLimit, 400), answer});
+        std::int64_t heldOnA = 0;
+        d.onSend = [&] {
+            if (d.calls == 0) heldOnA = rig.session->snapshot().find("a")->reservedMicros;
+        };
+        ai::KeyRolloverProvider p(d, *rig.session, both);
+        CHECK(!p.send(request(maxTokens)).ok && p.send(request(maxTokens, "next")).ok && d.calls == 2);
+        const auto l = rig.session->snapshot();
+        CHECK(heldOnA > worst);  // the input part is in it
+        CHECK(l.carryovers.size() == 1 && l.carryovers[0].releasedMicros == heldOnA);
+        CHECK(l.find("a")->reservedMicros == 0 && l.find("a")->spentMicros == 0);
+        CHECK(l.find("b")->spentMicros == 100 + answered && l.find("b")->reservedMicros == 0);
+    }
     // 2. A timeout on a: the oracle's worst case stays reserved on a, nothing released, no carry-over in the file.
     const std::string held = mg::pathToUtf8(dir / "held.json");
     {
@@ -445,6 +482,53 @@ int ac03(const fs::path& dir) {
         CHECK(after.find("carryovers") == std::string::npos);
         const auto used = ai::loadKeyRingLedger(mg::pathToUtf8(old)).value();
         CHECK(used.find("a")->spentMicros == 12 + kOutMicrosPerToken * 7 && used.find("a")->reservedMicros == 0);
+    }
+    // 4. A ledger file written by the program before carry-overs existed (the Qt-free host of c3c9a59fe9, `studio keys terms`,
+    //    planted labels): this version loads it and saves the same bytes.
+    {
+        static const char* const kOlder = R"J({
+  "active": "b",
+  "combined_cap_micros": 1000000000,
+  "format": "mg.keyring_ledger/1",
+  "keys": [
+    {
+      "cap_micros": 200000000,
+      "exhausted": true,
+      "label": "a",
+      "removed": false,
+      "reserved_micros": 0,
+      "spent_micros": 12,
+      "terms": {
+        "recorded_at": "2026-12-18T00:00:00.000Z",
+        "source": "test fixture terms",
+        "version": "2026-11-01"
+      }
+    },
+    {
+      "cap_micros": 200000000,
+      "exhausted": false,
+      "label": "b",
+      "removed": false,
+      "reserved_micros": 40,
+      "spent_micros": 3702,
+      "terms": {
+        "recorded_at": "2026-12-25T23:20:16.180Z",
+        "source": "test fixture terms",
+        "version": "2026-11-01"
+      }
+    }
+  ],
+  "rollovers": []
+}
+)J";
+        const fs::path file4 = dir / "older-program.json";
+        {
+            std::ofstream o(file4, std::ios::binary | std::ios::trunc);
+            o << kOlder;
+        }
+        auto loaded = ai::loadKeyRingLedger(mg::pathToUtf8(file4));
+        CHECK(loaded.ok() && loaded.value().active == "b" && loaded.value().find("b")->reservedMicros == 40);
+        CHECK(ai::saveKeyRingLedger(mg::pathToUtf8(file4), loaded.value()).ok() && slurp(file4) == kOlder);
     }
     std::printf("keyring_carryover_check: OK ac03\n");
     return 0;
