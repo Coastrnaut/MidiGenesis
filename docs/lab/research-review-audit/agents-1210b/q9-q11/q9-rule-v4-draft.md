@@ -194,3 +194,18 @@ No second reader has recomputed §16 or the C-row monotonicity check of §15 (bo
 was run. The harmony-track definition by content (rather than by the sealed role map) is my choice: the role map has no
 named harmony role I could cite, and content is deterministic; research may prefer the role map, which changes none of
 V19/V20 or C05/C06/C30.
+
+## Second reading (R220, 2026-12-24 21:15 EST) and research-lead ruling
+
+A blind second reader worked V01-V20 from this draft alone: 20 of 20 agree with section 16. Of C01-C52, 12 were worked under
+v4 and all keep their v3 values; 40 are not yet worked.
+
+The claim in section 13 that v4 never removes a run v3 counted fails on harmony tracks. Counterexample: copy RC whole and change
+one inner voice in chords 8, 16 and 24. Under v3 near runs cover 24 of 24 and the song fails; under this draft only exact runs
+form on a harmony track, none reaches 8 events, and the song passes. A melody with a two-note chord at every second event behaves
+the same way.
+
+Ruling: this draft must not weaken detection of near copies of chord parts. The next draft keeps near runs on harmony tracks,
+judged by chord pitch sets (for example, equal in all but one voice), and lets only transposed parallel progressions pass
+(V19). Section 13 is narrowed to what is proven, section 14 names changed-chord near copies, and all of C01-C52 are worked
+under the next draft before it replaces v3.
