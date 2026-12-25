@@ -57,7 +57,8 @@ privacy.
   cleaned, redacted sent name of a unique match (as the score context does); a raw, uncleaned or non-unique name is never sent.
 - Q: Should the window request's `track` field (`full_song_workflow.cpp:217`) change too, although it is not the reported line?
   → A: Yes, in this feature: it carries the same raw name to the same model on the same route. For unique plain names the sent
-  name equals the song's name, so those request bytes are unchanged (SC-003).
+  name equals the song's name, so the `track` field bytes are unchanged (SC-003); the `task` field changes for every window (see
+  the J4717 revision below).
 - Q: What happens to audit rows on other routes that also write a raw name (for example the lane list of chart repair or the
   name list of concurrent realisation)? → A: This feature fixes the full-song window route and the shared formatters in
   `result_ingestion.cpp`. A row on another route that can send a raw name with no privacy layer in front is recorded with a
@@ -73,6 +74,42 @@ privacy.
   name with it in the request, as it does for aliases, and maps it back in the answer. The request builders and
   `SentTrackNames` stay policy-free, so the way back from an answer is the same on both sides.
 
+### Session 2026-12-25 (J4717 revision)
+
+Revision after the outside judge J4717 (`C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md`, verdict "not ready") and the
+lead's brief. Autonomous run: each answer is a documented default (lead decision, reversible, the conservative option on privacy).
+
+- Q: How is the request's `task` field built, given that a key made from the name (`keyName`, lowercase with `_` for every other
+  character) is never matched by the privacy layer, which counts `_` as part of a word? → A: Never from a name. The sent `task`
+  is always `track<i>@<from>-<to>`, where `i` is the position of the window's track in the base snapshot counted from 0, or
+  `track@<from>-<to>` when the window's track is not in the base snapshot. This holds for unique plain names too, so the `task`
+  bytes change for every window (SC-003 keeps only the lines and the `track` field byte-identical). The internal window key
+  (`StudyWindow::key`, used by the plan, the records and batching) is unchanged and never sent.
+- Q: How is "no raw name or fragment" checked, so that a name joined with `_` (as in `song_for_greta`) is not missed? → A: Two
+  checks over the captured bytes, raw and JSON-escaped, case-insensitive: (1) whole words where a word boundary is any character
+  that is not a letter or a digit (so `_` separates words: `greta` in `song_for_greta` counts); (2) in every field derived from a
+  name (`task`, `track`, the window place of each issue line, every sent or safe form of a track), a plain substring search for
+  the name and, for a protected term or secret, each of its prefixes of 3 or more characters. In addition the `task` field must
+  match `track` followed by optional digits, `@`, digits, `-`, digits (`^track[0-9]*@[0-9]+-[0-9]+$`).
+- Q: Which sent names does the policy-first safe form (FR-011) cover? → A: Every track whose default sent name is a cut form:
+  the numbered form of MG-3551 (`src/ai/consent/sent_names.cpp:26-30`), which cuts the cleaned name to 64 bytes less the
+  ` #<id>` ending, so a name of 59-64 bytes that is not plain (for example with a control character) is cut too, not only names
+  over 64 bytes. A 62-byte name with a control character and the term across the cut is planted.
+- Q: How do the planted names reach the full-song window route, given that the route writes its own reference with
+  `gen::composeSong` (`src/orchestration/full_song_workflow.cpp:627`) and its base snapshot is a copy of it (`studySkeleton`,
+  `:80-84`; base at `:658`)? → A: The route takes no planted names, so the planted tests drive the route's own request builders
+  (`windowRequestText`, `formatRepairIssueLines`, and `checkWindowDraft`, whose lines reach the `planFeedbackTurn`) on planted base
+  snapshots and send every attempt through the route's own provider chain (`SongScopedProvider`, then `PrivacyFilteredProvider`
+  or none, then a capturing provider), exactly as the route's job does (`full_song_workflow.cpp:711-762`). The route itself is
+  covered by the existing real-route tests (`fullsong.repair_turn_location` and the other `fullsong.fsd_*` cases), which prove the
+  id lookup and SC-003 on the composed reference; the marked-song refusal runs on the real route (US2). No test seam is added.
+- Q: Does the consent preview show what is sent, and what happens to a recorded plan approval (decision 201) when the bytes
+  change? → A: The preview MUST show the bytes that are sent: it is built through the same privacy layer with the request's song
+  tracks, so it shows the safe form; implement checks the preview path and, if one is built without the song tracks, fixes it
+  here or lists it in the audit. Under decision 201 a send whose bytes differ from an approved cell is refused; the changed
+  `task` field and the safe forms therefore make sends approved before this change refuse, which is the intended safe
+  direction (a new plan approval is needed), and is stated in Assumptions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The repair turn never names a track by its own name (Priority: P1)
@@ -84,23 +121,38 @@ the name the model was sent for it, or by a neutral place, never by the song's o
 
 **Why this priority**: this is the leak itself: a withheld or private name leaves the machine.
 
-**Independent Test**: run the window route with a scripted model that rejects the first draft, over songs with each planted
-name, capture the bytes the provider receives after the privacy layer, and search them for the planted names.
+**Independent Test**: on planted base snapshots, build every attempt of a window with the route's own request builders (first
+request, repair after an unparsable draft, repair after a draft with issues, the plan-feedback turn) and send each through the
+route's provider chain in three forms: names withheld (chain a), names shared (chain b) and no privacy layer (chain c); capture
+the bytes the provider receives and run both checks of the Clarifications (J4717 revision). The plants are chosen so that each
+fails with the fix removed (Clarifications, J4717 revision: planted names do not reach the composed route).
 
 **Acceptance Scenarios**:
 
-1. **Given** a song with two tracks both named "Velvet", **When** the repair turn for one of them is sent, **Then** the
-   outbound bytes contain no "Velvet" and the window line names the track as "track at position N (counted from 0)".
-2. **Given** a window planned for track "Harbour" that is renamed "Quay" in the base snapshot, **When** the repair turn is
-   sent, **Then** neither "Harbour" nor "Quay" is in the outbound bytes.
+1. **Given** a song with two tracks both named "Velvet", **When** the repair turn for the second one is sent, **Then** in
+   chains (b) and (c) the bytes contain no "Velvet" and the window line, the `track` field and the `task` field name the track
+   as "track at position 1 (counted from 0)" and `track1@...`; in chain (a) no "Velvet" either (the alias layer replaces the
+   first duplicate, so chain (a) alone would pass without the fix).
+2. **Given** a window planned for track "Harbour" that is renamed "Quay" in the base snapshot and keeps its id, **When** the
+   repair turn is sent, **Then** "Harbour" is in no chain's bytes, and the window's words are the sent name "Quay" (allowed in
+   chains b and c, aliased in chain a).
+2b. **Given** the same window when the base snapshot no longer has a track with the window's id (the renamed track is a new
+   track), **When** the repair turn is sent, **Then** the words are "the window's track", the `task` is `track@...`, and neither
+   "Harbour" nor "Quay" is in any chain's bytes.
 3. **Given** a track named "Jo" (2 characters, never replaced by the privacy layer in text), **When** the repair turn is
    sent, **Then** "Jo" as a whole word is not in the outbound bytes; the line and the request's `track` and `task` fields name
    the track by its position (FR-002: a sent name under 3 characters is never used, because the privacy layer can't replace it).
-4. **Given** a track whose name holds a line break and a control character, **When** the repair turn is sent, **Then** the
-   outbound bytes hold the cleaned sent name (MG-3551) and no line break from the name.
+4. **Given** two tracks whose names hold the same line break and control character, **When** the repair turn for the second
+   one is sent, **Then** in chains (b) and (c) the bytes hold neither the raw name nor its JSON-escaped form and no line break
+   from the name, and the words are "track at position N (counted from 0)"; in chain (a) the same. (A unique such name already
+   gets its cleaned sent name today, so only the duplicate discriminates.)
+6. **Given** a unique multi-word track "Song for Greta" and a window on it, **When** every attempt is sent with names withheld,
+   **Then** neither `song_for_greta` nor `greta` is in the bytes in any form, and the `task` field is `track<i>@<from>-<to>`;
+   **and When** names are shared with the personal term "Greta", **Then** no `greta` is in the bytes outside the replaced
+   placeholder (the `task` field carries no name).
 5. **Given** a song with exactly one track of that name, plain names of 3 or more characters and no private mark, **When**
-   the repair turn is sent, **Then** the line is unchanged from today (the sent name), so existing golden lines for that case
-   stay as they are.
+   the repair turn is sent, **Then** the lines and the `track` field are unchanged from today (the sent name), so existing golden
+   lines for that case stay as they are; only the `task` field changes (`track<i>@...`).
 
 ---
 
@@ -111,16 +163,18 @@ parts out, the repair formatter still never writes the marked track's own name.
 
 **Why this priority**: MG-4303 promises private marks on every route; the formatter must not depend on the route's refusal.
 
-**Independent Test**: plant a song with a private-marked track named "Secret Choir"; run the window route; expect zero sends
-and no "Secret Choir" in any captured byte, record or log line bound for a model; call the formatter directly on that song and
-expect no "Secret Choir" in its lines.
+**Independent Test**: plant a song with a unique private-marked track named "Secret Choir"; run the real window route; expect
+zero sends and no "Secret Choir" in any captured byte, record or log line bound for a model; call the formatter directly on
+that song, with the window on that track and a draft entry that names "Secret Choir" by its own name, and expect no "Secret Choir"
+in any line (a doubled name is not enough: a duplicate is already named by position without the private-part check).
 
 **Acceptance Scenarios**:
 
 1. **Given** a song with a private-marked track, **When** the full-song window route starts, **Then** it is refused before any
    send (as today, `full_song_workflow.cpp:624`) and the scripted provider counts zero requests.
-2. **Given** the same song, **When** `formatRepairIssueLines` is called with that track's window, **Then** no line contains the
-   track's own name.
+2. **Given** the same song with the marked name unique, **When** `formatRepairIssueLines` is called with that track's window and
+   a draft entry naming "Secret Choir", **Then** no line contains the track's own name, and the window place and the entry place
+   name it by position or leave it out.
 
 ---
 
@@ -146,11 +200,13 @@ across the 64-byte limit of a sent name. The request carries no fragment of the 
 
 **Why this priority**: a fragment of a person's private word leaves the machine, against the person's own list.
 
-**Independent Test**: a track name of more than 64 bytes with the personal term "Rosalind" starting at byte 60 as a whole
-word; sharing on, personal terms {"Rosalind"}; capture the outbound bytes after the privacy layer; none of "Ros", "Rosa",
-"Rosal", "Rosali", "Rosalin", "Rosalind" appears in them as a whole word (case-insensitive, bounded by characters that are not
-letters, digits or '_', so "across" does not count), in raw or JSON-escaped form, JSON keys included; a model answer naming the
-sent form maps back to the track.
+**Independent Test**: track names whose default sent name is cut, with the personal term "Rosalind" across the cut (a 70-byte
+name with the term at byte 56, where the cut at 61 bytes leaves "Rosal"; the same term at byte 60; and a 62-byte name with a
+control character, which MG-3551 numbers and cuts too); sharing on, personal terms {"Rosalind"}; capture the outbound bytes after
+the privacy layer; none of "Ros", "Rosa", "Rosal", "Rosali", "Rosalin", "Rosalind" appears in them by either check of the
+Clarifications (J4717 revision: whole words split at every character that is not a letter or digit, so `_rosal` counts, and a
+substring search in the name-derived fields), in raw or JSON-escaped form, JSON keys included; a model answer naming the sent
+form maps back to the track.
 
 **Acceptance Scenarios**:
 
@@ -176,6 +232,10 @@ sent form maps back to the track.
   names in text only from 3 characters on (FR-002); an entry line leaves such a name out too and carries the window place.
 - A unique track that has a private part (MG-4303 mark on the track, or marks that can't be read): named by its position, and
   an entry line leaves its name out, so the formatter never writes it even when called directly (FR-005).
+- A window whose track id is 0 means "unknown" and gives "the window's track". Songs built in tests and the canonical song of
+  `repairIssueTextSha256` therefore give their tracks nonzero ids, and every window place carries its track's id; otherwise the
+  common case (a unique plain name) would print "the window's track" and the canonical text would stop pinning it.
+- A name of 59-64 bytes that is not plain is numbered and cut by MG-3551 like a name over 64 bytes; FR-011 covers it.
 
 ## Requirements *(mandatory)*
 
@@ -190,18 +250,26 @@ sent form maps back to the track.
   snapshot (or is 0), the line says "the window's track". No other track's name and never the name string of the window is used
   in its place, in any fallback.
 - **FR-003**: No text built by the full-song window route for a model MUST contain a track name that is not a sent name
-  of the base snapshot. This covers the window request's `track` field (`full_song_workflow.cpp:217`), which MUST carry the
-  words of FR-002 for the window's track, and the `task` field (`full_song_workflow.cpp:216`), whose key is built from the
-  lowercased track name (`:143`, `:98-104`), which MUST be built from those same words. The `issues` field holds issue codes
-  only, never a name. The internal window key used by the plan and the records is unchanged.
+  of the base snapshot, nor any form derived from a name. This covers the window request's `track` field
+  (`full_song_workflow.cpp:217`), which MUST carry the words of FR-002 for the window's track, and the `task` field
+  (`full_song_workflow.cpp:216`), which MUST be `track<i>@<from>-<to>` (i = the position of the window's track in the base
+  snapshot, counted from 0) or `track@<from>-<to>` when that track is not in the base snapshot, and is never built from a name
+  (`keyName`, `:98-104`, lowercases a name and joins its words with `_`, which the privacy layer never matches). The `issues`
+  field holds issue codes only, never a name. The lines of the plan-feedback turn (`planFeedbackTurn`, `:36-43`, sent at `:783`)
+  come from `checkWindowDraft`, whose entry places follow FR-005. The internal window key used by the plan and the records is
+  unchanged and never sent.
 - **FR-004**: The rule MUST hold whether or not a privacy layer sits between the route and the provider, and whether or not
-  the person shares track names: the formatter is safe on its own.
+  the person shares track names: the formatter and the request builders are safe on their own. The window tool results
+  (`critiqueClientTools`, `windowToolSet`, `extraWindowTools`, `full_song_workflow.cpp:786-790`) carry sent names and are
+  protected by the privacy layer only; they are an audit row (FR-006) with its own decision, not covered by this sentence.
 - **FR-005**: A song with any private mark MUST still be refused before any send on this route (MG-4303 stage 1, unchanged),
   and the formatter MUST NOT write the name of a track with a private part in any line (window place or entry place), also
   when called directly and also when that name is unique.
 - **FR-006**: The audit MUST list every place in the product source where a track or section name is written into text,
   JSON or tool results bound for a model, at least: `result_ingestion.cpp:332-334, 451, 544, 553, 647, 682-711`;
-  `full_song_workflow.cpp:217`; `chart_repair.cpp:92, 211`; `concurrent_realisation.cpp:191`; the `track` fields of
+  `full_song_workflow.cpp:217`, `:216` (task), `:783` (`planFeedbackTurn`), `:726` (`draftValidator` lines, a caller's seam),
+  `:786-790` (window tool results); `chart_repair.cpp:92, 211` (lane list: the raw `t.name`, not cleaned as MG-3551 requires, so
+  a line break adds lines); `concurrent_realisation.cpp:191`; the consent preview of a request; the `track` fields of
   `context_compression.cpp:399`, `critique_iteration.cpp:595`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310`,
   and every other request builder found by a text search of `src/` for writes of a track's `name` or a section's `label`
   (and of `SentTrackNames`, `songForProvider`, `nameForProvider`) followed to the request they reach. Each row MUST carry
@@ -211,15 +279,20 @@ sent form maps back to the track.
   a named ledger id; (d) proposed follow-up for the lead to allocate (one new id for the group), for a row on another route that
   can send a raw name without a privacy layer in front (see Clarifications).
 - **FR-007**: Each "fixed here" row MUST have a planted test that captures the outbound bytes after the privacy layer and
-  finds no raw name. "No raw name" is checked case-insensitively, as a whole word, in raw and JSON-escaped form, over every
-  captured request of every attempt (first request, repair after an unparsable draft, repair after a draft with issues).
+  finds no raw name, and whose plant fails with the fix removed. "No raw name" is checked by both checks of the Clarifications
+  (J4717 revision): case-insensitive whole words split at every character that is not a letter or a digit (`_` included), and a
+  substring search in name-derived fields, in raw and JSON-escaped form, over every captured request of every attempt (first
+  request, repair after an unparsable draft, repair after a draft with issues, plan-feedback turn); and the `task` field matches
+  `^track[0-9]*@[0-9]+-[0-9]+$`.
 - **FR-008**: The change of the repair-turn text MUST be versioned: `repairIssueTextSha256` gets its new value, the experiment
   record field `repair_turn_text_sha256` carries it, records that cite the old value keep it (not rewritten), and runs with
   different values are separate arms that are never pooled in one analysis. Research MUST be told the old and new values
   (through the lead) before the change joins the integration branch.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
-- **FR-011**: When names are shared, a sent track name that is cut (the cleaned name is longer than 64 bytes) MUST be cut
+- **FR-011**: When names are shared, a sent track name that is cut (its default sent name is the numbered form of MG-3551 and
+  the cleaned name is longer than 64 bytes less the ` #<id>` ending, `sent_names.cpp:26-30`, so a 59-64-byte name that is not
+  plain is covered too) MUST be cut
   only after the person's own policy (listed secrets, personal terms) has been applied to the whole name, so a secret or a
   personal term that the policy replaces in the whole name is replaced before the cut and no fragment of it (no whole word that
   is a prefix of 3 or more characters) is sent. The cut itself stays the cut of today (between letters, keeping the `#<id>`
@@ -230,7 +303,9 @@ sent form maps back to the track.
   "word-boundary cut" was dropped because it changed the bytes of every long name without listed terms, against SC-003 and the
   last sentence here, and gave no protection beyond policy-first redaction.) The same order fault in the 200-byte cut of other
   names in `songForProvider` (title, section label and type, engine, group, motif id; `src/ai/consent/sent_names.cpp:78-102`) is listed in the
-  audit as a proposed follow-up, not fixed here.
+  audit as a proposed follow-up, not fixed here. The consent preview MUST show the bytes that are sent (the safe form), because it
+  is built through the same privacy layer with the request's song tracks; a preview built without them is fixed here or listed
+  in the audit.
 - **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
 
 ### Key Entities
@@ -244,17 +319,24 @@ sent form maps back to the track.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For each of the 5 planted songs (duplicate name, renamed track, 2-character name, control-character name,
-  private-marked track), 0 occurrences of a planted raw name in the captured outbound bytes.
+- **SC-001**: For each planted song (duplicate name, renamed track with the id kept and with the id gone, 2-character name,
+  duplicate control-character name, unique multi-word name "Song for Greta" withheld and shared with the term "Greta", unique
+  private-marked track), 0 occurrences of a planted raw name by both checks in the captured outbound bytes, in every chain where
+  the scenario forbids it; each plant fails with the fix removed.
 - **SC-002**: The private-marked song gives 0 requests to the provider.
 - **SC-003**: For a song with unique plain names of 3 or more characters and no private mark, the repair lines and the
-  window request bytes are byte-identical to today's.
-- **SC-005**: With the planted 70-byte name and the term across byte 64, 0 fragments (whole words, case-insensitive, that are
-  prefixes of 3+ characters of the term) in the outbound bytes; the same for a listed secret across byte 64; 1 of 1 model
-  answers naming the sent form maps back to the track.
+  window request's `track` field are byte-identical to today's; the `task` field is `track<i>@<from>-<to>` for every window.
+- **SC-005**: With the planted cut names (70 bytes with the term at byte 56 and at byte 60; 62 bytes with a control character)
+  and the term across the cut, 0 fragments (prefixes of 3+ characters of the term, by both checks, `_` splitting words) in the
+  outbound bytes; the same for a listed secret across the cut; 1 of 1 model answers naming each sent form maps back to its
+  track; the consent preview bytes equal the sent bytes.
 - **SC-004**: 100% of the audit rows have a decision and a file:line; 0 rows "to be decided".
 
 ## Assumptions
+
+- Decision 201 (plan approval): the changed `task` field and the safe forms change request bytes, so a send recorded under a plan
+  approval made before this change is refused (its bytes differ from the approved cell). That is the intended safe direction;
+  a new approval is needed.
 
 - The neutral place uses the track's position in the base snapshot, because the model already sees tracks in that order in
   the score context; it reveals no name.
