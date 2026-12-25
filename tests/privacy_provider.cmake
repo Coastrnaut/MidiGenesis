@@ -391,3 +391,23 @@ add_test(NAME backlog.cap_0051.ac07_per_task_denominator COMMAND mg_core_tests s
 set_tests_properties(backlog.cap_0051.ac07_per_task_denominator PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac07: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0051.ac08_reported_label_only_endpoint COMMAND mg_core_tests spend_record_check ac08)
 set_tests_properties(backlog.cap_0051.ac08_reported_label_only_endpoint PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac08: OK" TIMEOUT 300)
+
+# MG-1377 (CAP-0091, storage part): one open carry-over is stored with the announced credit_exhausted rollover after a
+# confirmed unprocessed credit refusal, at most one per request identity (ac01); uncertain and unconfirmed refusals store
+# none (ac02); whole micro-USD amounts and unchanged bytes of a ledger without carry-overs (ac03)
+# (specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist).
+mg_test_program(mg_core_tests keyring_carryover_check "${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/keyring_carryover_check.cpp")
+target_link_libraries(keyring_carryover_check PRIVATE mg_core)
+mg_apply_flags(keyring_carryover_check)
+add_test(NAME backlog.cap_0091.ac01_credit_refusal_one_subsequent_key
+         COMMAND mg_core_tests keyring_carryover_check ac01 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac01")
+add_test(NAME backlog.cap_0091.ac02_timeout_never_replays
+         COMMAND mg_core_tests keyring_carryover_check ac02 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac02")
+add_test(NAME backlog.cap_0091.ac03_integer_accounting_matches
+         COMMAND mg_core_tests keyring_carryover_check ac03 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac03")
+set_tests_properties(backlog.cap_0091.ac01_credit_refusal_one_subsequent_key PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac01" TIMEOUT 300)
+set_tests_properties(backlog.cap_0091.ac02_timeout_never_replays PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac02" TIMEOUT 300)
+set_tests_properties(backlog.cap_0091.ac03_integer_accounting_matches PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac03" TIMEOUT 300)
