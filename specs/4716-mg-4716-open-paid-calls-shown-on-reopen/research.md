@@ -93,3 +93,26 @@ reader beyond this table; the new lines are `openCallsOf` (`api_verb_route.cpp:1
   `importMidiFile`; the plain song-file open is `MainWindow::openProject` (`:1688`), where the notice uses the "studio-song" key
   when no workspace is attached. The workspace path calls the notice from `MainWindow::afterSongAttached()`, the step every
   door takes since MG-4350 (`openSongWorkspace`, `--workspace` at start, the New Song ways), after MG-4370's kept edits.
+
+## R8. Revision after the outside judge J4716 (2026-12-25)
+
+Research's judge (`C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md`) found the plan not ready at b2732d09d5. Re-checks made
+for this revision, with `repo-search.sh`:
+
+- **Route callers** (decision 201): `ApiVerbRoute`, `apiroute::` and `api_verb_route.h` occur in `src/ai`, `src/gui`
+  (ai_connection, api_verb_transport, mainwindow) and `src/cli/studio/studio_proof_d.cpp` only; `tools/` and `include/` hold no
+  other caller. No factory batch uses this route, so an approved factory plan's caps (decision 201) are unaffected. Decision:
+  name it in the spec; a later factory caller shares the studio-wide limit.
+- **Readers of `calls.jsonl` in `tools/`** (CHK007, H6): none; `tools/` mentions `claude-api` only as a key-file name
+  (`tools/evidence/hash_commands.cpp:409`, `tools/repo_check/checks/distribution.cpp:1235`, `repo_search.cpp:36`). Decision:
+  FR-005 names Proof D as the one reader; its check is a guard.
+- **Settle before close** (B3): `send` settles before writing the close line and ignores a failed close. Decision: Design 7
+  (states from the journal and resend lines). Alternative rejected: closing the record in a recovery step at reopen, because
+  that would be a write at reopen (FR-003) and a settle/close path (FR-009).
+- **Doors and key** (B1): Design 2. Alternative rejected: hooking `importMidiFile`, which imports into the open song.
+- **No-question windows** (H4): the `:1960` rule. Alternative rejected: a non-modal box, because a window that asks no questions
+  may be offscreen or unattended.
+- **Missing amount** (H7): -1, never 0, everywhere (plan Design 1 corrected).
+- **Mock wording** (H8): "mock, never charged"; the charge sentence only for real held calls.
+- **Closed unknown outcomes** (H10): cancelled and HTTP 500 calls are closed with the reservation held; MG-4666's indicator
+  lists them. Out of scope here.

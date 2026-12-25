@@ -103,10 +103,10 @@ src/ai/api_verb_route.cpp                   # per-project journal, studio-wide l
 include/midigenesis/ai/budget_journal.h     # readTotalsNoWrite(path): replay without lock, quarantine or create
 src/ai/budget_journal.cpp                   # the same replay as open(), with the write steps left out
 src/gui/ai_connection.cpp                   # verbApiFolder(): the claude-api folder rule now at :1241-1242, used by route and notice
-src/gui/mainwindow.cpp                      # showOpenApiCalls(projectId) after both song-open paths (afterSongAttached, every workspace door; openProject :1688, see research R7)
+src/gui/mainwindow.cpp                      # showOpenApiCalls() at the end of afterSongAttached (every workspace door) and after openProject (:1688); status line in a no-question window (Design 2)
 src/cli/studio/studio_proof_d.cpp           # checkArmsNotPooled(calls) before the per-row loop (:110)
 tests/ai/budget/api_verb_route_check.cpp    # openCallsOf, notice text, per-project journal, shared file unchanged, limit over all journals
-tests/gui/test_api_verb_route.cpp           # planted open call, song reopened offscreen, notice text, 0 provider requests, 0 writes
+tests/gui/test_api_verb_route.cpp           # real send with failNextCloseForTest and a killed child mid-send, reopen offscreen, notice text and groups, New Song and .mgproj doors, no-question window, 0 provider requests, 0 writes
 tests/cli/proof_d_record.cmake              # a mixed calls.jsonl refused with gen.arms_mixed
 ```
 
@@ -118,22 +118,28 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
 1. **Open calls of one song** (FR-001, FR-004, edge cases): `openCallsOf(folder, projectId)` reads only
    `folder/projects/<projectKey(projectId)>/calls.jsonl` with the same pairing as `openCalls` (open minus close by call
    number, `api_verb_route.cpp:117-138`). It returns `OpenCallsRead { calls (oldest first), unreadableLines, folderUnreadable }`.
-   Each `OpenCall` gains `worstMicros` (open line `worst_micros`, written at `:375`; 0 when missing), `mock` and `journal`.
+   Each `OpenCall` gains `worstMicros` (open line `worst_micros`, written at `:375`; -1 when missing or negative, never 0),
+   `mock`, `journal`, `settled` and `resentAt` (Design 7).
    `readLines` (`:35-46`) skips torn lines silently today; `openCallsOf` uses a counting variant so the notice can say a line
    could not be read. A missing folder or file is not an error and creates nothing. `openCalls` is kept for its tests.
 2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls,
-   then "and N more", the mock label and the unreadable sentences. `MainWindow::showOpenApiCalls(projectId)` runs after the
-   song has opened, in both open paths: the workspace path (`openSongWorkspace`, `mainwindow.cpp:1872`; after MG-833's
-   recovery at `src/gui/document.cpp:1625-1634`) and the song-file path (`openProject`, `:1688`; the earlier `:2806` was `importMidiFile`, research R7; project id "studio-song",
-   `src/gui/api_verb_transport.cpp:41-44`). The project id of a workspace song is the one the verb panel passes
-   (`src/gui/ai_verb_panel.cpp:628`). It shows one `QMessageBox` (OK) only when the text is not empty; offscreen tests read the
-   text through an injectable notice sink like `askApiConsentBox` (`api_verb_transport.cpp:46-49`). Read-only openings show it
-   too. No route is built, no settings or keys are read, nothing is written. The count is kept for MG-4666's indicator.
+   then "and N more", the group wording of Design 7 and the unreadable sentences. `MainWindow::showOpenApiCalls()` runs at the
+   end of the shared after-open step `afterSongAttached()` (`mainwindow.cpp:1927-1953` at b2732d09d5, MG-4350 "the same for
+   every door": `openSongWorkspace` and the New Song ways through `workspaceAttached`, `:166-170`) and after a successful
+   `openProject` (`:1688`; File > Open `:953-956`, the library `:2942-2943`) when no workspace is attached. MIDI import
+   (`importMidiFile`, `:2793-2806`) opens no song and shows nothing. The key is derived as the verb panel derives it
+   (`ai_verb_panel.cpp:628`): the document's workspace service `info().id.str()`, and "studio-song" only when that is empty
+   (`api_verb_transport.cpp:41-44`); one helper `verbApiProjectId()` serves both. In a window that asks no questions
+   (`!opt_.workspaceRecoveryPrompt`, the rule of `:1960-1963`, which also covers the `--workspace` launch of `:172-177` and the
+   smoke test) it writes the count to the status line and opens no box. Otherwise it shows one `QMessageBox` (OK) only when the
+   text is not empty; offscreen tests read the text through an injectable notice sink like `askApiConsentBox`
+   (`api_verb_transport.cpp:46-49`). Read-only openings show it too. No route is built, no settings or keys are read, nothing is written. The count is kept for MG-4666's indicator.
    `verbApiFolder()` takes the folder rule out of `ai_connection.cpp:1241-1242` so route and notice cannot disagree.
 3. **Pooling check** (FR-005): `studio proof-d record` calls `checkArmsNotPooled(calls.value())` right after reading
    `calls.jsonl` (`studio_proof_d.cpp:80`) and fails with its code and message before any row, so an API record in the Claude
    Code file is refused as `gen.arms_mixed` naming both arms instead of today's schema refusal `studio.parse.proofd` (`:110`).
-   The other readers are reviewed in research.md R2: none pools.
+   The other readers are reviewed in research.md R2 and R8 (`src/` and `tools/`): none pools. The check is a guard: Proof D
+   reads only the Claude Code folder, so the mixed case arises from a planted or copied API line (FR-005).
 4. **Per-project journal and studio-wide limit** (FR-006..FR-008, OD-1): `send` opens
    `projectDir(projectId)/budget-journal.jsonl` with the same wide header (`:328-333`). Before `reserveAndDispatch`, it holds a
    `platform::NamedProcessLock` named from the folder (`"mg-claude-api-limit-" + sha256(folder)[0..16]`; no lock file in the
@@ -146,6 +152,21 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    openLine)` gives MG-4666's settling door the one journal that holds a reservation, so settling an old held reservation is
    written to the shared journal and nowhere else. This feature adds no settling call (FR-009).
 6. **Never resend** (FR-009): the resend door of MG-1364 is unchanged; the notice has no Retry button.
+7. **States of an open line** (FR-002, FR-004, J4716 B3 and H5): `send` settles (`api_verb_route.cpp:467`) before it appends
+   the close line (`:489`) and ignores a failed close, so an open line may stand behind a settled reservation. `openCallsOf`
+   therefore (a) marks `resentAt` from a later `resend` line whose `resend_of` names the call (`:344-357`), and (b) for each
+   open line finds its journal with `journalPathFor`, reads it once with `readTotalsNoWrite` and marks `settled` when the
+   line's `reservation` has a settlement there. A journal that cannot be read leaves the call held (the safe side) and adds the
+   "can't be read" sentence. `reopenNoticeText` groups the calls: held, answered and booked (settled), sent again. Only the held
+   group gets "the studio closed while ... being sent" and "still counts against your cost limit"; "They may have been charged"
+   is said only when a held call is not a mock; a mock call's line says "mock, never charged". Nothing writes a close line
+   here and nothing records a late answer (FR-004, FR-009).
+8. **Existing tests** (J4716 H9): the cases of `tests/ai/budget/api_verb_route_check.cpp` that open the shared
+   `d / "budget-journal.jsonl"` (`:138`, `:165`, `:273` at b2732d09d5) move to the project journal; none keeps writing to the
+   shared one.
+9. **Factory and older binaries** (decision 201, H11): no factory caller of the route exists (research R8); any later one
+   shares the studio-wide limit. An older studio binary running at the same time books in the shared journal without the limit
+   lock: accepted and named in the spec, not prevented.
 
 ## Complexity Tracking
 

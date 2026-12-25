@@ -19,6 +19,11 @@ an open call.
 | worstMicros | **new** | `worst_micros`; -1 when missing or unreadable (the notice then says "reserved amount unknown", never 0) |
 | mock | **new** | `mock`; false when missing |
 | journal | **new** | `journal`; empty = shared |
+| settled | **new** | true when the journal from `journalPathFor` has a settlement for the line's `reservation` (read with `readTotalsNoWrite`); false when it has none or cannot be read |
+| resentAt | **new** | `at` of a later `resend` line whose `resend_of` is this call's id; -1 when none |
+
+States of an open call: **held** (not settled, not resent), **answered and booked** (settled), **sent again** (resentAt >= 0;
+the original's outcome stays unknown). Only held calls are said to count against the cost limit.
 
 ## OpenCallsRead (new)
 
@@ -35,12 +40,13 @@ States: no folder or no file -> empty, not an error, nothing created.
 | Element | Rule |
 |---------|------|
 | shown | `calls` not empty, or `unreadableLines > 0`, or `folderUnreadable` |
-| lines | at most 20 calls (the 20 oldest), each: time (UTC), model, key label, reserved amount in USD, ", mock" for mock calls |
+| lines | at most 20 calls in all, grouped held / answered and booked / sent again, each: time (UTC), model, key label, reserved amount in USD (held group), ", mock, never charged" for mock calls |
+| where | message box, or the status-line count in a window that asks no questions |
 | overflow | "and N more" when more than 20 |
 | effects | none: no route, no provider, no file written, no reservation settled |
 
-Lifecycle: shown at every opening while a call stays open; it goes only when a close line exists for the call (a late answer
-recorded by the route, or MG-4666's explicit step). Dismissing it changes nothing.
+Lifecycle: shown at every opening while a call stays open; it goes only when a close line exists for the call, written by
+MG-4666's explicit step. Nothing records a late answer after a stop. Dismissing it changes nothing.
 
 ## Files under `claude-api/`
 
@@ -56,6 +62,7 @@ No lock file: the limit lock is a named process lock.
 
 ```text
 others = sum over the shared journal and every other projects/*/budget-journal.jsonl of (settled + held + reserved)
+         (a projects/ folder that cannot be listed refuses, as an unreadable journal does)
 room   = max(0, cap - others)
 reserveAndDispatch(pot, worst, stamp, room, id)   on the project journal, under the named limit lock
 ```
