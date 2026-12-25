@@ -5,7 +5,7 @@
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
 # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
-# KILL: the same run is killed at six points (execute_process TIMEOUT), at least once after it stored its run; every stored run keeps an intact chain and is
+# KILL: the same run is killed at many points (execute_process TIMEOUT), at least once after it stored its run; every stored run keeps an intact chain and is
 # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
 # Inputs: -DWS= -DSCRIPTS= (the MG-758 mock scripts) -DFIXTURES= -DWORK=
@@ -18,6 +18,15 @@ macro(fail msg)
 endmacro()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
+
+# Milliseconds since the epoch (string(TIMESTAMP) %f gives microseconds).
+function(now_ms out_var)
+    string(TIMESTAMP _s "%s" UTC)
+    string(TIMESTAMP _f "%f" UTC)
+    string(REGEX REPLACE "^0+([0-9])" "\\1" _f "${_f}")
+    math(EXPR _ms "${_s} * 1000 + ${_f} / 1000")
+    set(${out_var} ${_ms} PARENT_SCOPE)
+endfunction()
 
 function(run out_var rc_var)
     execute_process(COMMAND "${WS}" ${ARGN} OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc WORKING_DIRECTORY "${WORK}")
@@ -50,7 +59,8 @@ if(NOT rc0 EQUAL 0 OR NOT _ok0)
     fail("repair only: exit ${rc0}, want outcome revision_cap: ${o0}")
 endif()
 
-# The person's run with fresh samples.
+# The person's run with fresh samples (timed: its length places the kill points below).
+now_ms(_t0)
 run(o rc studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
 outcome_is("${o}" "revision_cap+budget_evaluations" _ok)
 string(JSON _run ERROR_VARIABLE _e1 GET "${o}" result run)
@@ -61,6 +71,8 @@ message(STATUS "fresh run: outcome ok=${_ok}, run ${_run}, evaluations ${_ev}, p
 if(NOT rc EQUAL 0 OR NOT _ok OR _e1 OR NOT _ev EQUAL 4 OR NOT _req STREQUAL "${_req0}" OR NOT _main)
     fail("fresh run: exit ${rc}, want revision_cap+budget_evaluations, 4 evaluations, ${_req0} provider requests, main unchanged: ${o}")
 endif()
+now_ms(_t1)
+math(EXPR _full_ms "${_t1} - ${_t0}")
 string(JSON _planted ERROR_VARIABLE _e SET "${o}" result outcome "\"budget_evaluations\"")
 outcome_is("${_planted}" "revision_cap+budget_evaluations" _pok)
 if(_pok)
@@ -92,15 +104,37 @@ endif()
 string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 
 # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (execute_process TIMEOUT ends it),
-# at thirteen points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+# at many points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
 # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
 set(_kills 0)
-# Kill points are dense between 0.3 and 2.4 s so that one of them lands after the run is stored even when the machine is
-# loaded (gate 4b: every kill up to 0.8 s came before the write and 1.6 s already finished).
+# Kill points: fixed ones, dense between 0.3 and 2.4 s, so that one lands after the run is stored on a loaded machine
+# (gate 4b: every kill up to 0.8 s came before the write and 1.6 s already finished), plus points at 10%..120% of the
+# timed full run above, so that one lands between the stored write and the end on a fast machine too (the macOS run of
+# 2026-12-24: every start ended before 0.1 s). A script run by `cmake -P` cannot watch a process it started in the
+# background (execute_process waits for its children), so the kill can only be a time limit, placed from the run's own
+# measured length.
+set(_points 0.1 0.2 0.3 0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.4 3.2)
+foreach(_pc 10 20 30 40 50 60 70 80 85 90 95 100 110 120)
+    math(EXPR _ms "${_full_ms} * ${_pc} / 100")
+    if(_ms LESS 10)
+        set(_ms 10)
+    endif()
+    math(EXPR _sec "${_ms} / 1000")
+    math(EXPR _frac "${_ms} % 1000")
+    string(LENGTH "${_frac}" _len)
+    if(_len EQUAL 1)
+        set(_frac "00${_frac}")
+    elseif(_len EQUAL 2)
+        set(_frac "0${_frac}")
+    endif()
+    list(APPEND _points "${_sec}.${_frac}")
+endforeach()
+list(LENGTH _points _n_points)
+message(STATUS "kill points (full run ${_full_ms} ms): ${_points}")
 set(_ok_starts 0)
-foreach(_t 0.1 0.2 0.3 0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.4 3.2)
+foreach(_t IN LISTS _points)
     execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
         OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
     if(_krc STREQUAL "0")
@@ -144,7 +178,7 @@ while(_k LESS 40)
     endif()
     math(EXPR _k "${_k} + 1")
 endwhile()
-message(STATUS "kill: ${_kills} of 13 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
+message(STATUS "kill: ${_kills} of ${_n_points} starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
 # The step only counts when a start was really killed, and killed after it had written its run (a stored run more than
 # the starts that finished): otherwise nothing was tested.
 if(_kills LESS 1)
