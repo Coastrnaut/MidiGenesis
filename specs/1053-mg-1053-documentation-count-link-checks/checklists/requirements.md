@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-006 named two tests that are no longer registered and not in gate 1's log; it now names governance.r6_repo_check_helpers #2500, repo_check_helpers_shard2 #2501 and _shard3 #2502 (passed in gate 1). Not built: SC-004's unreachable commit (docs_spec_absence.cmake) runs nowhere; it belongs to MG-1099: open
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-006 named two tests that are no longer registered and not in gate 1's log; it now names governance.r6_repo_check_helpers #2500, repo_check_helpers_shard2 #2501 and _shard3 #2502 (passed in gate 1). Not built: SC-004's unreachable commit (docs_spec_absence.cmake) runs nowhere; it belongs to MG-1099: open (gate 4c review 2026-12-25: still open: an outside reader's final verdict; SC-004's unreachable-commit case still runs nowhere, and SC-006's three repo_check_helpers tests are outside gate 4c's product run)
 - [x] No implementation details leak into specification
 
 ## Notes

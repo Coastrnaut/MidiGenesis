@@ -41,3 +41,7 @@ T001 → T002 → T003 → T004 → T005 → T008; T006 after T004; T007 after T
 ## Implementation Strategy
 
 About 1.5 hours, no split, no GUI part. MVP = T002-T007.
+
+## Gate 4c review (2026-12-25)
+
+- T009 stays open: every test of the regex passed in gate 4c except cli.r6_studio_catalog_sufficiency, which is outside the gate tier and was not run.

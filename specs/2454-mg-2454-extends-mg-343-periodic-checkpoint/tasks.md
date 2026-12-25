@@ -64,3 +64,7 @@
 ## Phase 7: Convergence
 
 - [ ] T013 Show the draft age (newer, older or same, with the two times) and the per-item checkpoint times of ws::RecoveryScan in the studio recovery prompt (src/gui, after src/gui/document.cpp:1587), with a registered tier_gate test that opens a planted workspace and reads the shown text, per FR-010 and SC-001 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T012, T013 open: the studio display (FR-010) is a window split named only in plan.md; no split id in the ledger and nothing shown in src/gui.

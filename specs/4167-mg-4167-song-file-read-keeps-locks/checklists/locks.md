@@ -27,7 +27,7 @@ the requirement text meets the item, not that code exists.
 ## Requirement Consistency
 
 - [x] CHK011 - Do FR-001/FR-002 agree with the MG-2784 fallback contract (re-checks, file stamp) kept by FR-005? [Consistency, Spec §FR-005, contracts/song-locks.md]
-- [ ] CHK012 - Are the platform rules for each check (lock check POSIX, lost save Linux, Windows skip) the same in spec, plan, contract and quickstart? [Consistency, Spec §US1, FR-008]
+- [ ] CHK012 - Are the platform rules for each check (lock check POSIX, lost save Linux, Windows skip) the same in spec, plan, contract and quickstart? [Consistency, Spec §US1, FR-008] (gate 4c review 2026-12-25: still open: spec, plan and contract agree (Linux catches the planted order, macOS holds the lock in both orders, Windows skips), but quickstart.md:10 says the planted order must see the lock gone on POSIX, which contradicts the macOS rule)
 - [x] CHK013 - Does the Inventory's close-compaction row agree with FR-006 and Clarification 3? [Consistency, Spec §Inventory #8]
 
 ## Acceptance Criteria Quality

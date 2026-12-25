@@ -39,7 +39,7 @@ Independent test: the spelling table and the dns case in tests/qt/test_endpoint_
 ## Phase 6: Polish
 
 - [X] T010 (2026-12-24: plan.md Results, logs in C:/GIT/MidiGenesis-tmp/spec-handover/4072-plants-run-2026-12-24/) Build mg_qt_tests, run `^(test_endpoint_policy|test_local_compatible|test_netpolicy)$`, apply each planted fault, rebuild, run, revert; fill plan.md Results
-- [ ] T011 Converge with a table of each FR, SC and AC, the code line and the assertion read
+- [X] T011 Converge with a table of each FR, SC and AC, the code line and the assertion read (gate 4c review 2026-12-25: converge.md holds the table of each FR, SC and AC with the code line and the assertion; test_endpoint_policy, test_local_compatible, test_netpolicy passed in gate 4c test-product.log)
 
 ## Requirement map
 

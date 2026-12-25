@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right on reader MM (rechecks/read-mm-gate1.md), confirmed by reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 - [x] User scenarios cover primary flows -> right on reader MM (rechecks/read-mm-gate1.md), confirmed by reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001..003 shown (#4593, #4594, #387); SC-004 "after each refusal" is tested for a refused key only, and no test has a blank key.value; test missing (a window case with two rows of one name, and a blank key.value)
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001..003 shown (#4593, #4594, #387); SC-004 "after each refusal" is tested for a refused key only, and no test has a blank key.value; test missing (a window case with two rows of one name, and a blank key.value) (gate 4c review 2026-12-25: still open: the blank key.value case is now tested (T025, ai.brief_key_text), but the window case with two rows of one name that reader UU asked for is not named in any task)
 - [x] No implementation details leak into specification -> right on reader MM (rechecks/read-mm-gate1.md), confirmed by reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes

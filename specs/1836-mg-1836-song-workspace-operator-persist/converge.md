@@ -1,34 +1,25 @@
 # Outside converge: MG-1836
+Date: 2026-12-24. Commit: 8d6b3e0d23 (gate 3's commit). Batch: conv-r batch-01 (outside reader, owner decision 450; decision 446, dialogue A, A1-A3).
+Readers: outside reader of conv-r batch-01 (verdicts-01.tsv, outcome-01.tsv); box judge D (judge-D-verdicts.tsv).
+Outcome: converged
+Skill result: converged
+This replaces the outside converge.md of commit 97926bd18a, which read its results from join-r1-product.log; that version stays in Git history.
 
-- date 2026-12-24
-- commit 8d6b3e0d23
-- batch groups-1378-g7 (outside converge, decision 446 A3, 5b)
-- outcome converged (0 gaps)
+Gate: gate 3, run 20261224T145510Z (.autonomy/evidence/MG-1807/20261224T145510Z/test-product.log). Test lines confirmed Passed there:
+repo_check.cleanup_requires_song_backup #2832, governance.song_backup_guard_selftest #2833.
 
-An operator feature: the entry point is the operator command
-`cmake -DWORKTREE=<dir> -DBACKUP=<dir> -DCHECK=<mg_repo_check> -P cmake/worktree_cleanup.cmake` (named in
-cmake/agent_slot.cmake:15) -> `mg_repo_check song-backup-guard --worktree --backup` (cmake/worktree_cleanup.cmake:34;
-tools/repo_check/checks/song_backup_guard.cpp) -> on exit 1 "stopped", exit 2 "refused", nothing removed (:41-46) -> on
-exit 0 `git worktree remove <dir>` from the main checkout, never --force (:50-56).
-Guard: holdout paths refused before anything is opened (song_backup_guard.cpp:26, :108-111), overlap (:115), malformed
-index (:119-146), every missing/different song listed (header :10-11). Backup read only.
-Gate tests (join-r1-product.log): repo_check.cleanup_requires_song_backup (tests/repo_check/song_backup/song_backup.cmake,
-real git worktree in a temporary repository; registered tests/repo_check/batches/song-backup-guard.cmake:4-9; tier_gate) and
-governance.song_backup_guard_selftest (17 cases; tier_fast;tier_gate): both Passed.
+| Req | Entry point and caller chain (file:line) | Gate test (labels) | Verdict | Evidence | Gap |
+|-----|-----|-----|-----|-----|-----|
+| FR-001 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | every songs/index.csv under the worktree checked at the same relative path in the backup (song_backup_guard.cpp:119-150). | — |
+| FR-002 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | MISSING <rel> absent / sha256 differs for every file, exit 1, script removes nothing (worktree_cleanup.cmake:40-43). | — |
+| FR-003 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | normal git worktree remove, never --force (worktree_cleanup.cmake:8,56). | — |
+| FR-004 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | malformed_index, missing_backup, overlap refused exit 2; git refusal -> remove_refused (guard :108-151; script :53-60). | — |
+| FR-005 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | [closed folder word] in arguments refused; [closed folder word] folders and rows never entered (guard :26,52,108-132). | — |
+| FR-006 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | backup only read (no write calls in the guard). | — |
+| SC-001..SC-004 | operator: cmake -P cmake/worktree_cleanup.cmake (named in cmake/agent_slot.cmake:15) -> mg_repo_check song-backup-guard (tools/repo_check/checks/song_backup_guard.cpp) | repo_check.cleanup_requires_song_backup [tier_gate] Passed (#2832); governance.song_backup_guard_selftest [tier_fast;tier_gate] Passed (#2833) | met | cases in tests/repo_check/song_backup/song_backup.cmake (per tasks T008 and the passing test). | — |
 
-| Item | (a) caller from entry point | (b) gate test (name; labels; result) | (c) promise texts; checked? | Gap |
-|---|---|---|---|---|
-| FR-001 check every index under the worktree first | worktree_cleanup.cmake:34 -> guard | repo_check.cleanup_requires_song_backup; governance.song_backup_guard_selftest; Passed | n/a | no |
-| FR-002 any absent/different song: remove nothing, name each | :41-46 | both tests (absent and differs cases, song_backup_guard.cpp:233-241); Passed | "MISSING <rel> absent" / "sha256 differs", "worktree_cleanup: stopped; <dir> was not removed" | yes (pass patterns and case checks) |
-| FR-003 all confirmed: normal non-forced removal | :50-56 | repo_check.cleanup_requires_song_backup (worktree gone, 3 confirmed); Passed | summary line | yes |
-| FR-004 malformed index / missing backup / overlap stop with a named reason | guard refusals (:115, :119-146) | governance.song_backup_guard_selftest; Passed | "REFUSED <reason>" | yes |
-| FR-005 never enter/open holdout paths | :26, :108-111 and the walk | governance.song_backup_guard_selftest (holdout_path cases); Passed | "REFUSED holdout_path" | yes |
-| FR-006 backup only read | guard reads only | repo_check.cleanup_requires_song_backup (backup hashed before/after); Passed | n/a | no |
-| SC-001 1 of 3 absent: worktree byte-identical | as FR-002 | repo_check.cleanup_requires_song_backup; Passed | as FR-002 | no |
-| SC-002 1 changed: same, "sha256 differs" | as FR-002 | both; Passed | "sha256 differs" | yes |
-| SC-003 3 of 3: worktree gone, 3 confirmed | as FR-003 | repo_check.cleanup_requires_song_backup; Passed | "3 confirmed" | yes |
-| SC-004 backup byte-identical in every case | as FR-006 | repo_check.cleanup_requires_song_backup; Passed | n/a | no |
+## Open boxes
+None: 26 checklist items and 8 tasks ticked, 0 open (judge D).
 
-Note (lost work, low; outside this spec's FRs): the guard runs only when the operator uses cmake/worktree_cleanup.cmake.
-A plain `git worktree remove` and cmake/agent_slot.cmake ACTION=release (:265) do not call it; the spec (spec.md:17)
-names those as today's ways and adds the guarded command beside them.
+## Gaps
+None.

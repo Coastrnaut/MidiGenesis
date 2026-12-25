@@ -57,3 +57,8 @@ T004 (tests/qt) and T003 (tests/gui) are in different files. T008 needs no code.
 ## Implementation Strategy
 
 User story 2 shows what is true today; user story 1 then says it. The wording is the owner's (T012).
+
+## Gate 4c review (2026-12-25)
+
+- T010 open: planted-4398-answers-in-song-folder-2026-12-24.log is red, but 6 rows fail, not exactly the T006/T007 rows (Apply is refused outright, 'model label must be ...', so T013 rows and newSongThatCannotBeStored fail too); the plant does not isolate the promise.
+- T015 open: chart-not-word-for-word (3 chart rows) and long-brief-stored (1 row) are exact, but brief-not-stored fails 3 rows where 'the two stored rows of T014' were expected (briefPartStoresTheNewSong also fails), and chart-loses-its-end also fails briefPartStoresTheNewSong; logs in spec-handover/MG-4398-plants-run-2026-12-24/.

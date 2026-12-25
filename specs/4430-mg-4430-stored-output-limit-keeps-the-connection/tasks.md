@@ -61,3 +61,7 @@ One agent does all of it: the files are few and shared.
 ## Strategy
 
 T007 alone ends the loss. T009 to T012 keep the rest honest: without them a request would go out unchecked or a save would be refused.
+
+## Gate 4c review (2026-12-25)
+
+- T006 stays open: no run on the code before the repair is saved; the plants in spec-handover/MG-4430-plants-run-2026-12-24 stand in for it but reset-at-read also turns other_fields_saved red, which the task says is green before.

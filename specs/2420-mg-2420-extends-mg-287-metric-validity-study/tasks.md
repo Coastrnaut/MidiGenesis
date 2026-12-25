@@ -41,7 +41,7 @@ order replaced by the pooled order; ac03 per-track list empty.
 - [x] T009 [P] Add `extended REPO [--out FILE]` to `tests/tools/validity_tool.cpp` (contract in contracts/validity-extension.md); `run` and `check` unchanged
 - [x] T010 Time the extension block on the synthetic reference set (SC-006, under 2 s) inside case ac01
 - [ ] T011 Build each planted fault, confirm its case fails, record in `specs/2420-mg-2420-extends-mg-287-metric-validity-study/evidence/results.md`
-- [ ] T012 Targeted tests: feature regex, existing validity tests (`validity_tool check` byte-identical), `^governance\.(interface_index|r6_test_honesty)$`; core-step dropped-list rows if needed
+- [x] T012 Targeted tests: feature regex, existing validity tests (`validity_tool check` byte-identical), `^governance\.(interface_index|r6_test_honesty)$`; core-step dropped-list rows if needed (gate 4c review 2026-12-25: backlog.r8_147.ac01..ac03, the MG-287 validity tests (metrics.validity_report, core.r6_metric_validity, test_metric_validity, cli.r6_validity_*), governance.interface_index and r6_test_honesty passed in gate 4c)
 
 ## Dependencies
 
@@ -54,3 +54,7 @@ T001 -> T002 -> US1 -> US2 -> US3 (all in metric_validity.cpp, so sequential); T
 ## Implementation strategy
 
 MVP = US1 + US2. US3 is the diagnostic; the metric-definition reading of AC-3 waits for a research ruling.
+
+## Gate 4c review (2026-12-25)
+
+- T011 open: the three plant patches exist (spec-handover/planted-2420-*.patch) but no red log and no evidence/results.md record them.

@@ -744,6 +744,12 @@ not be read, does not list `--effort`, or does not list that level), before cons
 checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
 run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
 `effort` (the level passed, or empty).
+The plan shows the command-line hash of every call (MG-4574): each cell line of `factory plan` reads
+`cell N request_sha256 <hash> argv_sha256 <hash>  <title>` (`argv_sha256 -` for a mock arm), followed by cell 1's command
+line, one argument per line, and both are part of the plan that `factory consent` approves. A send with another command line
+is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts; read the plan and approve it again. A `cli` run
+folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
+run folder.
 A `cli` run starts only
 when Claude Code's `--help` lists every flag the calls need. The help is read a second time if the first read fails. If
 both fail, the help saved from the last full read of the same program and version is used. A flag that none of these
@@ -892,6 +898,16 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A song starts only when the usage left can finish it (MG-4573): before each send the runner adds one song's estimated use, for
+this song and for each song still going, to the figure, and when that reaches the limit (five-hour: the arm's pause limit;
+weekly: 100%) it starts nothing. The estimate is the largest use of one song so far in this run folder and arm (a song's
+reading after it minus its reading before it; songs without a settled reading after them are left out), or, before any such
+song, the arm's optional `usage_points_per_song` (0.1..100, part of the plan the person approves); with neither, only the
+figure is checked as above. The refusal is `factory.usage_headroom_five_hour` (paused, exit code 4) or
+`factory.usage_headroom_weekly` (stopped, exit code 5); with `--wait-for-reset` the run waits for the reset as for a limit.
+The line, `factory status` and one `usage_headroom` event in `events.log` say, for example, "five-hour usage 93% + about 4
+points for one song (the largest use of one song so far) would pass the limit 95%; cell 3 was not started; nothing was sent".
+No option starts a refused song; a higher limit needs a new plan and a new consent.
 A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
 `allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
 five-hour window pauses it until the reset (`cli.usage.five_hour_pause`); an unknown or missing status gives no reading
@@ -1020,7 +1036,11 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading; a new
   command that finds such a time in the records waits with `factory.session_limit`. In an
   interleave such a reply still ends the command; start it again with the same options, and it waits.
-- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5).
+- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5). The login's stored
+  usage hold (an extra-usage note or a usage state that cannot be read) is asked again right before each song starts, with
+  `--auto-usage` and with typed figures alike, after the check of the program: the song gets a refused attempt with the
+  hold's code and nothing is started. Extra usage stops the run (exit 5); an unreadable usage state pauses it
+  (`cli.usage.state_unreadable`, exit 4) (MG-4462, tested by `cli.factory_hold_before_start`).
 - When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
   `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
   holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.
@@ -3906,7 +3926,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio handoff show` | the handoffs the person approved in a session with the moved tasks and scope hash, and the stored results of each moved task with their provenance; reads only, sends nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-handoff-show) |
 | `studio keys list` | the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-list) |
 | `studio keys add` | add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-add) |
-| `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
+| `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-import) |
 | `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-remove) |
 | `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-caps) |
 | `studio keys terms` | record the provider terms that apply to a key: --version (version or date) and --source (where they were read); a paid request on the key ring refuses a key without terms (keyring.terms_missing). Never key text | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-keys-terms) |

@@ -1161,6 +1161,10 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         f.offline = offlineCheck;  // MG-4227: a later Offline refuses the run's next send
+        f.usageHold = [win]() -> std::optional<Error> {  // MG-4462: the Run page's hold, asked again right before each start
+            auto route = studioCliRoute(win);
+            return route ? route->storedUsageHold() : std::nullopt;
+        };
         return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };
 }

@@ -32,8 +32,10 @@ void wipe(std::string& s) {
 }
 }  // namespace
 
-KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath, std::function<QString()> clipboard, QWidget* parent)
-    : QWidget(parent), vault_(std::move(vault)), ledgerPath_(std::move(ledgerPath)), clipboard_(std::move(clipboard)) {
+KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath, std::function<QString()> clipboard, QWidget* parent,
+                     std::function<QDateTime()> now)
+    : QWidget(parent), vault_(std::move(vault)), ledgerPath_(std::move(ledgerPath)), clipboard_(std::move(clipboard)),
+      now_(now ? std::move(now) : std::function<QDateTime()>([] { return QDateTime::currentDateTimeUtc(); })) {
     setObjectName("keysPanel");
     setAccessibleName(tr("Claude keys"));
     auto* root = new QVBoxLayout(this);
@@ -94,6 +96,7 @@ KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath
 }
 
 QString KeysPanel::statusText() const { return status_->text(); }
+QString KeysPanel::summaryText() const { return combined_->text(); }
 void KeysPanel::setStatus(const QString& text) { status_->setText(text); }
 
 QString KeysPanel::selectedLabel() const {
@@ -127,11 +130,19 @@ void KeysPanel::refresh() {
         }
     }
     const std::int64_t spent = led.combinedSpentMicros(), reserved = led.combinedReservedMicros();
-    // Chore C32 (owner 2026-12-07): the combined cap counts the key ring only; every key-ring dispatch stops at the hard stop.
-    combined_->setText(tr("Combined cap %1 (key ring only), spent %2, reserved %3, remaining %4. Active key: %5. Paid dispatch stops at %6.")
-                           .arg(usd(led.combinedCapMicros), usd(spent), usd(reserved),
-                                usd(std::max<std::int64_t>(0, led.combinedCapMicros - spent - reserved)),
-                                led.active.empty() ? tr("none") : QString::fromStdString(led.active), QString::fromLatin1(mg::ai::kKeyRingHardStopText)));
+    // Chore C32 (owner 2026-12-07): the combined cap counts the key ring only. MG-4535: the ring governs only the lanes that take
+    // their keys from it; the studio's own sends use the Claude account key and the studio's budget, and a past stop is said as past.
+    const auto g = mg::ai::keyRingGovernanceFacts(led, now_().toUTC().toString(QStringLiteral("yyyy-MM-ddTHH:mm:ss.zzzZ")).toStdString());
+    const QString stop = QString::fromStdString(g.stopText);
+    const QString ring = g.empty ? tr("The key ring is empty and governs no sends.")
+                                 : tr("Key ring (for the lanes that use it): combined cap %1, spent %2, reserved %3, remaining %4. Active key: %5. %6")
+                                       .arg(usd(led.combinedCapMicros), usd(spent), usd(reserved),
+                                            usd(std::max<std::int64_t>(0, led.combinedCapMicros - spent - reserved)),
+                                            led.active.empty() ? tr("none") : QString::fromStdString(led.active),
+                                            g.stopped ? tr("Paid dispatch through the ring stopped since %1.").arg(stop)
+                                                      : tr("Paid dispatch through the ring stops at %1.").arg(stop));
+    combined_->setText(ring + QLatin1Char(' ') +
+                       tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget")));
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 

@@ -75,3 +75,8 @@ T010 beside T009.
 ## Implementation Strategy
 
 The three stories are one window and are built together.
+
+## Gate 4c review (2026-12-25)
+
+- T016 open: the plant log (spec-handover/MG-4439-plants-run-2026-12-24/planted-4439-send-on-own-reading.log) shows T004, T007 and the T008 cases red, but T005 (anOldReadingIsShownAnewBeforeTheSend) and T011 (anUnreadableUsageIsNamedAndNothingIsSent) stayed green: not the expected set.
+- T018 open: the read-before-consent plant log shows nothingIsReadBeforeTheConsent, personSeesUsageThenSends and refusalLeadsToSetting red, but questionSaysWhereAnswersAre (test_verb_reply_kept) stayed green: not the expected set.

@@ -47,4 +47,4 @@ MVP: T001-T006.
 ## Phase 8: Convergence
 
 - [X] T016 (2026-12-24: quickstart.md:11 names both patch files and no define switch, group-logs/g4/mg4186-t016-quickstart.log) quickstart.md row "cannot be fetched ...": name the patch files spec-handover/planted-4186-fetch.patch and planted-4186-restore.patch instead of the define switches, per SC-005 and the rule that plants are patch files (partial)
-- [ ] T017 The lead records an mg_ledger wording note for AC-1 "listened to, compared and applied": the tab offers preview text, Apply, Confirm, Discard and Undo, all unchanged (FR-003), per US1/AC1 (partial)
+- [x] T017 The lead records an mg_ledger wording note for AC-1 "listened to, compared and applied": the tab offers preview text, Apply, Confirm, Discard and Undo, all unchanged (FR-003), per US1/AC1 (partial) (gate 4c review 2026-12-25: the lead's wording note of 2026-12-23 for AC-1 (the tab keeps preview text, Apply, Confirm, Discard, Undo unchanged) stands in MG-4186's ledger notes)

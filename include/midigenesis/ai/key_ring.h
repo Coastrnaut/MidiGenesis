@@ -55,6 +55,17 @@ Result<std::string> validateKeySecret(std::string_view raw);
 bool keyRingHardStopReached(std::string_view utcNow);
 // MG-1079b: the same check against another stop instant `stopUtc` (same text shape as kKeyRingHardStopUtc).
 bool keyRingHardStopReached(std::string_view utcNow, std::string_view stopUtc);
+// MG-4535: what the Claude keys window says the ring governs. The ring's caps and stop govern only the lanes that take their
+// keys from it (the real_validation experiment lanes and tests); the studio's own sends use the Claude account key and the
+// studio's budget. empty: no key that is not removed; stopped: `utcNow` is at or after the hard stop.
+struct KeyRingGovernance {
+    bool empty = true;
+    bool stopped = false;
+    std::string stopText;  // the hard stop as a person reads it
+};
+// `stopUtc` and `stopText` default to the compiled hard stop (kKeyRingHardStopUtc, kKeyRingHardStopText).
+KeyRingGovernance keyRingGovernanceFacts(const struct KeyRingLedger& ledger, std::string_view utcNow,
+                                         std::string_view stopUtc = kKeyRingHardStopUtc, std::string_view stopText = kKeyRingHardStopText);
 
 // "12.345678 USD" (six decimals, never rounded up or down beyond the micro unit).
 std::string formatMicrosUsd(std::int64_t micros);

@@ -39,3 +39,7 @@ T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.
 
 MVP is US1 (the whole feature). About 45 min; no split. Coverage only; Qt-free; offline; no provider, spend or metric rows; stored songs
 unchanged.
+
+## Gate 4c review (2026-12-25)
+
+- T006 open: the regexes passed in gate 4c, but the planted faults were never run (no line in plants-results.txt; converge.md SC-002 gap). T007 open: no report recorded.

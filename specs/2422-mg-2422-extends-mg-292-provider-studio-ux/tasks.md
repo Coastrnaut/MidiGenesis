@@ -50,3 +50,7 @@ it wires any window path the walk finds missing. Not planned here.
 ## Phase 6: Convergence
 
 - [ ] T013 Add an offscreen window test that walks the 8 offlineJourney() steps in a real MainWindow by their keyboard paths (start screen Alt+O, Ctrl+K Provider studio Enter, ... Export MIDI), asserts each step's spoken name and announcement on the live widgets, and asserts 0 outbound connections and 0 consent prompts, per FR-003, FR-006, FR-007 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T013 open: the offscreen live-window walk of the 8 steps is not written (the window-walk split).

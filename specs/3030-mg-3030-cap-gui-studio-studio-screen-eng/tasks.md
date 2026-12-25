@@ -44,7 +44,7 @@ Tests:
 
 - [X] T009 Run gui.menu_letters_free and test_keyboard_action_map; add the two panels to tools/repo_check/data/ux/keyboard.md only if the Panels tab entries are listed there Done by reading: keyboard.md lists the two new View > Panels entries (Alt+V, P, D and Alt+V, P, U); the gui.menu_letters_free and keymap runs wait for the combined build.
 - [X] T010 Add rows for new tests dropped by the gate core filter to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted), if the filter drops them Checked: the list has no governance.* row (the repo-check governance tests are not dropped by the core filter) and backlog.cap_3030.* is a Qt test of the full build; no row needed.
-- [ ] T011 Run the feature CTest regex through the test token; record the results in quickstart.md Pending: no build or test run in the slot (lead, 2026-12-22 evening); the branch goes to one combined build (a77082abc298e8674).
+- [x] T011 Run the feature CTest regex through the test token; record the results in quickstart.md Pending: no build or test run in the slot (lead, 2026-12-22 evening); the branch goes to one combined build (a77082abc298e8674). (reader judge C, 2026-12-24: right; gate 3 20261224T145510Z; results in quickstart.md)
 
 ## Dependencies
 

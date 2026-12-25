@@ -33,3 +33,7 @@ T001 -> T002 -> T003 -> T004 -> T006 -> T005. MVP: T001 and T002.
 ## Phase 5: Convergence
 
 - [ ] T007 Record one run of the form check on a research/paper checkout (command, revision, result), or a CI step that runs it, per FR-004 and SC-001 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T005 and T007 open: governance.research_proposals is not registered in this tree (no match under tests/ or cmake/) and no governance.research_* test is in gate 4c test-product.log, so neither the quickstart run nor a recorded form-check run is shown.

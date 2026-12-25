@@ -74,3 +74,8 @@ MVP: US1 + US2 (streams exist and the shared-ledger planted failure is refused);
 - [ ] T021 Add a run-all case on a planted stream: the lock is held from before the first entry to the end, a second run on the stream is refused stream_busy meanwhile, per FR-007 (missing)
 - [ ] T022 Show over_stream_cap and stream_key_mismatch in a test that runs in the gate's product step (or record that evidence.run_preflight_selftest's registered_run scope is the accepted proof) per FR-006 (partial)
 - [ ] T023 Same for the old route note stream_unregistered per FR-008 and SC-005 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T020 open: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg, backlog.cap_0272.ac03_run_from_freeze_record, governance.interface_index and r6_test_honesty passed in gate 4c, but evidence.run_preflight_selftest and governance.cmake_script_policy are not in the gate's product run, and no feature report holds the logs.
+- T021, T022, T023 open: the run-all lock case, the over_stream_cap/stream_key_mismatch gate test and the stream_unregistered gate test are not written.

@@ -7,7 +7,7 @@
 ## Content Quality
 
 - [x] No implementation details (languages, frameworks, APIs) (met: Spec states behaviour; code is named only in the On main paragraph as evidence)
-- [ ] Focused on user value and business needs (met: User Story 1: start over after a mistake) (reader acc0, 2026-12-23: wrong; repaired through /speckit-clarify, open for the next reader)
+- [X] Focused on user value and business needs (met: User Story 1: start over after a mistake) (reader acc0, 2026-12-23: wrong; repaired through /speckit-clarify, open for the next reader) (gate 4c review 2026-12-25: met on second look: Clarifications 2026-12-23 give the P1 reason in the person's terms (a left-over database blocks the next create))
 - [x] Written for non-technical stakeholders (met: Plain musician wording throughout)
 - [x] All mandatory sections completed (met: Scenarios, Requirements, Success Criteria, Assumptions present)
 
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (met: FR-001..FR-004 map to Scenarios 1-3)
 - [x] User scenarios cover primary flows (met: Scenarios cover the three folder kinds)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (met: SC-001, SC-002) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [X] Feature meets measurable outcomes defined in Success Criteria (met: SC-001, SC-002) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch) (gate 4c review 2026-12-25: met: backlog.cap_0228.ac01_failed_compose_leaves_no_files, cli.r6_compose_empty_folder and cli.group2_song_folder_e2e passed in gate 4c test-product.log)
 - [x] No implementation details leak into specification (met: Checked again: code names stay in the On main evidence paragraph)
 
 ## Notes

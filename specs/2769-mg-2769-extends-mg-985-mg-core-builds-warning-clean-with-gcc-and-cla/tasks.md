@@ -41,3 +41,7 @@
 
 T001 first. T002 before T003 before T004. T005 before T006 before T007. T009 before T010. T013 needs T008-T010 pushed on the feature branch.
 T008 may run beside US1 and US2. MVP: User Story 1.
+
+## Gate 4c review (2026-12-25)
+
+- T012 and T013 open: specs/2769-*/evidence/ does not exist; no Linux warning counts and no three-platform comparison (not even 'pending') are saved.

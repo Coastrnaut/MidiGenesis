@@ -62,3 +62,7 @@ The code and the tests are written (reader's check of the joint branch); no buil
 ## Phase 8: Convergence
 
 - [ ] T018 Run the five planted reverts named in T015 against test_claude_cli_usage_reader and keep one red log per plant, per FR-010/FR-007 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T015 and T018 open: the planted-usage-guard-*.patch files exist in spec-handover/, but no red log of any of the five plants is saved.

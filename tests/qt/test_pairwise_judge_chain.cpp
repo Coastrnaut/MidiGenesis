@@ -94,7 +94,7 @@ private slots:
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
         const auto& layers = chain.value()->layers();
-        for (const auto& l : {"validation", "audit", "persistent_audit", "privacy", "budget", "persistent_budget", "consent_gate", "adapter"})
+        for (const auto& l : {"audit", "persistent_audit", "validation", "privacy", "budget", "persistent_budget", "consent_gate", "adapter"})
             QVERIFY2(std::find(layers.begin(), layers.end(), std::string(l)) != layers.end(), l);
         QCOMPARE(records.size(), std::size_t(1));
         QCOMPARE(QString::fromStdString(entryPointName(records[0].entry)), QString("pairwise_judge"));

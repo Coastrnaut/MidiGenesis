@@ -20,7 +20,7 @@ Mock provider only, planted test prices, fresh temporary workspace, 0 outbound c
 ## Phase 2: User Story 2 - Upper-bound line always kept (P1)
 
 - [x] T004 [US2] Always set `worst_case.upper_bound = kRoleRunUpperBound` (no condition on session or prices) (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0062.ac01 passed; plant W1 red)
-- [ ] T005 [US2] Add `worst_case` to the `price` output schema of the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json
+- [x] T005 [US2] Add `worst_case` to the `price` output schema of the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json (reader judge D, 2026-12-24: right; gate 3 20261224T145510Z)
 
 ## Phase 3: Tests
 

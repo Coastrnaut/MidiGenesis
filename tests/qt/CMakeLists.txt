@@ -1056,6 +1056,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.${_mgpm_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4465: Undo back past a composer session's first approval never saves the earlier song into the session song's file.
+    foreach(_mg4465 IN ITEMS "ac01|sessionSongUndoAsksForAPlace" "ac02|sessionSongEditsKeepTheFile")
+        string(REPLACE "|" ";" _mg4465 "${_mg4465}")
+        list(GET _mg4465 0 _mg4465_ac)
+        list(GET _mg4465 1 _mg4465_slot)
+        add_test(NAME backlog.mg_4465.${_mg4465_ac} COMMAND mg_studio_tests test_composer_session ${_mg4465_slot})
+        set_tests_properties(backlog.mg_4465.${_mg4465_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
@@ -1280,6 +1289,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4060.${_mg4060_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4535: the Claude keys window says what governs the studio's sends (empty, past stop, coming stop through the window's clock).
+    add_test(NAME backlog.mg_4535.ac01 COMMAND mg_studio_tests claude_key_routes_check keysPanelSaysWhatGoverns)
+    set_tests_properties(backlog.mg_4535.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     mg_apply_flags(claude_key_writes_check)
     mg_apply_flags(claude_key_routes_check)
     # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
