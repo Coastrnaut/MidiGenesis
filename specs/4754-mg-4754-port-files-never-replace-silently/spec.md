@@ -21,6 +21,15 @@
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (reversible).
+
+- Q: Does the command line refuse an existing older port file that is not an input? → A: No. It is replaced, as a single-file export does with an existing `--out`, because repeating a split export in a script must keep working. But the person never typed the port names, so each replaced one is named on standard error; nothing is lost silently.
+- Q: Does the studio ask again about the one name the save dialog already asked about? → A: No. The question covers only names the dialog could not know, that is the port names of a split export.
+- Q: What happens to files already replaced when a later one cannot be written? → A: They are put back. Only when putting back fails does the message list what is new and what is as before.
+- Q: Is a missing routing file, which the export would create, one of the files to compare? → A: Yes, by name, because it would otherwise be written and then replaced by a port file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song being exported is never replaced by its own port files (Priority: P1)
