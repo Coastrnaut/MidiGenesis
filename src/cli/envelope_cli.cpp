@@ -95,11 +95,13 @@ int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, 
                 continue;
             }
             inputs.push_back({"an envelope it reads", args[i]});
-            auto e = env::readEnvelope(pathFromUtf8(args[i]));
-            if (!e.ok()) return refuse(err, e.error().code, args[i] + ": " + e.error().message);
-            envelopes.push_back(e.value());
         }
         if (const auto clash = outputClash({{"--out", outFile}}, inputs); !clash.empty()) return refuse(err, "cli.usage", clash);  // MG-4755
+        for (const auto& in : inputs) {
+            auto e = env::readEnvelope(pathFromUtf8(in.path));
+            if (!e.ok()) return refuse(err, e.error().code, in.path + ": " + e.error().message);
+            envelopes.push_back(e.value());
+        }
         auto p = env::pool(envelopes);
         if (!p.ok()) return refuse(err, p.error().code, p.error().message);
         const std::string text = p.value().dump(1) + "\n";
