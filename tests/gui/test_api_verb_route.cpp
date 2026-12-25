@@ -525,8 +525,12 @@ private slots:
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);  // no box
             const QString sentence = QStringLiteral("1 Claude API request(s) with no known outcome for this song; see the record before sending again.");
-            const QString msg = w.statusBar()->currentMessage();
-            QVERIFY2(msg.endsWith(sentence) && msg.size() > sentence.size() + 2, qPrintable(msg));  // added after what was there
+            QVERIFY2(w.statusBar()->currentMessage().endsWith(sentence), qPrintable(w.statusBar()->currentMessage()));
+            // Added after the message already there (a kept-edits or MG-4667 message), never in its place.
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls(id), std::size_t(1));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  ") + sentence);
+            QCOMPARE(int(shown.size()), 4);
             w.close();
         }
         // A plain song file (no workspace): the calls of the "studio-song" key.
