@@ -44,6 +44,14 @@ Operator part (never an agent): the independent human review of each entry point
 - [ ] T012 Check test honesty (`mg_repo_check test-honesty`, existing mg_core_tests runner, no new driver) and the interface index (`-DMODE=check`, 0 defects, nothing new); no CMake script added
 - [ ] T013 Build mg_core_tests through the build token, run the test regex above, fill plan Results in specs/1320-mg-1320-privacy-provider-consent-store-and-dialog-operator-guard/plan.md, delete RESUME.md
 
+## Phase 7: Outside converge 2026-12-25
+
+- [ ] T014 Correct tests/resources/privacy/consent-entry-points.json: "Use <model>" as an allow control, `later_focus`, Tab order of Connect Claude, `factoryApprove`, `factory consent`, the local (5) and local-network (3) text numbers, the shown wording of the two message boxes (FR-012, FR-013)
+- [ ] T015 First focus: src/gui/consentdialog.cpp on Do not allow; src/gui/connect_claude_dialog.cpp on Cancel when "Use <model>" is offered (FR-011)
+- [ ] T016 Extend tests/core_standalone/consent_entry_points_check.cpp: all allow controls, `later_focus`, `other_texts`, controls and commands present in the code, and a planted fault for each (FR-012, FR-013)
+- [ ] T017 tests/gui/test_mg1320_consent_windows.cpp: the register against the real windows with real key presses (FR-014); planted fault: the focus back on "Use <model>" and on the scope choice, both red
+- [ ] T018 Run `^(backlog\.cap_0034\..*|test_mg1320_consent_windows|test_consent_dialog|test_connect_claude_dialog)$` and keep the log
+
 ## Dependencies
 
 T002 → T003 → T004 → T005 → T006 (US1) → T007 → T008 (US2) → T009 → T010 (US3) → T011..T013.
@@ -52,5 +60,4 @@ All story tasks edit one file, so they run in order; T003 (register) and T004 (l
 ## Strategy
 
 MVP is US1 + US2 (the enumeration and the planted preselection, the two halves of the acceptance). US3 adds the review
-record. Split: a Qt test walking the real dialogs' keyboard and pointer flows against the register
-(tests/gui/test_consent_dialog.cpp) needs a new id in the studio window slot.
+record. The window test (T017) is part of this feature since 2026-12-25.

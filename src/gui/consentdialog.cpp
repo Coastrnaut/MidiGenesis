@@ -53,6 +53,7 @@ ConsentDialog::ConsentDialog(const qt::ConsentRequest& request, QWidget* parent)
     row->addWidget(deny_);
     row->addWidget(allow_);
     lay->addLayout(row);
+    deny_->setFocus();  // MG-1320: the first focus is Do not allow, never a scope choice or Allow (Space and Enter decline)
     connect(allow_, &QPushButton::clicked, this, &ConsentDialog::allow);
     connect(deny_, &QPushButton::clicked, this, &ConsentDialog::deny);
     exposeLabelTextTree(this);  // MG-529: the summary is spoken with its content (the caption becomes the description)
