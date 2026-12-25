@@ -29,3 +29,8 @@ A program without this feature takes no lock. The length check just before the w
 2. `the record changed while this entry was being prepared; nothing was written, try again` (`factory.record_busy`)
 3. `…; the entry was not added` after the reason of the failed write (`io.write`, `io.disk_full`, `io.flush`)
 4. `…; the entry was not added, but an unfinished line could not be removed from <file>`
+
+## R6. The call identity log and MG-4774
+
+`CallIdentityLog::appendNext` has the same order: named lock with a bounded wait, read, number, durable append, all under the lock. This feature follows it, so that the shared helper of MG-4774 can replace the
+private lock and append code later. One difference stays: that log starts a fresh line after a cut-off one. A chained record never does; it is refused as broken (FR-008).
