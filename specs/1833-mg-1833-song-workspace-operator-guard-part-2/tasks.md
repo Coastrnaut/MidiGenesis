@@ -61,3 +61,7 @@ US1 first (pass path and read-only proof), then all drift kinds.
 ## Phase 6: Convergence
 
 - [ ] T009 Bring evidence.provenance_check into the gate (drop `full` or add a gate-scoped backlog case) per FR-001..FR-006 and SC-001..SC-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T009 open: evidence.provenance_check is not in gate 4c test-product.log (still outside the gate tier).
