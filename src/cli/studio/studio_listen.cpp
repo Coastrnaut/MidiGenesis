@@ -598,7 +598,9 @@ R cmdPacket(Invocation& inv) {
         if (fs::create_directory(name, ec)) staging = name;
         else if (ec) break;
     }
-    if (staging.empty()) return R::fail("listen.io", "cannot create the key folder");
+    if (staging.empty() && ec) return R::fail("listen.io", "cannot create the key folder");
+    if (staging.empty())  // MG-4721 (owner wording, J4721c): eight fresh names were all taken
+        return R::fail("listen.io", "no free name for the build's own staging folder in the key folder; nothing was written");
     struct RunOwnedFolder {
         fs::path path;
         ~RunOwnedFolder() {

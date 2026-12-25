@@ -19,6 +19,8 @@
 #include <sstream>
 #include <string_view>
 #include <random>
+#include <chrono>
+#include <thread>
 #include <tuple>
 
 #include "midigenesis/workspace/private_present.h"
@@ -695,6 +697,71 @@ bool holdsById(const fs::path& target, const fs::path& dir) { return mg::detail:
 
 // MG-4721 (FR-002, R7): the album target made absolute and normal, without a trailing separator, so every name derived
 // from it sits beside it. Empty for the root of a drive (it names no folder).
+// MG-4721 FR-013 (lead decision after Music's review): with --overwrite an existing album target is replaced only when it is
+// an unchanged earlier export: every entry at any depth is a top-level file listed in its manifest.json (schema
+// mg.album.export/1, each track's mgl and mid with their sha256) with a matching hash; manifest.json is the only other
+// entry. Returns the refusal text (owner wording), or empty when the folder may be replaced. The run's own temporary and
+// set-aside folders sit beside the target, never inside it, so they never appear here.
+std::string notAnUnchangedExport(const fs::path& target) {
+    const std::string noManifest = "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export "
+                                   "replaces only an unchanged earlier export. Nothing was changed";
+    auto text = readText(pathToUtf8(target / "manifest.json"), 64u * 1024u * 1024u);
+    if (!text.ok()) return noManifest;
+    auto parsed = Json::parse(text.value());
+    if (!parsed.ok() || !parsed.value().isObject() || parsed.value()["schema"].asString() != "mg.album.export/1" ||
+        !parsed.value()["tracks"].isArray())
+        return noManifest;
+    std::map<std::string, std::string> listed;  // file name -> sha256
+    for (const auto& tr : parsed.value()["tracks"].asArray()) {
+        for (const char* kind : {"mgl", "mid"}) {
+            const std::string name = tr[kind].asString();
+            if (!name.empty()) listed[name] = tr[std::string(kind) + "_sha256"].asString();
+        }
+    }
+    std::vector<std::string> offenders;
+    std::error_code ec;
+    fs::recursive_directory_iterator it(target, fs::directory_options::none, ec), end;
+    if (ec) return noManifest;
+    for (; it != end; it.increment(ec)) {
+        if (ec) return noManifest;
+        const fs::path rel = it->path().lexically_relative(target);
+        std::string shown = pathToUtf8(rel);
+        std::replace(shown.begin(), shown.end(), '\\', '/');
+        std::error_code sec;
+        const fs::file_status st = it->symlink_status(sec);
+        const bool top = it.depth() == 0;
+        if (top && shown == "manifest.json" && fs::is_regular_file(st)) continue;
+        bool ok = false;
+        if (top && fs::is_regular_file(st)) {
+            const auto found = listed.find(shown);
+            if (found != listed.end()) {
+                auto h = sha256File(pathToUtf8(it->path()));
+                ok = h.ok() && h.value().first == found->second;
+            }
+        }
+        if (!ok) offenders.push_back(shown);
+        if (fs::is_directory(st)) it.disable_recursion_pending();  // the folder itself is already an offender
+    }
+    if (offenders.empty()) return {};
+    std::sort(offenders.begin(), offenders.end());
+    std::string names;
+    for (std::size_t i = 0; i < offenders.size() && i < 3; ++i) names += (i ? ", '" : "'") + offenders[i] + "'";
+    if (offenders.size() > 3) names += " and " + std::to_string(offenders.size() - 3) + " more";
+    return "the target folder is not an unchanged album export: " + names +
+           " are not files it wrote, or were changed since; an export replaces only an unchanged earlier export. Nothing was changed";
+}
+
+// MG-4721 FR-014: the test-only pause before the replace step (research R9), read only when MG_TEST_ALBUM_EXPORT_GATE is set:
+// writes <file>.waiting, then waits up to 30 s for <file>.
+void testPauseBeforeReplace() {
+    const char* gate = std::getenv("MG_TEST_ALBUM_EXPORT_GATE");
+    if (gate == nullptr || *gate == '\0') return;
+    const fs::path g = pathFromUtf8(gate);
+    std::error_code ec;
+    (void)writeTextAtomic(pathToUtf8(g) + ".waiting", "waiting\n", false);
+    for (int i = 0; i < 300 && !fs::exists(g, ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+}
+
 fs::path albumTarget(const std::string& out) {
     std::error_code ec;
     fs::path p = fs::absolute(pathFromUtf8(out), ec);
@@ -2064,6 +2131,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
                                                "real folder or a new name. Nothing was changed"});
         if (fs::exists(target, ec) && !fs::is_directory(target, ec))
             return refuse(c, {"ws.cli.exists", "the target exists and is not a folder; nothing was changed"});
+        if (fs::exists(target, ec))  // MG-4721 FR-013 (owner wording): only an unchanged earlier export is replaced
+            if (const std::string why = notAnUnchangedExport(target); !why.empty()) return refuse(c, {"ws.cli.exists", why});
         if (!fs::is_directory(fs::absolute(target, ec).parent_path(), ec))
             return refuse(c, {"ws.cli.io", "the folder that should hold the export does not exist; create it first"}, kExitIo);
     }
@@ -2333,8 +2402,17 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.io", s.error().message + "; nothing was exported"}, kExitIo);
         }
     }
+    testPauseBeforeReplace();
     fs::path old;
+    if (fs::exists(target, ec) && !a.has("overwrite")) {  // MG-4721 FR-014: it appeared after the first check
+        removeTree(tmp);
+        return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
+    }
     if (fs::exists(target, ec)) {
+        if (const std::string why = notAnUnchangedExport(target); !why.empty()) {  // FR-013 again, just before T is set aside
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.exists", why});
+        }
         for (int i = 0; i < 8 && old.empty(); ++i) {
             const fs::path name = sibling(".mgold-");
             std::error_code probe;
