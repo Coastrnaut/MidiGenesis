@@ -634,8 +634,8 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
 
 | Design | Reason |
 |---|---|
-| Pooling RC1 with the new study, or using RC1 effects as confirmatory | Round 8 §2.3 (owner-approved plan). RC1 is design rationale only. |
-| Choosing questions by RC1 p values or attractive songs | Selection bias; forbidden by Round 8 §2.3. |
+| Pooling RC1 with the new study, or using RC1 effects as confirmatory | engineering master plan §2.3 (owner-approved plan). RC1 is design rationale only. |
+| Choosing questions by RC1 p values or attractive songs | Selection bias; forbidden by engineering master plan §2.3. |
 | Reusing RC1 tuning or holdout prompts as evaluation briefs | Exposed, not fresh; the overlap audit would fail. |
 | Seeds, MIDI files or repair turns as independent units | Pseudo-replication; 400 files do not give n = 400. |
 | Product metrics as primary endpoints without an independent oracle | Circular (oracle rules R1-R7). |
