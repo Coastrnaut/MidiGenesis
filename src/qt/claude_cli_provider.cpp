@@ -14,14 +14,7 @@ using namespace mg::ai;
 
 namespace {
 
-std::string argvSha256(const std::vector<std::string>& args) {
-    QByteArray joined;
-    for (std::size_t i = 0; i < args.size(); ++i) {
-        if (i) joined.append('\0');
-        joined.append(args[i].data(), static_cast<qsizetype>(args[i].size()));
-    }
-    return QCryptographicHash::hash(joined, QCryptographicHash::Sha256).toHex().toStdString();
-}
+std::string argvSha256(const std::vector<std::string>& args) { return ai::cliArgvSha256(args); }  // MG-4574: one definition, in mg_core
 
 // The fixed isolation flags of research amendment v2 section 3 (owner Q8), as they appear on every command line; the
 // --settings value carries the built-in plugins switched off (MG-3768).

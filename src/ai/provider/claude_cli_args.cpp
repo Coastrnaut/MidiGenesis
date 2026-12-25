@@ -4,6 +4,7 @@
 #include <cctype>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/project.h"
 
 namespace mg::ai {
 
@@ -115,6 +116,15 @@ const std::string& cliSettingsJson() {
         return s + "}}";
     }();
     return text;
+}
+
+std::string cliArgvSha256(const std::vector<std::string>& args) {
+    std::string joined;
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        if (i) joined.push_back('\0');
+        joined += args[i];
+    }
+    return sha256Hex(joined);
 }
 
 CliArgsResult buildCliArgs(const CliInvocation& inv) {

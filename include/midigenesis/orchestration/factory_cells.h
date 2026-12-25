@@ -28,6 +28,10 @@ Result<std::vector<ai::factory::Cell>> readArmCells(const ai::factory::Arm& arm,
                                                     const std::filesystem::path& poolFile, std::string& sha, std::string& schema,
                                                     std::string& dialect);
 
+// MG-4574: the plan version a pool file names (its top-level plan_version; 2 hashes the planned command lines). 1 for a pool
+// without one (every pool from before), for a file that cannot be read (the read itself reports that) and for any other value.
+int poolPlanVersion(const std::filesystem::path& poolFile);
+
 // MG-3654 amendment 007: one stored brief of a plan's list (mg.factory.sent-briefs/1): the text as it was sent, its sha256, the sha256
 // of the whole request, and the twist (0..3).
 struct StoredBrief {

@@ -131,6 +131,9 @@ struct CliArgsResult {
     ProviderFailure failure;  // kind None when args is set
 };
 CliArgsResult buildCliArgs(const CliInvocation& inv);
+// MG-4574: SHA-256 (64 lower-case hex) over the arguments joined by NUL: the `argv_sha256` of every cell record, of the plan
+// and of the last look before the program starts.
+std::string cliArgvSha256(const std::vector<std::string>& args);
 
 // MG-3768: Claude Code loads its built-in plugins (<name>@builtin) even with --setting-sources project,local, and a
 // loaded plugin voids the cell (rule "plugins"). The child's inline --settings switches every name below off; nothing is

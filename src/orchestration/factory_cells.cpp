@@ -182,4 +182,12 @@ Result<std::vector<Cell>> readArmCells(const ai::factory::Arm& arm, const std::f
     return cells;
 }
 
+int poolPlanVersion(const std::filesystem::path& poolFile) {
+    auto text = platform::readLimited(poolFile, std::size_t{64} << 20);
+    if (!text.ok()) return 1;
+    auto j = Json::parse(text.value());
+    if (!j.ok() || !j.value().isObject() || !j.value().contains("plan_version")) return 1;
+    return j.value()["plan_version"].asInt(1) == ai::factory::kPlanVersionArgv ? ai::factory::kPlanVersionArgv : 1;
+}
+
 }  // namespace mg::factory

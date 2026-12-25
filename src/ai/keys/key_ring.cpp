@@ -401,6 +401,14 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l) {
 // ---------------- hard stop (chore C32) ----------------
 bool keyRingHardStopReached(std::string_view t) { return keyRingHardStopReached(t, kKeyRingHardStopUtc); }
 
+KeyRingGovernance keyRingGovernanceFacts(const KeyRingLedger& ledger, std::string_view utcNow, std::string_view stopUtc, std::string_view stopText) {
+    KeyRingGovernance g;
+    g.empty = std::none_of(ledger.keys.begin(), ledger.keys.end(), [](const RingKey& k) { return !k.removed; });
+    g.stopped = keyRingHardStopReached(utcNow, stopUtc);
+    g.stopText = std::string(stopText);
+    return g;
+}
+
 bool keyRingHardStopReached(std::string_view t, std::string_view stopUtc) {
     // "YYYY-MM-DDTHH:MM:SS" then optional ".fff..." and a final 'Z'.
     static constexpr std::string_view shape = "dddd-dd-ddTdd:dd:dd";

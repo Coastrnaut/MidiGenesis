@@ -17,7 +17,8 @@
 //                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
-//                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
+//                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report ("MS@N": only the Nth start counted
+//                        in FAKE_CLAUDE_COUNT, MG-4562).
 //   FAKE_CLAUDE_FIXTURE_SEQ  MG-3909: fixture paths separated by ';' with FAKE_CLAUDE_SEQ_COUNTER (a counter file): the
 //                        Nth replay start replays the Nth fixture (the last one repeats); usage calls do not count.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
@@ -29,6 +30,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -291,6 +293,22 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         return 0;
     }
     if (args.size() == 1 && (args[0] == "--version" || args[0] == "-v")) {
+        // MG-4462: FAKE_CLAUDE_VERSION_MARK="<file>|<N>|<text>" writes <file> on the Nth --version start (counted in
+        // <file>.versions); <text> "now" writes "<seconds since 1970> 0" (an extra-usage note), any other text is written as is.
+        // So a file appears while the factory's check of the program runs, after its earlier look at the usage hold.
+        if (const std::string mark = envOr("FAKE_CLAUDE_VERSION_MARK"); !mark.empty()) {
+            const auto bar1 = mark.find('|'), bar2 = mark.find('|', bar1 == std::string::npos ? bar1 : bar1 + 1);
+            if (bar1 != std::string::npos && bar2 != std::string::npos) {
+                const std::string file = mark.substr(0, bar1), text = mark.substr(bar2 + 1);
+                const int n = std::atoi(mark.substr(bar1 + 1, bar2 - bar1 - 1).c_str());
+                int seen = 0;
+                if (std::ifstream c(file + ".versions"); c) c >> seen;
+                std::ofstream(file + ".versions", std::ios::binary | std::ios::trunc) << ++seen;
+                if (seen == n)
+                    std::ofstream(file, std::ios::binary | std::ios::trunc)
+                        << (text == "now" ? std::to_string(static_cast<long long>(std::time(nullptr))) + " 0" : text);
+            }
+        }
         std::cout << "0.0.0-fake (Claude Code fake)\n" << std::flush;
         return 0;
     }
@@ -347,8 +365,19 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
         std::string report = mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE");
-        // MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS (0..600000) delays the answer, as a slow report would.
-        if (const int d = toInt(envOr("FAKE_CLAUDE_USAGE_DELAY_MS"), 0, 600000, 0); d > 0)
+        // MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS (0..600000) delays the answer, as a slow report would. MG-4562: "MS@N" delays only
+        // the Nth usage start counted in FAKE_CLAUDE_COUNT (one slow reading among quick ones).
+        std::string delay = envOr("FAKE_CLAUDE_USAGE_DELAY_MS");
+        int onlyStart = 0;
+        if (const auto at = delay.find('@'); at != std::string::npos) {
+            onlyStart = toInt(delay.substr(at + 1), 1, 100000, 0);
+            delay = delay.substr(0, at);
+            std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
+            int starts = 0;
+            for (std::string l; std::getline(counted, l);) ++starts;
+            if (starts != onlyStart) delay.clear();
+        }
+        if (const int d = toInt(delay, 0, 600000, 0); d > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(d));
         // MG-3929: FAKE_CLAUDE_USAGE_HANG_FIRST=N: the first N starts counted in FAKE_CLAUDE_COUNT never answer.
         if (const int n = toInt(envOr("FAKE_CLAUDE_USAGE_HANG_FIRST"), 0, 1000, 0); n > 0) {

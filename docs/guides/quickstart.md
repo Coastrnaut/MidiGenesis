@@ -163,7 +163,8 @@ and before another song is opened.
 
 **Compose and the file of your song.** When Compose puts its song in place of one that you saved, **File > Save** asks where to
 save the new song, also when you close the studio. Your old file stays as it is. After **Edit > Undo** back to the old song, Save asks
-once more, so no file is written with another song unasked.
+once more, so no file is written with another song unasked. A song that the composer makes from a brief is treated the same
+way: after **Edit > Undo** back past its first approval, Save asks for a place, also when that song was saved under a new name before.
 
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
@@ -516,7 +517,8 @@ and before another song is opened.
 
 **Compose and the file of your song.** When Compose puts its song in place of one that you saved, **File > Save** asks where to
 save the new song, also when you close the studio. Your old file stays as it is. After **Edit > Undo** back to the old song, Save asks
-once more, so no file is written with another song unasked.
+once more, so no file is written with another song unasked. A song that the composer makes from a brief is treated the same
+way: after **Edit > Undo** back past its first approval, Save asks for a place, also when that song was saved under a new name before.
 
 ### Offline: the same song without AI
 

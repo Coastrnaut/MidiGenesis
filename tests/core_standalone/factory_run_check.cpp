@@ -1155,6 +1155,188 @@ MG_TEST_MAIN(factory_run_check) {
               "a timed-out call stays uncertain; the run stops");
     }
 
+    // --- MG-4562: on a subscription route with two jobs, the stop of a reply that could not be stored comes before the slow
+    // after-send usage reading of that cell, so no other job starts a send meanwhile (MG-3930 FR-003 with several jobs).
+    // Usage reads: #1 and #2 gate cells 1 and 2 (both are in flight at once); cell 2 answers only once cell 1's after-send
+    // reading (#3) has started; that reading is held until a gate asks again (#5) or 5 s pass, so with the late stop of
+    // before, cell 2's job reaches its next gate while cell 1's reading is still held and starts cell 3.
+    for (const std::string blocked : {"stream.jsonl", "reply.txt"}) {
+        Runner r;
+        r.run = root / ("unsaved-slow-read-" + blocked);
+        r.planted.subscription = true;
+        r.planted.gather = 2;
+        std::atomic<int> reads{0};
+        std::atomic<bool> cell1ReadStarted{false}, eventBeforeReadEnd{false}, gateAskedAgain{false};
+        std::atomic<std::int64_t> t{1800000000};
+        r.planted.answer = [&](int n) {
+            if (n == 2) {
+                const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+                while (!cell1ReadStarted && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            SendOutcome o = ok("SONG \"x\"\nEND OF SONG\n");
+            if (n == 1 && blocked == "stream.jsonl") {
+                StreamFacts facts;
+                facts.replies = {StreamReply{"a", "SONG \"x\"\nEND OF SONG\n", "end_turn", 5, false}};
+                o.facts = facts;
+                o.streamUnsaved = true;
+            }
+            return o;
+        };
+        r.planted.onFolder = [&](const fs::path& dir) {
+            if (blocked == "reply.txt" && dir.parent_path().filename() == "001") fs::create_directories(dir / "reply.txt" / "in-the-way");
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(4), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 2;
+        o.clock = [&t] { return ++t; };
+        o.usage = [&]() -> std::optional<UsageReading> {
+            const int k = ++reads;
+            if (k == 3) {  // cell 1's after-send reading: slow
+                cell1ReadStarted = true;
+                const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+                while (!gateAskedAgain && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                eventBeforeReadEnd = readFile(r.run / "events.log").find("\treply_unsaved\t1\t1\tstopped\t" + blocked) != std::string::npos;
+            }
+            if (k >= 5) gateAskedAgain = true;
+            return UsageReading{10.0, 20.0, ++t, "planted"};
+        };
+        const auto res = r.go(arm, pool(4), o);
+        const Json rec1 = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(res.ok() && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5 && r.planted.sends == 2 &&
+                  !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562 (" + blocked + "): two jobs and a slow after-send reading: 2 sends, cell 3 never started (sends " +
+                  std::to_string(r.planted.sends.load()) + ", code " + (res.ok() ? res.value().code : std::string("error")) + ")");
+        check(readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+              "MG-4562 (" + blocked + "): the send under way is stored (FR-003)");
+        check(rec1["state"].asString() == "held" && rec1["code"].asString() == "factory.reply_unsaved" && rec1["unsaved"].size() == 1 &&
+                  rec1["budget"]["settled"].asBool(false),
+              "MG-4562 (" + blocked + "): cell 1 is held with its text, and its receipt is settled after the stop (FR-007)");
+        check(eventBeforeReadEnd, "MG-4562 (" + blocked + "): the reply_unsaved event is in events.log before cell 1's after-send reading ends (FR-004)");
+        const std::string events = readFile(r.run / "events.log");
+        const auto stopAt = events.find("\treply_unsaved\t1\t1\t"), endAt = events.find("\tend\t1\t1\t");
+        check(stopAt != std::string::npos && endAt != std::string::npos && stopAt < endAt && events.find("\tstart\t3\t") == std::string::npos,
+              "MG-4562 (" + blocked + "): the event comes before cell 1's end line; no start of cell 3 after it");
+    }
+    {  // MG-4574 FR-004: a route that finds the command line changed since the plan refuses before the start; the run pauses
+        Runner a;
+        a.run = root / "argv-mismatch";
+        a.planted.answer = [&](int) {
+            return failed(FailureKind::PolicyRefused, "factory.argv_mismatch",
+                          "the command line differs from the approved plan (planned aaaa, now bbbb); read the plan and approve it again with "
+                          "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+        };
+        RunOptions one;
+        one.jobs = 1;
+        const auto ar = a.go(mockArm(root), pool(3), one);
+        check(ar.ok() && ar.value().code == "factory.argv_mismatch" && ar.value().state == "paused" && ar.value().exitCode == 4 && a.planted.sends == 1 &&
+                  ar.value().message.rfind("cell 1: the command line differs from the approved plan", 0) == 0,
+              "MG-4574: factory.argv_mismatch pauses the run (exit 4) and no further song is sent (" + (ar.ok() ? ar.value().code : std::string("error")) + ")");
+        const Json pin = readJson(a.run / "run.json");
+        check(!pin["cells"].asArray().front().contains("argv_sha256"), "MG-4574 FR-006: a mock arm pins no command line (its plan hash as before)");
+    }
+    {  // MG-4574 plan version (lead decision under decision 449): a pool from before keeps its plan hash; a version-2 plan's hash
+       // covers the command line; a planned folder keeps its version
+        const auto row = [](const char* argv) {
+            return Json(JsonObject{{"number", Json(1)}, {"request_sha256", Json("r")}, {"argv_sha256", Json(argv)}});
+        };
+        const auto pinOf = [&](const char* argv, bool v2) {
+            Json p(JsonObject{{"schema", Json(kRunSchema)}, {"cells", Json(JsonArray{row(argv)})}});
+            if (v2) p["plan_version"] = Json(kPlanVersionArgv);
+            return p;
+        };
+        const Json before(JsonObject{{"schema", Json(kRunSchema)},
+                                     {"cells", Json(JsonArray{Json(JsonObject{{"number", Json(1)}, {"request_sha256", Json("r")}})})}});
+        check(planSha256(pinOf("aaaa", false)) == sha256Hex(before.dump()) && planSha256(pinOf("aaaa", false)) == planSha256(pinOf("bbbb", false)),
+              "MG-4574: a plan without a version hashes exactly as before MG-4574 (its command line is checked at the send)");
+        check(planSha256(pinOf("aaaa", true)) != planSha256(pinOf("bbbb", true)) && planSha256(pinOf("aaaa", true)) == sha256Hex(pinOf("aaaa", true).dump()),
+              "MG-4574: a version-2 plan's hash covers the command line");
+        const Json kept = pinOf("aaaa", false);
+        (void)planSha256(kept);
+        check(kept["cells"].asArray().front().contains("argv_sha256"), "MG-4574: the hash leaves the plan itself untouched");
+        Arm cli = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")},
+                                           {"cli_version", Json("2.0")}}),
+                           root).value();
+        const fs::path v2 = root / "plan-v2", v1 = root / "plan-v1";
+        auto p2 = planRun(cli, pool(2), "pool-sha", v2, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", kPlanVersionArgv);
+        auto p1 = planRun(cli, pool(2), "pool-sha", v1, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", 1);
+        check(p2.ok() && p2.value()["plan_version"].asInt() == kPlanVersionArgv && p1.ok() && !p1.value().contains("plan_version") &&
+                  p1.value()["cells"].asArray().front()["argv_sha256"].asString().size() == 64,
+              "MG-4574: a version-2 pool gives a version-2 plan; a pool from before gives a plan without a version that still pins argv_sha256");
+        auto again2 = planRun(cli, pool(2), "pool-sha", v2, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", 1);
+        auto again1 = planRun(cli, pool(2), "pool-sha", v1, 0, "dev", kCellsSchema, "", "", Json(), Json(), false, false, "", kPlanVersionArgv);
+        check(again2.ok() && again2.value()["plan_version"].asInt() == kPlanVersionArgv && again1.ok() && !again1.value().contains("plan_version") &&
+                  planSha256(again1.value()) == planSha256(p1.value()),
+              "MG-4574: a planned folder keeps its plan version and its hash, whatever the caller gives later");
+        check(!parsePool(Json(JsonObject{{"schema", Json(kCellsSchema)}, {"plan_version", Json(3)},
+                                         {"cells", Json(JsonArray{Json(JsonObject{{"number", Json(1)}, {"title", Json("T")}, {"brief", Json("b")}, {"seed", Json(1)}})})}}))
+                   .ok(),
+              "MG-4574: a pool naming another plan version is refused");
+    }
+    {  // MG-4562 FR-005, FR-006: codes after the early stop (one job: the records of MG-3930, one more events.log line)
+        auto refusedUnsaved = [](FailureKind k, const std::string& code) {
+            SendOutcome o = failed(k, code, "planted " + code);
+            o.streamUnsaved = true;
+            return o;
+        };
+        RunOptions one;
+        one.jobs = 1;
+        Runner w;
+        w.run = root / "unsaved-weekly-own";
+        w.planted.answer = [&](int) { return refusedUnsaved(FailureKind::SpendLimit, "cli.weekly_limit"); };
+        const auto wr = w.go(mockArm(root), pool(3), one);
+        check(wr.ok() && wr.value().code == "factory.weekly_limit" && wr.value().exitCode == 5 && w.planted.sends == 1,
+              "MG-4562 FR-005: the same cell unsaved and refused for the weekly limit ends with factory.weekly_limit (" +
+                  (wr.ok() ? wr.value().code : std::string("error")) + ")");
+        Runner l;
+        l.run = root / "unsaved-login-own";
+        l.planted.answer = [&](int) { return refusedUnsaved(FailureKind::Authentication, "cli.login"); };
+        const auto lr = l.go(mockArm(root), pool(3), one);
+        check(lr.ok() && lr.value().code == "factory.login" && l.planted.sends == 1, "MG-4562 FR-005: a login refusal of the same cell keeps factory.login");
+        Runner cr;
+        cr.run = root / "unsaved-credit-own";
+        cr.planted.answer = [&](int) { return refusedUnsaved(FailureKind::SpendLimit, "cli.credit_limit"); };
+        const auto crr = cr.go(mockArm(root), pool(3), one);
+        check(crr.ok() && crr.value().code == "factory.credit_limit" && cr.planted.sends == 1,
+              "MG-4562 FR-005: a credit refusal of the same cell keeps factory.credit_limit (" + (crr.ok() ? crr.value().code : std::string("error")) + ")");
+        Runner se;
+        se.run = root / "unsaved-session-own";
+        se.planted.answer = [&](int) { return refusedUnsaved(FailureKind::RateLimited, "cli.session_limit"); };
+        const auto sr = se.go(mockArm(root), pool(3), one);
+        check(sr.ok() && sr.value().code == "factory.reply_unsaved" && sr.value().exitCode == 5 && se.planted.sends == 1,
+              "MG-4562 FR-005: a session limit of the same cell leaves factory.reply_unsaved (" + (sr.ok() ? sr.value().code : std::string("error")) + ")");
+        Runner ml;
+        ml.run = root / "unsaved-model-own";
+        ml.planted.answer = [&](int) { return refusedUnsaved(FailureKind::SpendLimit, "cli.model_limit"); };
+        const auto mr = ml.go(mockArm(root), pool(3), one);
+        check(mr.ok() && mr.value().code == "factory.reply_unsaved" && ml.planted.sends == 1, "MG-4562 FR-005: a model limit of the same cell leaves factory.reply_unsaved");
+        // a weekly stop set by cell 2 before cell 1's store fails is kept
+        Runner o2;
+        o2.run = root / "unsaved-weekly-other";
+        o2.planted.gather = 2;
+        o2.planted.answer = [&](int n) {
+            if (n == 2) return failed(FailureKind::SpendLimit, "cli.weekly_limit", "planted weekly");
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+            while (readFile(o2.run / "events.log").find("\tend\t2\t1\t") == std::string::npos && std::chrono::steady_clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            SendOutcome o = ok("SONG \"x\"\nEND OF SONG\n");
+            o.streamUnsaved = true;
+            return o;
+        };
+        RunOptions two;
+        two.jobs = 2;
+        const auto orr = o2.go(mockArm(root), pool(4), two);
+        check(orr.ok() && orr.value().code == "factory.weekly_limit" && o2.planted.sends == 2 && !fs::exists(o2.run / "cells" / "003" / "attempt-1"),
+              "MG-4562 FR-005: a weekly stop of another job set before is kept (" + (orr.ok() ? orr.value().code : std::string("error")) + ")");
+        // FR-006: one job, the stream unsaved: the record of MG-3930 and one reply_unsaved line before the end line
+        const std::string ev = readFile(w.run / "events.log");
+        check(ev.find("\treply_unsaved\t1\t1\tstopped\tstream.jsonl") != std::string::npos &&
+                  ev.find("\treply_unsaved\t1\t1\t") < ev.find("\tend\t1\t1\t"),
+              "MG-4562 FR-006: one job: one reply_unsaved line before the cell's end line");
+    }
+
     // --- MG-3912: an answer that Claude Code continued by itself
     {
         auto line = [](const char* id, const std::string& text, const char* stop = "null") {
