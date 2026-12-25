@@ -37,23 +37,24 @@ pooling check into the record readers; give each project its own budget journal,
 ### Session 2026-12-25
 
 Autonomous run: each question is answered with a documented default (lead decision, reversible), the conservative option on
-money. Questions 1 and 2 are also listed as open owner decisions in the report.
+money. Questions 1 and 2 are the owner decisions OD-1 and OD-2; both are decided with their defaults below (lead decision at
+the outside review, 2026-12-25, reversible; the owner may change either).
 
 - Q: Once each project has its own journal, does the cost limit apply per project or to all projects together? → A: To all
   projects together, as today (the shared journal made it studio-wide): the limit check adds what every project journal and the
-  shared journal hold and spent. A per-project limit could multiply what can be spent by the number of songs. Owner decision
-  open (OD-1); the conservative default stands until the owner says otherwise.
+  shared journal hold and spent. A per-project limit could multiply what can be spent by the number of songs. OD-1, decided with this conservative default.
 - Q: How is the notice shown, and does it block new requests? → A: A message box when the song has finished opening, before the
   AI panels take input, listing the open calls; it has one button ("OK"). It does not block new requests after it is closed:
   the route's existing rules (consent, preview, limit counting the held amounts) still apply. Its text is owner wording
-  (OD-2). Settling or abandoning a call is MG-4666's door, not this notice's.
+  (OD-2, decided with the default text of contracts/reopen-notice-and-journals.md). Settling or abandoning a call is MG-4666's door, not this notice's.
 - Q: Which readers count as reading records "as one set"? → A: Any product reader that counts, sums, compares or exports
   studio call records of more than one file, route or arm together. A list that shows each record with its own route label is
   not pooling. The plan names each reader and its decision.
 - Q: How are the entries of the shared journal split between projects? → A: They are not split or copied. The shared file is
   kept as it is and read only; its held reservations count against the limit until settled; new reservations go to the project
-  journal. Settling a held shared reservation (a late close line) writes its settlement to the shared journal, the one place
-  that reservation lives (the only write to it after migration).
+  journal. Settling a held shared reservation is MG-4666's write (its settling door, through `journalPathFor`): it writes the
+  settlement to the shared journal, the one place that reservation lives, and that is the only write to it after migration.
+  This feature writes nothing to the shared journal.
 - Q: Does the notice also appear for songs opened read-only, and for the "studio-song" key of a song without a project id?
   → A: Yes to both; read-only opening writes nothing.
 
@@ -124,8 +125,8 @@ check counted the held amount.
 ### Edge Cases
 
 - A torn last line in `calls.jsonl` is skipped, never repaired (as `readLines`, `api_verb_route.cpp:35-46`); the notice
-  counts only readable open lines and says when a line could not be read.
-- An open line whose project key matches the song but whose call record cannot be read: counted as uncertain, named by time.
+  counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
+  with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
 - More than 20 open calls: the notice lists the 20 oldest and says how many more.
 - The claude-api folder can't be read: the notice says that the record of earlier Claude API requests can't be read; nothing
   is sent.
@@ -138,8 +139,12 @@ check counted the held amount.
 ### Functional Requirements
 
 - **FR-001**: When the studio opens a song (writable or read-only), it MUST read the open call records of that song's project
-  under `claude-api/projects/<project key>/` and, if there is at least one, show one notice before any AI action is offered.
-- **FR-002**: The notice MUST name, per open call, the open time, the model, the key label and the reserved amount, and MUST
+  under `claude-api/projects/<project key>/` and, if there is at least one, show one modal notice once the song has finished
+  opening, before the AI panels take input. This holds on both opening paths: a workspace song and a plain song file (the
+  "studio-song" key).
+- **FR-002**: The notice MUST name, per open call, the open time (UTC, to the minute), the model, the key label and the
+  reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
+  0), and a mock label for mock calls, and MUST
   say that the outcome is unknown, that it may have been charged, that the amount stays counted against the cost limit and
   that nothing was or will be sent again by itself. Its words are owner wording.
 - **FR-003**: Opening a song, showing the notice and dismissing it MUST send nothing, book nothing and write nothing to the
@@ -152,10 +157,16 @@ check counted the held amount.
 - **FR-006**: Each project MUST have its own budget journal in its `claude-api/projects/<project key>/` folder; new
   reservations are booked there.
 - **FR-007**: The shared journal `claude-api/budget-journal.jsonl` MUST never be deleted, moved, split or copied, and gets
-  no new reservation. Its held reservations MUST keep counting against the cost limit until settled; the settlement of one of
-  them (a late close) is written to the shared journal, which is the only write to it.
+  no new reservation, and this feature writes nothing to it. Its held reservations MUST keep counting against the cost limit
+  until settled. Settling one of them is MG-4666's write (its settling door): the settlement goes to the shared journal, the
+  one journal that holds that reservation, and that is the only write to it after migration. The open line MUST record which
+  journal holds its reservation (absent field = the shared journal), so that the settlement reaches that file.
 - **FR-008**: The cost limit MUST keep its present scope: it covers the sum of what every project journal and the shared
-  journal hold and spent, so moving to per-project journals never raises what can be spent.
+  journal hold and spent (settled + held + reserved of each), so moving to per-project journals never raises what can be
+  spent. The sum and the reservation happen under one studio-wide lock, so two studio windows cannot both use the same room.
+  A send is refused before its open line, with nothing sent, when the request does not fit the room (`journal.over_pot`),
+  when any journal in the sum cannot be read (`route.api.limit_unreadable`; an unreadable journal never counts as zero) or
+  when the lock cannot be taken in time (`journal.lock_timeout`). A journal that does not exist yet counts as zero.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
@@ -169,11 +180,12 @@ check counted the held amount.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: With one planted open call, the reopened song shows 1 notice naming that call, and the provider counts 0 requests.
+- **SC-001**: With one planted open call, the reopened song shows 1 notice naming that call, the scripted mock provider counts
+  0 requests, `calls.jsonl` and every journal are byte-identical before and after, and no file or folder is created.
 - **SC-002**: With 0 open calls for the song, 0 notices are shown and 0 files are created.
 - **SC-003**: 100% of the listed pooling readers refuse a planted mixed set with `gen.arms_mixed`.
-- **SC-004**: After migration the shared journal is byte-identical; a request that only the held shared amount pushes over the
-  limit is refused with 0 sends.
+- **SC-004**: After migration the shared journal is byte-identical (same bytes before and after) and no `.quarantine` file
+  appears beside it; a request that only the held shared amount pushes over the limit is refused with 0 sends.
 
 ## Assumptions
 
@@ -181,5 +193,8 @@ check counted the held amount.
   not resent" and the durable receipts of single sends belong to MG-4666; this feature shows the API route's open calls and
   feeds their count to that indicator when it exists. MG-4667 owns the lost-save and receipt-landing wiring at reopen; the
   notice is shown in the same opening step and must not hide its messages. MG-4710 owns per-role call budgets and is unaffected.
+- Lost work: the answer of an open call is not in the call records, so this feature cannot recover
+  it; the notice says only that the outcome is unknown. Getting the work back means a new request through MG-4666's door,
+  which the person starts.
 - The earlier-sends list of MG-4303 FR-030 does not list API route calls (`src/workspace/private_present.cpp:155-180`); this is
   reported to the lead as a finding for the MG-4303 follow-up, not fixed here.

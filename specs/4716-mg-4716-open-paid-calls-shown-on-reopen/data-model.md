@@ -16,7 +16,7 @@ an open call.
 | Field | Change | Source |
 |-------|--------|--------|
 | id, call, project, model, keyLabel, at | unchanged | open line |
-| worstMicros | **new** | `worst_micros`; 0 when missing |
+| worstMicros | **new** | `worst_micros`; -1 when missing or unreadable (the notice then says "reserved amount unknown", never 0) |
 | mock | **new** | `mock`; false when missing |
 | journal | **new** | `journal`; empty = shared |
 

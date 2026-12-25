@@ -45,8 +45,8 @@ registered by the `gui/test_*.cpp` glob in `tests/qt/CMakeLists.txt:619-622`) fo
 
 **Project Type**: desktop app (Qt Widgets studio) over a Qt-free core, plus the `studio` CLI
 
-**Performance Goals**: reading one project's `calls.jsonl` of 1,000 lines adds under 50 ms to opening a song (one sequential
-file read); the extra journal reads before a send add under 50 ms with 100 project journals
+**Performance Goals**: none set (reviewer 2026-12-25, reversible: the earlier 50 ms goals had no measuring task and were
+dropped). Opening reads one project's `calls.jsonl` sequentially; a send reads each journal once under the lock.
 
 **Constraints**: zero sends, bookings and file writes at opening (FR-003); no automatic resend, settle or close (FR-009,
 constitution III); reader, text, journals and limit stay in mg_core (constitution II); the shared journal is never deleted,

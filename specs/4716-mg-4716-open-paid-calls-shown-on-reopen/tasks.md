@@ -29,7 +29,7 @@ description: "Task list for MG-4716: open paid Claude API calls shown on reopen"
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 Extend `OpenCall` in include/midigenesis/ai/api_verb_route.h:80-87 with `worstMicros` ("`worst_micros`; 0 when missing"), `mock` ("`mock`; false when missing") and `journal` ("`journal`; empty = shared"), and fill them in `openCalls` in src/ai/api_verb_route.cpp:117-138 (data-model.md OpenCall)
+- [ ] T002 Extend `OpenCall` in include/midigenesis/ai/api_verb_route.h:80-87 with `worstMicros` ("`worst_micros`; -1 when missing, shown as unknown"), `mock` ("`mock`; false when missing") and `journal` ("`journal`; empty = shared"), and fill them in `openCalls` in src/ai/api_verb_route.cpp:117-138 (data-model.md OpenCall)
 - [ ] T003 Add `OpenCallsRead { calls, unreadableLines, folderUnreadable }` and `openCallsOf(folder, projectId)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp: reads only `folder/projects/<projectKey(projectId)>/calls.jsonl`, pairs open and close by `call`, oldest first (`at`, then `call`), counts unparsable lines (skipped, "never repaired"), never writes or creates, a missing folder or file gives an empty result (contract §openCallsOf)
 - [ ] T004 Take the claude-api folder rule out of src/gui/ai_connection.cpp:1241-1242 into one function `verbApiFolder()` (declared in src/gui/ai_connection.h) used by the route build and by the notice
 
@@ -53,7 +53,7 @@ notice text and count 0 scripted provider requests (quickstart scenarios 1-7).
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] Add `reopenNoticeText(const OpenCallsRead&)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp with the exact contract text (owner wording OD-2): title line, the fixed sentences, at most 20 lines "`<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, mock]" using the route's `usd()`, then "and N more" and the unreadable sentences; empty when nothing is to be shown
+- [ ] T008 [US1] Add `reopenNoticeText(const OpenCallsRead&)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp with the exact contract text (owner wording OD-2): title line, the fixed sentences, at most 20 lines "`<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, mock]" using the route's `usd()` ("reserved amount unknown" in place of "reserved `<amount> USD`" when `worstMicros` is -1), then "and N more" and the unreadable sentences; empty when nothing is to be shown
 - [ ] T009 [US1] Add `MainWindow::showOpenApiCalls(const std::string& projectId)` in src/gui/mainwindow.cpp (declared in src/gui/mainwindow.h): `openCallsOf(verbApiFolder(), projectId)`, then one modal `QMessageBox` with an OK button when the text is not empty, through an injectable notice sink for tests (as `askApiConsentBox`, src/gui/api_verb_transport.cpp:46-49); builds no route, reads no settings or key, writes nothing
 - [ ] T010 [US1] Call `showOpenApiCalls` after the song is open in `MainWindow::openSongWorkspace` (src/gui/mainwindow.cpp:1872, after MG-833's recovery in src/gui/document.cpp:1625-1634 and after MG-4667's messages when present) with the workspace song id, and after the song-file open path (src/gui/mainwindow.cpp:2806) with "studio-song" (src/gui/api_verb_transport.cpp:41-44); read-only openings included
 - [ ] T011 [US1] Keep the last open-call count in `MainWindow` behind a getter `openApiCallCount()` for MG-4666's indicator (no dependency on MG-4666)

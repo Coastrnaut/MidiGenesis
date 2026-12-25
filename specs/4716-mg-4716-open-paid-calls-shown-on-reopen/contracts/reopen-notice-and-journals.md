@@ -21,10 +21,12 @@ it unchanged until the owner changes it):
 > `<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, mock]
 >
 > [and N more]
-> [Some lines of the record could not be read.]
+> [Some lines could not be read.]
 > [The record of earlier Claude API requests can't be read.]
 
-The first line is the box title; the rest is the body. Amounts use the route's `usd()` format.
+The first line is the box title; the rest is the body. Amounts use the route's `usd()` format (4 decimals, then " USD",
+`src/ai/api_verb_route.cpp:58-63`); the time is the open line's `at` in UTC. When the open line has no readable
+`worst_micros`, the line says "reserved amount unknown" in place of "reserved `<amount> USD`" (never 0).
 
 ### `journalPathFor(folder, openLine) -> std::optional<path>`
 

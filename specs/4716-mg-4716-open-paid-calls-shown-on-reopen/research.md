@@ -30,6 +30,8 @@ Search: `calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"ro
 | `openCallsOf` and the notice (new) | API calls of one project | No (list) | Not pooling |
 | `src/cli/studio/studio_audit.cpp:208-211` | writes an audit export named `calls.jsonl` | Not a reader of call records | Unchanged |
 | `src/gui/mainwindow.cpp:159` (`provider-calls.jsonl`, MG-1228) | call identity log, written only | Not a reader | Unchanged |
+| `src/qt/cli_studio_route.cpp:842` (Claude Code route) | appends its own `calls.jsonl` record | Not a reader (writer) | Unchanged |
+| `src/gui/cli_verb_transport.h:7` | comment naming `calls.jsonl` beside `outcomes.jsonl` | Not code | Unchanged |
 
 ## R3. Per-project journal and the studio-wide limit (FR-006, FR-008, OD-1)
 
