@@ -18,6 +18,7 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <random>
 #include <tuple>
 
 #include "midigenesis/workspace/private_present.h"
@@ -28,6 +29,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -678,20 +680,27 @@ int cmdValidate(Ctx& c, const Args& a) {
 }
 
 // ---------------- export ----------------
-bool insideDir(const fs::path& target, const fs::path& dir) {
+// One way: `target` is `dir` or lies inside it (import and restore, which never replace a folder, and the first export
+// check). MG-4721: the shared mg::isInsideDir with the case rule of mg::overlapsDir (links resolved, case ignored on
+// Windows and wherever the drive ignores it or cannot tell).
+bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)); }
+
+// MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
+bool holdsDir(const fs::path& target, const fs::path& dir) { return mg::overlapsDir(target, dir) && !insideDir(target, dir); }
+
+// MG-4721 FR-012: a symbolic link or (Windows) a junction, never followed (the platform seam decides).
+bool isLinkOrJunction(const fs::path& p) {
     std::error_code ec;
-    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
-    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
-    auto ti = t.begin();
-    for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
-        if (di->empty()) continue;
-        if (ti == t.end()) return false;
-        std::wstring a = di->wstring(), b = ti->wstring();
-        std::transform(a.begin(), a.end(), a.begin(), ::towlower);
-        std::transform(b.begin(), b.end(), b.begin(), ::towlower);
-        if (a != b) return false;
-    }
-    return true;
+    const fs::file_status st = fs::symlink_status(p, ec);
+    return !ec && mg::platform::isLinkOrReparsePoint(st);
+}
+
+// MG-4721: 16 lower-case hex digits for a run-owned folder name.
+std::string randomHex16() {
+    std::random_device rd;
+    char buf[17];
+    std::snprintf(buf, sizeof buf, "%08x%08x", static_cast<unsigned>(rd()), static_cast<unsigned>(rd()));
+    return std::string(buf, 16);
 }
 
 std::string lowerExt(const fs::path& p) {
@@ -754,6 +763,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+        return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     const fs::path parent = fs::absolute(target, ec).parent_path();
@@ -1401,6 +1412,8 @@ int cmdCandidateExport(Ctx& c, const Args& a) {
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+        return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     auto store = openReadOnly(dir);
@@ -2002,8 +2015,14 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         std::error_code ec;
         if (insideDir(target, pathFromUtf8(dir)))
             return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
+        if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
+            return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
+                                                         "exports, so choose a folder outside it. Nothing was changed"});
         if (fs::exists(target, ec) && !a.has("overwrite"))
             return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
+        if (a.has("overwrite") && isLinkOrJunction(target))  // MG-4721 FR-012 (owner wording)
+            return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
+                                               "real folder or a new name. Nothing was changed"});
         if (fs::exists(target, ec) && !fs::is_directory(target, ec))
             return refuse(c, {"ws.cli.exists", "the target exists and is not a folder; nothing was changed"});
         if (!fs::is_directory(fs::absolute(target, ec).parent_path(), ec))
@@ -2255,14 +2274,20 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     auto bundle = album::exportBundle(al, current->token(), inputs.value(), report);
     if (!bundle.ok()) return refuse(c, bundle.error());
     const fs::path target = fs::absolute(pathFromUtf8(a.get("out")));
-    // Write a temporary sibling folder, then move it into place: the target never holds a partial album.
+    // Write a temporary sibling folder, then move it into place: the target never holds a partial album. MG-4721: only
+    // folders this run created under fresh names (<T>.mgtmp-<16 hex>, <T>.mgold-<16 hex>) are ever removed; a folder that
+    // existed before the run (an older .mgold or .mgtmpN included) is never removed or renamed, and the old target is put
+    // back when the new album cannot be moved into place.
     std::error_code ec;
+    const auto sibling = [&](const char* tag) { return target.parent_path() / pathFromUtf8(pathToUtf8(target.filename()) + tag + randomHex16()); };
     fs::path tmp;
-    for (int i = 0; i < 100; ++i) {
-        tmp = target.parent_path() / (target.filename().wstring() + L".mgtmp" + std::to_wstring(i));
-        if (!fs::exists(tmp, ec)) break;
+    for (int i = 0; i < 8 && tmp.empty(); ++i) {
+        const fs::path name = sibling(".mgtmp-");
+        if (fs::create_directory(name, ec)) tmp = name;  // false without an error: the name is taken, try another
+        else if (ec) return refuse(c, {"ws.cli.io", "cannot create a temporary export folder: " + ec.message()}, kExitIo);
     }
-    if (!fs::create_directory(tmp, ec) || ec) return refuse(c, {"ws.cli.io", "cannot create a temporary export folder: " + ec.message()}, kExitIo);
+    if (tmp.empty())  // owner wording (MG-4721)
+        return refuse(c, {"ws.cli.io", "no free name for a temporary export folder next to the target; nothing was changed"}, kExitIo);
     for (const auto& f : bundle.value()) {
         if (auto s = writeTextAtomic(pathToUtf8(tmp / pathFromUtf8(f.name)), f.bytes, false); !s.ok()) {
             removeTree(tmp);
@@ -2271,8 +2296,15 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     fs::path old;
     if (fs::exists(target, ec)) {
-        old = target.parent_path() / (target.filename().wstring() + L".mgold");
-        removeTree(old);
+        for (int i = 0; i < 8 && old.empty(); ++i) {
+            const fs::path name = sibling(".mgold-");
+            std::error_code probe;
+            if (fs::symlink_status(name, probe).type() == fs::file_type::not_found) old = name;
+        }
+        if (old.empty()) {
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: no free name to set it aside; nothing was changed"}, kExitIo);
+        }
         fs::rename(target, old, ec);
         if (ec) {
             removeTree(tmp);
@@ -2281,11 +2313,25 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     fs::rename(tmp, target, ec);
     if (ec) {
-        if (!old.empty()) fs::rename(old, target, ec);
+        if (!old.empty()) {
+            std::error_code back;
+            fs::rename(old, target, back);
+            if (back)  // owner wording (MG-4721): nothing is removed, both folders are named
+                return refuse(c, {"ws.cli.io", "cannot move the export into place, and the old folder could not be put back: it is now '" +
+                                                   pathToUtf8(old) + "' and the new album is in '" + pathToUtf8(tmp) + "'; nothing was deleted"},
+                              kExitIo);
+        }
         removeTree(tmp);
         return refuse(c, {"ws.cli.io", "cannot move the export into place; nothing was changed"}, kExitIo);
     }
-    if (!old.empty()) removeTree(old);
+    std::string oldKept;  // MG-4721 FR-005: a set-aside copy that could not be removed is named, never hidden
+    if (!old.empty()) {
+        removeTree(old);
+        std::error_code probe;
+        if (fs::symlink_status(old, probe).type() != fs::file_type::not_found) oldKept = pathToUtf8(old);
+    }
+    if (!oldKept.empty())  // owner wording (MG-4721)
+        c.err << "warning: the album is exported; the old folder could not be removed and is kept as '" << oldKept << "'\n";
     // MG-830: one export report block per .mid file of the album (stderr; nothing for a file without changes).
     for (const auto& f : bundle.value()) exporter::printMidiExportReport(c.err, f.name, f.midiReport);
     // MG-4292: each muted part of each track's song, in the words of `studio album export` (nothing in manifest.json).
@@ -2299,6 +2345,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         j["files"] = static_cast<std::uint64_t>(bundle->size());
         j["revision"] = current->token();
         j["pass"] = report.pass;
+        if (!oldKept.empty()) j["old_folder_kept"] = oldKept;  // MG-4721
         if (!muted.empty()) {
             Json m = Json::array();
             for (const auto& line : muted) m.push(line);

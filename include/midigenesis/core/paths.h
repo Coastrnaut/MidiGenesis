@@ -140,11 +140,15 @@ inline CaseRule caseRuleAt(const std::filesystem::path& path) {
 }
 
 // MG-4721: true when `a` is `b`, lies inside `b`, or holds `b` (b lies inside a): the two folders overlap, so replacing
-// one can lose the other. Links are resolved as isInsideDir does. Letter case is ignored on Windows always, and elsewhere
-// wherever the drive at either path ignores it or cannot tell (refuse more, never less). Never throws.
+// one can lose the other. Links are resolved as isInsideDir does. overlapCaseRule: letter case is ignored on Windows
+// always, and elsewhere wherever the drive at either path ignores it or cannot tell (refuse more, never less). Never throws.
+inline CaseRule overlapCaseRule(const std::filesystem::path& a, const std::filesystem::path& b) {
+    if (platform::kCaseInsensitiveFileNames) return CaseRule::Insensitive;
+    return detail::caseAnswerAt(a) == 0 && detail::caseAnswerAt(b) == 0 ? CaseRule::Exact : CaseRule::Insensitive;
+}
+
 inline bool overlapsDir(const std::filesystem::path& a, const std::filesystem::path& b) {
-    CaseRule rule = CaseRule::Insensitive;
-    if (!platform::kCaseInsensitiveFileNames && detail::caseAnswerAt(a) == 0 && detail::caseAnswerAt(b) == 0) rule = CaseRule::Exact;
+    const CaseRule rule = overlapCaseRule(a, b);
     return isInsideDir(a, b, rule) || isInsideDir(b, a, rule);
 }
 
