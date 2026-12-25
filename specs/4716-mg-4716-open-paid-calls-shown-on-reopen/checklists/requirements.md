@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
@@ -45,3 +45,5 @@
 - 2026-12-25 second revision (research's re-check J4716b, C:/GIT/MidiGenesis-tmp/research-r/J4716/report-b.md): FR
   acceptance and primary flows ticked as research judged (14 of 16); "testable" and "edge cases" stay open for research's
   judgement of N1 and H5 on the built result.
+
+- 2026-12-25 (J4716c, C:/GIT/MidiGenesis-tmp/research-r/J4716/report-c.md section 4): "testable and unambiguous" ticked (N1 fixed, spec FR-002; H4 fixed) and "edge cases" ticked (spec edge cases: uncertain settle, resent amount). 16/16.

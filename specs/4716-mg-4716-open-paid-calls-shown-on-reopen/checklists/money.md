@@ -73,9 +73,9 @@ reopen, notice wording.
 
 - [x] CHK035 - Is there an acceptance scenario in which only another project's held and settled amounts push a request over the cap, and is it stated that a sum over the shared journal and the project's own journal alone must fail it? [Coverage, Spec §US3 AS4, §SC-004, J4716 B2]
 - [x] CHK036 - Is the lock-timeout refusal specified with a settable wait, 0 sends and no open line, and covered by an acceptance scenario? [Completeness, Spec §FR-008, §US3 AS5, J4716 B2]
-- [ ] CHK037 - Are the three states of an open line (held, answered and booked, sent again) defined, with wording for each that is true for that state, and is "still counts against your cost limit" limited to held calls? [Clarity, Spec §FR-002, §Key Entities, J4716 B3, H5]
+- [x] CHK037 - Are the three states of an open line (held, answered and booked, sent again) defined, with wording for each that is true for that state, and is "still counts against your cost limit" limited to held calls? [Clarity, Spec §FR-002, §Key Entities, J4716 B3, H5]
 - [x] CHK038 - Is it stated that nothing records a late answer after a stop, with no remaining text that names such a path? [Consistency, Spec §FR-004, data-model.md, J4716 B3]
-- [ ] CHK039 - Is the behaviour in a window that asks no questions (status-line count, no modal box) specified, including the `--workspace` launch and the smoke test? [Coverage, Spec §FR-001, §Edge Cases, J4716 H4]
+- [x] CHK039 - Is the behaviour in a window that asks no questions (status-line count, no modal box) specified, including the `--workspace` launch and the smoke test? [Coverage, Spec §FR-001, §Edge Cases, J4716 H4]
 - [x] CHK040 - Are the song-opening doors (every workspace door including New Song, the `.mgproj` open) and the project key (the panel's workspace id, "studio-song" only when empty) stated, with MIDI import excluded? [Completeness, Spec §FR-001, §US1 AS6, J4716 B1]
 - [x] CHK041 - Is the scope of FR-005 stated (Proof D as the one reader, `tools/` reviewed, two Claude Code arms out of scope)? [Scope, Spec §FR-005, research.md R8, J4716 H6]
 - [x] CHK042 - Are closed calls with an unknown outcome (cancelled, HTTP 500), an unlistable `projects/` folder, an older binary booking without the lock and the factory caller (decision 201) each placed in or out of scope in words? [Scope, Spec §Clarifications, §Edge Cases, J4716 H10, H11]
@@ -105,3 +105,5 @@ reopen, notice wording.
 - 2026-12-25 second revision, research's re-check J4716b (C:/GIT/MidiGenesis-tmp/research-r/J4716/report-b.md): CHK007, 009,
   010, 012, 029, 035, 036, 038, 040, 041 and 042 ticked as research judged them; CHK037 (N1, H5) and CHK039 (H4, N3) stay open
   for research's judgement on the built result.
+
+- 2026-12-25 (J4716c, report-c.md section 4): CHK037 ticked; its "three states" is superseded by the four groups of FR-002 and data-model (held, no known outcome, booked, no charge), with "still counts" only in the held and no-known-outcome groups. CHK039 ticked: a normal --workspace start asks; the smoke test window appends the count after the earlier status message (spec edge cases, contract Studio). 42/42.
