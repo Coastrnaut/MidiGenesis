@@ -37,6 +37,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
@@ -1691,6 +1692,8 @@ Status MainWindow::openProject(const QString& path) {
     const QString why = st ? QString() : QString::fromStdString(st.error().message);
     const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
     statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
+    // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
+    if (st && !doc_->workspaceService()) (void)showOpenApiCalls("studio-song");
     return st;
 }
 
@@ -1950,11 +1953,16 @@ void MainWindow::afterSongAttached() {
     updateSaveBadge();
     startBackups();  // MG-348
     offerKeptEdits();
+    // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
+    if (ws::WorkspaceService* svc = doc_->workspaceService()) (void)showOpenApiCalls(svc->info().id.str());
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
-    (void)projectId;
-    return openApiCalls_ = 0;  // MG-4716 stub (test-first)
+    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    openApiCalls_ = read.calls.size();
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    return openApiCalls_;
 }
 
 void MainWindow::offerKeptEdits() {
