@@ -136,6 +136,7 @@ private:
     bool paidRequestRuns() const;
     bool mayStopRequest();
     void requestEnded();
+    bool stopBeforeSend();  // MG-4740: the song changed or a lock is in the way; said on the status line
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);

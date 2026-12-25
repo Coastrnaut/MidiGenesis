@@ -638,6 +638,11 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
         req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
+        if (call.stillAllowed)  // MG-4740: a lock set since the preview or since the last answer
+            if (auto st = call.stillAllowed(); !st.ok()) {
+                reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+                break;
+            }
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};

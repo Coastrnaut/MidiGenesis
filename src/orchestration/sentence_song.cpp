@@ -6,6 +6,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/lock_send_check.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::orch::sentence {
@@ -42,6 +43,20 @@ std::string costText(const Run& run, std::size_t bytes, int callsAfter) {
            std::to_string(callsAfter) + " calls; backend " + run.backend + (run.mock ? " (mock, not a real model)" : "");
 }
 
+// MG-4740: the new song takes the place of the open song (Apply) and of the run's copy of it (the draft), so a lock in either
+// refuses it. Asked before anything is paid for.
+Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
+    for (const std::string& branch : branches) {
+        auto head = service.snapshot(branch);
+        if (!head.ok()) return head.error();
+        ws::SendReach reach;
+        reach.wholeSong = true;
+        if (const std::string why = ws::lockInTheWayOfSend(head.value().envelope.score, reach); !why.empty())
+            return Status::fail("proof_e.locked", why + ". Nothing was sent");
+    }
+    return okStatus();
+}
+
 Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* step) {
     auto open = openRunSends(service, run);
     if (!open.ok()) return open.error();
@@ -50,7 +65,7 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
-    return okStatus();
+    return refuseLocked(service, {"main", run.branch});
 }
 
 // One send: the sent event before it, the transport once, the outcome event after it. Returns the reply.
@@ -156,6 +171,8 @@ Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mo
     else if (!open.value().empty())
         return Result<Run>::fail("proof_e.open_send", "send " + open.value().front().key + " on " + open.value().front().branch +
                                                           " has no known outcome; close it before a new run (nothing is resent)");
+    // MG-4740: a draft made now would keep the lock, also after the person has unlocked the song.
+    if (auto st = refuseLocked(service, {"main"}); !st.ok()) return st.error();
     Run run;
     run.id = newRunId();
     run.branch = "brief/" + run.id;
@@ -267,6 +284,8 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     auto prof = br::findProfile(approved.profile);
     if (!prof.ok()) return prof.error();
     run.dialect = prof.value().dialect;
+    // MG-4740: before sendOnce, whose refusals end the run: after the unlock the same run goes on.
+    if (auto st = refuseLocked(service, {"main", run.branch}); !st.ok()) return st.error();
     auto reply = sendOnce(service, run, send, backend, transport, ai::verbs::kRouteLimitBytes);
     if (!reply.ok()) {
         endRun(service, run);
@@ -337,7 +356,15 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
             return repairTransport(request);
         };
         // Each repair send is the caller's to confirm (its own preview); the transport is the run's backend.
-        o.confirm = [&](const std::string& request) { return run.sends < kMaxSends && confirmRepair && confirmRepair(request); };
+        // MG-4740: the locks are asked before the question and again after it, right before the send.
+        const auto unlocked = [&] {
+            const Status st = refuseLocked(service, {"main", run.branch});
+            run.lockInTheWay = st.ok() ? std::string() : st.error().message;
+            return st.ok();
+        };
+        o.confirm = [&](const std::string& request) {
+            return run.sends < kMaxSends && unlocked() && confirmRepair && confirmRepair(request) && unlocked();
+        };
         run.repair = cp::repairChart(service, flow, counted, o);
         for (const auto& a : run.repair["attempts"].asArray()) {
             const std::string st = a["status"].asString();
@@ -355,6 +382,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         if (outcome != "repaired" || run.candidate.empty()) {
             run.outcome = outcome == "uncertain" || outcome == "cancelled" || outcome == "declined" ? outcome : "refused";
             run.code = "proof_e.repair_" + (outcome.empty() ? std::string("refused") : outcome);
+            if (!run.lockInTheWay.empty()) run.code = "proof_e.locked";
             Json rec = runRecord(run);
             endRun(service, run);
             return rec;  // a record, not an error: the person sees the errors that remain; nothing is kept

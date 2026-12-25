@@ -528,6 +528,13 @@ bool ProofEPanel::ensureRun() {
     return true;
 }
 
+// MG-4740: the person's newest edits, a new lock among them, are in the song before its locks are read.
+bool ProofEPanel::storedForSend() {
+    const QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (!why.isEmpty()) setStatus(tr("%1 Nothing was sent.").arg(why));
+    return why.isEmpty();
+}
+
 bool ProofEPanel::prepareAiBrief() {
     if (sending_) return false;
     if (!backend()) {
@@ -546,7 +553,7 @@ bool ProofEPanel::prepareAiBrief() {
             break;
         case PersonalOutcome::Go: break;
     }
-    if (!ensureRun()) return false;
+    if (!storedForSend() || !ensureRun()) return false;
     carryKept(keptSha);
     auto p = se::prepareBrief(*song_, *run_, sentence);
     if (!p.ok()) {
@@ -615,7 +622,7 @@ bool ProofEPanel::write() {
             break;
         case PersonalOutcome::Go: break;
     }
-    if (!ensureRun()) return false;
+    if (!storedForSend() || !ensureRun()) return false;
     carryKept(keptSha);
     auto p = se::prepareWrite(*song_, *run_, wb);
     if (!p.ok()) {
@@ -748,6 +755,7 @@ bool ProofEPanel::confirmSend() {
             setStatus(tr("Nothing was sent. The earlier reply is kept above."));
             return false;
         }
+    if (!storedForSend()) return false;
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);
     const std::shared_ptr<se::Run> run = run_;
@@ -797,7 +805,8 @@ bool ProofEPanel::confirmSend() {
         auto confirm = [self, run](const std::string& request) {
             if (!self || self->stopped_) return false;
             const QString text = q(request);
-            if (self->repairConfirm_) return self->repairConfirm_(text) && !self.isNull();
+            const auto stored = [&self] { return !self.isNull() && self->storedForSend(); };  // MG-4740: a lock set meanwhile
+            if (self->repairConfirm_) return self->repairConfirm_(text) && stored();
             // No parent: the panel may go away while the question is open; the answer then counts as declined.
             QMessageBox box(QMessageBox::Question, QObject::tr("Send a repair request?"),
                             QObject::tr("Chart check found errors. Send this repair request once to %1 (%2 bytes)? Nothing is sent if you decline.")
@@ -808,7 +817,7 @@ bool ProofEPanel::confirmSend() {
             box.setInformativeText(self->copyNotice_->textFor(self->runTransport_.get()));  // MG-4260
             box.setDetailedText(text);
             const bool yes = box.exec() == QMessageBox::Yes;
-            return yes && !self.isNull();
+            return yes && stored();
         };
         auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
         if (!self) return false;
@@ -947,6 +956,7 @@ void ProofEPanel::showResult() {
     if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
         for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
     if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    if (!r.lockInTheWay.empty()) lines << tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay));  // MG-4740
     if (r.outcome == "kept") {
         int mismatches = 0;
         for (const auto& row : r.comparison.asArray()) {
@@ -960,7 +970,9 @@ void ProofEPanel::showResult() {
         setStatus((tr("The song is ready. Apply keeps it on the main line; Discard leaves the main line unchanged.") + QLatin1Char(' ') + draftText()).trimmed());
     } else if (!draftText().isEmpty()) {
         lines << tr("The song cannot be applied (%1); Apply stays off while chart check has errors.").arg(q(r.code)) << draftText();
-        noteUnusedReplies(tr("The song cannot be applied (%1). It is not resent; Write again for a new run.").arg(q(r.code)) + QLatin1Char(' ') + draftText(), lines);
+        noteUnusedReplies(tr("The song cannot be applied (%1). It is not resent; Write again for a new run.").arg(q(r.code)) + QLatin1Char(' ') + draftText() +
+                              (r.lockInTheWay.empty() ? QString() : QLatin1Char(' ') + tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay))),
+                          lines);
         return;
     } else {
         lines << tr("Nothing was kept (%1); Apply stays off while chart check has errors.").arg(q(r.code));

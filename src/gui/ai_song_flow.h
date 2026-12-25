@@ -199,6 +199,9 @@ private:
     std::optional<orch::PlanDraft> base_;
     std::string briefHash_;
     std::unique_ptr<orch::SongSessionPlanner> planner_;
+    // MG-4043: the locks of the open song that a plan from `base` cannot keep; empty when there are none.
+    QString lockInTheWayOf(const orch::PlanDraft& base) const;
+    QString repairLock_;  // MG-4740: why the repair request of the last answer was not sent
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
     std::optional<orch::LlmPlanOutcome> proposal_;

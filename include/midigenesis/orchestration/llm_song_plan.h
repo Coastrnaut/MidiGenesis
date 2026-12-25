@@ -481,6 +481,9 @@ public:
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-4740: asked by receive() before a further request of an attempt (repair or continuation) is recorded. False: no further request;
+    // the attempt ends with the answer it has: refused with its reasons and its kept text, or as a reply that was cut off.
+    void setNextRequestCheck(std::function<bool()> mayAskAgain) { mayAskAgain_ = std::move(mayAskAgain); }
     // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
     void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
 
@@ -492,6 +495,7 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::function<bool()> mayAskAgain_;
     std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };

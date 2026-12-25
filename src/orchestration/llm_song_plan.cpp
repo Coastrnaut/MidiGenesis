@@ -1018,7 +1018,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
     const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
                              reply.stopReason == ai::StopReason::MaxTokens && reply.text.find_first_not_of(" \t\r\n") != std::string::npos;
-    if (canContinue) {
+    const auto mayAskAgain = [this] { return !mayAskAgain_ || mayAskAgain_(); };  // MG-4740
+    if (canContinue && mayAskAgain()) {
         // One continuation: the conversation so far (the cut-off reply as the model's turn) plus one continue turn,
         // with the plan limit; its worst case is reserved before it is recorded and handed out.
         ai::StructuredRequest next = ask.request;
@@ -1070,7 +1071,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
             out.translation = std::move(check.translation);
             if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
-        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
+        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns && mayAskAgain()) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
             ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
