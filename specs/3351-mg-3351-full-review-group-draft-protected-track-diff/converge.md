@@ -19,4 +19,4 @@ KILL   not applicable (nothing paid)
 NOT    the same call on BASS succeeds (control)
 TEST   mcp.protected_track_mix (calls the MCP tool itself); core.protected_track_mix (workspace commit)
 ```
-Plants: the tests carry their own swapped expectations; no product plant (tests only). No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plants: test-only. planted-3351-expectation-on-unlocked.patch (every change aimed at the unlocked Bass) is red: core.protected_track_mix '5 refusals on the locked track (0)' in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. The four MG_PLANT modes (T005: mute_on_unlocked, program_on_unlocked, volume_on_unlocked, nothing_stored_skipped) each exit 1 (C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-3351-*.log). Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). The 7-test regex lists 7 (C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-3351-list.log) and all pass there.

@@ -18,4 +18,4 @@ KILL   repeat run after the first: nothing stored twice (checked by event count)
 NOT    a read-only store: nothing recorded
 TEST   orchestration.candidate_rebase_unrelated
 ```
-Plant: planted-2013-no-rebase.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-2013-no-rebase.patch. Red: orchestration.candidate_rebase_unrelated (11 failures, 'three stale siblings re-checked (0)') in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).

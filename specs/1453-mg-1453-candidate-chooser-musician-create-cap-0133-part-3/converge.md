@@ -25,4 +25,4 @@ KILL   not applicable (no paid step; one commit per call, staged first)
 NOT    identity, repeated or missing index, locked section: refused, no branch created
 TEST   core.candidate.section_reorder_inverse
 ```
-Plant: planted-1453-reorder-on-main.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-1453-reorder-on-main.patch. Red: core.candidate.section_reorder_inverse ('main unchanged' fails for every reorder) in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).

@@ -20,6 +20,6 @@ INPUT  bass role with a configured output limit of 1024; provider max 2048; an u
 SEES   provenance output_limits [{tokens 1024, source configured}]; provider_max when capped; step_default 400 unconfigured
 STORED the ledger reservation reserves exactly the sent limit (reservedOutputTokens)
 KILL   not applicable (mock provider, ledger in memory)
-NOT    the hidden 400 default sent although a limit is configured (planted-1374-limit-source-always-default.patch is meant to turn ac02 red; no red log yet, token wait)
+NOT    the hidden 400 default sent although a limit is configured (planted-1374-limit-source-always-default.patch turns backlog.cap_0088.ac02 red, 4 failures: 'commentary step: provenance names 1024 configured', 'tool loop: one configured limit per turn', C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-B-ctest.log; green after revert, C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log)
 TEST   backlog.cap_0088.ac02_configured_role_limit_sent
 ```

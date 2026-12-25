@@ -18,4 +18,4 @@ KILL   not applicable
 NOT    a task never continued offline: no marks
 TEST   backlog.cap_0025.ac01_mark_retained_new_part_offline_conti
 ```
-Plant: planted-1311-marks-without-switch.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-1311-marks-without-switch.patch. Red: backlog.cap_0025.ac01_mark_retained_new_part_offline_conti ('before Continue offline: no marks', 'the other task: no marks') in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. T012 stays open: PF-3 and PF-4 need US2 (T006-T009), not built. Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).

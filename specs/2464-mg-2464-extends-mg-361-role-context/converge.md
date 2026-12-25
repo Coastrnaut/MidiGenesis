@@ -24,4 +24,4 @@ NOT    a propose on A with A's token stages one candidate whose lineage names ex
 TEST   backlog.r8_191.ac02 (calls the role tools built by buildRoleClientTools, not the CLI)
 ```
 Text sent to an AI: the song_mismatch tool error is new text a model receives; it waits for owner.
-Plant: planted-2464-no-song-binding.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-2464-no-song-binding.patch. Red: backlog.r8_191.ac02 ('another song's version is refused' and 'F3: the refusal is the binding's own') in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log; ac01 stays green as expected (the plant only skips the song binding). Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).

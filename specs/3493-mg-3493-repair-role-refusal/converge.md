@@ -20,4 +20,4 @@ NOT    role "music_theorist" gets the person's result
 TEST   backlog.mg3493.ac01, backlog.mg3493.ac02 (library calls)
 ```
 Visible text: the refusal message "role R does not propose changes, so it may not repair the song" is new text of a new code; it waits for owner.
-Plant: planted-3493-any-role-repairs.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-3493-any-role-repairs.patch. Red: backlog.mg3493.ac01 (21 misses) and ac02 (planted-closed-check reported unequal) in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).

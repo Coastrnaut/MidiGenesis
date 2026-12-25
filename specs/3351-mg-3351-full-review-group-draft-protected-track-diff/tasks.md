@@ -20,7 +20,7 @@ report it to the Lead at once and fix it under this id (FR-005).
 - [X] T002 [US1] Create tests/core_standalone/protected_track_mix_check.cpp (mg_core only): song with Lead (locked, program 0, controller 7 value 100 at tick 0) and Bass (unlocked, the same); helper `stored()` = head revision id, version count, SHA-256 of the head version's serialized song.
 - [X] T003 [US1] Cases `mute`, `solo`, `program` (0 → 33), `volume_added` (controller 7 value 64 at tick 960), `volume_changed` (100 → 64) on Lead as the person (actor User, kind manual_edit): `ws.service.locked`, message contains "Lead", `stored()` unchanged; the same five on Bass accepted (version count +1 each) in tests/core_standalone/protected_track_mix_check.cpp.
 - [X] T004 [US1] Cases `mixed`, `unlock_mute_lockchange` (`ws.service.lock_change_content`), `unlock_mute_other` (`ws.service.locked`, "lock changes need kind lock_change"), `agent_mute` (actor Agent, kind agent_patch: `ws.service.locked`) in the same file.
-- [ ] T005 [US1] Planted-fault modes "mute on unlocked", "program on unlocked", "volume on unlocked", "nothing stored skipped" in the same file; register `core.protected_track_mix` in tests/workspace/CMakeLists.txt (PASS_REGULAR_EXPRESSION "protected_track_mix_check: OK").
+- [X] T005 [US1] Planted-fault modes "mute on unlocked", "program on unlocked", "volume on unlocked", "nothing stored skipped" in the same file; register `core.protected_track_mix` in tests/workspace/CMakeLists.txt (PASS_REGULAR_EXPRESSION "protected_track_mix_check: OK").
 
 ## Phase 3: User Story 2 - the plan tool keeps a locked part's sound (P1)
 
@@ -30,7 +30,7 @@ report it to the Lead at once and fix it under this id (FR-005).
 
 ## Phase 4: Polish
 
-- [ ] T007 Build `mg_core_tests` (-j 5, build token); `ctest -N -R` with the regex (7 tests, not empty); run the regex through the test token; run each `MG_PLANT` mode and record the four non-zero exits.
+- [X] T007 Build `mg_core_tests` (-j 5, build token); `ctest -N -R` with the regex (7 tests, not empty); run the regex through the test token; run each `MG_PLANT` mode and record the four non-zero exits.
 
 ## Dependencies
 

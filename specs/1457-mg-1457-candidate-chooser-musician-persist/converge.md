@@ -18,4 +18,4 @@ KILL   the failure itself is the cut: the kept drafts are the ones stored before
 NOT    salvage off: the same run returns the same error code as before
 TEST   core.candidate.salvage_plan_on_arrangement_failure
 ```
-Plant: planted-1457-salvage-ignored.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-1457-salvage-ignored.patch. Red: core.candidate.salvage_plan_on_arrangement_failure, 'orchestration failure, salvage on: a report, not an error' in C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log. Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (27 of 27, 12-25). Plants applied together in one build with the others of group 21 (disjoint files; C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A.patch).
