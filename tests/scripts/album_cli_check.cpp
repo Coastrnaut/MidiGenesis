@@ -435,6 +435,7 @@ std::vector<std::string> namesStarting(const fs::path& dir, const std::string& p
     return found;
 }
 
+#ifndef _WIN32  // used by ALB-057 only, which runs on Linux and macOS
 bool hex16After(const std::string& name, const std::string& prefix) {
     if (name.size() != prefix.size() + 16 || name.rfind(prefix, 0) != 0) {
         return false;
@@ -442,6 +443,7 @@ bool hex16After(const std::string& name, const std::string& prefix) {
     return std::all_of(name.begin() + static_cast<std::ptrdiff_t>(prefix.size()), name.end(),
                         [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
+#endif
 
 // A refusal through the real program: the error code, and every file under `watch` (the workspace copy and the target
 // included) unchanged.
