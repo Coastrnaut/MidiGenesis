@@ -72,6 +72,7 @@ src/gui/ai_connection.cpp, src/gui/ai_song_flow.cpp   the flow, the AI actions a
 src/gui/composer_session.cpp     the sentence about roles that went on offline
 src/gui/panels.h, .cpp           Test connection
 src/gui/provider_studio.h, .cpp  status check and batches
+src/ai/provider/batch_route.cpp    the refusal of a batch offer
 tests/core_standalone/shared_spend_count_check.cpp, tests/privacy_provider.cmake
 tests/gui/test_mg4735_one_count.cpp, tests/qt/CMakeLists.txt
 docs/guides/ai-composer.md

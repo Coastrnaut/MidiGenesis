@@ -45,7 +45,8 @@ outlives runs and connections and ends with the window (spec, Clarifications).
 
 **Decision**: `SpendCount::holdBatch` looks and holds a batch's estimate in one step before `BatchSender::send`; `setBatches` puts what became of it in its place.
 **Rationale**: `BatchSender` keeps records that outlive the window and must keep its own ledger. **Alternative**: only read the count before a batch. Then other pages
-would not see an open batch, and two sends could pass on the same rest.
+would not see an open batch, and two sends could pass on the same rest. An offer that a limit refuses
+uses the same sentence: `decideBatchRoute` takes it from `limitReachedText` when the limits name their page, and keeps its own words otherwise.
 
 ## R6. The sentence and the offline roles
 
@@ -59,3 +60,11 @@ six places would drift apart.
 - MG-4287 introduced the composer session's own count, MG-4280 that of Generate > Compose; the window's count replaces both. Their tests must stay green unchanged.
 - MG-4354: the decisions are in the spec's table "When MG-4354 joins".
 - `fix/g19-ci-reds` changes `spendPeriod()` (e7744f2e45, merged here with 34a0820e4a). Nothing here changes it.
+
+## R8. `ProviderBudgetLedger::renewSession` (MG-494)
+
+It lets a person open a new budget period in a song's record, with limits of its own. The studio never calls it. **Decision**: this feature does not call it either.
+**Rationale**: the limits are not in the song's record (R2), and the studio opens a new period by itself for every window, without limits. A renewal there would change
+nothing that stops a request. What a person could want is a button "start a new count" for the window. That is a new word and a new way past a limit, so it is a feature
+of its own and the owner's to ask for; it would replace the window's count and not use this function. **Alternative**: remove the function. It is the contract of a passed
+feature with its own tests, so that needs a feature too. It stays, is named in the report as not used by the studio, and the guide no longer promises an "explicit renewal".
