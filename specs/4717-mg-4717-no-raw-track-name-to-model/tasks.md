@@ -48,15 +48,27 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 ## Phase 5b: User Story 4 - A shared name never carries a fragment of a private word (P1, lead addition)
 
-- [ ] T020 [US4] Test first: in tests/core (privacy area, beside the existing sanitizeRequest tests), a 70-byte track name with
-  "Rosalind" starting at byte 60, sharing on, personal terms {"Rosalind"}; and a listed secret across byte 64; send a request
-  naming the sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert no prefix of 3+
-  characters of the term or secret in the outbound bytes; a reply naming the safe form maps back to the song's name; a name of
-  at most 64 bytes is unchanged
-- [ ] T021 [US4] Add a word-boundary cut helper beside `cutBetweenLetters` in include/midigenesis/core/text.h:143 and use it in
-  src/ai/consent/sent_names.cpp:19-22 and :26-30
-- [ ] T022 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404) and `PrivacyFilteredProvider::send` (:440-452), with
-  `shareTrackNames` on, replace each default sent name by its policy-first safe form and map it back in the reply (plan Design 7)
+**Goal**: FR-011, SC-005 (plan Design 7: policy-first safe form, only for cut names; no word-boundary cut).
+**Independent test**: planted 70-byte names through `SongScopedProvider` + `PrivacyFilteredProvider`, outbound bytes captured.
+
+- [ ] T020 [US4] Test first: in tests/core (privacy area, beside the existing sanitizeRequest tests), sharing on: (a) a 70-byte
+  track name with "Rosalind" starting at byte 60, personal terms {"Rosalind"}; (b) a listed secret across byte 64; send a request
+  naming the default sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert 0
+  fragments (whole words, case-insensitive, that are prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
+  and JSON-escaped; a reply naming the safe form maps back to the song's name (1 of 1); (c) a name of at most 64 bytes and (d) a
+  70-byte name with no listed term or secret give the same outbound bytes as today (cut between letters, `#<id>` ending kept;
+  SC-003); (e) two cut names whose safe forms collide: the second gets the next ` #n` ending, never the default form; it fails
+  before T021-T022
+- [ ] T021 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404), with `shareTrackNames` on, build for each track of
+  `req.songTracks` whose default sent name was cut the pair (default sent name, safe sent name): safe = `redactText` of the
+  one-line name with the person's policy first, then today's cut (`text::cutBetweenLetters` to `kMaxNameBytes`, then to
+  `kMaxSentTrackNameBytes` less the ending, keeping the default form's ` #id` ending, src/ai/consent/sent_names.cpp:26-30); keep
+  a pair only where safe differs from default; a safe form equal to another track's sent or safe form gets the next ` #n`
+  ending. src/ai/consent/sent_names.cpp and include/midigenesis/core/text.h are NOT changed (plan Design 7, reviewer 2026-12-25)
+- [ ] T022 [US4] In src/ai/consent/privacy.cpp, replace each default form by its safe form before the redaction pass (same
+  one-pass rule as `replaceTrackNames`, JSON-escaped forms included) and map the safe form back to the song's name in
+  `PrivacyFilteredProvider::send` (:440-452) through the shared alias in `songTrackAliases` (:304-316); a route that sends sent
+  names without `SongScopedProvider` gets no safe form and is listed by T013 as a proposed follow-up
 
 ## Phase 6: Polish and cross-cutting
 
@@ -69,14 +81,15 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 ## Dependencies
 
 - T001 → T002-T005 → US1 (T006-T011) → US2 (T012 needs T002-T004 only, may run beside US1 after Phase 2)
-- US4 (T020-T022) is independent of US1-US3 (different files) and may run beside them
+- US4 (T020-T022) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
 
 ## Parallel examples
 
 - After Phase 2: T012 [US2] and T013 [US3] beside T006-T011.
+- US4: T020-T022 (privacy.cpp, tests/core) beside US1 (orchestration files).
 
 ## Implementation strategy
 
-MVP = US1 (the leak on the live route). US2 adds the marked-song guard test; US3 closes the class.
+MVP = US1 (the leak on the live route). US2 adds the marked-song guard test; US3 closes the class; US4 closes the cut-fragment leak when names are shared.
