@@ -346,3 +346,10 @@ Under the decision rule set before this draft: copies v3 catches that v4e misses
 (V15, V16, V30). v4e does not have fewer false fails, so v3 stays the rule for RP-373. The v4 cases (V01-V32) are kept as v3's
 known limits, and the result holds under every alternative reading in section 17. The redrafting ends here. A second reader
 checks the counts blind; if they agree, this decision is final and recorded in the ledger.
+
+## Final decision (2026-12-24, EST)
+
+A second reader worked all 84 rows (C01-C52, V01-V32) and agrees on every value: copies v3 catches that v4e misses = 0; false
+fails v3 2 (1 under the wider V19 reading), v4e 3 (4 with V32). v4e never has fewer, so v3 stays the copy-screen rule for RP-373
+and the v4 cases V01-V32 are its documented known limits (notably V16 and V25 false fails, and V23, a near copy both rules miss).
+Not fully blind for V21-V32, whose constructions came from the drafts; the decision holds under every reading checked.
