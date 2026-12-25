@@ -142,6 +142,10 @@ void planted() {
     const auto w = planted12();
     const RunTimeline real = runTimeline(w);
     check(timelineHolds(real, w), "the real timeline holds");
+    if (!real.cascade || real.entries.size() < 3) {  // the planted timelines below change the real cascade and entries 1-3
+        check(false, "the real timeline has a cascade and at least 3 entries");
+        return;
+    }
     RunTimeline p1 = real;
     p1.entries.erase(p1.entries.begin());
     check(!timelineHolds(p1, w), "planted: entry 3 removed is rejected");
