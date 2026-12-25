@@ -392,7 +392,7 @@ mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, 
     if (e.code == "io.exists") return taken();
     if (e.code == "io.folder_flush") {  // it has its name, but the caller is told that it was not saved
         fs::remove(target, ec);
-        return mg::Status::fail("io.write", withSystem("cannot flush the folder of '" + where + "'", e.message));
+        return mg::Status::fail("io.write", "cannot flush the folder of '" + where + "'; the file was removed again");
     }
     if (written != 0 || options.failAt == SaveStep::Replace) return placed;
     return mg::Status::fail(e.code == "io.flush" ? "io.write" : e.code, withSystem("cannot save '" + where + "'", e.message));
