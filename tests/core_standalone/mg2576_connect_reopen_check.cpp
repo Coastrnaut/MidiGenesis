@@ -80,6 +80,13 @@ int reopenMode() {
     check(declined.model == "claude-opus-old", "decline keeps the saved model");
     const NextStepModel held = nextStepModel(declined);
     check(!held.allowed && held.reason == kSavedModelRetired, "decline holds the next step with connect.saved_model_retired");
+    check(held.message == "The saved Claude model claude-opus-old is retired. Nothing was sent. Connect again to choose a model.",
+          "hold text is the existing no-offer announcement");
+    // The kept list survives the settings round trip (providers/claude/keptModelList).
+    const auto back = keptModelsFromJson(Json::parse(keptModelsToJson(s.keptModels).dump()).value());
+    check(back.size() == s.keptModels.size() && back[3].id == "claude-opus-old" && back[3].lifecycle == "retired" &&
+              selectNewestOpus(back).model.id == "claude-opus-new",
+          "kept list JSON round trip");
     // Pin flag kept as it was.
     SavedConnection pinned = s;
     pinned.pinned = true;
