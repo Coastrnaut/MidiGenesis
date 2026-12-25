@@ -1,0 +1,48 @@
+---
+description: "Task list for MG-4759: plan and project are replaced together or not at all"
+---
+
+# Tasks: A patch or fill replaces the plan and the project together, or neither
+
+**Input**: `specs/4759-mg-4759-plan-and-project-together/` (spec.md, plan.md, research.md, data-model.md, contracts/pair-writing.md)
+
+**Tests**: required. Plants are patches in `C:/GIT/MidiGenesis-tmp/w-4754/` and are never committed.
+
+## Phase 1: Setup
+
+- [ ] T001 Use `writeFilesTogether` and `outputClash` from `include/midigenesis/core/output_files.h` (MG-4754 T001..T003)
+
+## Phase 2: Foundational
+
+- [ ] T002 In `tests/core/util/output_files_check.cpp`, inject a failure at the second file of a plan and project pair and a failed putting back: old bytes, or a message that names each file's state and the kept copy
+
+## Phase 3: User Story 1 - a failed write leaves the old pair (P1, MVP)
+
+**Goal**: FR-001..FR-003, FR-006. **Independent test**: `ctest -R cli.mgl_pair_together`
+
+- [ ] T003 [US1] Real-binary test `tests/cli/mgl_pair_together.cmake`: patch and fill in place with a project output that cannot be written; exit 3, the plan's old bytes, "no file was changed"; a new plan name does not appear; success leaves no working file
+- [ ] T004 [US1] Write the pair in `cmdPatch` and `cmdFill` of `src/cli/mgl_cli.cpp` through one shared `writePair`
+
+## Phase 4: User Story 2 - outputs and inputs are not mixed up (P2)
+
+**Goal**: FR-004, FR-005. **Independent test**: `ctest -R cli.mgl_pair_together`
+
+- [ ] T005 [US2] Extend `tests/cli/mgl_pair_together.cmake`: every refused pairing exits 2 with nothing written; editing in place exits 0
+- [ ] T006 [US2] Refuse the pairings in `src/cli/mgl_cli.cpp` before anything is read
+
+## Phase 5: Polish
+
+- [ ] T007 [P] Say in `docs/mgl/README.md` that both files are replaced together or not at all
+- [ ] T008 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4759-*.patch`: today's order (US1 red), no name check (US2 red); then the MGL area tests
+
+## Dependencies
+
+T001 → T002, T004, T006. T005 extends T003's script.
+
+## Parallel example
+
+T007 can be written beside any other task.
+
+## Implementation strategy
+
+US1 is the MVP; US2 adds the name check.
