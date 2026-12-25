@@ -61,3 +61,7 @@ MVP: US1 + US2 (AC-1). US3 (AC-2) is a test addition.
 ## Phase 8: Convergence
 
 - [ ] T011 Reach interveningChange, reapplyPreview and reapplyGesture from a product entry point (the studio piano-roll stale-gesture notice with Reapply, or a CLI/MCP command) with a registered tier_gate test that drives that entry point, or bind the proposed split id named in spec Scope and record it in the ledger notes, per FR-001/FR-002/FR-003/FR-004 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T011 stays open: interveningChange, reapplyPreview and reapplyGesture have no product entry point; the alternative (bind the split id in the ledger notes) is the lead's ledger step.
