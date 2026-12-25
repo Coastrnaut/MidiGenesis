@@ -201,3 +201,17 @@ foreach(_never_cut IN ITEMS whole refused verbs budgets later records)
     add_test(NAME core.never_cut.${_never_cut} COMMAND mg_core_tests never_cut_check ${_never_cut})
     set_tests_properties(core.never_cut.${_never_cut} PROPERTIES PASS_REGULAR_EXPRESSION "never_cut_check ${_never_cut}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1368 (CAP-0082): prompt caching marks the stable song-context turn, never the turns a tool conversation adds (ac01,
+# Qt body test), and each Claude call made with caching on records what was marked (ac01_record, Qt-free). Scripted
+# providers only; nothing is sent.
+mg_test_program(mg_core_tests mg1368_cache_record_check ai/privacy/mg1368_cache_record_check.cpp)
+target_link_libraries(mg1368_cache_record_check PRIVATE mg_core)
+mg_apply_flags(mg1368_cache_record_check)
+add_test(NAME backlog.cap_0082.ac01_record COMMAND mg_core_tests mg1368_cache_record_check)
+set_tests_properties(backlog.cap_0082.ac01_record PROPERTIES PASS_REGULAR_EXPRESSION "mg1368_cache_record_check: OK" TIMEOUT 300)
+if(MIDIGENESIS_BUILD_QT)
+    add_test(NAME backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach COMMAND mg_qt_tests test_mg1368_stable_context_body)
+    set_tests_properties(backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

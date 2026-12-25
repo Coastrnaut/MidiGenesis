@@ -65,6 +65,9 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
     }
     req = toolLoopRequest(std::move(req), tools);
+    // MG-1368: the turns given are the song context; everything the conversation adds comes after it. A caller's own
+    // declaration is kept.
+    if (!req.stableContextTurn && !req.turns.empty()) req.stableContextTurn = req.turns.size() - 1;
     if (req.outputSchema) {
         const auto rep = checkProviderSchema(*req.outputSchema);
         optional += rep.optionalParameters;

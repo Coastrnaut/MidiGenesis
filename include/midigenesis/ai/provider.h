@@ -108,6 +108,10 @@ struct StructuredRequest {
     // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
     // it. Hashed only when true.
     bool cachePrefix = false;
+    // MG-1368: the last turn whose content stays the same across the calls of one conversation (the song context). With
+    // cachePrefix the Claude adapter also marks that turn's last block as a cache breakpoint; no later turn is marked.
+    // Unset: MG-1330's marking. Never serialised; hashed ("stable_turn") only when cachePrefix is true.
+    std::optional<std::size_t> stableContextTurn;
     // MG-4036: the opened song this request carries material of (origin and identity), set by the way that builds it
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.

@@ -100,6 +100,23 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
                                        {"input", toQJson(c.input)}});
         messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
     }
+    // MG-1368: with caching on and a declared song-context turn, that turn's last block is a cache breakpoint too (a text,
+    // tool_result or tool_use block; a thinking block is never marked). No later turn is marked.
+    if (req.cachePrefix && req.stableContextTurn && *req.stableContextTurn < static_cast<std::size_t>(messages.size())) {
+        const auto n = static_cast<qsizetype>(*req.stableContextTurn);
+        QJsonObject msg = messages[n].toObject();
+        QJsonArray content = msg["content"].toArray();
+        if (!content.isEmpty()) {
+            QJsonObject last = content.last().toObject();
+            const QString type = last["type"].toString();
+            if (type == "text" || type == "tool_result" || type == "tool_use") {
+                last["cache_control"] = QJsonObject{{"type", "ephemeral"}};
+                content[content.size() - 1] = last;
+                msg["content"] = content;
+                messages[n] = msg;
+            }
+        }
+    }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
     // MG-1330: with cachePrefix the stable prefix (system, tools) carries an ephemeral cache breakpoint; without it the
     // body keeps its earlier bytes.
