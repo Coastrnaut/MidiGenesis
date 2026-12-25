@@ -174,8 +174,27 @@ Set-Content -Path "$d/done" -Value '' -Encoding ascii
         find_program(MG_KAW_POWERSHELL NAMES powershell HINTS "$ENV{SystemRoot}/System32/WindowsPowerShell/v1.0" REQUIRED)
         set(launcher "${MG_KAW_POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${K_WORK}/launch.ps1" "${K_WORK}")
     else()
-        set(script [=[d="$1"; cd "$2" || exit 4; shift 2; n=0; while [ ! -e "$d/ready" ]; do sleep 0.005; n=$((n+1)); [ $n -gt 6000 ] && exit 3; done
-"$@" >"$d/out" 2>"$d/err" & p=$!; echo $p > "$d/pid.tmp"; mv "$d/pid.tmp" "$d/pid"; wait $p; echo $? > "$d/exit"; : > "$d/done"]=])
+        # One command per line: a semicolon would split the script into several arguments (a CMake list).
+        set(script [=[d="$1"
+cd "$2" || exit 4
+shift 2
+n=0
+while [ ! -e "$d/ready" ]
+do
+  sleep 0.005
+  n=$((n+1))
+  if [ $n -gt 6000 ]
+  then
+    exit 3
+  fi
+done
+"$@" >"$d/out" 2>"$d/err" &
+p=$!
+echo $p > "$d/pid.tmp"
+mv "$d/pid.tmp" "$d/pid"
+wait $p
+echo $? > "$d/exit"
+: > "$d/done"]=])
         set(launcher /bin/sh -c "${script}" sh "${K_WORK}" "${K_CWD}" ${K_COMMAND})
     endif()
     execute_process(COMMAND ${launcher}
