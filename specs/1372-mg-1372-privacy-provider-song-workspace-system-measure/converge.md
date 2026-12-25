@@ -1,6 +1,6 @@
 # Converge MG-1372
 Date: 2026-12-24 · Branch: feat/group-21-roles (slot-8) · Outcome: built, own tests green in the slot; reach gap below
-Test log: C:/GIT/MidiGenesis-tmp/slot8-g21/t2.log (slot build, Release). Built together with MG-1374 (same role.cpp lines).
+Test log: C:/GIT/MidiGenesis-tmp/slot8-g21/t3.log (after the integ/rolling merge 635d5b5629; 132 of 133 passed, the failure is MG-2464 ac01) (slot build, Release). Built together with MG-1374 (same role.cpp lines).
 
 | ID | Entry-point caller (file:line chain) | Test | Gap |
 |----|----|----|----|

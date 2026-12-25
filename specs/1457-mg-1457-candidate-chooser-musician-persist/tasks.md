@@ -33,7 +33,7 @@ description: "Task list for MG-1457 Keep valid work when a later step fails (AC-
 
 ## Phase 4: Polish
 
-- [ ] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
+- [X] T008 Run the feature regex through the test token; `core.full_song_standalone` passes unchanged
 - [X] T009 Splits B (AC-1, studio window), C (AC-2, studio window, after MG-2013 AC-1) and D (AC-4, core + studio window) are proposed in spec.md for the lead to allocate; not in this feature
 
 ## Dependencies

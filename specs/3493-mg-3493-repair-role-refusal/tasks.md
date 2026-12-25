@@ -27,7 +27,7 @@ Planted: `planted-open-check` (ac01), `planted-closed-check` (ac02).
 
 ## Phase 5: Polish
 
-- [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md); `core.findings_repair` must pass unchanged
+- [X] T007 Run the feature and regression regexes through the test pool (quickstart.md); `core.findings_repair` must pass unchanged
 
 Note: the expected tables of T004/T005 are written out in the test on purpose (an oracle independent of the role
 contracts); a later change to a role's `proposesChanges` must update them in the same change.

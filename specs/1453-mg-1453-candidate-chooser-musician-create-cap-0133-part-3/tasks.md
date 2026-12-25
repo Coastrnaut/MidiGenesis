@@ -35,7 +35,7 @@ description: "Task list for MG-1453 Section reorder candidate"
 ## Phase 4: Polish
 
 - [ ] T010 Honesty-reasons and core-step-dropped rows if needed; interface index if the new `cand.reorder.*` codes are indexed
-- [ ] T011 Run the feature regex through the test token
+- [X] T011 Run the feature regex through the test token
 
 ## Dependencies
 

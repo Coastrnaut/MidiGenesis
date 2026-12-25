@@ -1,5 +1,5 @@
 # Converge MG-3034
-Date: 2026-12-24 · Branch: feat/group-21-roles (slot-8) · Outcome: built; results in the test log
+Date: 2026-12-24 · Branch: feat/group-21-roles (slot-8) · Outcome: built; 4 tests green in t3.log (slot8-g21)
 Ruling (lead): only Merged windows are accepted; Analysis windows are not.
 
 | ID | Entry-point caller | Test | Gap |

@@ -1,6 +1,6 @@
 # Converge MG-1374
 Date: 2026-12-24 · Branch: feat/group-21-roles (slot-8) · Outcome: part (US1 and US2 built and green; US3 not built)
-Test log: C:/GIT/MidiGenesis-tmp/slot8-g21/t2.log.
+Test log: C:/GIT/MidiGenesis-tmp/slot8-g21/t3.log (after the integ/rolling merge 635d5b5629; 132 of 133 passed, the failure is MG-2464 ac01).
 
 | ID | Entry-point caller (file:line chain) | Test | Gap |
 |----|----|----|----|
