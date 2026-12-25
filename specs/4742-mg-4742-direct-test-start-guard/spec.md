@@ -19,6 +19,21 @@ not see a second list, `ENVIRONMENT_MODIFICATION`, with which a test could remov
 
 The test programs live in three test runners: `mg_core_tests`, `mg_qt_tests` and `mg_studio_tests`.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No one was asked; each answer is a documented default that can be changed later.
+
+- Q: A person set the variable to something themselves. Is that kept? → A: Only `0` (off) and `1` (on) are kept. Every other value
+  is read as "on", because the product reads anything but `1` as "off" and a misspelling would drop the guard unseen (FR-002, FR-003).
+- Q: Do the two direct steps of the Windows workflow each get the setting, or the whole workflow? → A: The whole workflow, in all
+  three files. That covers both steps, the direct starts in the Linux and macOS files, and any step added later (FR-005).
+- Q: Is a harmless operation in the second list, such as `MG_NO_LIVE_CALLS=set:1`, allowed? → A: No. One rule without exceptions is
+  easier to check, and no test needs it (FR-006).
+- Q: Are test programs outside the three runners changed? → A: No, they are listed. They are stand-ins and tests of the evidence
+  tools; a later feature can add the guard if the list shows a need (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Running a test by hand is safe (Priority: P1)
