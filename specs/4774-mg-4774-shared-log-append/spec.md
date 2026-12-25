@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-4774: two programs that add a line to the same shared log at once both keep their line, whole. A durable append always lands at the current end of the file; one shared step locks the log, starts on a fresh line when the last line was cut off, runs an optional check and appends, all under one lock. Send confirmations, refusal, outcome and call lines and the revision journal use it. Bytes of a normal line, durability, error codes and injected faults stay the same; a person's existing record is never repaired." Source: findings H4 and H6 of the research sweep of 2026-12-25; the lead confirmed H4 in the code.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: reversible defaults recorded by the build agent, not owner approvals.
+
+- Q: Does a writer wait for another program or refuse at once? → A: It waits up to 10 seconds, the limit the AI call log already has, then refuses with nothing written (FR-004).
+- Q: What happens to a failed confirmation line? → A: As today: the send does not start and the person is told that nothing was sent. A failed outcome or refusal line stays without a message, as today.
+- Q: Is a half line cut off after a failed write? → A: No. It stays as evidence and the next line starts on a fresh line (FR-010). Only chained records cut (MG-4757).
+- Q: Which small parts of H6 and H7 belong here? → A: The revision journal and the corrections, because they only call the shared step. The rest is listed under Assumptions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The studio keeps small logs with one line per event: a person's "yes, I may send this imported song", a refused send, the outcome of an AI action, a change of a selected version.
@@ -82,6 +93,7 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 - **FR-009**: The bytes of a normal line MUST be the same as before this feature.
 - **FR-010**: A half line that is already in a log MUST NOT be changed, removed or repaired.
 - **FR-011**: The one-correction-per-title check MUST be made under the lock that also covers the line.
+- **FR-012**: When a confirmation line can't be written, the send MUST NOT start and the person is told so, as today.
 
 ### Key Entities
 
