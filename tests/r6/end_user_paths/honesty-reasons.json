@@ -1644,6 +1644,11 @@
         "mg_evidence_spend_reconcile_test.exe"
       ],
       "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
+    },
+    {
+      "id": "whole-song-crossing-mg1327",
+      "match": "backlog\\.cap_0041\\.ac01_whole_song_hatching_crossing_notes",
+      "reason": "MG-1327 whole-song bench with proposal hatching and notes that start off screen (program whole_song_crossing_check on mg_core_tests). Qt-free bench with an independent geometric reference and a start-only culling plant that must fail: each failed check prints FAIL and the program returns 1 after 'whole_song_crossing_check: FAIL <n>'; the OK line is printed only when both timing rows were measured, all 17 views drew every reference note and mark, every window held a crossing note and the plant was caught with bench.missing_crossing."
     }
   ]
 }

@@ -157,6 +157,7 @@ backlog.cap_0039.ac04_capture_used_once	same test, same sources, runs in test-re
 backlog.cap_0040.ac01_job_interval_contains_provider	same test, same sources, runs in test-release	yes
 backlog.cap_0040.ac02_provider_source_distinct_when_unavailable	same test, same sources, runs in test-release	yes
 backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider	same test, same sources, runs in test-release	yes
+backlog.cap_0041.ac01_whole_song_hatching_crossing_notes	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac03_run_final_secret_sweep_file_count	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac04_run_final_secret_sweep_one_command	same test, same sources, runs in test-release	yes
 backlog.cap_0043.us4_batch_answer_other_model	same test, same sources, runs in test-release	yes

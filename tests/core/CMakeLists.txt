@@ -2615,6 +2615,14 @@ add_test(NAME backlog.cap_0010.ac02_stress_scene_p95 COMMAND mg_core_tests whole
 set_tests_properties(backlog.cap_0010.ac02_stress_scene_p95 PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 add_test(NAME backlog.cap_0010.ac03_forced_raster_click_identity COMMAND mg_core_tests whole_song_bench_check ac03)
 set_tests_properties(backlog.cap_0010.ac03_forced_raster_click_identity PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-1327: the whole-song bench with the proposal hatching timed present and absent, and notes and marks that start
+# off screen checked against a plain geometric reference in 16 scrolled windows; start-only culling plant (Qt-free).
+# RUN_SERIAL: it times raster frames of the 100,000-note song.
+mg_test_program(mg_core_tests whole_song_crossing_check core_standalone/whole_song_crossing_check.cpp)
+target_link_libraries(whole_song_crossing_check PRIVATE mg_core)
+mg_apply_flags(whole_song_crossing_check)
+add_test(NAME backlog.cap_0041.ac01_whole_song_hatching_crossing_notes COMMAND mg_core_tests whole_song_crossing_check)
+set_tests_properties(backlog.cap_0041.ac01_whole_song_hatching_crossing_notes PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_crossing_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
 # and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
 mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)
