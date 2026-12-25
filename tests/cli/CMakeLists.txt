@@ -2112,6 +2112,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_song_cli)
     add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
     set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-1294 (CAP-0008 AC-1): `studio snapshot` in the workspace host realises an MGL score and a workspace song to SMF with zero
+    # provider contacts while a fake key, a grant and a stand-in on 127.0.0.1 exist; two planted sending routes must be caught.
+    mg_test_program(mg_qt_tests realise_offline_check cli/studio/export/realise_offline_check.cpp)
+    target_link_libraries(realise_offline_check PRIVATE mg_core mg_ws_cli Qt6::Core Qt6::Network)
+    mg_apply_flags(realise_offline_check)
+    add_test(NAME backlog.cap_0008.ac01_realise_score_offline_without_provid COMMAND mg_qt_tests realise_offline_check "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/realise_offline")
+    set_tests_properties(backlog.cap_0008.ac01_realise_score_offline_without_provid PROPERTIES PASS_REGULAR_EXPRESSION "realise_offline_check: OK"
+        RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT "${_mg_script_env};MG_NO_LIVE_CALLS=1")
     # MG-2470 cli.ws_take_history: `midigenesis_ws take-history` on a real song folder with a request of three takes.
     mg_test_program(mg_qt_tests ws_take_history_check cli/ws_take_history_check.cpp)
     target_link_libraries(ws_take_history_check PRIVATE mg_core mg_ws_cli Qt6::Core)

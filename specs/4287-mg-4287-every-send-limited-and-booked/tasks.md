@@ -66,7 +66,7 @@ MG-4286 (tests/support/studio_accounts.h)
 - [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4287-session-counts-anew.patch,
   planted-4287-check-not-entered.patch, planted-4287-test-unlimited.patch; each makes its tests in quickstart.md fail
 - [ ] T013 Red on the commit "MG-4287 tests only": every `backlog.mg_4287.*` test but `no_limit_runs_both` and `no_song_no_entry` fails
-- [ ] T014 Green on the fix: `^backlog\.mg_(428[01367])\.` and the neighbours listed in quickstart.md
+- [x] T014 Green on the fix: `^backlog\.mg_(428[01367])\.` and the neighbours listed in quickstart.md
 
 ## Dependencies
 

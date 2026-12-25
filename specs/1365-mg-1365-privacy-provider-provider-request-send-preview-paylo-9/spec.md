@@ -18,20 +18,26 @@
 
 - Q: Does the interpreter request still carry the whole sentence? → A: yes; the model needs it, and changing the request text would change stored runs. The local reading runs first and the log line records its share; the request text is unchanged.
 - Q: Where does a role task's output budget come from? → A: a new role-task option (output budget in tokens, minimum for a tool call default 128), off by default, so requests stay byte-identical unless it is set.
-- Q: Where is the proxy option stored? → A: with the provider's connection settings, default off; settings stored before this feature read as off.
+- Q: Where is the proxy option stored? → A: Superseded 2026-12-24 (lead ruling for research R161): no proxy option is built; the
+  passed rule of FR-001 stands and any per-provider proxy option waits for the owner.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - No proxy can carry a request off the allowlist (Priority: P1)
+### User Story 1 - A request to this computer or an approved LAN server never goes through a proxy (Priority: P1)
 
-A person's computer has HTTPS_PROXY set to a host that is not approved. A request to an approved provider goes straight to that provider, or is refused. It never goes through the proxy. Someone who needs a corporate proxy can turn on "use this computer's proxy" for one approved provider, and that choice is announced and recorded.
+Reworded 2026-12-24 under the lead's ruling for research R161: the passed rule stands (MG-1196, MG-4072). A person's computer
+has HTTPS_PROXY set. A request to a model on this computer or to an approved local-network server goes straight to that
+endpoint and never through the proxy. A request to an approved remote provider keeps this computer's proxy settings, as today.
+A per-provider "no proxy" option for remote providers is not built; it waits for the owner.
 
-**Independent Test**: the proxy choice for planted admitted-remote decisions is "none" without the option and "this computer's proxy" with it; end to end on 127.0.0.1, with HTTPS_PROXY pointing at a fake proxy, the proxy sees 0 connections. A 302 to an unlisted host is still refused. (No real remote endpoint is contacted; the test has no certificates for one.)
+**Independent Test**: the proxy choice for planted loopback and approved-LAN decisions is "none"; end to end on 127.0.0.1, with
+HTTPS_PROXY and HTTP_PROXY pointing at a fake proxy, the proxy sees 0 connections. A 302 to an unlisted host is still refused.
+(No real remote endpoint is contacted.)
 
 **Acceptance Scenarios**:
 
-1. **Given** a proxy variable set and the option off, **When** a request is sent, **Then** the proxy gets no connection.
-2. **Given** the option on for that provider, **When** a request is sent, **Then** the proxy is used and the call record says so.
+1. **Given** a proxy variable set, **When** a request goes to a loopback or approved-LAN endpoint, **Then** the proxy gets no connection.
+2. **Given** an approved remote provider, **When** a request is sent, **Then** this computer's proxy settings apply as today (unchanged).
 3. **Given** a redirect, **When** it arrives, **Then** it is not followed (existing).
 
 ---
@@ -65,16 +71,17 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 ### Edge Cases
 
 - A proxy set for loopback only: unchanged (never used).
-- A provider approved without the proxy option and a network that needs a proxy: the request fails as a connection failure, with a message that names the option, and nothing is silently retried through the proxy.
 - A sentence over 4000 characters: refused as today.
 - A reply that does not report usage: tools are withheld from then on (MG-1954 rule).
-- Stored settings without the proxy option read as "off".
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Requests to an approved remote provider MUST NOT use a system or environment proxy unless the person turned on the per-provider proxy option. Turning it on is announced and recorded on each call.
+- **FR-001**: The passed proxy rule stands (src/qt/llm.cpp:397-399, src/qt/netpolicy.cpp `requestGoesDirect`; MG-1196, MG-4072): a request to
+  this computer or to an approved LAN server goes to the admitted endpoint itself, never through a system, environment or
+  application proxy; a request to an approved remote host keeps the proxy settings of this computer. No per-provider "no
+  proxy" option is built: it is parked as an owner item (lead ruling 2026-12-24 for research R161).
 - **FR-002**: Redirects MUST stay refused (existing).
 - **FR-003**: Before a brief send, the sentence MUST be read locally. One log line with the explicit field count, the total field count, the sentence length and the share MUST be written before the send. A send without that line is refused.
 - **FR-004**: When the role-task output budget option is set, studio role tasks MUST run with that output budget and a minimum for a tool call (default 128). Request limits MUST NOT exceed what is left, and no truncated tool call MAY run.
@@ -82,12 +89,14 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 
 ### Key Entities
 
-- **Per-provider proxy option**: off by default; when on, the call record names it.
+- **Per-provider proxy option**: not built; parked as an owner item (FR-001).
 - **Local-share log line**: explicit fields, total fields, sentence length, share; no words.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For every planted admitted-remote decision with the option off, the proxy chosen is none (1 of 1), and the loopback fake proxy sees 0 connections.
+- **SC-001**: For a planted loopback decision and a planted approved-LAN decision the proxy chosen is none (2 of 2), and a
+  loopback fake proxy named by HTTPS_PROXY and HTTP_PROXY sees 0 connections for a request to a loopback provider; an approved
+  remote decision keeps the system proxy (the passed rule, unchanged).
 - **SC-002**: 1 local-share line per brief send. The planted unlogged send is refused.
 - **SC-003**: 0 requests over the remaining budget, and 0 truncated tool calls run.
 

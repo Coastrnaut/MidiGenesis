@@ -58,8 +58,9 @@ approvals.
 - Q: Could the realise operation start a child process that contacts a provider outside the counted process? → A: Not
   today: the studio command host has no process-start hook and the snapshot path starts no process. The check stays
   in-process; a planted child-process route is out of scope (it would need a process-start counter, a separate id).
-- Q: Does the egress probe also guard the MCP route? → A: No; the MCP host links only the Qt-free MCP library, which the
-  configure-time architecture guard keeps network-free.
+- Q: Does the egress probe also guard the MCP route? → A: No. The MCP host links the workspace's Qt library
+  (mg_workspace_qt: Qt Core and Qt Sql) but no network library, so it has no transport to count (reason reworded
+  2026-12-24 under the lead's ruling for research R161; the earlier answer said it links only the Qt-free MCP library).
 
 ## User Scenarios & Testing *(mandatory)*
 

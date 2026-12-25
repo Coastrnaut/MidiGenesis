@@ -299,6 +299,20 @@ R cmdRoleRun(Invocation& inv) {
         maxTurns = static_cast<int>(inv.params["max_turns"].asInt());
         if (maxTurns < kMinMaxTurns || maxTurns > kMaxMaxTurns) return R::fail("studio.usage.max_turns", "--max-turns must be an integer from 2 to 8");
     }
+    // MG-1365 FR-004: an output budget for the whole role run (0 = off, as before) and the smallest budget a tool call needs.
+    long long outputBudget = 0, minToolTokens = 128;
+    if (inv.params.contains("output_budget")) {
+        const Json& v = inv.params["output_budget"];
+        if (!v.isInt() || v.asInt() < 0 || v.asInt() > 65536)
+            return R::fail("studio.usage.output_budget", "--output-budget must be 0 or an integer from 1 to 65536; nothing was sent");
+        outputBudget = v.asInt();
+    }
+    if (inv.params.contains("min_tool_tokens")) {
+        const Json& v = inv.params["min_tool_tokens"];
+        if (!v.isInt() || v.asInt() < 1 || v.asInt() > 65536)
+            return R::fail("studio.usage.min_tool_tokens", "--min-tool-tokens must be an integer from 1 to 65536; nothing was sent");
+        minToolTokens = v.asInt();
+    }
 
     // MG-1227: content scope (default literal notes, as before); refused before anything is built or sent.
     orch::ContentScope scope = orch::ContentScope::LiteralNotes;
@@ -380,6 +394,10 @@ R cmdRoleRun(Invocation& inv) {
     opts.maxIterations = maxTurns;
     opts.correlationId = "studio-role-run";
     opts.finalTurnWithoutTools = true;  // MG-1101 (lead decision): studio role tasks answer once without tools at the limit
+    if (outputBudget > 0) {  // MG-1365 FR-004: every request's limit is capped to what is left; tools withheld below the minimum
+        opts.outputBudgetTokens = outputBudget;
+        opts.minToolCallTokens = minToolTokens;
+    }
     std::vector<std::string> attempts;
     ai::ToolLoopResult loop;
     if (session.empty()) {
@@ -554,6 +572,8 @@ void addRoleCommands(Registry& r) {
                    "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mock:<mock script> or replay:<session audit>; required (offline is the default)"},
                    "events": {"type": "boolean", "description": "print each tool-loop event as one JSON line on standard error"},
                    "max_turns": {"type": "integer", "minimum": 2, "maximum": 8, "description": "provider calls in the tool loop (default 4)"},
+                   "output_budget": {"type": "integer", "minimum": 0, "maximum": 65536, "description": "output tokens for the whole role run (0 = no budget, the default); each request asks for at most what is left"},
+                   "min_tool_tokens": {"type": "integer", "minimum": 1, "maximum": 65536, "description": "with --output-budget: below this many output tokens left, the request goes without tools (default 128)"},
                    "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session to charge every provider call to (it must exist, else exit 9)"},
                    "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the branch the role's tools read (default main); an unknown branch is refused before any provider call (studio.usage.role_branch, 2); a proposing role on a draft can stage nothing and says so first (draft_note)"},
                    "content_scope": {"type": "string", "enum": ["literal-notes", "statistics-only"], "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs, song.propose and song.read's include_score are not offered, so no change is staged)"},

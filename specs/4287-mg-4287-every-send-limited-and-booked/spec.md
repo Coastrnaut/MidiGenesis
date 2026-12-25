@@ -18,14 +18,22 @@ Composer session enters its requests, but counts its limits anew at every run.
 
 - Q: Are the batches entered in the song's cost record, or named as not included? → A: Named. They have their own record, written
   before sending, and the Provider studio counts them; a second entry would count them twice (FR-006, Assumptions).
-- Q: The connection test only reaches a server on this computer. Does it still belong here? → A: Yes. A request to a local model in
-  Compose follows the limits and is entered too, so the test does the same (FR-003).
+- Q: Where does the connection test go, and does it belong here? → A: To the configured local endpoint: a server on this computer
+  or an approved server on the local network (research R161; src/gui/panels.cpp:1025-1031). A non-loopback endpoint is billable,
+  so the test takes the studio's prices and the recorded approval for an unpriced billable endpoint. It belongs here: a request to a
+  local model in Compose follows the limits and is entered too, so the test does the same (FR-003). (Corrected 2026-12-24 under the
+  lead's ruling for research R161; the earlier answer said it only reaches this computer.)
 - Q: From when does the count of the Composer session run? → A: From the opening of the window, as in Compose; it is not reset by a
   new limit, by opening a song or by a cancelled run (FR-001, Edge Cases).
 - Q: Does the limit "requests per session" of the Models panel also hold for the Composer session now? → A: No. This feature is about
   the limits of the Provider studio; that other limit is reported as an open point (Assumptions).
 - Q: What does the person read when the entry cannot be written? → A: One sentence of the same page that says it could not be entered in
   the song's cost record and that nothing was sent (FR-004).
+
+### Session 2026-12-24 (lead ruling B, group 19)
+
+- Q: Does a Composer session run check its whole plan against the limits before it sends anything? → A: No. A run sends the
+  requests that fit within the limits and then stops (MG-833 stays as it is). No refuse-before-send gate for a whole run is built.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,7 +79,7 @@ tokens and its estimated cost.
 The person presses Test connection in the Models panel. The request follows the limits and is entered in the song's record like every
 other request to a local model.
 
-**Why this priority**: this test only ever goes to a server on this computer, so it costs nothing; but it is the only request without
+**Why this priority**: this test goes to a server on this computer or to an approved local-network server, which can be billable; it is the only request without
 a limit and without an entry, and the person counts on both.
 
 **Independent Test**: the button pressed twice with a request limit of 1.
