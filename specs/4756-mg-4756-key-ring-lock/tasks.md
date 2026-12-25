@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `KeyRingChange`, `kKeyRingLockWait` (5 s), `updateKeyRingLedger`, `addKeyToRing`, `KeyRingStore` and `keyRingStore` in include/midigenesis/ai/key_ring.h
+- [ ] T001 Declare `KeyRingChange`, `kKeyRingLockWait` (5 s), `KeyRingUpdateOptions`, `updateKeyRingLedger`, `addKeyToRing`, `KeyRingStore` and `keyRingStore` in include/midigenesis/ai/key_ring.h
 
 ## Phase 2: Foundational
 
@@ -44,7 +44,7 @@
 
 **Independent test**: the refusal cases of `backlog.mg_4756.update` and `backlog.mg_4756.commands`
 
-- [ ] T013 [P] [US3] Add refusal cases to tests/cli/studio/keys/keys_race_check.cpp and tests/ai/multikey/key_ring_update_check.cpp: label taken, key removed, record not writable, take back failing, removal half done, lock busy
+- [ ] T013 [P] [US3] Add refusal cases to tests/cli/studio/keys/keys_race_check.cpp and tests/ai/multikey/key_ring_update_check.cpp: label taken, key removed, record not writable, take back failing, removal half done, lock busy, record replaced but not confirmed (FR-007, by the save fault switch), and the bytes and texts of FR-010
 - [ ] T014 [US3] Implement the texts of the spec's "Owner texts" 1 to 7 in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp
 
 ## Phase 6: User Story 4 - The Keys panel shows what is there now (P2)

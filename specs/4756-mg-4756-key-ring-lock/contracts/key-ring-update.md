@@ -1,6 +1,6 @@
 # Contract: one change to the key-ring record
 
-`Result<KeyRingLedger> updateKeyRingLedger(path, change, lockWait = 5 s)`
+`Result<KeyRingLedger> updateKeyRingLedger(path, change, options)`; options: `lockWait` (5 s) and `save` (the fault switches of `platform::SaveOptions`, tests only)
 
 Returns the record as saved. Errors, always with the lock released:
 
