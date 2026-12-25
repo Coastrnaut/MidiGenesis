@@ -137,3 +137,55 @@
 - Do not turn chops and stabs into held notes. Lengthening notes raised the score, but stretching clavinet, chord-chop guitar and horn notes to 2-6 times their original total length changes the groove. No part's total held length may exceed 1.25 times the original's, and chop and stab parts are not lengthened.
 - Under these rules, how clearly the instruments occupy separate registers is what keeps most songs below 90. Rewriting the lead inside its own range, plus careful re-voicing, took eight songs over 90. The other near-misses landed between 87.3 and 89.98.
 - A note shortened below a part's original shortest length needs its own audibility test before it counts. One percussion hit tested at 480 ticks took a song from 89.97 to 90.002.
+
+## Charts from the song factory (December 2026)
+
+From logs, charts and MIDI, not from listening.
+
+### Hold a bend with a second BEND line
+A bend drops back to 0 about a quarter step after its last step, even under a ringing note. In 114 of 1,599 songs this happened in 252 places; in 159 places in 74 charts the writer meant a hold (`BEND 10 0 > 1 2`, then `BEND 14 1 > 0 1`, with 0 in between). Most: b3077, e54, t11, industrial 124. To hold, add a second line such as `BEND 13 -2 > -2 4`. Check that a bend's reset lands before the next note too: b2050 was held for one late reset.
+
+### Put BEND, DIP, SWELL and CC directly above the note line they shape
+Below the last note line of a pattern they are never played. In research's example `PAT replies GTR`, `BEND 11 0 > -1 6` sat below the last note line and never sounded; moved above `G .... .... ..O- ----` it does. The fault list counts 20 swells written below their notes. Read the MIDI back for a controller event in that bar.
+
+### `over` replaces the notes, not the old pattern's controllers
+Bends, swells and controllers of the replaced pattern stay in that bar. In electronic 008 the closing fade of "Last drop C" bar 8 was broken up by an `over`; w510 cell 4 "Verse 1" bar 8 has the same. Check the controller events of every bar an `over` touches.
+
+### A LAYER copy carries the notes, not the controller lines
+The copy has the notes and their marks, not the BEND, SWELL, CC or PUMP lines of the source; write them on the receiving lane. A LAYER is also skipped in a section where its lane has notes of its own (f200 funk cells 042, 049, 053, 055; w1687 cell 1). Count the receiving lane's attacks per section.
+
+### Mark a planned silence and keep it to 4 seconds
+Everything silent for more than 2 seconds holds the song unless a `#` line names it with gap, hole, stop, rest, break or silence, and it lasts 4 seconds or less. This held 19 of 35 held songs. b4002, b4055, b4060 and b4070 (piano) had 2-6 second pauses with no such line.
+
+### Read the idea before changing a held silence
+b2053 "Jellyfish Traffic Lights" writes `mute ALL` in each section named "Red", so its 4-second pauses are meant; the check does not count `mute ALL` as a written stop. Four such songs were filed unchanged by hand as b4502, b2553, b4555, b4570; b4560 kept its pauses too, but its vibes above F6 were moved down an octave. Repair on a numbered copy (b?5NN) and leave the first result held.
+
+### Check vibes, EP, organ and strings against their written ranges
+VIBES F3 to F6, EP E1 to E7, ORGAN C1 to C7, STRINGS E1 to E7. More than 8 notes and 10% outside the range hold the song. b4016, b4054, b4063 and b4075 had 12 to 29 vibes notes above F6; moving that line down one octave put every note in range (copies b4516, b4554, b4563, b4575). Trick Candle (b4560) later had its highest vibes notes moved down too. 17 finished new-style songs still have one to six such notes.
+
+### Check top keys against what the kit renders, not the range table
+In kit-funk5-R1 chord chops (lane 11) sound up to 81 and are silent at 82-83; lead guitar (lane 12) is silent at 83 and 88; vibes (lane 26) sound to 88-89 and are silent at 90 and 92. The range files still list 44-92 and 53-90. b4028 had 3 of 12 vibes seconds silent (keys 90, 92); b3011 had 7 of 76 chops at 82. b3013, b3038, b4049 (vibes 90-93) and b4022 (chops 83-86) passed only under the 5% allowance. Fix: move those notes down an octave.
+
+### Check the instrument range after widening a register
+The ±7 semitone register rule (decision 147) can still cross an instrument's limit. The newer judge would hold 27 of the 200 v3 funk songs for notes out of range, mostly trumpet above 84 and clavinet below its range (005, 008, 012, 017 ...). Compare every moved part with the range table as well as with the original.
+
+### `mute KIT` silences all seven drum tracks
+It mutes PERC and CONGA too. In 1999 bar 44, 2048 bars 48 and 60, and 2123 bar 52 the shaker and congas stopped with the kit. Name the drum tracks to mute instead. In industrial, `over` with a KIT pattern also silences MACH.
+
+### `mute` takes lane names, not drum names
+b2014 says `mute kick` on lines 401, 435 and 483; no part has that name, so the kick plays on. Write lane names with spaces between, or ALL, and check that the muted lane has no attacks in those bars.
+
+### Count the steps in every drum row
+Drum rows fill whole bars, like G, M, S and A lines. b2059 line 155 is 33 steps instead of 32 (fix: last rest 5 to 4; the MIDI came out identical, so no new render). Industrial 246 line 508 had one kick step too many. 14 industrial songs exported no MIDI until their short drum rows were ended with dots.
+
+### Start the chart with `CHART 3`
+Without it, `'` on G lines and carried-on loudness do nothing: 100 of 319 funk songs used `'` for nothing. With it, lengths or loudness changed in 112 of 321 funk songs and starts and pitches in none. `!` and `'` do nothing on N lines; write loudness and length there.
+
+### In industrial grids, only O rings on with a dash
+X and x are always short, and `-` after them is silence. 73 of 125 industrial songs wrote dashes after chugs; in 314 and 319 those dashes do nothing. Use O where the chug should ring.
+
+### Vary a chorus before 15 equal bars
+b2018, b2068 and b2070 were held for 15 or 16 equal chorus bars in a row. Change at least one bar inside every run of repeated chorus bars.
+
+### Find the velocity behind a "far too loud" stop before cutting swells
+The electronic render stops when a lane above 8 peaks over -4 dB, then retries with CC1/7/11 cut to 1/2 and 1/4. b2085's dark pad stayed at -3 and -4 dB on every pass: one 4-note chord at 138.2 s has velocity 98-103 against a track median of 75. b1048's 53 pad notes are at 97-103 (b1001's pad: 61-77); cutting swells took it from 8 to 2 to -1 dB only. Lower the loud chord's velocity in a copy. On Massive X the mod wheel adds about 20 dB.
