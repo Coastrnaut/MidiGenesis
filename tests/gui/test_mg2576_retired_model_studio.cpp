@@ -172,16 +172,16 @@ void TestMg2576RetiredModelStudio::keptAtConnect() {
     std::atomic<bool> cancel{false};
     const ai::ConnectResult r = connector.connect("test-key-not-real-0000-mg2576-check", true, cancel);
     QVERIFY2(r.connected, r.statusText.c_str());
-    QCOMPARE(r.model.id, std::string("claude-opus-new"));
+    QVERIFY(r.model.id == "claude-opus-new");
     const qt::ProviderSettings ps = f.load();
     QVERIFY2(ps.claudeHasKeptList, "the connect did not keep the model list with the settings");
     QCOMPARE(int(ps.claudeKeptModels.size()), 2);
-    QCOMPARE(ps.claudeKeptModels[1].id, std::string("claude-opus-old"));
-    QCOMPARE(ps.claudeKeptModels[1].lifecycle, std::string("retired"));
+    QVERIFY(ps.claudeKeptModels[1].id == "claude-opus-old");
+    QVERIFY(ps.claudeKeptModels[1].lifecycle == "retired");
     QSettings raw(f.settingsFile(), QSettings::IniFormat);
     QVERIFY(!raw.value("providers/claude/keptModelList").toString().contains("test-key-not-real"));  // never key text
     // The kept list is what the studio's reopen check reads: the connected model is current, nothing is announced.
-    QCOMPARE(ai::checkSavedModelOnReopen(qt::savedConnectionOf(ps)).state, ai::ReopenState::Current);
+    QVERIFY(ai::checkSavedModelOnReopen(qt::savedConnectionOf(ps)).state == ai::ReopenState::Current);
     std::printf("keptAtConnect: kept %d models\n", int(ps.claudeKeptModels.size()));
 }
 
@@ -288,7 +288,7 @@ void TestMg2576RetiredModelStudio::entries() {
         action->trigger();
         QTRY_VERIFY(!c->lastConnectFlow().steps.empty());
         const ai::ConnectFlow fromFile = c->lastConnectFlow();
-        QCOMPARE(fromFile.entry, ai::ConnectEntry::FileConnectAi);
+        QVERIFY(fromFile.entry == ai::ConnectEntry::FileConnectAi);
         QVERIFY2(fromFile.steps == expected, ai::connectFlowToJson(fromFile).dump().c_str());
         if (loopback) QTRY_VERIFY(w->findChild<LocalModelOfferDialog*>() && w->findChild<LocalModelOfferDialog*>()->isVisible());
         else {
@@ -305,9 +305,9 @@ void TestMg2576RetiredModelStudio::entries() {
         button->click();
         QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::SettingsAiSection);
         const ai::ConnectFlow fromSettings = c->lastConnectFlow();
-        QCOMPARE(fromSettings.entry, ai::ConnectEntry::SettingsAiSection);
+        QVERIFY(fromSettings.entry == ai::ConnectEntry::SettingsAiSection);
         QVERIFY(fromSettings.steps == fromFile.steps);
-        QCOMPARE(fromSettings.steps.front(), std::string("consent_statement"));
+        QVERIFY(fromSettings.steps.front() == "consent_statement");
         QCOMPARE(models->calls.load(), 0);
         closeDialogs();
         std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromSettings).dump().c_str());
