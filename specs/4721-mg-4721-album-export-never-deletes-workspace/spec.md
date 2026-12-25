@@ -44,6 +44,19 @@ programs and fix the unsafe ones.
 | 7 | **`studio listen packet`** (`src/cli/studio/studio_listen.cpp:586-587, 669`) | `<key-dir>/staging` with `fs::remove_all`. The staging folder is made with `create_directories`, which accepts one that already exists; the key folder is only checked for `key.json` and `provenance.json` (`:335-336`). A person's own `staging` folder in the key folder is deleted. | **Unsafe: in scope** |
 | 8 | **`album export`** (`ws_cli.cpp:2003-2004, 2273-2288`) | The target's old copy and any `<target>.mgold`. | **Unsafe: in scope** |
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run (lead decision, reversible): each question is answered with a documented default, the conservative option
+where data could be lost.
+
+- Q: Does "the target contains the workspace" include a target that is a link (or a junction) to a folder that holds DIR? → A: Yes. The containment check resolves existing links the same way for both paths before comparing, as `mg::isInsideDir` does, so a link to a parent of DIR is refused like the parent itself.
+- Q: On which drives is case ignored when comparing the target with DIR? → A: On Windows always (as today); on other platforms wherever the drive itself treats two spellings as one folder (the existing per-folder case rule). The check may refuse more, never less: when in doubt it ignores case.
+- Q: What happens to old `<target>.mgold` and `<target>.mgtmpN` folders left by earlier versions of the command? → A: They are left alone. The command never removes or renames a folder it did not create in this run, and it picks set-aside and temporary names that do not exist yet.
+- Q: For `studio listen packet`, is a pre-existing `staging` folder in the key folder refused, or worked around? → A: Worked around: the render staging folder gets a fresh name this run creates exclusively, inside the key folder; it is removed at the end only because this run made it. A pre-existing `staging` folder and its files are never touched. Nothing the packet writes changes.
+- Q: Does this feature also change the studio's own inside-project check, which compares case exactly (`studio_album_export.cpp:111`, `studio_core.cpp:387`)? → A: No. That check guards file writes, not removals, and changing it may refuse folders that work today. It is recorded as an open owner decision with a suggested follow-up id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album export never deletes the workspace (Priority: P1)
@@ -116,7 +129,8 @@ key are as before and the marker is unchanged.
 ### Edge Cases
 
 - The target is DIR with a trailing separator, or DIR written with `..` parts: refused as today (same folder).
-- The target is a link to DIR or to a folder inside DIR: refused (links are resolved before comparing).
+- The target is a link to DIR, to a folder inside DIR, or to a folder that holds DIR: refused (links are resolved before comparing).
+- Old `<target>.mgold` or `<target>.mgtmpN` folders from earlier versions: left alone, never removed or renamed.
 - The target does not exist yet and its name would lie inside DIR or hold DIR: refused before any folder is created.
 - The parent of the target does not exist: refused as today (`ws.cli.io`), nothing created.
 - A set-aside or temporary name is taken between choosing and creating it: the command picks another fresh name, or refuses
