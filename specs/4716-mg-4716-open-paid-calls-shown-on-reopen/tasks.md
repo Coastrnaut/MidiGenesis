@@ -141,3 +141,37 @@ journal holds the new reservation, the shared file is byte-identical with no `.q
 - [X] T025 Refuse a send with `route.api.limit_unreadable` (before the open line, nothing sent) when `claude-api/projects/` exists but cannot be listed, instead of counting the other project journals as zero, in src/ai/api_verb_route.cpp, with a case in tests/ai/budget/api_verb_route_check.cpp per FR-008 (contradicts) (evidence: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716/ red2-direct.log case limit_folder_unlistable, green3-direct.log core:all)
 - [X] T026 Add a limit-lock wait to `Options` (include/midigenesis/ai/api_verb_route.h, 30 s by default) and a case in tests/ai/budget/api_verb_route_check.cpp that holds the named limit lock and expects `journal.lock_timeout`, 0 provider requests and no open line per FR-008 (partial) (evidence: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716/ red2-direct.log case limit_lock_timeout, green3-direct.log core:all)
 - [X] T027 Fill `worstMicros`, `mock` and `journal` in `openCalls` (src/ai/api_verb_route.cpp) through the same line reader as `openCallsOf`, with an assertion in the `uncertain` case per T002 (partial) (evidence: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716/ red2-direct.log line 305, green3-direct.log core:all)
+
+---
+
+## Phase 8: Revision after J4716 (outside judge, 2026-12-25)
+
+**Purpose**: the revised spec, plan Design 2, 7, 8 and 9, contract and quickstart rows 12-18
+(`C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md`). **Implementation waits for research's re-check of the revised spec**;
+T001-T027 stay as done (their code is on the branch). Test-first: each test task goes red against the current branch for its
+own reason before its implementation task; plants go to `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716-P*.patch`, logs to
+`spec-handover/mg-4716/`.
+
+### Tests first
+
+- [ ] T028 [P] [US3] Extend `limitOverAllJournalsCase` in tests/ai/budget/api_verb_route_check.cpp (US3 AS4, quickstart 12): plant one held and one settled reservation in `projects/<project-B>/budget-journal.jsonl` only, a cap that A's request fits only without them; expect `journal.over_pot`, `p->seen.empty()` and no open line for A. Plants: the sum deleted, and a sum of the shared journal plus A's own only; both must turn it red
+- [ ] T029 [P] [US3] Keep `limitLockTimeoutCase` (US3 AS5, quickstart 13) and add its plant "lock wait ignored" (send proceeds without the lock) in tests/ai/budget/api_verb_route_check.cpp; expected red at :798
+- [ ] T030 [P] [US1] Add `openCallStatesCase` to tests/ai/budget/api_verb_route_check.cpp (Design 7, quickstart 14-16): (a) a real mock send with `failNextCloseForTest()` gives an open line whose reservation is settled: `openCallsOf` returns it with `settled == true`; (b) a planted open line followed by a `resend` line naming its id gives `resentAt` = the resend's `at`; (c) a held open line whose journal cannot be read stays held and sets `folderUnreadable`; (d) `openCallsOf` writes nothing (file hashes unchanged, no `.quarantine`)
+- [ ] T031 [P] [US1] Extend `reopenNoticeTextCase` in tests/ai/budget/api_verb_route_check.cpp to the contract's three groups: held, answered and booked, sent again, in that order; "still counts against your cost limit" only in the held group; "They may have been charged." absent when every held call is a mock; each mock line ends ", mock, never charged"; 20 calls in all across groups, then "and N more"
+- [ ] T032 [US1] Rework `openCallsShownAtReopen` in tests/gui/test_api_verb_route.cpp (US1 AS5-AS6, quickstart 7, 14, 17, 18): send through the panel's transport with `failNextCloseForTest()` and reopen (answered group shown, key from the real path); keep the killed-child case (held group); New Song in a window with a call planted for the new song's id (notice shown); a `.mgproj` opened by `openProject` with no workspace (key "studio-song" only because the id is empty); a window built with `workspaceRecoveryPrompt` false shows the count in the status line and calls no notice sink; 0 provider requests after each restart, files unchanged
+- [ ] T033 [US1] Name the existing cases that open the shared journal (`api_verb_route_check.cpp` :138, :165, :273 at b2732d09d5; moved to the project journal in T008-T015) in a comment per case, and add one assertion per case that the shared `d / "budget-journal.jsonl"` does not exist after the send (Design 8, J4716 H9)
+
+### Implementation (after research's re-check)
+
+- [ ] T034 [US1] In include/midigenesis/ai/api_verb_route.h add `bool settled = false;` and `std::int64_t resentAt = -1;` to `OpenCall`; in src/ai/api_verb_route.cpp `openCallsOf` reads `resend` lines into `resentAt` and, per open line, `journalPathFor` then one `BudgetJournal::readTotalsNoWrite` per journal to set `settled` from the line's `reservation`; an unreadable journal keeps the call held and sets `folderUnreadable` (T030)
+- [ ] T035 [US1] In src/ai/api_verb_route.cpp `reopenNoticeText` writes the contract's three groups, the mock wording and the held-only charge sentence (T031); mark the new sentences as lead wording for the owner (OD-2) in converge.md
+- [ ] T036 [US1] In src/gui/mainwindow.cpp add `verbApiProjectId()` (the document's workspace service `info().id.str()`, "studio-song" only when empty, as `ai_verb_panel.cpp:628` and `api_verb_transport.cpp:41-44`); `showOpenApiCalls()` uses it at the end of `afterSongAttached()` and after `openProject` with no workspace; with `!opt_.workspaceRecoveryPrompt` it writes "%n Claude API request(s) with no known outcome for this song; see the record before sending again." to the status line and shows no box (T032)
+- [ ] T037 [US3] Apply any change T028-T029 show is needed in `ApiVerbRoute::sendImpl` (src/ai/api_verb_route.cpp); none is expected (T025-T026 already sum every project journal under the lock)
+
+### Polish
+
+- [ ] T038 Targeted tests through the tokens (cycle-time rule 2): `core.api_verb_route`, `backlog.cap_0078.ac01_allow_keyed_resend_only_idempotency`, `core.budget_journal_faults`, `test_api_verb_route`, `cli.proof_d_record`, the studio (`test_*`) and ai area tests and `ctest --preset agent-ninja-product`; the reopen user-path test with a kill and restart: zero sends, the notice shown once per opening
+- [ ] T039 Run /speckit-converge again and implement anything it appends; update converge.md through it
+- [ ] T040 Renew the generated lists (tests/test-audit.tsv via `mg_repo_check test-census` and `test-audit --write`) in a separate last commit
+
+**Dependencies (Phase 8)**: T028-T033 first (parallel, disjoint cases; T032 is in another file). T034 after T030; T035 after T031 and T034; T036 after T032; T037 after T028-T029. T038 after T034-T037; T039 after T038; T040 last.
