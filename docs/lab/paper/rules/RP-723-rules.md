@@ -781,6 +781,21 @@ review reports and any number quoted in the paper from a run.
     From: RP-717 findings i7244, i7245.
 14. A ledger entry that rests on a gate names that gate run, and a report that others rely on has a recorded sha256.
     From: RP-717 finding i44114.
+    Recorded (2026-12-24, RP-717): `docs/lab/engineering/rounds/round7/equivalence-report.md` has sha256
+    e3ad11fc31474b889a66ba9b4d0a3b735ef2f081b11bd626beff416fdbb3ad1a at its last change aa4893a8e and at the freeze
+    commit 3190b5597 (git show, blob bytes), the same value as the C1 check in `experiments.md` part 2.3. The gate that
+    vouches for it is MG-963/20261209T200610Z; the MG-963 ledger entry still cites 20261209T185826Z.
+15. After every listening session, each excerpt rated garbage or weak becomes one entry in
+    `docs/lab/paper/findings-backlog.md`, as a process defect, never as a quality estimate. The entry gives: lane, build,
+    brief, seed, source path, sha256 of the file heard, the rating, the flags (silent, no notes, pad seconds) and the
+    listener's reason in a few words. Garbage excerpts are copied from `process_defects` of the sheet result. Weak ones
+    are read from the sheet's results CSV (rows `B,...` with rating `weak`) and the draw key, until MG-3980 lists them.
+    Brief and seed come from the lane's song index by sha256; where no index names them, write "not recorded".
+    An excerpt with a mechanical cause (silence, no notes, padding, a cut-off end, a wrong program or channel) also gets an
+    engineering task with a planted SMF case that shows the defect. One session by one listener is reported as one
+    listener (rule 12 of section 1); the entry says what was heard, not how good the song is.
+    Why: weak excerpts were counted but not listed, so they could not be traced to a song and fixed.
+    From: RP-753 findings i42853, i10839, i10433.
 
 #### Checklist items
 
@@ -796,6 +811,8 @@ review reports and any number quoted in the paper from a run.
 - Is every quoted approval time in EST and not later than the commit that holds it?
 - Does every paid batch name its commit, patch and binary sha256 in a committed file?
 - Does every entry that rests on a gate name the gate run?
+- Does every garbage or weak excerpt of the last listening session have a findings-backlog entry with lane, build, brief,
+  seed, path, sha256 and flags, and does each mechanical cause have an engineering task with a planted SMF case?
 
 #### Prompt guidance
 

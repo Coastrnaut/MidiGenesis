@@ -517,7 +517,8 @@ backed (rulings §178). The count is used here only, never in a single entry's r
 
 ### 5.6 Paid cells and refusals
 
-*Paid evidence lines.* All used model id `claude-opus-5-5` on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
+*Paid evidence lines.* All used model id `claude-opus-5-5` at effort medium, except R-2 and R-4, which ran the same arms at effort low and
+high, on the 30 tuning briefs (R-6 on the first 15). A cell is one answer for one
 brief, arm and sample. The two RP-031 stages are counted together, because the stage-2 tables carry the six stage-1
 briefs forward without resending them.
 
@@ -561,7 +562,7 @@ rules) with arms A, D and B. Adherence checks the key, mode and metre that the b
 three comparisons a failed cell counts 0. Technical report Sections 7.5 and 7.6 give the method, the medians per arm,
 the repeat samples and the supplement blocks R-1 to R-6.
 
-**Table 6.** The three registered comparisons, counting every brief (30 briefs; exploratory; one-sided exact Wilcoxon,
+**Table 6.** The three registered comparisons, counting every brief (30 briefs; `claude-opus-5-5` at effort medium; exploratory; one-sided exact Wilcoxon,
 Holm over the three, m = 3).
 
 | Comparison | Shift [95% bootstrap interval] | Briefs with no difference | Raw p | Holm-adjusted p | Briefs with no accepted plan |
@@ -610,7 +611,7 @@ It does not measure musical quality, and nobody listened to the songs for it.
 ### 5.8 Later tool studies
 
 Studies started after the freeze are not RC1. Each was fixed in its own protocol before its first send, ran on the same
-30 development prompts and one model, and is never pooled with RC1. Technical report Sections 7.3 and 7.4 give their
+30 development prompts and one model, `claude-opus-5-5` at effort medium (T1b also at high), and is never pooled with RC1. Technical report Sections 7.3 and 7.4 give their
 plans, rules and every estimate (Slot K).
 
 With the plan checker and the engine list as tools and at most 6 model calls, more plans were accepted than by direct
@@ -696,7 +697,8 @@ limitations (Sections 9.8 and 9.9) and the earlier version of this section (Sect
 4. **Entries are not independent.** They share one build, one host and the same fixtures.
 5. **Order and load confounds.** In RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2
    and var-A ran last. A change at the provider over those hours cannot be told apart from a difference between arms.
-6. **One model id, one route per line.** Results may not hold for other models, versions, routes or effort settings,
+6. **One model id, one effort per line.** Every result holds only for the model id and effort its line names
+   (`claude-opus-5-5`, effort medium unless a line says low or high). Results may not hold for other models, versions, routes or effort settings,
    or for another wording of the same instruction (Mizrahi et al. 2024).
 7. **Metrics.** No metric has listener evidence, and construct sensitivity is untested for most of them. Our MIDI export
    does not write the chord map, motif records, planned section energy and tension, or track roles, so metrics that read

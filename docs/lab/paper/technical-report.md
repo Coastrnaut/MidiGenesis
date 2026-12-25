@@ -3814,8 +3814,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    equals C by construction; the registered shared-bible contrast cannot be produced. In the later O line, O changes
    several settings at once and cannot isolate one cause, and the song context in role turns can differ between O and
    O-min.
-6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
-   2026-12-09) and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G). Results may not hold for other models, versions, routes or
+6. **One model id, one effort per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
+   2026-12-09), effort medium unless a line says low or high, and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G). Results may not hold for other models, versions, routes or
    effort settings, or for another wording of the same instruction: in a study of 20 models, most of them small open ones, rewording changed both scores and rankings (Mizrahi et al. 2024).
 7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
