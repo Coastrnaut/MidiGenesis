@@ -43,3 +43,7 @@ T001-T003, then T004-T006 (T004 and T005 share service.cpp, sequential; T006 [P]
 ## Implementation Strategy
 
 Single story, about 1.5 hours, offline.
+
+## Gate 4c review (2026-12-25)
+
+- T009 open: the studio-window split (part 2) is proposed in plan.md only; no ledger id holds it and src/gui does not disable Promote/Keep. The lead must allocate the split id (then T009 can be ticked as done-by-split) or keep it open.

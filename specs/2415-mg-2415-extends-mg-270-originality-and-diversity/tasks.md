@@ -29,7 +29,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T007 Run the feature and regression regexes through the test token
+- [x] T007 Run the feature and regression regexes through the test token (gate 4c review 2026-12-25: backlog.r8_142.ac01, _ac01_planted, _unchanged and the regression tests core.diversity_descriptor_rule, core.r6_all_voices_fingerprint, core.r6_simrepr_deterministic, test_diversity passed in gate 4c test-product.log)
 
 ## Dependencies
 

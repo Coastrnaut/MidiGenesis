@@ -16,7 +16,7 @@ test token (`cmake -P cmake/build_token.cmake`), Release only, `-j 8` below norm
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-1140 on round8/integ's pending ledger (lead), merge the current round8 integration branch into the slot, and record the spec folder `specs/1140-mg-1140-listening-packet` against the ledger's `spec_path` (`specs/1140-mg-1140-listening-packet-b5-rev3`; lead aligns one of the two)
+- [x] T001 Bind MG-1140 on round8/integ's pending ledger (lead), merge the current round8 integration branch into the slot, and record the spec folder `specs/1140-mg-1140-listening-packet` against the ledger's `spec_path` (`specs/1140-mg-1140-listening-packet-b5-rev3`; lead aligns one of the two) (gate 4c review 2026-12-25: MG-1140 is bound in .autonomy/ledger.json on main with spec_path specs/1140-mg-1140-listening-packet, the folder that exists)
 - [X] T002 Create the test folders and CMake registration stubs in tests/analysis/listening/CMakeLists.txt, tests/export/loudness/CMakeLists.txt, tests/cli/studio/listen/CMakeLists.txt and tests/evidence/listening_check/CMakeLists.txt (labels `listen`, all tests offline, no holdout path) — OPEN: S1-S3 registrations done (tests/analysis/listening, tests/export/loudness, label listen); cli/studio/listen and evidence/listening_check land with S4/S7
 
 ## Phase 2: Slice S1 - Draw and oracle agreement (US1, P1, about 2.5 h)
@@ -119,3 +119,8 @@ hand-over check, S6 for unblinding (needed only after the owner's session).
 - [ ] T040 Decide with MG-662's owner what `--dry-run` does for `studio listen packet` and `studio listen unblind` (today both write the key folder, staging, packet and results while the envelope says dry_run true; audit result-05 MG-662 row, src/cli/studio/studio_listen.cpp:587-665) and add a refusal or a plan-only path with a test, per FR-025 (no file but the named outputs) and MG-662 FR-007 (contradicts; not repaired here: the switch belongs to MG-662 and touches four other commands)
 - [x] T041 Turn listen.cli_packet and listen.loudness_bs1770 red with the code plants planted-1140-forbidden-path.patch and planted-1140-loudness-offset.patch (outside the repository), per FR-002, FR-012, SC-002, SC-006 and group brief rule 4 (missing)
 - [x] T042 Move the committed run logs of specs/1140-mg-1140-listening-packet/evidence/ out of the repository (spec folder holds the usual files and at most one converge.md, group brief rule 9), keeping their hashes in a ledger note (unrequested; lead decision, not done by the group agent)
+
+## Gate 4c review (2026-12-25)
+
+- T010 open: S1261 and the MG-1140 feature map are still not added (research-register range ends at MG-993); needs the register tool change.
+- T040 open: the --dry-run behaviour of studio listen packet/unblind is still undecided with MG-662's owner; no refusal or plan-only path exists.

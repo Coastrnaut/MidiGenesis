@@ -61,3 +61,8 @@ MVP is US1 (the k-1 planted fault). US2 adds the budget rules. No splits.
 
 - [ ] T013 Plant a dry run whose effort alone differs from the registration and expect evidence.arm_registration.model per FR-003 (partial)
 - [ ] T014 Plant a record with two faults and check that both reasons are listed per FR-006 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T012 open: the regex tests (backlog.cap_0054.ac01_check_paid_arm_d_registration, governance.interface_index, governance.r6_test_honesty) passed in gate 4c, but governance.cmake_script_policy is not in the gate's product run and plan.md has no Results section.
+- T013, T014 open: the effort-only and two-fault plants are not written.
