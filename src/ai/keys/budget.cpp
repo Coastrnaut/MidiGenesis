@@ -19,6 +19,9 @@ std::string fmt(double v, const char* f = "%.6f") {
     return buf;
 }
 
+constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
+constexpr const char* kEarlierCostUnknown = "cost unknown: earlier attempts in this session have no price";
+
 std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) + " s"; }
 
 }  // namespace
@@ -133,6 +136,27 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
 std::string limitsUnconfirmedText(const std::string& unconfirmed) {
     return unconfirmed + " cannot be read from the settings; check the limits in the Provider studio (Cost and budget) and press "
                          "\"Use these limits\"; nothing was sent";  // short: the Composer session's log keeps 300 bytes a line
+}
+
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, bool withRequestOnItsWay, const std::string& currency) {
+    const bool cost = over.dimension == BudgetDimension::Cost;
+    const std::string& place = cost ? limits.costPlace : over.dimension == BudgetDimension::Requests ? limits.requestsPlace
+                             : over.dimension == BudgetDimension::TotalTokens ? limits.totalTokensPlace : std::string();
+    if (place.empty()) return {};
+    const auto amount = [cost](double v) {
+        if (cost) return fmt(v, "%.6g");
+        std::string s = fmt(v, "%.0f");
+        for (int i = static_cast<int>(s.size()) - 3; i > 0; i -= 3) s.insert(static_cast<std::size_t>(i), ",");
+        return s;
+    };
+    const std::string name = cost ? "cost" : over.dimension == BudgetDimension::Requests ? "request" : "token";
+    const std::string limit = "your " + name + " limit of " + amount(over.limit) + (cost && !currency.empty() ? " " + currency : std::string());
+    if (over.reason == kThisCostUnknown) return limit + " cannot be checked: this model has no price; nothing was sent. The limit is set in " + place;
+    if (over.reason == kEarlierCostUnknown)
+        return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
+               ", or open the studio again to start a new count";
+    return "it could go past " + limit + " (used " + amount(over.used) + ", this request up to " + amount(over.worstCase) +
+           (withRequestOnItsWay ? ", with a request that is still on its way" : "") + "); nothing was sent. The limit is set in " + place;
 }
 
 Result<bool> validateLimits(const BudgetLimits& l) {
@@ -552,9 +576,10 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (limits_.maxCost > 0) {
         const auto& c = est.cost;
         if (!c.known)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0, "cost unknown: " + c.reason + "; the cost limit cannot be enforced");
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0,
+                  limits_.costPlace.empty() ? "cost unknown: " + c.reason + "; the cost limit cannot be enforced" : std::string(kThisCostUnknown));
         else if (t.unknownCostAttempts > 0)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "cost unknown: earlier attempts in this session have no price");
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, kEarlierCostUnknown);
         else if (t.knownCost + c.amount > limits_.maxCost)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "the worst-case cost of this request could exceed the cost limit");
     }
@@ -572,10 +597,11 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         if (!approver_ || !approver_(o)) {
             for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
             const std::string dim = budgetDimensionName(o.dimension);
+            if (const std::string said = limitReachedText(limits_, o, othersOnTheirWay, est.cost.currency); !said.empty())
+                return makeFailure(FailureKind::LimitExceeded, "budget." + dim, said);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
-                                   "): " + o.reason + (othersOnTheirWay ? "; this counts a request that is still on its way" : "") +
-                                   "; not approved, nothing was sent");
+                                   "): " + o.reason + "; not approved, nothing was sent");
         }
         ledger_.recordCapHit(callClass, o.dimension, true);
     }
@@ -673,6 +699,7 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
     }
+    if (r.failure.kind == FailureKind::LimitExceeded && !a.sent) a.limitText = r.failure.message;
     if (count_) {
         std::lock_guard lock(count_->m_);
         releaseReservationLocked();

@@ -2194,10 +2194,7 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const
     std::string why;
     if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
     else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
-    else {
-        const std::string limit = code == "budget.requests" ? "request" : code == "budget.cost" ? "cost" : code.find("token") != std::string::npos ? "token" : "session";
-        why = "it could go past your " + limit + " limit in the Provider studio (Cost and budget)";
-    }
+    else why = all.back().limitText;  // MG-4735: which limit, its value, what is used and where it is set
     rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
                (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
 }

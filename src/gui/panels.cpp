@@ -44,6 +44,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
 #include "midigenesis/qt/usersettings.h"
 

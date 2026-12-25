@@ -95,6 +95,7 @@ struct Provenance {
     int truncatedResponses = 0;
     std::string stopReasonRaw;
     std::string fallbackCode;
+    std::string limitText;  // MG-4735: the limit that stopped the role's request, in the words of the budget layer. Not in the JSON record.
     // MG-4554: a request of the role's tool loop went without tools because the loop's output tokens left were below one
     // turn allowance (so no tool round was cut off and paid for). JSON "tools_withheld" only when true.
     bool toolsWithheld = false;

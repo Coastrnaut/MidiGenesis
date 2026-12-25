@@ -100,9 +100,6 @@ struct ProviderChainOptions {
     std::optional<mg::ai::PrivacyPolicy> privacy;
     // MG-176: nullopt -> unlimited, ledger only, no automatic rate-limit retry.
     std::optional<mg::ai::BudgetLimits> budget;
-    // MG-4280: when set, the budget layer starts from the session's `used` ledger. The caller holds the session's `turn`
-    // while it builds and uses the chain, and stores budgetLedger() back afterwards.
-    std::shared_ptr<mg::ai::BudgetSession> budgetSession;
     // MG-4354: the count the limits are checked against, shared by every chain that is given it, also at the same time.
     std::shared_ptr<mg::ai::SpendCount> spendCount;
     mg::ai::PriceTable prices;

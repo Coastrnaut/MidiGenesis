@@ -1027,6 +1027,18 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
+    // MG-4735: a role that a limit stopped went on offline. Said before the person approves; nothing is asked again.
+    QStringList offline;
+    std::string why;
+    for (const auto& o : c.outcomes())
+        if (!o.limitText.empty()) {
+            if (!offline.contains(q(o.role))) offline << q(o.role);
+            why = o.limitText;
+        }
+    if (!offline.isEmpty())
+        setStatus(status_ + QLatin1Char(' ') +
+                  tr("%n role(s) were done offline (%1), because a request was not sent: %2. It is not asked again.", nullptr, int(offline.size()))
+                      .arg(offline.join(QStringLiteral(", ")), q(why)));
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
         note_.clear();

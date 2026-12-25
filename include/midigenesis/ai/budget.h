@@ -109,6 +109,8 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    // MG-4735: where the person set each limit, in plain words. With a place a refusal reads as limitReachedText.
+    std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
@@ -162,7 +164,13 @@ struct AttemptRecord {
     // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
     // any sent attempt; a cancel before sending is not a late cancel.
     bool lateCancel = false;
+    std::string limitText;  // MG-4735: the refusal's message when a limit stopped this attempt; not stored
 };
+
+// MG-4735: the sentence every page of the studio shows for a limit that stopped a request: which limit, its value, what is used,
+// that nothing was sent and where the limit is set. "" when `limits` names no place for this limit (the command line).
+// Short: the Composer session's log keeps 300 bytes a line.
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, bool withRequestOnItsWay, const std::string& currency = {});
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
 struct AccountUsage {
@@ -321,8 +329,6 @@ public:
     void cancel() override;
     void resetCancel() override;
     const BudgetLedger& ledger() const { return ledger_; }
-    // MG-4280: count what an earlier provider of the same session used. Call before the first send.
-    void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
     // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
     void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
     const BudgetLimits& limits() const { return limits_; }

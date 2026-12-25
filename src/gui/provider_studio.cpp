@@ -52,6 +52,7 @@
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
@@ -1297,13 +1298,17 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, spentCost, 0, 0, "session cost limit reached"};
     const bool approvedOver = over && approver_ && approver_(*over);
     if (over && !approvedOver) {
-        setLastCheck(tr("Not sent: the session budget (%1) is used up; raise the limit or approve the request.")
-                         .arg(QString::fromStdString(mg::ai::budgetDimensionName(over->dimension))));
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, false, prefs_.currency.toStdString()))));
         return Outcome::Failed;
     }
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
     call.unconfirmed = lim.unconfirmed;  // MG-4379
+    if (outside.requestsSent + waiting.requestsSent == 0) {  // MG-4735: with a batch the values below are not the person's
+        call.requestsPlace = lim.requestsPlace;
+        call.totalTokensPlace = lim.totalTokensPlace;
+        call.costPlace = lim.costPlace;
+    }
     if (!approvedOver) {
         call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - outside.requestsSent - waiting.requestsSent : 0;
         call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - outside.inputTokens - outside.outputTokens - waiting.inputTokens -
