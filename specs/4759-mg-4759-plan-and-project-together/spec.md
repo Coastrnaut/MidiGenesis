@@ -19,6 +19,14 @@
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (reversible).
+
+- Q: Which file is replaced first? → A: The plan, then the project's backup, then the project. The order does not matter to the person because a failure puts everything back.
+- Q: Is the backup of the project put back too when the project cannot be replaced? → A: Yes. The backup is part of the set, so an older backup is not lost for a run that changed nothing.
+- Q: Is a failure of the disk to confirm the last step a failed run? → A: As today it is reported and the exit code is 3, but the files are not put back, because they are in place.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed write leaves the old pair (Priority: P1)
