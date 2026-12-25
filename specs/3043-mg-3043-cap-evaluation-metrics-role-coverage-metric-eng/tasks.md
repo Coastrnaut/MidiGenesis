@@ -32,7 +32,7 @@
 - [x] T007 (test-a1.log: analysis.coverage_report_planted passed) Add case `planted`: a checker of the JSON against the rule recomputed from the song (per part bars and state, playing count, full) passes on the real report of US1 scenario 1 and rejects PF-1; print "coverage_report_check planted: OK" only then
 - [x] T008 (test-a4.log: cli.analyze_coverage passed) In src/cli/main.cpp include coverage_report.h and after line 1047 add `if (const auto cov = analysis::coverageReport(c.value()); !all && !cov.empty()) out["coverage"] = analysis::coverageReportToJson(cov);  // MG-3043`
 - [x] T009 (test-a4.log: cli.analyze_coverage passed; built as tests/cli/analyze_reports_g15.cmake with REPORT=coverage on a planted plan, the --all check included) Create tests/cli/analyze_coverage.cmake and register `cli.analyze_coverage` in tests/cli/CMakeLists.txt (fixture cli_song): parse each output with `string(JSON ...)`: `analyze ref.mgproj` has a top-level `coverage` object with schema mg.coverage_report/1; `analyze ref.mgproj --all` has no top-level `coverage` key
-- [ ] T010 Run the CTest regex above through the build and test tokens; all pass (SC-003: `cli.analyze_all_metrics` unchanged)
+- [x] T010 (MidiGenesis-tmp/group-logs/g15/test-final-product.log, 2026-12-24, test token 1/3: all 11 tests of the regex passed inside the wider product run; the 10 failures of that run are other tests) Run the CTest regex above through the build and test tokens; all pass (SC-003: `cli.analyze_all_metrics` unchanged)
 
 ## Dependencies
 
