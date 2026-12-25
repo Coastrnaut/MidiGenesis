@@ -100,6 +100,22 @@ elseif(CASE STREQUAL "ac02")
     present(bc bad-count)
     err_code(bc r)
     check_eq("${r}" "7|evidence.bench_present.row" "ac02: a replayed count above requests is refused")
+    # FR-009: a sealed path is refused before it is read (the folder is never created), an unreadable run folder and a
+    # missing --run have their own exit codes; no usage of the command is a silent success.
+    execute_process(COMMAND "${EXE}" bench-present --run "${WORK}/r6-holdout/bench" --json RESULT_VARIABLE se_RC
+                    OUTPUT_VARIABLE se_OUT ERROR_QUIET)
+    err_code(se r)
+    check_eq("${r}" "7|evidence.refused.holdout" "ac02: a sealed path is refused")
+    if(EXISTS "${WORK}/r6-holdout")
+        list(APPEND failures "ac02: the sealed path was created")
+    endif()
+    execute_process(COMMAND "${EXE}" bench-present --run "${WORK}/absent" --json RESULT_VARIABLE ab_RC
+                    OUTPUT_VARIABLE ab_OUT ERROR_QUIET)
+    err_code(ab r)
+    check_eq("${r}" "3|evidence.io.read" "ac02: an unreadable run folder")
+    execute_process(COMMAND "${EXE}" bench-present --json RESULT_VARIABLE us_RC OUTPUT_VARIABLE us_OUT ERROR_QUIET)
+    err_code(us r)
+    check_eq("${r}" "2|evidence.usage.argument" "ac02: no --run is a usage error")
 else()
     message(FATAL_ERROR "unknown CASE ${CASE}")
 endif()
