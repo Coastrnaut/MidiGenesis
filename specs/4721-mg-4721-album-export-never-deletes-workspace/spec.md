@@ -75,6 +75,15 @@ defaults, the conservative option where data could be lost.
 - Q: How is a target written with a trailing separator (`--out out/`) or with `.` and `..` parts handled? → A: It is made absolute and normalized (the trailing separator and `.`/`..` parts removed) before any check and before the temporary and set-aside names are derived, so those folders always sit beside the target, never inside it (M6). A target that names no folder after normalizing (the root of a drive) is refused with `ws.cli.usage` and an owner-wording text, nothing changed.
 - Q: Which folders may the export rename or remove, and how fresh is the set-aside name? → A: The target T itself (the folder the person named with `--overwrite`) is renamed to the set-aside name and removed once the new album is in place; that is the overwrite the person asked for (M4). Every other folder that existed before the run is never renamed or removed. The set-aside name is a fresh random name checked to be absent immediately before the rename; it is not claimed exclusively (M5). Remaining risk, stated: on Linux and macOS a folder that appears under that 64-bit random name between the check and the rename is replaced only if it is empty (nothing is lost); on Windows a rename never replaces a folder.
 
+### Session 2026-12-25 (outside judge re-check J4721b)
+
+Findings of the re-check (MidiGenesis-tmp/research-r/J4721/report-b.md: N1, the M5 note, N3), answered with reversible lead
+defaults, the conservative option where data could be lost.
+
+- Q: Must the export also refuse a target that is DIR or lies inside DIR when it is named through another path (a UNC or admin-share path, a mapped drive, a bind mount), so the path parts show no overlap? → A: Yes (N1). The folder identity check walks both ways: the command refuses when DIR or any existing folder above DIR is the same folder as T, and also when T or any existing folder above T is the same folder as DIR. The same two-way walk runs in the re-check just before the set-aside copy is removed, and in `export` and `candidate export` for their file targets. A folder whose identity the file system cannot answer for counts as "maybe the same" only in tests: the planted second-path case fails when the identity answer is missing, it is never skipped.
+- Q: Does the edge case "a set-aside or temporary name is taken between choosing and creating it" promise more than FR-004? → A: No (M5 note). It now says the command never writes into or removes a folder it did not create, other than the empty-folder case of FR-004 (on Linux and macOS a rename may replace an empty folder that appeared under the set-aside name).
+- Q: What does the check before removing the set-aside copy promise? → A: It is a best-effort pre-check (N3): the copy is removed only when every folder and file in it may be changed by its owner (the owner-write permission); otherwise it is kept whole and named. A folder owned by another user, or a file held open on Windows, can still make the removal stop part way; FR-005 covers that outcome (the folder holding what is left is named).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album export never deletes the workspace (Priority: P1)
@@ -156,6 +165,8 @@ key are as before and the marker is unchanged.
 - The target is the root of a drive: refused with `ws.cli.usage`, nothing changed.
 - The target names DIR or a folder above DIR through another path (a bind mount, a UNC or admin-share path such as
   `\\localhost\c$\...`, a mapped or `subst` drive): refused by the folder identity check (FR-002).
+- The target names a folder inside DIR (or DIR itself) through another path, such as `\\localhost\c$\...\DIR\store`: refused
+  by the folder identity check walking upward from the target (FR-002), before anything inside DIR is renamed or removed.
 - The target is a link to DIR, to a folder inside DIR, or to a folder that holds DIR: refused (links are resolved before comparing).
 - The target is a link (or junction) to a folder that neither holds nor lies inside DIR, with `--overwrite`: refused with
   `ws.cli.exists` before anything is opened; neither the link nor the folder it points to is renamed, removed or written
@@ -164,7 +175,8 @@ key are as before and the marker is unchanged.
 - The target does not exist yet and its name would lie inside DIR or hold DIR: refused before any folder is created.
 - The parent of the target does not exist: refused as today (`ws.cli.io`), nothing created.
 - A set-aside or temporary name is taken between choosing and creating it: the command picks another fresh name, or refuses
-  with nothing changed; it never writes into or removes a folder it did not create.
+  with nothing changed; it never writes into or removes a folder it did not create, other than the empty-folder case of
+  FR-004 (on Linux and macOS a rename may replace an empty folder that appeared under the set-aside name).
 - Over 100 old `<target>.mgtmpN` folders exist: the command still finds a fresh name (the names are not limited to 0..99),
   or refuses with nothing changed.
 - The final removal of the set-aside old target fails (a file in it is open or a folder in it is protected): the new album is
@@ -184,7 +196,8 @@ key are as before and the marker is unchanged.
   case on Windows and wherever the drive treats two spellings as one folder. The drive's answer has three values (one
   folder, two folders, no answer); case is compared exactly only when the drives of both paths answer "two folders" (refuse
   more, never less). In addition, when T exists, the command MUST refuse when T is the same folder as DIR or any folder
-  above DIR by folder identity (as the file system reports it), so another path to the same folder (a bind mount, a UNC or
+  above DIR by folder identity (as the file system reports it), and MUST refuse when T or any existing folder above T is the
+  same folder as DIR, so another path to DIR, to a folder above it or to a folder inside it (a bind mount, a UNC or
   admin-share path, a mapped or `subst` drive) is refused too. T is made absolute and normalized (trailing separator, `.`
   and `..` removed) before any check; a T that names no folder after that (the root of a drive) is refused with
   `ws.cli.usage`.
@@ -192,7 +205,9 @@ key are as before and the marker is unchanged.
   T itself, which with `--overwrite` is renamed to the set-aside name and removed after the new album is in place. A folder
   named `<target>.mgold`, `<target>.mgtmpN` or anything else beside T that existed before the run MUST be left with the
   same files and bytes, whether the run succeeds or fails. Just before the set-aside copy is removed, the command MUST check
-  again that it is not DIR or a folder above DIR (folder identity); if it is, it MUST keep and name it.
+  again, both ways (FR-002), that it is not DIR, a folder above DIR or a folder inside DIR (folder identity); if it is, it
+  MUST keep and name it. Before removing, it MUST check that every folder and file in the copy may be changed by its owner
+  (a best-effort pre-check); if not, it MUST keep the copy whole and name it.
 - **FR-004**: The folder that receives the new album MUST be a fresh name that this run claims exclusively (it creates the
   folder and fails if the name exists). The name the old target is set aside under MUST be a fresh random name checked to
   be absent immediately before the rename (not claimed exclusively; on Linux and macOS a folder appearing under that name
@@ -222,9 +237,14 @@ key are as before and the marker is unchanged.
   protected sub-folder: exit 0, the notice names the kept folder, the JSON reports `old_folder_kept`, the kept folder holds
   those old files with the same bytes, and the target holds exactly the album files; (f) an overwrite export whose target is
   a link to a folder outside DIR (FR-012): refused, the link and its folder unchanged; (g) `--out` a second path to the
-  parent of DIR (a `subst` drive or `\\localhost\c$\...` on Windows, a bind mount when run as root on Linux): refused
-  `ws.cli.inside_workspace`, unchanged; (h) `--out <target>/ --overwrite` (a trailing separator): the export succeeds, the
-  target holds exactly the album files, and the entries beside the target are the same before and after. A link to the
+  parent of DIR (`\\localhost\<drive>$\...` on Windows, which the path-part check cannot see through; a `subst` drive as an
+  extra row; a bind mount when run as root on Linux): refused `ws.cli.inside_workspace`, unchanged; the test prints which
+  form ran, and when the second path opens but the file system gives no identity answer for it the case fails (it is not
+  skipped); (h) `--out <target>/ --overwrite` (a trailing separator): the export succeeds, the
+  target holds exactly the album files, and the entries beside the target are the same before and after; (i) `--out` a second path
+  (`\\localhost\<drive>$\...`) to an existing folder inside the workspace copy, with `--overwrite`: refused
+  `ws.cli.inside_workspace`, every file unchanged (N1); (j) `--out` the root of a `subst` drive mapped to a scratch folder,
+  with `--overwrite`: refused `ws.cli.usage`, the scratch folder unchanged. A link to the
   parent of DIR is refused with `ws.cli.inside_workspace` (FR-001 runs before FR-012). After an overwrite the entries of
   the target's parent folder MUST be exactly those before the run (no run-owned folder left). Planted folders sit under a
   sub-folder of the test's work folder. A case that needs links, a second path or a removal failure the platform cannot
@@ -252,7 +272,7 @@ key are as before and the marker is unchanged.
 ### Measurable Outcomes
 
 - **SC-001**: In all planted cases (parent of DIR, DIR, inside DIR, other case, link, a second path to the parent, a
-  candidate or song export file target that holds DIR), 0 files of the workspace change, appear
+  second path to a folder inside DIR, a candidate or song export file target that holds DIR), 0 files of the workspace change, appear
   or disappear, and the command reports the refusal.
 - **SC-002**: In the planted overwrite with pre-existing `<target>.mgold` and `<target>.mgtmp0`, 100% of their files keep
   their bytes, and the target holds exactly the album files.

@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
+- [ ] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -39,3 +39,8 @@
 - J4721 outside judge (MidiGenesis-tmp/research-r/J4721/report.md), 2026-12-25: "Requirements are testable and
   unambiguous" (M4, H3), "Success criteria are measurable" and "Feature meets measurable outcomes" (SC-005, B2) are open
   again for research's re-check after the revision of 2026-12-25; every other tick is kept.
+- J4721b re-check (MidiGenesis-tmp/research-r/J4721/report-b.md, section "Checklist items (requirements.md)"), 2026-12-25:
+  "Requirements are testable and unambiguous" ticked (M4, H3 closed); "Success criteria are measurable" ticked (SC-005);
+  "Feature meets measurable outcomes" ticked (SC-005 reachable; ALB-057 runs on Linux and macOS only, T029 open). "Edge
+  cases are identified" is open again for N1 (a second path to a folder inside DIR); the clarify session of the re-check
+  adds the edge case and FR-002's upward walk from T, and research judges the item from the built result.
