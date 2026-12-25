@@ -51,7 +51,7 @@ T013 search commands and hits).
 
 **Performance Goals**: none (a lookup per repair line)
 
-**Constraints**: Qt-free core (orchestration and ai stay in mg_core); request bytes unchanged for unique plain names (SC-003);
+**Constraints**: Qt-free core (orchestration and ai stay in mg_core); repair lines and the `track` field unchanged for unique plain names (SC-003; the `task` field changes for every window);
 no new network path; no change to MG-4303's route refusal
 
 **Scale/Scope**: 3 source files changed (`result_ingestion.cpp`, `full_song_workflow.cpp`, `privacy.cpp`) + 2 headers, 2 test files; audit of
@@ -109,8 +109,8 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
 ## Design
 
 1. `StudyWindow` gains `StableId trackId` set from `t->id` in `studyWindows` (`full_song_workflow.cpp:129-136`). `WindowPlace`
-   (`include/midigenesis/orchestration/result_ingestion.h:176-180`) gains `StableId trackId = 0` (0 = unknown). The caller at
-   `full_song_workflow.cpp:834` passes it; `tests/tools/real_validation.cpp:5238` passes it too.
+   (`include/midigenesis/orchestration/result_ingestion.h:176-180`) gains `StableId trackId = 0` (0 = unknown). Every caller
+   of `windowRequestText` passes it (the list in Design 4 and T004).
 2. New `windowTrackWords(const Composition& base, const WindowPlace& w)` (contract in `contracts/window-place.md`): finds the
    track with `trackId` in `base`; if found, `SentTrackNames::tracksNamed(that track's name)` has exactly one element, the sent
    name has at least 3 characters and `trackHasPrivatePart(privateMarksOf(base), id)` is false (unreadable marks count as

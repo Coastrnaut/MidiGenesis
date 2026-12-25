@@ -18,7 +18,7 @@ song's own track name; audit every other raw track or section name in text bound
   `track.size() == 1 ? names.at(track.front()) : window.track` (`result_ingestion.cpp:332-334`): when the window's name
   matches no track or two or more tracks of the base snapshot, the song's own name is written into the line.
 - `window.track` is the reference song's own track name (`full_song_workflow.cpp:136`, `w.track = t->name`), while the lines
-  are built against the base snapshot `b.envelope.score` (`full_song_workflow.cpp:834`). A name the snapshot does not have
+  are built against the base snapshot `b.envelope.score` (`full_song_workflow.cpp:843`). A name the snapshot does not have
   (0 matches) is also missing from the privacy layer's alias list, which is built from the same snapshot
   (`SongScopedProvider`, `include/midigenesis/ai/privacy.h:133-139`, `songTrackAliases`).
 - The privacy layer replaces withheld names in text only when they have at least 3 characters, and leaves out later
