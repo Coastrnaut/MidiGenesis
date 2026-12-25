@@ -28,10 +28,14 @@ Target names are the expected ones; use the names in `tests/core/CMakeLists.txt`
 | 11 | projects A and B each send once | each journal holds only its own reservation | US3-3 |
 | 12 | held and settled amounts in project B's journal; cap fits A's request only without them | refused `journal.over_pot` before the open line, 0 sends; red with the sum deleted and with a sum of the shared journal only | US3-4, SC-004 |
 | 13 | the test holds the named limit lock; `limitLockWait` 300 ms | refused `journal.lock_timeout`, 0 sends, no open line; sends once the lock is free | US3-5 |
-| 14 | real send with `failNextCloseForTest()`, then reopen | the call listed as answered and booked, no "still counts" sentence for it | US1-5 |
-| 15 | an open call with a `resend` line naming it | listed as sent again with that time | edge case |
+| 14 | real send with `failNextCloseForTest()`, known cost, then reopen | Booked group, no "still counts" for it | US1-5 |
+| 14a | the same after a cancel and after a scripted HTTP 500 | NoKnownOutcome group with amount and "still counts", never "No amount is held" (plant P1) | edge case |
+| 15 | an open call with a `resend` line naming it | stays Held with its amount, marked "sent again by you <time>" | edge case |
+| 15a | the test seam between sum and reservation tries the lock from another thread | lock held (plant P3); during the scripted send another thread gets it (plant P5) | FR-008 |
+| 15b | B's settled amount alone, and B's held amount alone, push A over | both refused `journal.over_pot` (plant P2) | US3-4 |
 | 16 | all held calls mock | "mock, never charged" on each line, no "may have been charged" | edge case |
-| 17 | window that asks no questions (smoke-test option) with an open call | status-line count, no box | US1-6, edge case |
+| 17 | window that asks no questions (smoke-test option) with a kept-edits message and open calls of each group | the kept-edits text kept, the count of Held + NoKnownOutcome appended, no box | US1-6, edge case |
+| 17a | a workspace whose id is empty, open call planted under "studio-song" | notice shown (plant P4) | edge case |
 | 18 | New Song in a window, open call planted for the new song's id beforehand | notice shown | US1-6 |
 
 Details of texts and fields: [contracts/reopen-notice-and-journals.md](contracts/reopen-notice-and-journals.md),

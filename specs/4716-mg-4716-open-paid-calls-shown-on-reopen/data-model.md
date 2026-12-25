@@ -19,11 +19,11 @@ an open call.
 | worstMicros | **new** | `worst_micros`; -1 when missing or unreadable (the notice then says "reserved amount unknown", never 0) |
 | mock | **new** | `mock`; false when missing |
 | journal | **new** | `journal`; empty = shared |
-| settled | **new** | true when the journal from `journalPathFor` has a settlement for the line's `reservation` (read with `readTotalsNoWrite`); false when it has none or cannot be read |
-| resentAt | **new** | `at` of a later `resend` line whose `resend_of` is this call's id; -1 when none |
+| group | **new** | from the state of the line's `reservation` in the journal from `journalPathFor`, read with `journalRequestDetails` (`budget_journal.h`): `reserved`/`dispatched` → Held; `uncertain` → NoKnownOutcome; `charged` → Booked; `rate_limited`/`spend_refused`/`not_sent` → NoCharge; not found or journal unreadable → Held |
+| resentAt | **new** | `at` of a later `resend` line whose `resend_of` is this call's id; -1 when none (a mark only; the group is unchanged) |
 
-States of an open call: **held** (not settled, not resent), **answered and booked** (settled), **sent again** (resentAt >= 0;
-the original's outcome stays unknown). Only held calls are said to count against the cost limit.
+Held and NoKnownOutcome calls count against the cost limit and are "with no known outcome" (the status count and MG-4666's
+number); Booked and NoCharge hold no amount. A settle line alone never makes a call Booked.
 
 ## OpenCallsRead (new)
 
@@ -40,7 +40,7 @@ States: no folder or no file -> empty, not an error, nothing created.
 | Element | Rule |
 |---------|------|
 | shown | `calls` not empty, or `unreadableLines > 0`, or `folderUnreadable` |
-| lines | at most 20 calls in all, grouped held / answered and booked / sent again, each: time (UTC), model, key label, reserved amount in USD (held group), ", mock, never charged" for mock calls |
+| lines | at most 20 calls in all, in group order Held, NoKnownOutcome, Booked, NoCharge (oldest first within each), each: time (UTC), model, key label, reserved amount in USD (Held and NoKnownOutcome), ", sent again by you <time>" when resent, ", mock, never charged" for mock calls |
 | where | message box, or the status-line count in a window that asks no questions |
 | overflow | "and N more" when more than 20 |
 | effects | none: no route, no provider, no file written, no reservation settled |

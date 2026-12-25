@@ -130,8 +130,10 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    (`importMidiFile`, `:2793-2806`) opens no song and shows nothing. The key is derived as the verb panel derives it
    (`ai_verb_panel.cpp:628`): the document's workspace service `info().id.str()`, and "studio-song" only when that is empty
    (`api_verb_transport.cpp:41-44`); one helper `verbApiProjectId()` serves both. In a window that asks no questions
-   (`!opt_.workspaceRecoveryPrompt`, the rule of `:1960-1963`, which also covers the `--workspace` launch of `:172-177` and the
-   smoke test) it writes the count to the status line and opens no box. Otherwise it shows one `QMessageBox` (OK) only when the
+   (`!opt_.workspaceRecoveryPrompt`, the rule of `:1960-1963`, for example the smoke test; a normal `--workspace` start asks
+   questions, `:218`) it appends the count of calls with no known outcome (Held plus NoKnownOutcome) to the status message
+   already shown, never replacing it (kept edits, MG-4667), and opens no box; with 0 such calls it appends the unreadable
+   sentence that applies, else nothing. Otherwise it shows one `QMessageBox` (OK) only when the
    text is not empty; offscreen tests read the text through an injectable notice sink like `askApiConsentBox`
    (`api_verb_transport.cpp:46-49`). Read-only openings show it too. No route is built, no settings or keys are read, nothing is written. The count is kept for MG-4666's indicator.
    `verbApiFolder()` takes the folder rule out of `ai_connection.cpp:1241-1242` so route and notice cannot disagree.
@@ -145,7 +147,9 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    `platform::NamedProcessLock` named from the folder (`"mg-claude-api-limit-" + sha256(folder)[0..16]`; no lock file in the
    folder), sums `settled + held + reserved` of the shared journal and of every other `projects/*/budget-journal.jsonl` with
    `readTotalsNoWrite`, and passes `max(0, cap - others)` as `potCapMicros`. The project journal's own totals are applied by the
-   journal itself, so the sum covers every journal once. The lock is held until the reservation line is written. A journal that
+   journal itself, so the sum covers every journal once. The lock is an `std::optional` released right after
+   `reserveAndDispatch` writes the reservation, before the provider send (J4716b N2); a test seam `afterLimitSumForTest` runs
+   between the sum and the reservation (plant P3), and a scripted provider checks the lock is free during the send (P5). A journal that
    cannot be read refuses the send (`route.api.limit_unreadable`, nothing sent), the safe side.
 5. **Shared journal kept** (FR-007): it is only read, with `readTotalsNoWrite` (no lock line, no quarantine copy, no create).
    The open line records `"journal": "project"`; old lines have no field and mean the shared journal. `journalPathFor(folder,
@@ -155,11 +159,13 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
 7. **States of an open line** (FR-002, FR-004, J4716 B3 and H5): `send` settles (`api_verb_route.cpp:467`) before it appends
    the close line (`:489`) and ignores a failed close, so an open line may stand behind a settled reservation. `openCallsOf`
    therefore (a) marks `resentAt` from a later `resend` line whose `resend_of` names the call (`:344-357`), and (b) for each
-   open line finds its journal with `journalPathFor`, reads it once with `readTotalsNoWrite` and marks `settled` when the
-   line's `reservation` has a settlement there. A journal that cannot be read leaves the call held (the safe side) and adds the
-   "can't be read" sentence. `reopenNoticeText` groups the calls: held, answered and booked (settled), sent again. Only the held
-   group gets "the studio closed while ... being sent" and "still counts against your cost limit"; "They may have been charged"
-   is said only when a held call is not a mock; a mock call's line says "mock, never charged". Nothing writes a close line
+   open line finds its journal with `journalPathFor`, reads its bytes once (no lock, no write) and takes the state of the
+   line's `reservation` from `journalRequestDetails` (`budget_journal.h:155-191`; `readTotalsNoWrite` has no per-reservation
+   state, J4716b N1). Groups: Held (reserved, dispatched, not found, unreadable), NoKnownOutcome (uncertain: a cancel, an answer
+   with no known cost, HTTP 500; the money stays held, `budget_journal.h:124`), Booked (charged), NoCharge (rate limited, spend
+   refused, not sent). A journal that cannot be read leaves its calls Held and adds the "can't be read" sentence. Held and
+   NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group is not a mock;
+   a resent call keeps its group and adds "sent again by you <time>" (H5). Nothing writes a close line
    here and nothing records a late answer (FR-004, FR-009).
 8. **Existing tests** (J4716 H9): the cases of `tests/ai/budget/api_verb_route_check.cpp` that open the shared
    `d / "budget-journal.jsonl"` (`:138`, `:165`, `:273` at b2732d09d5) move to the project journal; none keeps writing to the

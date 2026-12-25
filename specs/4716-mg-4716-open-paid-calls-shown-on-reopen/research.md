@@ -118,3 +118,15 @@ for this revision, with `repo-search.sh`:
 - **Mock wording** (H8): "mock, never charged"; the charge sentence only for real held calls.
 - **Closed unknown outcomes** (H10): cancelled and HTTP 500 calls are closed with the reservation held; MG-4666's indicator
   lists them. Out of scope here.
+
+## R9. Second revision after research's re-check J4716b (2026-12-25)
+
+- **N1**: decision: per-reservation state from `journalRequestDetails`, four groups. Rationale: an uncertain settle keeps the
+  money held (`budget_journal.h:124`), and `readTotalsNoWrite`'s `requests` is keyed by the caller's name with no state.
+  Alternative rejected: a "has a settle line" flag (plant P1 shows it calls a held amount free).
+- **N2**: decision: release the limit lock after the reservation. Rationale: the plan always said so; holding it across the send
+  made another window's send wait for the whole send and then fail with `journal.lock_timeout`. Alternative rejected: keep it
+  (safe for money but blocks other windows; the reservation already bounds the money).
+- **N3**: the count is Held + NoKnownOutcome; the status line appends, never replaces.
+- **H4, H5, N4, N5**: as in the spec's second-revision clarifications.
+
