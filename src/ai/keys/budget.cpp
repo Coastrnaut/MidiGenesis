@@ -632,12 +632,45 @@ BudgetTotals SpendCount::totals() const {
 
 BudgetTotals SpendCount::totalsLocked() const {
     BudgetTotals t = booked_.totals();
-    t.requestsSent += reserved_.requestsSent;
-    t.inputTokens += reserved_.inputTokens;
-    t.outputTokens += reserved_.outputTokens;
-    t.knownCost += reserved_.knownCost;
-    t.unknownCostAttempts += reserved_.unknownCostAttempts;
+    addTotals(t, reserved_);
+    addTotals(t, batches_);
     return t;
+}
+
+BudgetTotals SpendCount::totalsWithoutBatches() const {
+    std::lock_guard lock(m_);
+    BudgetTotals t = booked_.totals();
+    addTotals(t, reserved_);
+    return t;
+}
+
+void SpendCount::setBatches(const BudgetTotals& usedAndOpen) {
+    std::lock_guard lock(m_);
+    batches_ = usedAndOpen;
+}
+
+std::optional<OverCapRequest> SpendCount::holdBatch(const BudgetLimits& l, const BudgetTotals& worst) {
+    std::lock_guard lock(m_);
+    const BudgetTotals t = totalsLocked();
+    const std::int64_t used = t.inputTokens + t.outputTokens, more = worst.inputTokens + worst.outputTokens;
+    if (l.maxRequests > 0 && t.requestsSent + worst.requestsSent > l.maxRequests)
+        return OverCapRequest{BudgetDimension::Requests, double(l.maxRequests), double(t.requestsSent), double(worst.requestsSent), 0, {}};
+    if (l.maxTotalTokens > 0 && used + more > l.maxTotalTokens)
+        return OverCapRequest{BudgetDimension::TotalTokens, double(l.maxTotalTokens), double(used), double(more), 0, {}};
+    if (l.maxCost > 0 && worst.unknownCostAttempts > 0) return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, kThisCostUnknown};
+    if (l.maxCost > 0 && t.unknownCostAttempts > 0) return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, kEarlierCostUnknown};
+    if (l.maxCost > 0 && t.knownCost + worst.knownCost > l.maxCost)
+        return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, worst.knownCost, 0, {}};
+    addTotals(batches_, worst);
+    return std::nullopt;
+}
+
+void addTotals(BudgetTotals& to, const BudgetTotals& more) {
+    to.requestsSent += more.requestsSent;
+    to.inputTokens += more.inputTokens;
+    to.outputTokens += more.outputTokens;
+    to.knownCost += more.knownCost;
+    to.unknownCostAttempts += more.unknownCostAttempts;
 }
 
 void BudgetedProvider::releaseReservationLocked() {

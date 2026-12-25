@@ -186,9 +186,10 @@ private:
     qint64 usedTokens_ = 0;
     double usedCost_ = 0;
     int unknownCostAttempts_ = 0;
-    mg::ai::BudgetTotals batchUsed_;  // MG-4735: the part of these that batches used; the window's count does not have it
-    mg::ai::BudgetTotals usedOutsideCount() const;               // what this page booked and the window's count does not have
-    mg::ai::BudgetTotals usedInAll(mg::ai::ProviderKind way) const;  // with the window's count
+    // MG-4735: checks and batches are counted with the other pages of the window; without a window in a count of this page.
+    mg::ai::BudgetTotals batchUsed_;  // the part of the usage above that batches used
+    std::shared_ptr<mg::ai::SpendCount> countOf(mg::ai::ProviderKind way) const { return spendCount_ ? spendCount_(way) : ownCount_; }
+    std::shared_ptr<mg::ai::SpendCount> ownCount_ = std::make_shared<mg::ai::SpendCount>();
     std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> spendCount_;
     mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
     struct Batch;                          // MG-3801: the session's batch route, sender and offer

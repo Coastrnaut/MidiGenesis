@@ -305,7 +305,12 @@ Status planPrecheckGate(const PlanPrecheck& p);
 // each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
 class SpendCount {
 public:
-    BudgetTotals totals() const;  // booked, and reserved by requests that are running
+    BudgetTotals totals() const;  // booked, reserved by requests that are running, and batches
+    // MG-4735: batches keep their own books (BatchSender). Holds the worst case of a batch that is about to be sent, in one
+    // step with the look; returns the limit it could go past, and then holds nothing.
+    std::optional<OverCapRequest> holdBatch(const BudgetLimits& limits, const BudgetTotals& worst);
+    void setBatches(const BudgetTotals& usedAndOpen);  // in place of everything held or set for batches before
+    BudgetTotals totalsWithoutBatches() const;
 
 private:
     friend class BudgetedProvider;
@@ -313,7 +318,9 @@ private:
     mutable std::mutex m_;
     BudgetLedger booked_;
     BudgetTotals reserved_;
+    BudgetTotals batches_;
 };
+void addTotals(BudgetTotals& to, const BudgetTotals& more);
 
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
