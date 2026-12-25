@@ -413,7 +413,7 @@ void pathsCase(const fs::path& base) {
     fs::path ovTrailing = base / "ov";
     ovTrailing += fs::path::preferred_separator;
     expect(mg::overlapsDir(ovTrailing, ovWs), "overlapsDir: a trailing separator on the holder");
-    if (mg::platform::kCaseInsensitiveFileNames) {
+    if constexpr (mg::platform::kCaseInsensitiveFileNames) {
         expect(mg::overlapsDir(base / "OV", ovWs), "overlapsDir: the parent in other letter case holds the folder (Windows)");
         expect(mg::overlapsDir(base / "ov" / "WS", ovWs), "overlapsDir: the folder in other letter case (Windows)");
     }

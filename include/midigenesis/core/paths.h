@@ -143,8 +143,11 @@ inline CaseRule caseRuleAt(const std::filesystem::path& path) {
 // one can lose the other. Links are resolved as isInsideDir does. overlapCaseRule: letter case is ignored on Windows
 // always, and elsewhere wherever the drive at either path ignores it or cannot tell (refuse more, never less). Never throws.
 inline CaseRule overlapCaseRule(const std::filesystem::path& a, const std::filesystem::path& b) {
-    if (platform::kCaseInsensitiveFileNames) return CaseRule::Insensitive;
-    return detail::caseAnswerAt(a) == 0 && detail::caseAnswerAt(b) == 0 ? CaseRule::Exact : CaseRule::Insensitive;
+    if constexpr (platform::kCaseInsensitiveFileNames) {
+        return CaseRule::Insensitive;
+    } else {
+        return detail::caseAnswerAt(a) == 0 && detail::caseAnswerAt(b) == 0 ? CaseRule::Exact : CaseRule::Insensitive;
+    }
 }
 
 inline bool overlapsDir(const std::filesystem::path& a, const std::filesystem::path& b) {
