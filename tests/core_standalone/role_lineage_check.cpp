@@ -127,10 +127,10 @@ void ac01() {
             mcp::ProposalLineage removed;
             check(!lineageHolds(removed, "Bass:changed"), "F1 caught: lineage removed");
             const Json j = mcp::roleToolRunJson(run);
-            const bool hasTrack = j["proposals"].asArray().size() == 1 && j["proposals"][0]["lineage"]["tracks"].asArray().size() == 1;
-            check(hasTrack && j["proposals"][0]["lineage"]["tracks"][0]["name"].asString() == "Bass" && j["missing_operations"].asArray().empty(),
+            const bool hasTrack = j["proposals"].asArray().size() == 1 && j["proposals"].asArray()[0]["lineage"]["tracks"].asArray().size() == 1;
+            check(hasTrack && j["proposals"].asArray()[0]["lineage"]["tracks"].asArray()[0]["name"].asString() == "Bass" && j["missing_operations"].asArray().empty(),
                   "run JSON carries the lineage and an empty missing list");
-            check(names(mcp::lineageFromJson(j["proposals"][0]["lineage"])) == "Bass:changed", "lineage reads back");
+            check(names(mcp::lineageFromJson(j["proposals"].asArray()[0]["lineage"])) == "Bass:changed", "lineage reads back");
         }
     }
     // Two tracks, in track order; an added track.
