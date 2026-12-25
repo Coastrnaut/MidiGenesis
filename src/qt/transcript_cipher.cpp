@@ -1,5 +1,6 @@
 // MG-491 Windows DPAPI transcript cipher. See include/midigenesis/qt/transcript_cipher.h.
 #include "midigenesis/qt/transcript_cipher.h"
+#include "midigenesis/workspace/platform_transcript_cipher.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -79,3 +80,6 @@ std::unique_ptr<mg::ws::TranscriptCipher> makePlatformTranscriptCipher() {
 }
 
 }  // namespace mg::qt
+
+// The non-Qt seam of include/midigenesis/workspace/platform_transcript_cipher.h (the workspace command line's way in).
+std::unique_ptr<mg::ws::TranscriptCipher> mg::ws::makePlatformTranscriptCipher() { return mg::qt::makePlatformTranscriptCipher(); }
