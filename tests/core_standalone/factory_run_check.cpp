@@ -1305,8 +1305,8 @@ MG_TEST_MAIN(factory_run_check) {
         check(readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied", "MG-4562 (" + why + "): song 2 is stored");
         check(readFile(r.run / "events.log").find("\tstart\t3\t") == std::string::npos, "MG-4562 (" + why + "): no start of song 3 in events.log");
     }
-    // The same reading, one job: STOP, PAUSE or Offline set while it runs. Nothing is booked, nothing is sent.
-    for (const std::string why : {"STOP", "PAUSE", "offline"}) {
+    // The same reading, one job: STOP, PAUSE or Offline set, or the consent withdrawn, while it runs. Nothing is booked, nothing is sent.
+    for (const std::string why : {"STOP", "PAUSE", "offline", "consent"}) {
         Runner r;
         r.run = root / ("set-during-gate-read-" + why);
         r.planted.subscription = true;
@@ -1324,11 +1324,12 @@ MG_TEST_MAIN(factory_run_check) {
         o.jobs = 1;
         o.usage = [&]() -> std::optional<UsageReading> {
             if (why == "offline") off = true;
+            else if (why == "consent") fs::remove(r.run / "consent.json");
             else writeFile(r.run / why, "");
             return UsageReading{10.0, 20.0, r.clock, "planted"};
         };
         const auto res = r.go(arm, pool(2), o);
-        const std::string code = why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : "net.offline";
+        const std::string code = why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : why == "consent" ? "consent.stale" : "net.offline";
         check(res.ok() && res.value().code == code && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-1"),
               "MG-4562: " + why + " set while the usage is read: nothing booked or sent (" + (res.ok() ? res.value().code : std::string("error")) + ", sends " +
                   std::to_string(r.planted.sends.load()) + ")");
@@ -1361,6 +1362,29 @@ MG_TEST_MAIN(factory_run_check) {
                   rec["next_action"].asString().find("nothing was sent; read why the run stopped, then factory rerun --cell 3") == 0,
               "MG-4562: song 3 is refused by name, not failed or uncertain: " + rec["next_action"].asString());
         check(!fs::exists(r.run / "cells" / "004" / "attempt-1"), "MG-4562: song 4 is untouched");
+    }
+    {  // the consent withdrawn while song 1's program is being checked: it never starts, and the run pauses for a new approval
+        Runner r;
+        r.run = root / "consent-before-start";
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int) { fs::remove(r.run / "consent.json"); };
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        int reads = 0;
+        o.usage = [&]() -> std::optional<UsageReading> {
+            ++reads;
+            return UsageReading{10.0, 20.0, r.clock, "planted"};
+        };
+        const auto res = r.go(arm, pool(2), o);
+        check(res.ok() && res.value().code == "consent.stale" && res.value().exitCode == 4 && r.planted.sends == 0 && r.planted.refusedLate == 1 && reads == 1,
+              "MG-4562: consent withdrawn right before the start: 0 sends, no reading after it (" + (res.ok() ? res.value().code : std::string("error")) +
+                  ", sends " + std::to_string(r.planted.sends.load()) + ", readings " + std::to_string(reads) + ")");
+        check(readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["code"].asString() == kRunStoppingCode, "MG-4562: song 1 is refused by name");
     }
     {  // FR-005 with --wait-for-reset: the unsaved song's own weekly limit keeps its code; the run stops and never waits
         Runner r;

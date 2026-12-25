@@ -1161,6 +1161,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     if (aliasArm && !modelState.isObject())
         modelState = Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json(arm.modelAlias)}, {"model", Json("")},
                                      {"since", Json()}, {"boundaries", Json(JsonArray{})}});
+    std::mutex seenMutex;  // MG-4562: guards modelSeen only and is never held for long, so a changed model is known before m is free
+    std::string modelSeen = aliasArm ? modelState["model"].asString() : std::string();
 
     auto fileSet = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
         std::error_code ec;
@@ -1181,8 +1183,40 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         return !halt.empty();
     };
+    struct ConsentLook { std::string stale, otherLogin; };  // both "": the consent covers a send now
+    auto lookAtConsent = [&]() -> ConsentLook {  // no lock needed
+        auto c = loadJson(run / "consent.json");
+        ConsentLook l;
+        l.stale = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256, now(), opt.consentMaxAgeSeconds)
+                    : std::string("plan");
+        if (l.stale.empty() && arm.route == "cli") l.otherLogin = configDirDiffers(*c, configDir);  // MG-3911: approved anew for another login
+        return l;
+    };
+    auto consentGone = [&]() -> bool {  // under m; MG-3675 FR-003: the consent must still cover this send
+        const ConsentLook l = lookAtConsent();
+        if (!l.stale.empty()) {
+            halt = "paused"; haltCode = "consent.stale";
+            haltMessage = "the consent no longer covers this send (" + l.stale + "); read the plan and approve it again with "
+                          "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
+            appendEvent(run, now(), "consent_stale", 0, 0, "paused", l.stale);
+        } else if (!l.otherLogin.empty()) {
+            halt = "paused"; haltCode = "factory.config_dir_changed"; haltMessage = l.otherLogin;
+            appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");
+        }
+        return !halt.empty();
+    };
     // MG-4562: what may have come while the usage was read (up to 90 s): asked again before every kGo of the subscription route.
-    auto stoppedMeanwhile = [&] { return stopComing || toldToStop() || routeHolds(); };
+    auto stoppedMeanwhile = [&] { return stopComing || toldToStop() || routeHolds() || consentGone(); };
+    // MG-4562: the way from the gate to the program's start (a new sender, the check of the program) can take seconds. Without m.
+    auto lastLook = [&]() -> std::optional<Error> {
+        bool stop = stopComing || takenOver() || fileSet(run / "STOP") || fileSet(run / "PAUSE");
+        if (!stop && rt.usesSubscriptionGuard()) {
+            const ConsentLook l = lookAtConsent();
+            stop = !l.stale.empty() || !l.otherLogin.empty();
+        }
+        if (!stop) return std::nullopt;
+        return Error{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
+    };
 
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
@@ -1226,22 +1260,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
         }
         if (rt.usesSubscriptionGuard()) {  // FR-009: re-read before every send
-            auto c = loadJson(run / "consent.json");  // MG-3675 FR-003: the consent must still cover this send
-            const std::string why = c ? consentStale(*c, res.planSha256, routeIdentity["cli_version"].asString(), opt.programSha256,
-                                                     now(), opt.consentMaxAgeSeconds)
-                                      : std::string("plan");
-            if (!why.empty()) {
-                halt = "paused"; haltCode = "consent.stale";
-                haltMessage = "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
-                              "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
-                appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
-                return kStop;
-            }
-            if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
-                halt = "paused"; haltCode = "factory.config_dir_changed"; haltMessage = other;  // MG-3911: approved anew for another login
-                appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");
-                return kStop;
-            }
+            if (consentGone()) return kStop;
             const std::int64_t seq = sendsBefore + res.sends;
             std::optional<UsageReading> reading;
             if (opt.usage) {
@@ -1382,13 +1401,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
             for (const auto& row : pin.value()["cells"].asArray())
                 if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
-            // MG-4562: the way from the gate to the program's start (a new sender, the check of the program) can take seconds. No lock here.
-            sender->lastLook = [&]() -> std::optional<Error> {
-                if (!stopComing && !takenOver() && !fileSet(run / "STOP") && !fileSet(run / "PAUSE")) return std::nullopt;
-                return Error{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
-            };
+            sender->lastLook = lastLook;  // MG-4562
             SendOutcome out;
-            if (const auto told = heldBefore ? std::nullopt : sender->lastLook()) {
+            if (const auto told = heldBefore ? std::nullopt : lastLook()) {
                 out.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
                 out.reachedModel = false;
             } else if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
@@ -1686,6 +1701,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["model_alias"] = Json(arm.modelAlias);
                 rec["model_resolved"] = Json(resp.model);
                 if (resp.ok && !resp.model.empty()) {
+                    {
+                        std::lock_guard<std::mutex> seen(seenMutex);
+                        if (modelSeen.empty()) modelSeen = resp.model;
+                        else if (modelSeen != resp.model) tellStop("model");  // MG-4562: the halt follows below
+                    }
                     std::lock_guard<std::mutex> lock(m);
                     const std::string current = modelState["model"].asString();
                     if (current.empty()) {

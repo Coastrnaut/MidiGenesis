@@ -360,7 +360,7 @@ struct RunOptions {
     int failWriteAt = 0;
     bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
     // MG-4562 test seam: called as soon as an ended song gives a reason to stop the run, before that song waits for the start
-    // lock (the unsaved file's name, the refusal's code, or what could not be written).
+    // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after" or "model").
     std::function<void(const std::string& why)> onStopComing;
     // MG-3679: a study is planned only with both hashes (study.unpinned); they are pinned in run.json as `study`.
     std::string protocolSha256;

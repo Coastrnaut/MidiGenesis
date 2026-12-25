@@ -6,7 +6,9 @@
 // resumes only after a new consent, with no resend; and the package scan, its likely ids and its version sources.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -69,14 +71,33 @@ struct Planted {
     std::map<std::string, int> numberByText;
     std::mutex m;
 };
+// MG-4562: something that happened once; the other side waits for it (bounded, so a fault ends as a red test).
+class Signal {
+public:
+    void set() {
+        { std::lock_guard<std::mutex> g(m_); on_ = true; }
+        cv_.notify_all();
+    }
+    bool wait() {
+        std::unique_lock<std::mutex> lk(m_);
+        return cv_.wait_for(lk, std::chrono::seconds(60), [&] { return on_; });
+    }
+
+private:
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool on_ = false;
+};
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
     SendOutcome send(const StructuredRequest& req, const fs::path&) override {
-        std::lock_guard<std::mutex> lock(p_.m);
         const int cell = p_.numberByText.at(req.turns.front().text);
-        ++p_.sends;
-        ++p_.sendsPerCell[cell];
+        {
+            std::lock_guard<std::mutex> lock(p_.m);
+            ++p_.sends;
+            ++p_.sendsPerCell[cell];
+        }
         SendOutcome o;
         o.response.ok = true;
         o.response.text = "SONG \"x\"\nEND OF SONG\n";
@@ -106,6 +127,7 @@ struct Runner {
     fs::path run;
     Planted planted;
     std::int64_t clock = 1800000000;
+    std::function<void(RunOptions&)> adjust;  // MG-4562
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, bool dry = false, std::optional<int> rerun = std::nullopt) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         RunOptions o;
@@ -126,6 +148,7 @@ struct Runner {
         RouteResolver res = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
             return std::unique_ptr<Route>(new PlantedRoute(planted));
         };
+        if (adjust) adjust(o);
         return runFactory(arm, cells, "pool-sha", res, o);
     }
 };
@@ -256,6 +279,42 @@ MG_TEST_MAIN(factory_model_alias_check) {
         check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok() &&
                   !readJson(r.run / "consent.json").contains("model_boundaries_accepted"),
               "a consent with nothing pending writes no boundary field");
+    }
+
+    // --- MG-4562: two jobs; song 1 is answered by another model while the other job reads the usage before song 3 (it holds the start
+    // lock). Usage reads: #1 and #2 before songs 1 and 2, #3 after song 2, #4 before song 3. Song 3 is never sent.
+    {
+        Runner r;
+        r.run = root / "boundary-during-read";
+        const Arm arm = cliArm(root, "opus");
+        Signal gateReads, stopKnown;
+        std::atomic<bool> sawRead{false}, sawStop{false};
+        std::atomic<int> reads{0};
+        r.planted.modelOf = [&](int cell) {
+            if (cell != 1) return std::string("claude-opus-5-5");
+            sawRead = gateReads.wait();
+            return std::string("claude-opus-5-6");
+        };
+        auto planned = r.go(arm, pool(4), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.jobs = 2;
+            o.onStopComing = [&](const std::string& why) {
+                if (why == "model") stopKnown.set();
+            };
+            o.usage = [&, usual = o.usage] {
+                if (++reads == 4) {
+                    gateReads.set();
+                    sawStop = stopKnown.wait();
+                }
+                return usual();
+            };
+        };
+        auto res = r.go(arm, pool(4));
+        check(sawRead && sawStop, "MG-4562: the reading before song 3 was held until the other model was known");
+        check(res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562: a model change during the reading: 2 sends, song 3 never booked (sends " + std::to_string(r.planted.sends) + ", " +
+                  (res.ok() ? res.value().code : std::string("error")) + ")");
     }
 
     // --- a fixed-id run writes no model state and no alias fields
