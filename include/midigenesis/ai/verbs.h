@@ -158,6 +158,7 @@ struct VerbCheck {
     std::vector<BarRef> barRefs;           // ask
     std::optional<Composition> result;     // create, section_edit, global_change
     std::string resultChart;
+    bool cutOff = false;  // MG-4619: no END OF SONG line, or a fatal reading (create)
     chart::Dialect dialect = chart::Dialect::Industrial;
     edit::RegenScope scope;
     std::vector<StableId> extraProtected;

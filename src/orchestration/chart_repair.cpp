@@ -3,6 +3,8 @@
 // candidate stays kept. Contract: specs/3596-mg-3596-chart-patch/contracts/chart-patch.md (plan decision 10).
 // MG-3597 adds the run events (a sent event committed before each send), the open-send refusal and its close, one byte
 // budget per run and revisions on the same path (specs/3597-mg-3597-chart-repair-loop/contracts/repair-loop.md).
+#include <cctype>
+#include <sstream>
 #include <algorithm>
 #include <atomic>
 #include <set>
@@ -38,6 +40,27 @@ std::vector<chart::Diagnostic> errorsOf(std::string_view text, Dialect dialect) 
     for (const auto& d : chart::checkChart(text, dialect).findings)
         if (d.severity == chart::Severity::Error) out.push_back(d);
     return out;
+}
+
+// MG-4619 FR-008: a block's length as written: every number after a row's first word (a note or rest length) and every step of a
+// grid word (".", "x", "X", "-"), so a refused pitch such as `Q4 4` still counts. Both blocks are measured the same way.
+long long writtenLength(const std::string& block) {
+    long long total = 0;
+    for (const auto& line : chart::py::splitlines(block)) {
+        std::istringstream words{std::string(chart::py::strip(line))};
+        std::string w;
+        bool first = true;
+        while (words >> w) {
+            if (first) {
+                first = false;
+                continue;
+            }
+            if (w[0] == '#') break;
+            if (std::all_of(w.begin(), w.end(), [](unsigned char c) { return std::isdigit(c) != 0; }) && w.size() < 9) total += std::stoll(w);
+            else if (std::all_of(w.begin(), w.end(), [](char c) { return c == '.' || c == 'x' || c == 'X' || c == '-'; })) total += static_cast<long long>(w.size());
+        }
+    }
+    return total;
 }
 
 // One code fence around the reply is removed; nothing else is changed.
@@ -479,6 +502,20 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
                 break;
             }
             replyBlocks.emplace_back(one.value().ref, fragment);
+        }
+        // MG-4619 FR-008: with no stop reason reported, a reply block shorter than the block sent may be cut off: never applied.
+        if (!dispatch.stopReported) {
+            std::string shorter;
+            for (const auto& [ref, blockNew] : replyBlocks) {
+                auto ob = findBlock(working, *dialect, ref);
+                if (ob.ok() && writtenLength(blockNew) < writtenLength(blockText(working, ob.value()))) shorter = ref.kind + " " + ref.name;
+            }
+            if (!shorter.empty()) {
+                // MG-4619 T4 waits for the owner's yes: until then the message names only the refused block.
+                refuseAttempt("chart.repair.reply_cut_off", shorter);
+                outcome = revisionTurn ? "refused" : "no_progress";
+                break;
+            }
         }
         Json blocksJ = Json::array();
         for (const auto& [r, t] : replyBlocks) blocksJ.push(Json(r.kind + " " + r.name));

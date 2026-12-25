@@ -1585,6 +1585,18 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_mg757_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg757_pass}" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2994: `studio theory check --report` (named, versioned, located findings; one line per rule; planted reports).
+    foreach(_mg2994 "ac01_report_named_located;report;theory_report: OK report" "ac01_planted;planted;theory_report: OK planted \\(3 rejected\\)")
+        list(GET _mg2994 0 _mg2994_name)
+        list(GET _mg2994 1 _mg2994_mode)
+        list(GET _mg2994 2 _mg2994_pass)
+        add_test(NAME backlog.mg_2994.${_mg2994_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl"
+                    "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "-DMODE=${_mg2994_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/theory/cli/theory_report_cli.cmake")
+        set_tests_properties(backlog.mg_2994.${_mg2994_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg2994_pass}" TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2700: the details view, and one good and one refused call per theory command. MG-2696: the key of bars and sections.
     foreach(_mg2700 details commands key_phrase)
         add_test(NAME cli.studio_theory_${_mg2700}
@@ -1940,6 +1952,15 @@ if(TARGET midigenesis AND TARGET midigenesis_studio_core)
                 "-DRUNNER=$<TARGET_FILE:mg_core_tests>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metrics_batch"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metrics_batch/metrics_batch_cli.cmake")
     set_tests_properties(cli.metrics_batch PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_cli: OK" TIMEOUT 900)
+endif()
+# Group 6 (evaluation) end-to-end test on a person's way: analyze (MG-3378), theory check --report (MG-2994), melody
+# recurrence recall (MG-3047), metrics batch with a lead map and coverage (MG-3044, MG-2998), stored files kept on rerun.
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+    add_test(NAME cli.group6_evaluation_e2e
+        COMMAND ${CMAKE_COMMAND} "-DANALYZE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/group6_evaluation_e2e" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/group6_evaluation_e2e.cmake")
+    set_tests_properties(cli.group6_evaluation_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group6_evaluation_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-733: `studio metrics card --results/--markdown` through the real midigenesis_ws from the repository root
 # (cited result fields, refusals, byte-identical runs, Markdown pages; cmake -P, offline).
@@ -2519,6 +2540,18 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.studio_analyze_reports PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_reports: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2996: `studio analyze --all --trace FILE` on charts exported with their occurrence sidecar (marked repeats, loop-filled leads).
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+    foreach(_mg2996 "ac01_marked_repeat_not_penalised;marked" "ac03_loop_filled_flagged;loop")
+        list(GET _mg2996 0 _mg2996_name)
+        list(GET _mg2996 1 _mg2996_mode)
+        add_test(NAME backlog.mg_2996.${_mg2996_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMODE=${_mg2996_mode}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_analyze_trace_${_mg2996_mode}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_analyze_trace.cmake")
+        set_tests_properties(backlog.mg_2996.${_mg2996_name} PROPERTIES PASS_REGULAR_EXPRESSION "studio_analyze_trace: OK ${_mg2996_mode}" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1724: `studio album create --tracks N / --track-titles` writes the bible and the planned track list in one command.
 if(TARGET midigenesis_ws)
     add_test(NAME backlog.cap_0265.ac01_run_album_bible_track_list_request
@@ -2952,6 +2985,39 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_auto_usage COMMAND mg_qt_tests factory_auto_usage)
     set_tests_properties(cli.factory_auto_usage PROPERTIES PASS_REGULAR_EXPRESSION "factory_auto_usage: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4562 cli.factory_unsaved_two_jobs: `factory run --auto-usage --jobs 2` with cell 1's stream.jsonl blocked and a 5 s
+    # after-send reading (the fake's FAKE_CLAUDE_USAGE_DELAY_MS=MS@N): the stop comes first, no send after it. Synthetic only.
+    mg_test_program(mg_qt_tests factory_unsaved_two_jobs cli/factory/test_factory_unsaved_two_jobs.cpp)
+    target_link_libraries(factory_unsaved_two_jobs PRIVATE Qt6::Core)
+    target_compile_definitions(factory_unsaved_two_jobs PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_unsaved_two_jobs)
+    add_dependencies(factory_unsaved_two_jobs midigenesis_ws)
+    add_test(NAME cli.factory_unsaved_two_jobs COMMAND mg_qt_tests factory_unsaved_two_jobs)
+    set_tests_properties(cli.factory_unsaved_two_jobs PROPERTIES PASS_REGULAR_EXPRESSION "factory_unsaved_two_jobs: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4573 cli.factory_usage_headroom: `factory run --auto-usage` starts no song the usage left cannot finish (the largest
+    # settled use of one song so far); the pause, the weekly stop, the wait for the reset and the 85% NOT case. Synthetic only.
+    mg_test_program(mg_qt_tests factory_usage_headroom cli/factory/test_factory_usage_headroom.cpp)
+    target_link_libraries(factory_usage_headroom PRIVATE Qt6::Core)
+    target_compile_definitions(factory_usage_headroom PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_usage_headroom)
+    add_dependencies(factory_usage_headroom midigenesis_ws)
+    add_test(NAME cli.factory_usage_headroom COMMAND mg_qt_tests factory_usage_headroom)
+    set_tests_properties(cli.factory_usage_headroom PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_headroom: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4462 cli.factory_hold_before_start: each song of a batch asks the login's stored usage hold before it and again right
+    # before the program starts (after the program check); extra usage stops, an unreadable state pauses, at both looks. Synthetic only.
+    mg_test_program(mg_qt_tests factory_hold_before_start cli/factory/test_factory_hold_before_start.cpp)
+    target_link_libraries(factory_hold_before_start PRIVATE mg_core Qt6::Core)  # the test names the login's usage state file
+    target_compile_definitions(factory_hold_before_start PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_hold_before_start)
+    add_dependencies(factory_hold_before_start midigenesis_ws)
+    add_test(NAME cli.factory_hold_before_start COMMAND mg_qt_tests factory_hold_before_start)
+    set_tests_properties(cli.factory_hold_before_start PROPERTIES PASS_REGULAR_EXPRESSION "factory_hold_before_start: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3910 cli.factory_reset_wait: `factory run|interleave --auto-usage --wait-for-reset` over the fake Claude program; the
     # planted usage report changes while the run waits. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_reset_wait cli/factory/test_factory_reset_wait.cpp)
@@ -3010,6 +3076,26 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_cli_effort COMMAND mg_qt_tests factory_cli_effort)
     set_tests_properties(cli.factory_cli_effort PROPERTIES PASS_REGULAR_EXPRESSION "factory_cli_effort: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4574 cli.factory_plan_argv, cli.factory_argv_mismatch: the plan shows each cell's command-line hash and cell 1's command
+    # line; a send whose command line differs from the approved plan starts nothing (the fake route's test-only extra argument).
+    mg_test_program(mg_qt_tests factory_plan_argv cli/factory/test_factory_plan_argv.cpp)
+    target_link_libraries(factory_plan_argv PRIVATE Qt6::Core mg_core)  # MG-4574: the plan hash rule, read with mg::Json
+    target_compile_definitions(factory_plan_argv PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_plan_argv)
+    add_dependencies(factory_plan_argv midigenesis_ws)
+    foreach(_mg4574 plan mismatch versions)
+        if(_mg4574 STREQUAL "plan")
+            set(_mg4574_name cli.factory_plan_argv)
+        elseif(_mg4574 STREQUAL "versions")
+            set(_mg4574_name cli.factory_plan_versions)  # MG-4574 plan version: factory plan and factory interleave
+        else()
+            set(_mg4574_name cli.factory_argv_mismatch)
+        endif()
+        add_test(NAME ${_mg4574_name} COMMAND mg_qt_tests factory_plan_argv ${_mg4574})
+        set_tests_properties(${_mg4574_name} PROPERTIES PASS_REGULAR_EXPRESSION "factory_plan_argv: OK ${_mg4574}" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4369 cli.factory_cli_retries: Claude Code's own repeats are counted in the record by error and status, the program
     # gets CLAUDE_CODE_MAX_RETRIES=0 (a value of the person's own is not passed and is named), a network fault is its own
     # class and says what had come back. Made-up streams and the fake claude only; never the real claude or the network.

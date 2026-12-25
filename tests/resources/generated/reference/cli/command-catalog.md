@@ -3243,7 +3243,7 @@ Output schema (`result`):
 
 ## studio keys import
 
-import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)
+import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -3323,6 +3323,7 @@ Output schema (`result`):
     },
     "imported": {
       "items": {
+        "additionalProperties": false,
         "properties": {
           "cap_usd": {
             "type": "number"
@@ -3332,16 +3333,12 @@ Output schema (`result`):
           },
           "line": {
             "type": "integer"
-          },
-          "masked": {
-            "type": "string"
           }
         },
         "required": [
           "line",
           "label",
-          "cap_usd",
-          "masked"
+          "cap_usd"
         ],
         "type": "object"
       },
@@ -7442,7 +7439,7 @@ Output schema (`result`):
 
 ## studio analyze
 
-registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
+registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -7515,6 +7512,12 @@ Parameter schema:
       "maxLength": 2200,
       "minLength": 1,
       "pattern": "^[0-9]+(,[0-9]+)*$",
+      "type": "string"
+    },
+    "trace": {
+      "description": "MG-2996, with --all and --input FILE.mid: the mg.export.occurrences/1 sidecar of that file; bar copies that are later passes of one written pattern are marked copies and break the looping run; each lead gains traced, marked_bar_copies, distinct_bars and loop_filled when flagged",
+      "maxLength": 4096,
+      "minLength": 1,
       "type": "string"
     },
     "weights": {
@@ -7761,6 +7764,12 @@ Parameter schema:
     "smf_roundtrip": {
       "description": "also write the song as the MIDI file studio export --format mid writes, read it back as --input FILE.mid does, and list every metric of both side by side (not with --seeds)",
       "type": "boolean"
+    },
+    "trace": {
+      "description": "MG-2996, with --all and --input FILE.mid: the mg.export.occurrences/1 sidecar of that file; bar copies that are later passes of one written pattern are marked copies and break the looping run; each lead gains traced, marked_bar_copies, distinct_bars and loop_filled when flagged",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "weights": {
       "description": "the composite's weight profile (only with --composite; default: the song's preset profile, else the announced default)",
@@ -9661,6 +9670,7 @@ Examples:
 - `studio metrics batch --list {song} --out {outdir}/table.tsv --json` -> exit 2: without --all the command is refused with studio.usage.metrics_batch (the table always holds every registered metric)
 - `studio metrics batch --all --out {outdir}/table.tsv --json` -> exit 2: without --list the command is refused with studio.usage.metrics_batch
 - `studio metrics batch --list {song} --all --out {outdir}/table.tsv --window-bars 4 --json` -> exit 2: --window-bars without --part drums is refused with studio.usage.metrics_batch
+- `studio metrics batch --list {song} --out {outdir}/table.tsv --coverage {outdir}/coverage.tsv --json` -> exit 2: --coverage without --all is refused with studio.usage.metrics_batch (MG-2998)
 
 Parameter schema:
 
@@ -9671,6 +9681,12 @@ Parameter schema:
     "all": {
       "description": "every registered metric, as analyze --all (required)",
       "type": "boolean"
+    },
+    "coverage": {
+      "description": "also write the per-metric coverage report (mg.metrics_batch.coverage/1): eligible, missing and not-scored counts, the failure condition and the most frequent reason (MG-2998)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     },
     "drum_map": {
       "description": "with part: text file of FROM<TAB>TO drum pitch lines (TO empty or - drops the note); unlisted pitches kept",
@@ -9702,7 +9718,7 @@ Parameter schema:
       "type": "string"
     },
     "overwrite": {
-      "description": "replace an existing table",
+      "description": "replace an existing table (and coverage report)",
       "type": "boolean"
     },
     "part": {
@@ -9733,6 +9749,15 @@ Output schema (`result`):
 {
   "description": "mg.metrics_batch.summary.v1: the table's row counts, its scorer digest and the written file",
   "properties": {
+    "coverage": {
+      "type": "object"
+    },
+    "coverage_schema": {
+      "enum": [
+        "mg.metrics_batch.coverage/1"
+      ],
+      "type": "string"
+    },
     "drum_map_sha256": {
       "type": "string"
     },
@@ -9749,6 +9774,32 @@ Output schema (`result`):
     "jobs": {
       "minimum": 1,
       "type": "integer"
+    },
+    "lead_states": {
+      "description": "only with lead_lane_from: the lead-lookup state counts of the rows (MG-3044)",
+      "properties": {
+        "invalid": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mapped": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "missing": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "no_match": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_looked_up": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
     },
     "metric_count": {
       "minimum": 1,
@@ -10320,7 +10371,7 @@ Output schema (`result`):
 
 ## studio screen
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)
+near-literal originality screen against labelled reference sources, not a judgement of overlap risk or merit (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] [--compare-detectors] --score FILE)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project no
@@ -10342,11 +10393,21 @@ Parameter schema:
       "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage",
       "type": "boolean"
     },
+    "bars": {
+      "description": "MG-2634: screen only the notes that start in bars FIRST-LAST (1-based, inclusive), with --tracks if given; the report names the scope",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
     "branch": {
       "description": "branch whose head is screened (--project)",
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "compare_detectors": {
+      "description": "MG-2634: add detector_comparison: per reference, every subsystem's own verdict (match, no_match, unknown, not_applicable) and whether they conflict",
+      "type": "boolean"
     },
     "features": {
       "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)",
@@ -10380,6 +10441,10 @@ Parameter schema:
       "description": "MG-2304: screen only these song tracks, comma-separated (exact names, 1..32, unique); the references stay whole",
       "maxLength": 4224,
       "type": "string"
+    },
+    "uncertainty": {
+      "description": "MG-2634: add the 95% Wilson interval (rate, low, high, level, rule) to every published error rate",
+      "type": "boolean"
     }
   },
   "required": [
@@ -10404,6 +10469,10 @@ Output schema (`result`):
     },
     "detector": {
       "description": "name, version, n, unit, symbols, transposition, transposition_rule",
+      "type": "object"
+    },
+    "detector_comparison": {
+      "description": "MG-2634, only with --compare-detectors: statement, entries [{source, verdicts [{subsystem, detector, version, score, verdict, rule, reason}], conflict, match_side, no_match_side}]",
       "type": "object"
     },
     "disclaimer": {
@@ -10489,6 +10558,10 @@ Output schema (`result`):
         "midigenesis.originality_screen/1"
       ],
       "type": "string"
+    },
+    "scope": {
+      "description": "MG-2634, only with --bars: tracks [names as given, empty = all], bars [first, last], reason when no screened note starts in them (outcome not_screened)",
+      "type": "object"
     },
     "song_lines": {
       "items": {
@@ -17034,6 +17107,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "report": {
+      "description": "adds the readable report: per finding its convention, scope, definitions version and hash, and located notes; one line per selected rule with its outcome and not-applicable reasons (MG-2994)",
+      "type": "boolean"
+    },
     "rules": {
       "description": "all (default) or comma-separated rule ids: the eight vl.* ids, the six metric.voice.* ids, cad.type",
       "maxLength": 4096,
@@ -17098,6 +17175,10 @@ Output schema (`result`):
     },
     "realisation": {
       "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove",
+      "type": "object"
+    },
+    "report": {
+      "description": "only with --report: mg.theory.check_report/1 (entries, rules, refusals); every other field is unchanged (MG-2994)",
       "type": "object"
     },
     "rule_outcomes": {
@@ -17761,6 +17842,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "recall": {
+      "description": "MG-3047: label every place exact or transformed (with its changes) against the reference place, and count both per theme, hook and figure",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -17820,7 +17905,7 @@ Output schema (`result`):
     },
     "themes": {
       "items": {
-        "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids}], sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)",
+        "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids; with recall: recall (exact, transformed), changes, reference}], recall_counts {exact, transformed} with recall, sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)",
         "type": "object"
       },
       "type": "array"

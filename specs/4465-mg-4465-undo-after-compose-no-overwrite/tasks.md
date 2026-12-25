@@ -5,22 +5,22 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4465.ac01` (sessionSongUndoAsksForAPlace) and `backlog.mg_4465.ac02` (sessionSongEditsKeepTheFile) in tests/qt/CMakeLists.txt beside the `_mg4457` loop (:1026), same offscreen environment, RESOURCE_LOCK qt-offscreen, TIMEOUT 300
+- [X] T001 (log: MidiGenesis-tmp/t1-build-logs/t1.log, both passed) Register `backlog.mg_4465.ac01` (sessionSongUndoAsksForAPlace) and `backlog.mg_4465.ac02` (sessionSongEditsKeepTheFile) in tests/qt/CMakeLists.txt beside the `_mg4457` loop (:1026), same offscreen environment, RESOURCE_LOCK qt-offscreen, TIMEOUT 300
 
 ## Phase 2: User Story 1 - Save As, Undo, Save: the new song's file is kept (P1)
 
-- [ ] T002 [US1] Red test sessionSongUndoAsksForAPlace in tests/gui/test_composer_session.cpp (beside sessionFromABriefHasNoFile :347): open old.mgproj, session from a brief (offline engine), approve, Save As new.mgproj, Undo past the approval, Save: the place window opens with no suggested name; new.mgproj and old.mgproj byte for byte unchanged; rows: cancel, a third file, close; then Redo and Save asks again; a song-folder row (both modes, FR-005); a row that undoes two steps at once; the session still running after Undo and no request sent by the Undo (FR-006)
-- [ ] T003 [US1] In src/gui/undo_history (UndoHistory) add the present position and a dropped-step counter, so a remembered position survives the byte cap; "a dropped boundary is forgotten"
-- [ ] T004 [US1] In src/gui/document.h/.cpp: `detachPath()` remembers `fileBoundary_` from the history position before clearing `path_`; `stepClassic` (:797) clears `path_` when a step crosses the boundary in either direction; File > Open and File > New forget the boundary; nothing sets `path_` back except Save As or Open
+- [X] T002 [US1] (logs: t1.log; red with planted-4465-path-kept, spec-handover/4465-plants-run-2026-12-24/round-A.txt) Red test sessionSongUndoAsksForAPlace in tests/gui/test_composer_session.cpp (beside sessionFromABriefHasNoFile :347): open old.mgproj, session from a brief (offline engine), approve, Save As new.mgproj, Undo past the approval, Save: the place window opens with no suggested name; new.mgproj and old.mgproj byte for byte unchanged; rows: cancel, a third file, close; then Redo and Save asks again; a song-folder row (both modes, FR-005); a row that undoes two steps at once; the session still running after Undo and no request sent by the Undo (FR-006)
+- [X] T003 [US1] (log: t1.log; the class lives in include/midigenesis/core/project.h) In src/gui/undo_history (UndoHistory) add the present position and a dropped-step counter, so a remembered position survives the byte cap; "a dropped boundary is forgotten"
+- [X] T004 [US1] (log: t1.log) In src/gui/document.h/.cpp: `detachPath()` remembers `fileBoundary_` from the history position before clearing `path_`; `stepClassic` (:797) clears `path_` when a step crosses the boundary in either direction; File > Open and File > New forget the boundary; nothing sets `path_` back except Save As or Open
 
 ## Phase 3: User Story 2 - Edits inside the session's song keep its file (P1)
 
-- [ ] T005 [US2] Red-or-green guard sessionSongEditsKeepTheFile in tests/gui/test_composer_session.cpp: after Save As new.mgproj, an edit, its Undo, its Redo and a second approval each Save into new.mgproj without a question ; a session started from the open song's plan keeps old.mgproj; a second session from a brief drops the file again (planted fault: the file dropped on every Undo)
+- [X] T005 [US2] (logs: t1.log; red with planted-4465-dropped-every-undo, round-B.txt) Red-or-green guard sessionSongEditsKeepTheFile in tests/gui/test_composer_session.cpp: after Save As new.mgproj, an edit, its Undo, its Redo and a second approval each Save into new.mgproj without a question ; a session started from the open song's plan keeps old.mgproj; a second session from a brief drops the file again (planted fault: the file dropped on every Undo)
 
 ## Phase 4: Polish
 
-- [ ] T006 [P] docs/guides/quickstart.md, paragraph "Compose and the file of your song" (:164 and :517): the sentence of spec FR-008; new CI docs test `docs.mg_4465_quickstart_text` reads both parts (promise text, A8)
-- [ ] T007 Run `backlog.mg_4465.*`, `backlog.mg_4457.*`, `backlog.mg_4434.*` and the gui suite of the touched folder; record that MG-4457's slots are unchanged
+- [X] T006 [P] (log: t1.log docs.mg_4465_quickstart_text passed) docs/guides/quickstart.md, paragraph "Compose and the file of your song" (:164 and :517): the sentence of spec FR-008; new CI docs test `docs.mg_4465_quickstart_text` reads both parts (promise text, A8)
+- [X] T007 (log: t1-build-logs/final-targeted.log backlog.mg_4465.ac01/ac02, backlog.mg_4457.ac01-ac03, backlog.mg_4434.ac01-ac04 passed, MG-4457's slot checks unchanged and green; final-focus.log all 348 tests of tests/gui passed, test_composer_session among them) Run `backlog.mg_4465.*`, `backlog.mg_4457.*`, `backlog.mg_4434.*` and the gui suite of the touched folder; record that MG-4457's slots are unchanged
 
 ## Dependencies
 

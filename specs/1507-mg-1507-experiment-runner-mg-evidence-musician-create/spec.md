@@ -26,7 +26,8 @@ Autonomous defaults (reversible decisions, nobody was asked).
 - Q: And other metres? → A: The beat is the note value below the line: quarter in x/4, half in x/2, eighth in 5/8 and
   7/8. Groupings inside 5/8 and 7/8 are not recorded in a song, so none is invented.
 - Q: What does "swing" do where the beat already has three parts? → A: Nothing. There are no off-beat eighths of the
-  swung kind in 6/8, so those bars are left alone, and a region with only such bars is reported as not applicable.
+  swung kind in 6/8, 9/8 or 12/8, nor in bars whose beat is an eighth (3/8, 5/8, 7/8), so those bars are left alone, and
+  a region with only such bars is reported as not applicable.
 - Q: Do songs that worked before change? → A: No. In x/4 songs with one key every operator gives the same notes as before.
 - Q: Are moves by a sixteenth affected? → A: No. They are grid moves, not accents.
 - Q: How are the changed operators marked? → A: Their version goes from 1 to 2. Operator names stay. The catalog version,
@@ -35,6 +36,11 @@ Autonomous defaults (reversible decisions, nobody was asked).
   refused when somebody wants to continue or repeat it; songs that are finished stay valid.
 - Q: Does "keep a refinement" ask every caller for the set? → A: Yes. A request without it could be an old one, and the two
   cannot be told apart. The tool description and the refusal both name the value to give.
+
+### Session 2026-12-23
+
+- Q: Which operators does User Story 3 scenario 1 promise unchanged notes for? → A: Each of the ten recorded operators (all changed kinds among them), as SC-003 and FR-013 measure (reader acac, 2026-12-23, metre-and-key.md CHK007, requirements.md #15).
+- Q: Which bars does swing leave alone? → A: Bars whose beat has three parts (6/8, 9/8, 12/8) and bars whose beat is an eighth (3/8, 5/8, 7/8); FR-003 and the earlier answer now agree (reader acac, 2026-12-23, requirements.md #6).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,8 +89,8 @@ A musician varies the part of a song after a change from C major to A major. The
 
 **Acceptance Scenarios**:
 
-1. **Given** a 4/4 song with one key, **When** any operator runs with a given seed, **Then** the notes are the same as
-   before.
+1. **Given** a 4/4 song with one key, **When** each of the ten recorded operators (all changed kinds among them) runs
+   with a given seed, **Then** the notes are the same as before.
 2. **Given** a staged campaign or a kept refinement from before this feature, **When** somebody continues or repeats it,
    **Then** it is refused with the reason and the advice to start again.
 
@@ -107,8 +113,8 @@ A musician varies the part of a song after a change from C major to A major. The
 - **FR-001**: "Accent beats", "ghost off-beats" and "syncopate" MUST take the beat of the bar a note is in, counted from
   that bar's start: three units below the line in 6/8, 9/8 and 12/8, one unit otherwise.
 - **FR-002**: "Syncopate" MUST move a note by one third of the beat where the beat has three parts, by half otherwise.
-- **FR-003**: "Swing" MUST leave bars with an eighth or shorter unit below the line alone and report "not applicable" if
-  nothing is left to swing.
+- **FR-003**: "Swing" MUST leave alone bars whose beat has three parts (6/8, 9/8, 12/8) and bars whose beat is an eighth
+  (3/8, 5/8, 7/8), and report "not applicable" if nothing is left.
 - **FR-004**: Every operator that uses the key scale MUST use the key in force at the place of the note or chord it writes.
 - **FR-005**: Chord names and Roman numerals written by an operator MUST be those of the key at the chord's start.
 - **FR-006**: In x/4 songs without key changes every operator MUST give the same result as before for the same seed.

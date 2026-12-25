@@ -248,7 +248,7 @@ add a Claude key under a label; the key is read from --key-from stdin or clipboa
 
 ### studio keys import
 
-import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most)
+import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown, not even a part of it (MG-4535: lines by number, label and cap)
 
 - Side effect: write
 - Needs: base revision none
@@ -518,7 +518,7 @@ MG-3524: check that an exported MIDI file and its export report are from the sam
 
 ### studio analyze
 
-registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
+registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite; --trace FILE with --all: marked repeats from an occurrence sidecar); diagnostic, not quality
 
 - Side effect: read
 - Needs: base revision optional
@@ -630,7 +630,7 @@ every registered metric of many song files as one table (analyze --all values; n
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `drum_map_sha256`, `failed`, `interpretation`, `jobs`, `metric_count`, `out`, `part`, `partial_windows_skipped`, `rows`, `schema`, `scored`, `scorer_sha256`, `source_commit`, `window_bars`, `windows`
+- Answer fields: `coverage`, `coverage_schema`, `drum_map_sha256`, `failed`, `interpretation`, `jobs`, `lead_states`, `metric_count`, `out`, `part`, `partial_windows_skipped`, `rows`, `schema`, `scored`, `scorer_sha256`, `source_commit`, `window_bars`, `windows`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 5 validation, 7 refused
 
 ### studio range variants
@@ -671,11 +671,11 @@ section 9 damaging-edit gate of a range profile over funk200, industrial96 and l
 
 ### studio screen
 
-near-literal originality screen against labelled reference sources (--references FILE [--threshold X] [--mode top|all_voice|combined] --score FILE)
+near-literal originality screen against labelled reference sources, not a judgement of overlap risk or merit (--references FILE [--threshold X] [--mode top|all_voice|combined] [--tracks NAMES] [--bars FIRST-LAST] [--uncertainty] [--compare-detectors] --score FILE)
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `alerts`, `baseline`, `detector`, `disclaimer`, `error_rates`, `inputs`, `kind`, `local_summary`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `reference_set`, `representation_hits`, `representations`, `restricted_to`, `run_rule`, `schema`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
+- Answer fields: `alerts`, `baseline`, `detector`, `detector_comparison`, `disclaimer`, `error_rates`, `inputs`, `kind`, `local_summary`, `matches`, `max_overlap`, `mode`, `outcome`, `outcome_rule`, `reference_set`, `representation_hits`, `representations`, `restricted_to`, `run_rule`, `schema`, `scope`, `song_lines`, `sources`, `spans`, `statement`, `threshold`, `weighting`, `within_song_reuse`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio branch list
@@ -1035,7 +1035,7 @@ theory checker reports for the song (--rules all|<id>,...; voice, metric, cadenc
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `details`, `families`, `family_outcomes`, `input`, `note_list_sha256`, `notes_sha256`, `outcome`, `realisation`, `rule_outcomes`, `rules`, `schema`
+- Answer fields: `details`, `families`, `family_outcomes`, `input`, `note_list_sha256`, `notes_sha256`, `outcome`, `realisation`, `report`, `rule_outcomes`, `rules`, `schema`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio theory key

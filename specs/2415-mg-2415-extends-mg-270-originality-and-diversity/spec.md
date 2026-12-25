@@ -31,6 +31,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: Where does the person see the comparison? → A: In the batch diversity report itself (the MG-270 report that the evolution lab and the metric test tool read). No new command is added: the product has no batch diversity command today, and a command would be a new capability with its own id.
 - Q: Which rules give the reference set's duplicate rate? → A: The batch rules applied to the references in their given order: a later reference duplicates an earlier one at similarity at or above the same threshold (0.8 by default), and the rate is duplicates / references with a fingerprint.
 
+### Session 2026-12-23
+
+- Q: Where do the fixture's expected values come from? → A: They are pinned in the test from a hand computation recorded in research.md (reference mean and minimum nearest distance, batch, reference and between-set means, three differences); SC-001 says so (reader acac, 2026-12-23, comparison.md CHK008, requirements.md #7).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Is the batch more or less varied than the references? (Priority: P1)
@@ -78,7 +82,7 @@ nearest-neighbour distance than the reference one: the duplicate-rate difference
 
 ### Measurable Outcomes
 
-- **SC-001**: On the fixture the reference figures and differences match the expected values (backlog.r8_142.ac01).
+- **SC-001**: On the fixture the reference figures and differences match the expected values (backlog.r8_142.ac01). The fixture's expected values are pinned in the test from a hand computation recorded in research.md (reference mean and minimum nearest distance, batch, reference and between-set means, three differences).
 - **SC-002**: With MG-270 reverted the same test fails (planted, backlog.r8_142.ac01_planted).
 - **SC-003**: Every MG-270 value on the existing diversity fixtures is identical before and after.
 

@@ -19,6 +19,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: Where do located notes come from? → A: From the finding's own fields and evidence (voices, tracks, `from`/`to` pitches and ticks, or the single pitch and tick); bar and beat are computed from the tick and the song's meter, as the finding's own bar and beat are. A finding whose evidence holds no pitch gives one located note per voice with the finding's tick and no pitch, marked "pitch not recorded".
 - Q: How are pitch names spelled? → A: Sharps with octave, middle C = C4 (the product's existing note-name helper).
 
+### Session 2026-12-23
+
+- Q: Which scopes can a finding entry name in User Story 1? → A: The four of FR-002: sourced, convention, metric or classification (cadence entries are classifications); repair from the independent reader (reader acac, 2026-12-23, requirements.md #6).
+
 ## User Scenarios & Testing *(mandatory)*
 
 `studio theory check` (MG-757) returns the canonical checker reports: each located finding carries its rule id, the
@@ -41,7 +45,7 @@ located notes per step (from and to).
 
 **Acceptance Scenarios**:
 
-1. **Given** a song with findings, **When** the check runs with the report, **Then** every finding entry names its rule id, convention text, scope (sourced, convention or metric), definitions version and hash, and at least one located note.
+1. **Given** a song with findings, **When** the check runs with the report, **Then** every finding entry names its rule id, convention text, scope (sourced, convention, metric or classification), definitions version and hash, and at least one located note.
 2. **Given** a metric-reading finding (`metric.voice.*`), **Then** its convention names the metric it counts for and says it is a descriptive rate, not a verdict.
 3. **Given** a cadence finding, **Then** its convention names section 11 and says it is a classification.
 

@@ -106,6 +106,7 @@ const char* dispatchStatusName(DispatchStatus s);  // ok | uncertain | failed | 
 struct Dispatch {
     DispatchStatus status = DispatchStatus::Ok;
     std::string reply;  // the reply text when ok
+    bool stopReported = true;  // MG-4619: false when the reply came with no stop reason
 };
 // Sends one request and says what became of it; the loop calls it at most twice and never with the same request twice.
 using RepairTransport = std::function<Dispatch(const std::string& request)>;

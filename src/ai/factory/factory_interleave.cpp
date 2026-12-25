@@ -240,7 +240,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             if ((pass == 0) != planned) continue;
             auto pin = planRun(runs[r].arm, runs[r].cells, runs[r].poolSha256, plan.runs[r].run, 0, opt.base.purpose,
                                runs[r].poolSchema, opt.base.protocolSha256, opt.base.pinLockSha256, pins[r], Json(), false,
-                               opt.base.purposeGiven);
+                               opt.base.purposeGiven, "", runs[r].planVersion);
             if (!pin.ok()) return R::fail(pin.error().code, "run " + plan.runs[r].name + ": " + pin.error().message);
             planShas[r] = planSha256(pin.value());
         }
@@ -319,6 +319,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         ro.lastErrorKey = lastErrorKey;
         ro.interleave = pins[r];
         ro.poolSchema = runs[r].poolSchema;
+        ro.planVersion = runs[r].planVersion;  // MG-4574
         ro.dialect = runs[r].dialect;
         auto one = runFactory(runs[r].arm, runs[r].cells, runs[r].poolSha256, resolve, ro);
         const auto [done, cs] = attempted(r, p.cell);

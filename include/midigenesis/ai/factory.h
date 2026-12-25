@@ -70,6 +70,9 @@ struct Arm {
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
+    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used before any song of the
+    // run folder has a settled before and after reading; absent: no planned estimate. Pinned in the label and plan hash.
+    std::optional<double> usagePointsPerSong;
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
     // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
     // for the cli route; part of the label only when set.
@@ -243,6 +246,7 @@ struct StreamFacts {
     bool refusalEvent = false;  // the system event model_refusal_no_fallback
     bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
     std::vector<CliRepeatLine> repeatLines;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
+    bool stopReasonInferred = false;  // MG-4619: a result line came, and no stop reason on it or on the last reply
 };
 // MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
 // retries); null when the stream shows no stop and no retry line.
@@ -287,6 +291,9 @@ public:
     // MG-4200: the route calls it with false once when nothing has come for kNoOutputSeconds since the start, and with true once at the
     // first output after that. A route that does not see its output while it arrives never calls it.
     std::function<void(bool outputCame)> onNoOutput;
+    // MG-4574: the planned argv_sha256 of the cell being sent (set by the runner before each send; "" = none planned). A route
+    // that builds a command line refuses with factory.argv_mismatch, before the program starts, when its line hashes otherwise.
+    std::string plannedArgvSha256;
 };
 class Route {
 public:
@@ -298,6 +305,9 @@ public:
     // MG-4227: why this route may send nothing now (the studio's stored network mode), asked before every send and before
     // the usage reading of that send: the batch then pauses with this error and touches no further song. Default: never.
     virtual std::optional<Error> sendHold() const { return std::nullopt; }
+    // MG-4462: the login's stored usage hold (extra usage, an unreadable usage state), asked by the runner before each song
+    // when RunOptions::usageHold is unset; the Claude Code route asks it again right before its program starts. Default: none.
+    virtual std::optional<Error> usageHold() const { return std::nullopt; }
     // One sender per worker thread (providers are not shared between threads).
     virtual std::unique_ptr<RouteSender> makeSender() = 0;
 };
@@ -320,6 +330,7 @@ struct RunOptions {
     std::optional<int> rerunCell;         // factory rerun --cell N
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
+    int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
     std::string purpose = "dev";          // plan: study | pilot | smoke | dev | conformance (pinned; §3 study.purpose)
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
@@ -329,8 +340,8 @@ struct RunOptions {
     // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
     // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
     std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
-    // MG-3929 amendment 001: with typed-in figures (no `usage`), a refusal here holds the run before the send (the
-    // login's stored extra-usage hold, or a state file that cannot be read). The command line never sets it.
+    // MG-3929 amendment 001, MG-4462: a refusal here holds the run before the send (the login's stored extra-usage hold, or a
+    // state file that cannot be read), with typed-in figures and with `usage` alike. Unset: the route's own hold (Route::usageHold).
     std::function<std::optional<Error>()> usageHold;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
@@ -410,7 +421,8 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
-                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "");
+                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "",
+                     int planVersion = 1);
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
@@ -422,6 +434,21 @@ struct Spend {
     int atWorst = 0;
 };
 Spend spendSoFar(const std::filesystem::path& runDir, double cellWorstUsdEq);
+// MG-4573: the usage points one song of this arm takes, per window: the largest settled use of one song in this run folder
+// (its reading after it minus its reading before it, above 0; unsettled songs and other arms left out), else the arm's
+// usage_points_per_song for both windows, else none. from: "records", "arm" or "none"; songs: the songs that gave a figure.
+struct UsageEstimate {
+    std::optional<double> fiveHour, weekly;
+    std::string from = "none";
+    int songs = 0;
+};
+UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
+// MG-4573: the headroom refusal before a send: when the figure plus the estimate for this song and every song still going
+// reaches the limit (five-hour: the arm's pause limit; weekly: 100%). Weekly first. code "" when the song may start.
+struct HeadroomRefusal {
+    std::string state, code, message;
+};
+HeadroomRefusal usageHeadroom(const UsageReading& r, const UsageEstimate& e, const Arm& arm, int going, int nextCell);
 // MG-3679: the arm envelope of a run folder (mg.arm.envelope/1, ai/arm_envelope.h), written as envelope.json at the end of
 // every run or rerun invocation (never by plan or a dry run). routeIdentity: the route's identity (flags, CLI version).
 Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& routeIdentity, std::int64_t now);
@@ -439,6 +466,10 @@ Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double w
                   bool weeklyReported = true);
 // Owner decision 201 ("Approve the plan once"): consent names the sha256 of the recorded plan (run.json: the arm, every
 // cell's brief and request hash, N and the pilot). Errors: factory.run, consent.mismatch.
+// MG-4574 (lead decision under decision 449): a plan of version 2 (`plan_version` 2, from a pool that names plan_version 2)
+// hashes its pinned command lines too; a plan without a version (a pool from before) hashes exactly as before MG-4574, and
+// its pinned command lines are checked at each send (factory.argv_mismatch) instead.
+inline constexpr int kPlanVersionArgv = 2;
 std::string planSha256(const Json& pin);
 Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
                     const std::string& binarySha256 = "unknown");
@@ -472,7 +503,8 @@ struct Outcome {
 bool networkHolds(const std::string& code);
 // heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912). reachedModel: the request had
 // been given to the model's program, so a call that the network mode ended may be charged (MG-4227).
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false);
+// MG-4619 FR-010: `stopNotReported`, Claude Code reported no stop reason (StreamFacts::stopReasonInferred).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false, bool stopNotReported = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
 // An attempt on another login than this process's (MG-3911) does not count.
@@ -666,6 +698,7 @@ struct LoadedRun {
     std::string poolSha256;
     std::string poolSchema = kCellsSchema;
     std::string dialect = "unknown";
+    int planVersion = 1;  // MG-4574: the pool's plan_version (a pool from before: 1)
 };
 using RunLoader = std::function<Result<LoadedRun>(const InterleaveRun&)>;
 

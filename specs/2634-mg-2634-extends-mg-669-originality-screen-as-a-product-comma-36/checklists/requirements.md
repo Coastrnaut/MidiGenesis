@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: no marker in spec.md)
-- [x] Requirements are testable and unambiguous (met: FR-001..FR-006 give fields, refusals and byte identity)
+- [ ] Requirements are testable and unambiguous (met: FR-001..FR-006 give fields, refusals and byte identity) (reader acac, 2026-12-23: wrong, US1 AS1/AS3 said every subsystem though the factory likeness is not applicable; repaired 2026-12-23, open for the next reader)
 - [x] Success criteria are measurable (met: SC-001..SC-005 give fixtures, expected verdicts and numbers)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-005 describe outcomes; the Wilson rule is a named statistic, not code)
 - [x] All acceptance scenarios are defined (met: each story has Given/Then scenarios)

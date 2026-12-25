@@ -12,26 +12,26 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_3047.ac01_exact_and_transformed_apart` (case `recall`) and `backlog.mg_3047.ac01_planted` (case `recall_planted`) after the `backlog.r8_316` loop in `tests/core/CMakeLists.txt` (line 286), both running `mg_core_tests hook_recurrence_check <case>` with PASS_REGULAR_EXPRESSION `hook_recurrence_check <case>: OK` and TIMEOUT 300, as the loop does
+- [x] T001 Register `backlog.mg_3047.ac01_exact_and_transformed_apart` (case `recall`) and `backlog.mg_3047.ac01_planted` (case `recall_planted`) after the `backlog.r8_316` loop in `tests/core/CMakeLists.txt` (line 286), both running `mg_core_tests hook_recurrence_check <case>` with PASS_REGULAR_EXPRESSION `hook_recurrence_check <case>: OK` and TIMEOUT 300, as the loop does
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `std::string recall; std::vector<std::string> changes; bool reference = false;` to `HookPlace`, the overload `Json hookRecurrenceJson(const Composition&, const HookRecurrenceReport&, bool recall)` and `Status validateRecallLabels(const Composition&, const Json& report)` to `include/midigenesis/analysis/hook_recurrence.h` (Qt-free)
+- [x] T002 Add `std::string recall; std::vector<std::string> changes; bool reference = false;` to `HookPlace`, the overload `Json hookRecurrenceJson(const Composition&, const HookRecurrenceReport&, bool recall)` and `Status validateRecallLabels(const Composition&, const Json& report)` to `include/midigenesis/analysis/hook_recurrence.h` (Qt-free)
 
 ## Phase 3: User Story 1 - exact and transformed apart (P1)
 
 **Independent test**: `ctest -R "^backlog\.mg_3047\."`
 
-- [ ] T003 [US1] Add file-local `recallOf` in `src/analysis/hook_recurrence.cpp`: speed = the one of 1:1, 1:2, 2:1 (the `rhythmFits` speeds, line 117) whose scaled reference gaps are closest; changes in this order: `transposed` (constant `semitones` != 0), `moved_in_scale` (no constant shift), `half_speed` (gaps x2), `double_speed` (gaps /2), `timing_shifted` (a gap differs from the scaled reference gap), `durations_changed` (a duration differs from the scaled reference duration); "empty when exact"
-- [ ] T004 [US1] Set `recall`, `changes` and `reference` right after `semitones` at the theme/hook site (line 223, reference `out.reference`, marked place else earliest) and the figure site (line 398, reference = first place) in `src/analysis/hook_recurrence.cpp`
-- [ ] T005 [US1] Implement the three-argument `hookRecurrenceJson` (line 558) in `src/analysis/hook_recurrence.cpp`: with `recall`, `placesJson` (line 415) adds `recall` ("exact" | "transformed"), `changes`, `reference`, and each theme, `declared_hook` and figure adds `recall_counts` {exact, transformed} with "exact + transformed = number of places"; the two-argument form calls it with false, so default output is unchanged
-- [ ] T006 [US1] Add `recall` (boolean) to the `recurrenceCatalog` params schema and the place description in `src/cli/studio/studio_song_measure.cpp` (lines 127-140); `cmdMelodyRecurrence` (line 121) passes `inv.params["recall"].isBool() && inv.params["recall"].asBool()`
-- [ ] T007 [US1] Add case `recall` to `tests/core_standalone/hook_recurrence_check.cpp`: build the six-place song of spec User Story 1 in the check (theme recorded, places at bars 1, 9, 17, 25, 33, 41), assert labels, changes, the reference flag and counts exact 2, transformed 4, plus the two-changes and timing cases
-- [ ] T008 [US1] Add one `--params {"recall": true}` call and a default-output byte comparison with the branch-base output to `tests/cli/studio_hook_recurrence.cmake`, and a refusal for `{"recall": "yes"}` (exit 2)
+- [x] T003 [US1] Add file-local `recallOf` in `src/analysis/hook_recurrence.cpp`: speed = the one of 1:1, 1:2, 2:1 (the `rhythmFits` speeds, line 117) whose scaled reference gaps are closest; changes in this order: `transposed` (constant `semitones` != 0), `moved_in_scale` (no constant shift), `half_speed` (gaps x2), `double_speed` (gaps /2), `timing_shifted` (a gap differs from the scaled reference gap), `durations_changed` (a duration differs from the scaled reference duration); "empty when exact"
+- [x] T004 [US1] Set `recall`, `changes` and `reference` right after `semitones` at the theme/hook site (line 223, reference `out.reference`, marked place else earliest) and the figure site (line 398, reference = first place) in `src/analysis/hook_recurrence.cpp`
+- [x] T005 [US1] Implement the three-argument `hookRecurrenceJson` (line 558) in `src/analysis/hook_recurrence.cpp`: with `recall`, `placesJson` (line 415) adds `recall` ("exact" | "transformed"), `changes`, `reference`, and each theme, `declared_hook` and figure adds `recall_counts` {exact, transformed} with "exact + transformed = number of places"; the two-argument form calls it with false, so default output is unchanged
+- [x] T006 [US1] Add `recall` (boolean) to the `recurrenceCatalog` params schema and the place description in `src/cli/studio/studio_song_measure.cpp` (lines 127-140); `cmdMelodyRecurrence` (line 121) passes `inv.params["recall"].isBool() && inv.params["recall"].asBool()`
+- [x] T007 [US1] Add case `recall` to `tests/core_standalone/hook_recurrence_check.cpp`: build the six-place song of spec User Story 1 in the check (theme recorded, places at bars 1, 9, 17, 25, 33, 41), assert labels, changes, the reference flag and counts exact 2, transformed 4, plus the two-changes and timing cases
+- [x] T008 [US1] Add one `--params {"recall": true}` call and a default-output byte comparison with the branch-base output to `tests/cli/studio_hook_recurrence.cmake`, and a refusal for `{"recall": "yes"}` (exit 2)
 
 ## Phase 4: Polish
 
-- [ ] T009 Implement `validateRecallLabels` (recomputes labels and counts from each place's `note_ids`) in `src/analysis/hook_recurrence.cpp` and add case `recall_planted` with the four faults to `tests/core_standalone/hook_recurrence_check.cpp`
+- [x] T009 Implement `validateRecallLabels` (recomputes labels and counts from each place's `note_ids`) in `src/analysis/hook_recurrence.cpp` and add case `recall_planted` with the four faults to `tests/core_standalone/hook_recurrence_check.cpp`
 - [ ] T010 [P] Regenerate `tests/resources/generated/reference/cli/command-catalog.md` and `cli-reference.md`; run the feature and regression regexes
 
 ## Dependencies

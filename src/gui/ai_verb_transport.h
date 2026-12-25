@@ -38,6 +38,8 @@ struct VerbSendResult {
     std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
     // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
     std::optional<std::int64_t> recordedExchange;  // MG-4207: the row of this call in the song's record
+    std::string stopReasonRaw;  // "" when Claude Code reported none (MG-4619)
+    bool stopReasonInferred = false;  // MG-4619: an ok reply that came with no stop reason
 };
 
 class VerbTransport {

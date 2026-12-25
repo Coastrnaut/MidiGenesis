@@ -4,7 +4,9 @@
 // Qt-free, offline.
 // MG-2177 (case source_track): the import keeps each part's SMF track; note.hanging looks only among the parts of the
 // warning's track and names that source track; the map is saved with the song only when set.
-// Usage: inspector_findings_check [hanging|silent|clash|selection|source_track|all] [GOLDEN.json] [--print]
+// MG-3378 (case durations): the located note.hanging finding gives imported, repaired, pedal-sustained and arrangement
+// beats apart; the not-located findings give only the arrangement beats (the note values absent, not zero).
+// Usage: inspector_findings_check [hanging|silent|clash|selection|source_track|durations|all] [GOLDEN.json] [--print]
 #include "mg_test_main.h"
 
 #include <cctype>
@@ -105,6 +107,44 @@ int caseHanging() {
     const auto f4 = withCode(shell::inspectorFindings(c, nullptr), "note.hanging");
     CHECK(f4.size() == 1 && f4[0].status == FindingStatus::NotEstimable && f4[0].location.track == -1 && f4[0].location.startTick == 0 &&
           f4[0].location.endTick == 0);
+    return 0;
+}
+
+// MG-3378
+int caseDurations() {
+    auto smf = midi::readSmf(smfBytes(false));
+    CHECK(smf.ok());
+    midi::ImportReport rep;
+    auto song = midi::smfToComposition(smf.value(), rep);
+    CHECK(song.ok());
+    const Composition& c = song.value();
+    // The note starts at tick 960, the import closed it at 3840 (6 beats), the repair ends it at 1440 (1 beat); the song
+    // is 8 beats long; the pedal is up.
+    auto h = withCode(shell::inspectorFindings(c, &rep), "note.hanging");
+    CHECK(h.size() == 1);
+    const Json& d = h[0].extra["durations"];
+    CHECK(d.isObject() && d["imported_beats"].asDouble() == 6.0 && d["repaired_beats"].asDouble() == 1.0);
+    CHECK(d["pedal_sustained_beats"].asDouble() == 0.0 && d["arrangement_beats"].asDouble() == 8.0);
+    CHECK(d["imported_beats"].asDouble() != d["arrangement_beats"].asDouble());  // the imported length is not the song length
+    CHECK(d.size() == 4);  // four separate values, no summed one
+    // The pedal down until tick 2400: it holds from the proposed end (1440) for two beats.
+    Composition pedalled = c;
+    pedalled.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {2400, ControlType::ControlChange, 64, 0}};
+    h = withCode(shell::inspectorFindings(pedalled, &rep), "note.hanging");
+    CHECK(h.size() == 1 && h[0].extra["durations"]["pedal_sustained_beats"].asDouble() == 2.0);
+    // Never lifted: up to the song end (3840), five beats.
+    pedalled.tracks[0].controls.pop_back();
+    h = withCode(shell::inspectorFindings(pedalled, &rep), "note.hanging");
+    CHECK(h.size() == 1 && h[0].extra["durations"]["pedal_sustained_beats"].asDouble() == 5.0);
+    // Not located (no unique note) and no import report: only the arrangement beats.
+    Composition none = c;
+    none.tracks[0].notes[0].start = 480;
+    for (const auto& f : {withCode(shell::inspectorFindings(none, &rep), "note.hanging"), withCode(shell::inspectorFindings(c, nullptr), "note.hanging")}) {
+        CHECK(f.size() == 1);
+        const Json& nd = f[0].extra["durations"];
+        CHECK(nd.isObject() && nd.size() == 1 && nd.contains("arrangement_beats") && !nd.contains("imported_beats"));
+    }
+    std::printf("inspector_findings_check durations: located and not-located findings checked\n");
     return 0;
 }
 
@@ -354,7 +394,7 @@ MG_TEST_MAIN_ARGS(inspector_findings_check, int argc, char** argv) {
         else gGolden = a;
     }
     struct Case { const char* name; int (*fn)(); };
-    const Case cases[] = {{"hanging", caseHanging}, {"silent", caseSilent}, {"clash", caseClash}, {"selection", caseSelection}, {"source_track", caseSourceTrack}};
+    const Case cases[] = {{"hanging", caseHanging}, {"silent", caseSilent}, {"clash", caseClash}, {"selection", caseSelection}, {"source_track", caseSourceTrack}, {"durations", caseDurations}};
     bool any = false;
     for (const auto& c : cases) {
         if (which != "all" && which != c.name) continue;

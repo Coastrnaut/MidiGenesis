@@ -149,17 +149,19 @@ CatalogInfo motifsCatalog() {
 Result<Json> cmdMelodyRecurrence(Invocation& inv) {
     auto song = songOf(inv);
     if (!song.ok()) return Result<Json>(song.error());
-    return analysis::hookRecurrenceJson(song.value(), analysis::hookRecurrence(song.value()));
+    const bool recall = inv.params["recall"].isBool() && inv.params["recall"].asBool();  // MG-3047
+    return analysis::hookRecurrenceJson(song.value(), analysis::hookRecurrence(song.value()), recall);
 }
 
 CatalogInfo recurrenceCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"json({"type": "object", "additionalProperties": false, "properties": {
-        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"}}})json");
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"},
+        "recall": {"type": "boolean", "description": "MG-3047: label every place exact or transformed (with its changes) against the reference place, and count both per theme, hook and figure"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "sections", "themes", "declared_hook", "outcome", "figures", "figures_total", "note"], "properties": {
         "schema": {"type": "string", "enum": ["mg.hook_recurrence/1"]},
         "sections": {"type": "integer", "minimum": 0},
-        "themes": {"type": "array", "items": {"type": "object", "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids}], sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)"}},
+        "themes": {"type": "array", "items": {"type": "object", "description": "every recorded theme: theme, theme_notes, checkable, reason, places [{track, track_name, bar, position, start, end, section, semitones or moved_in_scale, tagged, note_ids; with recall: recall (exact, transformed), changes, reference}], recall_counts {exact, transformed} with recall, sections_with_theme, realised_interval_recurrence (share of sections that play it, tagged or not)"}},
         "declared_hook": {"type": "object", "description": "source (marked, theme_named_hook, first_theme, none), state (measured, not_declared, mark_empty, not_played), theme or mark, places, sections_with_hook, recurrence, return_match, distinctiveness (null when it cannot be measured)"},
         "returns": {"type": "array", "items": {"type": "object", "description": "MG-3323: per recorded theme, then the measured hook: name, kind (theme, hook), found (a later place in the notes), bars (1-based, of the later places), searched (section types), summary"}},
         "outcome": {"type": "string", "enum": ["repeated", "not_repeated", "unknown"]},

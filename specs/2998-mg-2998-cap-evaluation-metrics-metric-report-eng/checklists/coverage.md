@@ -11,7 +11,7 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are eligible, missing and not-scored each defined against a row's status, with no overlap between them? [Completeness, Spec §Clarifications, data-model]
-- [x] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1]
+- [ ] CHK002 - Is the invariant (the three counts sum to the row count) stated as a requirement? [Completeness, Spec §US1 scenario 1] (reader acac, 2026-12-23: wrong; repaired in FR-003, Clarifications 2026-12-23, open for the next reader)
 - [x] CHK003 - Is the source of the failure condition named and required verbatim? [Completeness, Spec §FR-002, Assumptions]
 - [x] CHK004 - Is the top reason defined for ties and for a metric with no missing rows? [Completeness, Spec §FR-002, Edge Cases]
 

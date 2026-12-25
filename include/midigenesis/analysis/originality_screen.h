@@ -90,6 +90,17 @@ struct ScreenOptions {
     // "sha256:<hex>" over the lines "label TAB provenance TAB version LF" in that order, threshold, threshold_status};
     // the version is the stated one, else the sha256 of the screened notes. Off: the report is unchanged.
     bool recordReferenceSet = false;
+    // MG-2634: screen only the notes whose onset lies in bars firstBar..lastBar (1-based, inclusive; 0..0 = the whole
+    // song), together with `tracks` above. With a bar range the report adds `scope` {tracks [names, empty = all], bars
+    // [first, last]}; a scope with no notes gives outcome not_screened and scope.reason. Error: screen.scope (a first bar
+    // below 1 or after the last, or bars outside the song); nothing is screened.
+    int firstBar = 0;
+    int lastBar = 0;
+    // MG-2634: the error_rates block adds the 95% Wilson interval of every published rate (originality_error_rates.h).
+    bool uncertainty = false;
+    // MG-2634: add `detector_comparison` (detector_comparison.h): every subsystem's own verdict per reference and the
+    // conflicts. Off: the report is unchanged.
+    bool compareDetectors = false;
 };
 inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 

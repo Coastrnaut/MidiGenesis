@@ -24,6 +24,27 @@
       "reason": "Group 5 end-to-end through midigenesis and midigenesis_ws: an ABC import that does not name the left-out line or stores no plan, a compiled file without the five notes, a layer comparison that is not identical, a preview without the strategy response report, or a repeated import that changes or doubles the stored plan ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
     },
     {
+      "id": "group6-evaluation-e2e",
+      "programs": [
+        "group6_evaluation_e2e.cmake"
+      ],
+      "reason": "Group 6 end-to-end through midigenesis and midigenesis_ws: a failed compile ends the script at once with message(FATAL_ERROR); every other failed check (the playing report, theory check findings, melody recurrence recall, the metrics batch table and coverage file, the refused rerun, and the kill-and-restart files) is counted, and any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when no check failed."
+    },
+    {
+      "id": "studio-analyze-trace-mg2996",
+      "programs": [
+        "studio_analyze_trace.cmake"
+      ],
+      "reason": "MG-2996 studio analyze --all --trace through midigenesis and midigenesis_ws. Missing inputs, an unknown MODE or a failed midi-export end the script at once with message(FATAL_ERROR); every other failed check (marked copies and melody.looping findings with and without the trace, the three refusals, the loop_filled and not-loop_filled cases) is counted, and any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); 'studio_analyze_trace: OK <mode>' is printed only when no check failed."
+    },
+    {
+      "id": "theory-report-cli-mg2994",
+      "programs": [
+        "theory_report_cli.cmake"
+      ],
+      "reason": "MG-2994 studio theory check --report through midigenesis_ws. A studio call that fails, a real report with any defect in planted mode, or an unknown MODE ends the script at once with message(FATAL_ERROR); in report mode every defect of each report (rule id, convention, scope, definitions version and hash, located notes, rule lines, the result without --report, the timing) is counted, and in planted mode each planted report that is accepted is counted; any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only when the count is zero."
+    },
+    {
       "id": "part-clip-mg3482",
       "programs": [
         "part_clip.cmake"
@@ -76,6 +97,13 @@
         "song_backup.cmake"
       ],
       "reason": "MG-1836 guarded worktree cleanup on a temporary git repository. A wrong exit code, a missing MISSING or REFUSED line, a worktree removed or changed when it must stay, a worktree kept when it must go, or a backup that changed is collected and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "promise-texts-t1-parts",
+      "programs": [
+        "promise_texts.cmake"
+      ],
+      "reason": "MG-4465, MG-4573, MG-4535, MG-4574 and MG-4462 user-facing promise texts in the docs. A text that is missing, there fewer times than wanted, or still there when it must be gone, or an unknown check name, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, after every text of the check was found."
     },
     {
       "id": "mgl-import-abc-end-mg4063",

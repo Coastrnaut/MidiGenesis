@@ -23,9 +23,14 @@ motif development plans and threshold recalibration are out of scope (proposed s
 
 - Q: How does the time-scale probe treat the tempo map and sections? → A: Note onsets and durations are doubled in ticks, tempo and meter events stay as they are, and declared sections double their start bar and length (4/4 or any meter: twice the ticks is twice the bars); the probe sounds half as fast.
 - Q: Are the album's bible motifs masked when a probe pair is compared? → A: No. Probes measure the detector alone, so a probe pair {source, probe} runs the guard with no declared motifs; only the unrelated-copy control uses the album's motifs.
-- Q: Where is the unrelated passage copied for the mask control? → A: The notes of the first span (declared section, else 8 bars) of the first pitched track (in track order) of the first measured song that holds no masked note, at least 16 notes and, in at least one representation with a span threshold, at least 8 distinct elements (kDupMinSpanSet, so the guard can compare it; a span of repeated chords cannot be) are copied into a new track appended to a copy of the second measured song, starting at the first span of that song long enough to hold them (onsets keep their offsets); the guard then runs over the album with that copy in place of the second song.
+- Q: Where is the unrelated passage copied for the mask control? → A: The notes of the first span (declared section, else 8 bars) of the first pitched track (in track order) of the first measured song that holds no masked note, at least 16 notes and, in at least one representation with a span threshold, at least 8 distinct elements (the guard's minimum number of distinct elements for a span, so it can compare it; a span of repeated chords cannot be) are copied into a new track appended to a copy of the second measured song, starting at the first span of that song long enough to hold them (onsets keep their offsets); the guard then runs over the album with that copy in place of the second song.
 - Q: How is a probe that came out equal to its source counted? → A: It is reported with outcome `probe_unchanged` and counted as missed in its kind's miss rate (the conservative reading); it is never counted as caught.
 - Q: Which songs take part in the probes when some tracks have no song version? → A: Only measured songs; songs with no pitched notes give `not_applicable` rows with a reason and are left out of the count.
+
+### Session 2026-12-23
+
+- Q: Where do the declared motif uses come from? → A: From the MG-703 album motif map, unchanged (FR-009); repair from the independent reader (reader acac, 2026-12-23, guard-controls.md CHK021).
+- Q: Should the clarification about the copied passage name a code constant? → A: No: it says "the guard's minimum number of distinct elements for a span" (reader acac, 2026-12-23, requirements.md #1 and #16).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -154,7 +159,7 @@ and the planted unrelated copy is flagged after masking.
   (read-only, advice only).
 - **FR-009**: The controls MUST use only the MG-746 guard, mask and the shared detector library for every comparison
   (no new sequence-matching code), add no metric registry row, make no provider call and be deterministic: two runs give
-  byte-identical output.
+  byte-identical output. The declared motif uses come from the MG-703 album motif map, unchanged.
 - **FR-010**: MG-746 thresholds, detector, mask and its default report MUST stay unchanged; the core part stays Qt-free.
 
 ### Key Entities

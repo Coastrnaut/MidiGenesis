@@ -52,5 +52,6 @@ MVP: US1 (T002 to T006). US2 guards the recorded values; both are P1 and land to
 
 ## Phase 6: Convergence
 
-- [ ] T013 Run the three planted-fault patches (planted-4191-table, -tie, -vocab) once each on a clean checkout of this code, record which of backlog.mg_4191.* fail in a named log, and name the log in converge.md, per FR-008 and SC-004 (partial: no planted run is recorded; T011 is open)
+- [x] T013 Run the three planted-fault patches (planted-4191-table, -tie, -vocab) once each on a clean checkout of this code, record which of backlog.mg_4191.* fail in a named log, and name the log in converge.md, per FR-008 and SC-004 (partial: no planted run is recorded; T011 is open)
 - [ ] T014 Write the before-and-after list of changed outputs (song, tick, new detail, and `spans` entries that now read a name) from the T001 and T011 runs, and name it in converge.md, per SC-003 (partial: the reader tests pass in the gate, but no list exists; T001 and T012 are open)
+- [ ] T015 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 regex on the commit before the MG-4191 merge (parent of 7eab5254b2's merge) in a gate worktree, so that T012 can compare, per plan: reader table (partial)

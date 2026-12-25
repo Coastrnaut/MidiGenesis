@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 - [x] User scenarios cover primary flows (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001..003 met by four backlog.mg_4191.* tests passed in gate 1; SC-004 (planted faults) in no readable log, T011 open
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): SC-001..003 met by four backlog.mg_4191.* tests passed in gate 1; SC-004 (planted faults) in no readable log, T011 open -> (reader acac, 2026-12-23: right: every SC maps to FR and scenario; meeting them is a test-run question)
 - [x] No implementation details leak into specification (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
 
 ## Notes
