@@ -16,7 +16,7 @@
 - [x] CHK004 Is the behaviour defined for each failure point of the replace (write, set aside, move into place, final removal)? [Completeness, Spec §FR-005, contracts/album-export-target.md]
 - [x] CHK005 Are requirements stated for song export and candidate export targets, not only album export? [Completeness, Spec §FR-006]
 - [x] CHK006 Is the studio listen staging rule specified for both success and refusal after staging was made? [Completeness, Spec §FR-007, contracts/listen-staging.md]
-- [ ] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
+- [x] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
 
 ## Requirement Clarity
 
@@ -59,10 +59,20 @@
 - [x] CHK029 Is the set-aside name's remaining risk (fresh and checked absent, not exclusive; POSIX empty-folder replace, never on Windows) stated consistently in FR-004, research R2 and the data model? [Consistency, Spec §FR-004, research.md R2, data-model.md]
 - [x] CHK030 Is the case rule's "no answer" defined as a three-way answer that ignores case, consistently in FR-002 and research? [Clarity, Spec §FR-002, research.md R1b]
 - [x] CHK031 Are the listen staging requirements stated for a failed build and for a file in the person's staging folder named like a rendered item, each with a measurable outcome? [Coverage, Spec §FR-007, §FR-010, US3 scenarios 2-3]
-- [ ] CHK032 Are the planted-test fixes measurable without passing vacuously: ALB-048's code pinned, ALB-052 as the parent's whole entry list, planted folders below the top of the work folder, SC-004 covering ALB-021..ALB-046, and ALB-059/ALB-060 with printed skips where a second path cannot be made? [Measurability, Spec §FR-009, §SC-004, quickstart.md]
-- [ ] CHK033 Is a second path to a folder inside DIR (or to DIR) refused by folder identity, walking upward from the target,
+- [x] CHK032 Are the planted-test fixes measurable without passing vacuously: ALB-048's code pinned, ALB-052 as the parent's whole entry list, planted folders below the top of the work folder, SC-004 covering ALB-021..ALB-046, and ALB-059/ALB-060 with printed skips where a second path cannot be made? [Measurability, Spec §FR-009, §SC-004, quickstart.md]
+- [x] CHK033 Is a second path to a folder inside DIR (or to DIR) refused by folder identity, walking upward from the target,
   in album export, in the re-check before the set-aside copy is removed and in export and candidate export, with a planted
   case that fails without the walk? [Coverage, Spec §FR-002, §FR-003, §FR-009 (i), §Edge Cases; report-b N1]
+
+## Lead decision after Music's review (2026-12-25): new items, open for research's judgement
+
+- [ ] CHK034 Does the spec define which folders `--overwrite` may replace (an unchanged earlier export), with "offender"
+  defined for every entry at any depth (folder, link, unlisted file, edited listed file), the missing, unreadable or
+  foreign manifest case, how many offenders the refusal names, and why the run's own temporary and set-aside folders
+  cannot trip the rule? [Completeness, Clarity, Spec §FR-013, §FR-003, §SC-006, research R8]
+- [ ] CHK035 Is the replace-step behaviour without `--overwrite` specified for a target that appears after the first check
+  (code, text, nothing changed), and is the way the planted test creates that target defined so the case is
+  reproducible? [Coverage, Edge Case, Spec §FR-014, research R9]
 
 ## Notes
 
@@ -87,3 +97,8 @@
   states the same rule), CHK031 (FR-007, FR-010, US3 scenarios 2-3). Kept open: CHK007 (rest of src/cli unconfirmed) and
   CHK032 (ALB-059 now runs through `\\localhost\<drive>$`; research judges it from the built result). New CHK033 (N1) is
   open for research's judgement from the built result.
+- J4721c re-check (MidiGenesis-tmp/research-r/J4721/report-c.md) and the lead's audit check, 2026-12-25: CHK032 and CHK033
+  ticked (research judged them met in report-c: the plant fixes and N1 closed); CHK007 ticked on the lead's check (every
+  remove_all, removeRecursively, removeTree, rename and MoveFileEx call in src/cli_ws and src/cli on the branch falls under
+  a row of the audit table; rows 2, 7 and 8 refreshed in spec.md). CHK034 and CHK035 (Music's review, FR-013/FR-014) are
+  new and open for research's judgement.
