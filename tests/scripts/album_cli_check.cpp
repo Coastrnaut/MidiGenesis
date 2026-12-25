@@ -797,7 +797,9 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
             if (!waiting) std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
         check(waiting, "ALB-068", "ALB-068 the export reached the test pause");
-        mgh::writeBytes(target / "marker.txt", "made by another program after the first check\n");
+        // The target that appears is a first export to the same new name (an unchanged export, so FR-013 alone would let
+        // it be replaced): only the FR-014 re-check of --overwrite keeps it.
+        fs::copy(out, target, fs::copy_options::recursive, ec);
         const Tree before = treeOf(target);
         mgh::writeBytes(gate, "go\n");
         const int rc = s.wait(120);
@@ -812,6 +814,8 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         }
         check(rc != 0 && code == "ws.cli.exists", "ALB-068",
               "ALB-068 refused ws.cli.exists: rc=" + std::to_string(rc) + " " + outText + s.stderrText());
+        check(outText.find("pass --overwrite to replace it") != std::string::npos, "ALB-068",
+              "ALB-068 the refusal names the missing --overwrite: " + outText);
         check(treeOf(target) == before, "ALB-068", "ALB-068 the target that appeared is unchanged:" + treeDiff(before, treeOf(target)));
         check(namesStarting(dirOf, "new.mgtmp-").empty() && namesStarting(dirOf, "new.mgold-").empty(), "ALB-068",
               "ALB-068 no run-owned folder left");
