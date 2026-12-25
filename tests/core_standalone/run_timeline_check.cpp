@@ -89,6 +89,21 @@ void listed() {
     for (std::size_t i = 1; stopped && i < 7; ++i) stopped = t.entries[i].mark == "stopped" && t.entries[i].errorCode == "budget.spend_refused";
     check(stopped, "parts 7-12 stopped with the spend refusal code");
     check(t.rejected == 1 && t.stopped == 6, "counts 1 rejected, 6 stopped");
+    // An engine window that wrote nothing and asked nobody (analysis, nothing planned) is not a part of the run.
+    {
+        auto withQuiet = planted12();
+        WindowReport quiet = window(13, Kind::Accepted);
+        quiet.outcome = JobOutcome::Analysis;
+        withQuiet.push_back(quiet);
+        const RunTimeline q = runTimeline(withQuiet);
+        check(q.entries.size() == 7 && q.cascade && q.cascade->entry.position == 7, "a nothing-planned engine window is left out");
+        WindowReport asked = window(14, Kind::Accepted);
+        asked.outcome = JobOutcome::Analysis;
+        asked.provider = true;
+        asked.attempts.push_back(WindowAttempt{});
+        withQuiet.push_back(asked);
+        check(runTimeline(withQuiet).entries.size() == 8, "an analysis window that asked a provider is listed (not accepted)");
+    }
     const RunTimeline empty = runTimeline({});
     check(empty.entries.empty() && !empty.cascade, "no windows: empty timeline, no cascade");
     // Run order across stages and batches: a rhythm part never comes before a foundation part; the even batch first.

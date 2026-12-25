@@ -131,7 +131,7 @@ void entering() {
     // A region lock without controller protection does not flag it.
     Composition notesOnly = song();
     RegionLock l;
-    l.id = "r1";
+    l.id = "rl1";
     l.start = 8 * kBar;
     l.end = 16 * kBar;
     l.kinds = kRegionNotes;

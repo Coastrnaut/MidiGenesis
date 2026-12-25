@@ -50,6 +50,9 @@ RunTimeline runTimeline(const std::vector<WindowReport>& windows) {
     std::size_t trailing = 0;  // not-accepted windows at the end of the run
     for (std::size_t pos = 0; pos < order.size(); ++pos) {
         const WindowReport& w = windows[order[pos]];
+        // An engine window that wrote nothing and asked nobody had nothing planned (the workflow's own rule for its
+        // missing parts, full_song_workflow.cpp "nothing was planned here"): it is not a part of the run.
+        if (w.outcome == JobOutcome::Analysis && !w.provider && w.attempts.empty() && w.patch.add.empty()) continue;
         if (windowAccepted(w)) {
             trailing = 0;
             continue;

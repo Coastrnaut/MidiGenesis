@@ -2,7 +2,9 @@
 // MG-3034: the run timeline of a compose: every part (window) that was not accepted, in run order, marked rejected (an
 // answer arrived and was not accepted) or stopped (no usable answer), and the earliest cascading failure (the first part
 // after which no part was accepted, when that chain holds at least two parts). Built from the run's report only: it
-// sends nothing and changes nothing. Accepted = windowAccepted (merged only; a window without notes is not accepted).
+// sends nothing and changes nothing. Accepted = windowAccepted (merged only). An engine window that wrote nothing and
+// asked nobody (analysis, no attempt, empty patch: nothing was planned there) is left out, as the workflow leaves it out
+// of its missing parts. Positions stay run positions among all windows.
 // Contract: specs/3034-mg-3034-cap-workspace-locks-run-timeline-eng/contracts/run-timeline.md.
 #include <cstddef>
 #include <optional>
