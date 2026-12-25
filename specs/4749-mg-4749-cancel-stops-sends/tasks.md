@@ -1,0 +1,74 @@
+# Tasks: Cancel, Pause and Save & close stop the run that is sending
+
+**Input**: Design documents from `/specs/4749-mg-4749-cancel-stops-sends/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/run-send-gate.md
+
+**Tests**: asked for in the spec (SC-001..SC-006); each story starts with its tests.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Register the new core check and window test in tests/composer_controls.cmake and tests/qt/CMakeLists.txt
+
+## Phase 2: Foundational (blocks all stories)
+
+- [ ] T002 Core check in tests/core_standalone/run_send_gate_check.cpp: go, wait, stop, stored statuses "active, no open pause: go; paused, or a pause request without settle or resume after it: wait; cancelled, completed, interrupted, or a cancel record exists: stop; not there or unreadable: stop", one in-flight count, and stop while waiting
+- [ ] T003 Send gate and stored-status reader in include/midigenesis/orchestration/run_send_gate.h and src/orchestration/run_send_gate.cpp
+- [ ] T004 Ask before a repeat after a rate limit: include/midigenesis/ai/provider.h, src/ai/keys/budget.cpp, with a check in tests/core_standalone/run_send_gate_check.cpp
+- [ ] T005 Ask before a tool turn is recorded as sent: include/midigenesis/ai/toolloop.h, src/ai/provider/toolloop.cpp, src/orchestration/roles/role_tool_session.cpp, with a check in tests/core_standalone/run_send_gate_check.cpp
+- [ ] T006 Ask before each role: include/midigenesis/orchestration/coordinator.h, src/orchestration/coordinator.cpp
+- [ ] T007 The run's provider gate asks the send gate, and the service owns one gate per run with the stored-status read: src/gui/composer_session.h, src/gui/composer_session.cpp
+
+## Phase 3: User Story 1 - Cancel run stops the paid requests (P1) MVP
+
+**Goal**: after Cancel run nothing more is sent, and the text is true. **Independent test**: count requests after a cancel through the window.
+
+- [ ] T008 [US1] Window tests in tests/gui/test_run_controls_stop_sends.cpp: cancel during call 1, between two roles, inside a tool loop; the stored status alone; an unreadable status
+- [ ] T009 [US1] Cancel run acts on the run first and stores second in src/gui/session_controls_bar.cpp; the run is handed to the bar in src/gui/studio_shell.cpp
+- [ ] T010 [US1] "Run cancelled." only when no request is under way, else the existing stopping text, in src/gui/session_controls_bar.cpp
+- [ ] T011 [US1] Cancel step sends no plan repair after a cancel in src/gui/ai_song_flow.cpp, with a test in tests/gui/test_run_controls_stop_sends.cpp
+
+## Phase 4: User Story 2 - Pause and Save & close (P1)
+
+**Goal**: the request under way finishes, nothing new starts, Resume goes on once. **Independent test**: count requests with and without a pause.
+
+- [ ] T012 [US2] Window tests in tests/gui/test_run_controls_stop_sends.cpp: Pause during call 1, Resume to the end with the same number of requests, Save & close, and a song opened again after a pause
+- [ ] T013 [US2] Pause, Resume and Save & close act on the run in src/gui/session_controls_bar.cpp and src/gui/composer_session.cpp
+- [ ] T014 [US2] A store that fails leaves the run held or stopped and says so in src/gui/session_controls_bar.cpp, with a test in tests/gui/test_run_controls_stop_sends.cpp
+
+## Phase 5: User Story 3 - The controls act on the run that is sending (P1)
+
+**Goal**: the tab follows and names the run. **Independent test**: a tab built before the run starts stops it.
+
+- [ ] T015 [US3] Window tests in tests/gui/test_run_controls_stop_sends.cpp: a tab built before the run, a tab that showed another session, a run without a saved session
+- [ ] T016 [US3] The bar follows the service and names the run in src/gui/session_controls_bar.h and src/gui/session_controls_bar.cpp
+- [ ] T017 [US3] A run from the Session tab is not tied to an earlier AI song session in src/gui/composer_session.cpp
+
+## Phase 6: User Story 4 - A cancelled run is not offered again (P2)
+
+**Goal**: Resume interrupted run never offers or resumes a cancelled run. **Independent test**: cancel, look at Resume now and after opening the song again.
+
+- [ ] T018 [US4] Window tests in tests/gui/test_run_controls_stop_sends.cpp: cancelled is not offered now or after opening the song again; paused can be resumed and sends no answered turn again
+- [ ] T019 [US4] The session status decides about Resume interrupted run in src/gui/composer_session.cpp
+
+## Phase 7: Polish
+
+- [ ] T020 Describe the buttons in docs/guides/ai-composer.md
+- [ ] T021 Plants: the bar without the service, and the stored-status check removed; both red in tests/gui/test_run_controls_stop_sends.cpp, then restored and green
+- [ ] T022 List each place that starts a paid run with its stop button, and what closing the window, opening another song and changing the account do, from src/gui and src/orchestration, in the report
+- [ ] T023 Run the feature tests and the area tests of tests/composer_controls.cmake and tests/qt/CMakeLists.txt
+- [ ] T024 Generated lists in a separate last commit
+
+## Dependencies
+
+T001 and T002-T007 first. US1 before US2 and US3 (same bar). US4 needs only T007. Plants after all stories.
+
+## Parallel Opportunities
+
+T004, T005 and T006 touch different files. Tests of one story share one file and are written in order.
+
+## Implementation Strategy
+
+US1 alone stops the money fault. US2 and US3 close the same gap on the other buttons; US4 last.
