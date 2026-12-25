@@ -68,6 +68,8 @@ struct Planted {
     int sends = 0;
     std::map<int, int> sendsPerCell;
     std::function<std::string(int)> modelOf;
+    std::function<void(int)> beforeStart;  // MG-4562: as the check of the program; then the runner's last look is asked
+    int refusedLate = 0;
     std::map<std::string, int> numberByText;
     std::mutex m;
 };
@@ -93,6 +95,17 @@ public:
     explicit PlantedSender(Planted& p) : p_(p) {}
     SendOutcome send(const StructuredRequest& req, const fs::path&) override {
         const int cell = p_.numberByText.at(req.turns.front().text);
+        if (p_.beforeStart) {
+            p_.beforeStart(cell);
+            if (const auto told = lastLook ? lastLook() : std::nullopt) {
+                std::lock_guard<std::mutex> lock(p_.m);
+                ++p_.refusedLate;
+                SendOutcome no;
+                no.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+                no.reachedModel = false;
+                return no;
+            }
+        }
         {
             std::lock_guard<std::mutex> lock(p_.m);
             ++p_.sends;
@@ -314,6 +327,61 @@ MG_TEST_MAIN(factory_model_alias_check) {
         check(sawRead && sawStop, "MG-4562: the reading before song 3 was held until the other model was known");
         check(res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
               "MG-4562: a model change during the reading: 2 sends, song 3 never booked (sends " + std::to_string(r.planted.sends) + ", " +
+                  (res.ok() ? res.value().code : std::string("error")) + ")");
+    }
+    // The model changes while song 3 is booked and its program is being checked: song 3 never starts.
+    {
+        Runner r;
+        r.run = root / "boundary-before-start";
+        const Arm arm = cliArm(root, "opus");
+        Signal checking, stopKnown;
+        std::atomic<bool> sawCheck{false}, sawStop{false};
+        r.planted.modelOf = [&](int cell) {
+            if (cell != 1) return std::string("claude-opus-5-5");
+            sawCheck = checking.wait();
+            return std::string("claude-opus-5-6");
+        };
+        r.planted.beforeStart = [&](int cell) {
+            if (cell != 3) return;
+            checking.set();
+            sawStop = stopKnown.wait();
+        };
+        auto planned = r.go(arm, pool(4), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.jobs = 2;
+            o.onStopComing = [&](const std::string& why) {
+                if (why == "model") stopKnown.set();
+            };
+        };
+        auto res = r.go(arm, pool(4));
+        check(sawCheck && sawStop && res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && r.planted.refusedLate == 1 &&
+                  !fs::exists(r.run / "cells" / "004" / "attempt-1"),
+              "MG-4562: a model change during the check of the program: song 3 never starts (sends " + std::to_string(r.planted.sends) + ")");
+    }
+    // The model changes in the song that also ends at the five-hour limit's reading; the run may wait for the reset, but song 2 is
+    // never sent under the other model.
+    {
+        Runner r;
+        r.run = root / "boundary-and-wait";
+        const Arm arm = cliArm(root, "opus");
+        std::atomic<int> reads{0};
+        r.planted.modelOf = [&](int cell) { return std::string(cell == 1 ? "claude-opus-5-5" : "claude-opus-5-6"); };
+        auto planned = r.go(arm, pool(3), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.waitForReset = true;
+            o.resetTickMs = 1;
+            o.clock = [&] { return r.clock += 20; };
+            o.usage = [&, usual = o.usage] {  // reads 1 and 2 before and after song 1, 3 and 4 before and after song 2
+                auto u = usual();
+                if (++reads == 4) u->fiveHourPercent = 100;
+                return u;
+            };
+        };
+        auto res = r.go(arm, pool(3));
+        check(res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562: another model and a reached limit in one song: song 3 is not sent, wait or not (sends " + std::to_string(r.planted.sends) + ", " +
                   (res.ok() ? res.value().code : std::string("error")) + ")");
     }
 

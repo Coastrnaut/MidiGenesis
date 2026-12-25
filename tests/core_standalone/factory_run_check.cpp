@@ -1363,6 +1363,24 @@ MG_TEST_MAIN(factory_run_check) {
               "MG-4562: song 3 is refused by name, not failed or uncertain: " + rec["next_action"].asString());
         check(!fs::exists(r.run / "cells" / "004" / "attempt-1"), "MG-4562: song 4 is untouched");
     }
+    for (const std::string why : {"STOP", "PAUSE"}) {  // set while song 1's program is being checked: it never starts
+        Runner r;
+        r.run = root / ("flag-before-start-" + why);
+        r.planted.subscription = true;
+        r.planted.beforeStart = [&](int) { writeFile(r.run / why, ""); };
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(2), plan);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+        RunOptions o;
+        o.jobs = 1;
+        o.usage = [&]() -> std::optional<UsageReading> { return UsageReading{10.0, 20.0, r.clock, "planted"}; };
+        const auto res = r.go(arm, pool(2), o);
+        check(res.ok() && res.value().code == (why == "STOP" ? "factory.stop_file" : "factory.pause_file") && r.planted.sends == 0 && r.planted.refusedLate == 1 &&
+                  !fs::exists(r.run / "cells" / "002" / "attempt-1"),
+              "MG-4562: " + why + " during the check of the program: 0 sends (" + (res.ok() ? res.value().code : std::string("error")) + ")");
+    }
     {  // the consent withdrawn while song 1's program is being checked: it never starts, and the run pauses for a new approval
         Runner r;
         r.run = root / "consent-before-start";
