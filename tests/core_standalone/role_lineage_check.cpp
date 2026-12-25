@@ -127,8 +127,8 @@ void ac01() {
             mcp::ProposalLineage removed;
             check(!lineageHolds(removed, "Bass:changed"), "F1 caught: lineage removed");
             const Json j = mcp::roleToolRunJson(run);
-            check(j["proposals"].asArray().size() == 1 && j["proposals"][0]["lineage"]["tracks"][0]["name"].asString() == "Bass" &&
-                      j["missing_operations"].asArray().empty(),
+            const bool hasTrack = j["proposals"].asArray().size() == 1 && j["proposals"][0]["lineage"]["tracks"].asArray().size() == 1;
+            check(hasTrack && j["proposals"][0]["lineage"]["tracks"][0]["name"].asString() == "Bass" && j["missing_operations"].asArray().empty(),
                   "run JSON carries the lineage and an empty missing list");
             check(names(mcp::lineageFromJson(j["proposals"][0]["lineage"])) == "Bass:changed", "lineage reads back");
         }
@@ -277,6 +277,7 @@ void ac02() {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(role_lineage_check, int argc, char** argv) {
+    std::setvbuf(stdout, nullptr, _IONBF, 0);  // a crash keeps the lines before it
     const std::string mode = argc > 1 ? argv[argc - 1] : "ac01";
     if (mode == "ac01") ac01();
     if (mode == "ac02") ac02();
