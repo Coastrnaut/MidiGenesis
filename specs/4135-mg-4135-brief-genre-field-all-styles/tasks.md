@@ -5,35 +5,35 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Register `composer.brief_genre_accepted`, `composer.brief_genre_unknown`, `composer.brief_genre_one_list` and `composer.brief_genre_planted` (modes of brief_genre_check) in tests/core/CMakeLists.txt and tests/governance/gate_core_step/core-step-dropped-tests.tsv, and `cli.brief_genre` plus `cli.brief_genre_planted` in tests/cli/CMakeLists.txt
+- [ ] T001 Register `composer.brief_genre_accepted`, `composer.brief_genre_unknown`, `composer.brief_genre_one_list` and `composer.brief_genre_planted` (modes of brief_genre_check) in tests/core/CMakeLists.txt and tests/governance/gate_core_step/core-step-dropped-tests.tsv, and `cli.brief_genre` plus `cli.brief_genre_planted` in tests/cli/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [X] T002 Add `genreProfileIds()` ("the ids of the genre profiles in their order (59; the ten historical presets first)") in include/midigenesis/generators/genre_profiles.h and src/generators/genre_profiles.cpp
+- [ ] T002 Add `genreProfileIds()` ("the ids of the genre profiles in their order (59; the ten historical presets first)") in include/midigenesis/generators/genre_profiles.h and src/generators/genre_profiles.cpp
 
 ## Phase 3: User Story 1 - A listed style works in a brief (P1)
 
 **Independent test**: every listed id is accepted from a file, the command line and the studio.
 
-- [X] T003 [US1] Make `knownGenre` read `genreProfileIds()` in src/composer/brief.cpp
-- [X] T004 [US1] Make `--preset` set the brief's genre for every id of `genreProfileIds()` in src/cli/brief_options.cpp
+- [ ] T003 [US1] Make `knownGenre` read `genreProfileIds()` in src/composer/brief.cpp
+- [ ] T004 [US1] Make `--preset` set the brief's genre for every id of `genreProfileIds()` in src/cli/brief_options.cpp
 - [ ] T005 [US1] Fill the studio's brief genre list from the genre profiles (name shown, id stored, after "Not set") in src/gui/brief_panel.cpp, and add the case to tests/gui/test_brief_panel.cpp
-- [X] T006 [US1] Write the accepted check (59 ids in three letter cases, request uses the style) with the planted list of ten in tests/core_standalone/brief_genre_check.cpp
-- [X] T007 [US1] Write the person's-way script (a "rock" brief file through `midigenesis_ws compose`, `midigenesis generate --preset rock --mood calm` with the brief's genre in its project; planted list of ten) in tests/cli/brief_genre.cmake
+- [ ] T006 [US1] Write the accepted check (59 ids in three letter cases, request uses the style) with the planted list of ten in tests/core_standalone/brief_genre_check.cpp
+- [ ] T007 [US1] Write the person's-way script (a "rock" brief file through `midigenesis_ws compose`, `midigenesis generate --preset rock --mood calm` with the brief's genre in its project; planted list of ten) in tests/cli/brief_genre.cmake
 
 ## Phase 4: User Story 2 - An unknown style is named with the list (P1)
 
-- [X] T008 [US2] Add the accepted ids to the genre issue ("'<genre>' is not a known genre profile; known: <id>, ...") in src/composer/brief.cpp
-- [X] T009 [US2] Write the unknown check (one issue naming the style and every id; planted refusal without the list) in tests/core_standalone/brief_genre_check.cpp
+- [ ] T008 [US2] Add the accepted ids to the genre issue ("'<genre>' is not a known genre profile; known: <id>, ...") in src/composer/brief.cpp
+- [ ] T009 [US2] Write the unknown check (one issue naming the style and every id; planted refusal without the list) in tests/core_standalone/brief_genre_check.cpp
 
 ## Phase 5: User Story 3 - One list (P1)
 
-- [X] T010 [US3] Make the song flow's "available" read `genreProfileIds()` in src/cli/studio/studio_song.cpp
-- [X] T011 [US3] Write the one-list check (brief check, command line, available list; planted second list missing one style) in tests/core_standalone/brief_genre_check.cpp
+- [ ] T010 [US3] Make the song flow's "available" read `genreProfileIds()` in src/cli/studio/studio_song.cpp
+- [ ] T011 [US3] Write the one-list check (brief check, command line, available list; planted second list missing one style) in tests/core_standalone/brief_genre_check.cpp
 
 ## Phase 6: Polish
 
-- [X] T012 Say in docs/cli/README.md that a brief's genre takes every listed style
+- [ ] T012 Say in docs/cli/README.md that a brief's genre takes every listed style
 - [ ] T013 Build the named targets after the gate and run quickstart.md's tests; 0 recorded brief hashes change
 
 ## Dependencies

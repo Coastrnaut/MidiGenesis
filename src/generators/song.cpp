@@ -989,7 +989,6 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     for (std::size_t ri = 0; ri < roles.size(); ++ri)
         if (!(req.coordinatedKickBass && roles[ri].role == TrackRole::Drums)) genOrder.push_back(ri);
     if (req.coordinatedKickBass) rep.notes.push_back("coordinated kick-bass route");
-    if (req.velocityArc == "section") rep.notes.push_back("velocity arc: per section");  // MG-2116
     std::map<std::size_t, std::vector<Note>> drumsBySection;  // coordinated route only: section index -> drum notes
     std::vector<std::optional<Track>> built(roles.size());
     std::map<std::size_t, std::vector<PadBassSpan>> playedBy;  // MG-1544, only with the guard: role index -> engine per section
@@ -1250,9 +1249,6 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             auto hr = root.substream("humanize:" + t.name);
             HumanizeOptions ho = preset.humanize;
             if (req.coordinatedKickBass && t.role == TrackRole::Bass) ho.timing = 0.0;  // MG-1063: keep the kick lock
-            if (req.velocityArc == "section")  // MG-2116: every humanized part, percussion included (drums are not humanized)
-                for (const auto& s : c.sections)
-                    ho.sectionSpans.push_back({c.timeMap.barToTick(s.startBar), c.timeMap.barToTick(s.startBar + 1), c.timeMap.barToTick(s.startBar + s.bars)});
             t.notes = humanize(t.notes, ho, c.timeMap, hr);
         }
         for (auto& n : t.notes) {

@@ -57,9 +57,7 @@ Result<std::size_t> renderFrames(const Composition& c, const RenderOptions& opt)
     using R = Result<std::size_t>;
     if (opt.sampleRate < 8000 || opt.sampleRate > 192000) return R::fail("audio.bad_rate", "sample rate must be 8000..192000");
     double endSec = c.timeMap.tickToSeconds(c.endTick()) + opt.tailSeconds;
-    if (endSec > opt.maxSeconds)  // MG-1607: the value and the limit
-        return R::fail("audio.too_long", "render lasts " + std::to_string(static_cast<long long>(std::ceil(endSec))) + " seconds, limit " +
-                                             std::to_string(static_cast<long long>(opt.maxSeconds)) + " seconds");
+    if (endSec > opt.maxSeconds) return R::fail("audio.too_long", "render exceeds maximum duration");
     return static_cast<std::size_t>(std::ceil(endSec * opt.sampleRate));
 }
 

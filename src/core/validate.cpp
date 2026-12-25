@@ -175,7 +175,7 @@ std::vector<Diagnostic> validateComposition(const Composition& c, const Validati
         }
     }
     if (!opt.errorsOnly) overlapsAcrossTracks(c, out);
-    if (events > opt.maxEvents) add(Severity::Error, "score.too_many_events", "event count " + std::to_string(events) + " exceeds the limit of " + std::to_string(opt.maxEvents) + " events");  // MG-1607
+    if (events > opt.maxEvents) add(Severity::Error, "score.too_many_events", "event count " + std::to_string(events) + " exceeds limit");
     for (const auto& [ch, n] : channelUse)
         if (ch != kPercussionChannel && n > opt.maxTracksPerChannel)
             add(Severity::Warning, "score.channel_collision", "channel " + std::to_string(ch) + " shared by " + std::to_string(n) + " tracks");

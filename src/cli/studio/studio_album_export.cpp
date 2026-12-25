@@ -409,14 +409,13 @@ Result<Json> cmdExport(Invocation& inv) {
         if (fs::exists(dir.value() / pathFromUtf8(folder), ec))  // --overwrite is no way out: the folder may hold a DAW's own files
             return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists; it was not changed and is never replaced, so choose another folder");
         if (auto s = checkTargets(inv, dir.value(), {manifestName}); !s.ok()) return Result<Json>(s.error());
-        exporter::ProductionOptions opt = exporter::defaultProductionOptions(folder, score.timeMap.ppq());  // MG-1786: the window's default
+        exporter::ProductionOptions opt;
+        opt.name = folder;
         opt.excludeMuted = excludeMuted;
         opt.programChanges = !given("no_program_changes");
-        if (!articulations.empty()) {
-            auto map = exporter::builtinArticulationMap(articulations, score.timeMap.ppq());
-            if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
-            opt.articulation = map.value();
-        }
+        auto map = exporter::builtinArticulationMap(articulations.empty() ? "none" : articulations, score.timeMap.ppq());
+        if (!map.ok()) return Result<Json>::fail("studio.usage.production_option", map.error().message);
+        opt.articulation = map.value();
         if (clipsGiven) {
             auto clips = exporter::parseClips(str(inv.params, "clips"), score);
             if (!clips.ok() && clips.error().code == "production.clip_text")

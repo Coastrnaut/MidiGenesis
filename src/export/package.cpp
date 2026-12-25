@@ -934,7 +934,6 @@ Json requestJsonImpl(const gen::ComposeRequest& r) {
     if (r.compoundBeats) j["compoundBeats"] = true;      // MG-1645: written only when on
     if (!r.lyrics.empty()) j["lyrics"] = r.lyrics;        // MG-1613: written only when set
     if (r.coordinatedKickBass) j["kickBass"] = true;      // MG-3496: written only when on
-    if (r.velocityArc == "section") j["velocityArc"] = "section";  // MG-2116: written only when on
     if (r.kickBassBudget > 0) j["kickBassBudget"] = static_cast<std::int64_t>(r.kickBassBudget);
     // MG-3844 (new songs only): the new theme rule is recorded; a stored request without the key replays the earlier route.
     if (!r.themeBelowEntryEnergy) j["themeEntryEnergy"] = true;
@@ -975,7 +974,6 @@ gen::ComposeRequest requestFromImpl(const Json& j) {
     r.compoundBeats = j["compoundBeats"].asBool(false);      // MG-1645
     r.lyrics = j["lyrics"].asString();                       // MG-1613 (absent: no lyric)
     r.coordinatedKickBass = j["kickBass"].asBool(false);      // MG-3496
-    if (j["velocityArc"].asString() == "section") r.velocityArc = "section";  // MG-2116: only this value turns it on
     r.kickBassBudget = static_cast<int>(std::clamp<std::int64_t>(j["kickBassBudget"].asInt(0), 0, 4096));
     r.themeBelowEntryEnergy = !j["themeEntryEnergy"].asBool(false);  // MG-3844: missing = written before MG-3844
     if (j["drumRules"].asInt(1) == 2) r.roleParams[TrackRole::Drums]["rules"] = 2.0;  // MG-1550/MG-1493

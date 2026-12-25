@@ -24,7 +24,7 @@ plus `ctest --preset agent-ninja-product` (tests/ and CMake files change).
 
 ### Phase 2: User Story 1 - A zip file says what to do (P1)
 
-- [X] T002 [US1] In src/cli_ws/ws_cli.cpp `cmdImport` (line 991), before the format check at line 1005: when a positional file is given, read its first 4 bytes (a missing or shorter file falls through to the existing errors); on `PK\x03\x04` or `PK\x05\x06` return `refuse(c, {"ws.import.zip", "'<file name>' is a zip archive, which is not imported; unzip it and import each .mid, .musicxml, .mgproj or .mgl file (a .mgarchive opens with midigenesis_ws restore); nothing was created"}, kExitUsage)`
+- [ ] T002 [US1] In src/cli_ws/ws_cli.cpp `cmdImport` (line 991), before the format check at line 1005: when a positional file is given, read its first 4 bytes (a missing or shorter file falls through to the existing errors); on `PK\x03\x04` or `PK\x05\x06` return `refuse(c, {"ws.import.zip", "'<file name>' is a zip archive, which is not imported; unzip it and import each .mid, .musicxml, .mgproj or .mgl file (a .mgarchive opens with midigenesis_ws restore); nothing was created"}, kExitUsage)`
 - [ ] T003 [US1] Create tests/workspace_qt/test_ws_cli_import_report.cpp (Qt test, `runCli` as in tests/workspace_qt/test_ws_cli.cpp:39): slot `zipRefusedWithAdvice`: write `a.zip`, `b.mid` and `c.mxl` each starting `PK\x03\x04` and `d.zip`, an empty archive of 22 bytes starting `PK\x05\x06`; import each into a new folder: exit 2, stderr has `ws.import.zip` and `unzip it`, the folder does not exist afterwards; make a song with `create`, hash its files, import a zip with `--into` beside it, hash again: equal
 - [ ] T004 [US1] Register in tests/workspace_cli.cmake: `mg_add_qtest(mg_qt_tests test_ws_cli_import_report workspace_qt/test_ws_cli_import_report.cpp)`, link `mg_ws_cli`, `add_test(NAME backlog.cap_0222.ac01_unsupported_zip_actionable COMMAND mg_qt_tests test_ws_cli_import_report zipRefusedWithAdvice)` with the TIMEOUT 300 and offscreen ENVIRONMENT of lines 13-15
 
@@ -34,12 +34,12 @@ plus `ctest --preset agent-ninja-product` (tests/ and CMake files change).
 
 ### Phase 4: User Story 5 - Limit values (P2)
 
-- [X] T006 [P] [US5] src/export/audio.cpp:60 and src/export/fluidsynth.cpp:339: message "render lasts <endSec rounded up> seconds, limit <maxSeconds> seconds"
-- [X] T007 [P] [US5] src/core/validate.cpp:135: append ", limit <opt.maxEvents> events"
-- [X] T008 [P] [US5] src/export/musicxml_import.cpp:64 "the score is <n> bytes, limit 67108864 bytes"; :191 "the score has more than 2000000 elements, limit 2000000 elements"; :380 "the score has more than <kMaxMeasures> bars, limit <kMaxMeasures> bars"
+- [ ] T006 [P] [US5] src/export/audio.cpp:60 and src/export/fluidsynth.cpp:339: message "render lasts <endSec rounded up> seconds, limit <maxSeconds> seconds"
+- [ ] T007 [P] [US5] src/core/validate.cpp:135: append ", limit <opt.maxEvents> events"
+- [ ] T008 [P] [US5] src/export/musicxml_import.cpp:64 "the score is <n> bytes, limit 67108864 bytes"; :191 "the score has more than 2000000 elements, limit 2000000 elements"; :380 "the score has more than <kMaxMeasures> bars, limit <kMaxMeasures> bars"
 - [ ] T009 [US5] src/workspace/legacy_import.cpp project branch (line 180): when `readText` fails with `io.too_large`, return `ws.import.read` with "io.too_large: the project file is <file_size> bytes, limit <kMaxProjectFileBytes> bytes"; `readText` (src/core/project.cpp:149) is not changed (pinned by tests/core/util/file_io_check.cpp:324-331)
-- [X] T010 [US5] Add slot `limit_values` to song_open_check.cpp: `audio::renderFrames` with `maxSeconds` 1 on a 4-bar song; `validate` with `maxEvents` 2; a MusicXML text of 10001 empty measures (`kMaxMeasures` is 10000, src/export/musicxml_import.cpp:49; about 200 KB); the project case is not run (kMaxProjectFileBytes is 256 MB, include/midigenesis/core/project.h:20) and is reviewed in the diff; CHECK each message contains both numbers; register `backlog.cap_0222.ac06_limit_messages_give_values`
-- [X] T011 [US5] Grep tests for the old messages ("render exceeds maximum duration", "exceeds limit\"", "larger than 64 MB", "too many elements") and update any exact-match test to the new text
+- [ ] T010 [US5] Add slot `limit_values` to song_open_check.cpp: `audio::renderFrames` with `maxSeconds` 1 on a 4-bar song; `validate` with `maxEvents` 2; a MusicXML text of 10001 empty measures (`kMaxMeasures` is 10000, src/export/musicxml_import.cpp:49; about 200 KB); the project case is not run (kMaxProjectFileBytes is 256 MB, include/midigenesis/core/project.h:20) and is reviewed in the diff; CHECK each message contains both numbers; register `backlog.cap_0222.ac06_limit_messages_give_values`
+- [ ] T011 [US5] Grep tests for the old messages ("render exceeds maximum duration", "exceeds limit\"", "larger than 64 MB", "too many elements") and update any exact-match test to the new text
 
 ## Part B
 

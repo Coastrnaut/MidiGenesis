@@ -173,9 +173,9 @@ Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, c
         r.dropped.push_back({"midi.dangling_note_on", std::to_string(rep.danglingNoteOns) + " note-on(s) without a note-off closed at the track end"});
     std::map<std::string, int> codes;
     for (const auto& w : rep.warnings)
-        if (!midi::isPlacedImportWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
+        if (!midi::isPlausibilityWarning(w.code) && !midi::isOpenNote(w.code)) ++codes[w.code];
     for (const auto& w : rep.warnings) {
-        if (midi::isPlacedImportWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879, MG-1606: one line each, with its place
+        if (midi::isPlausibilityWarning(w.code)) r.warnings.push_back(midi::describeImportWarning(w));  // MG-879: one line each, with its place
         if (w.code == midi::kReleaseVelocity) r.dropped.push_back({"midi.release_velocity", w.message});  // MG-1604
         else if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
     }
@@ -194,7 +194,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
         case LegacyFormat::Project: {
             auto text = readText(path, kMaxProjectFileBytes);
             if (!text.ok() && text.error().code == "io.too_large")  // MG-2445: name the limit, no path
-                return R::fail("ws.import.too_large", "The project file is " + std::to_string([&] { std::error_code ec; const auto n = std::filesystem::file_size(pathFromUtf8(path), ec); return ec ? std::uintmax_t{0} : n; }()) + " bytes, larger than " +
+                return R::fail("ws.import.too_large", "The project file is larger than " +
                                                           std::to_string(kMaxProjectFileBytes / (1024u * 1024u)) +
                                                           " MiB, the most a project file may hold; nothing was imported.");
             if (!text.ok()) return readFail<LegacyRead>(text.error());

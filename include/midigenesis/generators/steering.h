@@ -23,18 +23,12 @@ struct Steering {
     SteerDensity density = SteerDensity::Free;
     SteerRegister reg = SteerRegister::Free;
     SteerContour contour = SteerContour::Free;
-    // MG-3111: an asked range of note starts per bar of the region; 0..0 = no range, otherwise 1 <= low <= high <= 32. It
-    // replaces the density choice (density stays free).
-    int perBarLow = 0, perBarHigh = 0;
-    bool hasRange() const { return perBarHigh > 0; }
     bool any() const { return *this != Steering{}; }  // false: the engine's notes stay as they are
     std::string text() const;                         // "denser, same contour"; "" without a choice
     bool operator==(const Steering&) const = default;
 };
-Json steeringToJson(const Steering& s);            // {"density","register","contour"}, and "notes_per_bar" {low, high} only with a range
-Result<Steering> steeringFromJson(const Json& j);  // steer.bad for an unknown name or a range outside 1 <= low <= high <= 32
-// MG-3111: the bars of the region [begin, end), at least 1.
-int regionBars(const TimeMap& tm, Tick begin, Tick end);
+Json steeringToJson(const Steering& s);            // {"density","register","contour"}
+Result<Steering> steeringFromJson(const Json& j);  // steer.bad for an unknown name
 
 // 2 on a beat of the bar's meter, 1 on a half beat, 0 elsewhere.
 int positionStrength(const TimeMap& tm, Tick t);
@@ -62,10 +56,6 @@ struct SteeringResult {
     double pitchBefore = 0, pitchAfter = 0;                                     // average; 0 without notes
     double shapeKept = 0;                                                       // 0..1
     bool densityReached = true, registerReached = true, contourReached = true;  // true when not asked or not applicable
-    // MG-3111: with a range, the distinct note starts of the track in the region after the change (kept notes included) per
-    // bar of the region; densityReached then says whether it lies within the range.
-    double perBar = 0;
-    bool rangeAsked = false;
     bool reached() const { return densityReached && registerReached && contourReached; }
 };
 SteeringResult measureSteering(const Composition& before, const Composition& after, StableId track, Tick begin, Tick end, const Steering& steering);

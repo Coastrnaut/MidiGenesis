@@ -73,7 +73,6 @@ struct ComposeRequest {
     std::map<TrackRole, std::map<std::string, double>> roleParams;
     std::uint64_t seed = 1;
     bool humanize = true;
-    std::string velocityArc;  // MG-2116: "" or "phrase" = the four-bar arc (today); "section" = each section softest in its first bar
     // MG-1063 (F18-a): opt-in coordinated route: Drums generated before Bass, each section's bass guided by that
     // section's actual kick (bi_kick_guided/1), bass timing humanization off. false = the exact existing route.
     bool coordinatedKickBass = false;

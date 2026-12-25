@@ -948,19 +948,8 @@ std::vector<Note> humanize(const std::vector<Note>& notes, const HumanizeOptions
         if (i && shifted < out[i - 1].start) shifted = out[i - 1].start;  // never reorder
         Tick endOrig = notes[i].end();
         n.start = shifted;
-        double shape = pmath::sin(3.141592653589793 * (double(notes[i].start % phrase) / double(phrase)));
-        // MG-2116: the arc of the note's section (the earliest span that holds it): it rises from the section start, and from
-        // the middle on it never falls below its value at the end of the first bar, so the section is softest in its first bar.
-        const auto span = std::find_if(opt.sectionSpans.begin(), opt.sectionSpans.end(),
-                                       [&](const ArcSpan& s) { return notes[i].start >= s.start && notes[i].start < s.end; });
-        if (span != opt.sectionSpans.end()) {
-            const double length = double(span->end - span->start);
-            const double x = double(notes[i].start - span->start) / length;
-            const double xf = std::min(double(span->firstBarEnd - span->start) / length, 0.5);
-            shape = pmath::sin(3.141592653589793 * x);
-            if (x > 0.5) shape = std::max(shape, pmath::sin(3.141592653589793 * xf));
-        }
-        double arc = 1.0 + opt.phraseArc * 0.15 * shape - opt.phraseArc * 0.05;
+        double x = double(notes[i].start % phrase) / double(phrase);
+        double arc = 1.0 + opt.phraseArc * 0.15 * pmath::sin(3.141592653589793 * x) - opt.phraseArc * 0.05;
         double v = notes[i].velocity * arc + rng.gaussian(0.0, opt.velocity * 6.0);
         n.velocity = std::clamp(static_cast<int>(std::lround(v)), 1, 127);
         double g = 1.0 + rng.gaussian(0.0, opt.gate * 0.08);

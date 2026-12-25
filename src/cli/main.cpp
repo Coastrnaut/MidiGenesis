@@ -148,7 +148,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
     static const std::map<std::string, cli::OptionTable> t = {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
-                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report", "velocity-arc"},
+                       "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
                       {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody",
                        "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
@@ -237,7 +237,7 @@ const char* usageText() {
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
                  "exit codes: 0 ok, 2 bad argument (unknown option or value, unknown lane or weights profile), 3 file not readable or writable, 4 input not understood, 5 refused by a rule (also an unknown preset, strategy, role, key or instrument), 6 export or write failed, 7 unknown (chart check) or refused, 1 nothing written (export-guided), not as stated (additive-compare) or wrong use (review-stdio)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] [--velocity-arc phrase|section] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums] [--gate-ranges] [--markov-compare]   (--markov-compare: add markovMotifComparison, each motif under the baseline and the song's own Markov model; --gate-ranges: add hardGateRangeCheck, the range each pitched track was judged by and the range check version, also written when a range check fails; --drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
@@ -561,12 +561,6 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
         if (v != "1" && v != "2") return R::fail("cli.drum_rules", "--drum-rules must be 1 or 2, not '" + v + "'");
         if (v == "2") r.roleParams[TrackRole::Drums]["rules"] = 2.0;
     }
-    // MG-2116: --velocity-arc section makes each section softest in its first bar; phrase (the default) is the four-bar arc.
-    if (a.has("velocity-arc")) {
-        const std::string v = a.get("velocity-arc");
-        if (v != "phrase" && v != "section") return R::fail("cli.bad_velocity_arc", "--velocity-arc must be phrase or section, not '" + v + "'");
-        if (v == "section") r.velocityArc = v;
-    }
     r.guardPadBass = true;  // MG-1544: a new song has the pad and bass guard (owner 2026-12-21); --no-guard-pad-bass turns it off
     if (auto st = readPadBassGuard(a, r.guardPadBass, r.oneNoteRiff); !st) return st.error();
     r.boundaryMelody = a.has("boundary-melody");  // MG-1530: cadential section endings of the lead (off by default)
@@ -753,7 +747,7 @@ int cmdGenerate(const Args& a) {
     auto fit = fitSetup(a, false);  // MG-3646 (nothing changes without the new options)
     if (!fit) return fail(chartRefusalCode(fit.error().code), "[" + fit.error().code + "] " + fit.error().message);
     auto req = requestFrom(a, brief);
-    if (!req) return fail(req.error().code == "cli.bad_velocity_arc" ? 2 : 5, req.error().message);  // MG-2116: a usage error
+    if (!req) return fail(5, req.error().message);
     if (fit.value().on && a.has("fit-parent")) req.value().key = fit.value().key;
     gen::ComposeReport report;
     auto c = gen::composeSong(req.value(), &report);
@@ -779,9 +773,6 @@ int cmdGenerate(const Args& a) {
     if (!req.value().lyrics.empty())  // MG-1613: how many syllables were set and whether stress marks were given
         for (const auto& n : report.notes)
             if (n.rfind("lyric", 0) == 0) std::cout << "note: " << n << "\n";
-    if (req.value().velocityArc == "section")  // MG-2116: the section arc is said once
-        for (const auto& n : report.notes)
-            if (n == "velocity arc: per section") std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     std::vector<gen::FitTrack> fitTracks;
     std::vector<gen::FitMove> fitMoves;

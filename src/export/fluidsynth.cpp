@@ -342,9 +342,7 @@ Result<audio::Buffer> FluidSynthBackend::render(const Composition& c, const audi
     if (!available(&why)) return R::fail("fluidsynth.unavailable", why);
     if (opt.sampleRate < 8000 || opt.sampleRate > 192000) return R::fail("audio.bad_rate", "sample rate must be 8000..192000");
     const double endSec = c.timeMap.tickToSeconds(c.endTick()) + opt.tailSeconds;
-    if (endSec > opt.maxSeconds)  // MG-1607: the value and the limit
-        return R::fail("audio.too_long", "render lasts " + std::to_string(static_cast<long long>(std::ceil(endSec))) + " seconds, limit " +
-                                             std::to_string(static_cast<long long>(opt.maxSeconds)) + " seconds");
+    if (endSec > opt.maxSeconds) return R::fail("audio.too_long", "render exceeds maximum duration");
     const FluidApi& api = *api_;
 
     // MG-3544: tracks that would disturb each other on one channel get channels of their own.

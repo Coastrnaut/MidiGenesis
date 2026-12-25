@@ -236,26 +236,6 @@ int studioProduction(const std::string& songPath, const std::string& parent, con
     std::printf("REPORT-END\n");
     return 0;
 }
-// MG-1786: window_production SONG PARENT NAME [production-drop-conductor] writes the production MIDI of a project as the
-// studio window does (MainWindow::exportProductionMidiTo: the shared default, nothing chosen) into PARENT/NAME. The test-only
-// planted fault removes the tempo map track of the song file afterwards, so the comparison with the headless route must fail.
-int windowProduction(const std::string& songPath, const std::string& parent, const std::string& name, bool dropConductor) {
-    auto c = loadProject(songPath);
-    CHECK(c.ok());
-    const ProductionOptions opt = defaultProductionOptions(name, c.value().timeMap.ppq());
-    const auto r = exportProductionMidi(c.value(), parent, opt);
-    CHECK(r.ok());
-    if (dropConductor) {
-        const std::string song = pathToUtf8(fs::path(pathFromUtf8(parent)) / pathFromUtf8(name) / pathFromUtf8(name + ".mid"));
-        auto bytes = midi::readFileBytes(song);
-        CHECK(bytes.ok());
-        auto smf = midi::readSmf(bytes.value());
-        CHECK(smf.ok() && smf.value().tracks.size() > 1);
-        smf.value().tracks.erase(smf.value().tracks.begin());
-        CHECK(midi::writeFileAtomic(song, midi::writeSmf(smf.value())));
-    }
-    return 0;
-}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(export_guard_check, int argc, char** argv) {
@@ -263,12 +243,6 @@ MG_TEST_MAIN_ARGS(export_guard_check, int argc, char** argv) {
     if (mode == "studio_production") {
         if (argc != 5) return 2;
         const int failed = studioProduction(argv[2], argv[3], argv[4]);
-        if (failed == 0) std::printf("export_guard_check %s: OK\n", mode.c_str());
-        return failed;
-    }
-    if (mode == "window_production") {
-        if (argc != 5 && !(argc == 6 && std::string(argv[5]) == "production-drop-conductor")) return 2;
-        const int failed = windowProduction(argv[2], argv[3], argv[4], argc == 6);
         if (failed == 0) std::printf("export_guard_check %s: OK\n", mode.c_str());
         return failed;
     }

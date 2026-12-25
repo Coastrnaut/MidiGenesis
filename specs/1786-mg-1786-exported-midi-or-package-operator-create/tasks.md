@@ -14,27 +14,27 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 
 ## Phase 1: Setup
 
-- [X] T001 Add a planted two-revision workspace builder to tests/cli/export_cli_production_revision.cmake (first line `cmake_minimum_required(VERSION 3.25)`): `midigenesis_ws create`, import a planted 3-track song with a tempo change, one manual edit commit; record revision R1 (the older one)
+- [ ] T001 Add a planted two-revision workspace builder to tests/cli/export_cli_production_revision.cmake (first line `cmake_minimum_required(VERSION 3.25)`): `midigenesis_ws create`, import a planted 3-track song with a tempo change, one manual edit commit; record revision R1 (the older one)
 
 ## Phase 2: Foundational
 
-- [X] T002 Add `defaultProductionOptions(const std::string& name, int ppq)` to include/midigenesis/export/production_midi.h (after `ProductionOptions`, line 76) and src/export/production_midi.cpp: "name = name; articulation = builtin \"none\" map for ppq; excludeMuted = false; programChanges = true; songMarks = false; lanes, clips, laneReport empty; createFolders = false; test hooks empty"
+- [ ] T002 Add `defaultProductionOptions(const std::string& name, int ppq)` to include/midigenesis/export/production_midi.h (after `ProductionOptions`, line 76) and src/export/production_midi.cpp: "name = name; articulation = builtin \"none\" map for ppq; excludeMuted = false; programChanges = true; songMarks = false; lanes, clips, laneReport empty; createFolders = false; test hooks empty"
 
 ## Phase 3: User Story 1 - One revision, the same production folder from both routes (P1)
 
 **Independent test**: both routes' `song/` trees match by path and sha256; the conductor drop is caught.
 
-- [X] T003 [US1] Start the `format == "production"` branch of src/cli/studio/studio_album_export.cpp (~line 401) from `defaultProductionOptions(kSongStem, score.timeMap.ppq())`, then apply exclude-muted, no-program-changes, articulations and clips as today
-- [X] T004 [US1] Add mode `window_production WORKSPACE REVISION PARENT` to tests/core_standalone/export_guard_check.cpp: read-only open, `snapshotAt(REVISION)`, `exportProductionMidi(score, PARENT, defaultProductionOptions("song", ppq))`
-- [X] T005 [US1] Finish tests/cli/export_cli_production_revision.cmake: headless `midigenesis_ws studio export <ws> --format production --revision R1 --out A`, the test mode into B, compare sorted relative paths and sha256 of A/song and B/song, check with `mg_oracle_smf` that track 1 of song.mid holds the tempo and meter metas, then the planted conductor drop on a copy of A must fail naming song.mid; print `export_cli_production_revision: OK`
-- [X] T006 [US1] Register `backlog.cap_0299.ac02_cli_production_midi_equals_studio` in tests/cli/CMakeLists.txt beside `backlog.cap_0172.ac01_studio_export_production_midi` (PASS_REGULAR_EXPRESSION `export_cli_production_revision: OK`, TIMEOUT 300)
+- [ ] T003 [US1] Start the `format == "production"` branch of src/cli/studio/studio_album_export.cpp (~line 401) from `defaultProductionOptions(kSongStem, score.timeMap.ppq())`, then apply exclude-muted, no-program-changes, articulations and clips as today
+- [ ] T004 [US1] Add mode `window_production WORKSPACE REVISION PARENT` to tests/core_standalone/export_guard_check.cpp: read-only open, `snapshotAt(REVISION)`, `exportProductionMidi(score, PARENT, defaultProductionOptions("song", ppq))`
+- [ ] T005 [US1] Finish tests/cli/export_cli_production_revision.cmake: headless `midigenesis_ws studio export <ws> --format production --revision R1 --out A`, the test mode into B, compare sorted relative paths and sha256 of A/song and B/song, check with `mg_oracle_smf` that track 1 of song.mid holds the tempo and meter metas, then the planted conductor drop on a copy of A must fail naming song.mid; print `export_cli_production_revision: OK`
+- [ ] T006 [US1] Register `backlog.cap_0299.ac02_cli_production_midi_equals_studio` in tests/cli/CMakeLists.txt beside `backlog.cap_0172.ac01_studio_export_production_midi` (PASS_REGULAR_EXPRESSION `export_cli_production_revision: OK`, TIMEOUT 300)
 - [ ] T007 [US1] Split MG-1786b (studio window slot): `MainWindow::exportProductionMidiTo` in src/gui/mainwindow.cpp (~2235) builds its options with `defaultProductionOptions(name, doc_->comp().timeMap.ppq())` plus `failAfterFile`
 
 ## Phase 4: User Story 2 - The parity map tells the truth (P2)
 
-- [X] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with the plan's reason (format-level pair; `export`'s seam is exporter::exportBundle; known gap, never counted as parity, MG-1786)
-- [X] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
-- [X] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
+- [ ] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with the plan's reason (format-level pair; `export`'s seam is exporter::exportBundle; known gap, never counted as parity, MG-1786)
+- [ ] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
+- [ ] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
 - [ ] T011 [US2] Split MG-1786b (studio window slot): add `exporter::defaultProductionOptions(` to the two entries' `gui[].calls` (file src/gui/mainwindow.cpp) in tests/cli/studio/parity/parity-map.json, keep `kind: divergent`, regenerate the report
 
 ## Phase 5: Polish

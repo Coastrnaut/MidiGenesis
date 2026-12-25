@@ -346,13 +346,6 @@ Status validateContextRequest(const ContextActionRequest& r) {
     if (r.text.size() > kMaxContextTextBytes) return Status::fail("ctx.text", "the words are limited to 2000 bytes");
     if (r.action == ContextActionKind::Revise && r.steering.any())
         return Status::fail("ctx.steering", "density, register and contour steer a regeneration; revise uses its typed edit or words");
-    // MG-3111: a notes-per-bar range is whole numbers 1 to 32, low not above high, and replaces the density choice.
-    if (r.steering.perBarLow != 0 || r.steering.perBarHigh != 0) {
-        if (r.steering.perBarLow < 1 || r.steering.perBarLow > r.steering.perBarHigh || r.steering.perBarHigh > 32)
-            return Status::fail("ctx.steering", "the notes-per-bar range needs whole numbers 1 to 32, low not above high");
-        if (r.steering.density != edit::SteerDensity::Free)
-            return Status::fail("ctx.steering", "a notes-per-bar range replaces the density choice; leave density free");
-    }
     if (r.model.size() > kMaxCandidateModelBytes) return Status::fail("ctx.profile", "the model label is limited to 128 bytes");
     if (r.route == ContextRoute::Offline) {
         if (r.providerProfile != kOfflineProfile) return Status::fail("ctx.profile", "the offline route names no provider profile");

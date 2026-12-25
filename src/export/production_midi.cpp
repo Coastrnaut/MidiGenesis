@@ -24,13 +24,6 @@
 namespace mg::exporter {
 namespace fs = std::filesystem;
 
-ProductionOptions defaultProductionOptions(const std::string& name, int ppq) {
-    ProductionOptions opt;
-    opt.name = name;
-    if (auto none = builtinArticulationMap("none", ppq)) opt.articulation = none.value();
-    return opt;
-}
-
 namespace {
 
 Tick defaultLead(int ppq) { return std::max<Tick>(1, ppq / 16); }

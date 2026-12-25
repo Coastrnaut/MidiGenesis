@@ -28,15 +28,11 @@ add_test(NAME backlog.cap_0220.ac03_import_sections_and_chord_map COMMAND mg_cor
 add_test(NAME backlog.mg_3525.ac01_reader_refuses_each_limit COMMAND mg_core_tests song_open_check refusals)
 add_test(NAME backlog.mg_1604.release_velocity_is_named COMMAND mg_core_tests song_open_check release)
 add_test(NAME backlog.mg_4264.left_out_tracks_are_named COMMAND mg_core_tests song_open_check left_out)
-add_test(NAME backlog.cap_0221.ac01_separate_format_0_midi_import_track COMMAND mg_core_tests song_open_check format0_split)  # MG-1606
-add_test(NAME backlog.cap_0222.ac06_limit_messages_give_values COMMAND mg_core_tests song_open_check limit_values)  # MG-1607
 set_tests_properties(backlog.cap_0593.ac01_infer_bass_role_from_register backlog.cap_0236.ac05_import_title_from_track_or_stem
                      backlog.cap_0220.ac02_large_file_limit_named backlog.cap_0220.ac05_lenient_import_counts_losses
                      backlog.cap_0220.ac03_import_sections_and_chord_map backlog.mg_3525.ac01_reader_refuses_each_limit
                      backlog.mg_1604.release_velocity_is_named backlog.mg_4264.left_out_tracks_are_named
-                     backlog.cap_0221.ac01_separate_format_0_midi_import_track
-                     backlog.cap_0222.ac06_limit_messages_give_values
-                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z0-9_]+ OK")
+                     PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "song_open_check: [a-z_]+ OK")
 
 # MG-3550: a MIDI file near the event limit becomes a song without hanging; changes set at once equal changes one by one.
 mg_test_program(mg_core_tests import_scale_check core_standalone/import_scale_check.cpp)
