@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain -- None in spec.md.
-- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-002 did not say which outcome wins when metadata and notation both change; FR-002 repaired, awaits a new reading) -- FR-001..007 each name a layer, outcome or byte rule that a fixture pair can check.
+- [x] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-002 did not say which outcome wins when metadata and notation both change; FR-002 repaired, awaits a new reading) -- FR-001..007 each name a layer, outcome or byte rule that a fixture pair can check. (gate 4c review 2026-12-25: second look: met, FR-002 now orders the outcomes: any heard change is sounding, else notation gives structure_only, else metadata_only)
 - [x] Success criteria are measurable -- SC-001..003 give counts (10 of 10, 2 of 2, 100%).
 - [x] Success criteria are technology-agnostic (no implementation details) -- SC words are outcomes and counts, no code names.
 - [x] All acceptance scenarios are defined -- US1-US4 have Given/When/Then; each source ask maps to a scenario in the AC table.

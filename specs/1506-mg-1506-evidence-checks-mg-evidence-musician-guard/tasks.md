@@ -55,3 +55,7 @@ T001 first; then the stories in order, because they share integrity.cpp; T008 ->
 - [ ] T016 Bring evidence.kit_records_sealed_names into the gate (drop `full` or add a gate-scoped case) per FR-007, FR-010 and SC-003 (partial)
 - [ ] T017 Bring evidence.kit_records_bundle_parts into the gate per FR-001, FR-004..FR-006 and SC-002 (partial)
 - [ ] T018 Bring evidence.kit_records_sha256sums into the gate per FR-002, FR-003, FR-011 and SC-001 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T016, T017, T018 open: evidence.kit_records_sealed_names, _bundle_parts and _sha256sums are still not in the gate's product run (none appear in gate 4c's log).

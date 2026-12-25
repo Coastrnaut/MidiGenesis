@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria — FR-001..FR-004 map to Stories 1-2 (Requirements).
 - [x] User scenarios cover primary flows — Round trip and refusal are the two flows (User Stories 1-2).
-- [ ] Feature meets measurable outcomes defined in Success Criteria — SC-001..SC-003 follow from FR-001..FR-004 (Success Criteria). (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [X] Feature meets measurable outcomes defined in Success Criteria — SC-001..SC-003 follow from FR-001..FR-004 (Success Criteria). (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch) (gate 4c review 2026-12-25: met: workspace.archive_cross_machine_roundtrip, test_workspace_archive_import and cli.group2_song_folder_e2e passed in gate 4c test-product.log, covering SC-001..SC-003)
 - [x] No implementation details leak into specification — Only product-facing names (test names, diagnostic codes) appear (Requirements).
 
 ## Notes

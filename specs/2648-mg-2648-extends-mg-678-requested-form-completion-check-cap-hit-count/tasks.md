@@ -64,3 +64,7 @@ MVP is US1 + US2 (AC-1, AC-2). US3 adds AC-3, US4 adds AC-4. No GUI, CLI or spli
 - [ ] T017 Call checkRequestedForm with the section-order finding and scope statement from a product report path (CLI, MCP or studio), per FR-005/FR-007/SC-003/SC-004 (missing)
 - [ ] T018 Expose BudgetLedger::countersJson (truncation and stop-unknown counts with scope) from a product report, per FR-008/SC-005 (missing)
 - [ ] T019 Fill the plan Results from a build and the test regex, per T014 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T014-T019 stay open: converge.md lists 13 gaps (plan precheck, ledger counters, requested-form check not reached from the product) and plan Results were never filled.

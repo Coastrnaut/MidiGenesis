@@ -31,3 +31,14 @@ T001 first; T002 red before T003-T004; T005 red before T006. US1 and US2 are ind
 ## Implementation strategy
 
 MVP: both stories (small). Lands with part M on one gate.
+
+## Phase 5: Convergence
+
+- [ ] T009 CRITICAL: stop printing the last four key characters in studio keys import (src/cli/studio/studio_keys.cpp:308 maskedLast4, :390 r["masked"]) and drop masked from the import JSON schema (:533), per FR-004, FR-007, SC-001 (contradicts)
+- [ ] T010 Add keyRingGovernanceFacts and render the governed lanes, the stop date wording and the studio budget sentence in the Claude keys window, per FR-001, FR-002, FR-003, SC-002 (missing)
+- [ ] T011 Register backlog.mg_4535.ac01 (keysPanelSaysWhatGoverns, three ledger states, before and after the stop date) and backlog.mg_4535.ac02 (4-character windows over every keys output, ledger and log), per SC-001, SC-002 (missing)
+- [ ] T012 Remove "masked last 4" from docs/cli/README.md and the command catalog and add docs.mg_4535_keys_text, per FR-008 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T008 stay open: not implemented; converge (2026-12-25) appended T009-T012, including the key-text leak in studio keys import.

@@ -19,14 +19,14 @@
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded (reader ae11, 2026-12-23: wrong, US1's Independent Test replayed keys that belong to the window-walk split; repaired, for a second look)
+- [x] Scope is clearly bounded (reader ae11, 2026-12-23: wrong, US1's Independent Test replayed keys that belong to the window-walk split; repaired, for a second look) (gate 4c review 2026-12-25: second look: met, US1's Independent Test (spec.md:62-63) now checks the table against the catalogue and leaves the live key replay and scenario 4 to the window-walk split)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; repaired as US1 scenario 5, for a second look)
+- [x] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; repaired as US1 scenario 5, for a second look) (gate 4c review 2026-12-25: second look: met, US1 scenario 5 (spec.md:75) checks FR-009 (7 steps when don't-show-again is stored))
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader ae11, 2026-12-23: wrong, SC-002 promised counts this feature does not make; repaired with the reader's sentence, for a second look)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader ae11, 2026-12-23: wrong, SC-002 promised counts this feature does not make; repaired with the reader's sentence, for a second look) (gate 4c review 2026-12-25: second look: met, SC-002 (spec.md:147-148) now counts only key actions and step names here; contacts and prompts go to the split)
 - [x] No implementation details leak into specification
 
 ## Notes

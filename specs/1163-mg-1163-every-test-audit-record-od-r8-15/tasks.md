@@ -85,3 +85,7 @@ T004 and T007 (fixture files) together after T003; T010 (tiers.cmake) can run be
 
 MVP is US1 (the table exists with ids MG-1014 can name). US2 makes it a check; US3 closes MG-1014's existence check and
 gives the review order.
+
+## Gate 4c review (2026-12-25)
+
+- T013 stays open: gate 4c ran only configure, build-release and test-product, so there is no core build listing to write the core Release rows from; it needs a gate with the core steps.

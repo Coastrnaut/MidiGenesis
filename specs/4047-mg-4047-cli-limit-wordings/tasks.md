@@ -57,7 +57,7 @@ A task is ticked only after its tests have run.
 ## Phase 8: Polish
 
 - [x] T016 The section in docs/cli/README.md (FR-014)
-- [ ] T017 The targeted tests of the changed areas, the interface index and the product guards on the combined commit
+- [x] T017 The targeted tests of the changed areas, the interface index and the product guards on the combined commit (gate 4c review 2026-12-25: gate 4c build-release and product run passed, including core.factory_run, core.factory_interleave, test_claude_cli_stream, cli.factory_cli_route and governance.interface_index)
 
 ## Dependencies
 
@@ -79,13 +79,17 @@ Story 1 alone already ends the damage. It goes into a drop first when time is sh
 
 ## Phase 10: Correction (lead 2026-12-22, FR-017)
 
-- [ ] T021 Test first: the throttle line of tests/fixtures/claude_cli/limit_wordings.jsonl through `factory run` gives exit 4, factory.rate_limited and a next step beginning "wait a while", and the same through `factory interleave`, in tests/cli/factory/test_factory_cli_route.cpp per FR-017 (contradicts)
-- [ ] T022 Decide spendLike by kind and code in src/ai/factory/factory_run.cpp: RateLimited and Overloaded before spendLike in classify; the word search only for InvalidRequest and ServerError failures whose code is not one of ours (cli.*, factory.*), without "login" per FR-017 (contradicts)
+- [x] T021 Test first: the throttle line of tests/fixtures/claude_cli/limit_wordings.jsonl through `factory run` gives exit 4, factory.rate_limited and a next step beginning "wait a while", and the same through `factory interleave`, in tests/cli/factory/test_factory_cli_route.cpp per FR-017 (contradicts) (gate 4c review 2026-12-25: cli.factory_cli_route passed in gate 4c (test_factory_cli_route.cpp:461-479: throttle line of limit_wordings.jsonl gives exit 4, factory.rate_limited, 'wait a while'); the interleave half is checked in core.factory_interleave (factory_interleave_check.cpp:342-347), passed)
+- [x] T022 Decide spendLike by kind and code in src/ai/factory/factory_run.cpp: RateLimited and Overloaded before spendLike in classify; the word search only for InvalidRequest and ServerError failures whose code is not one of ours (cli.*, factory.*), without "login" per FR-017 (contradicts) (gate 4c review 2026-12-25: spendLike in src/ai/factory/factory_run.cpp:79-90 decides by kind and code, words only for InvalidRequest/ServerError outside cli.*/factory.*, no 'login'; cli.factory_cli_route passed in gate 4c)
 - [ ] T023 Planted: today's order (spendLike before the rate-limit rule) makes T021 fail; revert per FR-017
 
-- [ ] T024 Test first: an invented stream of the weekly-limit shape (text, continuation, rejected seven_day event, `<synthetic>` 429 message, error result) gives cli.weekly_limit with resets_at from the event, never cli.model_swap; a 429 without a rejected window and with the throttle words gives cli.rate_limited, in tests/qt/test_claude_cli_stream.cpp per FR-018
-- [ ] T025 Keep the text before a usage limit as reply-N.txt, name it incomplete in the record and the next step, and name the reset time from resets_at in the halt message, in src/ai/factory/factory_run.cpp, with a check in tests/core_standalone/factory_run_check.cpp per FR-018
+- [x] T024 Test first: an invented stream of the weekly-limit shape (text, continuation, rejected seven_day event, `<synthetic>` 429 message, error result) gives cli.weekly_limit with resets_at from the event, never cli.model_swap; a 429 without a rejected window and with the throttle words gives cli.rate_limited, in tests/qt/test_claude_cli_stream.cpp per FR-018 (gate 4c review 2026-12-25: weeklyLimitShape in tests/qt/test_claude_cli_stream.cpp:368 (weekly_limit_shape.jsonl), test_claude_cli_stream passed in gate 4c)
+- [x] T025 Keep the text before a usage limit as reply-N.txt, name it incomplete in the record and the next step, and name the reset time from resets_at in the halt message, in src/ai/factory/factory_run.cpp, with a check in tests/core_standalone/factory_run_check.cpp per FR-018 (gate 4c review 2026-12-25: factory_run_check.cpp:1541-1542 checks reply-1.txt kept, incomplete and 'an incomplete song'; core.factory_run passed in gate 4c)
 
 ## Phase 11: Convergence
 
 - [x] T026 Name the exception of MG-3911 in spec.md: a session limit does not hold a run that was approved again for another login per FR-007 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T023 stays open: the planted run (today's order makes T021 fail) has no log in group-logs/g1 (converge.md).

@@ -62,3 +62,7 @@ MVP is the check with its baseline and the tool command tables, which can land b
 - [ ] T016 Implement `mg_repo_check header-comments` with its baseline and planted fixtures, and register governance.header_comments in the gate, per FR-001, FR-002, FR-005..FR-007, FR-009..FR-011 and SC-002, SC-004 (missing)
 - [ ] T017 Add the one-field command descriptions to the command tables of mg_ledger, mg_evidence, mg_repo_check and job_run, feeding `--help` and the check, per FR-004 and FR-012 (missing)
 - [ ] T018 Write the header comments subsystem by subsystem until the count is 0, leaving pinned files untouched, per FR-001, FR-003, FR-006, FR-008 and SC-001, SC-003 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T018 stay open: not implemented (converge.md outcome gaps). Checklist second look not done while nothing is built.

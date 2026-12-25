@@ -9,7 +9,7 @@ folder); each makes `core.factory_run` fail. No golden changes.
 
 ## Phase 1: Setup
 
-- [ ] T001 Read `cellStates`, the work list and the end-of-run block of src/ai/factory/factory_run.cpp, `needsPerson` in src/ai/factory/factory_watch.cpp, and the scripted-mock cases of tests/core_standalone/factory_run_check.cpp (how a run folder and its send count are made).
+- [x] T001 Read `cellStates`, the work list and the end-of-run block of src/ai/factory/factory_run.cpp, `needsPerson` in src/ai/factory/factory_watch.cpp, and the scripted-mock cases of tests/core_standalone/factory_run_check.cpp (how a run folder and its send count are made). (gate 4c review 2026-12-25: the reading is carried out by T002-T005, done and passed)
 
 ## Phase 2: User Story 1 - a missing reply is incomplete (P1)
 

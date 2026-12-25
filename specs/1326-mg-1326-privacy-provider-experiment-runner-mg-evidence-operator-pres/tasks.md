@@ -55,3 +55,7 @@ T002 → T003 → (T004, T006, T008 in job_timing.cpp, sequential) → T005, T00
 MVP is US1 (containment with injected delays). US2 adds the source labels, US3 the refusals and the commands. Split
 (new id, not planned): the paid-run client tests/tools/real_validation.cpp writes marks per song and calls
 `job-timing record`.
+
+## Gate 4c review (2026-12-25)
+
+- T001 stays open: RESUME.md was never written (T014 notes none exists). It is a work-in-progress aid the feature drops at the end; only the lead can waive it.

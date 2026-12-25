@@ -51,3 +51,7 @@ All checks are in one test file (sequential); T004 and T007 are separate functio
 MVP: US1 + US2 (reason stored and presented; Retry only on click). US3 is the plant. GUI split: the revision request
 panel (src/gui/revision_request_panel.cpp) "Answer cut off" heading, reason and Retry button need a new id in the
 studio window slot.
+
+## Gate 4c review (2026-12-25)
+
+- T001 open: RESUME.md was never written (no commit adds it); T012 deletes it at the end, so the end state matches, but the task itself was not done. The lead may waive it.

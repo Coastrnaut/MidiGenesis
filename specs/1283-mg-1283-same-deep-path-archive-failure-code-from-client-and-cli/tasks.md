@@ -19,7 +19,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T005 Audit row for `cli.studio_client_archive_deep_path` in tests/test-audit.tsv; run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
+- [X] T005 Audit row for `cli.studio_client_archive_deep_path` in tests/test-audit.tsv; run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run) (gate 4c review 2026-12-25: audit row AUDIT-02509 exists in tests/test-audit.tsv; cli.studio_client_archive_deep_path and cli.archive_deep_path passed in gate 4c test-product.log; the ^(governance|docs)\. run is covered by the gate's product scope, all passed (decision 96, cycle-time rule 2))
 
 ## Dependencies
 
@@ -32,3 +32,7 @@ Needs MG-1282 (code and message). T002 -> T003 -> T004 -> T005; T001 can be writ
 ## Phase 6: Convergence
 
 - [ ] T007 Show the MG-752 client/CLI parity suite passing in the gate, or record that SC-003 is met by the CI full run only, per SC-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T007 open: cli.r6_studio_client_cli_parity carries the full label and is not in gate 4c test-product.log, and no CI full-run log is cited, so SC-003 is not shown by a gate.

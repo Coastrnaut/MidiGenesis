@@ -66,3 +66,7 @@ MVP is both stories (the overlap refusal bounds the acceptance). GUI split follo
 ## Phase 6: Convergence
 
 - [ ] T008 Reach revertVersion (include/midigenesis/pianoroll/version_revert.h:36) from a product entry point (the studio history view "Revert this version" of MG-1640-gui, or a studio CLI command) with a registered tier_gate test through that entry point, or record the feature as core-only until MG-1640-gui and keep it unrecorded, per FR-001..FR-006 and SC-001..SC-004 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T008 stays open: revertVersion has no product entry point and no tier_gate test through one; the other branch of the task (record core-only until MG-1640-gui) is a lead ledger decision.

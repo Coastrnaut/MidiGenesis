@@ -59,3 +59,7 @@ MVP = US1 + US2 (both P1, the acceptance). US3 is a guard added in the same bran
 
 - [ ] T014 Build MG-1351's provider_outage reader and rule first, or record that MG-1323 waits for it, per plan: Primary Dependencies (missing)
 - [ ] T015 Implement `mg_evidence outage-explain` and register backlog.cap_0037.ac01 and .ac02 in the gate per FR-001..FR-009 and SC-001..SC-004 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T015 stay open: not implemented (converge.md outcome gaps; waits on MG-1351's reader).

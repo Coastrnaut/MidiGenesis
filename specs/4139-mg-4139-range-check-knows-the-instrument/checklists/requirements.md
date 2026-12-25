@@ -17,7 +17,7 @@
 - [x] Requirements are testable and unambiguous (reader acac, 2026-12-23: right)
 - [x] Success criteria are measurable (reader acac, 2026-12-23: right)
 - [x] Success criteria are technology-agnostic (no implementation details) (reader acac, 2026-12-23: right)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined (gate 4c review 2026-12-25: outside reader: met, US1..US4 each have numbered Given/When/Then scenarios)
 - [x] Edge cases are identified (reader acac, 2026-12-23: right)
 - [x] Scope is clearly bounded (reader acac, 2026-12-23: right)
 - [x] Dependencies and assumptions identified (reader acac, 2026-12-23: right)

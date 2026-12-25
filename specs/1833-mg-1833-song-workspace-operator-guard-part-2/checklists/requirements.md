@@ -17,7 +17,7 @@
 - [x] Requirements are testable and unambiguous — FR-001..FR-006 each name a checkable outcome (Functional Requirements).
 - [x] Success criteria are measurable — SC-001..SC-003 are counts and byte equality (Measurable Outcomes).
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..SC-003 name fixtures, drifts and verdicts only (Measurable Outcomes).
-- [ ] All acceptance scenarios are defined (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
+- [X] All acceptance scenarios are defined (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again) (gate 4c review 2026-12-25: met on second look: US2 scenario 6 now covers the exit mismatch SC-002 counts (Clarifications 2026-12-23), so each drift kind has a scenario)
 - [x] Edge cases are identified — Edge Cases: missing wire log, malformed input, secrets, mock models, song kinds, no program start.
 - [x] Scope is clearly bounded — Input reading and Assumptions bound the scope (run finish hook out of scope).
 - [x] Dependencies and assumptions identified — Assumptions name fixtures, input sources, test name and the research confirmation (Assumptions).

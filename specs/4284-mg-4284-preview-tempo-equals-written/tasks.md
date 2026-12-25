@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-4284 to this folder when the id is in the ledger (lead), .autonomy/ledger.json
+- [x] T001 Bind MG-4284 to this folder when the id is in the ledger (lead), .autonomy/ledger.json (gate 4c review 2026-12-25: the ledger entry MG-4284 has spec_path specs/4284-mg-4284-preview-tempo-equals-written)
 
 ## Phase 2: User Story 1 - The preview shows the tempo I will get (P1)
 
@@ -33,9 +33,9 @@
 
 ## Phase 4: Polish
 
-- [ ] T009 The guide says that the preview shows the tempo of the song, docs/guides/engines.md
+- [x] T009 The guide says that the preview shows the tempo of the song, docs/guides/engines.md (gate 4c review 2026-12-25: docs/guides/engines.md:1141 says the read-back shows the same tempo as the song (MG-4284))
 - [x] T007 Planted fault: the call without the route, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4284-preview-old-route.patch; T002 and T005 must fail with it (slot-6 145e9d7be1, 2026-12-24: plant applied once, backlog.mg4284.tempo_line and cli.mg4284.preview_tempo_equals_file both red, reverted)
-- [ ] T008 Run the tests of quickstart.md, specs/4284-mg-4284-preview-tempo-equals-written/quickstart.md
+- [x] T008 Run the tests of quickstart.md, specs/4284-mg-4284-preview-tempo-equals-written/quickstart.md (gate 4c review 2026-12-25: the quickstart regex tests cli.mg4284.preview_tempo_equals_file, backlog.mg4284.tempo_line, core.brief.tempo_words and the backlog/cli mg3329 tests passed in gate 4c; the planted step is T010)
 
 ## Dependencies & Execution Order
 
@@ -52,3 +52,7 @@ Story 1 alone gives the right number. Story 2 comes in the same build, because t
 ## Phase 5: Convergence
 
 - [ ] T010 Refresh planted-4284-preview-old-route.patch so it applies at 8d6b3e0d23 and record a run where cli.mg4284.preview_tempo_equals_file and backlog.mg4284.tempo_line fail with it, per SC-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T010 stays open: planted-4284-preview-old-route.patch exists but no recorded run shows the two tests failing with it (SC-003); the checklist outcome item stays open for the same reason.

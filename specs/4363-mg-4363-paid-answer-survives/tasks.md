@@ -88,3 +88,9 @@ branch, and the build and tests come at the lead's wake-up.
 - [X] T029 A refused plan is `usable: false` from the refusal on, also when the repair turn is not sent or nothing can be stored (llm_song_plan.cpp, studio_core.cpp, studio_song.cpp); modes repair-unsent and repair-served, per FR-002 (reader II 3) (reader tick00, 2026-12-24: tests/cli/studio/song/paid_answer_check.cpp:781, :800; core.mg4363.* Passed)
 - [X] T030 Patches in C:/GIT/MidiGenesis-tmp/spec-handover/ for FR-002 (replaced-turn0-shown, refused-marked-late), FR-004 (reply-in-run-file), FR-010 (refusal-asked-again) and FR-012 (second-send) (reader II, CHK023) (reader tick00, 2026-12-24: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4363-replaced-turn0-shown.patch, -refused-marked-late, -reply-in-run-file, -refusal-asked-again, -second-send)
 - [X] T031 docs/cli/README.md: the refused plan whose refusal was not recorded, a refused plan that is never usable, a replaced turn 0; the old sentence of the lost text is gone, per FR-014 (reader II 2) (reader tick00, 2026-12-24: docs/cli/README.md:3689-3697)
+
+## Gate 4c review (2026-12-25)
+
+- T002 open: the red log C:/GIT/MidiGenesis-tmp/agent-alias-scratch/red-4363.log does not exist.
+- T016 open: no record shows the registered experiments' mock scripts and goldens (e14, e15, e36, e42, e65) were read.
+- T023 open: SIG_IGN is in src/cli_ws/main.cpp:58 and studio_core_host_main.cpp:66, but cli.mg4363.stdout_closed_pipe runs only on Linux and macOS; no Linux or macOS CI log is cited.

@@ -27,7 +27,7 @@ implementation is done. `/speckit-implement` reads these markers but never chang
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Does every AC name its CTest name and a planted fault that must be rejected? [Measurability, Spec §FR-009]
+- [x] CHK010 - Does every AC name its CTest name and a planted fault that must be rejected? [Measurability, Spec §FR-009] (gate 4c review 2026-12-25: met, the spec names backlog.r8_181.ac01..ac03 and a planted fault for each story (spec.md:53, :77, :96; SC-004))
 - [x] CHK011 - Can SC-001..SC-003 be decided from stored records alone, without listening or a person? [Measurability]
 
 ## Scenario and Edge Case Coverage
