@@ -232,6 +232,13 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
              COMMAND mg_qt_tests test_workspace_archive_import crossMachineRoundtrip missingSchemaVersionRefused)
     get_test_property(test_workspace_archive_import ENVIRONMENT _mg1832_env)
     set_tests_properties(workspace.archive_cross_machine_roundtrip PROPERTIES ENVIRONMENT "${_mg1832_env}" RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1639: a moved archive opens offline with every linked asset; missing and changed assets are named.
+    mg_add_qtest(mg_qt_tests test_moved_archive_assets workspace_qt/test_moved_archive_assets.cpp)
+    target_link_libraries(test_moved_archive_assets PRIVATE mg_workspace_qt)
+    set_tests_properties(test_moved_archive_assets PROPERTIES RUN_SERIAL TRUE)
+    add_test(NAME backlog.cap_0229.ac04_moved_archive_opens_offline COMMAND mg_qt_tests test_moved_archive_assets)
+    set_tests_properties(backlog.cap_0229.ac04_moved_archive_opens_offline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope; skips
     # with the free and needed space when under 14 GiB is free; removes every file it made).
     mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)

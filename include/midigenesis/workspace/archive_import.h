@@ -27,7 +27,24 @@ inline constexpr const char* kArchiveImportedEventKind = "archive.imported";
 inline constexpr const char* kImportedAssetsFolder = "assets";
 inline constexpr const char* kImportedLicencesFile = "LICENCES.json";
 
-struct ImportLimits {
+// MG-1639: the assets a song folder received with an imported archive, checked against the licence listing written at
+// import (assets/LICENCES.json). Reads only songFolder/assets; a link is reported changed and never followed; no network.
+enum class ImportedAssetState { Present, Missing, Changed };
+std::string_view importedAssetStateName(ImportedAssetState s);  // present | missing | changed
+struct ImportedAsset {
+    std::string name, licence, sha256;
+    ImportedAssetState state = ImportedAssetState::Present;
+};
+struct ImportedAssetList {
+    bool listing = false;     // false: the folder has no assets/LICENCES.json
+    bool unreadable = false;  // the listing is not an array of {name, licence, sha256} strings with valid names
+    std::string note;
+    std::vector<ImportedAsset> assets;
+};
+// Errors: ws.import.io only when the song folder itself cannot be read.
+Result<ImportedAssetList> listImportedAssets(const std::string& songFolder);
+
+struct ImportLimits {struct ImportLimits {
     std::uint64_t maxArchiveBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 4 GiB - 1)
     std::size_t maxEntries = 256;
     std::size_t maxNameBytes = 240;
