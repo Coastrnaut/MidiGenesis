@@ -548,7 +548,9 @@ jobs:
   qt-retry:
     name: retry when the full-tree job got no runner
     needs: qt
-    if: ${{ always() && (needs.qt.result == 'cancelled' || needs.qt.result == 'failure') && github.event_name == 'push' && github.repository == 'Coastrnaut/MidiGenesis' && !inputs.retry_of }}
+    # Run 51773044675: the qt job got no runner and this job was still skipped with 'cancelled' and 'failure' accepted, so
+    # GitHub gives another result in that case. Every result but success goes on to the step, which reads the job records.
+    if: ${{ always() && needs.qt.result != 'success' && github.event_name == 'push' && github.repository == 'Coastrnaut/MidiGenesis' && !inputs.retry_of }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -564,19 +566,20 @@ jobs:
         run: |
           set -euo pipefail
           note() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
-          # The qt job of this attempt. GitHub writes runner_id 0, runner_name "" and no steps for a job that no runner took.
-          # Exactly these values are asked for: a missing or null field is not known, and then there is no retry.
+          # The full-tree jobs of this attempt that did not succeed. GitHub writes runner_id 0, runner_name "" and no steps
+          # for a job that no runner took. Exactly these values are asked for, in every one of them: a missing or null field
+          # is not known, and a job that had a runner ended for a reason of its own (a failed test); then there is no retry.
           job=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" \
-                --jq '[.jobs[] | select(.name | startswith("macOS arm64 full tree"))][0]')
-          id=$(jq -r '.id' <<<"$job")
+                --jq '[.jobs[] | select((.name | startswith("macOS arm64 full tree")) and .conclusion != "success")]')
+          id=$(jq -r '[.[].id | tostring] | join(", ")' <<<"$job")
           if [ -z "$id" ] || [ "$id" = "null" ]; then
-            note "qt-retry: no full-tree job found in this run; no retry"
+            note "qt-retry: no unsuccessful full-tree job found in this run; no retry"
             exit 0
           fi
-          no_runner=$(jq '(.conclusion == "cancelled" or .conclusion == "failure")
-                          and .runner_id == 0 and .runner_name == "" and .steps == []' <<<"$job")
+          no_runner=$(jq 'length > 0 and all(.[]; (.conclusion == "cancelled" or .conclusion == "failure")
+                          and .runner_id == 0 and .runner_name == "" and .steps == [])' <<<"$job")
           if [ "$no_runner" != "true" ]; then
-            note "qt-retry: the record of job $id doesn't say that no runner took it, so it ended for another reason; no retry"
+            note "qt-retry: the records of job $id don't say that no runner took any of them, so at least one ended for another reason; no retry"
             exit 0
           fi
           # A newer commit on the branch gets its own run; retrying an old one would only use a scarce runner.
