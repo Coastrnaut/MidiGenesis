@@ -327,7 +327,8 @@ Tree treeOf(const fs::path& root) {
     Tree t;
     std::error_code ec;
     for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-        const std::string rel = text(it->path().lexically_relative(root).generic_path());
+        const std::u8string g = it->path().lexically_relative(root).generic_u8string();
+        const std::string rel(g.begin(), g.end());
         if (isLink(it->path())) {
             t[rel] = "<link>";
             it.disable_recursion_pending();
