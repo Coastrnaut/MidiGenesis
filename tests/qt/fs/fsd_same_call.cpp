@@ -1342,7 +1342,7 @@ void TestFsdSameCall::rawNameFormatter() {
                                                     {0, "Piano", 1, 4, 1});
     QCOMPARE(lines.size(), std::size_t(2));
     QCOMPARE(QString::fromStdString(lines[0]),
-             QString::fromStdString("ingest.range /patch/add/0/pitch: m (counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 1; " + place + ")"));
+             QString("ingest.range /patch/add/0/pitch: m (counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 1)"));
     QCOMPARE(QString::fromStdString(lines[1]),
              QString::fromStdString("ingest.track /patch/add/1/track: m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
     QCOMPARE(QString::fromStdString(orch::formatRepairIssueLines(plain, Json(), {}, {0, "Piano", 1, 4, 1}).front()),
