@@ -26,7 +26,18 @@ those words. An audit table (research.md) classifies every other model-bound tra
 
 **Testing**: Qt Test program `fsd_same_call` (`tests/qt/CMakeLists.txt:557-561`, existing `repairTurnLocation` case at
 `tests/qt/fs/fsd_same_call.cpp:450` and formatter case at :528) plus a new planted-names case that captures the bytes the
-provider receives after `SongScopedProvider` + `PrivacyFilteredProvider`
+provider receives. Outbound-byte coverage (reviewer, 2026-12-25), one capture per chain: (a) `SongScopedProvider` +
+`PrivacyFilteredProvider`, names withheld; (b) the same with `shareTrackNames` on; (c) no privacy layer. Each chain runs every
+workflow variant of the route that sends `windowRequestText`, and captures every attempt: the first request, a repair after an
+unparsable draft, a repair after a draft with issues. In (a) no planted name is in any byte; in (b) and (c) the `track`,
+`task` and `issue_lines` fields hold only the contract words. FR-011 is covered by a privacy-area core test (T020) through
+`SongScopedProvider` + `PrivacyFilteredProvider` with sharing on.
+
+**Evidence logs**: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/` (outside the repository, never committed):
+`build.log` (targeted build), `ctest-feature.log` (`fsd_same_call` and the T020 privacy test), `ctest-area.log`
+(orchestration, fullsong and privacy area tests), `ctest-product.log` (`agent-ninja-product`), `outbound/` (the captured request
+bytes per plant and chain, with SHA256SUMS), `repair-hash.txt` (old and new `repairIssueTextSha256`) and `audit-search.txt` (the
+T013 search commands and hits).
 
 **Target Platform**: Windows x64 of record; Linux and macOS CI build the same core
 
@@ -37,7 +48,7 @@ provider receives after `SongScopedProvider` + `PrivacyFilteredProvider`
 **Constraints**: Qt-free core (orchestration and ai stay in mg_core); request bytes unchanged for unique plain names (SC-003);
 no new network path; no change to MG-4303's route refusal
 
-**Scale/Scope**: 2 source files changed (`result_ingestion.cpp`, `full_song_workflow.cpp`) + 2 headers, 1 test file; audit of
+**Scale/Scope**: 3 source files changed (`result_ingestion.cpp`, `full_song_workflow.cpp`, `privacy.cpp`) + 2 headers, 2 test files; audit of
 ~15 sites
 
 ## Constitution Check
@@ -79,8 +90,6 @@ specs/4717-mg-4717-no-raw-track-name-to-model/
 
 ```text
 src/ai/consent/privacy.cpp                             # FR-011: shared names redacted before the cut, mapped back
-src/ai/consent/sent_names.cpp                          # FR-011: cut on a word boundary
-include/midigenesis/core/text.h                        # FR-011: word-boundary cut beside cutBetweenLetters
 include/midigenesis/orchestration/result_ingestion.h   # WindowPlace gains trackId; windowTrackWords declared
 include/midigenesis/orchestration/full_song_workflow.h # StudyWindow gains trackId
 src/orchestration/result_ingestion.cpp                 # formatRepairIssueLines uses windowTrackWords; text hash value
@@ -97,27 +106,37 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    (`include/midigenesis/orchestration/result_ingestion.h:176-180`) gains `StableId trackId = 0` (0 = unknown). The caller at
    `full_song_workflow.cpp:834` passes it; `tests/tools/real_validation.cpp:5238` passes it too.
 2. New `windowTrackWords(const Composition& base, const WindowPlace& w)` (contract in `contracts/window-place.md`): finds the
-   track with `trackId` in `base`; if found and `SentTrackNames::tracksNamed(that track's name)` has exactly one element, the sent
-   name; if found but not unique, "track at position N (counted from 0)"; if not found, "the window's track". It never reads
-   `w.track` for output; `w.track` stays for local records only.
+   track with `trackId` in `base`; if found, `SentTrackNames::tracksNamed(that track's name)` has exactly one element, the sent
+   name has at least 3 characters and `trackHasPrivatePart(privateMarksOf(base), id)` is false (unreadable marks count as
+   private), the sent name; if found otherwise, "track at position N (counted from 0)"; if not found, "the window's track". It
+   never reads `w.track` for output; `w.track` stays for local records only.
 3. `formatRepairIssueLines` builds `place` from `windowTrackWords` (replacing `result_ingestion.cpp:332-334`). `entryPlace`
-   (:304-309) is unchanged (it already omits a non-unique track).
+   (:304-309) keeps omitting a non-unique track and also omits a track with a private part (FR-005) or a sent name under 3
+   characters (as FR-002); the line then carries the window place. Songs with plain names of 3+ characters and no marks give
+   the same bytes.
 4. `windowRequestText` (`full_song_workflow.cpp:214-235`) gains the base song: `track` = `windowTrackWords`; `task` = the key with
    its track part built from the same words (`keyName(words)@from-to`), so the internal key (`w.key`, used by the plan, records and
    batching) is unchanged and only the sent field changes. For unique plain names `keyName(sent name) == keyName(name)`, so the bytes
    are unchanged (SC-003).
 5. `repairIssueTextSha256` (`result_ingestion.cpp`, canonical set at :391 with `WindowPlace{0, "Piano", 1, 4}`) gets a canonical
-   case with a duplicate name so the hash moves; the new value is written into the test's expected constant and research is told.
+   case with a duplicate name so the hash moves; the new value is written into the test's expected constant and research is told
+   the old and new values before the part joins. Experiment runs with the old and the new value are separate arms, never pooled
+   (FR-008); `repair_turn_text_sha256` in each record says which arm a run belongs to.
 6. Private marks: no route change; the test asserts the existing refusal at `full_song_workflow.cpp:622-624` gives zero sends, and
    the formatter on a marked song (called directly) has no marked name (it never writes a name that is not unique and sent).
 
 7. FR-011 (lead addition): in `sanitizeRequest` (`src/ai/consent/privacy.cpp:374-404`), when `shareTrackNames` is on, build
    for each song track a pair (default sent name, safe sent name), where the safe form is `redactText` of the one-line name with
-   the person's policy first, then a cut to `kMaxSentTrackNameBytes` on a word boundary (keeping the `#id` suffix rule of
-   `sent_names.cpp:26-30`). Replace the default form by the safe form wherever it differs (same one-pass rule as
-   `replaceTrackNames`), and map it back in `PrivacyFilteredProvider::send` (`privacy.cpp:440-452`). A word-boundary cut helper
-   goes beside `text::cutBetweenLetters` (`include/midigenesis/core/text.h:143`). `sent_names.cpp` gains the word-boundary cut
-   too, so the default form never ends inside a word.
+   the person's policy first, then the same cut as today (`text::cutBetweenLetters` to `kMaxNameBytes`, then to
+   `kMaxSentTrackNameBytes` less the ending, keeping the ` #id` ending of the default form, `sent_names.cpp:26-30`). Only tracks
+   whose default form was cut get a safe form, and only where it differs. The pairs come from `req.songTracks`: the default form
+   and the song's own name share one alias in `songTrackAliases` (`privacy.cpp:304-316`). A safe form that equals another
+   track's sent or safe form gets the next ` #n` ending (never the default form). Replace the default form by the safe form
+   first, before the redaction pass (same one-pass rule as `replaceTrackNames`, JSON-escaped forms included), and map it back
+   in `PrivacyFilteredProvider::send` (`privacy.cpp:440-452`). `sent_names.cpp` and `text.h` are unchanged (reviewer,
+   2026-12-25, reversible: the word-boundary cut was dropped, because it changed every long name's bytes without listed terms,
+   against FR-011 and SC-003, and policy-first redaction already removes every protected term before the cut). A route that
+   sends sent names without `SongScopedProvider` gets no safe form; T013 lists each such route as a proposed follow-up.
 
 ## Complexity Tracking
 

@@ -49,6 +49,8 @@ All citations at main b75329331c.
 | 13 | `src/orchestration/critique_iteration.cpp:595` | finding track in the iteration report | local report; the critique route's sends go through `SongScopedProvider` (`:399`) | Safe: not model-bound |
 | 14 | `src/orchestration/parallel_roles.cpp:303`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310` | finding tracks from model answers | local records | Safe: the model's own words |
 | 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
+| 16 | `src/ai/consent/sent_names.cpp:78-102` (`songForProvider`), callers `role_context.cpp:43`, `song_tools.cpp:958`, `region_instructions.cpp:253`, `mcp/tools/*` | title, section label and type, engine, group, motif id cut to 200 bytes after redaction with the default policy, before the person's policy | tool results and role context | **Proposed follow-up** for the lead (reviewer, 2026-12-25): same order fault as FR-011 for names over 200 bytes; apply the person's policy before that cut |
+| 17 | text-mode turn text on any route (`privacy.h:80-90`, names under 3 characters) | a unique sent name under 3 characters ("Jo") in plain turn text | every route whose request text is not JSON tool results | Fixed here for the window route (FR-002 position form); **proposed follow-up** for the lead for other routes that write a short sent name into plain text with names withheld (T013 lists them) |
 
 ## R7. Shared names cut before the person's redaction (FR-011, lead addition 2026-12-25)
 
@@ -56,12 +58,14 @@ All citations at main b75329331c.
   (`src/ai/consent/sent_names.cpp:19-22, 26-30`); the person's policy is applied in `sanitizeRequest` after the request is
   built (`src/ai/consent/privacy.cpp:374-404`); personal terms match whole words only (`privacy.cpp:44-58`); with sharing on no
   alias replaces the cut name (`privacy.cpp:387`). With sharing off the cut name is aliased (`privacy.cpp:311-313`): safe.
-- Decision: apply the policy before the cut inside the privacy layer, plus a word-boundary cut everywhere.
+- Decision: apply the policy before the cut inside the privacy layer, for cut names only, keeping today's cut. (Reviewer,
+  2026-12-25, reversible: the word-boundary cut first planned here was dropped; it changed every long name's bytes without
+  listed terms, against FR-011's unchanged-bytes rule and SC-003, and protected nothing that policy-first redaction leaves.)
 - Rationale: only the privacy layer knows the policy; keeping `SentTrackNames` policy-free keeps the answer mapping identical
   on the request and ingestion sides.
 - Alternatives: pass the policy into `SentTrackNames` at every caller (rejected: orchestration and ingestion do not have it,
   and two different sent names for one track would break the way back); word-boundary cut alone (rejected: a listed secret
-  or term with a space can still be split).
+  or term with a space can still be split); word-boundary cut in addition (rejected at review, see Decision).
 
 ## R6. Overlaps
 

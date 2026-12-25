@@ -22,10 +22,11 @@ One of three forms (contract `contracts/window-place.md`):
 
 | Condition in the base snapshot | Words |
 |--------------------------------|-------|
-| track with `trackId` exists and its name matches exactly one track | its sent name (`SentTrackNames::at`) |
-| track exists, its name matches 2+ tracks | `track at position N (counted from 0)` |
+| track with `trackId` exists, its name matches exactly one track, its sent name has 3+ characters, no private part | its sent name (`SentTrackNames::at`) |
+| track exists, any other case (2+ matches, sent name under 3 characters, private part or unreadable marks) | `track at position N (counted from 0)` |
 | no track with `trackId` (or `trackId` = 0) | `the window's track` |
 
 ## Audit row (research.md R5)
 
-site (file:line), what is written, destination, decision (fixed here / safe + reason / proposed follow-up).
+site (file:line), what is written, destination, decision from the closed list of spec FR-006 (fixed here + test / safe + one
+of its listed reasons / handed to a named id / proposed follow-up).
