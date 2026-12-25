@@ -29,3 +29,10 @@ T001 first; T002 red before T003-T004; T005 after T004.
 ## Implementation strategy
 
 MVP: US1 (the lost-work path). US2 guards the edits. Lands with part S on one gate.
+
+## Phase 5: Convergence
+
+- [ ] T008 Remember the session boundary in the undo history and drop the file when Undo or Redo crosses it (src/gui/document.h:123 detachPath only clears the path today), never giving it back by itself, per FR-001, FR-002, FR-007 (missing)
+- [ ] T009 Add and register backlog.mg_4465.ac01 (sessionSongUndoAsksForAPlace) for both the classic file and the song folder, with the three endings, no file written but the chosen one and the session left running, per US1, FR-004, FR-005, FR-006, SC-001 (missing)
+- [ ] T010 Add and register backlog.mg_4465.ac02 (sessionSongEditsKeepTheFile): edit, Undo, Redo and a second approval keep the file, per FR-003, SC-002 (missing)
+- [ ] T011 Add the FR-008 sentence to both parts of docs/guides/quickstart.md and the docs check docs.mg_4465_quickstart_text, per FR-008 (missing)

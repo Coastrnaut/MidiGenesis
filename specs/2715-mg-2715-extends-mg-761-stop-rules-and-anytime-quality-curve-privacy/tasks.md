@@ -50,3 +50,7 @@ MVP = US1 (T001-T006 + ac01). Split if long: MG-2715a (T001-T007, ac01, cap part
 ## Phase 5: Convergence
 
 - [X] T014 (2026-12-24, test-all-1.log: backlog.r8_442.ac02 passed; plant planted-2715-fresh-seconds-ignored.patch) Add a case to tests/r6/autonomy/stop/auto_fixed_point_check.cpp (ac02) in which the seconds budget ends the fresh phase: outcome `<repair>+budget_seconds`, freshOutcome `budget_seconds`, the best song kept, per FR-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T006 and T010 stay open: the stop rules are not read from a mock script and no script files were added (the in-memory runs in auto_fixed_point_check.cpp cover the behaviour); checklist second looks not done while these are open.
