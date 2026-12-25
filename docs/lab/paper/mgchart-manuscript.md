@@ -807,12 +807,27 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   row MB of the RP-604 parts test and the version-2 row of the RP-785 set D per-metric median; neither backs a claim.
 - *Explanation text.* Three metric explanations omit facts they should state (score and coverage, the shared beat count
   and the right overlap metric, and the number of contributing tracks; MG-1250, MG-1251, MG-1252); they change no value.
+- *Diversity search descriptors.* Under the default descriptor rule (v1) of the diversity search (MG-279), an
+  unmeasured metric reads as a real 0, so it places a song on the grid as if it measured 0; rule v2 (MG-3527) leaves it
+  out instead, but is not the default. No recorded number uses the diversity search: no product command calls it.
+- *Two profile lookups for chart analysis.* `studio chart analyze` reads a range profile in report mode and falls back
+  to the unlocked built-in profile when no gate pass exists, while the MCP tool `chart.analyze` accepts only a locked
+  profile and otherwise refuses (MG-3598). The two never give different numbers for the same profile, only a report
+  against a refusal. The recorded CHART values come from the graded target rules, not from either path.
 <!-- src (outside the repository, MidiGenesis-tmp/research-r): R257/report.md (two rules: analysis.cpp:915-927,
 range_profile.cpp, v4_target.cpp:468-517, MG-3706 spec 127-129; recomputation of lock/v1-check-songs.json and
 remedy-caa5967027 rows-locked-c0.tsv, 1013 rows and 165 songs; ruling 275 on 042 and 105); R255/report.md (MG-4712,
 6 stored passes unknown, 0 could flip); R254/report.md (MG-4178, metric_versioned.cpp:117; v1 unaffected; RP-604 row MB
 and RP-785 set D; R254 judges neither needs a rerun for the paper); metric-audit-additions-1225.md items 2, 5-7
 (form_balance analysis.cpp:585, MG-4711; MG-1250..1252 to MG-4680). Code read at main-8d6b3e0d23, not run. -->
+<!-- src (R260, items 1 and 8 of metric-audit-additions-1225.md; code read at main-8d6b3e0d23, not run): diversity
+search diversity_search.cpp:204-213 (v1: `m && isfinite(value) ? value : 0.5`, no unknown check; unknownMetric gives
+value 0.0, analysis.cpp:179), v2 NaN rule :211 and :246-259, default "v1" in include/midigenesis/evolution/
+diversity_search.h:124-126; diversitySearchCompositions has no caller in src/ outside its own file. Chart analysis:
+studio_chart.cpp:312 -> analyzeChartReport -> scoringProfileFor (analysis.cpp:851-853; rangeReportProfile, lock else
+embedded profile, range_profile.cpp:974-977); MCP chart.analyze mgl_tools.cpp:876 -> analyzeChart -> weightProfileFor
+(analysis.cpp:840-849; rangeLatestLocked only); chart_analysis.cpp:468-505. Recorded CHART rows use v4_target.cpp
+graded rules (R257/report.md §1-2); no range-* report output among the recorded chart2 files (R257). -->
 
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
 normal practice, and a gate that damage could exploit. No edit study had targeted any of them when that first failure was
