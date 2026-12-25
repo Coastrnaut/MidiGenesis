@@ -215,3 +215,11 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1371 (CAP-0085) ac01: a budget notice, when a caller sets one, states the calls and output tokens left on each
+# follow-up request of a tool conversation and counts down; unset, requests are unchanged. Scripted providers only.
+mg_test_program(mg_core_tests mg1371_budget_notice_check core_standalone/mg1371_budget_notice_check.cpp)
+target_link_libraries(mg1371_budget_notice_check PRIVATE mg_core)
+mg_apply_flags(mg1371_budget_notice_check)
+add_test(NAME backlog.cap_0085.ac01_tell_model_remaining_budget_turn COMMAND mg_core_tests mg1371_budget_notice_check)
+set_tests_properties(backlog.cap_0085.ac01_tell_model_remaining_budget_turn PROPERTIES PASS_REGULAR_EXPRESSION "mg1371_budget_notice_check: OK" TIMEOUT 300)

@@ -254,6 +254,14 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
         }
+        // MG-1371: the counts of the next request, on its newest user turn (only when the caller asked and a call is left).
+        if (opts.budgetNotice && !stopNow && maxIterations - iteration >= 1) {
+            BudgetNoticeCounts n;
+            n.callsLeft = maxIterations - iteration;
+            n.callLimit = maxIterations;
+            if (opts.outputBudgetTokens > 0) n.tokensLeft = usageComplete ? opts.outputBudgetTokens - out.usage.outputTokens : -1LL;
+            results.text = opts.budgetNotice(n);
+        }
         req.turns.push_back(assistant);
         req.turns.push_back(results);
         out.transcript.push_back(assistant);
