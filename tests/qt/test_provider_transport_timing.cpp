@@ -53,10 +53,30 @@ StructuredRequest request() {
     r.maxTokens = 16;
     return r;
 }
-std::unique_ptr<ProviderChain> claudeChain(const MockHttpServer& srv, bool consent = true, bool stream = false, int timeoutMs = 5000) {
+// Plant (SC-004): a layer directly above the real adapter that keeps the total latency only and drops both figures.
+class TotalOnly : public ModelProvider {
+public:
+    explicit TotalOnly(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override { inner_.cancel(); }
+    StructuredResponse send(const StructuredRequest& r) override {
+        auto out = inner_.send(r);
+        out.transportConnectMs.reset();
+        out.transportFirstByteMs.reset();
+        return out;
+    }
+
+private:
+    ModelProvider& inner_;
+};
+std::unique_ptr<ProviderChain> claudeChain(const MockHttpServer& srv, bool consent = true, bool stream = false, int timeoutMs = 5000, bool totalOnly = false,
+                                           const QString& baseUrl = {}) {
     ProviderChainOptions o;
+    if (totalOnly) o.innerGuard = [](ModelProvider& adapter) -> std::unique_ptr<ModelProvider> { return std::make_unique<TotalOnly>(adapter); };
     ClaudeConfig c;
-    c.baseUrl = QString("http://127.0.0.1:%1").arg(srv.server.serverPort());
+    c.baseUrl = baseUrl.isEmpty() ? QString("http://127.0.0.1:%1").arg(srv.server.serverPort()) : baseUrl;
     c.model = "mock-model";
     c.timeoutMs = timeoutMs;
     c.network.mode = NetworkMode::LocalOnly;
@@ -198,6 +218,32 @@ private slots:
         QVERIFY(!a.records.empty());
         QVERIFY(!a.records.back().connectMs && !a.records.back().firstByteMs);
     }
+    // FR-004: refused by the network policy (an address outside this computer in local-only mode): no connection, neither field.
+    void policyRefusalHasNone() {
+        MockHttpServer srv;
+        srv.body = claudeOk();
+        auto chain = claudeChain(srv, true, false, 5000, false, QStringLiteral("https://203.0.113.1"));
+        QVERIFY(chain);
+        const auto r = chain->send(request());
+        QVERIFY(!r.ok);
+        QVERIFY2(r.failure.kind == FailureKind::PolicyRefused, r.failure.code.c_str());
+        QVERIFY(!r.transportConnectMs && !r.transportFirstByteMs);
+        QCOMPARE(srv.connections, 0);
+        const Json j = auditToJson(chain->audit());
+        for (const auto& rec : j["records"].asArray()) QVERIFY(!rec.contains("connect_ms") && !rec.contains("first_byte_ms"));
+    }
+    // SC-004, FR-008 (plant): a route that keeps only the total is caught by the same check the slow cases pass.
+    void plantTotalOnlyFails() {
+        MockHttpServer srv;
+        srv.body = claudeOk();
+        srv.firstByteDelayMs = kDelayMs;
+        auto chain = claudeChain(srv, true, false, 5000, true);
+        QVERIFY(chain);
+        QVERIFY(chain->send(request()).ok);
+        const Figures f = figures(*chain);
+        QVERIFY2(f.latency >= kDelayMs, qPrintable(figuresText(f)));
+        QCOMPARE(orderProblem(f), QString("connect_ms missing"));
+    }
     // A server that takes the request and never answers: connect_ms only.
     void timeoutBeforeFirstByte() {
         MockHttpServer srv;
@@ -226,20 +272,25 @@ private slots:
         QVERIFY(auditToJson(reread.value()).dump() == again);
         QVERIFY(again.find("connect_ms") == std::string::npos && again.find("first_byte_ms") == std::string::npos);
     }
-    // FR-009: the figures are in no hash: a record with and without them has the same three hashes.
+    // FR-009: the figures are in no hash: two real calls of the same request, one recorded with them and one whose answer
+    // lost them before the audit wrapper, give the same three hashes.
     void hashesUnchanged() {
         MockHttpServer srv;
         srv.body = claudeOk();
         auto chain = claudeChain(srv);
         QVERIFY(chain);
         QVERIFY(chain->send(request()).ok);
-        const AuditRecord with = chain->audit().records.back();
-        QVERIFY(with.connectMs && with.firstByteMs);
-        SessionAudit stripped = chain->audit();
-        stripped.records.back().connectMs.reset();
-        stripped.records.back().firstByteMs.reset();
+        srv.firstByteDelayMs = 50;  // other figures, too
+        auto stripped = claudeChain(srv, true, false, 5000, true);
+        QVERIFY(stripped);
+        QVERIFY(stripped->send(request()).ok);
+        QCOMPARE(srv.requests.size(), 2);
         const Json a = auditToJson(chain->audit())["records"].asArray().back();
-        const Json b = auditToJson(stripped)["records"].asArray().back();
+        const Json b = auditToJson(stripped->audit())["records"].asArray().back();
+        QVERIFY(a.contains("connect_ms") && a.contains("first_byte_ms"));
+        QVERIFY(!b.contains("connect_ms") && !b.contains("first_byte_ms"));
+        for (const char* h : {"request_hash", "response_hash", "schema_hash"}) QVERIFY2(a.contains(h) && a[h].isString(), h);
+        QVERIFY(!a["request_hash"].asString().empty() && !a["response_hash"].asString().empty());
         QCOMPARE(a["request_hash"].asString(), b["request_hash"].asString());
         QCOMPARE(a["response_hash"].asString(), b["response_hash"].asString());
         QCOMPARE(a["schema_hash"].asString(), b["schema_hash"].asString());
