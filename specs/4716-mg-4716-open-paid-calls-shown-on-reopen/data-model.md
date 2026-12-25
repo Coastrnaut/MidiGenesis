@@ -1,31 +1,65 @@
 # Data model: MG-4716
 
-## Call record line (`mg.studio_api_call/1`, unchanged schema id)
+## Call record line (`mg.studio_api_call/1`, schema id unchanged)
 
-Open line as today (`src/ai/api_verb_route.cpp:219-237`) plus one optional field:
+The open line is as today (`src/ai/api_verb_route.cpp:359-376`) plus one optional field:
 
 | Field | Rule |
 |-------|------|
-| `journal` | **new**, `"project"` when the reservation is in the project's journal; absent on old lines = the shared journal |
+| `journal` | **new**. `"project"` when the reservation is in the project's journal. Absent (every line written before MG-4716) means the shared journal. Any other value: the call is still shown as open; `journalPathFor` returns no path |
+
+Close and resend lines are unchanged. Pairing: an open line with no close line of the same `call` number in the same file is
+an open call.
 
 ## OpenCall (`include/midigenesis/ai/api_verb_route.h:80-87`)
 
-| Field | Change |
-|-------|--------|
-| id, call, project, model, keyLabel, at | unchanged |
-| worstMicros | **new**, from `worst_micros` (0 when missing) |
-| mock | **new**, from `mock` |
+| Field | Change | Source |
+|-------|--------|--------|
+| id, call, project, model, keyLabel, at | unchanged | open line |
+| worstMicros | **new** | `worst_micros`; 0 when missing |
+| mock | **new** | `mock`; false when missing |
+| journal | **new** | `journal`; empty = shared |
+
+## OpenCallsRead (new)
+
+| Field | Rule |
+|-------|------|
+| calls | open calls of one project, oldest first (`at`, then `call`) |
+| unreadableLines | lines of `calls.jsonl` that could not be parsed (torn or corrupt); skipped, never repaired |
+| folderUnreadable | true when `claude-api/` or the project folder exists but cannot be listed or read |
+
+States: no folder or no file -> empty, not an error, nothing created.
+
+## Notice (new, text only in the core)
+
+| Element | Rule |
+|---------|------|
+| shown | `calls` not empty, or `unreadableLines > 0`, or `folderUnreadable` |
+| lines | at most 20 calls (the 20 oldest), each: time (UTC), model, key label, reserved amount in USD, ", mock" for mock calls |
+| overflow | "and N more" when more than 20 |
+| effects | none: no route, no provider, no file written, no reservation settled |
+
+Lifecycle: shown at every opening while a call stays open; it goes only when a close line exists for the call (a late answer
+recorded by the route, or MG-4666's explicit step). Dismissing it changes nothing.
 
 ## Files under `claude-api/`
 
-| Path | Role | Writes after MG-4716 |
-|------|------|----------------------|
-| `budget-journal.jsonl` | shared journal (earlier versions) | only settlements of its own held reservations |
-| `projects/<key>/budget-journal.jsonl` | **new** project journal | every new reservation of that project |
-| `projects/<key>/calls.jsonl` | call records | unchanged |
-| `limit.lock` | **new** folder lock while the limit is checked and the reservation written | created and released per send |
+| Path | Role | Written after MG-4716 |
+|------|------|-----------------------|
+| `budget-journal.jsonl` | shared journal of earlier versions | never by this feature; only MG-4666's settling of one of its own held reservations |
+| `projects/<key>/budget-journal.jsonl` | **new** project journal | every new reservation and settlement of that project |
+| `projects/<key>/calls.jsonl` | call records | unchanged (open line gains `journal`) |
 
-## Limit check
+No lock file: the limit lock is a named process lock.
 
-`room = cap - (sum over the shared journal and every other project journal of settled + held + reserved)`, clamped at 0;
-passed as `potCapMicros` to the project journal's reservation.
+## Limit check (before each reservation)
+
+```text
+others = sum over the shared journal and every other projects/*/budget-journal.jsonl of (settled + held + reserved)
+room   = max(0, cap - others)
+reserveAndDispatch(pot, worst, stamp, room, id)   on the project journal, under the named limit lock
+```
+
+An unreadable journal refuses the send before the reservation (`route.api.limit_unreadable`); a lock timeout refuses with
+`journal.lock_timeout`; over the room refuses with the journal's `journal.over_pot`. Each refusal is before the open line and
+sends nothing.

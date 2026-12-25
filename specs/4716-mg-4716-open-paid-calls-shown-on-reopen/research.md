@@ -1,41 +1,81 @@
 # Research: MG-4716
 
-Citations at main b75329331c.
+Citations at main b75329331c. No NEEDS CLARIFICATION was left in the Technical Context; each item below records a design
+decision with the code it rests on.
 
-## R1. Where the notice is shown
+## R1. Where and how the notice is shown
 
-- Decision: in the studio's song-open path, after the song is open, as one message box; reads only.
-- Rationale: the route is built lazily when a verb is used (`src/gui/ai_connection.cpp:1225-1252`), so it can't be the place;
-  the song-open path already recovers the studio's own provider ledger (`src/gui/document.cpp:1625-1634`, MG-833) but not
-  `claude-api/`. Constitution III: reopening never contacts a provider by itself.
-- Alternatives: a status-bar line only (rejected: easy to miss for money); building the route at open (rejected: it reads keys
-  and settings, more than needed).
+- **Decision**: in `MainWindow`, after a song has opened, on both open paths (`openSongWorkspace`, `src/gui/mainwindow.cpp:1872`,
+  and the song-file path, `:2806`), as one message box with an OK button; the text comes from a Qt-free function.
+- **Rationale**: the API route is built only when a verb is used (`src/gui/ai_connection.cpp:1225-1252`), so it is not opened at
+  reopen. The workspace open path recovers the studio's own provider ledger (`src/gui/document.cpp:1625-1634`, MG-833) but never
+  reads `claude-api/`. Constitution III: "reopening a project never contacts a provider by itself", so the notice only reads
+  files. A Qt-free text (like `consentText`, `api_verb_route.cpp:109-113`) lets the core test compare the exact owner wording.
+  A song without a workspace uses the key of "studio-song" (`src/gui/api_verb_transport.cpp:41-44`), so the song-file path
+  needs the notice too (spec edge case).
+- **Alternatives considered**: a status-bar line only (easy to miss for money); building the route at open (reads keys and
+  settings, more than needed); showing it in `StudioDocument::attachWorkspace` (no song-file path, and it runs before the window
+  is ready, under the MG-550 progress dialog).
 
 ## R2. Readers of studio call records (FR-005)
 
+Search: `calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"route"` over `src/`.
+
 | Reader (file:line) | What it reads | Pooling? | Decision |
 |--------------------|---------------|----------|----------|
-| `src/cli/studio/studio_proof_d.cpp:80-110` (`studio proof-d record`) | `provider/claude-cli/calls.jsonl`, counts and reports | Yes (counts, table, stop rule) | **Wire** `checkArmsNotPooled` first; today it refuses only by schema (`:110`, `studio.parse.proofd`) |
-| `src/workspace/private_present.cpp:155-180` (MG-4303 earlier sends) | studio audit + Claude Code calls, one line each | No (list with labels) | Not pooling; finding: it omits API route calls -> lead, MG-4303 follow-up |
+| `src/cli/studio/studio_proof_d.cpp:80-110` (`studio proof-d record`) | `provider/claude-cli/calls.jsonl`; counts, table, stop rule | Yes | **Wire** `checkArmsNotPooled` before the loop; today a foreign record is refused only by schema (`:110`, `studio.parse.proofd`) |
+| `src/workspace/private_present.cpp:155-180` (MG-4303 earlier sends) | studio audit + Claude Code calls, one labelled line each | No (list) | Not pooling. Finding for the lead: it omits API route calls (MG-4303 follow-up) |
 | `src/ai/api_verb_route.cpp:117-138` (`openCalls`) | API calls of all projects | No (list) | Unchanged |
-| `api_verb_route.cpp` `nextCallNumber` (:199-204 of the class block) and resend check (:259-280) | API calls | Route-internal, one arm | Unchanged |
-| New notice (this feature) | API calls of one project | No (list) | Not pooling |
+| `api_verb_route.cpp:197-205` (`nextCallNumber`) and the resend check | API calls only | One arm | Unchanged |
+| `openCallsOf` and the notice (new) | API calls of one project | No (list) | Not pooling |
+| `src/cli/studio/studio_audit.cpp:208-211` | writes an audit export named `calls.jsonl` | Not a reader of call records | Unchanged |
+| `src/gui/mainwindow.cpp:159` (`provider-calls.jsonl`, MG-1228) | call identity log, written only | Not a reader | Unchanged |
 
-Search used: `calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"route"` over `src/`.
+## R3. Per-project journal and the studio-wide limit (FR-006, FR-008, OD-1)
 
-## R3. Journal per project and the limit (FR-006..FR-008)
+- **Facts**: the journal is opened with wide header caps and the person's cap applies per reservation through
+  `potCapMicros` (`api_verb_route.cpp:326-341`); `BudgetJournal` reports `settled`, `held`, `reserved` per pot
+  (`budget_journal.h:53-59`, `readOut()` :130); the journal's own check is `kappa(S + H) + R <= cap`.
+- **Decision**: book in `projects/<key>/budget-journal.jsonl`; pass `max(0, cap - others)` as `potCapMicros`, where `others` is
+  `S + H + R` of the shared journal and every other project journal. Counting the other journals at full `S + H + R` (no
+  kappa factor) is the conservative side.
+- **Rationale**: keeps today's studio-wide limit (the shared journal made it so), as OD-1's default; a per-project limit could
+  multiply possible spend by the number of songs.
+- **Alternatives considered**: a per-project limit (OD-1 alternative, raises possible spend; owner decision open); one global
+  journal of totals beside the project journals (a second source of truth that can drift).
 
-- Facts: the shared journal is opened with wide header caps and the person's limit is applied per reservation through
-  `potCapMicros` (`api_verb_route.cpp:326-340`); `BudgetJournal` exposes totals (`budget_journal.h:54-70`).
-- Decision: book per project; limit = person's cap minus all other journals' settled + held + reserved, under a folder lock.
-  The shared journal is never split (its lines do not all carry a project) and is read only, except settling its own held
-  reservations.
-- Open owner decision OD-1: per-project limit instead (would raise possible spend; not the default).
+## R4. Reading the shared journal without writing (FR-007, FR-003)
 
-## R4. Overlaps
+- **Facts**: `BudgetJournal::open` replays the file and copies corrupt lines to `<path>.quarantine`
+  (`src/ai/budget_journal.cpp:345-347`), and takes the journal's named process lock (`:110-129`).
+- **Decision**: add `readTotalsNoWrite(path)`, the same replay with the quarantine copy and file creation left out; a corrupt
+  line's readable worst case still counts as held, as in `open`. It is used for the shared journal and the other projects'
+  journals inside the limit lock.
+- **Alternatives considered**: `BudgetJournal::open` (writes a quarantine copy of the shared journal, against "never copied");
+  caching totals in a side file (a new write and a drift risk).
 
-- MG-4666: Retry/Abandon door, status indicator, single-send receipts; this feature exposes the count and leaves settling to it.
-- MG-4667: lost-save and receipt landing at reopen; the notice is shown after the song opens and must not cover MG-4667's
-  messages (shown one after the other).
-- MG-4710: per-role call budgets; independent (different files: `role_configuration.cpp`).
-- MG-3655: its spec folder is not edited (cycle-time rule 8); this is a new id closing FR-009, FR-010, FR-012.
+## R5. Locking the limit across journals
+
+- **Decision**: one `platform::NamedProcessLock` (`include/midigenesis/core/platform.h:356-366`) named from a hash of the
+  `claude-api` folder path, held from the sum to the written reservation; on timeout the send is refused
+  (`journal.lock_timeout`), nothing sent.
+- **Rationale**: the journal code already uses this lock (`budget_journal.cpp:110-129`); it leaves no file in the folder, so an
+  unused folder stays untouched, and it has platform seams for Linux and macOS.
+- **Alternatives considered**: a `limit.lock` file in `claude-api/` (a new file and a stale-lock case after a crash).
+
+## R6. Which journal holds an open call's reservation
+
+- **Decision**: the open line gains `"journal": "project"`; a line without it (written before MG-4716) has its reservation in
+  the shared journal. `journalPathFor(folder, openLine)` returns that path for MG-4666's settling door.
+- **Rationale**: FR-007 requires that a held shared reservation is settled in the shared journal; the reservation id alone does
+  not say which file holds it. The schema id `mg.studio_api_call/1` stays: the field is optional and old readers ignore it.
+- **Alternatives considered**: searching every journal for the reservation id (slower, and two files could hold the same id).
+
+## R7. Overlaps
+
+- MG-4666: Retry/Abandon door, "N requests with no known outcome, not resent" indicator, single-send receipts; this feature
+  exposes the count and `journalPathFor` and settles nothing.
+- MG-4667: lost-save and receipt landing at reopen; the notice is shown after the song opens, after MG-4667's messages, one
+  box at a time.
+- MG-4710: per-role call budgets (`role_configuration.cpp`); independent.
+- MG-3655: its spec folder is not edited (cycle-time rule 8); this id closes its FR-009, FR-010 and FR-012.

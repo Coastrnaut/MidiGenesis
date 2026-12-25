@@ -4,50 +4,77 @@
 
 **Input**: Feature specification from `specs/4716-mg-4716-open-paid-calls-shown-on-reopen/spec.md`
 
+Code citations are at main b75329331c and were re-read for this plan.
+
 ## Summary
 
-Three wiring gaps of MG-3655 close: (1) when a song opens, the studio reads that project's open Claude API call records with
-`openCalls` (`src/ai/api_verb_route.cpp:117-138`) and shows them in one message box, sending nothing; (2) the arm pooling
-check `checkArmsNotPooled` (`:94-108`) runs in the one product reader that reads studio call records as one set,
-`studio proof-d record` (`src/cli/studio/studio_proof_d.cpp:80-110`); (3) each project books in its own journal
-`claude-api/projects/<key>/budget-journal.jsonl`, the shared `claude-api/budget-journal.jsonl` (`api_verb_route.cpp:333`) is
-kept, and the cost limit keeps covering all journals together.
+Three wiring gaps of MG-3655 close (its FR-009, FR-010 and FR-012):
+
+1. **Reopen notice**: when a song opens (workspace or plain song file, writable or read-only), the studio reads the open
+   Claude API call records of that song's project only, through a new Qt-free `openCallsOf(folder, projectId)` beside
+   `openCalls` (`src/ai/api_verb_route.cpp:117-138`), and shows them in one message box whose text comes from a Qt-free
+   `reopenNoticeText(...)` (owner wording, OD-2). Nothing is sent, booked or written.
+2. **Pooling check**: the one product reader that reads studio call records as one set, `studio proof-d record`
+   (`src/cli/studio/studio_proof_d.cpp:80-110`), runs `checkArmsNotPooled` (`api_verb_route.cpp:94-108`) before it reads a
+   row and refuses `gen.arms_mixed`.
+3. **Per-project journal**: `send` books in `claude-api/projects/<key>/budget-journal.jsonl` instead of the shared
+   `claude-api/budget-journal.jsonl` (`api_verb_route.cpp:333`). The shared file is kept and only read; the cost limit stays
+   studio-wide (OD-1): before each reservation, under one named process lock, the route adds what every other journal holds
+   and passes the remaining room as `potCapMicros` (today `o_.capMicros`, `:341`).
 
 ## Technical Context
 
-**Language/Version**: C++20 (MSVC, CMake presets), Qt 6 Widgets for the notice
+**Language/Version**: C++20 (MSVC 2022 of record; GCC/Clang on Linux, AppleClang on macOS), CMake presets; Qt 6 Widgets
+only for the notice box
 
-**Primary Dependencies**: `mg::ai::apiroute` (mg_core, Qt-free), `BudgetJournal` (`include/midigenesis/ai/budget_journal.h:96-125`,
-`JournalReadOut` totals :54-70), studio `StudioAiConnection` (`src/gui/ai_connection.cpp:1225-1252`)
+**Primary Dependencies**: `mg::ai::apiroute` (mg_core, Qt-free: `include/midigenesis/ai/api_verb_route.h`), `BudgetJournal`
+(`include/midigenesis/ai/budget_journal.h:88-135`; `JournalTotals` :53-59, `readOut()` :130), `platform::NamedProcessLock`
+(`include/midigenesis/core/platform.h:356-366`), studio `StudioAiConnection::ensureVerbApiRoute` area
+(`src/gui/ai_connection.cpp:1225-1252`), `MainWindow::openSongWorkspace` (`src/gui/mainwindow.cpp:1872`) and the song-file
+open path (`src/gui/mainwindow.cpp:2806`)
 
-**Storage**: JSON-lines files under the studio's AI data folder `claude-api/` (`ai_connection.cpp:1241-1242`)
+**Storage**: JSON-lines files under the studio's data folder `claude-api/` (folder rule inline at
+`src/gui/ai_connection.cpp:1241-1242`)
 
-**Testing**: `core.api_verb_route` (`tests/core/CMakeLists.txt:2533-2546`, `tests/ai/budget/api_verb_route_check.cpp`) for the
-Qt-free parts; `test_api_verb_route` (offscreen, `tests/gui/test_api_verb_route.cpp`, registered from `tests/qt/CMakeLists.txt:618`)
-for the reopen notice; a studio CLI test for proof-d's pooling refusal
+**Testing**: `core.api_verb_route` (`tests/core/CMakeLists.txt:2533-2541`, `tests/ai/budget/api_verb_route_check.cpp`, scripted
+mock only) for reader, text, journals and limit; `test_api_verb_route` (offscreen Qt test, `tests/gui/test_api_verb_route.cpp`,
+registered by the `gui/test_*.cpp` glob in `tests/qt/CMakeLists.txt:619-622`) for the notice at reopen;
+`cli.proof_d_record` (`tests/cli/CMakeLists.txt:2920-2923`, `tests/cli/proof_d_record.cmake`) for the pooling refusal
 
-**Target Platform**: Windows x64 of record; Linux and macOS CI
+**Target Platform**: Windows x64 (runs of record); Linux x64 and macOS arm64 CI
 
-**Project Type**: desktop app + Qt-free core
+**Project Type**: desktop app (Qt Widgets studio) over a Qt-free core, plus the `studio` CLI
 
-**Performance Goals**: the open-call read adds under 50 ms to opening a song with 1,000 call lines (one file read)
+**Performance Goals**: reading one project's `calls.jsonl` of 1,000 lines adds under 50 ms to opening a song (one sequential
+file read); the extra journal reads before a send add under 50 ms with 100 project journals
 
-**Constraints**: zero sends and zero writes at opening (FR-003); never resend (constitution III); Qt-free core for the reader,
-journal and limit logic; the shared journal is never deleted, moved, split or copied (FR-007)
+**Constraints**: zero sends, bookings and file writes at opening (FR-003); no automatic resend, settle or close (FR-009,
+constitution III); reader, text, journals and limit stay in mg_core (constitution II); the shared journal is never deleted,
+moved, split, copied or quarantined (FR-007); the limit never covers less than today (FR-008, OD-1); tests use the scripted
+mock and the offscreen platform only (FR-010)
 
-**Scale/Scope**: about 5 source files, 3 test files
+**Scale/Scope**: 6 source files (`api_verb_route.h/.cpp`, `budget_journal.h/.cpp`, `ai_connection.cpp`, `mainwindow.cpp`) plus
+`studio_proof_d.cpp`; 3 test files
+
+No NEEDS CLARIFICATION remains: the spec's five clarifications and research.md R1-R6 settle every open point.
 
 ## Constitution Check
 
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
 | Principle | Check | Result |
 |-----------|-------|--------|
-| II Offline core | Reader and journal logic stay in mg_core, no Qt, no network | Pass |
-| III Safe integrations | "reopening a project never contacts a provider by itself", "uncertain requests are never resent automatically": the notice only reads | Pass |
-| V Proportionate verification | Planted records, mock provider, offscreen studio | Pass |
-| VI Honest claims | Arms never pooled | Pass |
-| VII Privacy | No request text or key in records or notice (record has none, MG-3655 FR-008) | Pass |
+| I Native toolchains | MSVC/CMake presets; Linux and macOS keep building (the named lock already has platform seams) | Pass |
+| II Offline deterministic core | `openCallsOf`, `reopenNoticeText`, the read-only journal totals and the limit sum live in mg_core with no Qt and no network | Pass |
+| III Safe integrations | "reopening a project never contacts a provider by itself", "uncertain requests are never resent automatically": the notice builds no route and touches no provider; no code path added here sends, settles or closes | Pass |
+| IV MIDI correctness | No MIDI change | N/A |
+| V Proportionate verification | Planted records, scripted mock, offscreen studio, existing CLI test extended | Pass |
+| VI Honest claims | Records of different arms are never counted together; mock calls are named as mock | Pass |
+| VII Privacy | Notice and records carry model, key label, time and amount only, no request text or key (MG-3655 FR-008) | Pass |
+| Studio 2.0 durability | Reservation stays durable before the open line; nothing older is written back at reopen | Pass |
 
-Post-design re-check: Pass.
+**Post-design re-check (after Phase 1)**: Pass. The design adds one read-only journal replay (no quarantine copy) and one
+named process lock; neither adds a dependency, a network path or a Qt link to mg_core.
 
 ## Project Structure
 
@@ -55,52 +82,74 @@ Post-design re-check: Pass.
 
 ```text
 specs/4716-mg-4716-open-paid-calls-shown-on-reopen/
-├── spec.md, plan.md, research.md, data-model.md, quickstart.md
-├── contracts/reopen-notice-and-journals.md
-├── checklists/requirements.md, checklists/money.md
-└── tasks.md
+├── spec.md
+├── plan.md              # this file
+├── research.md          # Phase 0
+├── data-model.md        # Phase 1
+├── quickstart.md        # Phase 1
+├── contracts/
+│   └── reopen-notice-and-journals.md
+├── checklists/
+│   ├── requirements.md
+│   └── money.md
+└── tasks.md             # /speckit-tasks
 ```
 
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/api_verb_route.h     # OpenCall gains worstMicros and mock; openCallsOf(folder, projectId); limit helpers
-src/ai/api_verb_route.cpp                   # per-project journal; studio-wide limit over all journals; folder lock
-src/gui/ai_connection.cpp                   # one function for the claude-api folder (today inline at :1241-1242)
-src/gui/mainwindow.cpp (song-open path)     # the notice after the song has opened
-src/cli/studio/studio_proof_d.cpp           # checkArmsNotPooled before the schema check (:110)
-tests/ai/budget/api_verb_route_check.cpp    # journal migration, limit over all journals, openCallsOf
-tests/gui/test_api_verb_route.cpp           # planted open call, reopen offscreen, notice text, 0 sends
+include/midigenesis/ai/api_verb_route.h     # OpenCall + worstMicros, mock, journal; OpenCallsRead; openCallsOf; reopenNoticeText; journalPathFor
+src/ai/api_verb_route.cpp                   # per-project journal, studio-wide limit under a named lock, open line "journal" field
+include/midigenesis/ai/budget_journal.h     # readTotalsNoWrite(path): replay without lock, quarantine or create
+src/ai/budget_journal.cpp                   # the same replay as open(), with the write steps left out
+src/gui/ai_connection.cpp                   # verbApiFolder(): the claude-api folder rule now at :1241-1242, used by route and notice
+src/gui/mainwindow.cpp                      # showOpenApiCalls(projectId) after both song-open paths (:1872, :2806)
+src/cli/studio/studio_proof_d.cpp           # checkArmsNotPooled(calls) before the per-row loop (:110)
+tests/ai/budget/api_verb_route_check.cpp    # openCallsOf, notice text, per-project journal, shared file unchanged, limit over all journals
+tests/gui/test_api_verb_route.cpp           # planted open call, song reopened offscreen, notice text, 0 provider requests, 0 writes
+tests/cli/proof_d_record.cmake              # a mixed calls.jsonl refused with gen.arms_mixed
 ```
 
-**Structure Decision**: Qt-free logic in `api_verb_route`; the GUI only reads and shows.
+**Structure Decision**: all decisions and texts are Qt-free in `mg::ai::apiroute` and `BudgetJournal`; the GUI only finds the
+folder and project id, calls them and shows the text; the CLI only calls the existing check.
 
 ## Design
 
-1. **Open calls of one song**: `openCallsOf(folder, projectId)` reads only `projects/<projectKey(projectId)>/calls.jsonl`
-   (same parsing as `openCalls`, `api_verb_route.cpp:117-138`), returns each open call with `worstMicros` (from the open
-   line's `worst_micros`, written at :236) and `mock`, plus a count of unreadable lines. `openCalls` stays for its tests.
-2. **The notice**: after a song finishes opening (writable or read-only; the same point where MG-833's recovery has run,
-   `src/gui/document.cpp:1625-1634`), the main window calls `openCallsOf(verbApiFolder(), songId)`; if not empty, one
-   `QMessageBox` with an OK button lists up to 20 calls (time, model, key label, reserved amount, "mock" for mock calls), then
-   "and N more", and the fixed sentences of the contract. No route is built, no provider is touched, nothing is written.
-   `verbApiFolder()` is the folder rule now inline at `ai_connection.cpp:1241-1242`, moved into one function both use. The
-   project id is the workspace id (`ai_verb_panel.cpp:628`), or "studio-song" (`api_verb_transport.cpp:41-44`). The count is
-   offered to MG-4666's status indicator through a getter when that lands (no dependency now).
-3. **Pooling check**: `studio proof-d record` runs `checkArmsNotPooled(calls)` first (`studio_proof_d.cpp:80`, before :110), so
-   an API record in the Claude Code file is refused `gen.arms_mixed` naming both arms. Readers reviewed and not pooling (lists,
-   one record per line with its own label): the earlier-sends list (`src/workspace/private_present.cpp:155-180`), the new notice,
-   `openCalls`, `nextCallNumber` and the resend check inside the route (API records only). See research.md R2.
-4. **Per-project journal**: `send` books in `projectDir(projectId) / "budget-journal.jsonl"` (replacing `o_.folder /
-   "budget-journal.jsonl"` at :333). Before reserving, under a folder lock `claude-api/limit.lock` (held for the read and the
-   reservation), the route adds settled + held + reserved of the shared journal and of every other project journal, and passes
-   `cap - others` as `potCapMicros` (clamped at 0), so the limit stays studio-wide (FR-008). The shared journal is opened read
-   only for totals; a late close of a call whose reservation lives there settles it there (the only write, FR-007). The open line
-   records which journal holds its reservation (`journal: "project"` or absent = shared, for old lines).
-5. **Never resend**: no code path added here sends; the existing resend door (MG-1364) is unchanged.
+1. **Open calls of one song** (FR-001, FR-004, edge cases): `openCallsOf(folder, projectId)` reads only
+   `folder/projects/<projectKey(projectId)>/calls.jsonl` with the same pairing as `openCalls` (open minus close by call
+   number, `api_verb_route.cpp:117-138`). It returns `OpenCallsRead { calls (oldest first), unreadableLines, folderUnreadable }`.
+   Each `OpenCall` gains `worstMicros` (open line `worst_micros`, written at `:375`; 0 when missing), `mock` and `journal`.
+   `readLines` (`:35-46`) skips torn lines silently today; `openCallsOf` uses a counting variant so the notice can say a line
+   could not be read. A missing folder or file is not an error and creates nothing. `openCalls` is kept for its tests.
+2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls,
+   then "and N more", the mock label and the unreadable sentences. `MainWindow::showOpenApiCalls(projectId)` runs after the
+   song has opened, in both open paths: the workspace path (`openSongWorkspace`, `mainwindow.cpp:1872`; after MG-833's
+   recovery at `src/gui/document.cpp:1625-1634`) and the song-file path (`:2806`, project id "studio-song",
+   `src/gui/api_verb_transport.cpp:41-44`). The project id of a workspace song is the one the verb panel passes
+   (`src/gui/ai_verb_panel.cpp:628`). It shows one `QMessageBox` (OK) only when the text is not empty; offscreen tests read the
+   text through an injectable notice sink like `askApiConsentBox` (`api_verb_transport.cpp:46-49`). Read-only openings show it
+   too. No route is built, no settings or keys are read, nothing is written. The count is kept for MG-4666's indicator.
+   `verbApiFolder()` takes the folder rule out of `ai_connection.cpp:1241-1242` so route and notice cannot disagree.
+3. **Pooling check** (FR-005): `studio proof-d record` calls `checkArmsNotPooled(calls.value())` right after reading
+   `calls.jsonl` (`studio_proof_d.cpp:80`) and fails with its code and message before any row, so an API record in the Claude
+   Code file is refused as `gen.arms_mixed` naming both arms instead of today's schema refusal `studio.parse.proofd` (`:110`).
+   The other readers are reviewed in research.md R2: none pools.
+4. **Per-project journal and studio-wide limit** (FR-006..FR-008, OD-1): `send` opens
+   `projectDir(projectId)/budget-journal.jsonl` with the same wide header (`:328-333`). Before `reserveAndDispatch`, it holds a
+   `platform::NamedProcessLock` named from the folder (`"mg-claude-api-limit-" + sha256(folder)[0..16]`; no lock file in the
+   folder), sums `settled + held + reserved` of the shared journal and of every other `projects/*/budget-journal.jsonl` with
+   `readTotalsNoWrite`, and passes `max(0, cap - others)` as `potCapMicros`. The project journal's own totals are applied by the
+   journal itself, so the sum covers every journal once. The lock is held until the reservation line is written. A journal that
+   cannot be read refuses the send (`route.api.limit_unreadable`, nothing sent), the safe side.
+5. **Shared journal kept** (FR-007): it is only read, with `readTotalsNoWrite` (no lock line, no quarantine copy, no create).
+   The open line records `"journal": "project"`; old lines have no field and mean the shared journal. `journalPathFor(folder,
+   openLine)` gives MG-4666's settling door the one journal that holds a reservation, so settling an old held reservation is
+   written to the shared journal and nowhere else. This feature adds no settling call (FR-009).
+6. **Never resend** (FR-009): the resend door of MG-1364 is unchanged; the notice has no Retry button.
 
 ## Complexity Tracking
 
 | Addition | Why needed | Simpler alternative rejected because |
 |----------|------------|--------------------------------------|
-| Folder lock across journals | the studio-wide limit reads several journals before one reservation | without it two studio windows could both pass the limit |
+| Named process lock around the limit sum and the reservation | the studio-wide limit reads several journals before one reservation | without it two studio windows could each pass the limit with the same room |
+| `readTotalsNoWrite` beside `BudgetJournal::open` | `open` quarantines corrupt lines into `<path>.quarantine`, a write and a copy of the shared journal | opening the shared journal normally would break FR-007 and the zero-write reopen |
