@@ -1,4 +1,4 @@
-# Song and album reports that check themselves (MG-2609, 2802, 2992, 3038, 3039, 3048, 3050, 3823, 3825, 3826). Included by tests/CMakeLists.txt. The studio commands run
+# Song and album reports that check themselves (MG-2609, 2802, 2992, 3038, 3039, 3048, 3050, 3823, 3825, 3826, 3017). Included by tests/CMakeLists.txt. The studio commands run
 # in the test process on songs in memory: offline, no provider, 0 USD.
 function(mg_reports_program name)
     mg_test_program(mg_core_tests ${name} "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/reports/${name}.cpp")
@@ -19,7 +19,11 @@ mg_reports_program(album_slot_fields_check)
 mg_reports_program(album_bible_call_check)
 mg_reports_program(note_origin_check)
 mg_reports_program(song_replay_check)
+mg_reports_program(diff_locks_check)  # MG-3017
 
+mg_reports_test(backlog.mg_3017.ac01_requested_changed_locked_identical diff_locks_check combined)
+mg_reports_test(backlog.mg_3017.ac02_planted_locked_change_rejected diff_locks_check locks)
+mg_reports_test(backlog.mg_3017.ac03_planted_request_unchanged_rejected diff_locks_check request)
 mg_reports_test(backlog.mg_3039.ac01_every_planned_place song_plan_reports_check completeness)
 mg_reports_test(backlog.mg_3039.ac01_false_report_refused song_plan_reports_check completeness_false)
 mg_reports_test(backlog.mg_2992.ac01_label_and_boundary song_plan_reports_check sections)
