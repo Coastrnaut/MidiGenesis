@@ -2204,7 +2204,7 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         return c;
     }
     if (provider != "claude") {
-        c["note"] = "local model, no price: nothing is charged";
+        c["note"] = "local model, no price: no cost is booked";
         return c;
     }
     // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
@@ -2214,9 +2214,9 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
-    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run charges a Round 6 share: give --share research|engineering (chore C15)"));
+    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run needs a Round 6 share: give --share research|engineering (chore C15)"));
     if (committedMicros > capMicros)
-        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's spend " + usd6(committed) + " USD"));
+        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's booked total " + usd6(committed) + " USD"));
     else if (committedMicros + runMicros > capMicros)
         reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
                           " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
@@ -4953,12 +4953,18 @@ int cmdDryCompare(const Args& a) {
                        {roleCell, "roles", (*roleCell)["first_input_tokens"].asInt(), (*roleCell)["max_tokens"].asInt(), (*roleCell)["requests"].asInt()}};
     std::vector<std::string> roleOrder;
     std::map<std::string, Json> byRole;
-    std::int64_t within = 0, over = 0, missing = 0;
+    std::int64_t within = 0, over = 0, missing = 0, lineNumber = 0;
     while (!wire.atEnd()) {
         const QByteArray line = wire.readLine().trimmed();
+        ++lineNumber;
         if (line.isEmpty()) continue;
         auto p = Json::parse(line.toStdString());
-        if (!p.ok() || !p.value().isObject() || p.value()["event"].asString() != "result") continue;
+        if (!p.ok() || !p.value().isObject()) {  // a skipped line would move every later request number
+            std::fprintf(stderr, "real.compare_read: line %lld of wire.jsonl cannot be read or parsed; nothing was written\n",
+                         static_cast<long long>(lineNumber));
+            return 3;
+        }
+        if (p.value()["event"].asString() != "result") continue;
         const Json& o = p.value();
         const std::string role = o["role"].isString() && !o["role"].asString().empty() ? o["role"].asString() : std::string("unlabelled");
         Stage& s = stages[role == "plan" ? 0 : 1];
@@ -5008,7 +5014,7 @@ int cmdDryCompare(const Args& a) {
         t["requests_reported"] = s.reported;
         t["requests_missing"] = s.missing;
         e["reported_total"] = t;
-        e["within"] = s.within;
+        e["within"] = !s.within ? Json(false) : s.missing > 0 ? Json("missing") : Json(true);  // unknown while a request has no usage
         stageList.push(e);
     }
     Json roles = Json::array();

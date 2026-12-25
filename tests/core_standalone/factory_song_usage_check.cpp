@@ -59,7 +59,8 @@ const SongTokenUsage* song(const std::vector<SongTokenUsage>& v, int cell) {
     return nullptr;
 }
 
-// A planted route whose answers carry reported usage; cell 1's with a reasoning breakdown, cell 2's without one.
+// A planted route whose answers carry reported usage; cell 1's with a reasoning breakdown, cell 2's without one, cell 3's
+// with a negative count.
 struct PlantedSender : RouteSender {
     std::map<std::string, int> numberByText;
     SendOutcome send(const StructuredRequest& req, const fs::path&) override {
@@ -73,8 +74,8 @@ struct PlantedSender : RouteSender {
         o.response.usage.reported = true;
         o.response.usage.inputTokens = 1000 + n;
         o.response.usage.outputTokens = 500 + n;
-        o.response.usage.reasoningTokens = n == 1 ? 12 : 5;  // cell 2's 5 is not a breakdown and must never be written
-        o.response.usage.reasoningReported = n == 1;
+        o.response.usage.reasoningTokens = n == 1 ? 12 : n == 3 ? -4 : 5;  // cell 2's 5 is not a breakdown and must never be written
+        o.response.usage.reasoningReported = n != 2;
         return o;
     }
 };
@@ -185,7 +186,7 @@ MG_TEST_MAIN(factory_song_usage_check) {
         const Json armJson(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("mock-model")}, {"mock", Json("mock.json")}});
         auto arm = parseArm(armJson, root / "arm");
         check(arm.ok(), "planted arm");
-        std::vector<Cell> cells{Cell{1, "Song 1", "a funk song number 1", 11}, Cell{2, "Song 2", "a funk song number 2", 12}};
+        std::vector<Cell> cells{Cell{1, "Song 1", "a funk song number 1", 11}, Cell{2, "Song 2", "a funk song number 2", 12}, Cell{3, "Song 3", "a funk song number 3", 13}};
         std::map<std::string, int> numberByText;
         for (const auto& c : cells) numberByText[cellRequestText(c).value()] = c.number;
         RunOptions o;
@@ -200,7 +201,7 @@ MG_TEST_MAIN(factory_song_usage_check) {
         };
         if (arm.ok()) {
             auto res = runFactory(arm.value(), cells, "pool-sha", resolve, o);
-            check(res.ok() && res.value().sends == 2, "the planted run sent both cells");
+            check(res.ok() && res.value().sends == 3, "the planted run sent all three cells");
             const auto r1 = Json::parse(readFile(attemptFolder(o.runDir, 1, 1) / "record.json"));
             const auto r2 = Json::parse(readFile(attemptFolder(o.runDir, 2, 1) / "record.json"));
             check(r1.ok() && r1.value()["usage"]["reasoning_tokens"].isInt() && r1.value()["usage"]["reasoning_tokens"].asInt() == 12 &&
@@ -209,9 +210,14 @@ MG_TEST_MAIN(factory_song_usage_check) {
             check(r2.ok() && r2.value()["usage"].isObject() && !r2.value()["usage"].contains("reasoning_tokens") &&
                       r2.value()["usage"]["reported"].asBool(false),
                   "no breakdown: no reasoning_tokens field (never 0, never the unreported count)");
+            const auto r3 = Json::parse(readFile(attemptFolder(o.runDir, 3, 1) / "record.json"));
+            check(r3.ok() && r3.value()["usage"].isObject() && !r3.value()["usage"].contains("reasoning_tokens") &&
+                      r3.value()["usage"]["input_tokens"].asInt() == 1003,
+                  "a negative reasoning count is left out (never 0)");
             auto rows = songTokenUsage(o.runDir);
-            check(rows.ok() && rows.value().size() == 2 && rows.value()[0].reasoningTokens && rows.value()[0].reasoningTokens->sum == 12 &&
-                      !rows.value()[1].reasoningTokens && rows.value()[1].complete,
+            check(rows.ok() && rows.value().size() == 3 && rows.value()[0].reasoningTokens && rows.value()[0].reasoningTokens->sum == 12 &&
+                      !rows.value()[1].reasoningTokens && rows.value()[1].complete && !rows.value()[2].reasoningTokens &&
+                      rows.value()[2].reasoningMissing == 1,
                   "the report of the runner's folder");
         }
     }

@@ -11,6 +11,16 @@
 #include <QtTest>
 
 #include <cmath>
+#include <cstdio>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>  // POSIX names behind the Windows names used below
+#define _dup dup
+#define _dup2 dup2
+#define _fileno fileno
+#define _close close
+#endif
 #include <functional>
 #include <map>
 #include <string>
@@ -53,6 +63,24 @@ std::vector<Json> results(const QString& wire) {
     }
     return out;
 }
+// The standard error of `body`, so a refusal is checked by its code (two refusals share exit code 7).
+QString errorsOf(const QString& file, const std::function<void()>& body) {
+    std::fflush(stderr);
+    const int saved = _dup(2);
+    std::FILE* f = std::fopen(file.toLocal8Bit().constData(), "wb");
+    if (f) _dup2(_fileno(f), 2);
+    body();
+    std::fflush(stderr);
+    _dup2(saved, 2);
+    _close(saved);
+    if (f) std::fclose(f);
+    return readText(file);
+}
+Json stageOf(const Json& compare, bool plan) {
+    for (const auto& s : compare["stages"].asArray())
+        if ((s["cell"].asString().find("|plan") != std::string::npos) == plan) return s;
+    return Json();
+}
 }  // namespace
 
 class TestRealValidationDryCompare : public QObject {
@@ -65,6 +93,10 @@ private slots:
     void otherSeedRefused();
     void nonMockRunRefused();
     void readAndUsageRefusals();
+    void overRequestIsOver();
+    void requestBeyondTheCountIsOver();
+    void unreadableWireLineRefused();
+    void localDryRunNamesNoCharge();
 
 private:
     QTemporaryDir dir_;
@@ -72,6 +104,16 @@ private:
     int run(const QStringList& args) { return mgrv::run(QStringList{QStringLiteral("real_validation")} + args); }
     QString path(const QString& name) const { return dir_.filePath(name); }
     static QStringList shared() { return {"--provider", "claude", "--mock", "yes", "--plan-max-tokens", "16000", "--max-tokens", "4096", "--max-calls", "6", "--seed", "7"}; }
+    // dry-compare must refuse with this exit and this code, and write nothing.
+    void refused(const QString& runDir, int exit, const QString& code) {
+        const QString out = path("refused.json");
+        QFile::remove(out);
+        int rc = -1;
+        const QString err = errorsOf(path("refused.txt"), [&] { rc = run({"dry-compare", "--dry", path("dry"), "--run", runDir, "--out", out}); });
+        QCOMPARE(rc, exit);
+        QVERIFY2(err.contains(code + ":"), qPrintable(err));
+        QVERIFY(!QFileInfo::exists(out));
+    }
     // A folder holding the mock run's result.json (edited by `edit`) and its wire log (edited by `wire`).
     QString plantedRun(const QString& name, const std::function<void(Json&)>& edit, const std::function<QString(const QString&)>& wire = {}) {
         const QString d = path(name);
@@ -221,13 +263,15 @@ void TestRealValidationDryCompare::unreportedRequestIsMissing() {
     std::int64_t reportedMissing = 0;
     for (const auto& s : c["stages"].asArray()) reportedMissing += s["reported_total"]["requests_missing"].asInt();
     QCOMPARE(reportedMissing, std::int64_t(1));
+    for (const auto& s : c["stages"].asArray()) {  // the stage of the missing request is neither within nor over
+        const bool some = s["reported_total"]["requests_missing"].asInt() > 0;
+        QVERIFY2(some ? s["within"].asString() == "missing" : s["within"].isBool() && s["within"].asBool(false), s.dump().c_str());
+    }
 }
 
 void TestRealValidationDryCompare::otherSeedRefused() {
     const QString d = plantedRun("run-seed", [](Json& r) { r.mutObject()["seed"] = Json(std::int64_t(8)); });
-    const QString out = path("seed.json");
-    QCOMPARE(run({"dry-compare", "--dry", path("dry"), "--run", d, "--out", out}), 7);
-    QVERIFY(!QFileInfo::exists(out));  // real.compare_mismatch: nothing written
+    refused(d, 7, "real.compare_mismatch");
 }
 
 void TestRealValidationDryCompare::nonMockRunRefused() {
@@ -235,15 +279,82 @@ void TestRealValidationDryCompare::nonMockRunRefused() {
         r.mutObject()["mock"] = Json(false);
         r.mutObject().erase("mock_adapter_calls");
     });
-    const QString out = path("real.json");
-    QCOMPARE(run({"dry-compare", "--dry", path("dry"), "--run", d, "--out", out}), 7);
-    QVERIFY(!QFileInfo::exists(out));  // real.compare_not_mock: nothing written
+    refused(d, 7, "real.compare_not_mock");
 }
 
 void TestRealValidationDryCompare::readAndUsageRefusals() {
     QCOMPARE(run({"dry-compare", "--dry", path("no-such-folder"), "--run", path("run")}), 3);
     QCOMPARE(run({"dry-compare", "--run", path("run")}), 2);
     QCOMPARE(run({"dry-compare", "--dry", path("dry"), "--run", path("run"), "--key-file", keyFile_}), 2);  // strict row
+}
+
+void TestRealValidationDryCompare::overRequestIsOver() {
+    // planted: the last result reports one output token more than its limit
+    std::string role;
+    const QString d = plantedRun("run-over", [](Json&) {}, [&](const QString& log) {
+        QStringList lines = log.split('\n');
+        for (qsizetype i = lines.size() - 1; i >= 0; --i) {
+            auto j = Json::parse(lines[i].trimmed().toStdString());
+            if (!j.ok() || j.value()["event"].asString() != "result") continue;
+            Json w = j.value();
+            role = w["role"].asString();
+            w["output_tokens"] = std::int64_t(role == "plan" ? 16001 : 4097);
+            lines[i] = QString::fromStdString(w.dump());
+            break;
+        }
+        return lines.join('\n');
+    });
+    QCOMPARE(run({"dry-compare", "--dry", path("dry"), "--run", d, "--out", path("over.json")}), 0);
+    const Json c = readJson(path("over.json"));
+    int over = 0;
+    for (const auto& r : c["roles"].asArray())
+        for (const auto& q : r["requests"].asArray()) over += q["mark"].asString() == "over" ? 1 : 0;
+    QCOMPARE(over, 1);
+    const Json s = stageOf(c, role == "plan");
+    QVERIFY2(s["within"].isBool() && !s["within"].asBool(true), s.dump().c_str());
+}
+
+void TestRealValidationDryCompare::requestBeyondTheCountIsOver() {
+    // planted: seven more small role results; the stage holds six requests
+    qsizetype before = 0;
+    const QString d = plantedRun("run-beyond", [](Json&) {}, [&](const QString& log) {
+        for (const auto& w : results(QDir(path("run")).filePath("wire.jsonl"))) before += w["role"].asString() != "plan" ? 1 : 0;
+        QString more = log.endsWith('\n') ? log : log + '\n';
+        for (int i = 0; i < 7; ++i)
+            more += QStringLiteral("{\"event\":\"result\",\"role\":\"extra\",\"usage_reported\":true,\"input_tokens\":1,\"output_tokens\":1}\n");
+        return more;
+    });
+    QCOMPARE(run({"dry-compare", "--dry", path("dry"), "--run", d, "--out", path("beyond.json")}), 0);
+    const Json c = readJson(path("beyond.json"));
+    int seen = 0;
+    for (const auto& r : c["roles"].asArray())
+        if (r["role"].asString() == "extra")
+            for (const auto& q : r["requests"].asArray()) {
+                QCOMPARE(QString::fromStdString(q["mark"].asString()), QString(q["n"].asInt() < 6 ? "within" : "over"));
+                ++seen;
+            }
+    QCOMPARE(seen, 7);
+    QVERIFY(before + 7 > 6);
+    QVERIFY(!stageOf(c, false)["within"].asBool(true));
+}
+
+void TestRealValidationDryCompare::unreadableWireLineRefused() {
+    const auto cut = [](const QString& log) { return QStringLiteral("{\"event\":\"result\",\"role\":\"pl\n") + log; };
+    refused(plantedRun("run-cut", [](Json&) {}, cut), 3, "real.compare_read");
+}
+
+void TestRealValidationDryCompare::localDryRunNamesNoCharge() {
+    QCOMPARE(run({"aisong", "--provider", "local", "--mock", "yes", "--out", path("dry-local"), "--dry-run", "yes", "--seed", "7"}), 0);
+    const Json d = readJson(QDir(path("dry-local")).filePath("dry-run.json"));
+    QCOMPARE(d["sent"].asInt(), std::int64_t(0));
+    QCOMPARE(d["cells"].size(), std::size_t(2));
+    for (const Json& c : d["cells"].asArray()) {  // no price is known: no reservation, and the reason is said
+        QVERIFY2(c["bounds"]["total"]["reservation_micros"].isNull(), c.dump().c_str());
+        QVERIFY2(!c["bounds"]["reservation_reason"].asString().empty(), c.dump().c_str());
+        for (const auto& r : c["bounds"]["requests"].asArray()) QVERIFY(r["reservation_micros"].isNull() && r["input_tokens"].asInt() > 0);
+    }
+    const QString text = QString::fromStdString(d.dump()).toLower();
+    for (const char* word : {"charged", "charges", "billed"}) QVERIFY2(!text.contains(QLatin1String(word)), word);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_dry_compare, TestRealValidationDryCompare)
