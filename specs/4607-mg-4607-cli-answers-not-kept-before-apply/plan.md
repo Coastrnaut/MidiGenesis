@@ -1,113 +1,67 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Claude Code answers are not kept before Apply
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Stop writing Claude Code answers and raw streams as plain files. With transcripts off the answer lives only in memory (the call record
+keeps its hash), and the checked musical result is stored before display. With transcripts on the redacted answer goes only to the
+encrypted MG-491 workspace store. Flip the tests that pin the old files; change the consent and window sentences after the owner's yes.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20; Qt 6 in src/qt and src/gui; the MG-491 store is Qt-free (src/workspace)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: `keepExchangeTranscript` (include/midigenesis/workspace/transcripts.h:133) with the DPAPI cipher
+(include/midigenesis/qt/transcript_cipher.h); the song's transcript setting (`TranscriptSettings.enabled`,
+include/midigenesis/workspace/transcripts.h:41-44), which `keepExchangeTranscript` checks itself (reader T1R, 2026-12-24: not the
+provider studio's `transcriptRetentionDays`, which belongs to the MG-179 files)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; files no longer written under `<data>/projects/<id>/replies/`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: Qt Test offscreen with the stand-in Claude Code program (tests/gui/test_verb_reply_kept.cpp, test_ai_verbs_gui.cpp)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Constraints**: no `claude` process; no network; no automatic resend; music never lost (Round 3 rule)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Scale/Scope**: about 4 source files, 3-6 test files, 2 pages
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+## Where the change goes (read at the copy's commit)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+- `src/qt/cli_studio_route.cpp:821-822`: drop the `keepNewCallFile(... ".txt" ...)` write of every complete answer; keep the hash in the
+  call record (already `replySha`, :819).
+- `src/qt/cli_studio_route.cpp:99-108` (`keepCliReplyAndStream`, MG-4067): no answer file and no stream file; the record keeps
+  `reply_kept` as "memory" (in-window only) and the hash.
+- `src/gui/cli_verb_transport.cpp:115-124`: `replyFile` stays empty; the panel's place sentence falls to its "only in this window" form
+  (src/gui/ai_verb_panel.cpp:382-384).
+- Transcripts on: after the call record is written, store the redacted answer with `keepExchangeTranscript` and the DPAPI cipher for the
+  call's audit row; on failure, nothing is stored and the panel says so.
+- Texts: consent sentence of MG-4398 (find its owner-approved string where the consent text is built) and
+  src/gui/ai_new_song_window.cpp:44, both after the owner's yes (FR-007).
+- Tests: tests/gui/test_verb_reply_kept.cpp:962-976 and the other tests that list `answers()` or `replies/` flip their expectation
+  (FR-009); each is named in the commit message.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+## Finding for the lead (not in this feature's scope)
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+- The studio's own transcript store (src/qt/transcripts.cpp, MG-179) writes JSON with no cipher ("Encryption is added by MG-180",
+  include/midigenesis/qt/transcripts.h:5), while the summary says "encrypted raw transcripts" (privacy_summary.cpp:89). This plan uses
+  the MG-491 store, which is encrypted. The mismatch of the MG-179 store and its sentence needs its own id.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- II Offline core: the MG-491 store is Qt-free; the cipher stays in mg_qtsupport. Pass.
+- Studio 2.0 rules: musical results are stored before display; raw transcripts opt-in, encrypted, excluded from archives; no automatic
+  resend. Pass.
+- VII Privacy: repairs a broken promise; owner text gate on FR-007. Pass with the owner gate.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/qt/cli_studio_route.cpp          # no answer or stream files; transcripts-on path
+src/gui/cli_verb_transport.cpp       # replyFile empty
+src/gui/ai_new_song_window.cpp       # window sentence (owner text)
+tests/gui/test_verb_reply_kept.cpp   # expectations flip; new no-file test
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Reverses MG-3588 FR-016, MG-4067 and the MG-4398 sentence (named in the spec for the owner).

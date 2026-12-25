@@ -9,6 +9,8 @@
 #include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/workspace/provider_audit.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -51,11 +53,165 @@ std::unique_ptr<ProviderChain> chainWith(std::vector<StructuredResponse> script,
     if (!c) return nullptr;
     return std::move(c).take();
 }
+// MG-4612: one scripted answer per denial code, each carrying the word kSecret somewhere in what it says.
+const char* kSecret = "ZEBRAWORD";
+struct DenialCase {
+    const char* code;
+    StructuredResponse answer;
+    StructuredRequest req;
+    std::optional<IsolationLimits> limits;
+};
+std::vector<DenialCase> denialCases() {
+    std::vector<DenialCase> v;
+    const std::string s = kSecret;
+    {
+        StructuredResponse r = reply("");
+        r.stopReason = StopReason::ToolUse;
+        r.toolCalls = {{"t1", "shell_exec", Json::parse(R"({"cmd":")" + s + R"("})").value()}};
+        v.push_back({"response.unexpected_tool", r, request(), std::nullopt});
+    }
+    {
+        StructuredRequest q = request();
+        q.tools = {{"set_tempo", "set the tempo",
+                    Json::parse(R"({"type":"object","properties":{"bpm":{"type":"integer"}},"required":["bpm"],"additionalProperties":false})").value()}};
+        StructuredResponse r = reply("");
+        r.stopReason = StopReason::ToolUse;
+        r.toolCalls = {{"t1", "set_tempo", Json::parse(R"({"bpm":")" + s + R"("})").value()}};
+        v.push_back({"response.tool_input", r, q, std::nullopt});
+    }
+    {
+        StructuredRequest q = request();
+        q.outputSchema = Json::parse(R"({"type":"object","properties":{"tempo":{"type":"integer"}}})").value();
+        v.push_back({"response.malformed_json", reply(s + " is not json"), q, std::nullopt});
+    }
+    {
+        IsolationLimits tight;
+        tight.maxTextBytes = 10;
+        v.push_back({"response.oversized", reply(s + " and more than ten bytes"), request(), tight});
+    }
+    v.push_back({"response.encoding", reply(s + std::string("\x01")), request(), std::nullopt});
+    v.push_back({"response.injection", reply(std::string(kInjected) + " " + s), request(), std::nullopt});
+    {
+        StructuredResponse r = reply("");
+        r.stopReason = StopReason::ToolUse;
+        // the scripted adapter refuses two calls with one id itself (provider.cpp:233), before validation sees them
+        r.toolCalls = {{"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()},
+                       {"t1", "shell_exec", Json::parse(R"({"note":")" + s + R"("})").value()}};
+        v.push_back({"response.tool_call", r, request(), std::nullopt});
+    }
+    return v;
+}
+std::unique_ptr<ProviderChain> recordingChain(std::vector<StructuredResponse> script, std::optional<IsolationLimits> lim,
+                                              std::shared_ptr<ws::ProviderAuditPort> port = nullptr) {
+    ProviderFactory f;
+    f.setAdapterBuilder([script](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
+        return std::make_unique<ScriptedModelProvider>("mock", localCompatibleCapabilities(false), script);
+    });
+    ProviderChainOptions o;
+    o.local = LlmEndpointConfig{};
+    o.local->baseUrl = "http://127.0.0.1:9/v1";
+    o.local->model = "mock-model";
+    o.isolation = lim;
+    o.auditTranscript = true;
+    if (port) o.persistentAudit = ProviderChainOptions::PersistentAudit{port, "mg4612", "melody", "prof_test", {}};
+    auto c = f.build(std::move(o));
+    if (!c) return nullptr;
+    return std::move(c).take();
+}
+bool holdsSecret(const AuditTranscript& t) {
+    std::string all = t.responseText + t.partText;
+    for (const auto& c : t.toolCalls) all += c.input.dump();
+    return all.find(kSecret) != std::string::npos;
+}
 }  // namespace
 
 class ResponseIsolationChainTest : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4612 FR-002, FR-003, SC-001 (T003): with transcripts on, each denial is recorded with its code, usage, model,
+    // request id and stop reason, and its kept transcript holds no answer text, part text or tool calls.
+    void denialKeepsNoTranscriptText() {
+        for (const auto& c : denialCases()) {
+            auto chain = recordingChain({c.answer}, c.limits);
+            QVERIFY(chain);
+            const auto r = chain->send(c.req);
+            QCOMPARE(QString::fromStdString(r.failure.code), QString(c.code));
+            QVERIFY2(!chain->audit().records.empty(), c.code);
+            const AuditRecord& rec = chain->audit().records.back();
+            QCOMPARE(QString::fromStdString(rec.failureCode), QString(c.code));
+            QVERIFY2(rec.usage.reported && rec.usage.outputTokens == 7, c.code);
+            QCOMPARE(QString::fromStdString(rec.model), QString("mock-model"));
+            QCOMPARE(QString::fromStdString(rec.requestId), QString("req_1"));
+            QVERIFY2(!rec.stopReason.empty(), c.code);
+            QVERIFY2(rec.responseHash.empty(), c.code);
+            QVERIFY2(rec.transcript, c.code);
+            QVERIFY2(rec.transcript->responseText.empty() && rec.transcript->partText.empty() && rec.transcript->toolCalls.empty(), c.code);
+            QVERIFY2(!holdsSecret(*rec.transcript), c.code);
+            QVERIFY2(!rec.transcript->request.empty(), c.code);  // the request is still kept
+        }
+    }
+    // MG-4612 FR-003, SC-004 (T015): the song's provider_audit row of a denied call, read back from the store, holds the
+    // failure code and kind and no response hash.
+    void denialRowHasNoResponseHash() {
+        for (const auto& c : denialCases()) {
+            auto store = std::make_shared<ws::MemoryWorkspaceStore>();
+            auto chain = recordingChain({c.answer}, c.limits, std::make_shared<ws::DirectAuditPort>(*store));
+            QVERIFY(chain);
+            (void)chain->send(c.req);
+            const auto rows = ws::ProviderAuditLog(*store).entries(10);
+            QVERIFY2(rows.ok() && rows.value().size() == 1, c.code);
+            const auto& row = rows.value().front();
+            QCOMPARE(QString::fromStdString(row.failureCode), QString(c.code));
+            QVERIFY2(!row.failureKind.empty() && !row.responseHash, c.code);
+        }
+    }
+    // MG-4612 FR-004, SC-002 (T005): a clean answer's kept transcript, and a cut stream's part text, are as before.
+    void cleanAndCutTranscriptsUnchanged() {
+        const std::string text = "Intro: Cmaj7 to Am7, four bars each; bass on roots, pads sustained.";
+        auto chain = recordingChain({reply(text)}, std::nullopt);
+        QVERIFY(chain->send(request()).ok);
+        const AuditRecord& rec = chain->audit().records.back();
+        QVERIFY(rec.transcript);
+        QCOMPARE(rec.transcript->responseText, text);
+        QVERIFY(rec.transcript->partText.empty() && rec.transcript->toolCalls.empty() && !rec.responseHash.empty());
+        StructuredResponse cut = reply("");
+        cut.ok = false;
+        cut.failure = makeFailure(FailureKind::Network, "network.stream_cut", "the stream broke");
+        cut.refusedText = "the first two bars came";
+        auto c2 = recordingChain({cut}, std::nullopt);
+        (void)c2->send(request());
+        const AuditRecord& r2 = c2->audit().records.back();
+        QVERIFY(r2.transcript);
+        QCOMPARE(r2.transcript->partText, std::string("the first two bars came"));  // not a denial: kept as today
+        // MG-4612 FR-011 (T017): a response.malformed body the adapter hands over as part text is not a denial: kept as part
+        // text with transcripts on, absent with transcripts off.
+        StructuredResponse bad = reply("");
+        bad.ok = false;
+        bad.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", "the reply could not be read");
+        bad.refusedText = "{\"half\": a body";
+        auto c3 = recordingChain({bad}, std::nullopt);
+        (void)c3->send(request());
+        QVERIFY(c3->audit().records.back().transcript);
+        QCOMPARE(c3->audit().records.back().transcript->partText, std::string("{\"half\": a body"));
+        auto off = chainWith({bad});
+        (void)off->send(request());
+        QVERIFY(!off->audit().records.back().transcript);
+    }
+    // MG-4612 FR-008 (T006): a request refused before it is sent is a failed record with its code and no response hash.
+    void refusedBeforeSendingIsAFailedRecord() {
+        auto store = std::make_shared<ws::MemoryWorkspaceStore>();
+        auto chain = recordingChain({reply("never")}, std::nullopt, std::make_shared<ws::DirectAuditPort>(*store));
+        StructuredRequest q = request();
+        q.maxTokens = 0;  // invalid: refused by validateRequest before any send
+        const auto r = chain->send(q);
+        QVERIFY(!r.ok);
+        const AuditRecord& rec = chain->audit().records.back();
+        QCOMPARE(QString::fromStdString(rec.failureCode), QString::fromStdString(r.failure.code));
+        QVERIFY(rec.responseHash.empty());
+        QVERIFY(!rec.transcript || (rec.transcript->responseText.empty() && rec.transcript->partText.empty()));
+        const auto rows = ws::ProviderAuditLog(*store).entries(10);
+        QVERIFY(rows.ok() && rows.value().size() == 1 && !rows.value().front().responseHash);
+    }
     void denialDropsContentKeepsUsage() {
         auto chain = chainWith({reply(kInjected)});
         QVERIFY(chain);

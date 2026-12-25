@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The AI verbs send what the privacy summary says
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `spec/t1-privacy-b` | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/4596-mg-4596-ai-verbs-send-what-summary-says/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Make the request text of every AI verb honour Share title and Share track names, at the one place where the text is built, so the
+preview, the consent hash, the call record and both routes (Claude API and Claude Code) see the same withheld text; map role names in
+the reply back to the song's tracks; change the summary's `score_context` statement and the pages to say the song's notes are sent.
+FR-003 (text sent to an AI) and FR-005 (shown text) wait for the owner's yes before implement.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on Linux and macOS CI)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: Qt 6 only in src/gui and src/qt; the verb text builder (src/ai/verbs.cpp) and the privacy code
+(src/ai/consent/) are in Qt-free code
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none new; the call record keeps the outbound text as sent (FR-009)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; Qt Test for the two routes offscreen (`QT_QPA_PLATFORM=offscreen`), stand-in providers only
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64, macOS arm64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop application with Qt-free core
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: renaming adds one pass over the request text (at most the turn limit in bytes); no measurable change
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no network in tests; no `claude` process; the request text stays byte-identical between preview, hash and send
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+**Scale/Scope**: about 4 source files, 2 pages, 2 test files
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+## Where the change goes (read at the copy's commit)
+
+- Text builder: `src/ai/verbs.cpp` builds the request text (`mglOrNotes` :511-518, song block :621-631, whole text :705-716) from
+  `VerbInput` (include/midigenesis/ai/verbs.h:61-63). The builder gets the person's privacy policy (shareTitle, shareTrackNames) in
+  `VerbInput` and, when they are off, writes `(title withheld)` for the title and role names for the tracks in the song text, the locks
+  text (:501), the maps (:483), the scope and the critique. In the chart form (:618-624) the chart text's title line and lane `name=`
+  values are renamed too (include/midigenesis/mgl/chart.h:258, :229); its comments are left as typed (spec Clarifications).
+- Role names: reuse `songTrackAliases` / `effectiveTrackAliases` (include/midigenesis/ai/privacy.h:77-80), the same aliases the
+  contextual actions use (MG-611, src/orchestration/contextual_actions.cpp:787), so the names match the rest of the product.
+- Reply: `checkVerbReply` (verbs.h:185) maps role names back to the base song's tracks before it compares and applies; a name it does
+  not know stays refused as today.
+- Why not in the routes: both routes send `request.text` byte for byte (src/gui/cli_verb_transport.cpp:64-65,
+  src/gui/ai_verb_transport.h:94, api route preview at src/gui/api_verb_transport.cpp:91) and the rights check hashes it
+  (`textSha256`); renaming later would make the preview and the hash differ from what is sent.
+- Summary: `src/ai/consent/privacy_summary.cpp:52-55` `score_context` statement gets the FR-005 sentence (owner's yes first).
+- Pages: docs/guides/ai-composer.md (around :1195-1197 and :1438-1443) and docs/guides/privacy-security.md (around :842).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: no change. Pass.
+- II Offline, deterministic core: the change is in Qt-free code, deterministic, no network. Pass.
+- III Safe optional integrations: no new provider, no fallback, no switch. Pass.
+- V Proportionate verification: one route test per route plus a planted fault (SC-003). Pass.
+- VI No unsupported claims: the summary becomes true of the text sent. Pass.
+- VII Privacy: this feature repairs a privacy promise; text sent to an AI changes only after the owner's yes (CLAUDE.md rule). Pass
+  with the owner gate.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/4596-mg-4596-ai-verbs-send-what-summary-says/
+  spec.md  plan.md  research.md  quickstart.md  tasks.md  checklists/
+src/ai/verbs.cpp                      # text builder, reply mapping
+include/midigenesis/ai/verbs.h        # policy in VerbInput
+src/ai/consent/privacy_summary.cpp    # score_context statement (FR-005)
+src/gui/ai_verb_panel.cpp             # passes the person's policy into VerbInput (both routes)
+tests/unit/test_privacy.cpp           # summary statements
+tests/gui/test_api_verb_route.cpp     # API route outbound text
+tests/gui/test_ai_verbs_gui.cpp       # Claude Code route outbound text (stand-in CLI)
+docs/guides/ai-composer.md, docs/guides/privacy-security.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: change the one text builder; no new header outside the ai area (group brief rule 7, wide headers).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

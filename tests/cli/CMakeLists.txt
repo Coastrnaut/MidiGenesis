@@ -2283,6 +2283,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     add_test(NAME backlog.mg_4128.ac02_command_line_names_provider COMMAND mg_qt_tests mg4128_song_provider_cli)
     set_tests_properties(backlog.mg_4128.ac02_command_line_names_provider PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4608: restore counts only the transcripts that cannot be opened here (this platform's cipher passed to the report)
+    mg_test_program(mg_qt_tests mg4608_restore_cipher cli/ws_provider/test_mg4608_restore_cipher.cpp)
+    target_link_libraries(mg4608_restore_cipher PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4608_restore_cipher PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4608_restore_cipher)
+    add_test(NAME backlog.mg_4608.restore_counts_protected COMMAND mg_qt_tests mg4608_restore_cipher)
+    set_tests_properties(backlog.mg_4608.restore_counts_protected PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-4050: validate, health and the write guard report damage in the history graph (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)

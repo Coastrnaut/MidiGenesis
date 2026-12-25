@@ -48,6 +48,7 @@ public:
                 bad.stopReasonRaw = r.stopReasonRaw;
                 bad.recordedExchange = r.recordedExchange;
                 bad.refusedText = std::move(r.text);
+                bad.isolationDenied = true;  // MG-4612: the record layers keep no part of it
                 return bad;
             }
         }
@@ -462,6 +463,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->sendReport_ = sendReport_;
     push(std::move(privacyLayer), "privacy");
     push(std::make_unique<PrivateGateProvider>(*cur), "private_gate");  // MG-4338: before consent, cost and network
+    // MG-4612: validation sits inside the record layers (persistent audit and audit), so a denied answer is recorded as the denial
+    // and no kept transcript holds its text; the budget and every other layer stay below it.
+    push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     if (o.persistentAudit) {
         chain->auditPort_ = o.persistentAudit->port;
         mg::ws::PersistentAuditProvider::AttemptSource attempts;
@@ -498,7 +502,6 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     }
     chain->audit_->declaredTemperature = o.local ? std::optional<double>(o.local->temperature) : std::nullopt;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
-    push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;
     chain->layers_.assign(inner.rbegin(), inner.rend());
 
