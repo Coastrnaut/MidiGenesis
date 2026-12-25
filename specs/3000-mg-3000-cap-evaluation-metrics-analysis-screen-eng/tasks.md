@@ -21,7 +21,7 @@ The test builds the correct report, applies each fault to a copy of its JSON, an
 
 - [x] T002 (build-2.log rc 0; test-a1.log analysis.song_context_* passed) In new `src/analysis/song_context.cpp` (globbed by src/CMakeLists.txt, no CMake edit), compute the song length in bars per FR-010: bar index of `max(last note end, last section end) - 1` via `TimeMap::tickToBar`, plus 1; 0 when there is neither
 - [x] T003 (test-a1.log, four tests registered and passed) Register the test program in `tests/analysis/CMakeLists.txt`: `mg_test_program(mg_core_tests song_context_check ...)`, link mg_core, `mg_apply_flags`, and the four entries `analysis.song_context_accents|keys|metres|planted` with `PASS_REGULAR_EXPRESSION "song_context_check <case>: OK"` and `TIMEOUT 300` (pattern lines 3-10)
-- [ ] T004 Add one reviewed entry (id MG-3000, program song_context_check, reason "planted songs with known counts; prints OK only after every check") to `tests/r6/end_user_paths/honesty-reasons.json`
+- [x] T004 (test-final3.log: governance.r6_test_honesty passed with entry g15-song-context-mg3000, a name pattern, since mg_core_tests already has the test-runners entry) Add one reviewed entry (id MG-3000, program song_context_check, reason "planted songs with known counts; prints OK only after every check") to `tests/r6/end_user_paths/honesty-reasons.json`
 
 ## Phase 3: User Story 1 - accents per role (P1)
 

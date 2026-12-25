@@ -35,6 +35,5 @@ TEST   cli.studio_melody_motifs_details (gate tier), runs the binary
 ```
 Planted faults (MidiGenesis-tmp/spec-handover): planted-mg3004-transposed-relatives-dropped.patch,
 planted-mg3004-chosen-start-ignored.patch, planted-mg3004-static-never-flagged.patch.
-Open: T003 (a per-program honesty entry) is not needed: the honesty list keys on executables and mg_core_tests is
-covered; the user-path script has its own entry (g15-motif-details-mg3004). T015 interface index regenerated in the
-lists commit. checklists/details.md CHK018 still names the old cap 32 (left for the checklist reader).
+T003: the honesty entry g15-motif-details-check-mg3004 (a name pattern; mg_core_tests keeps its test-runners entry);
+the user-path script has its own entry (g15-motif-details-mg3004). T015 interface index regenerated in the lists commit. checklists/details.md CHK018 still names the old cap 32 (left for the checklist reader).
