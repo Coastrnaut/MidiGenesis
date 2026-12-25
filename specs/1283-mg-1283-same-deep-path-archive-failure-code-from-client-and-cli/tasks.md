@@ -31,8 +31,8 @@ Needs MG-1282 (code and message). T002 -> T003 -> T004 -> T005; T001 can be writ
 
 ## Phase 6: Convergence
 
-- [ ] T007 Show the MG-752 client/CLI parity suite passing in the gate, or record that SC-003 is met by the CI full run only, per SC-003 (partial)
+- [X] T007 Show the MG-752 client/CLI parity suite passing in the gate, or record that SC-003 is met by the CI full run only, per SC-003 (partial) (2026-12-25: SC-003 is met by the CI full run only. windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's: success, cli.r6_studio_client_cli_parity Passed; it passed again in run 51773044665 at c7c7887b3e)
 
 ## Gate 4c review (2026-12-25)
 
-- T007 open: cli.r6_studio_client_cli_parity carries the full label and is not in gate 4c test-product.log, and no CI full-run log is cited, so SC-003 is not shown by a gate.
+- T007: cli.r6_studio_client_cli_parity carries the full label and is not in gate 4c test-product.log, so a gate does not show SC-003; the CI full run does (see T007).
