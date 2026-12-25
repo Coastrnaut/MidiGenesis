@@ -11,5 +11,5 @@ int main(int argc, char** argv) {
     // MG-4742: the consented paid runs. This program does not turn the live-call guard on by itself; a given value holds.
     mg::test::prepareHeadlessStart(argc, argv, mg::test::LiveCalls::AsGiven);
     QCoreApplication app(argc, argv);
-    return mgrv::run(app.arguments());
+    return mgrv::runPaidClient(app.arguments());
 }

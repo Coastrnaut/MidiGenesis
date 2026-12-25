@@ -15,6 +15,11 @@
   `test_ai_account`, `test_real_validation_connect`, `governance.r6_multikey_redaction`, `qt.r7_credential_store` and the
   `cli` key tests all use it. Only `test_provider_panel` used `MidiGenesis/test-mg172-<random>`. Real names continue after
   `MidiGenesis/` with `claude-api-key` or `compatible-token/`, so none can match.
+- **Tests that write to the real Windows store under made-up test names** (reported by another build agent and traced here):
+  `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_keys_import`, `backlog.mg_4535.ac02` (all
+  `tests/cli/studio/keys/keys_cli_check.cpp`, prefix `MidiGenesis/test/keys-<random>/ring/`) and `test_ai_account`
+  (`MidiGenesis/test/mg591-<random>`). The guard allows them, because each name is a test target; it refuses the same calls
+  for any other name. A killed run can leave a made-up key behind.
 - **Alternatives considered**: also accepting `MidiGenesis/test-` (wider for one test); a list of real names to refuse (a new
   secret would be unprotected until someone adds it).
 

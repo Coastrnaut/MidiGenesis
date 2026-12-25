@@ -135,7 +135,8 @@ A test that removes or changes the variable through the second list of settings 
 
 - **FR-009**: The tool loop that starts the Claude Code program (`tests/tools/cli_bridge/cli_tool_loop.cpp`) MUST refuse a program that
   is not a marked stand-in, also when the variable is absent. The one exception MUST be asked for by its caller: `mg_real_run` with
-  `--backend cli` and without `--mock yes`. The variable at `1` still refuses there.
+  `--backend cli` and without `--mock yes`. The variable at `1` still refuses there. A check MUST fail when any other test source uses
+  the exception, and the same commands driven inside a test runner MUST NOT have it.
 - **FR-010**: `mg_real_run` MUST keep the variable as given; it does not turn the guard on or off.
 
 ## Success Criteria *(mandatory)*
