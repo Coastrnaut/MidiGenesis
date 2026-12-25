@@ -31,6 +31,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/offline_watch.h"
@@ -86,12 +87,7 @@ JsonArray recordFlags(const std::vector<std::string>& args) {
 
 bool appendLine(const QString& file, const std::string& line) {
     QDir().mkpath(QFileInfo(file).absolutePath());
-    QFile f(file);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
-    const QByteArray b = QByteArray::fromStdString(line + "\n");
-    const bool ok = f.write(b) == b.size() && f.flush();
-    f.close();
-    return ok;
+    return appendRecordLine(toPath(file), line).ok();  // MG-4774: locked, and never glued to a cut-off line
 }
 
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never

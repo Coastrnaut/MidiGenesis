@@ -10,6 +10,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/workspace/experiment_io.h"
 
 namespace mg::rev {
@@ -244,19 +245,6 @@ Result<Json> RevisionStore::recordCorrection(const Correction& c) {
     auto r = revision(c.revision);
     if (!r.ok() || r.value().title != c.title || r.value().status != "verified" || !pairOnDisk(r.value().pair))
         return Error{"revision.correction_unverified", "the restored result is not a verified revision of this title"};
-    auto held = corrections(c.title);
-    if (!held.ok()) return held.error();
-    if (!held.value().empty()) {  // one correction per title (FR-4)
-        const Json& e = held.value().front();
-        if (e["revision"].asString() == c.revision && e["verdict_sha256"].asString() == c.verdictSha256) {
-            Json out = Json::object();
-            out["already"] = true;
-            out["correction"] = e;
-            return out;
-        }
-        return Error{"revision.correction_held", "title " + c.title + " already has a correction for revision " +
-                                                     e["revision"].asString()};
-    }
     Json e = Json::object();
     e["schema"] = "mg.revision.correction/1";
     e["title"] = c.title;
@@ -266,10 +254,23 @@ Result<Json> RevisionStore::recordCorrection(const Correction& c) {
     e["reason"] = c.reason;
     std::error_code ec;
     fs::create_directories(root_ / "corrections", ec);
-    auto a = platform::appendDurable(root_ / "corrections" / (c.title + ".jsonl"), e.dump() + "\n");
+    bool already = false;
+    // One correction per title (FR-4). MG-4774: checked under the lock that also covers the line.
+    auto a = appendRecordLine(root_ / "corrections" / (c.title + ".jsonl"), [&]() -> Result<std::string> {
+        auto held = corrections(c.title);
+        if (!held.ok()) return held.error();
+        if (held.value().empty()) return e.dump();
+        const Json first = held.value().front();
+        if (first["revision"].asString() != c.revision || first["verdict_sha256"].asString() != c.verdictSha256)
+            return Error{"revision.correction_held", "title " + c.title + " already has a correction for revision " +
+                                                         first["revision"].asString()};
+        already = true;
+        e = first;
+        return std::string();  // nothing to add
+    });
     if (!a.ok()) return a.error();
     Json out = Json::object();
-    out["already"] = false;
+    out["already"] = already;
     out["correction"] = e;
     return out;
 }
@@ -277,7 +278,8 @@ Result<Json> RevisionStore::recordCorrection(const Correction& c) {
 Status RevisionStore::appendJournal(const std::string& title, const Json& entry) {
     std::error_code ec;
     fs::create_directories(root_ / "journal", ec);
-    return platform::appendDurable(root_ / "journal" / (title + ".jsonl"), entry.dump() + "\n");
+    auto a = appendRecordLine(root_ / "journal" / (title + ".jsonl"), entry.dump());  // MG-4774
+    return a.ok() ? okStatus() : Status(a.error());
 }
 
 Status RevisionStore::writePointer(const Pointer& p) { return writeJson(root_ / "pointers" / (p.title + ".json"), pointerJson(p)); }

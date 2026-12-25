@@ -3,7 +3,6 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QFile>
 #include <QMetaObject>
 #include <QThread>
 
@@ -12,6 +11,7 @@
 #include "cli_send_preview.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -174,11 +174,7 @@ void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     j["scope_leak"] = o.code == "regen.outside_scope";
     const QString folder = qt::CliStudioRoute::providerFolder(projectDir());
     QDir().mkpath(folder);
-    QFile f(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")));
-    if (f.open(QIODevice::Append)) {
-        const std::string line = j.dump() + "\n";
-        f.write(line.data(), static_cast<qint64>(line.size()));
-    }
+    (void)appendRecordLine(std::filesystem::path(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")).toStdWString()), j.dump());  // MG-4774
 }
 
 void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
