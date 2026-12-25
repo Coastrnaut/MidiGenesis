@@ -15,6 +15,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/service.h"
 
@@ -124,7 +125,8 @@ Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, c
                 req.branch = into;
                 req.baseToken = head->token.str();
                 req.proposed = env;
-                req.kind = ChangeKind::ManualEdit;
+                // A version that set or cleared a lock is carried as a lock change, as it was made.
+                req.kind = lockDelta(head->envelope.score, env.score).changed() ? ChangeKind::LockChange : ChangeKind::ManualEdit;
                 req.reason = "Salvaged version #" + std::to_string(r.sequence) + " (" + r.id.str() + ")";
                 auto c = dst->commit(req, actor);
                 if (!c.ok()) return c.error();

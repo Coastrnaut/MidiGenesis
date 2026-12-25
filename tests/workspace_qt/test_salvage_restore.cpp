@@ -221,7 +221,7 @@ private slots:
         // Every version damaged: nothing intact, nothing made.
         const QString all = tmp_.filePath(QStringLiteral("all/song.db"));
         QVERIFY(QDir().mkpath(tmp_.filePath(QStringLiteral("all"))));
-        QVERIFY(QFile::copy(damaged_, all));
+        QVERIFY(QFile::copy(tmp_.filePath(QStringLiteral("song/song.db")), all));  // the undamaged song: flip each version once
         std::vector<std::string> hashes;
         {
             QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg1641_list"));
