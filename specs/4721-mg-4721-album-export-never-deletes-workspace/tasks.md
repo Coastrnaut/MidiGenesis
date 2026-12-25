@@ -10,14 +10,14 @@ current code before the fix.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge current main into the feature branch and confirm the line references of research.md still hold in src/cli_ws/ws_cli.cpp (681-695, 754, 1214-1217, 1402, 946, 2003-2010, 2257-2288) and src/cli/studio/studio_listen.cpp (586-587, 669); record any drift in research.md
+- [x] T001 Merge current main into the feature branch and confirm the line references of research.md still hold in src/cli_ws/ws_cli.cpp (681-695, 754, 1214-1217, 1402, 946, 2003-2010, 2257-2288) and src/cli/studio/studio_listen.cpp (586-587, 669); record any drift in research.md
 - [x] T002 Review and tick every item of checklists/requirements.md and checklists/data-loss.md against spec.md, plan.md and contracts/; fix the spec or plan for any item that fails (done in the outside spec review 2026-12-25: 0 open boxes; CLAUDE.md "Review checklists before implement")
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add `mg::overlapsDir(a, b)` (true when a is b, a lies inside b, or b lies inside a; links resolved as `isInsideDir`; case rule Insensitive on Windows, else `caseRuleAt` with an unreadable answer counted as Insensitive) in include/midigenesis/core/paths.h, header-only, std::filesystem only (research.md R1, FR-002, FR-011)
-- [ ] T004 [P] Add unit cases for `overlapsDir` (equal, inside, holds, sibling with a shared prefix such as `ws` vs `ws2`, trailing separator, other case on Windows) in tests/core/util/file_io_check.cpp next to its existing `isInsideDir` cases (tests/reliability/paths/rel_paths.cpp also covers the helper)
-- [ ] T005 Add a helper that lists every file under a folder with its SHA-256 (use `mgh::sha256File`, as at line 460) in tests/scripts/album_cli_check.cpp; every planted case below records the workspace (and, for refusals, the target) before and after with it (FR-009)
+- [x] T003 Add `mg::overlapsDir(a, b)` (true when a is b, a lies inside b, or b lies inside a; links resolved as `isInsideDir`; case rule Insensitive on Windows, else `caseRuleAt` with an unreadable answer counted as Insensitive) in include/midigenesis/core/paths.h, header-only, std::filesystem only (research.md R1, FR-002, FR-011)
+- [x] T004 [P] Add unit cases for `overlapsDir` (equal, inside, holds, sibling with a shared prefix such as `ws` vs `ws2`, trailing separator, other case on Windows) in tests/core/util/file_io_check.cpp next to its existing `isInsideDir` cases (tests/reliability/paths/rel_paths.cpp also covers the helper)
+- [x] T005 Add a helper that lists every file under a folder with its SHA-256 (use `mgh::sha256File`, as at line 460) in tests/scripts/album_cli_check.cpp; every planted case below records the workspace (and, for refusals, the target) before and after with it (FR-009)
 
 ## Phase 3: User Story 1 - An album export never deletes the workspace (P1) MVP
 
@@ -26,20 +26,20 @@ current code before the fix.
 
 ### Tests (write first; they must fail on current code)
 
-- [ ] T006 [US1] Add ALB-047 (`album export DIR --out <parent of DIR> --overwrite`: refused `ws.cli.inside_workspace`, file list and hashes under the parent unchanged) in tests/scripts/album_cli_check.cpp; run it against a copy of the workspace placed in its own parent folder under the test's work folder
-- [ ] T007 [US1] Add ALB-048 (link or junction to the parent of DIR; skipped with a printed reason when links cannot be made) in tests/scripts/album_cli_check.cpp
-- [ ] T008 [US1] Add ALB-049 and ALB-050 (DIR and its parent with other letter case) in tests/scripts/album_cli_check.cpp, deciding the expectation from the drive, not the platform name (research R6): when the other spelling names the same folder (`fs::exists` and `fs::equivalent`), require `ws.cli.inside_workspace` and nothing changed; otherwise require every file under DIR unchanged and nothing written inside DIR, remove any new differently cased folder the export made, and print "case rule checked: sensitive"
-- [ ] T009 [US1] Add ALB-053 (`export DIR --out <parent of DIR>/x.mid` still writes the file) and ALB-054 (a workspace copy inside a folder named `holder.mid`; `export DIR --out <holder.mid> --overwrite` refused `ws.cli.inside_workspace`, unchanged; the `.mid` name is needed because an extensionless target is refused as `ws.cli.usage` first, ws_cli.cpp:729-734) in tests/scripts/album_cli_check.cpp
-- [ ] T010 [US1] Add ALB-056 (FR-006, FR-009 d): a workspace copy inside a folder `holder`; `candidate export DIR --id any --out holder --overwrite` refused `ws.cli.inside_workspace` before the store is opened (no kept candidate needed), holder and the workspace unchanged, in tests/scripts/album_cli_check.cpp
-- [ ] T011 [US1] Add ALB-058 (FR-012, FR-009 f): `album export DIR --out <link or junction to a folder outside DIR> --overwrite` refused `ws.cli.exists` with the owner-wording link text, the link, the folder it points to and the workspace unchanged; printed skip where links cannot be made, in tests/scripts/album_cli_check.cpp
-- [ ] T012 [US1] Build and run `workspace.album_cli`; record in the converge notes that ALB-047, ALB-054, ALB-056 and ALB-058 fail on the unfixed code (expected: the holder or the link is accepted)
+- [x] T006 [US1] Add ALB-047 (`album export DIR --out <parent of DIR> --overwrite`: refused `ws.cli.inside_workspace`, file list and hashes under the parent unchanged) in tests/scripts/album_cli_check.cpp; run it against a copy of the workspace placed in its own parent folder under the test's work folder
+- [x] T007 [US1] Add ALB-048 (link or junction to the parent of DIR; skipped with a printed reason when links cannot be made) in tests/scripts/album_cli_check.cpp
+- [x] T008 [US1] Add ALB-049 and ALB-050 (DIR and its parent with other letter case) in tests/scripts/album_cli_check.cpp, deciding the expectation from the drive, not the platform name (research R6): when the other spelling names the same folder (`fs::exists` and `fs::equivalent`), require `ws.cli.inside_workspace` and nothing changed; otherwise require every file under DIR unchanged and nothing written inside DIR, remove any new differently cased folder the export made, and print "case rule checked: sensitive"
+- [x] T009 [US1] Add ALB-053 (`export DIR --out <parent of DIR>/x.mid` still writes the file) and ALB-054 (a workspace copy inside a folder named `holder.mid`; `export DIR --out <holder.mid> --overwrite` refused `ws.cli.inside_workspace`, unchanged; the `.mid` name is needed because an extensionless target is refused as `ws.cli.usage` first, ws_cli.cpp:729-734) in tests/scripts/album_cli_check.cpp
+- [x] T010 [US1] Add ALB-056 (FR-006, FR-009 d): a workspace copy inside a folder `holder`; `candidate export DIR --id any --out holder --overwrite` refused `ws.cli.inside_workspace` before the store is opened (no kept candidate needed), holder and the workspace unchanged, in tests/scripts/album_cli_check.cpp
+- [x] T011 [US1] Add ALB-058 (FR-012, FR-009 f): `album export DIR --out <link or junction to a folder outside DIR> --overwrite` refused `ws.cli.exists` with the owner-wording link text, the link, the folder it points to and the workspace unchanged; printed skip where links cannot be made, in tests/scripts/album_cli_check.cpp
+- [x] T012 [US1] Build and run `workspace.album_cli`; record in the converge notes that ALB-047, ALB-054, ALB-056 and ALB-058 fail on the unfixed code (expected: the holder or the link is accepted)
 
 ### Implementation
 
-- [ ] T013 [US1] Replace the local `insideDir` in src/cli_ws/ws_cli.cpp (681-695) with calls to `mg::overlapsDir` at the album export check (2003), song export (754) and candidate export (1402); keep one-way `isInsideDir` with the same case rule for `sameOrInside` (1214-1217) and restore (946) (research R1: import and restore never replace a folder)
-- [ ] T014 [US1] Add the "holds the workspace" refusal texts (owner wording, contracts/album-export-target.md) with code `ws.cli.inside_workspace` and the existing exit status in src/cli_ws/ws_cli.cpp
-- [ ] T015 [US1] In the album export target checks of src/cli_ws/ws_cli.cpp (2003-2010), refuse with `--overwrite` a target that is a symbolic link or a junction (`fs::symlink_status`, or a Windows junction reparse point) with `ws.cli.exists` and the owner-wording link text, before the session is opened (FR-012, research R5b)
-- [ ] T016 [US1] Run `workspace.album_cli`: ALB-021 and ALB-047..ALB-050, ALB-053, ALB-054, ALB-056, ALB-058 pass
+- [x] T013 [US1] Replace the local `insideDir` in src/cli_ws/ws_cli.cpp (681-695) with calls to `mg::overlapsDir` at the album export check (2003), song export (754) and candidate export (1402); keep one-way `isInsideDir` with the same case rule for `sameOrInside` (1214-1217) and restore (946) (research R1: import and restore never replace a folder)
+- [x] T014 [US1] Add the "holds the workspace" refusal texts (owner wording, contracts/album-export-target.md) with code `ws.cli.inside_workspace` and the existing exit status in src/cli_ws/ws_cli.cpp
+- [x] T015 [US1] In the album export target checks of src/cli_ws/ws_cli.cpp (2003-2010), refuse with `--overwrite` a target that is a symbolic link or a junction (`fs::symlink_status`, or a Windows junction reparse point) with `ws.cli.exists` and the owner-wording link text, before the session is opened (FR-012, research R5b)
+- [x] T016 [US1] Run `workspace.album_cli`: ALB-021 and ALB-047..ALB-050, ALB-053, ALB-054, ALB-056, ALB-058 pass
 
 ## Phase 4: User Story 2 - An album export never deletes a folder it did not make (P1)
 
@@ -48,24 +48,24 @@ current code before the fix.
 
 ### Tests (write first)
 
-- [ ] T017 [US2] Add ALB-051 (plant `<out>.mgold/marker.txt` and `<out>.mgtmp0/marker.txt`, overwrite export: ok, markers unchanged, target holds exactly the album files) and ALB-052 (no `<out>.mgtmp-*` or `<out>.mgold-*` left) in tests/scripts/album_cli_check.cpp; record that ALB-051 fails on the unfixed code
-- [ ] T018 [US2] Add ALB-055 (Windows only, printed skip elsewhere): hold a file open inside the old target during an overwrite export so setting it aside fails; require `ws.cli.io` with "nothing was changed", the old target's files and `<out>.mgold/marker.txt` unchanged, the workspace unchanged and no `<out>.mgtmp-*` left (spec US2 scenario 2, FR-005) in tests/scripts/album_cli_check.cpp
-- [ ] T019 [US2] Add ALB-057 (FR-005, FR-009 e, SC-005; Linux and macOS, printed skip on Windows and when run as root): plant a sub-folder with its write permission removed inside the old target, overwrite export; require exit 0, the stderr notice and JSON `old_folder_kept` naming `<out>.mgold-<16 hex>`, that folder holding the old target's files with the same bytes, the target holding exactly the album files and the workspace unchanged; restore the permission and clean up afterwards (research R6), in tests/scripts/album_cli_check.cpp; record that it fails on the unfixed code (no notice, no `old_folder_kept`)
+- [x] T017 [US2] Add ALB-051 (plant `<out>.mgold/marker.txt` and `<out>.mgtmp0/marker.txt`, overwrite export: ok, markers unchanged, target holds exactly the album files) and ALB-052 (no `<out>.mgtmp-*` or `<out>.mgold-*` left) in tests/scripts/album_cli_check.cpp; record that ALB-051 fails on the unfixed code
+- [x] T018 [US2] Add ALB-055 (Windows only, printed skip elsewhere): hold a file open inside the old target during an overwrite export so setting it aside fails; require `ws.cli.io` with "nothing was changed", the old target's files and `<out>.mgold/marker.txt` unchanged, the workspace unchanged and no `<out>.mgtmp-*` left (spec US2 scenario 2, FR-005) in tests/scripts/album_cli_check.cpp
+- [x] T019 [US2] Add ALB-057 (FR-005, FR-009 e, SC-005; Linux and macOS, printed skip on Windows and when run as root): plant a sub-folder with its write permission removed inside the old target, overwrite export; require exit 0, the stderr notice and JSON `old_folder_kept` naming `<out>.mgold-<16 hex>`, that folder holding the old target's files with the same bytes, the target holding exactly the album files and the workspace unchanged; restore the permission and clean up afterwards (research R6), in tests/scripts/album_cli_check.cpp; record that it fails on the unfixed code (no notice, no `old_folder_kept`)
 
 ### Implementation
 
-- [ ] T020 [US2] Rewrite the replace in src/cli_ws/ws_cli.cpp (2257-2288) per contracts/album-export-target.md: temporary folder `<T>.mgtmp-<16 hex>` claimed with `fs::create_directory` (up to 8 tries, then `ws.cli.io` "no free name..." owner wording), set-aside `<T>.mgold-<16 hex>` checked absent before the rename, never remove a folder that existed before the run
-- [ ] T021 [US2] Implement the failure paths in src/cli_ws/ws_cli.cpp: failure moving into place renames the set-aside folder back and removes only the temporary folder; if the rename back fails nothing is removed and the owner-wording message names both folders; failure of the final removal returns 0 with the stderr notice and JSON `old_folder_kept`
-- [ ] T022 [US2] Run `workspace.album_cli`: ALB-021..ALB-029 and ALB-051, ALB-052, ALB-055, ALB-057 pass (or print their platform skip); the album bundle bytes are unchanged (ALB-023..ALB-025)
+- [x] T020 [US2] Rewrite the replace in src/cli_ws/ws_cli.cpp (2257-2288) per contracts/album-export-target.md: temporary folder `<T>.mgtmp-<16 hex>` claimed with `fs::create_directory` (up to 8 tries, then `ws.cli.io` "no free name..." owner wording), set-aside `<T>.mgold-<16 hex>` checked absent before the rename, never remove a folder that existed before the run
+- [x] T021 [US2] Implement the failure paths in src/cli_ws/ws_cli.cpp: failure moving into place renames the set-aside folder back and removes only the temporary folder; if the rename back fails nothing is removed and the owner-wording message names both folders; failure of the final removal returns 0 with the stderr notice and JSON `old_folder_kept`
+- [x] T022 [US2] Run `workspace.album_cli`: ALB-021..ALB-029 and ALB-051, ALB-052, ALB-055, ALB-057 pass (or print their platform skip); the album bundle bytes are unchanged (ALB-023..ALB-025)
 
 ## Phase 5: User Story 3 - A listening key build keeps a person's staging folder (P2)
 
 **Goal**: `studio listen packet` removes only the staging folder it made.
 **Independent Test**: `listen.cli_packet` with a planted `<K>/staging/marker.txt`.
 
-- [ ] T023 [US3] Plant `${K}/staging/marker.txt` before the first successful packet build in tests/cli/studio/listen/listen_cli.cmake (PART=packet) and require its SHA-256 unchanged afterwards and the packet manifest as before; record that it fails on the unfixed code
-- [ ] T024 [US3] In src/cli/studio/studio_listen.cpp (586-587, 669) use a staging folder `<key-dir>/staging-<16 hex>` claimed with `fs::create_directory` after creating the key folder; remove it at the end and on every refusal after it was made; never touch other entries (contracts/listen-staging.md)
-- [ ] T025 [US3] Run `listen.cli_packet` and `listen.cli_unblind`: pass
+- [x] T023 [US3] Plant `${K}/staging/marker.txt` before the first successful packet build in tests/cli/studio/listen/listen_cli.cmake (PART=packet) and require its SHA-256 unchanged afterwards and the packet manifest as before; record that it fails on the unfixed code
+- [x] T024 [US3] In src/cli/studio/studio_listen.cpp (586-587, 669) use a staging folder `<key-dir>/staging-<16 hex>` claimed with `fs::create_directory` after creating the key folder; remove it at the end and on every refusal after it was made; never touch other entries (contracts/listen-staging.md)
+- [x] T025 [US3] Run `listen.cli_packet` and `listen.cli_unblind`: pass
 
 ## Phase 6: Polish and cross-cutting
 
@@ -88,3 +88,16 @@ current code before the fix.
 
 MVP is US1 (the workspace can no longer be deleted). US2 then removes the `.mgold` loss and reports a kept old copy; US3
 the listen staging loss. Commit after each phase.
+
+## Evidence (logs in MidiGenesis-tmp/spec-handover/mg-4721/)
+
+- T001: t001-line-check.log (merge of main b75329331c: already up to date; every cited line still holds).
+- T003-T011, T013-T016, T017-T024: written test-first (commit "MG-4721 tests first"), then the fix. Red: plant-red.log
+  (plants p1-p9 in that folder, applied by plant_run.sh, each turned its own case red: p1 ALB-047/048/050, p2 ALB-054,
+  p3 ALB-056, p4 ALB-058 (and ALB-048), p5 ALB-051 (.mgold marker missing) and ALB-055, p6 ALB-051 (.mgtmp0 marker
+  missing, marker.txt in the target), p8 listen.cli_packet (staging/marker.txt removed), p9 core.util_paths (the four
+  "holds" rows); p7 (kept old copy hidden) is caught only by ALB-057, which runs on Linux and macOS and printed its
+  skip here). Green: green1.log, green2.log and green-album-verbose.log (ALB-049/050 "case rule checked: insensitive",
+  ALB-048/055/058 ran, ALB-057 printed its Windows skip).
+- T012, T017, T019, T023 "fails on the unfixed code": shown with the plants above rather than a separate build of the
+  unfixed tree (each plant restores one piece of the old behaviour); ALB-057's red needs a Linux or macOS run.
