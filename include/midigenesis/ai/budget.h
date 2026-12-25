@@ -11,6 +11,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -108,8 +109,12 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    // MG-4735: where the person set each limit, in plain words. With a place a refusal reads as limitReachedText.
+    std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+// MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
+inline constexpr const char* kParametersUnreadable = "the limits in AI settings (Provider parameters)";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
 // MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
@@ -161,7 +166,13 @@ struct AttemptRecord {
     // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
     // any sent attempt; a cancel before sending is not a late cancel.
     bool lateCancel = false;
+    std::string limitText;  // MG-4735: the refusal's message when a limit stopped this attempt; not stored
 };
+
+// MG-4735: the sentence every page of the studio shows for a limit that stopped a request: which limit, its value, what is used,
+// that nothing was sent and where the limit is set. `including` names what else is held ("a request that is still on its way"). "" when `limits` names no place for this limit (the command line).
+// Short: the Composer session's log keeps 300 bytes a line.
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, const std::string& including = {}, const std::string& currency = {});
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
 struct AccountUsage {
@@ -292,12 +303,27 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
 // The first failing code in order share (kPlanOverShareCode), steps, wait; the message names every failing check.
 Status planPrecheckGate(const PlanPrecheck& p);
 
-// MG-4280: what a run of providers used so far, so that limits hold over all of them. The holder of `turn` starts its
-// provider from `used`, sends, and stores the provider's ledger back; nobody reads or writes `used` without `turn`.
-struct BudgetSession {
-    std::timed_mutex turn;
-    BudgetLedger used;
+// MG-4354, MG-4735: what was used on one way since the window opened. Several providers may book into it, also at the same time:
+// each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
+class SpendCount {
+public:
+    BudgetTotals totals() const;  // booked, reserved by requests that are running, and batches
+    // MG-4735: batches keep their own books (BatchSender). Holds the worst case of a batch that is about to be sent, in one
+    // step with the look; returns the limit it could go past, and then holds nothing.
+    std::optional<OverCapRequest> holdBatch(const BudgetLimits& limits, const BudgetTotals& worst);
+    void setBatches(const BudgetTotals& used, const BudgetTotals& open);  // in place of everything held or set for batches before
+    BudgetLedger booked() const;  // without batches
+    BudgetTotals totalsWithoutBatches() const;
+
+private:
+    friend class BudgetedProvider;
+    BudgetTotals totalsLocked() const;
+    mutable std::mutex m_;
+    BudgetLedger booked_;
+    BudgetTotals reserved_;
+    BudgetTotals batchesUsed_, batchesOpen_;
 };
+void addTotals(BudgetTotals& to, const BudgetTotals& more);
 
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
@@ -313,8 +339,8 @@ public:
     void cancel() override;
     void resetCancel() override;
     const BudgetLedger& ledger() const { return ledger_; }
-    // MG-4280: count what an earlier provider of the same session used. Call before the first send.
-    void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
+    // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
+    void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model
@@ -349,7 +375,10 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
+    std::shared_ptr<SpendCount> count_;        // MG-4354
+    std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 
+    void releaseReservationLocked();  // count_->m_ is held
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);

@@ -171,15 +171,16 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Reserve before sending.** In a workspace project the **Create** page and the composer session first reserve the
   estimate of every attempt in one save. If a limit could be crossed, or the reservation cannot be saved, nothing is
   sent. After the answer, the reported usage replaces the reservation.
-- ***Generate > Compose...* uses the same limits.** It counts all its requests since you opened the studio, separately for
-  Claude and for a local model. When a limit is reached, nothing more is sent, the song is made offline and a message says why.
+- **All pages share one limit.** Everything the window sends counts together, on whichever page: a limit of 50 requests
+  is 50 for all of them. When it is reached, nothing more is sent, and the message names the limit, what is used and where to change it.
+  *Generate > Compose...* then makes the song offline (more under "Where the limits hold" below).
   With an open song workspace, each request is entered in the song's cost record before it is sent.
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
 - **Cost and token view** lists every attempt, except those of Claude Code and of the
-  test batch, and the remaining caps per session, role and provider. Restarting or
-  switching provider does not reset it; only an explicit renewal opens a new period.
+  test batch, and the remaining caps per session, role and provider. Each time you open the
+  studio a new period begins; the earlier ones stay in the song.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ## What is saved and when
@@ -488,10 +489,22 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
-  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
-  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
-  the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
+- **Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
+  session of the [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
+  Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
+  Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
+  two pages never pass a limit together; the second one is refused, not kept waiting.
+  With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
+  Raise them in the advanced parameters if a long composer run needs more.
+  The count begins when you open the studio and ends when you close it. A changed limit, price, account, model or song does not start it again;
+  a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
+  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit or open the studio again.
+  A test batch that is still open counts until you get its results, also after you open the studio and its song again.
+  When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
+  Claude Code has its own usage limits.
+- **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
+  before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
+  Nothing is asked again by itself.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the

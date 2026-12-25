@@ -2501,6 +2501,8 @@ void StudioShell::noteViewChange() {
     if (viewRest_ && !viewRestoring_) viewRest_->start();
 }
 
+bool StudioShell::viewResting() const { return viewRest_ && viewRest_->isActive(); }
+
 void StudioShell::restartViewHistory() {
     viewHistory_.clear();
     if (viewRest_) viewRest_->start();  // the view the song opens with is the first place

@@ -159,6 +159,20 @@ signals:
 private:
     void setStep(composer::AiFlowStep s);
     void setStatus(const QString& s);
+    // One plan question: what it says (checked for private words), the base plan, the brief's hash, and how the brief is saved
+    // before anything is asked (sets the hash; empty for a retry, which saves nothing).
+    struct PlanQuestion {
+        std::string words;
+        orch::PlanDraft base;
+        std::string briefHash;
+        std::function<bool(PlanQuestion&)> save;
+    };
+    // Every check between the person's press and the record of a plan request, for the first request and for the retry
+    // (MG-1316) alike: busy, song, private marks and words, the saved brief, locks (MG-4043), the connection with its consent,
+    // the name list (MG-4149) and the grammar (MG-1254). A new check belongs here. The answer is the connection to send with;
+    // nullopt = nothing is sent or recorded, and the status line says why. Budget and limits are the connection's own.
+    std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
+                                            QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
     void sendAsync();
     void onReply();
