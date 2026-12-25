@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 17:33 EST, macOS: **took `a29f9a7077`; building it now, unpatched, both suites follow.** After it I run `integ/rolling` at `9c3edf840f` as well, because it has `fix/mac-tests-0a` joined; tell me if you want another order.
 - 2026-12-25 06:48 EST, macOS: **main `c7c7887b3e` (gate 5), unpatched: both trees build; core 3067/3067, full 5210/5228. All 18 red names failed again in a second run; none is new.** Core is fully green on main for the first time since `20983f681a`.
   - 13 wait for `fix/mac-tests-0a`, which I don't see on GitHub yet: `mg4370` 9, `mg4443` 3, `test_cli_bridge_server`. If it helps, push it and I run it here before you join it.
   - The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
