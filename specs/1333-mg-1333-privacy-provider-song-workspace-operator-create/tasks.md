@@ -22,7 +22,7 @@ with matching recorded hashes -> all pass (hash-only, contents not interpreted).
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the group branch, re-run `cmake --preset windows-msvc-ninja` after adding the new source file (src/CMakeLists.txt globs src/ai) and confirm `src/ai/factory/factory_endcheck.cpp` is picked up by mg_core
+- [X] T001 Merge main into the group branch, re-run `cmake --preset windows-msvc-ninja` after adding the new source file (src/CMakeLists.txt globs src/ai) and confirm `src/ai/factory/factory_endcheck.cpp` is picked up by mg_core
 
 ## Phase 2: Foundational
 
@@ -60,8 +60,8 @@ contains no reply byte.
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json with `-DMODE=write` (new CLI command `factory endcheck`, new schema literal `mg.factory.endcheck/1`), then `-DMODE=check` must print "0 defects"
-- [ ] T016 If the gate's core filter drops `cli.factory_endcheck`, add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv, kept sorted; check tests/r6/end_user_paths/honesty-reasons.json needs no entry (`mg_repo_check test-honesty` must print "test honesty: OK")
+- [X] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json with `-DMODE=write` (new CLI command `factory endcheck`, new schema literal `mg.factory.endcheck/1`), then `-DMODE=check` must print "0 defects"
+- [X] T016 If the gate's core filter drops `cli.factory_endcheck`, add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv, kept sorted; check tests/r6/end_user_paths/honesty-reasons.json needs no entry (`mg_repo_check test-honesty` must print "test honesty: OK")
 - [X] T017 Build `mg_core_tests midigenesis` through the build token and run the targeted test regex above plus `^cli\.`; record pass/fail per test in the hand-back, and the time of one `factory endcheck` on a 300-cell mock block (plan goal under 10 s; reported, not gated)
 
 ## Dependencies

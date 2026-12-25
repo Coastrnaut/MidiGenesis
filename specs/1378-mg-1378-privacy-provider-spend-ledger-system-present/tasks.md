@@ -36,8 +36,8 @@ New test names: `backlog.cap_0092.ac01_per_song_reported_tokens_tagged` (Qt-free
 
 ## Phase 5: Polish
 
-- [ ] T012 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if the index lists factory or mg_real_run command rows, then run it with -DMODE=check (0 defects)
-- [ ] T013 Add the two new tests to tests/r6/end_user_paths/honesty-reasons.json only if they use a new driver with PASS_REGULAR_EXPRESSION, and rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
+- [X] T012 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if the index lists factory or mg_real_run command rows, then run it with -DMODE=check (0 defects)
+- [X] T013 Add the two new tests to tests/r6/end_user_paths/honesty-reasons.json only if they use a new driver with PASS_REGULAR_EXPRESSION, and rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
 - [ ] T014 Run the targeted regex through the test token, record the results in RESUME.md, then remove specs/1378-mg-1378-privacy-provider-spend-ledger-system-present/RESUME.md before hand-back
 
 ## Dependencies
