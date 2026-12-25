@@ -31,6 +31,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/estimate_overrun.h"
 #include "midigenesis/workspace/spend_split.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -1068,6 +1069,20 @@ R cmdBudgetShow(Invocation& inv) {
     return j;
 }
 
+// MG-1375 (CAP-0089 AC-3): how often and by how much reported usage passed the preflight estimate, input and output apart.
+// Reads only; contacts no provider.
+R cmdBudgetOverruns(Invocation& inv) {
+    if (!inv.params["session"].isString()) return failJ("studio.usage.session", "budget overruns needs --session <label>; nothing was read");
+    const std::string label = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto rep = ws::estimateOverruns(ledger, label);
+    if (!rep.ok()) {
+        if (rep.error().code == "ws.budget.no_session") return failJ("studio.budget.no_session", "no budget session '" + label + "'");
+        return R(rep.error());
+    }
+    return ws::overrunReportJson(rep.value());
+}
+
 R cmdBudgetCheck(Invocation& inv) {
     const std::string session = sessionOf(inv.params);
     std::string cls = "mock";
@@ -1477,6 +1492,22 @@ void addProviderCommands(Registry& r) {
                          "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"}, "cost_usd": {"type": "number"},
                          "unknown_cost_attempts": {"type": "integer"}}}}}}}})",
                    "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
+    r.add(row("budget overruns", "how often and by how much reported usage passed the preflight estimate of a budget session (input and output apart; reads only)",
+              false, false, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetOverruns,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the budget session label"}}})",
+                   R"({"type": "object", "required": ["schema", "session", "input", "output", "not_comparable"], "properties": {
+                       "schema": {"type": "string", "const": "mg.budget.overruns/1"}, "session": {"type": "string"},
+                       "input": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
+                         "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}, "largest": {"type": ["integer", "null"]},
+                         "median": {"type": ["integer", "null"]}, "p95": {"type": ["integer", "null"]}, "mean": {"type": ["number", "null"]}}},
+                       "output": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
+                         "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}, "largest": {"type": ["integer", "null"]},
+                         "median": {"type": ["integer", "null"]}, "p95": {"type": ["integer", "null"]}, "mean": {"type": ["number", "null"]}}},
+                       "not_comparable": {"type": "integer", "minimum": 0}}})",
+                   "read", {{{"studio", "budget", "overruns", "--input", "{song}", "--json"}, 2, "--session is required (studio.usage.session)"}})));
     r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
               readCodes, cmdBudgetCheck,
               info(R"({"type": "object", "additionalProperties": false, "required": ["prompt"], "properties": {
