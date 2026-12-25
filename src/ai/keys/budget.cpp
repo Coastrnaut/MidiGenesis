@@ -235,15 +235,17 @@ std::string BudgetLedger::summary() const {
              " in=" + std::to_string(a.chargedInput) + " out=" + std::to_string(a.chargedOutput) + (a.usageReported ? "" : " (usage not reported)") +
              " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.approvedUnpriced ? " approved-unpriced" : "") +
              (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
-             (a.armWaitMs >= 0 ? " arm_wait=" + std::to_string(a.armWaitMs) : std::string()) +  // MG-1363: only when set
+             (a.armWaitMs >= 0 ? " arm_wait=" + (a.armWaitGiven ? std::to_string(a.armWaitMs) : std::string("0(no retry-after)")) : std::string()) +  // MG-1363: only when set
              (a.account.empty() ? "" : " account=" + a.account);
     }
     return s;
 }
 
 // ---------------- MG-678: cap hits ----------------
-void BudgetLedger::markArmWait(std::int64_t ms) {
-    if (!attempts_.empty()) attempts_.back().armWaitMs = ms;
+void BudgetLedger::markArmWait(std::int64_t ms, bool given) {
+    if (attempts_.empty()) return;
+    attempts_.back().armWaitMs = ms;
+    attempts_.back().armWaitGiven = given;
 }
 
 void BudgetLedger::recordCapHit(const std::string& callClass, BudgetDimension d, bool approved) {
@@ -587,13 +589,18 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
     *waited = 0;
     // MG-1363: an arm that holds after a 429 waits out the recorded retry-after before its next send.
     if (holdUntilMs_ >= 0) {
-        const std::int64_t hold = holdUntilMs_ - clock_.nowMs();
-        holdUntilMs_ = -1;
+        const std::int64_t now = clock_.nowMs();
+        const std::int64_t hold = holdUntilMs_ - now;
         if (hold > 0) {
+            if (limits_.maxDurationMs > 0 && now - startMs_ + hold > limits_.maxDurationMs)
+                return makeFailure(FailureKind::LimitExceeded, "budget.pace",
+                                   "the provider's rate limit asks for a wait of " + seconds(hold) + ", longer than the remaining session time; nothing was sent");
+            // A cancelled wait keeps the hold: the next send waits out what is left of it.
             if (!clock_.sleepMs(hold, cancelled_))
                 return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting out a rate limit; nothing was sent");
             *waited = hold;
         }
+        holdUntilMs_ = -1;
     }
     if (limits_.requestsPerMinute <= 0) return std::nullopt;
     const auto now = clock_.nowMs();
@@ -721,7 +728,7 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
             // MG-1363: an arm that holds after a 429 records the wait on the attempt and holds its next send; no resend.
             if (policy.holdNextAfterRateLimit && r.failure.kind == FailureKind::RateLimited && ledger_.attempts().back().sent) {
                 const std::int64_t armWait = std::max<std::int64_t>(0, r.failure.retryAfterMs);
-                ledger_.markArmWait(armWait);
+                ledger_.markArmWait(armWait, r.failure.retryAfterMs >= 0);
                 holdUntilMs_ = clock_.nowMs() + armWait;
             }
             r.failure.message += decision.note;

@@ -331,6 +331,28 @@ ai::KeyRingLedger twoKeys() {
     return l;
 }
 
+// Plants under the arm: PF-3 sends the request again after its 429; PF-4 reports the 429 as a spend refusal, which is what
+// makes the key ring move on.
+enum class ArmPlant { None, Replay, RolloverTrigger };
+class PlantLayer : public ai::ModelProvider {
+public:
+    PlantLayer(ai::ModelProvider& inner, ArmPlant plant) : inner_(inner), plant_(plant) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        auto out = inner_.send(r);
+        if (out.ok || out.failure.kind != ai::FailureKind::RateLimited) return out;
+        if (plant_ == ArmPlant::Replay) (void)inner_.send(r);
+        if (plant_ == ArmPlant::RolloverTrigger) out.failure.kind = ai::FailureKind::SpendLimit;
+        return out;
+    }
+
+private:
+    ai::ModelProvider& inner_;
+    ArmPlant plant_;
+};
+
 struct ArmRun {
     int requests = 0;
     std::vector<ai::AttemptRecord> attempts;
@@ -340,10 +362,11 @@ struct ArmRun {
     std::size_t rollovers = 0;
     bool secondOk = false;
     std::string secondCode;
+    bool thirdOk = false;
 };
 
 // No automatic resend (maxRetries 0); `hold` sets the MG-1363 option. Two sends: the 429 and the arm's next send.
-ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false) {
+ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPlant plant = ArmPlant::None, std::int64_t maxDurationMs = 0) {
     Loopback wire(retryAfterMs);
     ai::KeyRingSession session(twoKeys(), [](const ai::KeyRingLedger&) { return okStatus(); }, {}, {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
     session.setCredentialCheck([](const std::string&) { return true; });
@@ -353,22 +376,29 @@ ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false) {
     mp.inputPerMTok = 0.0;
     mp.outputPerMTok = 1.0;
     (void)prices.set(mp);
-    ai::KeyRolloverProvider ring(wire, session, prices);
+    PlantLayer planted(wire, plant);
+    ai::KeyRolloverProvider ring(planted, session, prices);
     FakeClock clock;
-    ai::BudgetedProvider arm(ring, ai::BudgetLimits{}, prices, {}, &clock);
+    ai::BudgetLimits limits;
+    limits.maxDurationMs = maxDurationMs;
+    ai::BudgetedProvider arm(ring, limits, prices, {}, &clock);
     ai::RetryPolicy policy;
     policy.maxRetries = 0;
     policy.holdNextAfterRateLimit = hold;
     arm.setRetryPolicy(policy);
     ArmRun out;
     const auto first = arm.send(armRequest());
-    expect(!first.ok && first.failure.kind == ai::FailureKind::RateLimited, "arm: the 429 comes back to the caller");
+    expect(!first.ok && (plant == ArmPlant::RolloverTrigger || first.failure.kind == ai::FailureKind::RateLimited), "arm: the 429 comes back to the caller");
     out.requests = wire.requests;
     if (cancelDuringHold) clock.cancelOnSleep = true;
     const auto second = arm.send(armRequest());
     out.secondOk = second.ok;
     out.secondCode = second.failure.code;
     out.requests = wire.requests;
+    if (cancelDuringHold) {  // the person sends again after the cancel
+        clock.cancelOnSleep = false;
+        out.thirdOk = arm.send(armRequest()).ok;
+    }
     out.attempts = arm.ledger().attempts();
     out.summary = arm.ledger().summary();
     out.clockAfter = clock.now - 1'000'000;
@@ -408,14 +438,39 @@ void rateLimitArmWaitCase() {
     // No retry-after header: the arm wait is 0.
     {
         const auto r = runArm(true, -1);
-        expect(!r.attempts.empty() && r.attempts[0].armWaitMs == 0, "no header: arm wait 0");
+        expect(!r.attempts.empty() && r.attempts[0].armWaitMs == 0 && !r.attempts[0].armWaitGiven, "no header: arm wait 0, marked as not given");
+        expect(r.summary.find("arm_wait=0(no retry-after)") != std::string::npos, "no header: the ledger line says that no wait was named");
         expect(r.clockAfter == 0, "no header: no wait");
+    }
+    // A retry-after of 0 is a wait the provider named.
+    {
+        const auto r = runArm(true, 0);
+        expect(!r.attempts.empty() && r.attempts[0].armWaitMs == 0 && r.attempts[0].armWaitGiven, "retry-after 0: arm wait 0, given");
+        expect(r.summary.find("arm_wait=0") != std::string::npos && r.summary.find("no retry-after") == std::string::npos, "retry-after 0: the ledger line says 0");
     }
     // Cancellation during the hold: nothing more is sent.
     {
         const auto r = runArm(true, 1500, true);
         expect(r.requests == 1, "cancel during hold: only the 429 request was seen (got " + std::to_string(r.requests) + ")");
         expect(!r.secondOk && r.secondCode == "budget.cancelled", "cancel during hold: budget.cancelled");
+        // The cancel does not use the hold up: the send after it still waits out the 1500 ms.
+        expect(r.thirdOk && r.clockAfter == 1500 && r.attempts.size() == 3 && r.attempts[2].waitBeforeMs == 1500,
+               "cancel during hold: the next send still waits 1500 ms (clock moved " + std::to_string(r.clockAfter) + ")");
+    }
+    // A hold that ends after the session time limit is refused at once: nothing is sent and nothing is waited.
+    {
+        const auto r = runArm(true, 1500, false, ArmPlant::None, 1000);
+        expect(r.requests == 1 && !r.secondOk && r.secondCode == "budget.pace" && r.clockAfter == 0,
+               "hold past the session time: refused with budget.pace, nothing sent (got " + r.secondCode + ")");
+        expect(r.attempts.size() == 2 && !r.attempts[1].sent, "hold past the session time: recorded as not sent");
+        const auto fits = runArm(true, 1500, false, ArmPlant::None, 2000);
+        expect(fits.secondOk && fits.clockAfter == 1500, "hold within the session time: waited and sent");
+    }
+    // PF-3 and PF-4 (plants): the counts checked above see a resend after the 429 and a rollover on it.
+    {
+        expect(runArm(true, 1500, false, ArmPlant::Replay).requests == 3, "PF-3: a resend after the 429 is seen as a third request");
+        const auto r = runArm(true, 1500, false, ArmPlant::RolloverTrigger);
+        expect(r.rollovers == 1 && r.activeAfter == "k2", "PF-4: a 429 treated as a spend refusal is seen as a key rollover");
     }
 }
 

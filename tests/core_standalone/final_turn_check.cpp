@@ -325,11 +325,30 @@ struct CeilingRun {
     ToolLoopResult result;
     int transport = 0;
 };
-CeilingRun runAtCeiling(ScriptProvider& script, int limit, bool authorized) {
+// PF-1 (plant): a layer under the loop that really sends every answered request a second time.
+class DoublingLayer : public ModelProvider {
+public:
+    explicit DoublingLayer(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override {}
+    StructuredResponse send(const StructuredRequest& r) override {
+        const auto first = inner_.send(r);
+        if (first.ok) (void)inner_.send(r);
+        return first;
+    }
+
+private:
+    ModelProvider& inner_;
+};
+// `requests` 0: the budget covers the whole run.
+CeilingRun runAtCeiling(ScriptProvider& script, int limit, bool authorized, bool doubled = false, int requests = 0) {
     CountingTransport counter(script);
+    DoublingLayer twice(counter);
     BudgetLimits l;
-    l.maxRequests = limit + (authorized ? 1 : 0);
-    BudgetedProvider budgeted(counter, l, PriceTable{});
+    l.maxRequests = requests > 0 ? requests : limit + (authorized ? 1 : 0);
+    BudgetedProvider budgeted(doubled ? static_cast<ModelProvider&>(twice) : counter, l, PriceTable{});
     CeilingRun out;
     out.result = runToolLoop(budgeted, baseRequest(), tools(), opts(limit, authorized));
     out.transport = counter.calls;
@@ -362,6 +381,37 @@ void ceilingCase() {
         // A call the loop did not make (a hidden retry under the loop) is named.
         expect(hasReason(verifyCeiling(run.result, opts(limit, true), run.transport + 1, reserved + 1), "ceiling.hidden_call"),
                "ceiling: one more call at the transport than the loop made is named ceiling.hidden_call");
+    }
+    // PF-1: the hidden second send is seen at the transport although the loop's own count is right.
+    {
+        ScriptProvider p;
+        p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+        const auto run = runAtCeiling(p, limit, true, true);
+        expect(run.result.providerCalls == limit + 1 && run.transport == 2 * (limit + 1), "PF-1: the layer sent every request twice");
+        expect(hasReason(verifyCeiling(run.result, opts(limit, true), run.transport, 2 * (limit + 1)), "ceiling.hidden_call"),
+               "PF-1: a layer that sends twice is named ceiling.hidden_call");
+    }
+    // The authorized final turn is refused by the budget: the loop counts a call that never reached the transport.
+    {
+        ScriptProvider p;
+        const auto run = runAtCeiling(p, limit, true, false, limit);
+        const auto v = verifyCeiling(run.result, opts(limit, true), run.transport, limit);
+        expect(run.transport == limit && run.result.providerCalls == limit + 1, "ceiling: the budget refused the final turn before the transport");
+        expect(!v.pass && hasReason(v, "ceiling.missing_call"), "ceiling: the call that never arrived is named ceiling.missing_call");
+    }
+    // The output budget is used up before the authorized final turn: it is not sent, and the verdict says so.
+    {
+        ScriptProvider p;
+        CountingTransport counter(p);
+        ToolLoopOptions o = opts(limit, true);
+        o.outputBudgetTokens = 5 * limit;  // every scripted reply reports 5 output tokens
+        const auto r = runToolLoop(counter, baseRequest(), tools(), o);
+        expect(r.limitReached && r.finalTurn == FinalTurn::NotSent && counter.calls == limit, "ceiling: the final turn was not sent");
+        const auto v = verifyCeiling(r, o, counter.calls, limit + 1);
+        expect(v.reasons == std::vector<std::string>{"ceiling.final_not_answered"}, "ceiling: a final turn that was not sent is named ceiling.final_not_answered");
+        ToolLoopResult refused = r;
+        refused.finalTurn = FinalTurn::Refused;  // the journal's refusal (journalCase) ends the same way
+        expect(hasReason(verifyCeiling(refused, o, counter.calls, limit + 1), "ceiling.final_not_answered"), "ceiling: a refused final turn is named too");
     }
     // 2. Not authorized: exactly limit calls and the declared stop.
     {

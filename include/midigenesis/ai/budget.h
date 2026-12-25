@@ -165,6 +165,7 @@ struct AttemptRecord {
     // MG-1363: the wait the arm takes after a 429 that was not retried (the retry-after value; 0 with no header), set only
     // under RetryPolicy::holdNextAfterRateLimit. -1 = not set. Separate from waitBeforeMs (pace or retry wait).
     std::int64_t armWaitMs = -1;
+    bool armWaitGiven = false;  // true: the provider named the wait (a named 0 too); false with armWaitMs 0: no header
 };
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
@@ -215,7 +216,7 @@ public:
     const std::vector<AttemptRecord>& attempts() const { return attempts_; }
     std::string summary() const;  // counts and codes only; never prompt text or secrets
     void record(AttemptRecord a);
-    void markArmWait(std::int64_t ms);  // MG-1363: sets armWaitMs of the last attempt (none: nothing)
+    void markArmWait(std::int64_t ms, bool given);  // MG-1363: sets armWaitMs and armWaitGiven of the last attempt (none: nothing)
     std::map<std::string, AccountUsage> perAccount() const;
     // MG-678: cap-hit counters, call class -> dimension name -> counts.
     void recordCapHit(const std::string& callClass, BudgetDimension d, bool approved);

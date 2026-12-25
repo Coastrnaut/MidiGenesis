@@ -15,8 +15,10 @@ struct CeilingVerdict {
     FinalTurn finalTurn = FinalTurn::None;
     bool stoppedByTool = false;
     bool pass = false;
-    // ceiling.hidden_call (transport > loop or loop > expected), ceiling.over_reservation (transport > reserved),
-    // ceiling.final_not_text (final turn Invalid), ceiling.no_declared_stop (limit reached, final turn off, not NotSent).
+    // ceiling.hidden_call (transport > loop or loop > expected), ceiling.missing_call (transport < loop: a call the loop
+    // counts never arrived), ceiling.over_reservation (transport > reserved), ceiling.final_not_text (final turn Invalid),
+    // ceiling.final_not_answered (an authorized final turn ended Refused or NotSent), ceiling.no_declared_stop (limit
+    // reached, final turn off, not NotSent).
     std::vector<std::string> reasons;
 };
 
