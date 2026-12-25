@@ -53,7 +53,6 @@ mgl::Project project() {
     return p;
 }
 
-[[maybe_unused]] Json parse(const std::string& s) { return Json::parse(s).value(); }
 
 // Records every request. With `cutTool` set, every reply stops at max_tokens carrying that tool call; with tools offered
 // and no cut, the first turn reads song_summary; otherwise it answers with commentary.
