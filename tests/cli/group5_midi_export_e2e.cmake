@@ -7,18 +7,20 @@
 #   4. MG-3024  `midigenesis preview contour_arch --response`: the strategy response report (visible); nothing is stored.
 #   5. The import is run again over the stored files: same bytes, one file, nothing doubled.
 #   6. MG-3482 kill and restart: `midigenesis part-clip SONG --part bass --section b --dir clips` stores the clip (older
-#      write, --tail 0.5); a second run with a 1800 s tail (about 8 s of rendering on Windows, measured 2026-12-24) is
-#      KILLED by a time limit (the kill is required: if every limit below lets the run end on its own, the test fails).
-#      The limits go down from 1 s (Windows: the first one kills) to 0.02 s; a run that ended on its own before its limit
-#      (the macOS run of 2026-12-24 rendered the whole tail in under 1 s) is followed by the older write again, so every
-#      kill comes after a stored clip. A script run by `cmake -P` cannot watch a process it started in the background,
-#      so a time limit is the only kill. The older clip must still be there,
+#      write, --tail 0.5); a second run with a 1800 s tail (about 8 s of rendering, measured 2026-12-24) is KILLED: on
+#      Windows by a 1 s timeout, elsewhere as soon as it has started (tests/cli/kill_at_write.cmake, AT 0; the macOS
+#      run of 2026-12-24 rendered the whole tail in under 1 s, so a time limit killed nothing there). Both kills come
+#      after the older clip is stored and, like the Windows one, while the run renders, before its own write (a kill
+#      inside its own write would leave the saver's hidden temporary file, which the two-file check below names). A run
+#      that still ends on its own is followed by the older write again and tried once more, up to 5 times. The kill is
+#      required: a run that ends on its own every time fails the test. The older clip must still be there,
 #      whole (same bytes as the older write, or named as overwritten); then the same folder gets the real command again
 #      (--tail 1.5). Its .mid and .wav must equal a reference written in a clean folder (nothing older or half-written is
 #      kept), the visible part_clip line names the clip, and the folder holds exactly two files.
 #   7. MG-1557 `midigenesis catalog rg_metric_displacement` prints seed_note=seed leaves the pitches unchanged.
 # cmake -DEXE=<midigenesis> -DWS=<midigenesis_ws> -DSONG=<fixture.mgproj> -DDIR=<work dir> -P group5_midi_export_e2e.cmake
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/kill_at_write.cmake")
 function(run expect exe)
     execute_process(COMMAND "${exe}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
     if(NOT "${rc}" STREQUAL "${expect}")
@@ -85,25 +87,32 @@ endif()
 set(clip "${CMAKE_MATCH_1}")
 file(SHA256 "${DIR}/clips/${clip}.mid" older_mid)
 file(SHA256 "${DIR}/clips/${clip}.wav" older_wav)
-set(ended "")
-foreach(limit 1 0.7 0.5 0.35 0.25 0.18 0.12 0.08 0.05 0.03 0.02)
+if(CMAKE_HOST_WIN32)
     execute_process(COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips"
-                    TIMEOUT ${limit} RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
-    if(NOT killed MATCHES "^[0-9]+$")
-        set(killed "${killed} after ${limit} s")
-        break()
+                    TIMEOUT 1 RESULT_VARIABLE killed OUTPUT_QUIET ERROR_QUIET)
+    if(killed MATCHES "^[0-9]+$")
+        message(FATAL_ERROR "step 6: the long run ended by itself (exit ${killed}) before the 1 s kill; nothing was killed")
     endif()
-    # Ended on its own (exit ${killed}) before the limit: store the older clip again, then try a shorter limit.
-    list(APPEND ended "${limit} s: exit ${killed}")
-    run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
-    file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
-    file(SHA256 "${DIR}/clips/${clip}.wav" again_wav)
-    if(NOT again_mid STREQUAL older_mid OR NOT again_wav STREQUAL older_wav)
-        message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
+else()
+    set(ended "")
+    foreach(attempt 1 2 3 4 5)
+        kill_at_write(killed WATCH "${DIR}/clips" AT 0 WORK "${DIR}/kill-${attempt}"
+                      COMMAND "${EXE}" part-clip "${SONG}" --part bass --section b --tail 1800 --dir "${DIR}/clips")
+        if(killed MATCHES "^killed")
+            break()
+        endif()
+        # Ended on its own before the kill: store the older clip again (same bytes), then try once more.
+        list(APPEND ended "${killed}, exit ${killed_EXIT}")
+        run(0 "${EXE}" part-clip "${SONG}" --part bass --section b --tail 0.5 --dir "${DIR}/clips")
+        file(SHA256 "${DIR}/clips/${clip}.mid" again_mid)
+        file(SHA256 "${DIR}/clips/${clip}.wav" again_wav)
+        if(NOT again_mid STREQUAL older_mid OR NOT again_wav STREQUAL older_wav)
+            message(FATAL_ERROR "step 6: the older write, repeated after a run that ended by itself, gave other bytes")
+        endif()
+    endforeach()
+    if(NOT killed MATCHES "^killed")
+        message(FATAL_ERROR "step 6: the long run ended by itself in every attempt (${ended}); nothing was killed")
     endif()
-endforeach()
-if(killed MATCHES "^[0-9]+$")
-    message(FATAL_ERROR "step 6: the long run ended by itself under every time limit (${ended}); nothing was killed")
 endif()
 file(SHA256 "${DIR}/clips/${clip}.mid" after_mid)
 file(SHA256 "${DIR}/clips/${clip}.wav" after_wav)
