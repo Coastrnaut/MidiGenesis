@@ -6,7 +6,7 @@ This folder is the project's research and engineering notebook. It holds the res
 |---|---|
 | Read the research paper and its evidence | [paper/README.md](paper/README.md) (reader guide) |
 | See the strongest criticism of the paper | [research-review.md](research-review.md) (advisory review, 2026-12-07) |
-| See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and [paper/v2/](paper/v2/README.md) (grading rules, pre-run notes) |
+| See the preregistered experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and [paper/v2/](paper/v2/README.md) (grading rules, pre-run notes) |
 | See the designs for a later study | [paper/candidate-studies.md](paper/candidate-studies.md) and [round7/study-draft.md](round7/study-draft.md) (proposals, not results) |
 | See how engineering is organised | [engineering/README.md](engineering/README.md). Open work and its state are in [.autonomy/ledger.json](../../.autonomy/ledger.json) on `main`; the state column of the older plan [engineering/autocreator.md](engineering/autocreator.md) is out of date |
 | Find developer references | [reference/README.md](reference/README.md) |
@@ -14,7 +14,7 @@ This folder is the project's research and engineering notebook. It holds the res
 | Run the generator discovery lab | the guide below (MG-255), with its cycles in `cycles/` |
 | See how the agents and the cleanup are organised | [agents/README.md](agents/README.md), [process/](process/scripts-consolidation-plan.md), [clean.md](clean.md) |
 
-Early lab notes at this level are dated records from Rounds 4 and 5 (two earlier work periods of the project). They are kept at their paths because gated specs (feature descriptions that already passed the project's checks) and tools cite them:
+Early lab notes at this level are dated records from two earlier work periods of the project. They are kept at their paths because gated specs (feature descriptions that already passed the project's checks) and tools cite them:
 
 | File | Status |
 |---|---|
