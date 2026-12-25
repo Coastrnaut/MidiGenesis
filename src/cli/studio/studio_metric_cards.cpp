@@ -19,6 +19,7 @@
 
 #include "midigenesis/analysis/metric_cards.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::studio {
 
@@ -69,9 +70,8 @@ Result<Json> writePages(const std::string& folder, bool overwrite, const analysi
             if (fs::exists(p, ec))
                 return Result<Json>::fail("studio.output.exists", "the page " + p.filename().generic_string() + " exists; give --overwrite to replace the pages");
     for (const auto& [p, text] : pages) {
-        std::ofstream f(p, std::ios::binary | std::ios::trunc);
-        f << text;
-        if (!f) return Result<Json>::fail("studio.io.output", "cannot write the page " + p.filename().generic_string());
+        // MG-4760: written only when the whole page is on the disk; an older page stays when it fails
+        if (!platform::saveAtomic(p, text)) return Result<Json>::fail("studio.io.output", "cannot write the page " + p.filename().generic_string());
     }
     Json j = Json::object();
     j["folder"] = folder;

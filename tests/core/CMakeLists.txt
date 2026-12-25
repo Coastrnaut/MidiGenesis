@@ -2896,6 +2896,25 @@ set_tests_properties(core.factory_harness PROPERTIES PASS_REGULAR_EXPRESSION "fa
 add_test(NAME core.factory_guide_continuity COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_guide_continuity" -P "${CMAKE_CURRENT_SOURCE_DIR}/core/factory_guide_continuity.cmake")
 set_tests_properties(core.factory_guide_continuity PROPERTIES PASS_REGULAR_EXPRESSION "factory_guide_continuity: OK" TIMEOUT 300)
+# MG-4757: one writer at a time in a song record and a decision log, also between two programs; a failed write leaves the
+# log as it was. MG-4758: the clean-up of `record from-cell` removes only its own files. MG-4760: five writers report a file
+# as written only when it is (an injected failure in the shared writer).
+mg_test_program(mg_core_tests record_append_check core_standalone/record_append_check.cpp)
+target_link_libraries(record_append_check PRIVATE mg_core)
+mg_apply_flags(record_append_check)
+add_test(NAME core.record_append COMMAND mg_core_tests record_append_check)
+set_tests_properties(core.record_append PROPERTIES PASS_REGULAR_EXPRESSION "record_append_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests from_cell_undo_check core_standalone/from_cell_undo_check.cpp)
+target_link_libraries(from_cell_undo_check PRIVATE mg_core)
+mg_apply_flags(from_cell_undo_check)
+add_test(NAME core.from_cell_undo COMMAND mg_core_tests from_cell_undo_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
+set_tests_properties(core.from_cell_undo PROPERTIES PASS_REGULAR_EXPRESSION "from_cell_undo_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests checked_writes_check core_standalone/checked_writes_check.cpp
+    "${PROJECT_SOURCE_DIR}/src/cli/seam_preview_cli.cpp" "${PROJECT_SOURCE_DIR}/src/cli/factory_post_cli.cpp")
+target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(checked_writes_check)
+add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check)
+set_tests_properties(core.checked_writes PROPERTIES PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)
 mg_apply_flags(factory_record_check)

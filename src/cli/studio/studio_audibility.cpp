@@ -196,11 +196,25 @@ R cmdPlan(Invocation& inv) {
         const fs::path dir = root.value() / "jobs" / c.id;
         if (!inv.dryRun) {
             if (auto s = writeNew(dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
+            // MG-4760: a job is planned only with the exact mix that the cell names.
+            const std::string title = c.json["title"].asString();
             for (const char* n : kMixFiles) {
-                const fs::path src = mix / pathFromUtf8(c.json["title"].asString()) / n;
-                if (fs::exists(src, ec)) fs::copy_file(src, dir / n, fs::copy_options::overwrite_existing, ec);
-                else fs::remove(dir / n, ec);
+                const fs::path src = mix / pathFromUtf8(title) / n;
+                if (fs::exists(src, ec)) {
+                    auto b = midi::readFileBytes(pathToUtf8(src));
+                    if (!b || !writeNew(dir / n, std::string(b.value().begin(), b.value().end())))
+                        return R::fail("studio.io.audibility", std::string("cannot copy the mix file ") + n + " of title " + title + " into the job folder");
+                } else {
+                    std::error_code removeEc;
+                    fs::remove(dir / n, removeEc);
+                    if (removeEc)
+                        return R::fail("studio.io.audibility", std::string("cannot remove the old mix file ") + n + " of title " + title + " from the job folder");
+                }
             }
+            auto copied = folderSha(dir, kMixFiles);
+            if (!copied) return R(copied.error());
+            if (copied.value() != mixSha[title])
+                return R::fail("studio.io.audibility", "the mix of title " + title + " changed while the plan was made; run the plan again");
         }
         const Json& cc = c.json["cc"];
         std::string curve;

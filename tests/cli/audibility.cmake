@@ -90,6 +90,25 @@ if(NOT EXISTS "${WORK}/root/jobs/${CELL}/cell.json" OR NOT EXISTS "${WORK}/root/
     fail("plan did not write the job folder and jobs.tsv")
 endif()
 
+# MG-4760: a mix file that cannot be copied, or an old one that cannot be removed, stops the plan (a folder with a file in it
+# has the name of the file). The file is named and no job list is written.
+foreach(blocked "gain.tsv|cannot copy the mix file gain.tsv of title 006" "lowcut.tsv|cannot remove the old mix file lowcut.tsv of title 006")
+    string(REPLACE "|" ";" blocked "${blocked}")
+    list(GET blocked 0 _file)
+    list(GET blocked 1 _want)
+    set(_root "${WORK}/blocked-${_file}")
+    file(WRITE "${_root}/jobs/${CELL}/${_file}/in-the-way.txt" "x")
+    run(out 3 "${CMAKE_COMMAND}" -E env MG_AUDIBILITY_PERMIT=${PERMIT} "${CORE}" ${PLAN} --root "${_root}")
+    expect("${out}" "studio.io.audibility" "${_file} is blocked" error code)
+    string(FIND "${out}" "${_want}" _at)
+    if(_at EQUAL -1)
+        fail("${_file} is blocked: the message does not say '${_want}': ${out}")
+    endif()
+    if(EXISTS "${_root}/jobs.tsv")
+        fail("${_file} is blocked: a job list was written")
+    endif()
+endforeach()
+
 # 3. Simulated REAPER render (what tools/daw/audibility_probe.lua writes): attack at 1.0 s, render to 1.0 + 1.9875 + 0.3.
 run(_ 0 "${TESTS}" audibility_check write-wav "${WORK}/root/jobs/${CELL}/probe.wav" -48.7 0.1448 1.9875 3.2875)
 file(WRITE "${WORK}/root/jobs/${CELL}/fx-state.tsv" "track\t15 Organ\t0\t1\n")

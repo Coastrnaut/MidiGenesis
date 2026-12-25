@@ -22,6 +22,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/fixtures.h"
 
@@ -84,9 +85,8 @@ Result<Json> writeFiles(const Invocation& inv, const std::string& outDir, const 
         for (const auto& [rel, bytes] : files) {
             const fs::path p = target / pathFromUtf8(rel);
             fs::create_directories(p.parent_path(), ec);
-            std::ofstream f(p, std::ios::binary | std::ios::trunc);
-            f.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-            if (!f) return Result<Json>::fail("studio.io.output", "a fixture file could not be written; files written so far are left in place");
+            if (!platform::saveAtomic(p, bytes))  // MG-4760: complete, or not there
+                return Result<Json>::fail("studio.io.output", "the fixture file " + rel + " could not be written; files written so far are left in place");
         }
         written = true;
     }
@@ -349,9 +349,8 @@ Result<Json> cmdWriteManifest(Invocation& inv) {
     if (!written.ok()) return written;
     if (!inv.dryRun) {
         const std::string& mb = files.value().at("manifest.json");
-        std::ofstream f(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", std::ios::binary | std::ios::trunc);
-        f.write(mb.data(), static_cast<std::streamsize>(mb.size()));
-        if (!f) return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
+        if (!platform::saveAtomic(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", mb))
+            return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
     }
     Json out = written.value();
     out["files"] = Json(static_cast<std::int64_t>(files.value().size()));

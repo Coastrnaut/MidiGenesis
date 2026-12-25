@@ -9,8 +9,10 @@
 #include <fstream>
 #include <limits>
 #include <system_error>
+#include <utility>
 #include <vector>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -119,12 +121,6 @@ bool inOutRepo(const fs::path& p) {
     for (const auto& part : fs::absolute(p))
         if (part.generic_string() == "MidiGenesis-out") return true;
     return false;
-}
-
-bool writeText(const fs::path& p, const std::string& text) {
-    std::ofstream out(p, std::ios::binary);
-    out << text;
-    return static_cast<bool>(out);
 }
 
 }  // namespace
@@ -240,9 +236,11 @@ Result<Json> pickPlayFirst(const std::string& runDir, int count) {
     doc["candidates"] = candJson;
     doc["skipped"] = skipped;
     doc["picks"] = picks;
-    if (!writeText(out / "READ ME.txt", readme) || !writeText(out / "0 Play first.m3u8", m3u) ||
-        !writeText(out / "picks.json", doc.dump() + "\n"))
-        return R::fail("io.write", "cannot write the pick files in " + out.generic_string());
+    // MG-4760: each file is reported as written only when all of it is on the disk.
+    const std::vector<std::pair<std::string, std::string>> files = {{"READ ME.txt", readme}, {"0 Play first.m3u8", m3u}, {"picks.json", doc.dump() + "\n"}};
+    for (const auto& [name, text] : files)
+        if (!platform::saveAtomic(out / name, text))
+            return R::fail("io.write", "cannot write the pick file " + name + " in " + out.generic_string());
     return doc;
 }
 
