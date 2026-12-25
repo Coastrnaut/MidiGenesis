@@ -444,6 +444,45 @@ void caseRequestNames() {
 
 // ---- child modes -----------------------------------------------------------------------------------------------------
 
+// MG-4716: readTotalsNoWrite gives the totals of open() + readOut() and writes nothing (no quarantine copy, no lock line, no
+// file created); a missing journal is journal.not_found.
+void caseReadTotalsNoWrite() {
+    const fs::path p = freshJournal("no_write");
+    auto j = mustCreate(p, header(1000, 1000), {{"p", 50}});
+    CHECK(j.reserveRequest("p", 100, stamp()).ok());
+    {
+        std::ofstream out(p, std::ios::binary | std::ios::app);
+        out << "{not json\n";
+        out << R"({"event":"reserve","pot":"p","kind":"request","amount_micros":300})" << "\n";
+    }
+    const std::string before = readFile(p);
+    fs::path q = p;
+    q += ".quarantine";
+    auto t = BudgetJournal::readTotalsNoWrite(p);
+    CHECK(t.ok());
+    if (t) {
+        CHECK(t.value().pots["p"].settled == 50 && t.value().pots["p"].reserved == 100 && t.value().pots["p"].held == 300);
+        CHECK(t.value().quarantined == 2 && t.value().global.settled == 50);
+    }
+    CHECK(readFile(p) == before);
+    CHECK(!fs::exists(q));
+    // The same totals as the journal's own replay (which does quarantine).
+    auto o = BudgetJournal::open(p);
+    CHECK(o.ok());
+    if (o && t) {
+        auto r = readOut(o.value());
+        CHECK(r.pots["p"].settled == t.value().pots["p"].settled && r.pots["p"].held == t.value().pots["p"].held &&
+              r.pots["p"].reserved == t.value().pots["p"].reserved);
+    }
+    const fs::path missing = p.parent_path() / "none.journal";
+    auto m = BudgetJournal::readTotalsNoWrite(missing);
+    CHECK(!m && m.error().code == "journal.not_found" && !fs::exists(missing));
+    const fs::path bad = freshJournal("no_write_bad_header");
+    { std::ofstream(bad, std::ios::binary) << "{}\n"; }
+    auto b = BudgetJournal::readTotalsNoWrite(bad);
+    CHECK(!b && b.error().code == "journal.header_invalid");
+}
+
 int childMain(int argc, char** argv) {
     const std::string mode = argv[2];
     const fs::path p = argv[3];
@@ -547,7 +586,7 @@ int main(int argc, char** argv) {
         {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"lock_holders", caseLockHolders},
         {"prices", casePrices},   {"rate_limit_vs_refusal", caseRateLimitVersusRefusal}, {"blocks", caseBlocks},
         {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch},
-        {"request_names", caseRequestNames}};
+        {"request_names", caseRequestNames}, {"read_totals_no_write", caseReadTotalsNoWrite}};
     int failedCases = 0;
     for (const auto& [name, fn] : cases) {
         const int before = g_fail;

@@ -49,6 +49,30 @@ bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
            QMessageBox::Yes;
 }
 
+namespace {
+OpenCallsNoticeSink& openCallsSink() {
+    static OpenCallsNoticeSink sink;
+    return sink;
+}
+}  // namespace
+
+void setOpenCallsNoticeSink(OpenCallsNoticeSink sink) { openCallsSink() = std::move(sink); }
+
+void showOpenCallsNotice(QWidget* parent, const std::string& text) {
+    if (text.empty()) return;
+    const QString all = QString::fromStdString(text);
+    const qsizetype cut = all.indexOf(QLatin1Char('\n'));
+    const QString title = cut < 0 ? all : all.left(cut);
+    const QString body = cut < 0 ? QString() : all.mid(cut + 1).trimmed();
+    if (openCallsSink()) {
+        openCallsSink()(title, body);
+        return;
+    }
+    QMessageBox box(QMessageBox::Warning, title, body, QMessageBox::Ok, parent);
+    box.setObjectName(QStringLiteral("openApiCallsBox"));
+    box.exec();
+}
+
 bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
     const QString song = QString::fromStdString(projectId());
     return runner_ ? runner_(p, song) : askApiConsentBox(p, song);

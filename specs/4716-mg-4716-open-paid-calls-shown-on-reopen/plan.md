@@ -103,7 +103,7 @@ src/ai/api_verb_route.cpp                   # per-project journal, studio-wide l
 include/midigenesis/ai/budget_journal.h     # readTotalsNoWrite(path): replay without lock, quarantine or create
 src/ai/budget_journal.cpp                   # the same replay as open(), with the write steps left out
 src/gui/ai_connection.cpp                   # verbApiFolder(): the claude-api folder rule now at :1241-1242, used by route and notice
-src/gui/mainwindow.cpp                      # showOpenApiCalls(projectId) after both song-open paths (:1872, :2806)
+src/gui/mainwindow.cpp                      # showOpenApiCalls(projectId) after both song-open paths (afterSongAttached, every workspace door; openProject :1688, see research R7)
 src/cli/studio/studio_proof_d.cpp           # checkArmsNotPooled(calls) before the per-row loop (:110)
 tests/ai/budget/api_verb_route_check.cpp    # openCallsOf, notice text, per-project journal, shared file unchanged, limit over all journals
 tests/gui/test_api_verb_route.cpp           # planted open call, song reopened offscreen, notice text, 0 provider requests, 0 writes
@@ -124,7 +124,7 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
 2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls,
    then "and N more", the mock label and the unreadable sentences. `MainWindow::showOpenApiCalls(projectId)` runs after the
    song has opened, in both open paths: the workspace path (`openSongWorkspace`, `mainwindow.cpp:1872`; after MG-833's
-   recovery at `src/gui/document.cpp:1625-1634`) and the song-file path (`:2806`, project id "studio-song",
+   recovery at `src/gui/document.cpp:1625-1634`) and the song-file path (`openProject`, `:1688`; the earlier `:2806` was `importMidiFile`, research R7; project id "studio-song",
    `src/gui/api_verb_transport.cpp:41-44`). The project id of a workspace song is the one the verb panel passes
    (`src/gui/ai_verb_panel.cpp:628`). It shows one `QMessageBox` (OK) only when the text is not empty; offscreen tests read the
    text through an injectable notice sink like `askApiConsentBox` (`api_verb_transport.cpp:46-49`). Read-only openings show it

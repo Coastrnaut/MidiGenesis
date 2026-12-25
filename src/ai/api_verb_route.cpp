@@ -137,6 +137,23 @@ std::vector<OpenCall> openCalls(const fs::path& folder) {
     return out;
 }
 
+OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+    (void)folder;
+    (void)projectId;
+    return {};  // MG-4716 stub (test-first)
+}
+
+std::string reopenNoticeText(const OpenCallsRead& read) {
+    (void)read;
+    return {};  // MG-4716 stub (test-first)
+}
+
+std::optional<fs::path> journalPathFor(const fs::path& folder, const Json& openLine) {
+    (void)folder;
+    (void)openLine;
+    return std::nullopt;  // MG-4716 stub (test-first)
+}
+
 Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<ModelProvider> provider, Options o) {
     if (!provider) return bad("route.api.no_provider", "no Claude API provider is connected");
     if (std::find(o.chainLayers.begin(), o.chainLayers.end(), "key_ring") != o.chainLayers.end())

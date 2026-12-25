@@ -752,6 +752,11 @@ Result<BlockState> BudgetJournal::blockState(const std::string& blockReservation
     return b;
 }
 
+Result<JournalReadOut> BudgetJournal::readTotalsNoWrite(const fs::path& path) {
+    (void)path;
+    return Result<JournalReadOut>::fail("journal.not_implemented", "MG-4716 stub (test-first)");
+}
+
 Result<JournalReadOut> BudgetJournal::readOut() {
     using R = Result<JournalReadOut>;
     LockGuard g(lockName_, options_.lockWait);

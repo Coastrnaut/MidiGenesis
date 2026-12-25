@@ -1952,6 +1952,11 @@ void MainWindow::afterSongAttached() {
     offerKeptEdits();
 }
 
+std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
+    (void)projectId;
+    return openApiCalls_ = 0;  // MG-4716 stub (test-first)
+}
+
 void MainWindow::offerKeptEdits() {
     if (const QStringList& damaged = doc_->unreadableKeptEdits(); !damaged.isEmpty())
         statusBar()->showMessage(tr("A kept edit could not be read and was left where it is: %1.").arg(damaged.join(QStringLiteral(", "))));

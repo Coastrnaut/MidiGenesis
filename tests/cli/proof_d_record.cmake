@@ -5,6 +5,8 @@
 #  - a budget with five D sends -> outcome over_cap and a proofd.over_cap warning (reported, never hidden);
 #  - a project without call records -> studio.refused.proofd.no_audit (exit 7); no budget ->
 #    studio.refused.proofd.no_budget (exit 7); no --run -> studio.usage.proofd (exit 2).
+#  - MG-4716: a calls.jsonl that also holds a Claude API route record (mg.studio_api_call/1) is refused gen.arms_mixed
+#    (exit 4, as the command's parse refusals) naming both arms, before any row; nothing is written for that run.
 # Inputs: -DCORE= (midigenesis_studio_core) -DFIX= (tests/fixtures/proof_d/record) -DWORK=
 cmake_minimum_required(VERSION 3.25)
 
@@ -72,6 +74,20 @@ run(nobudget 7 studio proof-d record "${FIX}/project" --budget "${WORK}/none.jso
 expect("${nobudget}" "studio.refused.proofd.no_budget" "no budget" error code)
 run(norun 2 studio proof-d record "${FIX}/project" --budget "${FIX}/budget-ok.jsonl" --json)
 expect("${norun}" "studio.usage.proofd" "no run" error code)
+
+# MG-4716 (FR-005): records of two arms are never read as one set.
+file(COPY "${FIX}/project/" DESTINATION "${WORK}/mixed")
+file(APPEND "${WORK}/mixed/provider/claude-cli/calls.jsonl"
+     "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"open\",\"call\":1,\"id\":\"api-call-1\",\"route\":\"api\",\"arm\":\"api/create-v1/claude-test-model\",\"at\":1}\n")
+run(mixed 4 studio proof-d record "${WORK}/mixed" --budget "${FIX}/budget-ok.jsonl" --run r5 --out "${WORK}/out" --json)
+expect("${mixed}" "gen.arms_mixed" "mixed arms" error code)
+string(JSON _msg ERROR_VARIABLE _e GET "${mixed}" error message)
+if(NOT _msg MATCHES "api/create-v1/claude-test-model" OR NOT _msg MATCHES "cli")
+    fail("the refusal names both arms: '${_msg}' ${_e}")
+endif()
+if(EXISTS "${WORK}/out/r5")
+    fail("a refused mixed set wrote a record")
+endif()
 
 if(_failures EQUAL 0)
     message("proof_d_record: OK")

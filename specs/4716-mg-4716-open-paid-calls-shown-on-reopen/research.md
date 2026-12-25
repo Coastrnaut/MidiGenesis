@@ -81,3 +81,11 @@ Search: `calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"ro
   box at a time.
 - MG-4710: per-role call budgets (`role_configuration.cpp`); independent.
 - MG-3655: its spec folder is not edited (cycle-time rule 8); this id closes its FR-009, FR-010 and FR-012.
+- Divergence check (T001, 2026-12-25 01:45 EST): the group branch `feat/mg-4716-open-calls` holds current main (0 commits
+  behind origin/main). No MG-4666 or MG-4667 branch exists locally or on origin, so no edit of `src/gui/mainwindow.cpp`,
+  `src/gui/ai_connection.cpp` or `src/ai/api_verb_route.cpp` is pending there. `feat/mg-4717-no-raw-names` (MG-4717, another
+  slot) is a separate feature; it is not touched here.
+- Implementation note (analyze F1/F2, lead decision, reversible): the song-file path cited as `mainwindow.cpp:2806` is inside
+  `importMidiFile`; the plain song-file open is `MainWindow::openProject` (`:1688`), where the notice uses the "studio-song" key
+  when no workspace is attached. The workspace path calls the notice from `MainWindow::afterSongAttached()`, the step every
+  door takes since MG-4350 (`openSongWorkspace`, `--workspace` at start, the New Song ways), after MG-4370's kept edits.

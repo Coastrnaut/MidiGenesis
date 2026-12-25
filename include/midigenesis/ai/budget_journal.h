@@ -128,6 +128,10 @@ public:
     // Releases a block's unspent R; returns the released micros.
     Result<std::int64_t> releaseRemainder(const std::string& blockReservationId);
     Result<JournalReadOut> readOut();
+    // MG-4716: the totals of the journal at `path` by the same replay as open() + readOut(), without taking the journal lock,
+    // writing a quarantine copy or creating the file (a corrupt line's readable worst case still counts as held).
+    // journal.not_found when the file is missing, journal.header_invalid, journal.io_open, journal.invalid, journal.overflow.
+    static Result<JournalReadOut> readTotalsNoWrite(const std::filesystem::path& path);
     // The replayed state of one block reservation: its unspent remainder, whether it was released, and its dispatched,
     // unsettled requests (the holds a restart must keep; MG-1151 resume).
     Result<BlockState> blockState(const std::string& blockReservationId);

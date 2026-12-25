@@ -84,10 +84,29 @@ struct OpenCall {
     std::string model;
     std::string keyLabel;
     std::int64_t at = 0;
+    std::int64_t worstMicros = -1;  // MG-4716: the open line's `worst_micros`; -1 when missing (shown as unknown, never 0)
+    bool mock = false;              // MG-4716: the open line's `mock`
+    std::string journal;            // MG-4716: the open line's `journal`; empty = the shared journal of earlier versions
 };
 // Open lines without a closing line under folder/projects/*/calls.jsonl, oldest first. These are uncertain calls; the
 // route never resends them.
 std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
+
+// MG-4716: the open calls of one song's project, as read at reopen.
+struct OpenCallsRead {
+    std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
+    int unreadableLines = 0;      // lines of calls.jsonl that could not be parsed: skipped, never repaired
+    bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
+};
+// Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
+// an empty result.
+OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
+// nothing to show. At most 20 calls are listed, then "and N more".
+std::string reopenNoticeText(const OpenCallsRead& read);
+// MG-4716: the journal that holds the reservation of an open line: `"journal": "project"` gives the project's journal,
+// no field the shared journal of earlier versions, any other value none. For MG-4666's settling door; nothing here settles.
+std::optional<std::filesystem::path> journalPathFor(const std::filesystem::path& folder, const Json& openLine);
 
 class ApiVerbRoute {
 public:

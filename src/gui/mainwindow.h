@@ -174,6 +174,11 @@ public:
     StudioShell* studioShell() { return shell_; }
     // MG-601: the per-user settings file of this window (empty = the default QSettings location).
     QString settingsFile() const { return opt_.settingsFile; }
+    // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
+    // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
+    // for MG-4666's indicator.
+    std::size_t showOpenApiCalls(const std::string& projectId);
+    std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
@@ -441,6 +446,7 @@ private:
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
+    std::size_t openApiCalls_ = 0;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen
