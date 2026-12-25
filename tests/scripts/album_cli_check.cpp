@@ -20,15 +20,18 @@
 #include "subprocess.h"
 
 #include <algorithm>
+#include <chrono>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <optional>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -461,6 +464,32 @@ fs::path adminSharePath(const fs::path& p) {
     return u8path("\\\\localhost\\" + s.substr(0, 1) + "$" + s.substr(2));
 }
 
+// Removes every subst mapping whose folder lies under `own` (this test's own folder), so a run killed by a timeout leaves
+// no mapping behind for the next run; any other mapping is left alone.
+void clearOwnSubst(const fs::path& own) {
+    const char* root = std::getenv("SystemRoot");
+    mgh::RunSpec spec;
+    spec.program = std::string(root ? root : "C:\\Windows") + "\\System32\\subst.exe";
+    spec.timeoutSeconds = 60;
+    const auto r = mgh::run(spec);
+    const std::string prefix = text(fs::absolute(own).make_preferred());
+    std::size_t at = 0;
+    while (at < r.out.size()) {
+        std::size_t end = r.out.find('\n', at);
+        if (end == std::string::npos) end = r.out.size();
+        std::string line = r.out.substr(at, end - at);
+        at = end + 1;
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        const std::size_t arrow = line.find(" => ");
+        if (line.size() < 2 || line[1] != ':' || arrow == std::string::npos) continue;
+        const std::string target = line.substr(arrow + 4);
+        if (target.size() >= prefix.size() && _strnicmp(target.c_str(), prefix.c_str(), prefix.size()) == 0) {
+            std::printf("note: removing a leftover subst %c: => %s made by an earlier run of this test\n", line[0], target.c_str());
+            runSubst({std::string(1, line[0]) + ":", "/D"});
+        }
+    }
+}
+
 // Maps a drive letter that names no drive now (Z down to H) to `folder` with subst; the letter, or 0 when none could be
 // mapped (a letter can be in use without a reachable drive, so each free-looking letter is tried).
 char substFreeLetter(const fs::path& folder) {
@@ -606,6 +635,7 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
 
     // ALB-059: --out a second path to the parent of DIR (the admin share; a subst drive as an extra row).
 #ifdef _WIN32
+    clearOwnSubst(plant);
     {
         const fs::path holder = plant / "c59" / "holder";
         const fs::path copy = placeCopy(wsPath, holder);
@@ -703,6 +733,89 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         check(folderNames(out.parent_path()) == besideBefore, "ALB-060",
               "ALB-060 the entries beside the target are the same: " + pyStrList(folderNames(out.parent_path())));
     }
+    // ALB-063..ALB-067 (FR-013): --overwrite replaces only an unchanged earlier export.
+    const auto exportCopy = [&](const std::string& name) {
+        const fs::path c = plant / name / "export";
+        fs::create_directories(c.parent_path(), ec);
+        fs::copy(out, c, fs::copy_options::recursive, ec);
+        return c;
+    };
+    const auto refusedNaming = [&](const fs::path& target, const std::string& id, const std::string& what,
+                                   const std::vector<std::string>& mustSay) {
+        refusedUnchanged(exe, {"album", "export", text(wsPath), "--out", text(target), "--overwrite"}, target, "ws.cli.exists", id, what);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(target), "--overwrite"});
+        for (const auto& s : mustSay) {
+            check(errorMessage(j).find(s) != std::string::npos, id, id + " the refusal says '" + s + "': " + shown(j.doc, j.err));
+        }
+    };
+    {
+        const fs::path c = exportCopy("c63");
+        mgh::writeBytes(c / "mix.wav", "the person's own mix\n");
+        refusedNaming(c, "ALB-063", "album export --overwrite onto an old album plus mix.wav", {"mix.wav", "not an unchanged album export"});
+        const fs::path c5 = exportCopy("c63b");
+        for (const char* n : {"a1.txt", "a2.txt", "a3.txt", "a4.txt", "a5.txt"}) mgh::writeBytes(c5 / n, "extra\n");
+        refusedNaming(c5, "ALB-063", "album export --overwrite onto an old album plus five files", {"a1.txt", "a3.txt", "and 2 more"});
+    }
+    {
+        const fs::path c = exportCopy("c64");
+        mgh::writeBytes(c / "01-ignition.mgl", "an edit by the person\n");
+        refusedNaming(c, "ALB-064", "album export --overwrite onto an old album with an edited file", {"01-ignition.mgl"});
+    }
+    {
+        const fs::path c = exportCopy("c65");
+        fs::remove(c / "manifest.json", ec);
+        refusedNaming(c, "ALB-065", "album export --overwrite onto a folder without manifest.json", {"no readable album manifest"});
+    }
+    {
+        const fs::path c = exportCopy("c66");
+        mgh::writeBytes(c / ".git", "gitdir: ../somewhere/.git/worktrees/x\n");
+        refusedNaming(c, "ALB-066", "album export --overwrite onto a worktree root (.git file)", {".git"});
+    }
+    {
+        const fs::path c = exportCopy("c67");
+        const std::vector<std::string> beside = folderNames(c.parent_path());
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        check(j.code == 0 && folderNames(c) == expected, "ALB-067",
+              "ALB-067 an unchanged old album is replaced: " + shown(j.doc, j.err) + " " + pyStrList(folderNames(c)));
+        check(folderNames(c.parent_path()) == beside, "ALB-067", "ALB-067 the entries beside the target are the same");
+    }
+    // ALB-068 (FR-014): without --overwrite, a target that appears after the first check is refused and left untouched.
+    {
+        const fs::path dirOf = plant / "c68";
+        fs::create_directories(dirOf, ec);
+        const fs::path target = dirOf / "new";
+        const fs::path gate = dirOf / "gate";
+        mgh::RunSpec spec;
+        spec.program = exe;
+        spec.args = {"album", "export", text(wsPath), "--out", text(target), "--json"};
+        spec.env = {{"MG_TEST_ALBUM_EXPORT_GATE", text(gate)}};
+        spec.timeoutSeconds = 120;
+        mgh::Session s(spec);
+        bool waiting = false;
+        for (int i = 0; i < 600 && s.started() && !waiting; ++i) {
+            waiting = fs::exists(u8path(text(gate) + ".waiting"), ec);
+            if (!waiting) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        check(waiting, "ALB-068", "ALB-068 the export reached the test pause");
+        mgh::writeBytes(target / "marker.txt", "made by another program after the first check\n");
+        const Tree before = treeOf(target);
+        mgh::writeBytes(gate, "go\n");
+        const int rc = s.wait(120);
+        const std::string outText = s.stdoutRest();
+        std::string code;
+        try {
+            const JsonValue doc = mgh::parseJson(outText);
+            if (const JsonValue* e = doc.find("error")) {
+                if (const JsonValue* c = e->find("code")) code = c->text;
+            }
+        } catch (const mgh::JsonError&) {
+        }
+        check(rc != 0 && code == "ws.cli.exists", "ALB-068",
+              "ALB-068 refused ws.cli.exists: rc=" + std::to_string(rc) + " " + outText + s.stderrText());
+        check(treeOf(target) == before, "ALB-068", "ALB-068 the target that appeared is unchanged:" + treeDiff(before, treeOf(target)));
+        check(namesStarting(dirOf, "new.mgtmp-").empty() && namesStarting(dirOf, "new.mgold-").empty(), "ALB-068",
+              "ALB-068 no run-owned folder left");
+    }
 
     // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
 #ifdef _WIN32
@@ -736,10 +849,10 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
     if (::geteuid() == 0) {
         std::printf("ALB-057 skipped: run as root, so permissions are not enforced\n");
     } else {
-        const fs::path locked = out / "locked";
-        mgh::writeBytes(locked / "f.txt", "old file\n");
-        const Tree lockedBefore = treeOf(locked);
-        fs::permissions(locked, fs::perms::owner_write, fs::perm_options::remove, ec);
+        // T is an unchanged earlier export (FR-013); removing owner-write from T itself lets the rename within its parent
+        // succeed and the removal of its files fail, so the best-effort pre-check keeps the copy whole (research R10).
+        const Tree outBefore = treeOf(out);
+        fs::permissions(out, fs::perms::owner_write, fs::perm_options::remove, ec);
         const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
         std::string kept;
         if (j.doc) {
@@ -754,13 +867,12 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         check(j.err.find("the old folder could not be removed") != std::string::npos && j.err.find(text(keptPath.filename())) != std::string::npos,
               "ALB-057", "ALB-057 the notice names the kept folder: " + j.err);
         if (!kept.empty()) {
-            fs::permissions(keptPath / "locked", fs::perms::owner_write, fs::perm_options::add, ec);
-            check(!lockedBefore.empty() && treeOf(keptPath / "locked") == lockedBefore, "ALB-057",
-                  "ALB-057 the kept folder holds every old file of the protected sub-folder:" +
-                      treeDiff(lockedBefore, treeOf(keptPath / "locked")));
+            fs::permissions(keptPath, fs::perms::owner_write, fs::perm_options::add, ec);
+            check(!outBefore.empty() && treeOf(keptPath) == outBefore, "ALB-057",
+                  "ALB-057 the kept folder holds every old file with the same bytes:" + treeDiff(outBefore, treeOf(keptPath)));
             fs::remove_all(keptPath, ec);  // made by this export, under the test's own folder
         }
-        fs::permissions(locked, fs::perms::owner_write, fs::perm_options::add, ec);
+        fs::permissions(out, fs::perms::owner_write, fs::perm_options::add, ec);
         check(folderNames(out) == expected, "ALB-057", "ALB-057 the target holds exactly the album files: " + pyStrList(folderNames(out)));
     }
 #endif
