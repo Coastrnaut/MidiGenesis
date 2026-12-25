@@ -1497,15 +1497,13 @@ void addProviderCommands(Registry& r) {
               info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the budget session label"}}})",
                    R"({"type": "object", "required": ["schema", "session", "input", "output", "not_comparable"], "properties": {
-                       "schema": {"type": "string", "const": "mg.budget.overruns/1"}, "session": {"type": "string"},
+                       "schema": {"type": "string", "enum": ["mg.budget.overruns/1"]}, "session": {"type": "string"},
                        "input": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
                          "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
-                         "sizes": {"type": "array", "items": {"type": "integer"}}, "largest": {"type": ["integer", "null"]},
-                         "median": {"type": ["integer", "null"]}, "p95": {"type": ["integer", "null"]}, "mean": {"type": ["number", "null"]}}},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}}, "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns"},
                        "output": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
                          "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
-                         "sizes": {"type": "array", "items": {"type": "integer"}}, "largest": {"type": ["integer", "null"]},
-                         "median": {"type": ["integer", "null"]}, "p95": {"type": ["integer", "null"]}, "mean": {"type": ["number", "null"]}}},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}}, "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns"},
                        "not_comparable": {"type": "integer", "minimum": 0}}})",
                    "read", {{{"studio", "budget", "overruns", "--input", "{song}", "--json"}, 2, "--session is required (studio.usage.session)"}})));
     r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
