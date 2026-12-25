@@ -18,7 +18,7 @@
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [ ] Edge cases are identified
+- [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
@@ -44,3 +44,7 @@
   "Feature meets measurable outcomes" ticked (SC-005 reachable; ALB-057 runs on Linux and macOS only, T029 open). "Edge
   cases are identified" is open again for N1 (a second path to a folder inside DIR); the clarify session of the re-check
   adds the edge case and FR-002's upward walk from T, and research judges the item from the built result.
+- J4721c re-check (MidiGenesis-tmp/research-r/J4721/report-c.md), 2026-12-25: research judged "Edge cases are identified"
+  met (N1 closed: edge case for a second path inside DIR, FR-002 upward walk); ticked. The lead's decision after Music's
+  review adds the FR-013/FR-014 edge cases (overwrite of a folder that is not an unchanged earlier export; a target that
+  appears without `--overwrite`).

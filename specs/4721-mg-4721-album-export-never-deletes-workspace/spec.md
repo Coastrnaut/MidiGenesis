@@ -84,6 +84,17 @@ defaults, the conservative option where data could be lost.
 - Q: Does the edge case "a set-aside or temporary name is taken between choosing and creating it" promise more than FR-004? → A: No (M5 note). It now says the command never writes into or removes a folder it did not create, other than the empty-folder case of FR-004 (on Linux and macOS a rename may replace an empty folder that appeared under the set-aside name).
 - Q: What does the check before removing the set-aside copy promise? → A: It is a best-effort pre-check (N3): the copy is removed only when every folder and file in it may be changed by its owner (the owner-write permission); otherwise it is kept whole and named. A folder owned by another user, or a file held open on Windows, can still make the removal stop part way; FR-005 covers that outcome (the folder holding what is left is named).
 
+### Session 2026-12-25 (lead decision after Music's review and research's re-check J4721c)
+
+Music's review found two data-loss faults and research's re-check (MidiGenesis-tmp/research-r/J4721/report-c.md) asked for
+small fixes. Answered with reversible lead decisions; the first replaces the M4 answer above ("the target T itself may be
+replaced").
+
+- Q: What may `--overwrite` replace? → A: Only an unchanged earlier album export. Before anything is created, renamed or removed, the command refuses unless every entry in T, at any depth, is a file listed in T's `manifest.json` (schema `mg.album.export/1`: each track's `mgl` and `mid` file with its `mgl_sha256` and `mid_sha256`) whose SHA-256 matches; `manifest.json` itself is the only exception. A folder inside T, a link, any other file (a `mix.wav`, a `.git` file), an edited listed file, or a missing, unreadable or foreign manifest is refused with `ws.cli.exists`; the refusal names up to three entries and says how many more there are, and every byte and name is left unchanged. A listed file that is missing from T is not a reason to refuse (nothing of the person's would be lost). The check runs again just before T is set aside.
+- Q: What happens when no `--overwrite` was given and the target appears after the first check? → A: Refused with `ws.cli.exists` and the existing text, nothing changed: the replace step checks the flag again, not only whether T exists, so a second export to the same new folder never removes the first.
+- Q: How is a failed final removal planted now that T may hold only exported files? → A: ALB-057 removes the owner-write permission from T itself (holding only the exported files); renaming T within its parent still works, removing its files does not, so the best-effort pre-check keeps the copy whole and every old file keeps its bytes under the named set-aside folder.
+- Q: What does `studio listen packet` say when no fresh staging name can be claimed? → A: Its own owner-wording text, `listen.io` "no free name for the build's own staging folder in the key folder; nothing was written", not "cannot create the key folder".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An album export never deletes the workspace (Priority: P1)
@@ -179,6 +190,10 @@ key are as before and the marker is unchanged.
   FR-004 (on Linux and macOS a rename may replace an empty folder that appeared under the set-aside name).
 - Over 100 old `<target>.mgtmpN` folders exist: the command still finds a fresh name (the names are not limited to 0..99),
   or refuses with nothing changed.
+- With `--overwrite`, T holds anything an earlier export did not write (a `mix.wav`, a sub-folder, a `.git` file), an edited
+  exported file, or no readable manifest: refused with `ws.cli.exists`, every byte and name unchanged (FR-013).
+- Without `--overwrite`, T appears after the first check (another program or a second export): refused with
+  `ws.cli.exists`, untouched (FR-014).
 - The final removal of the set-aside old target fails (a file in it is open or a folder in it is protected): the new album is
   in place, what is left of the old copy stays under its set-aside name, and the command names that folder (no silent
   leftover). Some old files may already be gone.
@@ -202,7 +217,8 @@ key are as before and the marker is unchanged.
   and `..` removed) before any check; a T that names no folder after that (the root of a drive) is refused with
   `ws.cli.usage`.
 - **FR-003**: The album export MUST never remove or rename a folder it did not create in the same run, other than the target
-  T itself, which with `--overwrite` is renamed to the set-aside name and removed after the new album is in place. A folder
+  T itself when it is an unchanged earlier export (FR-013), which with `--overwrite` is renamed to the set-aside name and
+  removed after the new album is in place. A folder
   named `<target>.mgold`, `<target>.mgtmpN` or anything else beside T that existed before the run MUST be left with the
   same files and bytes, whether the run succeeds or fails. Just before the set-aside copy is removed, the command MUST check
   again, both ways (FR-002), that it is not DIR, a folder above DIR or a folder inside DIR (folder identity); if it is, it
@@ -223,7 +239,9 @@ key are as before and the marker is unchanged.
 - **FR-007**: `studio listen packet` MUST render into a staging folder it creates exclusively under a fresh name and MUST
   remove only that folder, after a successful build and after a failed one; a pre-existing `staging` folder (or any other
   folder) in the key folder MUST be left unchanged, including a file in it with the same name as a rendered item.
-  The packet, the key and their hashes MUST be the same as before for the same inputs.
+  The packet, the key and their hashes MUST be the same as before for the same inputs. When no fresh staging name can be
+  claimed it MUST refuse with `listen.io` and the owner-wording text "no free name for the build's own staging folder in the
+  key folder; nothing was written".
 - **FR-008**: New or changed refusal and notice texts of this feature MUST be marked owner wording in the plan and contracts
   (the owner may reword them without a new id). The code `ws.cli.inside_workspace` and its exit status are kept for the
   album export refusal.
@@ -233,9 +251,9 @@ key are as before and the marker is unchanged.
   the workspace folder before and after and require the same bytes and the same list of files, and a refusal MUST also leave
   the target unchanged. They MUST also cover: (d) `candidate export DIR --out H --overwrite` where H is a folder that holds a
   copy of the workspace (FR-006): refused with `ws.cli.inside_workspace`, H and the workspace unchanged; (e) a successful
-  overwrite export whose final removal of the set-aside old copy fails (FR-005), with every old file planted under a
-  protected sub-folder: exit 0, the notice names the kept folder, the JSON reports `old_folder_kept`, the kept folder holds
-  those old files with the same bytes, and the target holds exactly the album files; (f) an overwrite export whose target is
+  overwrite export whose final removal of the set-aside old copy fails (FR-005), with T (an unchanged earlier export)
+  write-protected: exit 0, the notice names the kept folder, the JSON reports `old_folder_kept`, the kept folder holds
+  every old file with the same bytes, and the target holds exactly the album files; (f) an overwrite export whose target is
   a link to a folder outside DIR (FR-012): refused, the link and its folder unchanged; (g) `--out` a second path to the
   parent of DIR (`\\localhost\<drive>$\...` on Windows, which the path-part check cannot see through; a `subst` drive as an
   extra row; a bind mount when run as root on Linux): refused `ws.cli.inside_workspace`, unchanged; the test prints which
@@ -255,6 +273,19 @@ key are as before and the marker is unchanged.
   build that fails while rendering (US3 scenario 2), and that a file in the person's staging folder with the same name as
   a rendered item keeps its bytes.
 - **FR-011**: The core library MUST stay free of Qt and network code; no new scripting language or script is added.
+- **FR-013**: With `--overwrite`, `album export` MUST replace T only when T is an unchanged earlier album export: every entry
+  in T at any depth is a file listed in T's `manifest.json` (schema `mg.album.export/1`, each track's `mgl` and `mid` with
+  `mgl_sha256` and `mid_sha256`) with a matching SHA-256, `manifest.json` itself being the only other entry allowed.
+  Otherwise, and when the manifest is missing, unreadable or of another schema, it MUST refuse with `ws.cli.exists` before
+  anything is created, renamed or removed, naming up to three entries and how many more there are (owner wording,
+  contracts/album-export-target.md). The check MUST run again just before T is set aside. Planted tests (FR-009): (k) an
+  old album plus `mix.wav`, (l) an edited exported file, (m) a missing manifest, (n) a `.git` file (a worktree root), each
+  refused with every file unchanged; (o) an unchanged old album still replaced; the run's own temporary and set-aside
+  folders sit beside T and never inside it, so they cannot trip the rule.
+- **FR-014**: Without `--overwrite`, a target that appears after the first check MUST be refused at the replace step with
+  `ws.cli.exists` and the existing text, and left untouched. Planted test (FR-009 p): the test creates T while the export
+  waits after its checks (a test-only pause set by the environment variable `MG_TEST_ALBUM_EXPORT_GATE`, which the real
+  program ignores unless set).
 - **FR-012**: With `--overwrite`, `album export` MUST refuse a target T that is itself a link (a symbolic link or a
   junction), with `ws.cli.exists`, before any workspace is opened; it MUST never rename, remove or write through the link or
   the folder it points to. The refusal text is owner wording (contracts/album-export-target.md).
@@ -279,8 +310,10 @@ key are as before and the marker is unchanged.
 - **SC-003**: In the planted listen build, the pre-existing staging marker keeps its bytes, and the packet's file list and
   WAV hashes equal those of the same build without the marker.
 - **SC-004**: The existing checks ALB-021..ALB-046 in `workspace.album_cli` and the listen tests pass unchanged.
-- **SC-005**: In the planted failed final removal, the album is in place, the kept folder is named in the notice and the JSON,
-  and 100% of the old files planted under the protected sub-folder keep their bytes under that name.
+- **SC-005**: In the planted failed final removal (T write-protected), the album is in place, the kept folder is named in the
+  notice and the JSON, and 100% of the old files keep their bytes under that name.
+- **SC-006**: In the planted overwrite refusals of FR-013 and FR-014, 0 files in T change, appear or disappear, and the
+  refusal names the first offending entries; the unchanged old album is replaced.
 
 ## Assumptions
 
