@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-4758: when `factory record from-cell` fails, it removes only the files that this call created itself and are still as it wrote them; the folder goes only if this call made it and it is empty; a record that appears first is refused and left untouched." Source: finding 5 of the research sweep of 2026-12-25, confirmed by the lead in the code. MG-4747 has the same rule for the song import and hands this command over to this feature.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: reversible defaults recorded by the build agent, not owner approvals.
+
+- Q: Who owns this command's clean-up, MG-4747 or MG-4758? → A: MG-4758 (lead, 2026-12-25). MG-4747 keeps the song import; its folder class can't be used here, because this command works without Qt.
+- Q: What if an own file was changed by somebody after it was written? → A: It stays and is named (FR-004, FR-007). A name alone doesn't prove that the content is ours.
+- Q: What if another program already added an event to the unfinished record? → A: Everything stays (FR-005). An event without its header would be worthless.
+- Q: Is a foreign file that is already there when the command starts treated differently? → A: No change: a folder that holds files is refused before anything is written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 `factory record from-cell` turns one reply of a factory run into a song record in a new or empty folder. It looks once whether the folder is empty. If anything fails after that, it deletes everything in the
