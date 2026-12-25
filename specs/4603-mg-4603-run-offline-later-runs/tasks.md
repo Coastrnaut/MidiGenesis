@@ -32,6 +32,10 @@ Boxes ticked by hand from the implementer's own logs.
   person can run again with one action (never run by itself), also when its session is not Active or Paused; and the runner accepts an
   Interrupted offline task after the person's choice (through the MG-370 resume move, not a new state). Split to a new id if it passes
   3 h (plan Complexity Tracking)
+  Open, one half done: the reopen step is built (src/workspace/startup_recovery.cpp recovers every session; test
+  core.workspace_recovery_standalone checkRunningTaskInOtherSessions, green, and planted-4603-no-reopen-step.patch turns only it red,
+  logs in MidiGenesis-tmp/group-logs/t1fin/t014-green.log and t014-plant.log). The runner half waits for T008 (no runner yet), and
+  T004 is not written.
 - [ ] T005 [US1] Test (child process): kill after the store; reopen shows the task done with one candidate; a second choice is refused
   as done (FR-003)
 - [ ] T006 [US1] Test: an offline engine failure fails the task with its code and the panel shows it (FR-005); a pause-only offer runs
