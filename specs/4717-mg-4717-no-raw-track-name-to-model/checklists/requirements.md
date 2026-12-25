@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Kept open 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md; revised since, for research's judgement on the built result]
+- [x] Requirements are testable and unambiguous [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
-- [ ] Edge cases are identified [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Kept open 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md; revised since, for research's judgement on the built result]
+- [x] Edge cases are identified [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 

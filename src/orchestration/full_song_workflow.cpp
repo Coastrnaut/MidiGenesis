@@ -212,6 +212,13 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
     return IngestScope::bars(w.role, w.fromBar, last, {w.track});
 }
 
+std::string windowSentTask(const Composition& base, const StudyWindow& w) {
+    std::string task = "track";  // the window's track is not in the snapshot
+    for (std::size_t i = 0; i < base.tracks.size(); ++i)
+        if (w.trackId != 0 && base.tracks[i].id == w.trackId) task = "track" + std::to_string(i);
+    return task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
+}
+
 std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair, const std::vector<std::string>& issues,
                               const std::vector<std::string>& issueLines) {
     // MG-4717: the track is named by its model-facing words (never the window's name string). The sent task never carries a
@@ -219,11 +226,8 @@ std::string windowRequestText(const Composition& base, const StudyWindow& w, int
     // (a key made from a name joins its words with '_', which the privacy layer does not match). The internal key (w.key) is
     // unchanged and never sent.
     const std::string words = windowTrackWords(base, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
-    std::string task = "track";  // the window's track
-    for (std::size_t i = 0; i < base.tracks.size(); ++i)
-        if (w.trackId != 0 && base.tracks[i].id == w.trackId) task = "track" + std::to_string(i);
     Json j = Json::object();
-    j["task"] = task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
+    j["task"] = windowSentTask(base, w);
     j["track"] = words;
     j["role"] = w.role;
     j["section"] = w.section;

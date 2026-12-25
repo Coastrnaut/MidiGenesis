@@ -318,7 +318,12 @@ form maps back to the track.
 - **FR-008**: The change of the repair-turn text MUST be versioned: `repairIssueTextSha256` gets its new value, the experiment
   record field `repair_turn_text_sha256` carries it, records that cite the old value keep it (not rewritten), and runs with
   different values are separate arms that are never pooled in one analysis. Research MUST be told the old and new values
-  (through the lead) before the change joins the integration branch.
+  (through the lead) before the change joins the integration branch. Because the `task` field changes in every window request
+  (FR-003), the same holds for every request text of the route and the hashes taken over it: the GEN census request bytes
+  (`tests/tools/real_validation.cpp:4485-4487`, `census_sha256`) and the first-request bytes of each window
+  (`fullsongFirstRequest`, `:5183`) change too. Research is told the old and new values of all three, and runs made before
+  and after this change are never pooled (J4717c R2). The request keys of the run records and checkpoints (`window`, `key`)
+  become `track<i>@<from>-<to>`, so a checkpoint written before the change does not resume after it.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
 - **FR-011**: When names are shared, a sent track name that is cut (its default sent name is the numbered form of MG-3551 and

@@ -45,6 +45,9 @@ All citations at main b75329331c.
 
 - Decision: new `repairIssueTextSha256` value; record field `repair_turn_text_sha256` (`tests/tools/real_validation.cpp:5108-5110`)
   carries it; old records are not rewritten; runs with different values are separate arms. Research is told before merge.
+  The `task` field changes in every window request, so the GEN census (`census_sha256`, `real_validation.cpp:4485-4487`) and
+  the first-request bytes (`fullsongFirstRequest`, `:5183`) change as well (J4717c R2); old and new values of all three are in
+  `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/repair-hash.txt`, and runs before and after are never pooled.
 
 ## R5. Audit of model-bound track and section names (FR-006)
 
@@ -78,13 +81,13 @@ All citations at main b75329331c.
 
 Search commands and hits: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/audit-search.txt` (outside the repository). The rows
 above were re-read at the implement revision; the code they cite moved as follows, and three rows were added. Rows marked
-"to build" are pending at 591d2e5888; T013 re-runs this table at the merge revision.
+"built" were pending at 591d2e5888 and are in the code from 3ad6642d5c; T013 re-runs this table at the merge revision.
 
 | # | Now at | Decision at implement |
 |---|--------|-----------------------|
 | 1, 2 | `src/orchestration/result_ingestion.cpp:341-350` (`windowTrackWords`), used at `:352-357` | **Fixed here**, tests `fullsong.raw_name_planted`, `fullsong.raw_name_formatter`, `fullsong.raw_name_private_mark` |
 | 3 | `result_ingestion.cpp:280-327` (`entryPlace`, track check at `:317`) | **Fixed here** as well (FR-005, FR-002): a track with a private part or a sent name under 3 characters is left out like a non-unique one; tests `fullsong.raw_name_formatter`, `fullsong.raw_name_private_mark` |
-| 5, 6 | `src/orchestration/full_song_workflow.cpp:215-226` (`task` = `track<i>` at `:224`, `track` at `:227`), called at `:762`, `:843` | **Fixed here** (built at 3ad6642d5c; to build at 591d2e5888): test `fullsong.raw_name_planted` (fields and task form of every attempt) |
+| 5, 6 | `src/orchestration/full_song_workflow.cpp:215-226` (`task` = `track<i>` at `:224`, `track` at `:227`), called at `:762`, `:843` | **Fixed here** (built at 3ad6642d5c): test `fullsong.raw_name_planted` (fields and task form of every attempt) |
 | 7-14 | unchanged in content (line numbers moved by at most 15 lines in `result_ingestion.cpp`) | as above |
 | 15 | `src/orchestration/chart_repair.cpp:92, 211` | T014 answer: no private-mark refusal and no name cleaning were found in `chart_repair.cpp` or its two callers: `src/cli/studio/studio_chart.cpp:576-582` replays captured replies only (its transport never sends), and `src/orchestration/sentence_song.cpp:308-315` (proof E writer) sends to the run's backend a chart the model itself wrote from the person's sentence (lane names are the model's own words). **Proposed follow-up** stays for the lead: refuse a marked song before the chart repair and revise sends, and write lane names as sent names (MG-3551), so a later person-edited chart cannot carry a raw or uncleaned name |
 | 16 | `src/ai/consent/sent_names.cpp:78-102` | **Proposed follow-up**, unchanged (FR-011 last sentence) |

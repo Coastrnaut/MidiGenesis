@@ -548,7 +548,9 @@ void TestFsdSameCall::repairTurnLocation() {
     request.turns = {{"user", orch::windowRequestText(named, place, 1, {"ingest.range", "ingest.track"}, told), {}, {}}};
     request.songTracks = ai::songTrackAliases(named);
     const std::string turn = "user: " + ai::sanitizeRequest(request, ai::PrivacyPolicy{}).turns.front().text;
-    QVERIFY2(turn.find("Greta") == std::string::npos && wholeWordCount(turn, "greta") == 0, qPrintable(QString::fromStdString(turn)));
+    std::string lowered = turn;  // any case, also inside a word joined with '_' (J4717 B1: "song_for_greta")
+    std::transform(lowered.begin(), lowered.end(), lowered.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    QVERIFY2(lowered.find("greta") == std::string::npos, qPrintable(QString::fromStdString(turn)));
     QVERIFY2(turn.find("\"task\":\"track0@1-4\"") != std::string::npos, qPrintable(QString::fromStdString(turn)));
     const auto lines = repairLines(turn);
     QCOMPARE(lines.size(), std::size_t(2));

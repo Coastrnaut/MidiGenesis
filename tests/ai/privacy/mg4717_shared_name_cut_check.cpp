@@ -185,6 +185,15 @@ MG_TEST_MAIN(mg4717_shared_name_cut_check) {
     check(!fragments(names.at(2), term).empty(), "the default sent form of (a) at byte 58 carries a fragment of the term: " + names.at(2));
     check(!fragments(names.at(1), secret).empty(), "the default sent form of (b) carries a fragment of the secret: " + names.at(1));
 
+    // ... and today's request bytes (the person's policy over the whole request, no safe forms) still carry them: the listed
+    // secret is replaced only whole (secretscan::replaceListed), the term only as a whole word, so each plant is red without
+    // the fix (J4717c R3)
+    {
+        const std::string today = todaysWire(song, policy);
+        check(!fragments(today, term).empty(), "today's bytes carry a fragment of the term");
+        check(!fragments(today, secret).empty(), "(b) today's bytes carry a fragment of the listed secret");
+    }
+
     const Sent sent = sendShared(song, policy);
     const std::string bytes = wire(sent.request);
     for (const auto& f : fragments(bytes, term)) check(false, "(a) fragment of the personal term sent: " + f);
