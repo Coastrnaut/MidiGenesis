@@ -77,6 +77,11 @@ struct TrackAlias {
     std::string name;
     std::string alias;
 };
+// MG-4749: a request of a run that the person can pause or cancel. `Waits`: the layer waits for its turn; the request doesn't count
+// as under way (Yes: go on waiting). `Now`: its turn has come. Yes: send it at once; Wait: the run is paused, give the turn back and
+// ask `WhenAllowed`, which waits until the person resumes or cancels. No: the run was stopped.
+enum class SendAsk { Waits, Now, WhenAllowed };
+enum class SendAnswer { Yes, Wait, No };
 struct StructuredRequest {
     std::string model;
     std::string system;
@@ -113,10 +118,9 @@ struct StructuredRequest {
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
     std::optional<sendrights::Material> material;
-    // MG-4749: asked by the budget layer right before it sends this request after a wait (a repeat after a rate limit, the
-    // requests-per-minute pace); it may wait while the run is paused. False ends the request, nothing more is sent.
+    // MG-4749: for a layer that waits before it sends this request; see SendAsk. False: end the request, nothing is sent.
     // Empty = no question. Never serialised or hashed.
-    std::function<bool()> mayStillSend;
+    std::function<SendAnswer(SendAsk)> askToSend;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 

@@ -166,16 +166,16 @@ public:
         return inner_->refusalBeforeSend(req);
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        if (!gate_->beginSend().ok())
+        orch::GatedRequest one(gate_);
+        if (one.ask(ai::SendAsk::WhenAllowed) != ai::SendAnswer::Yes)
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
         ai::StructuredRequest asked = req;
-        asked.mayStillSend = [gate = gate_] { return gate->sendAgain().ok(); };
+        asked.askToSend = [&one](ai::SendAsk a) { return one.ask(a); };  // the layers inside answer before send() returns
         ai::StructuredResponse r = inner_->send(asked);
         // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
         const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (gate_->stopped() && r.failure.code == "net.uncertain_delivery");
         if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
-        gate_->endSend();
         return r;
     }
     void cancel() override {

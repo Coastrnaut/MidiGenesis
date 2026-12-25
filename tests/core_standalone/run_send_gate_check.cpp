@@ -77,13 +77,22 @@ std::string gateGoesWaitsStops() {
     run.join();
     SG_CHECK(refused && !s.refusal());
 
-    // A request that waited inside the chain: stopped meanwhile, it stays the caller's to end.
-    RunSendGate late;
-    SG_CHECK(late.beginSend().ok() && late.sendAgain().ok() && late.inFlight());
-    late.stop();
-    SG_CHECK(!late.sendAgain().ok() && late.inFlight());
-    late.endSend();
-    SG_CHECK(!late.inFlight());
+    // A request that waits inside the chain.
+    auto late = std::make_shared<RunSendGate>();
+    {
+        GatedRequest one(late);
+        SG_CHECK(one.ask(ai::SendAsk::WhenAllowed) == ai::SendAnswer::Yes && late->inFlight());
+        SG_CHECK(one.ask(ai::SendAsk::Waits) == ai::SendAnswer::Yes && !late->inFlight());  // waiting for its turn: not under way
+        late->pause();
+        SG_CHECK(one.ask(ai::SendAsk::Now) == ai::SendAnswer::Wait && !late->inFlight());  // does not block
+        late->resume();
+        SG_CHECK(one.ask(ai::SendAsk::Now) == ai::SendAnswer::Yes && late->inFlight());
+    }
+    SG_CHECK(!late->inFlight());
+    late->stop();
+    GatedRequest none(late);
+    for (auto a : {ai::SendAsk::Waits, ai::SendAsk::Now, ai::SendAsk::WhenAllowed}) SG_CHECK(none.ask(a) == ai::SendAnswer::No);
+    SG_CHECK(!late->inFlight());
     return {};
 }
 
@@ -160,7 +169,7 @@ std::string lateSends() {
     req.turns = {{"user", "u", {}, {}}};
     const std::string hash = ai::requestSchemaHash(req);
     int asked = 0;
-    req.mayStillSend = [&] { return ++asked < 2; };  // yes to the first repeat, no to the second
+    req.askToSend = [&](ai::SendAsk) { return ++asked < 2 ? ai::SendAnswer::Yes : ai::SendAnswer::No; };  // yes to the first repeat, no to the second
     SG_CHECK(ai::requestSchemaHash(req) == hash);
     {
         ai::ScriptedModelProvider inner("scripted", ai::localCompatibleCapabilities(false), {limited});

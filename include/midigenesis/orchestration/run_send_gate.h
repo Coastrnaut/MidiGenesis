@@ -6,9 +6,11 @@
 // be read ends the run and nothing more is sent. Thread-safe. Part of mg_core: no Qt, no network.
 #include <condition_variable>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <optional>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/store.h"
 
@@ -31,10 +33,9 @@ public:
     explicit RunSendGate(StatusReader stored = {}, std::function<void()> onChange = {}, std::function<void()> onRefused = {});
 
     // The run's thread. ok: go on; waits while the run is paused. An error: the run was stopped, nothing may start.
-    Status admit() { return pass(false); }
-    Status beginSend() { return pass(true); }  // admit() and one request under way, in one step
+    Status admit() { return pass(false, true); }
+    Status beginSend(bool wait = true) { return pass(true, wait); }  // admit() and one request under way, in one step
     void endSend();
-    Status sendAgain();  // before a request is repeated or sent after a wait: endSend() and beginSend()
 
     // The person.
     void pause();
@@ -47,7 +48,7 @@ public:
     std::optional<Error> refusal() const;  // the stored status that ended the run
 
 private:
-    Status pass(bool send);
+    Status pass(bool send, bool wait);
     StatusReader stored_;
     std::function<void()> onChange_, onRefused_;
     mutable std::mutex m_;
@@ -55,6 +56,22 @@ private:
     bool paused_ = false, waiting_ = false, stopped_ = false;
     int inFlight_ = 0;
     std::optional<Error> refusal_;
+};
+
+// One request of the run, from the gate's first yes to its answer. It answers the layers that wait before they send
+// (ai::StructuredRequest::askToSend), so that a request waiting for its turn never counts as under way. The run's thread only.
+class GatedRequest {
+public:
+    explicit GatedRequest(std::shared_ptr<RunSendGate> gate) : gate_(std::move(gate)) {}
+    ~GatedRequest() { leave(); }
+    GatedRequest(const GatedRequest&) = delete;
+    GatedRequest& operator=(const GatedRequest&) = delete;
+    ai::SendAnswer ask(ai::SendAsk what);
+
+private:
+    void leave();
+    std::shared_ptr<RunSendGate> gate_;
+    bool underWay_ = false;
 };
 
 }  // namespace mg::orch

@@ -39,7 +39,7 @@ bool runMayWait(const Error& e) { return e.code == "orch.pause.pending" || e.cod
 RunSendGate::RunSendGate(StatusReader stored, std::function<void()> onChange, std::function<void()> onRefused)
     : stored_(std::move(stored)), onChange_(std::move(onChange)), onRefused_(std::move(onRefused)) {}
 
-Status RunSendGate::pass(bool send) {
+Status RunSendGate::pass(bool send, bool wait) {
     constexpr auto kLookAgain = std::chrono::milliseconds(500);  // a stored pause may be lifted without resume() here
     bool told = false;
     std::unique_lock lock(m_);
@@ -50,8 +50,8 @@ Status RunSendGate::pass(bool send) {
     };
     for (;;) {
         if (stopped_) return Status::fail(kRunStoppedCode, "the run was stopped; nothing was sent");
-        bool wait = paused_;
-        if (!wait && stored_) {
+        bool hold = paused_;
+        if (!hold && stored_) {
             lock.unlock();
             const Status st = stored_();
             lock.lock();
@@ -62,14 +62,15 @@ Status RunSendGate::pass(bool send) {
                 tell(onRefused_);
                 return st;
             }
-            wait = !st.ok() || paused_;
+            hold = !st.ok() || paused_;
         }
-        if (!wait) {
+        if (!hold) {
             if (send) ++inFlight_;
             waiting_ = false;
             if (told) tell(onChange_);
             return okStatus();
         }
+        if (!wait) return Status::fail("orch.pause.paused", "the run is paused");
         waiting_ = true;
         if (!told) {
             told = true;
@@ -90,14 +91,17 @@ void RunSendGate::endSend() {
     if (tell && onChange_) onChange_();
 }
 
-Status RunSendGate::sendAgain() {
-    endSend();
-    Status st = beginSend();
-    if (!st.ok()) {  // the caller of the first send still ends it
-        std::lock_guard lock(m_);
-        ++inFlight_;
-    }
-    return st;
+ai::SendAnswer GatedRequest::ask(ai::SendAsk what) {
+    leave();
+    if (what == ai::SendAsk::Waits) return gate_->stopped() ? ai::SendAnswer::No : ai::SendAnswer::Yes;
+    const Status st = gate_->beginSend(what == ai::SendAsk::WhenAllowed);
+    underWay_ = st.ok();
+    return st.ok() ? ai::SendAnswer::Yes : runMayWait(st.error()) ? ai::SendAnswer::Wait : ai::SendAnswer::No;
+}
+
+void GatedRequest::leave() {
+    if (underWay_) gate_->endSend();
+    underWay_ = false;
 }
 
 void RunSendGate::pause() {

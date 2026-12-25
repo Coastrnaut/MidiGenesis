@@ -514,9 +514,20 @@ public:
     bool isMock() const override { return chain_->isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return chain_->capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+        using mg::ai::SendAnswer, mg::ai::SendAsk;
+        const auto ask = [&req](SendAsk a) { return req.askToSend ? req.askToSend(a) : SendAnswer::Yes; };
         std::unique_lock<std::timed_mutex> turn(*turn_, std::defer_lock);
-        while (!turn.try_lock_for(std::chrono::milliseconds(50)))
-            if (cancelled_.exchange(false)) return neverSent();
+        for (;;) {
+            if (!turn.try_lock()) {
+                if (ask(SendAsk::Waits) == SendAnswer::No || cancelled_.exchange(false)) return neverSent();
+                if (!turn.try_lock_for(std::chrono::milliseconds(50))) continue;
+            }
+            // MG-4749: the run may have been paused or cancelled meanwhile. While it is paused the other AI actions get the turn.
+            const SendAnswer now = ask(SendAsk::Now);
+            if (now == SendAnswer::Yes) break;
+            turn.unlock();
+            if (now == SendAnswer::No || ask(SendAsk::WhenAllowed) == SendAnswer::No) return neverSent();
+        }
         {
             std::lock_guard lock(m_);
             if (cancelled_.exchange(false)) return neverSent();

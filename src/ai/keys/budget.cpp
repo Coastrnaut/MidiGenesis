@@ -658,7 +658,7 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         std::int64_t paced = 0;
         if (auto f = pace(&paced)) return refuse(*f);
         waitBefore += paced;
-        if ((retry > 0 || paced > 0) && req.mayStillSend && !req.mayStillSend())  // MG-4749: paused or cancelled during the wait
+        if ((retry > 0 || paced > 0) && req.askToSend && req.askToSend(SendAsk::WhenAllowed) != SendAnswer::Yes)  // MG-4749: paused or cancelled during the wait
             return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped during the wait; nothing more was sent"));
         auto r = inner_.send(req);
         lookupMs += r.credentialReadMs;
