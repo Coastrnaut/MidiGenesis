@@ -16,7 +16,7 @@
 
 - [ ] T002 Core check in tests/core_standalone/run_send_gate_check.cpp: go, wait, stop, stored statuses "active, no open pause: go; paused, or a pause request without settle or resume after it: wait; cancelled, completed, interrupted, or a cancel record exists: stop; not there or unreadable: stop", one in-flight count, and stop while waiting
 - [ ] T003 Send gate and stored-status reader in include/midigenesis/orchestration/run_send_gate.h and src/orchestration/run_send_gate.cpp
-- [ ] T004 Ask before a repeat after a rate limit: include/midigenesis/ai/provider.h, src/ai/keys/budget.cpp, with a check in tests/core_standalone/run_send_gate_check.cpp
+- [ ] T004 Ask before a repeat after a rate limit: include/midigenesis/ai/provider.h, src/ai/keys/budget.cpp, with a check in tests/core_standalone/run_send_gate_check.cpp; the request hash is the same with and without the question (FR-014)
 - [ ] T005 Ask before a tool turn is recorded as sent: include/midigenesis/ai/toolloop.h, src/ai/provider/toolloop.cpp, src/orchestration/roles/role_tool_session.cpp, with a check in tests/core_standalone/run_send_gate_check.cpp
 - [ ] T006 Ask before each role: include/midigenesis/orchestration/coordinator.h, src/orchestration/coordinator.cpp
 - [ ] T007 The run's provider gate asks the send gate, and the service owns one gate per run with the stored-status read: src/gui/composer_session.h, src/gui/composer_session.cpp
@@ -25,7 +25,7 @@
 
 **Goal**: after Cancel run nothing more is sent, and the text is true. **Independent test**: count requests after a cancel through the window.
 
-- [ ] T008 [US1] Window tests in tests/gui/test_run_controls_stop_sends.cpp: cancel during call 1, between two roles, inside a tool loop; the stored status alone; an unreadable status
+- [ ] T008 [US1] Window tests in tests/gui/test_run_controls_stop_sends.cpp: cancel during call 1, between two roles, inside a tool loop; the stored status alone; an unreadable status; another song opened during a run
 - [ ] T009 [US1] Cancel run acts on the run first and stores second in src/gui/session_controls_bar.cpp; the run is handed to the bar in src/gui/studio_shell.cpp
 - [ ] T010 [US1] "Run cancelled." only when no request is under way, else the existing stopping text, in src/gui/session_controls_bar.cpp
 - [ ] T011 [US1] Cancel step sends no plan repair after a cancel in src/gui/ai_song_flow.cpp, with a test in tests/gui/test_run_controls_stop_sends.cpp
