@@ -18,6 +18,7 @@ Autonomous run: reversible defaults recorded by the build agent, not owner appro
 - Q: May a page that was replaced before the failed one be put back? → A: No. Pages written before the failure stay, each complete; the error names the page that failed. This is what the command does today.
 - Q: What if the mix changes between the check at the start of the plan and the copy? → A: The copied files must have the hash that the cell names; else the command ends with `studio.io.audibility` (FR-005).
 - Q: Does an unplayable plan of an earlier run stay when a copy fails? → A: Yes, the earlier `plan.json` and `jobs.tsv` are not touched; the command ends with an error, so the person knows that no new plan was made.
+- Q: Does the developer's `manifest.json` of the theory fixtures count as well? → A: Yes. `studio theory fixtures write-manifest` writes it with the same kind of step, so FR-001 to FR-003 apply to it.
 
 ## User Scenarios & Testing *(mandatory)*
 
