@@ -462,9 +462,15 @@ private slots:
                    R"({"schema":"mg.studio_api_call/1","event":"open","call":50,"id":"api-call-50","model":"claude-other-model","key_label":"studio","project":"x","worst_micros":7,"at":1})");
         installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
         const auto before = filesUnder(apiFolder);
+        // A window that asks questions (as a normal --workspace start); a window built with the default false asks none.
+        const auto asking = [&d] {
+            MainWindow::Options o = windowOptions(d);
+            o.workspaceRecoveryPrompt = true;
+            return o;
+        };
         // Restart: open the song again.
         {
-            MainWindow w(windowOptions(d));
+            MainWindow w(asking());
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 1);
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
@@ -478,11 +484,11 @@ private slots:
         }
         // US1-3: dismissed (the sink is the OK button) and reopened: shown again.
         {
-            MainWindow w(windowOptions(d));
+            MainWindow w(asking());
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 2);
             // US1-4: a second window opens the same song read-only: shown, nothing written.
-            MainWindow ro(windowOptions(d));
+            MainWindow ro(asking());
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
@@ -503,7 +509,7 @@ private slots:
             QCOMPARE(p2->calls(), 1);
         }
         {
-            MainWindow w(windowOptions(d));
+            MainWindow w(asking());
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
@@ -532,7 +538,7 @@ private slots:
         QVERIFY(saveProject(file.toStdString(), c).ok());
         const auto beforeFile = filesUnder(apiFolder);
         {
-            MainWindow w(windowOptions(d));
+            MainWindow w(asking());
             QVERIFY(w.openProject(file).ok());
             QCOMPARE(int(shown.size()), 5);
             QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock, never charged")),
