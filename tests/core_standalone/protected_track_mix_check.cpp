@@ -115,7 +115,7 @@ Edit volumeAdded(int t) {
         c.tracks[t].sortEvents();
     };
 }
-Edit volumeChanged(int t) { return [=](Composition& c) { c.tracks[t].controls[0].value = 64; }; }
+Edit volumeChanged(int t) { return [=](Composition& c) { c.tracks[t].controls[0].b = 64; }; }
 }  // namespace
 
 MG_TEST_MAIN(protected_track_mix_check) {
