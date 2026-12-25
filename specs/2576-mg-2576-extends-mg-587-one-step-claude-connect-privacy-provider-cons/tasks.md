@@ -45,3 +45,7 @@ MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 s
 - [ ] T011 Route the real next AI step's model through nextStepModel so a kept retired model is held with `connect.saved_model_retired`, per FR-003/SC-002 (missing)
 - [ ] T012 Build File > Connect AI and the settings AI section from connectFlowSteps (consent first, loopback-only local offer) and write the kept model list into the saved settings at connect, per FR-004/FR-005/SC-003 (missing)
 - [ ] T013 Add a registered gate test that drives these from the studio or CLI entry point, not only the decision functions, per FR-001..FR-005 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T010-T013 open: checkSavedModelOnReopen, nextStepModel, connectFlowSteps and applyReopenAnswer have no product caller and no gate test through a product entry point.

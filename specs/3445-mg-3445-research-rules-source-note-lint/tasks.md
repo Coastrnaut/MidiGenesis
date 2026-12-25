@@ -29,3 +29,8 @@ T001 -> T002 -> T003 -> T005 -> T004. T006 waits for the rules files. MVP: T001 
 
 - [ ] T007 Register the real-folder run of `research-records --part rules` again (or record an amendment that only the self-test is kept) per A-001 and SC-001 (missing)
 - [ ] T008 Remove or refresh the stale governance.research_rules_sources row in tests/test-audit.tsv:2531 per plan: test registration (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T002, T004 open: governance.research_records_selftest and governance.research_rules_sources are not in gate 4c's product run, so the rules part was never seen to pass.
+- T007, T008 open: the real-folder run is not registered again, and the test-audit row is not refreshed.
