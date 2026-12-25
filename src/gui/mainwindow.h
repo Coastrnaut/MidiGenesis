@@ -581,7 +581,7 @@ private:
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
-    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z", one budget period per window
+    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z <12 random hex digits>", one budget period per window
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
