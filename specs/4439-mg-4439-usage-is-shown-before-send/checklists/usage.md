@@ -28,7 +28,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [x] CHK010 Can every criterion be counted without judgement? [Measurability, Spec §SC-001..004] (reader tick00, 2026-12-24: right)
-- [ ] CHK011 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..011]
+- [x] CHK011 Does each requirement have a scenario, a criterion or a named document? [Measurability, Spec §FR-001..011] (gate 4c review 2026-12-25: met, FR-001..FR-008 have US1..US3 scenarios and SC-001..SC-004; FR-010 names docs/guides/privacy-security.md 'What is sent' (spec.md:145); FR-009 and FR-011 are no-change and no-provider constraints checked by diff and the stand-in)
 
 ## Scenario and Edge Case Coverage
 
