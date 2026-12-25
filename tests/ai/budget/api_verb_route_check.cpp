@@ -15,6 +15,7 @@
 #include <fstream>
 #include <chrono>
 #include <functional>
+#include <map>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -140,7 +141,7 @@ void sendCase() {
     p->during = [&] {
         const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
         openBefore = ls.size() == 1 && ls[0]["event"].asString() == "open";
-        auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal
+        auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
         if (j.ok()) {
             auto ro = j.value().readOut();
             reservedBefore = ro.ok() && ro.value().pots.at("create").held > 0;
@@ -167,7 +168,7 @@ void sendCase() {
     }
     const std::string all = readAll(d / "projects" / projectKey(kProject) / "calls.jsonl");
     EXPECT(all.find("funk song") == std::string::npos && all.find("CHART v1") == std::string::npos && all.find(kKeyText) == std::string::npos);
-    auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal
+    auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
     EXPECT(j.ok());
     if (j.ok()) {
         auto ro = j.value().readOut();
@@ -275,7 +276,7 @@ void spendCase() {
     SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!c.ok && c.failureCode == "route.api.stopped" && !c.providerCalled);
     EXPECT(p->seen.size() == 2);
-    auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal
+    auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
     EXPECT(j.ok() && j.value().readOut().ok() && j.value().readOut().value().keysRefused == 1);
     const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
     EXPECT(ls.size() == 4 && ls[3]["outcome"].asString() == "spend_refused" && ls[2]["key_label"].asString() == "studio");
@@ -303,6 +304,7 @@ void uncertainCases() {
     EXPECT(open.size() == 1 && open[0].id == c.callRecordId && open[0].keyLabel == "studio");
     // MG-4716 T027: openCalls reads the same fields as openCallsOf.
     EXPECT(open.size() == 1 && open[0].worstMicros > 0 && open[0].mock && open[0].journal == "project");
+    EXPECT(!fs::exists(d / "budget-journal.jsonl"));  // MG-4716 T033: no send writes the shared journal
     // A planted open record from a crash in another project is reported too, and a new route sends nothing by itself.
     const fs::path other = d / "projects" / projectKey("project-B");
     fs::create_directories(other);
@@ -584,10 +586,19 @@ void openCallsOfCase() {
     EXPECT(openCallsOf(bad, kProject).folderUnreadable);
 }
 
-const std::string kNoticeHead =
-    "Claude API requests with no known outcome\n\n"
+const std::string kTitle = "Claude API requests with no known outcome";
+const std::string kHeldHead =
     "The studio closed while these requests for this song were being sent. They may have been charged. Their reserved amount "
-    "still counts against your cost limit. They were not sent again, and they will not be sent again by themselves.";
+    "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+const std::string kHeldHeadMock =
+    "The studio closed while these requests for this song were being sent. Their reserved amount "
+    "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+const std::string kUnknownHead =
+    "These requests ended with no known outcome, and their record was not closed. They may have been charged. Their reserved "
+    "amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+const std::string kBookedHead = "These requests were answered and booked, but their record was not closed. No amount is held for them.";
+const std::string kNoChargeHead = "These requests ended without a charge, but their record was not closed. No amount is held for them.";
+const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
 
 void reopenNoticeTextCase() {
     std::printf("case reopen_notice_text\n");
@@ -597,7 +608,7 @@ void reopenNoticeTextCase() {
     EXPECT(reopenNoticeText(one) == kNoticeHead + "\n\n2026-12-25 06:40 UTC - claude-test-model (key studio), reserved 0.0110 USD");
     OpenCallsRead mock;
     mock.calls.push_back(OpenCall{"api-call-2", 2, "p", "claude-test-model", "studio", t0 + 59999, 250000, true, "project"});
-    EXPECT(reopenNoticeText(mock) == kNoticeHead + "\n\n2026-12-25 06:40 UTC - claude-test-model (key studio), reserved 0.2500 USD, mock");
+    EXPECT(reopenNoticeText(mock) == kTitle + "\n\n" + kHeldHeadMock + "\n\n2026-12-25 06:40 UTC - claude-test-model (key studio), reserved 0.2500 USD, mock, never charged");
     OpenCallsRead unknown;
     unknown.calls.push_back(OpenCall{"api-call-3", 3, "p", "claude-test-model", "studio", t0, -1, false, ""});
     EXPECT(reopenNoticeText(unknown) == kNoticeHead + "\n\n2026-12-25 06:40 UTC - claude-test-model (key studio), reserved amount unknown");
@@ -615,11 +626,37 @@ void reopenNoticeTextCase() {
     EXPECT(reopenNoticeText(torn) == reopenNoticeText(one) + "\n\nSome lines could not be read.");
     OpenCallsRead onlyTorn;
     onlyTorn.unreadableLines = 2;
-    EXPECT(reopenNoticeText(onlyTorn) == kNoticeHead + "\n\nSome lines could not be read.");
+    EXPECT(reopenNoticeText(onlyTorn) == kTitle + "\n\nSome lines could not be read.");
     OpenCallsRead folder;
     folder.folderUnreadable = true;
-    EXPECT(reopenNoticeText(folder) == kNoticeHead + "\n\nThe record of earlier Claude API requests can't be read.");
+    EXPECT(reopenNoticeText(folder) == kTitle + "\n\nThe record of earlier Claude API requests can't be read.");
     EXPECT(reopenNoticeText(OpenCallsRead{}).empty());
+    // MG-4716 J4716b: four groups in order, each worded for its state; a resent call keeps its group and amount.
+    const auto call = [&](int n, std::int64_t at, OpenCallGroup g, bool isMock = false, std::int64_t resent = -1) {
+        OpenCall c{"api-call-" + std::to_string(n), n, "p", "m", "studio", at, 11000, isMock, "project"};
+        c.group = g;
+        c.resentAt = resent;
+        return c;
+    };
+    OpenCallsRead groups;
+    groups.calls = {call(1, t0 + 60000, OpenCallGroup::NoCharge), call(2, t0, OpenCallGroup::Booked, true), call(3, t0, OpenCallGroup::NoKnownOutcome),
+                    call(4, t0 + 120000, OpenCallGroup::Held, false, t0 + 180000), call(5, t0, OpenCallGroup::Held, true)};
+    const std::string g = reopenNoticeText(groups);
+    EXPECT(g == kTitle + "\n\n" + kHeldHead +
+                    "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
+                    "\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
+                    "\n\n" + kUnknownHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
+                    "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio), mock, never charged"
+                    "\n\n" + kNoChargeHead + "\n\n2026-12-25 06:41 UTC - m (key studio)");
+    EXPECT(unknownOutcomeCount(groups) == 3);
+    // 25 calls over two groups: 20 lines in group order (all 15 held, then the 5 oldest of no known outcome), then "and 5 more".
+    OpenCallsRead order;
+    for (int i = 0; i < 10; ++i) order.calls.push_back(call(100 + i, t0 + i * 60000, OpenCallGroup::NoKnownOutcome));
+    for (int i = 0; i < 15; ++i) order.calls.push_back(call(200 + i, t0 + (30 + i) * 60000, OpenCallGroup::Held));
+    const std::string o = reopenNoticeText(order);
+    EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:44 UTC") != std::string::npos &&
+           o.find("2026-12-25 06:45 UTC") == std::string::npos);
+    EXPECT(o.size() >= 12 && o.substr(o.size() - 12) == "\n\nand 5 more");
 }
 
 // A shared journal of an earlier version: one settled and one held reservation.
@@ -718,6 +755,119 @@ void limitOverAllJournalsCase() {
     EXPECT(!journalPathFor(d, line).has_value());
 }
 
+// MG-4716 J4716b N1: each open line's group comes from its reservation's state in its journal (never from a settle line
+// alone): a close that failed to append after an answer, a cancel, an HTTP 500 and a 429.
+void openCallStatesCase() {
+    std::printf("case open_call_states\n");
+    const fs::path d = freshDir("open_call_states");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("a"), okReply("b"), failReply(FailureKind::ServerError, "http.500", 500), failReply(FailureKind::RateLimited, "http.429", 429)};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    std::map<std::string, OpenCallGroup> want;
+    r->failNextCloseForTest();
+    want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::Booked;  // answered, known cost
+    r->failNextCloseForTest();
+    p->during = [&] { r->cancel(); };
+    want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::NoKnownOutcome;  // cancelled: held
+    p->during = nullptr;
+    r->failNextCloseForTest();
+    want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::NoKnownOutcome;  // HTTP 500: held
+    r->failNextCloseForTest();
+    want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::NoCharge;  // 429: released
+    const std::string before = readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+    const std::size_t files = fileCount(d);
+    const OpenCallsRead got = openCallsOf(d, kProject);
+    EXPECT(got.calls.size() == 4 && !got.folderUnreadable);
+    for (const OpenCall& c : got.calls) EXPECT(want.count(c.id) == 1 && c.group == want[c.id] && c.resentAt == -1);
+    EXPECT(unknownOutcomeCount(got) == 2);
+    const std::string text = reopenNoticeText(got);
+    EXPECT(text.find(kHeldHead) == std::string::npos && text.find(kUnknownHead) == std::string::npos);  // all mock: no charge sentence
+    EXPECT(text.find("These requests ended with no known outcome") < text.find(kBookedHead) && text.find(kBookedHead) < text.find(kNoChargeHead));
+    EXPECT(readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl") == before && fileCount(d) == files);  // read only
+    EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "budget-journal.jsonl.quarantine"));
+    // A planted open line named by a later resend line keeps its group (held: no journal entry) and gets the resend's time.
+    const fs::path d2 = freshDir("open_call_resent");
+    writeLines(d2 / "projects" / projectKey(kProject) / "calls.jsonl",
+               {openLine(1, 1000), R"({"schema":"mg.studio_api_call/1","event":"resend","resend_of":"api-call-1","call":2,"id":"api-call-2","at":5000})"});
+    const OpenCallsRead rs = openCallsOf(d2, kProject);
+    EXPECT(rs.calls.size() == 1 && rs.calls[0].group == OpenCallGroup::Held && rs.calls[0].resentAt == 5000);
+    // A held line whose journal cannot be read stays held, and the reader says the record can't be read.
+    const fs::path d3 = freshDir("open_call_bad_journal");
+    writeLines(d3 / "projects" / projectKey(kProject) / "calls.jsonl", {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r1","project":")" +
+                    projectKey(kProject) + "\"}"});
+    writeLines(d3 / "projects" / projectKey(kProject) / "budget-journal.jsonl", {"{}"});
+    const OpenCallsRead bj = openCallsOf(d3, kProject);
+    EXPECT(bj.calls.size() == 1 && bj.calls[0].group == OpenCallGroup::Held && bj.folderUnreadable);
+}
+
+// A journal at `file` holding one charged (settled) or one held (uncertain) reservation of `micros`.
+void plantJournal(const fs::path& file, std::int64_t micros, bool charged) {
+    fs::create_directories(file.parent_path());
+    JournalHeader h;
+    h.globalCapMicros = INT64_C(1000000000000000);
+    h.pots[kPot] = INT64_C(1000000000000000);
+    auto j = BudgetJournal::create(file, h);
+    EXPECT(j.ok());
+    if (!j.ok()) return;
+    PriceStamp st;
+    st.tableDate = "studio";
+    st.tableSha256 = std::string(64, 'a');
+    auto a = j.value().reserveAndDispatch(kPot, micros, st, std::nullopt, "api-call-1");
+    EXPECT(a.ok() && j.value().settle(a.value(), charged ? SettleOutcome::Charged : SettleOutcome::Uncertain, charged ? micros : 0).ok());
+}
+
+// MG-4716 J4716b P2: another project's settled amount alone, and its held amount alone, each push A over the cap.
+void limitOtherProjectPartsCase() {
+    std::printf("case limit_other_project_parts\n");
+    const fs::path probe = freshDir("limit_parts_probe");
+    auto pp = std::make_shared<ScriptProvider>();
+    const std::int64_t worst = make(pp, options(probe))->preview(kText).value().worstMicros;
+    for (const bool charged : {true, false}) {
+        const fs::path d = freshDir(charged ? "limit_parts_settled" : "limit_parts_held");
+        plantJournal(d / "projects" / projectKey("project-B") / "budget-journal.jsonl", 300000, charged);
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("never")};
+        auto r = make(p, options(d, 300000 + worst - 1));
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(!o.ok && o.failureCode == "journal.over_pot" && !o.providerCalled && p->seen.empty());
+        EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    }
+}
+
+// MG-4716 J4716b N2, P3, P5: the limit lock is held from the sum until the reservation is written, and free during the send.
+bool lockFreeFromAnotherThread(const fs::path& d) {
+    bool free = false;
+    std::thread t([&] {
+        platform::NamedProcessLock other(limitLockName(d));
+        free = other.acquire(false);
+    });
+    t.join();
+    return free;
+}
+
+void limitLockScopeCase() {
+    std::printf("case limit_lock_scope\n");
+    const fs::path d = freshDir("limit_lock_scope");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("a")};
+    auto o = options(d);
+    int seam = 0;
+    bool freeAtSeam = true;
+    o.afterLimitSumForTest = [&] {
+        ++seam;
+        freeAtSeam = lockFreeFromAnotherThread(d);
+    };
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    bool freeDuringSend = false;
+    p->during = [&] { freeDuringSend = lockFreeFromAnotherThread(d); };
+    EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+    EXPECT(seam == 1 && !freeAtSeam);  // held between the sum and the reservation (P3)
+    EXPECT(freeDuringSend);            // released before the provider send (P5)
+}
+
 // MG-4716: the child of the studio's reopen test (tests/gui/test_api_verb_route.cpp): it books one send and writes its open
 // line, then waits inside the scripted provider until the test kills the process (a studio stopped while a paid request was on
 // its way). Nothing reaches a model; the provider is the scripted mock.
@@ -809,6 +959,9 @@ void mg4716Cases() {
     limitOverAllJournalsCase();
     limitFolderUnlistableCase();
     limitLockTimeoutCase();
+    openCallStatesCase();
+    limitOtherProjectPartsCase();
+    limitLockScopeCase();
 }
 
 }  // namespace
@@ -845,8 +998,14 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         limitFolderUnlistableCase();
     } else if (which == "limit_lock_timeout") {
         limitLockTimeoutCase();
+    } else if (which == "open_call_states") {
+        openCallStatesCase();
+    } else if (which == "limit_other_project_parts") {
+        limitOtherProjectPartsCase();
+    } else if (which == "limit_lock_scope") {
+        limitLockScopeCase();
     } else {
-        std::printf("usage: api_verb_route_check all|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;

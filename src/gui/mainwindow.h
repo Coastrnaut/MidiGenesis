@@ -179,6 +179,8 @@ public:
     // for MG-4666's indicator.
     std::size_t showOpenApiCalls(const std::string& projectId);
     std::size_t openApiCallCount() const { return openApiCalls_; }
+    // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
+    std::string verbApiProjectId() const;
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }

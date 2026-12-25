@@ -1957,6 +1957,10 @@ void MainWindow::afterSongAttached() {
     if (ws::WorkspaceService* svc = doc_->workspaceService()) (void)showOpenApiCalls(svc->info().id.str());
 }
 
+std::string MainWindow::verbApiProjectId() const {
+    return "stub";  // MG-4716 stub (test-first, T036)
+}
+
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
     const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);

@@ -240,6 +240,11 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     return text;
 }
 
+std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
+    (void)read;
+    return 0;  // MG-4716 stub (test-first, T035)
+}
+
 std::optional<fs::path> journalPathFor(const fs::path& folder, const Json& openLine) {
     const Json& journal = openLine["journal"];
     if (journal.isNull()) return folder / "budget-journal.jsonl";  // written before MG-4716: the shared journal

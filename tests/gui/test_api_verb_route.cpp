@@ -16,6 +16,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QCryptographicHash>
@@ -469,9 +470,10 @@ private slots:
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
             QCOMPARE(shown[0].first, QStringLiteral("Claude API requests with no known outcome"));
             QVERIFY2(shown[0].second.contains(QStringLiteral(" - claude-test-model (key studio), reserved ")), qPrintable(shown[0].second));
-            QVERIFY(shown[0].second.contains(QStringLiteral("They were not sent again, and they will not be sent again by themselves.")));
+            QVERIFY(shown[0].second.contains(QStringLiteral("The studio did not send them again and will not send them again by itself.")));
+            QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QString::fromStdString(id));  // the key the AI panel sends with
             QVERIFY(!shown[0].second.contains(QStringLiteral("claude-other-model")));  // US1-2: another song's call is not shown
-            QVERIFY(shown[0].second.contains(QStringLiteral(", mock")));                // the scripted stand-in is a mock: named as one
+            QVERIFY(shown[0].second.contains(QStringLiteral(", mock, never charged")));  // the scripted stand-in is a mock: named as one
             w.close();
         }
         // US1-3: dismissed (the sink is the OK button) and reopened: shown again.
@@ -489,6 +491,38 @@ private slots:
         }
         QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
+        // the message already in its status line, and no box.
+        {
+            auto p2 = provider("CHART v1");
+            auto r2 = route(p2, apiFolder);
+            QVERIFY(r2->grantConsent(id).ok());
+            r2->failNextCloseForTest();
+            QVERIFY(r2->send(id, "make a chart", ai::SongContent::noSong()).ok);
+            QCOMPARE(p2->calls(), 1);
+        }
+        {
+            MainWindow w(windowOptions(d));
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 4);
+            QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
+                     qPrintable(shown[3].second));
+            QVERIFY(shown[3].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")));
+            QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
+            w.close();
+        }
+        {
+            MainWindow::Options quiet = windowOptions(d);
+            quiet.workspaceRecoveryPrompt = false;  // asks no questions (as the smoke test)
+            MainWindow w(quiet);
+            QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
+            QCOMPARE(int(shown.size()), 4);  // no box
+            const QString sentence = QStringLiteral("1 Claude API request(s) with no known outcome for this song; see the record before sending again.");
+            const QString msg = w.statusBar()->currentMessage();
+            QVERIFY2(msg.endsWith(sentence) && msg.size() > sentence.size() + 2, qPrintable(msg));  // added after what was there
+            w.close();
+        }
         // A plain song file (no workspace): the calls of the "studio-song" key.
         appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("studio-song") / "calls.jsonl",
                    R"({"schema":"mg.studio_api_call/1","event":"open","call":60,"id":"api-call-60","model":"claude-file-model","key_label":"studio","project":"y","worst_micros":20000,"mock":true,"at":1798180800000})");
@@ -500,15 +534,16 @@ private slots:
         {
             MainWindow w(windowOptions(d));
             QVERIFY(w.openProject(file).ok());
-            QCOMPARE(int(shown.size()), 4);
-            QVERIFY2(shown[3].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock")),
-                     qPrintable(shown[3].second));
+            QCOMPARE(int(shown.size()), 5);
+            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock, never charged")),
+                     qPrintable(shown[4].second));
+            QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QStringLiteral("studio-song"));  // no workspace: the panel's key
             w.close();
         }
         QVERIFY(filesUnder(apiFolder) == beforeFile);
         QCOMPARE(p->calls(), 0);
         clearVerbRoute("api");
-        qInfo("mg4716 reopen: shown %d times (3 song openings, one read-only, and 1 song file), provider calls after the restart 0, files unchanged",
+        qInfo("mg4716 reopen: shown %d times (4 song openings, one read-only, and 1 song file; none in the window that asks no questions), provider calls after the restart 0",
               int(shown.size()));
     }
 
