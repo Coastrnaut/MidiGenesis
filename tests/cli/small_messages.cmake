@@ -5,7 +5,7 @@
 #  4. the plan file of `mgl fill` is the plan without the fill
 #  5. a part that a score lists and has no music for: `score-check` and `validate`
 # Each part also runs a good case, which has no such text and no new field.
-# Inputs: -DEXE= -DWS= -DWRITER=<mg_core_tests, song_open_check write_left_out> -DWORK=
+# Inputs: -DEXE= -DWS= -DWRITER=<mg_core_tests, song_open_check write_left_out> -DWORK= -DROOT=<source folder, for the pages>
 cmake_minimum_required(VERSION 3.25)
 
 set_property(GLOBAL PROPERTY failures 0)
@@ -245,6 +245,15 @@ run("score-check, whole" "${EXE}" score-check whole.musicxml --json)
 expect_not_in("${out}" "part_missing" "good: score-check")
 run("validate, whole" "${EXE}" validate whole.musicxml)
 expect_not_in("${err}" "score_not_read" "good: validate")
+
+# ---- 6. the command pages name the five messages (FR-009) ----
+file(READ "${ROOT}/docs/cli/README.md" _page)
+foreach(_name "`chart.import.tracks_left_out`" "`import.tracks_left_out`" "`note: arrangement.role_missing: " "`unused_words`"
+              "`part_missing`" "a part that the score lists and has no music for")
+    expect_in("${_page}" "${_name}" "docs/cli/README.md")
+endforeach()
+file(READ "${ROOT}/docs/mgl/README.md" _page)
+expect_in("${_page}" "the fill goes into the project only; the plan file stays the plan without it" "docs/mgl/README.md")
 
 get_property(_failures GLOBAL PROPERTY failures)
 if(_failures GREATER 0)
