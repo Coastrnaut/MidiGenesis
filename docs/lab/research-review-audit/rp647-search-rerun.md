@@ -191,3 +191,14 @@ C03 (NgramMarkov, IJCAI 2024), C07 (justification ledger, 2612.18963), C11 (Cano
 Programmatic Inference reports that local repair used fewer tokens than rejection sampling on fixed programs; whether
 that bears on C06's "resampling ... is a competitive baseline" needs a full reading. One row per work is in
 `R224/screen.tsv`. No register, ledger, manuscript or log file was edited.
+
+2026-12-24, 21:20 EST (R228). Read in full arXiv 2612.08326v2 (Guttula et al., "Programmatic Inference", IBM Research,
+preprint, 14 Dec 2026; copy and sha256 in MidiGenesis-tmp/research-r/R228/). For C06 it is support with a limit, not a
+counter. With model-written checks held fixed on ten text benchmarks and two Granite models (3B, 8B), resampling
+without feedback gained as much as located-feedback repair over no validation (Sec 5.4.2, p. 9-10; Tables 6-7, p. 20:
+IF macro, 3B/8B, repair +2.3/+1.7, rejection sampling +2.1/+2.2, Best-of-N +2.7/+2.1), which backs "resampling against
+the same check is a competitive baseline". The limit: repair used about 188/175 extra generated tokens per task against
+319/322 and 495/631 (p. 10), so "at equal budget" holds for attempts, not tokens. The checks are not sound (7.2-11.1% of
+tasks passed every program check but failed the official verifier, Table 12, p. 25), no repair-vs-resampling test is
+reported, and there is no music. No manuscript sentence must change; an optional citation in Section 6 "Other
+explanations" is drafted in read.md. Not yet in C06.json.
