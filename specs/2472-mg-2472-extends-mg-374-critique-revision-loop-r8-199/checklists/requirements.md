@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, the key and the third constraint were open; FR-006 and FR-002 carry the reader's sentences; open for a second look)
+- [x] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, the key and the third constraint were open; FR-006 and FR-002 carry the reader's sentences; open for a second look) (gate 4c review 2026-12-25: second look: met, FR-002 now states the third same-kind constraint (replaces the last soft one, conflicts with the hard one) and FR-006 says the result names the key it judged against)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
