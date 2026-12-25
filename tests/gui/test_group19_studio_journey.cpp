@@ -10,6 +10,7 @@
 // provider. The child is started only by journeyAfterKill and fails if it is not killed.
 #include "mg_test_main.h"
 #include <QFile>
+#include <QFileInfo>
 #include <QLabel>
 #include <QProcess>
 #include <QPushButton>
@@ -65,6 +66,8 @@ void TestGroup19StudioJourney::journeyAfterKill() {
     QProcess child;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert(QStringLiteral("MG_G19_JOURNEY_CHILD_DIR"), t.path());
+    // The killed child can't remove its own folder, so it makes it inside this test's folder, which is removed at the end.
+    for (const char* name : {"TEMP", "TMP", "TMPDIR"}) env.insert(QString::fromLatin1(name), QDir::toNativeSeparators(t.path()));
     child.setProcessEnvironment(env);
     child.setProcessChannelMode(QProcess::ForwardedChannels);
     child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_group19_studio_journey"), QStringLiteral("childBooksThenWaits")});
@@ -81,10 +84,7 @@ void TestGroup19StudioJourney::journeyAfterKill() {
     const QString dir = lines[0], period = lines[1];
     const QString songDir = QDir(dir).filePath("song.mgworkspace");
     const QString database = songDir + "/" + QString::fromLatin1(ws::kDatabaseFileName);
-    struct Cleanup {
-        QString d;
-        ~Cleanup() { QDir(d).removeRecursively(); }
-    } cleanup{dir};
+    QVERIFY2(QFileInfo(dir).canonicalPath() == QFileInfo(t.path()).canonicalFilePath(), qPrintable(dir));
 
     // What the killed studio stored: one completed entry for the check.
     auto booked = recordOf(database, period.toStdString());
@@ -171,22 +171,21 @@ void TestGroup19StudioJourney::journeyAfterKill() {
 void TestGroup19StudioJourney::childBooksThenWaits() {
     const QString out = qEnvironmentVariable("MG_G19_JOURNEY_CHILD_DIR");
     if (out.isEmpty()) QSKIP("started only by journeyAfterKill");
-    auto* s = new StudioWindow;  // never destroyed: the process is killed with its folder in place
-    s->d.setAutoRemove(false);
+    StudioWindow s;  // the kill comes before its destructor, so the folder stays for the parent
     Start how;
     how.way = Way::Claude;
-    s->open(how);
+    s.open(how);
     if (QTest::currentTestFailed()) return;
-    auto* studio = s->w->providerStudio();
+    auto* studio = s.w->providerStudio();
     studio->findChild<QPushButton*>("studioCheck")->click();
     const QString said = studio->findChild<QLabel*>("studioLastCheck")->text();
-    QVERIFY2(s->requests.count() == 1, qPrintable(said));
+    QVERIFY2(s.requests.count() == 1, qPrintable(said));
     QVERIFY2(!said.isEmpty(), "the last-check line shows the check");
-    const auto record = s->songRecord();
+    const auto record = s.songRecord();
     QCOMPARE(record.size(), std::size_t(1));
     QSaveFile f(QDir(out).filePath("child-booked.txt"));
     QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write((s->d.path() + "\n" + s->w->spendPeriod() + "\n" + said + "\n").toUtf8());
+    f.write((s.d.path() + "\n" + s.w->spendPeriod() + "\n" + said + "\n").toUtf8());
     QVERIFY(f.commit());
     QTest::qWait(240000);
     QFAIL("the child studio was not killed");
