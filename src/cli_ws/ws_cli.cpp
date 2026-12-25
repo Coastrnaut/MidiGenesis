@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/qt/transcript_cipher.h"
 #include "midigenesis/workspace_qt/write_check.h"
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
@@ -970,7 +971,10 @@ int cmdRestore(Ctx& c, const Args& a) {
         } else if (auto rd = store.value()->read(); !rd.ok()) {
             opened = rd.error();
         } else {
-            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+            // MG-4608: this platform's transcript cipher, so a transcript that opens here is not counted as protected; without
+            // a usable cipher each one still counts as protected. The count decrypts in memory only and prints no text.
+            const auto cipher = mg::qt::makePlatformTranscriptCipher();
+            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest), cipher.get());
             if (opened.ok()) opened.value().exchangeRecordsLeftOut = exchangeRecordsLeftOut(report.manifest);  // MG-4207
         }
         if (store.ok())

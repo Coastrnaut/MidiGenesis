@@ -51,6 +51,11 @@ class OtherCipher : public TestOnlyCipher {  // another computer: same scheme, c
 public:
     mg::Result<std::string> unprotect(std::string_view) override { return mg::Result<std::string>::fail("transcript.decrypt_failed", "other key"); }
 };
+// MG-4608: the same scheme, decrypts to bytes without the transcript header: not openable here
+class NoHeaderCipher : public TestOnlyCipher {
+public:
+    mg::Result<std::string> unprotect(std::string_view) override { return std::string("{\"request\":\"x\"}"); }
+};
 
 class MockProvider : public ai::ModelProvider {
 public:
@@ -188,6 +193,10 @@ int ac01() {
     }
     auto readable = reportOf(store, ArchiveTranscriptPolicy::Carried, &cipher);
     CHECK(readable.ok() && readable->transcriptsProtected.empty() && readable->transcriptsUnavailable() == 3);
+    // MG-4608 T005: the same scheme that decrypts to bytes without the MGTX1 header, or does not decrypt, counts as protected
+    NoHeaderCipher noHeader;
+    auto headerless = reportOf(store, ArchiveTranscriptPolicy::Carried, &noHeader);
+    CHECK(headerless.ok() && headerless->transcriptsProtected == std::vector<std::int64_t>{a4});
 
     // Planted MG-490 behaviour: one combined statement fails the separation check.
     CHECK(!separated(plantedCombined(ex.value())));
