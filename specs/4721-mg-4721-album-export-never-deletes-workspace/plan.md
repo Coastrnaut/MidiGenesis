@@ -12,7 +12,10 @@ pre-existing `<target>.mgold` (`:2274-2275`). `studio listen packet` deletes a p
 (`src/cli/studio/studio_listen.cpp:586-587, 669`). The fix: one both-ways containment check (target is DIR, inside DIR, or
 holds DIR) on the shared `mg::isInsideDir` with a case rule that never compares case on Windows; run-owned folders under
 fresh random names claimed exclusively; removal only of run-owned folders; restoring the old target on failure; planted
-tests that hash the workspace before and after.
+tests that hash the workspace before and after. After the outside judge J4721 (clarifications 2026-12-25): a folder
+identity check (`fs::equivalent` of T with DIR and every folder above it) beside the path-part check, again just before
+the set-aside copy is removed; a normalized target (trailing separator removed, a drive root refused); a failed final
+removal names what is left; the set-aside name is fresh and checked absent, not claimed exclusively.
 
 ## Technical Context
 
@@ -76,7 +79,8 @@ specs/4721-mg-4721-album-export-never-deletes-workspace/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/core/paths.h     # + overlapsDir(a, b): a is b, inside b, or holds b (case rule: never stricter than the drive)
+include/midigenesis/core/paths.h     # + overlapsDir(a, b): a is b, inside b, or holds b (case rule: never stricter than the drive);
+                                      # + holdsByIdentity(t, dir): t exists and is DIR or a folder above DIR by fs::equivalent
 src/cli_ws/ws_cli.cpp                 # insideDir (681-695) -> the shared check; album export replace (2257-2288);
                                       # export (754) and candidate export (1402) use the same check
 src/cli/studio/studio_listen.cpp      # staging folder (586-587, 669): fresh exclusive name, removed only when run-owned
@@ -106,7 +110,10 @@ Re-checked after Phase 1: unchanged, all pass. The new refusal and notice texts 
 - OD-4721-1 (reversible lead default, outside spec review 2026-12-25): the studio's exact-case inside-project checks are out
   of scope; follow-up note in spec.md Assumptions.
 - Owner wording: every new refusal and notice text in contracts/album-export-target.md is marked; the owner may reword
-  them without a new id (FR-008).
+  them without a new id (FR-008). New with J4721: the drive-root refusal.
+- J4721 lead defaults (reversible, spec.md Clarifications "outside judge J4721"): B1 identity check and re-check, B2
+  "names what is left", H3 three-way case answer, M4 T itself may be replaced, M5 set-aside name not exclusive (risk
+  stated), M6 normalized target. Research re-checks the reopened checklist items.
 
 ## Complexity Tracking
 

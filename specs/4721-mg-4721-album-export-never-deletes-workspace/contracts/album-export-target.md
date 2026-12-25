@@ -5,7 +5,8 @@
 | Case | Code | Exit | Text |
 |------|------|------|------|
 | T is DIR or inside DIR | `ws.cli.inside_workspace` | as today | unchanged: "exports are copies and are never written inside the workspace directory; choose a folder outside it" |
-| T holds DIR (DIR inside T), through links, case ignored per FR-002 | `ws.cli.inside_workspace` | same | **owner wording**: "the target folder holds the workspace; an export never replaces the folder of the song it exports, so choose a folder outside it. Nothing was changed" |
+| T is the root of a drive after normalizing | `ws.cli.usage` | as today for usage | **owner wording**: "the target must name a folder, not the root of a drive; nothing was changed" |
+| T holds DIR (DIR inside T), through links, case ignored per FR-002, or T is the same folder as DIR or a folder above DIR by folder identity (another path: bind mount, UNC or admin share, mapped or `subst` drive) | `ws.cli.inside_workspace` | same | **owner wording**: "the target folder holds the workspace; an export never replaces the folder of the song it exports, so choose a folder outside it. Nothing was changed" |
 | T is itself a link or junction (to a folder that neither holds nor lies inside DIR) and `--overwrite` is given (FR-012) | `ws.cli.exists` | as today for `ws.cli.exists` | **owner wording**: "the target is a link; an export never replaces a link or the folder it points to, so choose a real folder or a new name. Nothing was changed" |
 | No fresh temporary name after 8 tries | `ws.cli.io` | as today | **owner wording**: "no free name for a temporary export folder next to the target; nothing was changed" |
 
@@ -14,17 +15,20 @@
 
 ## Replace steps (with --overwrite and an existing folder T)
 
+0. T is absolute and normalized (no trailing separator); every name below is derived from it and sits beside it.
 1. Write all album files into `<T>.mgtmp-<16 hex>` (claimed exclusively).
-2. Rename T to `<T>.mgold-<16 hex>` (a name that did not exist).
+2. Rename T to `<T>.mgold-<16 hex>` (a fresh name checked absent just before; not claimed exclusively, FR-004).
 3. Rename the temporary folder to T.
-4. Remove `<T>.mgold-<16 hex>`.
+4. Check again that `<T>.mgold-<16 hex>` is not DIR or a folder above DIR (folder identity) and that everything in it may be
+   changed by its owner; then remove it.
 
 - Failure at 1 or 2: remove only the temporary folder; existing text "...; nothing was changed" (unchanged codes).
 - Failure at 3: rename the set-aside folder back to T, remove only the temporary folder; text unchanged. If the rename back
   fails: nothing removed; **owner wording**: "cannot move the export into place, and the old folder could not be put back:
   it is now '<set-aside name>' and the new album is in '<temporary name>'; nothing was deleted".
-- Failure at 4: exit 0; stderr notice, **owner wording**: "warning: the album is exported; the old folder could not be
-  removed and is kept as '<set-aside name>'". JSON adds `"old_folder_kept": "<name>"`.
+- Failure at 4, or the check of step 4 fails: exit 0; stderr notice, **owner wording**: "warning: the album is exported; the
+  old folder could not be removed and is kept as '<set-aside name>'". JSON adds `"old_folder_kept": "<name>"`. The named
+  folder holds what is left of the old copy; after a failed removal some old files may already be gone (FR-005).
 - Never removed or renamed: DIR, any folder that existed before the run other than T itself, and never a link or the folder
   it points to (FR-012 refuses a link target first).
 

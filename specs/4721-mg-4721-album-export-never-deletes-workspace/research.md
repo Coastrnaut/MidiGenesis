@@ -20,11 +20,28 @@ All facts at main b75329331c.
 - **Alternatives**: patch the local `insideDir` to compare the shorter prefix (rejected: duplicates the shared helper and
   keeps its missing dangling-link rule); `fs::equivalent` on each parent (rejected: only works for existing paths).
 
+## R1b - Folder identity (J4721 B1, clarification 2026-12-25)
+
+- **Decision**: add `mg::holdsByIdentity(t, dir)` to `paths.h`: false when `t` does not exist; otherwise true when
+  `fs::equivalent(t, a)` holds for `a` = the canonical DIR or any of its parent folders (walked up to the root; an
+  unreadable answer for one folder is skipped, the comparison by path parts still applies). `album export`, `export` and
+  `candidate export` refuse with `ws.cli.inside_workspace` when it holds, after the path-part check and before anything is
+  opened. Just before the set-aside copy is removed, `album export` asks `fs::equivalent(setAside, a)` for the same folders
+  (DIR and its parents); if any holds, the copy is kept and named like a failed removal.
+- **Rationale**: path parts cannot see a bind mount, a UNC or admin-share path, or a mapped or `subst` drive. A folder is only
+  lost when T exists, and `fs::equivalent` compares the file system's own identity (volume and file id on Windows, device
+  and inode on POSIX), so checking T against DIR and its parents is complete for existing targets. The re-check covers a
+  folder swapped in between the check and the removal.
+- **Case rule (J4721 H3)**: `detail::caseAnswerAt` gives the three-way answer (1 one folder, 0 two folders, -1 no answer);
+  `overlapCaseRule` compares case exactly only when both paths answer 0. The identity check makes it a second safeguard.
+
 ## R2 - Fresh run-owned names
 
 - **Decision**: the temporary album folder is `<target>.mgtmp-<16 hex>` created with `fs::create_directory`, which returns
   false (claim failed) when the name exists; up to 8 tries, then refuse `ws.cli.io` with nothing changed. The set-aside name
   for the old target is `<target>.mgold-<16 hex>`, checked not to exist immediately before `fs::rename(target, setAside)`.
+  It is fresh, not claimed exclusively (J4721 M5): the remaining risk is stated in FR-004. Both names are derived from the
+  normalized target (R7).
   The random part comes from `std::random_device` as in the studio dry-run scratch (`src/cli_ws/studio_host.cpp:132-137`).
 - **Rationale**: a rename cannot claim a name exclusively on every platform, but if a folder appeared under a 64-bit random
   name in between, the rename fails (Windows: a folder target is never replaced; POSIX: only an empty folder could be
@@ -32,12 +49,21 @@ All facts at main b75329331c.
 - **Alternatives**: keep `.mgold` and refuse when it exists (rejected: blocks a person who has an old leftover, and the
   clarification says leave them alone); delete the old target first (rejected: not atomic).
 
+## R7 - Normalized target (J4721 M6)
+
+- **Decision**: the album export makes T absolute and lexically normal and removes a trailing separator before any check;
+  the temporary and set-aside names come from that form. A T whose file name is empty after this (the root of a drive) is
+  refused with `ws.cli.usage` and the owner-wording text of the contract.
+- **Rationale**: with `--out out/` the file name is empty and the sibling names would land inside T (ws_cli.cpp:2257).
+
 ## R3 - Failure order
 
 - **Decision**: steps are (1) checks, (2) write the album into the run-owned temporary folder, (3) rename target ->
   set-aside, (4) rename temporary -> target, (5) remove set-aside. A failure at 2 or 3 removes only the temporary folder.
   A failure at 4 renames set-aside back to target, then removes only the temporary folder; if the rename back fails, nothing
-  is removed and the message names both folders. A failure at 5 is a success with a notice naming the kept folder.
+  is removed and the message names both folders. A failure at 5 is a success with a notice naming the folder that holds what is left of the old copy (J4721 B2: a
+  failed `remove_all` may already have removed part of it). Before step 5 the identity re-check (R1b) runs, and the copy is
+  removed only when every folder and file in it may be changed by its owner; otherwise it is kept whole and named.
 - **Rationale**: the person's old export is never lost before the new one is in place.
 
 ## R4 - studio listen staging
@@ -83,4 +109,11 @@ All facts at main b75329331c.
   afterwards. It prints a skip reason on Windows (no reliable way to let the rename succeed and the removal fail without a
   product test hook) and when run as root (permissions are not enforced); Linux and macOS CI run it.
 - `listen_cli.cmake` PART=packet plants `${K}/staging/marker.txt` before the first successful packet build and compares its
-  hash afterwards.
+  hash afterwards. It also plants `staging/<first item name>` (a file with the name of a rendered item) and requires its
+  bytes unchanged, and plants `staging/marker.txt` in the key folder of the failed-render case (FR-011a, `listen.render_failed`)
+  and requires it unchanged and no `staging-*` folder left.
+- J4721 plant fixes: ALB-048 requires `ws.cli.inside_workspace`; ALB-052 compares the whole entry list of the target's
+  parent before and after (the old code's `.mgtmp0`/`.mgold` names would show); ALB-057 puts every old file under the
+  protected sub-folder and requires those files in the kept folder; every planted folder sits under `work/mg4721` (ALB-030
+  checks the top of `work`). New: ALB-059 a second path to the parent (Windows `subst` drive, else `\\localhost\c$\...`;
+  Linux bind mount only as root; else a printed skip), ALB-060 `--out <out>/ --overwrite`.
