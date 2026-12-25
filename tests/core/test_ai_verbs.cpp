@@ -641,9 +641,9 @@ int locksBeforeSending(const Composition& song) {
     v::VerbInput create;
     create.verb = v::Verb::Create;
     create.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
-    const std::string free = requestOf(create).text;
+    const std::string plain = requestOf(create).text;
     create.replaces = &song;
-    CHECK(requestOf(create).text == free);  // the open song is not in the request
+    CHECK(requestOf(create).text == plain);  // the open song is not in the request
     create.replaces = &lane;
     CHECK(refusedFor(create, "track '02 Snare'"));
     CHECK(v::lockInTheWay(v::Verb::Ask, {}, all).empty());

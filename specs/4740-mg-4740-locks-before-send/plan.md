@@ -76,7 +76,7 @@ src/orchestration/llm_song_plan.cpp (+ .h)          # a check before a further p
 src/gui/ai_song_flow.cpp (+ .h)                     # sets it; the words
 tests/core/test_lock_send_check.cpp                 # new: the function
 tests/core/test_proof_e_flow.cpp, test_ai_verbs.cpp # the run and the builder
-tests/gui/test_locks_before_send.cpp                # new: the windows, with counting stand-ins
+tests/gui/test_ai_verbs_gui.cpp, test_mg4443_actions_reach_the_model.cpp, test_proof_e_gui.cpp  # one new test in each, with its counting stand-ins
 ```
 
 **Structure Decision**: the function sits beside the lock rule in `workspace`, because `ai`, `orchestration` and `gui` already use that module.

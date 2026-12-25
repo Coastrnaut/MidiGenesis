@@ -43,5 +43,9 @@
 | AI song page: retry | the same, retryPlanStep | yes | MG-1316, the same check |
 | AI song page: repair | the same, onReply | yes | this feature |
 | Composer session: roles | `src/gui/composer_session.cpp` | yes | plan level by MG-4043; each role by MG-4357 (open) |
+| Generate > Compose with Claude or a local model | `src/gui/mainwindow.cpp` composeWithProvider, composeWithLocalLlm | yes | none before the send. The composed song is kept when the locks refuse it, and "Use the composed song" puts it in place after the unlock (MG-3935). Left as it is; reported |
+| Provider studio: connection check | `src/gui/provider_studio.cpp` | no | not needed |
+| MCP role runs and `full_song` | `src/mcp/studio/studio_roles.cpp`, `src/mcp/tools/song_workspace_tools.cpp` | yes, on a draft | not needed: mock, replay and the offline engines only |
+| `generatePhraseWithModel`, `requestPlan` (library) | `src/ai/ai.cpp` | yes | no studio, command or MCP route calls the first; Compose with a local model uses the second |
 | `studio` factory, MCP and window batches | `src/ai/factory` | no, new songs | not needed |
 | `studio song`, `studio provider`, `studio album` | `src/cli/studio/studio_provider.cpp` dispatchProvider | `studio song`: a plan on a draft | not needed: the studio command line has only the classes offline, mock and replay; no paid request can leave it |

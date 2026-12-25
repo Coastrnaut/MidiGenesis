@@ -36,17 +36,17 @@
 - [ ] T013 [US2] Check a provider action in `ContextActionService::preview` in src/orchestration/contextual_actions.cpp (code `ctx.locked`), hand `stillAllowed` over with the call, and show the reason in the state text
 - [ ] T014 [US2] Ask `stillAllowed` before each request in `contextReply` in src/gui/ai_connection.cpp, and take back a refused preview in src/gui/context_action_dialog.cpp
 - [ ] T015 [P] [US2] Test the builder in tests/core/test_ai_verbs.cpp: locked section, locked lanes, Global change, Create
-- [ ] T016 [P] [US2] Test Section edit, Vary, Regenerate, several alternatives and a lock after the preview in tests/gui/test_locks_before_send.cpp
+- [ ] T016 [P] [US2] Test Section edit, Vary, Regenerate, several alternatives and a lock after the preview in tests/gui/test_ai_verbs_gui.cpp and tests/gui/test_mg4443_actions_reach_the_model.cpp
 
 ## Phase 5: User Story 3 - A lock somewhere else does not get in the way (P1)
 
 **Goal**: no request is refused that the commit could take. **Independent test**: lock another track, send, one request with the same bytes.
 
-- [ ] T017 [P] [US3] Test in tests/core/test_ai_verbs.cpp and tests/gui/test_locks_before_send.cpp: unrelated lock, partly locked selection, Ask, no lock; one request, and its bytes differ from those without a lock only in the LOCKS list that is already sent today
+- [ ] T017 [P] [US3] Test in tests/core/test_ai_verbs.cpp and the same two window tests: unrelated lock, partly locked selection, Ask, no lock; one request, and its bytes differ from those without a lock only in the LOCKS list that is already sent today
 
 ## Phase 6: Polish
 
-- [ ] T018 Test through the real window in tests/gui/test_locks_before_send.cpp: the person locks a track, presses Write in the AI verbs tab, and reads the lock's name; 0 requests, no sent record (SC-005)
+- [ ] T018 Test through the real window in tests/gui/test_proof_e_gui.cpp: the person locks a track, presses Write in the AI verbs tab, and reads the lock's name; 0 requests, no sent record (SC-005)
 - [ ] T019 Plants: take out each check in turn, see its test red, put it back, see it green; logs in the work folder (SC-004)
 - [ ] T020 Finish the table of sending routes in specs/4740-mg-4740-locks-before-send/contracts/locks-before-send.md from the code (FR-010)
 - [ ] T021 Merge integ/rolling, run the tests of the touched areas and the product guards, and renew the generated lists in a separate last commit

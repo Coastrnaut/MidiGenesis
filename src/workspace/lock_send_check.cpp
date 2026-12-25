@@ -36,15 +36,15 @@ public:
 
     // True at the first change on this track that the rule lets through.
     bool passes(std::size_t track) {
-        std::vector<Tick> free;  // places where a note may stand
+        std::vector<Tick> freeAt;  // places where a note may stand
         for (const Tick at : places_) {
             if (at < reach_.begin || at >= reach_.end) continue;
             if (controllerPasses(track, at)) return true;
-            if ((reach_.add || reach_.timing) && notePasses(track, at)) free.push_back(at);
+            if ((reach_.add || reach_.timing) && notePasses(track, at)) freeAt.push_back(at);
         }
         if (reach_.add) {
             any_ = true;
-            if (!free.empty()) return true;
+            if (!freeAt.empty()) return true;
         }
         std::set<std::tuple<std::size_t, bool, std::size_t, bool, bool, bool>> seen;
         for (const Note& n : song_.tracks[track].notes) {
@@ -52,7 +52,7 @@ public:
             if (!reach_.notes.empty() && std::find(reach_.notes.begin(), reach_.notes.end(), n.id) == reach_.notes.end()) continue;
             const auto from = place(n.start), to = place(n.end());
             // Notes that begin and end between the same places meet the same locks: one of them is enough.
-            if (seen.insert({from.first, from.second, to.first, to.second, n.duration <= 1, n.locked}).second && changePasses(track, n, free)) return true;
+            if (seen.insert({from.first, from.second, to.first, to.second, n.duration <= 1, n.locked}).second && changePasses(track, n, freeAt)) return true;
         }
         return false;
     }
@@ -84,7 +84,7 @@ private:
         return allowed(bare_, after, LockStep::Edit);
     }
 
-    bool changePasses(std::size_t track, const Note& note, const std::vector<Tick>& free) {
+    bool changePasses(std::size_t track, const Note& note, const std::vector<Tick>& freeAt) {
         Composition before = bare_;
         before.tracks[track].notes = {note};
         const auto becomes = [&](std::vector<Note> notes) {
@@ -106,7 +106,7 @@ private:
         if (reach_.timing) {
             if (note.start + 1 < reach_.end && changed([](Note& n) { ++n.start; })) return true;
             if (note.start > reach_.begin && changed([](Note& n) { --n.start; })) return true;
-            for (const Tick at : free)
+            for (const Tick at : freeAt)
                 if (at != note.start && changed([at](Note& n) { n.start = at; })) return true;
         }
         return false;
