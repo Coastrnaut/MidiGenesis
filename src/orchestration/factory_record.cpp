@@ -365,19 +365,17 @@ void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
 
 // ---------------- one writer at a time (MG-4757) ----------------
 
-// The lock of one record or decision log: named after its real folder, so two ways to name the folder give one lock.
+// The lock of one log file, for every way to name that file. The name is the one of mg::recordLockName (MG-4774), so that a
+// log never has two locks; call that function here once MG-4774 has joined.
 class RecordLock {
 public:
-    Status take(const fs::path& dir, int waitMs) {
+    Status take(const fs::path& file, int waitMs) {
         std::error_code ec;
-        fs::path real = fs::weakly_canonical(fs::absolute(dir, ec), ec);
-        if (ec) real = fs::absolute(dir, ec);
-        if (!real.has_filename()) real = real.parent_path();
-        std::string name = pathToGenericUtf8(real);
+        const fs::path full = fs::weakly_canonical(fs::absolute(file, ec), ec);
+        std::string name = pathToUtf8(ec ? file : full);
         for (char& c : name)
             if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-        const auto user = platform::getEnv(platform::kWindows ? "USERNAME" : "USER");
-        lock_.emplace("factory-record-" + sha256Hex(name + "\n" + user.value_or("")).substr(0, 32));
+        lock_.emplace("mg-record-" + sha256Hex(name).substr(0, 24));
         const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
         while (!lock_->acquire(false)) {
             if (lock_->createFailed())
@@ -541,7 +539,7 @@ Result<Json> appendEvent(const std::string& dir, const EventInput& in, const Rec
     using R = Result<Json>;
     const fs::path d{dir};
     RecordLock lock;  // MG-4757: from the read to the write
-    if (auto st = lock.take(d, options.waitMs); !st) return st.error();
+    if (auto st = lock.take(d / kEventsFile, options.waitMs); !st) return st.error();
     Log l = readLog(d);
     if (l.state == "unreadable") return R::fail("factory.record_schema", "no readable record.json in " + dir);
     for (const auto& p : l.problems)
@@ -595,7 +593,7 @@ OwnFilesRemoved removeOwnRecordFiles(const std::string& dir, const std::vector<O
     for (const auto& f : own)
         if (f.name == kEventsFile) ownLog = f.sha256;
     RecordLock lock;
-    if (!lock.take(d, RecordAppendOptions{}.waitMs) || fileHash(d / kEventsFile) != ownLog) {
+    if (!lock.take(d / kEventsFile, RecordAppendOptions{}.waitMs) || fileHash(d / kEventsFile) != ownLog) {
         r.kept = true;
         return r;
     }
@@ -619,7 +617,7 @@ Result<Json> appendDecision(const std::string& runDir, const EventInput& input, 
     in.files.clear();
     const fs::path d{runDir};
     RecordLock lock;  // MG-4757: from the read to the write
-    if (auto st = lock.take(d, options.waitMs); !st) return st.error();
+    if (auto st = lock.take(d / kDecisionsFile, options.waitMs); !st) return st.error();
     Log l;
     readEvents(d / kDecisionsFile, decisionsAnchor(), l);
     if (!l.problems.empty()) return R::fail(l.problems.front().code, "the decision log is broken; nothing is appended: " + l.problems.front().detail);

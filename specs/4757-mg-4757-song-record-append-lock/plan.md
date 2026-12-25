@@ -43,7 +43,7 @@ Checked again after the design: no change.
 ## Design by requirement
 
 - **FR-001, FR-002, FR-003** `RecordLock` in `src/orchestration/factory_record.cpp` around the body of `appendEvent` and `appendDecision`. It tries `NamedProcessLock::acquire(false)` every 10 ms
-  until 5 seconds have passed. The name is a hash of the canonical folder, in lower case, and the user name (as for the bundle lock). The system releases the lock when its holder ends.
+  until 5 seconds have passed. The name is a hash of the canonical path of the log file, in lower case: the same name as the shared append step of MG-4774, so that one file never has two locks. The system releases the lock when its holder ends.
 - **FR-004, FR-005, FR-006** `appendLine(file, line, lengthRead, options)`: compares the length, calls `platform::appendDurable`, and on a failure cuts the file to `lengthRead`, or removes it when it
   did not exist. It cuts only when the bytes after `lengthRead` are a beginning of the own line.
 - **FR-007** the line is built by the same code; only the write call changes.

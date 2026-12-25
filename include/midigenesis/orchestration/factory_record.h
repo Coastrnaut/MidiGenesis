@@ -50,7 +50,7 @@ struct EventInput {
     Json data = Json::object();
     std::optional<std::string> utc;  // tests: a fixed time "YYYY-MM-DDTHH:MM:SSZ"
 };
-// MG-4757: adding an entry to a log. One lock per folder, shared by the programs of one user, is held from the read to the
+// MG-4757: adding an entry to a log. One lock per log file is held from the read to the
 // write; the lock of a program that ended is free. No product caller sets anything here.
 struct RecordAppendOptions {
     int waitMs = 5000;                          // how long to wait for the lock; then factory.record_busy
@@ -65,7 +65,7 @@ struct RecordAppendOptions {
 // and when that fails the message names the file. A log that was broken before is refused and never changed.
 Result<Json> appendEvent(const std::string& dir, const EventInput& in, const RecordAppendOptions& options = {});
 
-// MG-4758: the clean-up of a record that could not be finished. Removes, under the record's lock, the files of `own` that
+// MG-4758: the clean-up of a record that could not be finished. Removes, under the event log's lock, the files of `own` that
 // still have the bytes the caller wrote, newest first. Removes nothing (`kept`) when the event log is not exactly the
 // caller's, because then another program has added to the record, or when the lock cannot be had. `left`: names of own files
 // that are still there. Never removes the folder.
