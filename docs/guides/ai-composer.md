@@ -173,7 +173,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
   sent. After the answer, the reported usage replaces the reservation.
 - **All pages share one limit.** Everything the window sends counts together, on whichever page: a limit of 50 requests
   is 50 for all of them. When it is reached, nothing more is sent, and the message names the limit, what is used and where to change it.
-  *Generate > Compose...* then makes the song offline ([where the limits hold](#where-the-limits-hold)).
+  *Generate > Compose...* then makes the song offline (more under "Where the limits hold" below).
   With an open song workspace, each request is entered in the song's cost record before it is sent.
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
@@ -478,7 +478,7 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- <a id="where-the-limits-hold"></a>**Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
+- **Where the limits hold.** Every page follows the limits of the provider studio and the requests and tokens per
   session of the [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
   Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
   Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
