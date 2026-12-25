@@ -65,7 +65,9 @@ env:
   HOMEBREW_NO_ANALYTICS: '1'
   MIDIGENESIS_SCCACHE: 'ON'
   SCCACHE_DIR: ${{ github.workspace }}/.sccache
-  SCCACHE_CACHE_SIZE: 1G  # the full tree's objects take about 0.3 GB; keeps macOS well inside the shared cache
+  # The full tree (4,929 compiles) no longer fits in 1G: every job of run 51725470315 ended at the 1024 MiB cap, so a
+  # build evicted the objects the next one needed. Stored caches are compressed to about a third.
+  SCCACHE_CACHE_SIZE: 4G
   MG_QT: '6.8.3'
   MG_SHARDS: '3'
 
@@ -153,6 +155,14 @@ jobs:
       - name: Compiler cache statistics
         if: always()
         run: sccache --show-stats || true
+      # A step stopped at its 20-min limit leaves ninja and the sccache server writing into .sccache; the save then failed
+      # ("gtar: .sccache: file changed as we read it") and the shard's work was lost.
+      - name: Stop the compile and the cache server
+        if: always()
+        run: |
+          pkill -x ninja || true
+          sleep 5
+          sccache --stop-server > /dev/null 2>&1 || true
       - name: Save this shard's cache
         if: always()
         uses: actions/cache/save@v4
