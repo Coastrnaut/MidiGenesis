@@ -174,6 +174,11 @@ int run() {
     // not damage: unchanged; damage without a hash: unchanged
     CHECK(ws::withDamageContext(store, "ws.service.stale", message) == message);
     CHECK(ws::withDamageContext(store, "ws.envelope.plan", "the plan is missing") == "the plan is missing");
+    // Amendment 001: what an AI is not told; the refusals of its own change stay readable.
+    CHECK(ws::tellsStoredDamage("ws.blob.corrupt: blob does not match its hash"));
+    CHECK(ws::tellsStoredDamage("candidate.record: ws.envelope.missing: component 'plan' is missing"));
+    CHECK(!ws::tellsStoredDamage("ws.blob.too_large: blob exceeds 64 MiB") && !ws::tellsStoredDamage("ws.envelope.locked: the edit changes locked material"));
+    CHECK(!ws::tellsStoredDamage("ws.envelope.plan_state: a plan is present exactly when the plan state is attached or detached"));
     CHECK(ws::isDamageCode("ws.blob.corrupt") && ws::isDamageCode("ws.envelope.state") && !ws::isDamageCode("ws.store.corrupt"));
     // FR-004: only fixed words, ids, numbers, the date and the person's names (no note or score text)
     CHECK(!has(named, "Lead") && !has(named, "not the music"));

@@ -11,6 +11,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/permissions.h"
@@ -20,6 +21,7 @@
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mcp/write_class.h"
 #include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
@@ -153,6 +155,14 @@ std::string storedSince(const std::optional<KeptItems>& before, const ToolContex
     if (!added.empty()) text = "stored during this call: " + listed(added) + "; ";
     if (!gone.empty()) text += "no longer there: " + listed(gone) + "; ";
     return text + "do not send the call again";
+}
+
+// MG-4114 amendment 001: a version that cannot be read cannot show its private marks either, so an AI is told nothing about
+// the damage (no code, hash, version or name), whichever tool met it.
+ToolOutcome damageWithheld(std::string said) {
+    ToolOutcome o = errorOutcome(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText);
+    o.withheld = std::move(said);
+    return o;
 }
 
 Json annotationsFor(SideEffect s) {
@@ -399,6 +409,7 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
         if (!out.structured.isObject() || !out.structured["errors"].isArray())
             out = errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
         if (out.text.empty()) out.text = out.structured.dump();
+        if (ws::tellsStoredDamage(out.text)) out = damageWithheld(std::move(out.text));
         if (stores)
             if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
                 out.text += "; " + stored;
@@ -411,7 +422,14 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
     }
     if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
         return issuesOutcome(lost("mcp.tool.bad_output: tool output failed its output schema"), issues);
-    // chart.patch refuses in a result, not in an error: its last reason names what is there all the same.
+    // chart.patch refuses in a result, not in an error: damage of the song is withheld there too (MG-4114), and its last
+    // reason names what is there all the same.
+    if (std::as_const(out.structured)["verdict"].asString() == "refused")
+        if (std::string said = std::as_const(out.structured)["refusals"].dump(); ws::tellsStoredDamage(said)) {
+            out = damageWithheld(std::move(said));
+            if (const std::string stored = stores ? storedSince(before, ctx) : std::string(); !stored.empty()) out.text += "; " + stored;
+            return out;
+        }
     if (stores && std::as_const(out.structured)["verdict"].asString() == "refused" && !std::as_const(out.structured)["refusals"].asArray().empty())
         if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
             Json& reason = out.structured["refusals"].mutArray().back();

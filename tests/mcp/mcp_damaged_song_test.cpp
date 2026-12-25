@@ -1,7 +1,7 @@
 // MG-4384 (specs/4384-mg-4384-mcp-server-refuses-damaged-song): the real midigenesis_ws_mcp with --grant-propose or
 // --grant-merge on a damaged song (one changed byte in a stored object of an older version) refuses every song-writing
-// tool with the same code and words midigenesis_ws gives before a write, plus "Nothing was run."; reading still works and
-// song.info names the damage; the database file keeps every byte. Damage that appears while the server runs is caught at
+// tool with the code and words midigenesis_ws gives before a write, plus "Nothing was run."; the damaged part itself is named
+// only in the server's log (MG-4114 amendment 001). Reading still works and song.info says that saving is stopped; the database file keeps every byte. Damage that appears while the server runs is caught at
 // the next writing call; an intact song is unchanged. Offline: local stdio programs only, no provider, no network; stops
 // only the processes it started.
 #include "mg_test_main.h"
@@ -160,6 +160,15 @@ std::string wsRefusal(const std::string& dir, const std::string& token) {
     return line.trimmed().toStdString();
 }
 
+// What the client reads (MG-4114 amendment 001): the same code and words without the damaged object, version, date and names.
+std::string clientWords(const std::string& refusal) {
+    const auto at = refusal.find("first problem: ");
+    const auto end = refusal.rfind(" problem(s) in all.");
+    if (at == std::string::npos || end == std::string::npos) return "no first problem in: " + refusal;
+    const auto count = refusal.rfind("; ", end);
+    return refusal.substr(0, at) + "the damaged part is named only in this server's own log" + refusal.substr(count);
+}
+
 // One running midigenesis_ws_mcp; each call writes one request line and waits for the reply line with its id.
 class Server {
 public:
@@ -256,9 +265,9 @@ private slots:
         QVERIFY(s.start(dir, {"--grant-propose"}));
         const Json reply = s.call("song.propose", proposeArgs(m->headToken, 67));
         QVERIFY2(Server::isError(reply), reply.dump().c_str());
-        QCOMPARE(Server::text(reply), refusal + ". Nothing was run.");
+        QCOMPARE(Server::text(reply), clientWords(refusal) + ". Nothing was run.");
         const Json draft = s.call("song.compose_draft", noArgs());  // refused the same way, before its arguments are read
-        QCOMPARE(Server::text(draft), refusal + ". Nothing was run.");
+        QCOMPARE(Server::text(draft), clientWords(refusal) + ". Nothing was run.");
         const QByteArray err = s.stop();
         QVERIFY2(err.contains(QByteArray::fromStdString("read-only (saving stopped: " + refusal + ")")), err.constData());
         QCOMPARE(fileHash(dbPath(dir)), before);
@@ -284,13 +293,13 @@ private slots:
         merge["apply"] = Json(true);
         const Json r1 = s.call("song.merge", merge);
         QVERIFY2(Server::isError(r1), r1.dump().c_str());
-        QCOMPARE(Server::text(r1), refusal + ". Nothing was run.");
+        QCOMPARE(Server::text(r1), clientWords(refusal) + ". Nothing was run.");
         Json promote = Json::object();
         promote["candidate_revision"] = Json("rev_00000000-0000-0000-0000-000000000000");
         promote["candidate_hash"] = Json(std::string(64, '0'));
         promote["into"] = Json("main");
         const Json r2 = s.call("song.promote", promote);
-        QCOMPARE(Server::text(r2), refusal + ". Nothing was run.");
+        QCOMPARE(Server::text(r2), clientWords(refusal) + ". Nothing was run.");
         QCOMPARE(headToken(s), m->headToken);
         const QByteArray err = s.stop();  // US1 scenario 3 with the merge grant
         QVERIFY2(err.contains(QByteArray::fromStdString("read-only (saving stopped: " + refusal + ")")), err.constData());
@@ -315,7 +324,7 @@ private slots:
             QVERIFY2(!Server::isError(info), info.dump().c_str());
             const Json stopped = info["result"]["structuredContent"]["saving_stopped"];
             QVERIFY2(stopped.isObject(), info.dump().c_str());
-            QCOMPARE(stopped["code"].asString() + ": " + stopped["message"].asString(), refusal);
+            QCOMPARE(stopped["code"].asString() + ": " + stopped["message"].asString(), clientWords(refusal));
             const Json read = s.call("song.read", noArgs());
             QVERIFY2(!Server::isError(read), read.dump().c_str());
             QCOMPARE(read["result"]["structuredContent"]["revision_token"].asString(), m->headToken);
@@ -350,7 +359,7 @@ private slots:
         QVERIFY(s.start(dir, {"--grant-propose"}));
         const Json reply = s.call("song.propose", proposeArgs(m->headToken, 67));
         QVERIFY2(Server::isError(reply), reply.dump().c_str());
-        QCOMPARE(Server::text(reply), refusal + ". Nothing was run.");
+        QCOMPARE(Server::text(reply), clientWords(refusal) + ". Nothing was run.");
         s.stop();
         QCOMPARE(fileHash(dbPath(dir)), before);
         qInfo("mcp_damaged_song: OK history (a damaged commit record refused as midigenesis_ws, bytes kept)");
@@ -371,7 +380,9 @@ private slots:
         QVERIFY2(Server::isError(second), second.dump().c_str());
         const std::string text = Server::text(second);
         QVERIFY2(text.rfind("ws.health.", 0) == 0 && text.find(". Nothing was run.") != std::string::npos, text.c_str());
-        s.stop();
+        QVERIFY2(text.find(m->olderHash) == std::string::npos && text.find("version #") == std::string::npos, text.c_str());
+        const QByteArray err = s.stop();  // the person's log names it at the refused call, not only at the start
+        QVERIFY2(err.contains("saving stopped: ws.health.corrupt") && err.contains(QByteArray::fromStdString(m->olderHash)), err.constData());
         qInfo("mcp_damaged_song: OK recheck (damage after start refused at the next song.propose)");
     }
 

@@ -5217,10 +5217,12 @@ A damaged song (MG-4384) is opened read-only even with a grant. Before it starts
 tool (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote`, and every other tool that can store, such as
 `mgl.compile_candidate` with `base_revision` and `chart.patch`), the server runs the same check that
 `midigenesis_ws` runs before a write. While the check fails, each of these tools is refused with that check's code
-and words, the same text `midigenesis_ws` prints after `error: `, followed by `Nothing was run.`, and nothing is
-written. For example, `ws.health.corrupt` means a stored object no longer matches its hash. The start-up line ends
-with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
-`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` names the damage too.
+and words, followed by `Nothing was run.`, and nothing is written. For example, `ws.health.corrupt` means a stored
+object no longer matches its hash. Which object, version and version name it is stands only in the server's own log
+(standard error), never in an answer: the private marks of a version that cannot be read count as private. The start-up
+line there ends with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
+`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` says so too. A tool
+that meets the damaged version itself answers `private.refused`.
 Run `midigenesis_ws health DIR` to see the problems and the ways out.
 
 ## Reference: Provider state from the command line

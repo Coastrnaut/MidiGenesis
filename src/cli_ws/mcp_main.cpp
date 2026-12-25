@@ -211,7 +211,8 @@ int main(int argc, char** cargv) {
     // health guard, which refuses every store write while the check fails; the check runs once here and again before each
     // song-writing tool (ServerOptions::songWriteCheck). A damaged song still opens and reads; song.info names it.
     std::optional<ws::HealthGuardedStore> guard;
-    std::optional<mg::Error> saveState;
+    std::optional<mg::Error> saveState;  // the client's words: without the damaged part (MG-4114 amendment 001)
+    std::string saveLog;                 // the person's words, for this program's log
     const std::filesystem::path folder = mg::pathFromUtf8(dir);
     if (writer)
         guard.emplace(*opened->store, [folder]() -> std::optional<std::uint64_t> {
@@ -222,15 +223,20 @@ int main(int argc, char** cargv) {
         });
     auto runCheck = [&]() -> mg::Status {
         mg::Status s = mg::okStatus();
+        const ws::WriteCheckFacts facts = ws::writeCheckFacts(*sqlite);
         if (guard) {
-            s = ws::recheckBeforeWrite(*guard, *sqlite);
+            s = ws::recheckWithFacts(*guard, facts);
         } else {  // read-only server: the same words, without writing and without the free-space part
             ws::HealthGuardedStore probe(*sqlite, nullptr);
-            s = ws::recheckBeforeWrite(probe, *sqlite);
+            s = ws::recheckWithFacts(probe, facts);
         }
-        if (s.ok()) saveState.reset();
-        else saveState = s.error();
-        return s;
+        if (s.ok()) {
+            saveState.reset();
+            return s;
+        }
+        saveLog = s.error().code + ": " + s.error().message;
+        saveState = ws::withoutDamagedPart(s.error(), facts);
+        return *saveState;
     };
     (void)runCheck();
     auto service = ws::WorkspaceService::open(guard ? static_cast<ws::WorkspaceStore&>(*guard) : *store);
@@ -358,7 +364,12 @@ int main(int argc, char** cargv) {
         return 3;
     }
     options.workspace = sessions.value().get();
-    if (writer) options.songWriteCheck = runCheck;  // MG-4384: before each song-writing tool
+    if (writer)  // MG-4384: before each song-writing tool
+        options.songWriteCheck = [&]() -> mg::Status {
+            mg::Status s = runCheck();
+            if (!s.ok()) logLine(mcp::LogLevel::Warning, "saving stopped: " + saveLog);
+            return s;
+        };
     options.songSaveState = [&saveState]() { return saveState; };
     options.unlistedTools = mcp::songHostUnlistedTools(propose);  // MG-1711
     options.permissionHint = mcp::songHostPermissionHint();       // MG-1713
@@ -377,7 +388,7 @@ int main(int argc, char** cargv) {
     // The host checks every head of the song before each request (checkHeads).
     mcp::McpServer server(std::move(registry), options);
     if (saveState)  // MG-4384: the grants are not used while the check fails
-        say(mcp::LogLevel::Warning, "ready (stdio; song workspace read-only (saving stopped: " + saveState->code + ": " + saveState->message + "))");
+        say(mcp::LogLevel::Warning, "ready (stdio; song workspace read-only (saving stopped: " + saveLog + "))");
     else
         say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
                                        (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");

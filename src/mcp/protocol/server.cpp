@@ -9,6 +9,7 @@
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/service.h"
 
@@ -407,7 +408,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     }
     // MG-4384: on a host that sets songWriteCheck (midigenesis_ws_mcp), every tool of the write class (the song tools,
     // mgl.compile_candidate with base_revision, chart.patch, ...) runs only when the host's check before a write passes; on
-    // a damaged song it is refused with the check's code and words, the same as midigenesis_ws gives. Reading tools are
+    // a damaged song it is refused with the check's code and words (the host's log alone names the damaged part). Reading tools are
     // not checked.
     const bool songWrite = spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation;
     if (songWrite && options_.songWriteCheck) {
@@ -448,6 +449,12 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         return Json();
     }
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    if (!outcome->withheld.empty()) {  // MG-4114: the damaged version is named in the person's log only
+        std::vector<std::string> said{outcome->withheld};
+        std::replace(said[0].begin(), said[0].end(), '\n', ' ');
+        if (options_.songWorkspace) ws::nameDamageLines(options_.songWorkspace->store(), said);
+        log(LogLevel::Warning, "the answer of " + spec->name + " was held back, the client is not told: " + said[0]);
+    }
     if (!holdsNoSong)  // MG-4339: a mark set while the tool ran holds its answer back
         if (const auto why = refusedAsPrivate(named["session_id"])) {
             audit.decision = "private";

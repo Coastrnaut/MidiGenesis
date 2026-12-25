@@ -33,6 +33,14 @@ Status recheckWithFacts(HealthGuardedStore& guard, const WriteCheckFacts& g) {
                                              "in the studio File > Restore Backup as New Workspace)");
 }
 
+Error withoutDamagedPart(Error refusal, const WriteCheckFacts& g) {
+    if (g.problems.empty()) return refusal;
+    const std::string first = "first problem: " + g.problems.front();
+    if (const auto at = refusal.message.find(first); at != std::string::npos)
+        refusal.message.replace(at, first.size(), "the damaged part is named only in this server's own log");
+    return refusal;
+}
+
 Status recheckBeforeWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return recheckWithFacts(guard, writeCheckFacts(store)); }
 
 }  // namespace mg::ws

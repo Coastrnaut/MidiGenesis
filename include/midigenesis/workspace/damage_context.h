@@ -24,6 +24,9 @@ struct DamageContext {
 
 // Codes of stored-object damage: starting "ws.blob." or "ws.envelope.".
 bool isDamageCode(std::string_view code);
+// True when `text` (a whole error reply) carries a code that only the reading of a damaged stored object gives. Codes that
+// a caller's own change can give (ws.blob.too_large, ws.envelope.ids, .score, .locked, ...) are not among them.
+bool tellsStoredDamage(std::string_view text);
 // The first 64-hex-digit word of the text, if any.
 std::optional<std::string> firstContentHash(std::string_view text);
 

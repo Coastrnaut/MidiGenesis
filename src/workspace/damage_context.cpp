@@ -34,6 +34,14 @@ std::string partOf(const RevisionRecord& r, std::string_view hash) {
 
 bool isDamageCode(std::string_view code) { return code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0; }
 
+bool tellsStoredDamage(std::string_view text) {
+    for (const char* code : {"ws.blob.corrupt", "ws.blob.not_found", "ws.blob.kind", "ws.blob.bad_hash", "ws.blob.collision", "ws.envelope.corrupt",
+                             "ws.envelope.missing", "ws.envelope.format", "ws.envelope.noncanonical", "ws.envelope.plan:",
+                             "ws.envelope.plan_state: plan hash present", "ws.envelope.locks: stored lock summary"})
+        if (text.find(code) != std::string_view::npos) return true;
+    return false;
+}
+
 std::optional<std::string> firstContentHash(std::string_view text) {
     std::size_t run = 0;
     for (std::size_t i = 0; i <= text.size(); ++i) {
