@@ -12,13 +12,16 @@ Expected:
 
 | Case | Expect |
 |------|--------|
-| duplicate "Velvet" x2 | outbound bytes: 0 x "Velvet"; window line says `track at position N (counted from 0)` |
-| "Harbour" renamed "Quay" in the snapshot | 0 x "Harbour", 0 x "Quay"; `the window's track` when the id is gone |
-| "Jo" | 0 whole-word "Jo"; `track at position N (counted from 0)` used |
-| name with line break and control character | cleaned sent name; no raw line break |
-| private-marked "Secret Choir" | route refused, 0 requests; direct formatter call: 0 x "Secret Choir" |
-| unique plain names (3+ characters, no marks) | lines and request bytes identical to before (SC-003) |
-| 70-byte shared name, "Rosalind" at byte 60, and a secret across byte 64 | 0 whole-word prefixes of 3+ characters; the answer maps back (SC-005) |
+| duplicate "Velvet" x2 | chains b, c: `track`, `task`, window lines say `track at position 1 (counted from 0)`, `track1@...`; 0 x "Velvet" in every chain |
+| "Harbour" renamed "Quay", id kept | 0 x "Harbour"; words "Quay" (chains b, c), aliased in chain a |
+| "Harbour" renamed, id gone | `the window's track`, `track@...`; 0 x "Harbour", 0 x "Quay" |
+| "Jo" | 0 "Jo" (words split at `_` too); `track at position N (counted from 0)` used |
+| duplicate name with line break and control character | 0 raw or JSON-escaped name, no line break from it; position words |
+| unique "Song for Greta", withheld; shared with the term "Greta" | 0 `greta` and 0 `song_for_greta` in any form; `task` = `track<i>@...` |
+| unique private-marked "Secret Choir" | route refused, 0 requests; direct formatter call with an entry naming it: 0 x "Secret Choir" |
+| unique plain names (3+ characters, no marks) | lines and the `track` field identical to before (SC-003); `task` = `track<i>@...` |
+| every attempt | `task` matches `^track[0-9]*@[0-9]+-[0-9]+$` |
+| 70-byte shared names, "Rosalind" at byte 56 and at byte 60; a 62-byte name with a control character; a secret across the cut | 0 prefixes of 3+ characters (words split at `_`); the answer maps back (SC-005); preview bytes = sent bytes |
 | 70-byte shared name with no listed term or secret | outbound bytes identical to before (cut between letters, `#<id>` ending kept; SC-003) |
 | two cut shared names whose safe forms collide | the second gets the next ` #n` ending, never the default form (FR-011) |
 | `repairIssueTextSha256` | new value, equal to the test's constant |

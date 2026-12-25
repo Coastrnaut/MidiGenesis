@@ -13,7 +13,8 @@ name (`full_song_workflow.cpp:143`, `keyName` at :98-104; sent at :216). The pri
 not in the snapshot's alias list, has under 3 characters, or is a later duplicate (`include/midigenesis/ai/privacy.h:80-90`).
 The fix: the window carries its track's stable id; one small function turns (song, window) into the window's model-facing track
 words (unique sent name, else position counted from 0, else "the window's track"); the formatter and the request builder use only
-those words. An audit table (research.md) classifies every other model-bound track or section name.
+those words, and the sent `task` is always `track<i>@<from>-<to>` (revision J4717: a key made from a name joins its words with `_`,
+which the privacy layer never matches). An audit table (research.md) classifies every other model-bound track or section name.
 
 ## Technical Context
 
@@ -24,7 +25,12 @@ those words. An audit table (research.md) classifies every other model-bound tra
 
 **Storage**: none; experiment record field `repair_turn_text_sha256` gets a new value (`tests/tools/real_validation.cpp:5108-5110`)
 
-**Testing**: Qt Test program `fsd_same_call` (`tests/qt/CMakeLists.txt:557-561`, existing `repairTurnLocation` case at
+**Testing** (revised after J4717): the route composes its own reference (`full_song_workflow.cpp:627`, base a copy of it at
+`:80-84`, `:658`), so the planted cases drive the route's own builders and provider chain on planted base snapshots (spec
+Clarifications, J4717 revision); every plant is chosen to fail with the fix removed (Velvet and the control-character name
+discriminate in chains b and c, as duplicates; a unique multi-word "Song for Greta" withheld and shared with the term "Greta";
+a unique private-marked "Secret Choir" with an entry naming it), and the checks split words at `_` and search name-derived
+fields as substrings. Qt Test program `fsd_same_call` (`tests/qt/CMakeLists.txt:557-561`, existing `repairTurnLocation` case at
 `tests/qt/fs/fsd_same_call.cpp:450` and formatter case at :528) plus a new planted-names case that captures the bytes the
 provider receives. Outbound-byte coverage (reviewer, 2026-12-25), one capture per chain: (a) `SongScopedProvider` +
 `PrivacyFilteredProvider`, names withheld; (b) the same with `shareTrackNames` on; (c) no privacy layer. Each chain runs every
@@ -114,12 +120,18 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    (:304-309) keeps omitting a non-unique track and also omits a track with a private part (FR-005) or a sent name under 3
    characters (as FR-002); the line then carries the window place. Songs with plain names of 3+ characters and no marks give
    the same bytes.
-4. `windowRequestText` (`full_song_workflow.cpp:214-235`) gains the base song: `track` = `windowTrackWords`; `task` = the key with
-   its track part built from the same words (`keyName(words)@from-to`), so the internal key (`w.key`, used by the plan, records and
-   batching) is unchanged and only the sent field changes. For unique plain names `keyName(sent name) == keyName(name)`, so the bytes
-   are unchanged (SC-003).
-5. `repairIssueTextSha256` (`result_ingestion.cpp`, canonical set at :391 with `WindowPlace{0, "Piano", 1, 4}`) gets a canonical
-   case with a duplicate name so the hash moves; the new value is written into the test's expected constant and research is told
+4. `windowRequestText` (`full_song_workflow.cpp:214-235`) gains the base song: `track` = `windowTrackWords`; `task` =
+   `track<i>@<from>-<to>` with `i` the position of the track with the window's id in the base snapshot, or `track@<from>-<to>` when
+   it is not there, never built from a name (J4717 B1: `keyName` turns "Song for Greta" into `song_for_greta`, which neither the
+   alias pass nor a personal term matches, because both count `_` as part of a word). The internal key (`w.key`, used by the plan,
+   records and batching) is unchanged and never sent. The `track` field and the lines keep their bytes for unique plain names
+   (SC-003); the `task` field changes for every window. All callers pass the base song and the window's id:
+   `full_song_workflow.cpp:762, 843`, `tests/tools/real_validation.cpp:4485-4487, 5183, 5238, 5239`, and the MG-3817 privacy case
+   of `fsd_same_call.cpp:515-533`, which no longer reuses `late->key` as the sent task.
+5. `repairIssueTextSha256` (`result_ingestion.cpp`, canonical set at :391 with `WindowPlace{0, "Piano", 1, 4}`): the canonical
+   song's track gets the nonzero id 1 and the window carries it (id 0 means "unknown" and would print "the window's track", so the
+   canonical text would stop pinning the common case); the set adds a duplicate-name window (named by position) and a window whose
+   track is not in the song ("the window's track"), and the hash moves for those two cases only; the new value is written into the test's expected constant and research is told
    the old and new values before the part joins. Experiment runs with the old and the new value are separate arms, never pooled
    (FR-008); `repair_turn_text_sha256` in each record says which arm a run belongs to.
 6. Private marks: no route change; the test asserts the existing refusal at `full_song_workflow.cpp:622-624` gives zero sends, and
@@ -129,7 +141,9 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    for each song track a pair (default sent name, safe sent name), where the safe form is `redactText` of the one-line name with
    the person's policy first, then the same cut as today (`text::cutBetweenLetters` to `kMaxNameBytes`, then to
    `kMaxSentTrackNameBytes` less the ending, keeping the ` #id` ending of the default form, `sent_names.cpp:26-30`). Only tracks
-   whose default form was cut get a safe form, and only where it differs. The pairs come from `req.songTracks`: the default form
+   whose default form was cut get a safe form, and only where it differs. "Cut" means the default form is the numbered form of
+   MG-3551 whose cleaned name is longer than 64 bytes less the ` #<id>` ending, so a 59-64-byte name that is not plain is covered
+   (J4717 S4). The pairs come from `req.songTracks`: the default form
    and the song's own name share one alias in `songTrackAliases` (`privacy.cpp:304-316`). A safe form that equals another
    track's sent or safe form gets the next ` #n` ending (never the default form). Replace the default form by the safe form
    first, before the redaction pass (same one-pass rule as `replaceTrackNames`, JSON-escaped forms included), and map it back
@@ -137,6 +151,10 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    2026-12-25, reversible: the word-boundary cut was dropped, because it changed every long name's bytes without listed terms,
    against FR-011 and SC-003, and policy-first redaction already removes every protected term before the cut). A route that
    sends sent names without `SongScopedProvider` gets no safe form; T013 lists each such route as a proposed follow-up.
+   Consent preview: the payload preview is built with the same `sanitizeRequest` (`src/qt/payload.cpp:59, 79, 94`), so it shows
+   the safe form whenever its request carries the song tracks, exactly as it shows aliases today; implement checks each caller of
+   the preview and lists any that passes a request without song tracks in the audit (or fixes it here when it is on this route).
+   Decision 201: changed bytes make sends under an older plan approval refuse (the safe direction), stated in the spec.
 
 ## Complexity Tracking
 

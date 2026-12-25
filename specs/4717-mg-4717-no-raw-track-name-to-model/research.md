@@ -29,6 +29,17 @@ All citations at main b75329331c.
 - Decision: sharing never allows a raw name (Clarifications Q2). With `shareTrackNames`, the privacy layer passes the sent name of
   a unique match through as today.
 
+## R3b. The sent task and the fragment check (J4717 B1, B2)
+
+- Decision: the sent `task` is always `track<i>@<from>-<to>` (or `track@...`); the checks split words at every character that is
+  not a letter or a digit and also search name-derived fields as substrings.
+- Rationale: `keyName` (`full_song_workflow.cpp:98-104`) lowercases a name and writes `_` for every other character; the alias
+  pass and the personal-term pass replace whole words only and count `_` as part of a word (`privacy.cpp` `wordChar`,
+  `replaceTerm`; `privacy.h:81-84`), so `song_for_greta@9-12` and a cut fragment such as `..._rosal__12@...` would be sent. A test
+  whose word rule also counts `_` cannot see them.
+- Alternatives: keep `keyName` of the sent name for unique names (rejected: the leak above); teach the privacy layer `_` as a
+  separator (rejected: it would change every request's bytes and still not cover a fragment of a cut name).
+
 ## R4. Text hash
 
 - Decision: new `repairIssueTextSha256` value; record field `repair_turn_text_sha256` (`tests/tools/real_validation.cpp:5108-5110`)
@@ -52,8 +63,12 @@ All citations at main b75329331c.
 | 12 | `src/orchestration/context_compression.cpp:399` | note track in `retrievalToJson` | no product caller (only `tests/unit/test_orch_context.cpp:386`) | Safe: not model-bound today |
 | 13 | `src/orchestration/critique_iteration.cpp:595` | finding track in the iteration report | local report; the critique route's sends go through `SongScopedProvider` (`:399`) | Safe: not model-bound |
 | 14 | `src/orchestration/parallel_roles.cpp:303`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310` | finding tracks from model answers | local records | Safe: the model's own words |
-| 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
+| 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests, the raw `t.name` (not cleaned as MG-3551 requires: a line break in a name adds lines to the list) | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
 | 16 | `src/ai/consent/sent_names.cpp:78-102` (`songForProvider`), callers `role_context.cpp:43`, `song_tools.cpp:958`, `region_instructions.cpp:253`, `mcp/tools/*` | title, section label and type, engine, group, motif id cut to 200 bytes after redaction with the default policy, before the person's policy | tool results and role context | **Proposed follow-up** for the lead (reviewer, 2026-12-25): same order fault as FR-011 for names over 200 bytes; apply the person's policy before that cut |
+| 17a | `src/orchestration/full_song_workflow.cpp:36-43, 783` (`planFeedbackTurn`) | the check's issue lines of a rejected draft | the plan-feedback turn | **Fixed here** through `entryPlace` (FR-005): the lines come from `checkWindowDraft`, whose entry places name only a unique sent name of 3+ characters without a private part; test `fullsong.raw_name_planted` (plan-feedback attempt) |
+| 17b | `full_song_workflow.cpp:726` (`options.draftValidator`) | lines from a caller's validator | the repair and feedback turns | Safe: a test and experiment seam (`FullSongOptions::draftValidator`); its lines are the caller's own text. The product route uses `checkWindowDraft` |
+| 17c | `full_song_workflow.cpp:786-790` (window tool results: `critiqueClientTools`, `windowToolSet`, `extraWindowTools`) | sent names in tool results | the tool-use arm | Replaced by a privacy layer that is on that route when the provider factory adds `PrivacyFilteredProvider` (names aliased or safe-formed); FR-004's "safe on its own" does not cover them. **Proposed follow-up** for the lead (same group): a route that builds the window chain without `PrivacyFilteredProvider` sends these tool results with sent names |
+| 17d | `src/qt/payload.cpp:59, 79, 94` (consent preview) | the request after `sanitizeRequest` | shown to the person before a send | Same function as the send, so it shows the safe form (FR-011) when its request carries the song tracks; implement checks each caller (T023) |
 | 17 | text-mode turn text on any route (`privacy.h:80-90`, names under 3 characters) | a unique sent name under 3 characters ("Jo") in plain turn text | every route whose request text is not JSON tool results | Fixed here for the window route (FR-002 position form); **proposed follow-up** for the lead for other routes that write a short sent name into plain text with names withheld (T013 lists them) |
 
 ### R5 re-run at implement (T013, 2026-12-25, branch `feat/mg-4717-no-raw-names`)
