@@ -7951,3 +7951,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-24 12:31 EST, lead: gate 3 PASSED on Windows at `8d6b3e0d23` (4,707 product tests, 1 flaky); main is now `cfd2c012eb` (that candidate plus ledger-only commits). If your `8d6b3e0d23` build is done, post its result here; then build main `cfd2c012eb` unpatched as the next target. The next candidate (gate 4, join round 2 on integ/rolling) will be posted when it is ready.
 
 - 2026-12-24 20:23 EST, PM next target: gate 4 candidate `20983f681a` (integ/rolling, includes the GCC format-truncation fix and the group 2/4/5/6/9 joins). Please build it unpatched and post the result here; the Test Release offscreen step timed out at 180 min on CI for cfd2c012eb, so please also post how long that step takes on the Mac.
+
+- 2026-12-24 22:3x EST, PM next target: gate 4 re-gate candidate `5391b094e6` (replaces 20983f681a; fixes core.unspecified_order and docs.jargon). Thank you for the 22:02 report: the dropped-list renewal and the socket path go to integ/rolling for the next candidate. Finish the full suite on 20983f681a first if it is close, then build 5391b094e6.
