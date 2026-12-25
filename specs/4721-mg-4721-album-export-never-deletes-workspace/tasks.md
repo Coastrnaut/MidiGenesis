@@ -130,7 +130,7 @@ the listen staging loss. Commit after each phase.
 - [x] T032 [P] Add unit rows for `mg::holdsByIdentity` (missing target false; DIR itself, its parent and a grandparent true; a folder inside DIR true; a sibling false) in tests/core/util/file_io_check.cpp next to the overlapsDir rows (FR-002, research R1b). Coverage only: these rows use the same spelling, so a path-part check passes them too (J4721b plant 4); the identity proof is T044
 - [x] T033 [US1] In tests/scripts/album_cli_check.cpp require `ws.cli.inside_workspace` for ALB-048 (already so) and add ALB-059: `album export <copy> --out <second path to its parent> --overwrite` through `\\localhost\<drive>$\...` on Windows (a `subst` drive as an extra row only: MSVC resolves it to the real path, so it passes without the identity check, J4721b plant 1), a bind mount on Linux only when run as root, else a printed skip; the test prints which form ran, and when the second path opens but `fs::equivalent` gives no answer the case fails, never skips; refused `ws.cli.inside_workspace`, every file under the planted folder unchanged (FR-009 g)
 - [x] T034 [US2] In tests/scripts/album_cli_check.cpp make ALB-052 compare the whole entry list of `<out>`'s parent before and after the overwrite (FR-009, quickstart ALB-052), and add ALB-060: `album export DIR --out <out>/ --overwrite` (trailing separator) succeeds, the target holds exactly the album files and the parent's entry list is unchanged (FR-009 h)
-- [x] T035 [US2] In tests/scripts/album_cli_check.cpp change ALB-057 so every old file of the target sits under the write-protected sub-folder (at least one file) and require exactly those files with the same bytes in the folder named by `old_folder_kept` (FR-005, SC-005)
+- [ ] T035 [US2] In tests/scripts/album_cli_check.cpp change ALB-057 so the old target T (an unchanged earlier export, FR-013) is itself write-protected, and require every old file of T with the same bytes in the folder named by `old_folder_kept` (FR-005, FR-009 e, SC-005, research R10); Linux and macOS only (T029)
 - [x] T036 [US3] In tests/cli/studio/listen/listen_cli.cmake plant `${K}/staging/<first item name>` before the first successful build and require its bytes unchanged; in the failed-render case (listen.render_failed) plant `staging/marker.txt` in that key folder and require it unchanged and no `staging-*` folder left (FR-007, FR-010, US3 scenarios 2-3). The failed-render row is a guard, not a plant: the old code passed it too (J4721b plant 3)
 - [x] T037 Confirm every planted folder of tests/scripts/album_cli_check.cpp sits under `work/mg4721`, so ALB-030's top-level check is not disturbed, and that SC-004's ALB-021..ALB-046 run unchanged before the MG-4721 block
 
@@ -160,3 +160,25 @@ MidiGenesis-tmp/research-r/J4721/report-b.md.
 - [x] T047 [US1] In include/midigenesis/core/paths.h make `holdsByIdentity` walk upward from the target too (T038's both-ways definition) and use it in src/cli_ws/ws_cli.cpp for album export, the re-check before the final removal, and export and candidate export (the file target's nearest existing folder) (FR-002, FR-003, FR-006, J4721b N1)
 - [ ] T048 Write plant patches for N1 (upward walk off: ALB-061 and the T044 inside row red) and normalization off for the drive root (ALB-062 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green
 - [ ] T049 Targeted tests through the test token as T042, plus ALB-059/061/062 printed forms and skips recorded in converge.md
+
+## Phase 10: Music's review and the re-check J4721c (lead decision, clarifications 2026-12-25)
+
+**Goal**: `--overwrite` replaces only an unchanged earlier export (FR-013); a target that appears without `--overwrite` is
+refused (FR-014); the listen name-exhaustion text; no subst mapping left behind.
+**Independent Test**: ALB-063..ALB-068 in `workspace.album_cli`; ALB-057 on Linux and macOS.
+
+### Tests (write first; each red with its plant)
+
+- [ ] T050 [US2] In tests/scripts/album_cli_check.cpp add ALB-063 (an old export plus `mix.wav`, and a second row with five extra files that must name three and say "and 2 more"), ALB-064 (an exported `.mgl` edited), ALB-065 (`manifest.json` removed) and ALB-066 (a `.git` file in the target), each `album export --overwrite` refused `ws.cli.exists`, every file under the target unchanged; and ALB-067 (an unchanged old export replaced, target = album files only, entries beside it unchanged) (FR-013, FR-009 k-o, SC-006)
+- [ ] T051 [US2] In tests/scripts/album_cli_check.cpp add ALB-068: start `album export` without `--overwrite` to a new name through `mgh::Session` with `MG_TEST_ALBUM_EXPORT_GATE=<file>`, wait for `<file>.waiting`, create the target with a marker, create `<file>`, require `ws.cli.exists`, the marker unchanged and no `<target>.mgtmp-*` left (FR-014, research R9)
+- [ ] T052 [US2] In tests/scripts/album_cli_check.cpp clear, at the start of the Windows second-path block, any subst drive whose target lies under the test's own `work/mg4721` folder (read from `subst` output), so a run killed by a timeout leaves no mapping for the next run; never touch another mapping
+
+### Implementation
+
+- [ ] T053 [US2] In src/cli_ws/ws_cli.cpp add the FR-013 check (`manifest.json` of schema `mg.album.export/1`, every entry of T at any depth a listed top-level file with a matching `sha256File`, offenders sorted, three named and the rest counted) to the album export checks before the workspace is opened, and run it again at the replace step before T is set aside; owner-wording refusals of contracts/album-export-target.md
+- [ ] T054 [US2] In src/cli_ws/ws_cli.cpp at the replace step refuse `ws.cli.exists` with the existing text when T exists and `--overwrite` was not given, after removing only the temporary folder; add the test-only pause `MG_TEST_ALBUM_EXPORT_GATE` (write `<file>.waiting`, wait up to 30 s for `<file>`) after the checks, read only when set (FR-014)
+- [ ] T055 [P] [US3] In src/cli/studio/studio_listen.cpp refuse `listen.io` "no free name for the build's own staging folder in the key folder; nothing was written" when no staging name is free after 8 tries (contracts/listen-staging.md)
+- [ ] T056 Plant patches p17 (FR-013 check off: ALB-063..066 red), p18 (FR-014 re-check off: ALB-068 red) in MidiGenesis-tmp/spec-handover/mg-4721/, each red with its own failure, then green; T055 is coverage only (8 taken random names cannot be planted)
+- [ ] T057 Targeted tests through the test token as T042, verbose album run showing "ALB-059 form: admin share", "ALB-061 form: admin share", "ALB-062 form: subst", ALB-063..068, and the holdsByIdentity second-path rows (no "rows skipped" note)
+- [ ] T058 Rerun speckit-converge and update converge.md (owner wording list with the new texts, skips, open items T026, T029)
+- [ ] T059 [P] Renew the generated lists (`cmake -P cmake/regen_generated.cmake` through the build token) in a separate last commit
