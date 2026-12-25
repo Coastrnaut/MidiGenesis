@@ -9,6 +9,9 @@
 // (4 .mid, 4 .mgl, manifest.json with matching SHA-256; existing folder refused without --overwrite; a folder inside
 // the workspace refused). A document missing a field the old check indexed ends the run with a FAIL line (the old check
 // raised). Prints "album_cli_check: OK" on success; exits 1 with "FAIL ..." lines otherwise.
+// MG-4721 (ALB-047..ALB-058): a target that holds the workspace (its parent, a link to it, other letter case, a song or
+// candidate export folder) is refused with every file unchanged; a link target is refused; a person's <out>.mgold and
+// <out>.mgtmp0 survive an overwrite; a failed set-aside changes nothing (Windows); a failed final removal is named (POSIX).
 // Usage: mg_core_tests album_cli_check WS_EXE FIXTURE_DIR WORK_DIR
 // Assertion map: specs/969-mg-969-convert-cli-checks/evidence/album_cli_check.assertion-map.md
 #include "files.h"
@@ -22,11 +25,16 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <map>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
+
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -297,6 +305,329 @@ std::vector<std::string> folderNames(const fs::path& dir) {
     return names;
 }
 
+// ---- MG-4721: planted folder cases (every file and SHA-256 under a folder before and after)
+// Relative generic path -> SHA-256 of each file, "<dir>" for a folder and "<link>" for a link (never followed).
+using Tree = std::map<std::string, std::string>;
+
+bool isLink(const fs::path& p) {
+    std::error_code ec;
+    const fs::file_status st = fs::symlink_status(p, ec);
+    if (ec) {
+        return false;
+    }
+#ifdef _MSC_VER
+    if (st.type() == fs::file_type::junction) {
+        return true;
+    }
+#endif
+    return fs::is_symlink(st);
+}
+
+Tree treeOf(const fs::path& root) {
+    Tree t;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string rel = text(it->path().lexically_relative(root).generic_path());
+        if (isLink(it->path())) {
+            t[rel] = "<link>";
+            it.disable_recursion_pending();
+        } else if (fs::is_directory(it->path(), ec)) {
+            t[rel] = "<dir>";
+        } else {
+            t[rel] = mgh::sha256File(it->path());
+        }
+    }
+    return t;
+}
+
+std::string treeDiff(const Tree& before, const Tree& after) {
+    std::string d;
+    for (const auto& [k, v] : before) {
+        const auto it = after.find(k);
+        if (it == after.end()) {
+            d += " missing:" + k;
+        } else if (it->second != v) {
+            d += " changed:" + k;
+        }
+    }
+    for (const auto& [k, v] : after) {
+        if (!before.count(k)) {
+            d += " added:" + k;
+        }
+    }
+    return d.empty() ? "none" : d;
+}
+
+// A copy of the workspace placed inside `holder` (created here, under the test's own work folder).
+fs::path placeCopy(const fs::path& ws, const fs::path& holder) {
+    std::error_code ec;
+    fs::create_directories(holder, ec);
+    const fs::path copy = holder / ws.filename();
+    fs::copy(ws, copy, fs::copy_options::recursive, ec);
+    if (ec) {
+        std::printf("FAIL cannot copy the workspace into %s: %s\n", text(holder).c_str(), ec.message().c_str());
+        ++g_fails;
+    }
+    return copy;
+}
+
+// The name with its ASCII letters in the other case.
+fs::path otherCase(const fs::path& p) {
+    std::string s = text(p.filename());
+    for (char& c : s) {
+        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+            c = static_cast<char>(c ^ 0x20);
+        }
+    }
+    return p.parent_path() / u8path(s);
+}
+
+// A directory link at `link` to `target`: a symbolic link, else on Windows a junction (mklink /J). Empty when made,
+// else the reason it could not be made.
+std::string makeDirLink(const fs::path& target, const fs::path& link) {
+    std::error_code ec;
+    fs::create_directory_symlink(target, link, ec);
+    if (!ec) {
+        return {};
+    }
+    std::string why = "symbolic link: " + ec.message();
+#ifdef _WIN32
+    const char* comspec = std::getenv("ComSpec");
+    mgh::RunSpec spec;
+    spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
+    spec.args = {"/c", "mklink", "/J", text(fs::path(link).make_preferred()), text(fs::path(target).make_preferred())};
+    spec.timeoutSeconds = 60;
+    const auto r = mgh::run(spec);
+    if (r.exitCode == 0 && isLink(link)) {
+        return {};
+    }
+    why += "; junction: rc=" + std::to_string(r.exitCode) + " " + r.out + r.err;
+#endif
+    return why;
+}
+
+std::string errorCode(const JsonOut& j) {
+    if (!j.doc) {
+        return "";
+    }
+    const JsonValue* e = j.doc->find("error");
+    const JsonValue* code = e ? e->find("code") : nullptr;
+    return code ? code->text : "";
+}
+
+std::string errorMessage(const JsonOut& j) {
+    if (!j.doc) {
+        return "";
+    }
+    const JsonValue* e = j.doc->find("error");
+    const JsonValue* m = e ? e->find("message") : nullptr;
+    return m ? m->text : "";
+}
+
+std::vector<std::string> namesStarting(const fs::path& dir, const std::string& prefix) {
+    std::vector<std::string> found;
+    for (const auto& n : folderNames(dir)) {
+        if (n.rfind(prefix, 0) == 0) {
+            found.push_back(n);
+        }
+    }
+    return found;
+}
+
+bool hex16After(const std::string& name, const std::string& prefix) {
+    if (name.size() != prefix.size() + 16 || name.rfind(prefix, 0) != 0) {
+        return false;
+    }
+    return std::all_of(name.begin() + static_cast<std::ptrdiff_t>(prefix.size()), name.end(),
+                        [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+}
+
+// A refusal through the real program: the error code, and every file under `watch` (the workspace copy and the target
+// included) unchanged.
+void refusedUnchanged(const std::string& exe, const std::vector<std::string>& args, const fs::path& watch,
+                      const std::string& wantCode, const std::string& id, const std::string& what) {
+    const Tree before = treeOf(watch);
+    const JsonOut j = runJson(exe, args);
+    const Tree after = treeOf(watch);
+    check(j.code != 0 && errorCode(j) == wantCode, id,
+          id + " " + what + " refused " + wantCode + ": rc=" + std::to_string(j.code) + " " + shown(j.doc, j.err));
+    check(before == after && !before.empty(), id, id + " " + what + ": files under the folder changed:" + treeDiff(before, after));
+}
+
+void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& wsPath, const fs::path& out,
+                 const std::vector<std::string>& expected) {
+    std::error_code ec;
+    const fs::path plant = work / "mg4721";
+    fs::create_directories(plant, ec);
+
+    // ALB-047: --out the parent of DIR with --overwrite.
+    {
+        const fs::path holder = plant / "c47";
+        const fs::path copy = placeCopy(wsPath, holder);
+        refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(holder), "--overwrite"}, plant,
+                         "ws.cli.inside_workspace", "ALB-047", "album export --out the parent of the workspace");
+    }
+    // ALB-048: --out a link (or junction) to the parent of DIR.
+    {
+        const fs::path holder = plant / "c48";
+        const fs::path copy = placeCopy(wsPath, holder);
+        const fs::path link = plant / "c48link";
+        const std::string why = makeDirLink(holder, link);
+        if (!why.empty()) {
+            std::printf("ALB-048 skipped: links cannot be made here (%s)\n", why.c_str());
+        } else {
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(link), "--overwrite"}, plant,
+                             "ws.cli.inside_workspace", "ALB-048", "album export --out a link to the parent of the workspace");
+            check(isLink(link), "ALB-048", "ALB-048 the link is still a link");
+        }
+    }
+    // ALB-049 and ALB-050: DIR and its parent with other letter case; the drive decides what is expected.
+    for (const bool parent : {false, true}) {
+        const std::string id = parent ? "ALB-050" : "ALB-049";
+        const fs::path holder = plant / (parent ? "Case50" : "Case49");
+        const fs::path copy = placeCopy(wsPath, holder);
+        const fs::path same = parent ? holder : copy;
+        const fs::path other = otherCase(same);
+        const bool oneFolder = fs::exists(other, ec) && fs::equivalent(other, same, ec);
+        if (oneFolder) {
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(other), "--overwrite"}, plant,
+                             "ws.cli.inside_workspace", id, "album export --out the " + std::string(parent ? "parent" : "workspace") +
+                                                                " in other letter case");
+            std::printf("%s case rule checked: insensitive\n", id.c_str());
+        } else {
+            const Tree before = treeOf(copy);
+            (void)runJson(exe, {"album", "export", text(copy), "--out", text(other), "--overwrite"});
+            check(treeOf(copy) == before, id, id + " the workspace is unchanged on a case-sensitive drive");
+            fs::remove_all(other, ec);  // made by this export, under the test's own folder
+            std::printf("%s case rule checked: sensitive\n", id.c_str());
+        }
+    }
+    // ALB-053: a song export file beside the workspace is still written (a file there does not hold it).
+    {
+        const fs::path holder = plant / "c53";
+        const fs::path copy = placeCopy(wsPath, holder);
+        const JsonOut j = runJson(exe, {"export", text(copy), "--out", text(holder / "x.mid")});
+        check(j.code == 0 && fs::is_regular_file(holder / "x.mid", ec), "ALB-053",
+              "ALB-053 export --out a file beside the workspace: rc=" + std::to_string(j.code) + " " + shown(j.doc, j.err));
+    }
+    // ALB-054: song export over a folder named holder.mid that holds the workspace.
+    {
+        const fs::path holder = plant / "c54" / "holder.mid";
+        const fs::path copy = placeCopy(wsPath, holder);
+        refusedUnchanged(exe, {"export", text(copy), "--out", text(holder), "--overwrite"}, plant / "c54",
+                         "ws.cli.inside_workspace", "ALB-054", "export --out a folder that holds the workspace");
+    }
+    // ALB-056: candidate export over a folder that holds the workspace, refused before the store is opened.
+    {
+        const fs::path holder = plant / "c56" / "holder";
+        const fs::path copy = placeCopy(wsPath, holder);
+        refusedUnchanged(exe, {"candidate", "export", text(copy), "--id", "any", "--out", text(holder), "--overwrite"},
+                         plant / "c56", "ws.cli.inside_workspace", "ALB-056",
+                         "candidate export --out a folder that holds the workspace");
+    }
+    // ALB-058: --overwrite onto a link (or junction) to a folder outside the workspace.
+    {
+        const fs::path real = plant / "c58" / "real";
+        fs::create_directories(real, ec);
+        mgh::writeBytes(real / "keep.txt", "the person's own file\n");
+        const fs::path link = plant / "c58" / "link";
+        const std::string why = makeDirLink(real, link);
+        if (!why.empty()) {
+            std::printf("ALB-058 skipped: links cannot be made here (%s)\n", why.c_str());
+        } else {
+            const Tree wsBefore = treeOf(wsPath);
+            refusedUnchanged(exe, {"album", "export", text(wsPath), "--out", text(link), "--overwrite"}, plant / "c58",
+                             "ws.cli.exists", "ALB-058", "album export --overwrite onto a link");
+            const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(link), "--overwrite"});
+            check(errorMessage(j).find("the target is a link") != std::string::npos, "ALB-058",
+                  "ALB-058 the refusal says the target is a link: " + shown(j.doc, j.err));
+            check(isLink(link) && fs::is_regular_file(real / "keep.txt", ec) && folderNames(real) == std::vector<std::string>{"keep.txt"},
+                  "ALB-058", "ALB-058 the link and the folder it points to are unchanged");
+            check(treeOf(wsPath) == wsBefore, "ALB-058", "ALB-058 the workspace is unchanged");
+        }
+    }
+
+    // ALB-051/052: a person's <out>.mgold and <out>.mgtmp0 survive an overwrite export; no run-owned folder is left.
+    const fs::path keepOld = out.parent_path() / (text(out.filename()) + ".mgold");
+    const fs::path keepTmp = out.parent_path() / (text(out.filename()) + ".mgtmp0");
+    mgh::writeBytes(keepOld / "marker.txt", "mgold marker\n");
+    mgh::writeBytes(keepTmp / "marker.txt", "mgtmp0 marker\n");
+    const Tree oldBefore = treeOf(keepOld), tmpBefore = treeOf(keepTmp);
+    {
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
+        check(j.code == 0, "ALB-051", "ALB-051 overwrite export with planted .mgold and .mgtmp0: " + shown(j.doc, j.err));
+        check(treeOf(keepOld) == oldBefore && treeOf(keepTmp) == tmpBefore, "ALB-051",
+              "ALB-051 the planted .mgold and .mgtmp0 folders are unchanged:" + treeDiff(oldBefore, treeOf(keepOld)) +
+                  " /" + treeDiff(tmpBefore, treeOf(keepTmp)));
+        check(folderNames(out) == expected, "ALB-051", "ALB-051 the target holds exactly the album files: " + pyStrList(folderNames(out)));
+        const std::string base = text(out.filename());
+        const auto left = namesStarting(work, base + ".mgtmp-"), leftOld = namesStarting(work, base + ".mgold-");
+        check(left.empty() && leftOld.empty(), "ALB-052",
+              "ALB-052 no run-owned folder left: " + pyStrList(left) + " " + pyStrList(leftOld));
+    }
+
+    // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
+#ifdef _WIN32
+    {
+        const Tree outBefore = treeOf(out);
+        JsonOut j;
+        {
+            std::ifstream held(out / "manifest.json", std::ios::binary);
+            j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
+        }
+        const std::string base = text(out.filename());
+        if (j.code == 0) {
+            std::printf("ALB-055 skipped: an open file did not stop the folder from being set aside on this drive\n");
+        } else {
+            check(errorCode(j) == "ws.cli.io" && errorMessage(j).find("nothing was changed") != std::string::npos, "ALB-055",
+                  "ALB-055 refused ws.cli.io with nothing changed: " + shown(j.doc, j.err));
+            check(treeOf(out) == outBefore, "ALB-055", "ALB-055 the old target is unchanged:" + treeDiff(outBefore, treeOf(out)));
+        }
+        check(treeOf(keepOld) == oldBefore, "ALB-055", "ALB-055 the planted .mgold is unchanged:" + treeDiff(oldBefore, treeOf(keepOld)));
+        check(namesStarting(work, base + ".mgtmp-").empty() && namesStarting(work, base + ".mgold-").empty(), "ALB-055",
+              "ALB-055 no run-owned folder left");
+    }
+#else
+    std::printf("ALB-055 skipped: holding a file open does not stop a folder rename on this platform\n");
+#endif
+
+    // ALB-057 (Linux, macOS): the final removal of the set-aside copy fails; the export is done and names the kept folder.
+#ifdef _WIN32
+    std::printf("ALB-057 skipped: Windows cannot let the rename succeed and the removal fail without a product hook\n");
+#else
+    if (::geteuid() == 0) {
+        std::printf("ALB-057 skipped: run as root, so permissions are not enforced\n");
+    } else {
+        const fs::path locked = out / "locked";
+        mgh::writeBytes(locked / "f.txt", "old file\n");
+        const Tree outBefore = treeOf(out);
+        fs::permissions(locked, fs::perms::owner_write, fs::perm_options::remove, ec);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
+        std::string kept;
+        if (j.doc) {
+            if (const JsonValue* k = j.doc->find("old_folder_kept")) {
+                kept = k->text;
+            }
+        }
+        const fs::path keptPath = u8path(kept);
+        const std::string base = text(out.filename());
+        check(j.code == 0 && hex16After(text(keptPath.filename()), base + ".mgold-"), "ALB-057",
+              "ALB-057 exit 0 and old_folder_kept names <out>.mgold-<16 hex>: " + shown(j.doc, j.err));
+        check(j.err.find("the old folder could not be removed") != std::string::npos && j.err.find(text(keptPath.filename())) != std::string::npos,
+              "ALB-057", "ALB-057 the notice names the kept folder: " + j.err);
+        if (!kept.empty()) {
+            fs::permissions(keptPath / "locked", fs::perms::owner_write, fs::perm_options::add, ec);
+            check(treeOf(keptPath) == outBefore, "ALB-057", "ALB-057 the kept folder holds the old files:" + treeDiff(outBefore, treeOf(keptPath)));
+            fs::remove_all(keptPath, ec);  // made by this export, under the test's own folder
+        }
+        fs::permissions(locked, fs::perms::owner_write, fs::perm_options::add, ec);
+        check(folderNames(out) == expected, "ALB-057", "ALB-057 the target holds exactly the album files: " + pyStrList(folderNames(out)));
+    }
+#endif
+    fs::remove_all(keepOld, ec);  // planted by this test
+    fs::remove_all(keepTmp, ec);
+}
+
 int body(const std::string& exe, const fs::path& fixtures, const fs::path& work) {
     constexpr const char* kField = "ALB-042";       // a document missing a field the old check indexed
     constexpr const char* kFirstToken = "ALB-043";  // the set reply without its revision token
@@ -541,6 +872,8 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
     check(r.code == 0 && r.out.find("BEACON") != std::string::npos && r.out.find("recurring") != std::string::npos &&
               r.out.find("tempo") != std::string::npos,
           "ALB-041", "text metrics output");
+
+    mg4721Cases(exe, work, wsPath, out, expected);  // MG-4721: ALB-047..ALB-058
 
     if (g_fails != 0) {
         return 1;

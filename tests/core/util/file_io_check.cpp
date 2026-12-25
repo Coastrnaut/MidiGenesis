@@ -400,6 +400,23 @@ void pathsCase(const fs::path& base) {
         expect(!mg::isInsideDir(base / "home" / "l" / "f.txt", base / "home", CaseRule::Exact),
                "a link inside the folder pointing outside is outside");
     }
+    // MG-4721: overlapsDir is true both ways (a is b, a inside b, a holds b), never for a sibling with a shared prefix.
+    fs::create_directories(base / "ov" / "ws" / "inner", ec);
+    fs::create_directories(base / "ov" / "ws2", ec);
+    const fs::path ovWs = base / "ov" / "ws";
+    expect(mg::overlapsDir(ovWs, ovWs), "overlapsDir: the folder itself");
+    expect(mg::overlapsDir(ovWs / "inner", ovWs), "overlapsDir: a folder inside");
+    expect(mg::overlapsDir(base / "ov", ovWs), "overlapsDir: the parent holds the folder");
+    expect(mg::overlapsDir(base, ovWs), "overlapsDir: a grandparent holds the folder");
+    expect(!mg::overlapsDir(base / "ov" / "ws2", ovWs), "overlapsDir: ws2 is a sibling of ws, not inside or holding it");
+    expect(!mg::overlapsDir(ovWs, base / "ov" / "ws2"), "overlapsDir: ws does not hold ws2");
+    fs::path ovTrailing = base / "ov";
+    ovTrailing += fs::path::preferred_separator;
+    expect(mg::overlapsDir(ovTrailing, ovWs), "overlapsDir: a trailing separator on the holder");
+    if (mg::platform::kCaseInsensitiveFileNames) {
+        expect(mg::overlapsDir(base / "OV", ovWs), "overlapsDir: the parent in other letter case holds the folder (Windows)");
+        expect(mg::overlapsDir(base / "ov" / "WS", ovWs), "overlapsDir: the folder in other letter case (Windows)");
+    }
     expect(mg::pathToGenericUtf8(fs::path("a") / "b" / "c.mid") == "a/b/c.mid", "pathToGenericUtf8 uses /");
 
     // Repository-root finder.
