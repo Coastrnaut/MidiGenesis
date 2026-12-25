@@ -9,6 +9,8 @@
 - PF-1 honouring the proxy variable: the line that sets NoProxy for direct requests in `guardedPostJson` taken out; the stand-in proxy on 127.0.0.1 counts a connection and ac01 fails.
 - PF-2 following redirects: existing fixture (`test_redirect_allowlist`); still refused.
 - PF-3 free text sent with no log entry: a `PreparedSend` built without `localShare`; `sendBrief` must refuse `proof_e.no_local_read` with 0 sends.
+- PF-3b the line not written: the `appendEvent` of the line in `sendBrief` taken out; `ac02_process_free_text_locally_before_clo` and `ac02_window` fail (0 lines).
+- PF-5 a cut-off tool call runs: the `tool.arguments_truncated` refusal in `src/ai/provider/toolloop.cpp` taken out; ac03 fails (the change of the cut-off call is staged and a third request is booked).
 - PF-4 max-tokens step skipped: the budget parameter read but not passed to `ToolLoopOptions`; ac03 sees a request limit above the remaining budget.
 
 ## Phase 1: Setup
@@ -27,14 +29,15 @@
 
 ## Phase 4: User Story 2 - local reading first (P2)
 
-- [ ] T007 [P] [US2] Add case `local_share` to `tests/core/test_proof_e_flow.cpp`: the sentence "funk at 104 bpm in E minor with a slap bass" through a scripted interpreter writes one `mg.local_share/1` line with explicit_fields, total_fields (= `briefFields().size()`), sentence_chars and share, before the send; a sentence with nothing readable gives share 0; PF-3.
+- [ ] T007 [P] [US2] `tests/core_standalone/local_share_check.cpp`: the sentence "funk at 104 bpm in E minor with a slap bass" through a scripted interpreter writes one `mg.local_share/1` line with explicit_fields, total_fields (= `briefFields().size()`), sentence_chars and share, before the send; a sentence with nothing readable gives share 0; PF-3.
 - [x] T008 [US2] In `src/orchestration/sentence_song.cpp` `prepareBrief`, call `br::localBrief(sentence)` first and fill `PreparedSend::localShare` (new optional member in the header of sentence_song); `localBrief` errors (other than `brief.sentence`) give share 0, not a refusal.
 - [x] T009 [US2] In `sendBrief`, refuse `proof_e.no_local_read` when `localShare` is absent; write the `mg.local_share/1` line (counts only, "No words") beside the run's send records before `sendOnce`.
-- [ ] T010 [US2] Register `backlog.cap_0079.ac02_process_free_text_locally_before_clo` (`mg_core_tests proof_e_flow_check` with the fixture dir and the case name) in `tests/core/CMakeLists.txt` next to `core.proof_e_flow`.
+- [ ] T010 [US2] Register `backlog.cap_0079.ac02_process_free_text_locally_before_clo` (`mg_core_tests local_share_check`) in `tests/core/CMakeLists.txt` next to `core.proof_e_flow`.
+- [ ] T016 [US2] Case `localReadingIsLoggedBeforeTheBriefSend` in `tests/gui/test_proof_e_gui.cpp`, registered as `backlog.cap_0079.ac02_window` in `tests/qt/CMakeLists.txt`: in the studio window the preview writes nothing; Send once writes one `mg.local_share/1` line, older than the record of the send, with counts and no words; PF-3, PF-3b
 
 ## Phase 5: User Story 3 - budgeted role calls (P2)
 
-- [ ] T011 [P] [US3] Extend mode `output_budget` of `tests/cli/studio/roles/roles_check.cpp`: every request's limit read from the budget session (budget 400 gives 256, 200, 100), tools withheld below the minimum, a cut-off tool call never runs, and without the option or with 0 the booked requests are the same; PF-4
+- [ ] T011 [P] [US3] Extend mode `output_budget` of `tests/cli/studio/roles/roles_check.cpp`: every request's limit read from the budget session (budget 400 gives 256, 200, 100), tools withheld below the minimum, a cut-off tool call never runs (PF-5), and without the option or with 0 the booked requests are the same; PF-4
 - [x] T012 [US3] In `src/mcp/studio/studio_roles.cpp` read `output_budget` ("0 or 1..65536", refusal `studio.usage.output_budget`) and `min_tool_tokens` ("1..65536, default 128") and set `opts.outputBudgetTokens` / `opts.minToolCallTokens` only when the budget is non-zero.
 - [ ] T013 [US3] `backlog.cap_0079.ac03_set_role_call_token_limit_budget` in `tests/cli/studio/roles/roles.cmake` runs that mode
 
@@ -45,7 +48,7 @@
 
 ## Dependencies
 
-T001 → US1 (T002-T006), US2 (T007-T010), US3 (T011-T013) in any order → T014 → T015.
+T001 → US1 (T002-T006), US2 (T007-T010, T016), US3 (T011-T013) in any order → T014 → T015.
 
 ## Parallel
 
@@ -53,4 +56,4 @@ T007 and T011 [P] alongside US1.
 
 ## Strategy
 
-MVP: US1. 12 tasks (US1 2, US2 4, US3 3; three withdrawn). About 3 h.
+MVP: US1. 13 tasks (US1 2, US2 5, US3 3; three withdrawn). About 3 h.
