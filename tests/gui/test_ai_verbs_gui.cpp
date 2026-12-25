@@ -308,6 +308,22 @@ private slots:
                 QCOMPARE(s.svc->snapshot("main").value().token.str(), before);
             }
         }
+        {  // while the question about an imported song is open
+            Song s;
+            QVERIFY(lock(s, [](Composition& c) { c.metadata["source"] = "smf-import"; }));
+            AiVerbPanel panel(*s.svc, "main");
+            auto t = std::make_shared<PaidStandIn>("");
+            int asked = 0;
+            panel.setRightsRunner([&](const QString&) {
+                ++asked;
+                return lock(s, lockSection);
+            });
+            QVERIFY2(ready(panel, s, t, v::Verb::SectionEdit), qPrintable(panel.statusText()));
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(asked, 1);
+            QVERIFY2(named(panel, "section '"), qPrintable(panel.statusText()));
+            QCOMPARE(t->sends.load(), 0);
+        }
         // A lock on the bass does not matter to the drums: one request, and its answer is kept.
         Song s;
         QVERIFY(lock(s, lockBass));
