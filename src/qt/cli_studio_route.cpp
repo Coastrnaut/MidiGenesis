@@ -87,7 +87,19 @@ JsonArray recordFlags(const std::vector<std::string>& args) {
 
 bool appendLine(const QString& file, const std::string& line) {
     QDir().mkpath(QFileInfo(file).absolutePath());
-    return appendRecordLine(toPath(file), line).ok();  // MG-4774: locked, and never glued to a cut-off line
+    QFile f(file);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
+    const QByteArray b = QByteArray::fromStdString(line + "\n");
+    const bool ok = f.write(b) == b.size() && f.flush();
+    f.close();
+    return ok;
+}
+
+// MG-4774: for the call and refusal records of a song: locked, and never glued to a cut-off line. The usage logs keep
+// appendLine: they are written while the login's usage lock is held, which must not wait for another lock.
+bool appendSharedLine(const QString& file, const std::string& line) {
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    return appendRecordLine(toPath(file), line).ok();
 }
 
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
@@ -555,7 +567,7 @@ void CliStudioRoute::logRefusal(const CliSendPreview& p, const GuardDecision& d,
     if (p.projectDir.isEmpty()) return;
     JsonArray vars;
     for (const auto& n : names) vars.push_back(Json(n));
-    appendLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
+    appendSharedLine(QDir(providerFolder(p.projectDir)).filePath(QStringLiteral("refusals.jsonl")),
                Json(JsonObject{{"schema", "mg.studio_cli_refusal/1"},
                                {"at", isoTime(now())},
                                {"code", d.code},
@@ -835,7 +847,9 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
     if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
-    if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
+    // MG-4774 FR-013: the send has run, so a record that can't be written is told, and the reply is kept.
+    if (!p.projectDir.isEmpty())
+        out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     // MG-3929 amendment 001 (FR-014a): every studio reply that started, finished or stopped, gives its rate-limit events
     // to the login's shared reading; extra usage there holds the next send. Only after the reply and its record are
     // saved, so waiting for the share lock never delays or endangers a paid answer.

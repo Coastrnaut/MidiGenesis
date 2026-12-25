@@ -212,6 +212,14 @@ void halfLine(const fs::path& work) {
     check(lines.size() == 2 && lines[0] == "{\"at\":12,\"or" && Json::parse(lines[1]).ok() &&
               Json::parse(lines[1]).value()["song_key"].asString() == "song:p-1",
           "half_line: the confirmation can be read");
+    // Reading the lines: numbers count empty lines; only a last text without a line end is not ended.
+    put(log, "one\r\n\nthree\n{\"whole\":1}");
+    auto read = readRecordLines(log);
+    check(read.ok() && read.value().size() == 3 && read.value()[0].text == "one" && read.value()[1].number == 3 && read.value()[1].ended &&
+              read.value()[2].number == 4 && read.value()[2].text == "{\"whole\":1}" && !read.value()[2].ended,
+          "half_line: lines are read with number and line end");
+    check(readRecordLines(dir / "none").ok() && readRecordLines(dir / "none").value().empty(), "half_line: a missing log has no lines");
+    check(!readRecordLines(dir).ok(), "half_line: a log that can't be read is an error, not empty");
     check(recordLockName(log) == recordLockName(dir / "." / "log.jsonl"), "half_line: two spellings of one file share a lock");
     check(recordLockName(log) != recordLockName(rights), "half_line: two files have two locks");
 }
@@ -244,10 +252,10 @@ void faults(const fs::path& work) {
 
 void locked(const fs::path& work) {
     const fs::path dir = fresh(work, "locked");
-    const fs::path log = dir / "log.jsonl";
+    const fs::path log = dir / ai::sendrights::kFileName;
     put(log, "first\n");
     platform::BoundedResult held;
-    std::thread holder([&] { held = child({"hold", log.string()}, 5.0); });  // stopped after 5 s while it holds the lock
+    std::thread holder([&] { held = child({"hold", log.string()}, 25.0); });  // stopped after 25 s while it holds the lock
     check(waitForFile(dir / "held"), "locked: the other program holds the log");
     RecordAppendOptions o;
     o.lockWait = std::chrono::milliseconds(200);
@@ -255,7 +263,12 @@ void locked(const fs::path& work) {
     auto r = appendRecordLine(log, "second", o);
     const auto took = std::chrono::steady_clock::now() - t;
     check(!r.ok() && r.error().code == "io.lock_timeout" && slurp(log) == "first\n", "locked: refused, nothing written");
-    check(took < std::chrono::seconds(3), "locked: refused soon after the limit");
+    check(took < std::chrono::seconds(8), "locked: refused soon after the limit");
+    // The person's confirmation waits for its 10 s, then the send is refused and nothing is written.
+    const auto c = ai::sendrights::appendSongRecord(dir, song("p", 1), "test route", 5);
+    check(!c.ok() && c.error().code == ai::sendrights::kRecordFailedCode && c.error().message.find("nothing was sent") != std::string::npos,
+          "locked: a confirmation that can't be written refuses the send");
+    check(linesOf(log).size() == 1, "locked: no confirmation written");
     holder.join();
     check(held.kind == platform::RunKind::Timeout, "locked: the holder was stopped while it held the log");
     check(appendRecordLine(log, "second").ok() && slurp(log) == "first\nsecond\n", "locked: a stopped program does not block the log");

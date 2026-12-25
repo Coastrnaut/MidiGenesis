@@ -39,7 +39,14 @@
 - [ ] T013 [US3] Test in `tests/workspace/experiment/revision_store_check.cpp`: two threads record different corrections for one title at once, 20 times; one stays
 - [ ] T014 [US3] Check inside the shared step in `recordCorrection`, `src/workspace/revision_store.cpp` (FR-011)
 
-## Phase 6: Polish
+## Phase 6: Findings of the outside reader
+
+- [ ] T018 [US3] Count a last line without a line end: `readRecordLines` in `include/midigenesis/core/record_append.h` and `src/core/record_append.cpp`, used in `src/workspace/revision_store.cpp`; test in `tests/workspace/experiment/revision_store_check.cpp` cuts a stored correction at every byte (B1, FR-003, FR-011)
+- [ ] T019 [US2] Put the two usage logs back to their own append in `src/qt/cli_studio_route.cpp` (B2, FR-007)
+- [ ] T020 [US1] Tell the person when a call record is lost: `callRecordLost` in `include/midigenesis/qt/cli_studio_route.h`, sentence in `src/gui/cli_verb_transport.cpp`; test `aLostCallRecordIsTold` in `tests/gui/test_claude_cli_other_model.cpp` (B3, FR-013)
+- [ ] T021 [US2] A half-line test for each writer: `tests/gui/test_claude_cli_other_model.cpp`, `tests/qt/test_claude_cli_studio_route.cpp`, `tests/gui/test_verb_reply_kept.cpp`; a confirmation with a held lock in `tests/core_standalone/shared_log_check.cpp`; plants P5 (whole last line not counted) and P6 (call and refusal records with the old append)
+
+## Phase 7: Polish
 
 - [ ] T015 Mode `bench` in `tests/core_standalone/shared_log_check.cpp`; measure before and after; note the numbers in `specs/4774-mg-4774-shared-log-append/research.md` (SC-004)
 - [ ] T016 Plants P1 to P4 in `C:/GIT/MidiGenesis-tmp/w-4774/plants/`; each turns its tests red; logs kept there
@@ -47,7 +54,7 @@
 
 ## Dependencies
 
-T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T015 to T017 last. One new test file, so no task runs in parallel.
+T001 and T002 first. US1 (T003 to T007), US2 (T008 to T011) and US3 (T012 to T014) need T002 only. T018 to T021 after them. T015 to T017 last. One new test file, so no task runs in parallel.
 
 ## Implementation Strategy
 

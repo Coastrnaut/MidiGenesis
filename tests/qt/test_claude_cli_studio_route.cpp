@@ -562,11 +562,19 @@ private slots:
         };
         r.route->setProgram(prog);
         const auto p = r.prepare();
+        // MG-4774: the refusal after a cut-off line stands on a line of its own.
+        const QString refusals = CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl";
+        QVERIFY(QDir().mkpath(CliStudioRoute::providerFolder(r.project())));
+        {
+            QFile f(refusals);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"at\":\"20") == 9);
+        }
         const auto out = r.route->send(p, r.reading());
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.api_key_source"));
         QVERIFY(!out.started);
         QVERIFY(!QFileInfo::exists(r.record()));
-        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl");
+        const QByteArray log = readAll(refusals);
+        QVERIFY2(log.startsWith("{\"at\":\"20\n{") && Json::parse(log.split('\n')[1].toStdString()).ok(), log.constData());
         QVERIFY(log.contains("ANTHROPIC_API_KEY"));
         QVERIFY(log.contains("cli.api_key_source"));
         QVERIFY(log.contains("auth_mode"));

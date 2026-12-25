@@ -105,6 +105,7 @@ struct CliSendOutcome {
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
     std::string keptReply;             // MG-4260: the text of that reply, for showing it only
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
+    bool callRecordLost = false;       // MG-4774: the send ran, but its line in calls.jsonl could not be written
 };
 
 class CliStudioRoute {
