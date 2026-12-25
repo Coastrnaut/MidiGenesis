@@ -92,13 +92,15 @@ endif()
 string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 
 # KILL (brief 3b, template field KILL): the process is killed in the middle of a run (execute_process TIMEOUT ends it),
-# at six points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+# at thirteen points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
 # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
 set(_kills 0)
+# Kill points are dense between 0.3 and 2.4 s so that one of them lands after the run is stored even when the machine is
+# loaded (gate 4b: every kill up to 0.8 s came before the write and 1.6 s already finished).
 set(_ok_starts 0)
-foreach(_t 0.1 0.2 0.4 0.8 1.6 3.2)
+foreach(_t 0.1 0.2 0.3 0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.4 3.2)
     execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
         OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
     if(_krc STREQUAL "0")
@@ -142,7 +144,7 @@ while(_k LESS 40)
     endif()
     math(EXPR _k "${_k} + 1")
 endwhile()
-message(STATUS "kill: ${_kills} of 6 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
+message(STATUS "kill: ${_kills} of 13 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
 # The step only counts when a start was really killed, and killed after it had written its run (a stored run more than
 # the starts that finished): otherwise nothing was tested.
 if(_kills LESS 1)

@@ -70,7 +70,7 @@ private slots:
         f.setObserver([&](const ChainRecord& r) { seen.push_back(r); });
         auto chain = f.build(cliOptions(fakeCli(tmp.filePath("r.json"))));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().code.c_str());
-        const std::vector<std::string> layers = {"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
+        const std::vector<std::string> layers = {"audit", "validation", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QVERIFY(chain.value()->layers() == layers);
         QCOMPARE(seen.size(), std::size_t(1));
         QCOMPARE(QString::fromStdString(entryPointName(seen[0].entry)), QString("experiment_cli"));

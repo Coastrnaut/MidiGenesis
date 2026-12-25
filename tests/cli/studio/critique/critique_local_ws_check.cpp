@@ -80,6 +80,19 @@ struct Run {
     Json env;
 };
 
+// MG-4616: the lines of send-rights.jsonl (0 when it is missing), and its last line.
+int rightsLines(const fs::path& file) {
+    QFile f(QString::fromStdString(mg::pathToUtf8(file)));
+    if (!f.open(QIODevice::ReadOnly)) return 0;
+    return static_cast<int>(f.readAll().count('\n'));
+}
+std::string lastRightsLine(const fs::path& file) {
+    QFile f(QString::fromStdString(mg::pathToUtf8(file)));
+    if (!f.open(QIODevice::ReadOnly)) return "";
+    const QList<QByteArray> lines = f.readAll().trimmed().split('\n');
+    return lines.isEmpty() ? std::string() : lines.back().toStdString();
+}
+
 // Runs midigenesis_ws with the event loop turning, so the in-process stand-in server can answer. `cloudKeys` plants
 // cloud key variables with dummy values: the run must still never reach a remote provider.
 Run runWs(const QString& exe, const QStringList& args, const fs::path& store, bool cloudKeys = false) {
@@ -351,6 +364,7 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         storeStudioMode("");
     }
 
+    int ownSongLines = 0;  // MG-4616: the send-rights lines before case 10
     // (9) MG-4036: an imported song asks for the person's rights first.
     {
         server.status = 200;
@@ -374,12 +388,47 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         const auto refused = runWs(exe, args2(), store);
         EXPECT(refused.code == 8 && errCode(refused) == "studio.consent.send_rights_unconfirmed", "imported, no flag: exit 8 " + describe(refused));
         EXPECT(static_cast<int>(server.requests.size()) == before, "imported, no flag: zero requests");
+        // MG-4616 FR-001, SC-001: the send-rights record is in send-rights.jsonl beside the consent store when the request
+        // arrives (read at the stand-in's newConnection), not only after the run.
+        const fs::path rightsFile = store.parent_path() / "send-rights.jsonl";
+        const int linesBefore = rightsLines(rightsFile);
+        int linesAtRequest = -1;
+        auto seen = QObject::connect(&server.server, &QTcpServer::newConnection, [&] {
+            if (linesAtRequest < 0) linesAtRequest = rightsLines(rightsFile);
+        });
         const auto sent = runWs(exe, args2({"--send-rights-confirmed"}), store);
         EXPECT(sent.code == 0, "imported, with the flag: sent " + describe(sent));
         EXPECT(static_cast<int>(server.requests.size()) == before + 1, "imported, with the flag: one request");
         EXPECT(sent.env["result"]["provenance"]["send_rights"]["origin"].asString() == "smf-import", "the result names the confirmation");
         std::printf("planted fault (the flag check removed): %s\n",
                     refused.code == 8 && static_cast<int>(server.requests.size()) == before + 1 ? "caught" : "MISSED");
+        QObject::disconnect(seen);
+        EXPECT(linesAtRequest == linesBefore + 1, "MG-4616: one send-rights line is kept before the request arrives (at the request: " +
+                                                      std::to_string(linesAtRequest - linesBefore) + ")");
+        const std::string last = lastRightsLine(rightsFile);
+        EXPECT(last.find("\"route\":\"local:qwen\"") != std::string::npos && last.find("\"song_key\"") != std::string::npos,
+               "MG-4616: the line names this song and the route local:qwen: " + last);
+        // MG-4616 FR-003: a dry run writes no line; a second confirmed run writes a second line
+        const auto dry = runWs(exe, args2({"--send-rights-confirmed", "--dry-run"}), store);
+        EXPECT(rightsLines(rightsFile) == linesBefore + 1, "MG-4616: a dry run writes no send-rights line " + describe(dry));
+        const auto again = runWs(exe, args2({"--send-rights-confirmed"}), store);
+        EXPECT(again.code == 0 && rightsLines(rightsFile) == linesBefore + 2, "MG-4616: two confirmed runs give two lines " + describe(again));
+        // MG-4616 FR-002, SC-002: the record cannot be written (a folder of that name): send.rights_record_failed, nothing sent
+        {
+            const fs::path aside = store.parent_path() / "send-rights.jsonl.aside";
+            std::error_code moveEc;
+            fs::rename(rightsFile, aside, moveEc);
+            fs::create_directories(rightsFile, moveEc);
+            const int requests = static_cast<int>(server.requests.size()), conns = server.connections;
+            const auto blocked = runWs(exe, args2({"--send-rights-confirmed"}), store);
+            EXPECT(errCode(blocked) == "send.rights_record_failed" && blocked.code != 0, "MG-4616: a failed record refuses " + describe(blocked));
+            EXPECT(static_cast<int>(server.requests.size()) == requests && server.connections == conns, "MG-4616: zero requests and connections");
+            EXPECT(!blocked.env["result"]["provenance"]["send_rights"].isObject(), "MG-4616: no send_rights in the result");
+            std::printf("MG-4616 failed record: exit %d\n", blocked.code);
+            fs::remove_all(rightsFile, moveEc);
+            fs::rename(aside, rightsFile, moveEc);
+        }
+        ownSongLines = rightsLines(rightsFile);
     }
     // (10) MG-4036 AC-4: the person's own song (no import mark). The flag is for imported songs only: the request body
     // with it is the body without it, byte for byte, and neither run is refused for send rights.
@@ -404,6 +453,7 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         }
         EXPECT(!plain.env["result"]["provenance"]["send_rights"].isObject(), "own song: no send-rights confirmation is named");
         std::printf("W4 own song: 0 changed requests, never refused for send rights\n");
+        EXPECT(rightsLines(store.parent_path() / "send-rights.jsonl") == ownSongLines, "MG-4616: the person's own song writes no send-rights line");
     }
 
     if (g_failures) {
