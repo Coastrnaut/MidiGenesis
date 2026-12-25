@@ -71,7 +71,7 @@ current code before the fix.
 
 - [ ] T026 Targeted tests (cycle-time rule 2) after the final `git merge main`, through the test token: `ctest --preset agent-ninja-release -R "^(workspace\.album_cli|workspace\.ws_cli_process|listen\.cli_.*)$" -j 8`, the test that runs tests/core/util/file_io_check.cpp (T004), and, because tests/ and CMake files changed, `ctest --preset agent-ninja-product`
 - [ ] T027 [P] Regenerate the generated lists if the CLI catalog or command texts are listed (tests/resources/generated/reference/cli/) in a separate last commit
-- [ ] T028 Write converge notes: which tests ran, which planted cases printed a platform skip and where they ran instead (ALB-048/058 links, ALB-055 Windows, ALB-057 Linux and macOS), that the planted tests failed before the fix, and the open owner items (OD-4721-1 reversible default: studio exact-case check out of scope, follow-up note; owner wording of the new texts)
+- [x] T028 Write converge notes: which tests ran, which planted cases printed a platform skip and where they ran instead (ALB-048/058 links, ALB-055 Windows, ALB-057 Linux and macOS), that the planted tests failed before the fix, and the open owner items (OD-4721-1 reversible default: studio exact-case check out of scope, follow-up note; owner wording of the new texts)
 
 ## Dependencies
 
@@ -105,5 +105,5 @@ the listen staging loss. Commit after each phase.
 ## Phase 7: Convergence
 
 - [ ] T029 Run `workspace.album_cli` on Linux and macOS so ALB-057 runs (green on the fix, red with plant p7-kept-old-copy-hidden.patch) per FR-009 (e), SC-005 (partial)
-- [ ] T030 Review the "no free name" (8 tries, temporary and set-aside names) and "old folder could not be put back" paths of the album export in src/cli_ws/ws_cli.cpp against contracts/album-export-target.md and record the result in converge.md per FR-004, FR-005 (partial)
+- [x] T030 Review the "no free name" (8 tries, temporary and set-aside names) and "old folder could not be put back" paths of the album export in src/cli_ws/ws_cli.cpp against contracts/album-export-target.md and record the result in converge.md per FR-004, FR-005 (partial)
 - [ ] T031 Keep the set-aside old copy whole when it cannot be removed in full (check every folder and file below it before the final removal), so the kept folder holds 100% of the old target's files, in src/cli_ws/ws_cli.cpp per SC-005, FR-005 (partial: `remove_all` deletes what it can before it fails, so ALB-057 would see a part of the old copy)
