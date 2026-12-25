@@ -57,7 +57,7 @@ Result<ws::RevisionEnvelope> envelope(bool withPlan) {
     mgl::CompileOptions o;
     o.seed = 1;
     auto compiled = mgl::compile(*parsed.document, o);
-    if (!compiled.ok()) return Error{"test.compile", compiled.error().message};
+    if (!compiled.composition) return Error{"test.compile", compiled.diagnostics.empty() ? std::string("compile") : compiled.diagnostics.front().message};
     Composition c = *compiled.composition;
     Track bass;
     bass.id = c.allocateId();
@@ -98,7 +98,7 @@ struct World {
         ws::ChangeRequest q;
         q.branch = "main";
         q.baseToken = head.token.str();
-        q.proposed = env.take();
+        q.proposed = std::move(env).take();
         q.kind = withPlan ? ws::ChangeKind::MglCompile : ws::ChangeKind::ManualEdit;
         q.reason = "seed";
         auto done = svc->commit(q, kPerson);

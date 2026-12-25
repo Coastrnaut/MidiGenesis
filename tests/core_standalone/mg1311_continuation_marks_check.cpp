@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "session_mode_fixture.h"
+#include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/orchestration/continuation_marks.h"
 #include "midigenesis/orchestration/resume_routing.h"
 #include "midigenesis/orchestration/task_assignment.h"
