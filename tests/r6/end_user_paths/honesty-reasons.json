@@ -1596,6 +1596,21 @@
       "reason": "MG-2416 change localization through metric_tool localize-change. A failed compile or command, a changed-bar list, ranking, region or added-note count other than the planted one, an unknown metric that is not refused, or a changed project ends the script with message(FATAL_ERROR) at once; the OK line is its last command."
     },
     {
+      "id": "g15-song-context-mg3000",
+      "match": "analysis\\.song_context_.*",
+      "reason": "MG-3000 song_context_check on mg_core_tests: planted songs with known counts; each case prints `song_context_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
+      "id": "g15-motif-reference-mg3003",
+      "match": "analysis\\.motif_reference_.*",
+      "reason": "MG-3003 motif_reference_check on mg_core_tests: planted melodies with a known reference cell and theme; each case prints `motif_reference_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
+      "id": "g15-motif-details-check-mg3004",
+      "match": "analysis\\.motif_details_.*",
+      "reason": "MG-3004 motif_details_check on mg_core_tests: planted melodies with known places and relatives; each case prints `motif_details_check <case>: OK` only after every check of the case passed, and a failed check returns non-zero before that line."
+    },
+    {
       "id": "g15-motif-details-mg3004",
       "programs": [
         "studio_melody_motifs_details.cmake"
