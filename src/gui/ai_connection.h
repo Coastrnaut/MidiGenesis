@@ -122,10 +122,8 @@ public:
     // Shows the announcement (objectName savedModelRetiredQuestion; Yes/No with an offer, OK without) when the check finds a
     // retired saved model; called once when the studio opens.
     void askSavedModelOnReopen();
-    // MG-2576 (T012): the entry the next connect starts from (File > Connect AI or the settings AI section) and the steps
-    // of the last connect, built by connectFlowSteps: consent statement first, a local offer only for a loopback server.
-    void setConnectEntry(mg::ai::ConnectEntry e) { connectEntry_ = e; }
-    mg::ai::ConnectEntry connectEntry() const { return connectEntry_; }
+    // MG-2576 (T012): the steps of the last connect (File > Connect AI), built by connectFlowSteps; a local offer only for a
+    // loopback server. The settings AI section has no connect button until T014 decides what is asked before the local search.
     mg::ai::ConnectFlow planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected);
     const mg::ai::ConnectFlow& lastConnectFlow() const { return lastConnectFlow_; }
     // Claude accepted by the person in this session (set by the flow and by route()); read on worker threads.
@@ -242,7 +240,6 @@ private:
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
-    mg::ai::ConnectEntry connectEntry_ = mg::ai::ConnectEntry::FileConnectAi;  // MG-2576
     mg::ai::ConnectFlow lastConnectFlow_;
 };
 

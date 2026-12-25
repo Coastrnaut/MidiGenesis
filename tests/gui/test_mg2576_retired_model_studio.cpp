@@ -4,8 +4,8 @@
 //                    No holds the real next AI step (route, Models panel gate) with connect.saved_model_retired; on Yes the
 //                    next step uses the offered model (T010, T011).
 //   oldRoute       - settings without a kept list: no question, the next step is not held.
-//   entries        - File > Connect AI and the settings AI section's "Connect AI..." give the same steps from
-//                    connectFlowSteps, consent first; a found model is offered only on a loopback host (T012).
+//   entries        - File > Connect AI plans its steps with connectFlowSteps; a found model is offered only on a loopback
+//                    host (T012); the settings AI section has no "Connect AI..." button until T014 is settled.
 // Offscreen; synthetic model lists, an in-memory key store and a scripted detection: nothing is sent.
 #include "mg_test_main.h"
 #include <QAction>
@@ -251,7 +251,7 @@ void TestMg2576RetiredModelStudio::oldRoute() {
     QVERIFY(!w->models()->providerGateReason().contains(kHeld));
 }
 
-// T012: both entry points run the same connect flow built from connectFlowSteps.
+// T012: File > Connect AI runs the connect flow built from connectFlowSteps.
 void TestMg2576RetiredModelStudio::entries() {
     for (const bool loopback : {true, false}) {
         Folder f;
@@ -297,20 +297,12 @@ void TestMg2576RetiredModelStudio::entries() {
         }
         closeDialogs();
         QTest::qWait(100);
-        // The settings AI section's button.
+        // The settings AI section offers no connect button while the local search runs before the person agrees (T014).
         std::unique_ptr<AiSettingsPage> page(wiring->createAiSettingsPage(nullptr));
-        auto* button = page->findChild<QPushButton*>(QStringLiteral("aiConnectAi"));
-        QVERIFY2(button, "the settings AI section has no Connect AI button");
-        QCOMPARE(button->text(), action->text());
-        button->click();
-        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::SettingsAiSection);
-        const ai::ConnectFlow fromSettings = c->lastConnectFlow();
-        QVERIFY(fromSettings.entry == ai::ConnectEntry::SettingsAiSection);
-        QVERIFY(fromSettings.steps == fromFile.steps);
-        QVERIFY(fromSettings.steps.front() == "consent_statement");
+        QVERIFY2(!page->findChild<QPushButton*>(QStringLiteral("aiConnectAi")), "the settings AI section has a Connect AI button before T014");
         QCOMPARE(models->calls.load(), 0);
         closeDialogs();
-        std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromSettings).dump().c_str());
+        std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromFile).dump().c_str());
     }
 }
 

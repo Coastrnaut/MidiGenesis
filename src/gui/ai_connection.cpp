@@ -263,7 +263,7 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
 }
 
 mg::ai::ConnectFlow StudioAiConnection::planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected) {
-    lastConnectFlow_ = mg::ai::connectFlowSteps(connectEntry_, detected);
+    lastConnectFlow_ = mg::ai::connectFlowSteps(mg::ai::ConnectEntry::FileConnectAi, detected);
     return lastConnectFlow_;
 }
 

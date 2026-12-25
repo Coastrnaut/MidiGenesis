@@ -341,14 +341,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
                                                                 dlg.exec();
                                                                 return dlg.chosenScope();
                                                             }))
-    {
         setConnectionFlow(makeStudioConnectionFlow(ai));
-        // MG-2576 (T012): the settings AI section starts the same connect flow as File > Connect AI.
-        if (auto* wiring = w_->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly))
-            wiring->setConnectAi([self = QPointer<StudioShell>(this)] {
-                if (self) (void)self->connectAi(mg::ai::ConnectEntry::SettingsAiSection);
-            });
-    }
     // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
     fitTimer_ = new QTimer(this);
     fitTimer_->setSingleShot(true);
@@ -2083,9 +2076,8 @@ QString StudioShell::newSongFolder() const {
     return QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(QStringLiteral("MidiGenesis"));
 }
 
-bool StudioShell::connectAi(mg::ai::ConnectEntry entry) {
+bool StudioShell::connectAi() {
     if (!flow_) return false;
-    if (StudioAiConnection* ai = findStudioAiConnection(w_)) ai->setConnectEntry(entry);  // MG-2576
     QPointer<StudioShell> self(this);
     flow_->start(w_, *offer_, [self](const ConnectionOutcome& o) {
         if (!self) return;

@@ -1,5 +1,4 @@
 #pragma once
-#include "midigenesis/ai/connect_reopen.h"
 // Studio 2.0 shell (MG-393..MG-396), behind the migration flag `--shell=studio2` (MainWindow::Options::shell); the
 // classic studio stays the default until the shell integration gate (autocreator.md section 7).
 //
@@ -219,8 +218,7 @@ public:
     // Round 4 integration: the window's AI connection (provider route, key check, connect dialog) and File > Connect
     // AI...: runs the connection flow outside the start screen (announced fallback on failure).
     StudioAiConnection* aiConnection() const;
-    // MG-2576: the same flow from File > Connect AI and from the settings AI section (the entry is recorded for the steps).
-    bool connectAi(mg::ai::ConnectEntry entry = mg::ai::ConnectEntry::FileConnectAi);
+    bool connectAi();
     // File > Start screen...: opens (or raises) the start screen.
     StartScreenDialog* openStartScreen();
     StartScreenDialog* startScreen() const;

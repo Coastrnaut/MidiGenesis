@@ -65,3 +65,10 @@ reuses the menu item's words. T014 needs a new consent sentence, which is owner 
 - T014 stays open. It needs a new consent sentence shown before the local offer (owner wording), and that extra dialog
   changes the walked order of the existing connect-flow tests (r6_connect_flow, test_local_offer_asks_first), so it is left
   for the owner's wording instead of being written here.
+
+
+## Lead decision 2026-12-25 (reversible)
+
+The settings AI section button `aiConnectAi` was taken out: its text "nothing is sent until you agree" is not true while the
+connect flow looks for a local model server before any statement is shown. FR-004 and SC-003 are therefore met for File >
+Connect AI only; T014 (owner question) and T015 (the button) are open. MG-2576 is not converged until both are done.

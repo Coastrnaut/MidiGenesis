@@ -64,8 +64,6 @@ public:
     // Seams for the page: the key check (MG-587) and the local detection runner (tests inject a scripted one).
     void setKeyTester(qt::KeyTester t) { keyTester_ = std::move(t); }
     void setDetectRunner(qt::LocalDetectService::Runner r) { detectRunner_ = std::move(r); }
-    // MG-2576: what the settings AI section's "Connect AI..." button starts (empty: the page has no such button).
-    void setConnectAi(std::function<void()> f) { connectAi_ = std::move(f); }
     // Round 4 integration: the window's credential store for the page (null = Windows Credential Manager).
     void setCredentialStore(std::shared_ptr<qt::CredentialStore> s) { store_ = std::move(s); }
     // MG-3588: the window's Claude Code (subscription) route, created on first use: its settings live beside the
@@ -94,7 +92,6 @@ private:
     int checks_ = 0;
     qt::KeyTester keyTester_;
     qt::LocalDetectService::Runner detectRunner_;
-    std::function<void()> connectAi_;
     std::shared_ptr<qt::CredentialStore> store_;
     std::shared_ptr<qt::CliStudioRoute> cliRoute_;
     QPointer<QWidget> settingsWindow_;

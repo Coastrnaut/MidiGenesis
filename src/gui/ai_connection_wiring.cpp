@@ -178,7 +178,6 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
         if (w && w->alertCenter()) w->alertCenter()->post(AlertKind::Provider, assertive ? AlertLevel::Assertive : AlertLevel::Polite, text);
     };
     deps.cliRoute = cliRoute();
-    deps.connectAi = connectAi_;  // MG-2576
     auto* page = new AiSettingsPage(std::move(deps), parent);
     connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
     connect(page, &AiSettingsPage::settingsChanged, this, [this] { (void)announceCliRoute(); });

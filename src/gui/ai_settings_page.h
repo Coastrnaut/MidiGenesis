@@ -45,8 +45,6 @@ struct AiSettingsDeps {
     bool detectOnOpen = true;                             // detect when the page is first shown
     // MG-3588: the studio's Claude Code (subscription) route; null: the page has no Claude Code section (unchanged).
     std::shared_ptr<qt::CliStudioRoute> cliRoute;
-    // MG-2576: starts the studio's connect flow (the same as File > Connect AI); empty: no "Connect AI..." button.
-    std::function<void()> connectAi;
 };
 
 class AiSettingsPage : public QWidget {
