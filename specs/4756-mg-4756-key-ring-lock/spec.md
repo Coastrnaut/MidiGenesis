@@ -29,6 +29,18 @@ removed key can become live again, and spend can go down.
 A second fault: `keys remove` deletes the credential first. If the record then cannot be written, it says "nothing was
 changed", which is not true.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (reversible).
+
+- Q: In which order does a removal touch the two halves? → A: The change is checked on the fresh record first, then the credential is deleted, then the record is saved. If a program dies in between, the key is still listed as "credential missing", which a person sees and can repeat. The other order could leave a credential nobody sees.
+- Q: Is a change refused when the record changed at all meanwhile, or only when the change no longer applies? → A: Only when it no longer applies. Refusing on any difference would make people type the key again for nothing.
+- Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more.
+- Q: Is the real-validation tool, which keeps a paid session on the ring, in scope? → A: Yes. It is the only program that opens such a session today, so without it the largest gap would stay.
+- Q: How long is a short wait? → A: 5 seconds for every writer. A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two programs change the key ring and both changes stay (Priority: P1)
@@ -117,6 +129,7 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - Two ways to write the path of one file use the same lock.
 - A change started from inside another change of the same program is refused at once as busy, never nested.
 - A cost that cannot be booked keeps its worst case reserved and stops further paid requests of that session, as today.
+- A program that dies between deleting a credential and saving leaves the key listed as "credential missing"; removing it again works.
 
 ## Requirements *(mandatory)*
 
