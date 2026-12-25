@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.shared_log` (program `shared_log_check`, serial, own work folder) in `tests/core/CMakeLists.txt`
+- [ ] T001 Register `core.shared_log` (program `shared_log_check`, own work folder) in `tests/core/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -26,7 +26,7 @@
 
 **Goal**: only the half line is unreadable. **Independent test**: half a line, then a new one.
 
-- [ ] T008 [US2] Test in `tests/core_standalone/shared_log_check.cpp`: `half_line` (bytes before unchanged, new line whole, normal bytes as before), `locked` (a held lock refuses with `io.lock_timeout`; a killed holder's lock is free), `unreadable_end`
+- [ ] T008 [US2] Test in `tests/core_standalone/shared_log_check.cpp`: `half_line` (bytes before unchanged, new line whole, normal bytes as before), `locked` (a held lock refuses with `io.lock_timeout`; a killed holder's lock is free), `unreadable`
 - [ ] T009 [US2] Test in `tests/workspace/experiment/revision_store_check.cpp`: half line, then a selection stopped after the switch; recovery rolls that one back
 - [ ] T010 [US2] Move the journal of selected versions to the shared step in `src/workspace/revision_store.cpp` (FR-007)
 - [ ] T011 [US2] Let `src/ai/provider/call_identity.cpp` use the shared step, lock name, numbers and messages unchanged (FR-008)
