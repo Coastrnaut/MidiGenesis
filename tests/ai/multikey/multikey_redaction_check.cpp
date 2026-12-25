@@ -7,6 +7,7 @@
 //   r6_multikey_redaction_check <scratch dir>     prints "r6_multikey_redaction_check: OK" and writes redaction-scan.json
 #include "mg_test_main.h"
 
+#include <QScopeGuard>
 #include <QCoreApplication>
 #include <QUuid>
 
@@ -124,6 +125,9 @@ MG_TEST_MAIN_ARGS(r6_multikey_redaction_check, int argc, char** argv) {
     auto store = std::make_shared<TestMemoryCredentialStore>();
 #endif
     auto vault = std::make_shared<mg::qt::CredentialKeyVault>(store, prefix);
+    const auto cleanUp = qScopeGuard([&] {  // also after a failed check (MG-4741)
+        for (const char* label : {"first", "second", "third"}) (void)vault->remove(label);
+    });
     int rc = 0;
     {
         // Workspace for the journal.

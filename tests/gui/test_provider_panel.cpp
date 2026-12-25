@@ -166,6 +166,7 @@ void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
     auto store = std::make_shared<qt::WindowsCredentialStore>();
     auto o = opts(d, store);
     o.credentialTarget = target;
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     {
         MainWindow w(o);
         QVERIFY(!w.models()->hasApiKey());
@@ -175,7 +176,6 @@ void TestProviderPanel::apiKeyWindowsCredentialManagerRoundTrip() {
         w.models()->removeApiKey();
     }
     QVERIFY(!store->read(target).has_value());
-    (void)store->remove(target);
 }
 
 void TestProviderPanel::localProfiles() {
