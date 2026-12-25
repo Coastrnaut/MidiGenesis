@@ -10,7 +10,7 @@ contacts a provider or model: every model is `ai::ScriptedModelProvider`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
 
 ## Phase 2: Foundational
 
@@ -58,5 +58,5 @@ MVP = US1 (both routes, rates). Then US2 (oracle judging and the planted runner)
 
 ## Gate 4c review (2026-12-25)
 
-- T001 open; T013 was closed later the same day from the CI full run. RESUME.md was never written, so the unchanged-file check and regex result were not recorded there (the two files are unchanged on main and the feature tests passed in gate 4c).
+- T001 was waived by the lead later the same day; T013 was closed later the same day from the CI full run. RESUME.md was never written, so the unchanged-file check and regex result were not recorded there (the two files are unchanged on main and the feature tests passed in gate 4c).
 - T014 open: tests/core_standalone/lab_propose_fuzz_check.cpp has no network or process-start guard (SC-004 partial).

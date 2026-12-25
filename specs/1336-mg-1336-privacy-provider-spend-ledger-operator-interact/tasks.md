@@ -9,7 +9,7 @@ is never a task.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact/RESUME.md
 - [X] T002 (2026-12-24: fixtures read by cap_0050.ac01-04, all Passed, testA2) [P] Create synthetic fixtures (labelled synthetic, no real ids or names) in tests/evidence/spend_reconcile/fixtures/: `journal-3lanes.jsonl` (`mg.budget_journal/1`, pots `lane-a`, `lane-b`, `lane-c`), `usage.tsv` (MG-1153 14 columns), `tariff.json` (`mg.spend_tariff/1`), `policy-billed.json` and `policy-uncached.json` (`mg.spend_accounting_policy/1`), `provider-total.json` (`mg.spend_provider_total/1`, "unit_micros: 1|10000"), `manifest.json` (`mg.spend_lane_manifest/1`)
 
 ## Phase 2: Foundational (blocks every story)
@@ -87,5 +87,5 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
 
 ## Gate 4c review (2026-12-25)
 
-- T001 stays open: no RESUME.md was written. T027 was closed later the same day from the CI full run; the cap_0050 ac01-ac04 tests passed in gate 4c.
+- T001 (waived by the lead later the same day): no RESUME.md was written. T027 was closed later the same day from the CI full run; the cap_0050 ac01-ac04 tests passed in gate 4c.
 - T028 and T029 stay open: the unregistered-policy refusal, the sealed-path refusal and the no-input-path check run only in the full-tier evidence.spend_reconcile_cli, not in the gate (converge.md money and privacy gaps). Checklist second look not done while these are open.

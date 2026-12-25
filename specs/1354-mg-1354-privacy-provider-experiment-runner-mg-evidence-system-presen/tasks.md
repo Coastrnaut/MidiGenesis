@@ -10,7 +10,7 @@ model call (the Qt test uses the bench's `--mock yes` adapter in process). Qt te
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1354-mg-1354-privacy-provider-experiment-runner-mg-evidence-system-presen/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1354-mg-1354-privacy-provider-experiment-runner-mg-evidence-system-presen/RESUME.md
 
 ## Phase 2: Foundational
 
@@ -55,4 +55,4 @@ MVP = US1 (labels). Then US2 presenter, then the writer field and its Qt test.
 
 ## Gate 4c review (2026-12-25)
 
-- T001 stays open: no RESUME.md was written. T013: three tests of the targeted regex (evidence.r7_skeleton, governance.cmake_script_policy, governance.r7_evidence_no_qt) are not in gate 4c's log; every other test of the regex passed there, and the CI full run has the three (see T013).
+- T001 (waived by the lead later the same day): no RESUME.md was written. T013: three tests of the targeted regex (evidence.r7_skeleton, governance.cmake_script_policy, governance.r7_evidence_no_qt) are not in gate 4c's log; every other test of the regex passed there, and the CI full run has the three (see T013).
