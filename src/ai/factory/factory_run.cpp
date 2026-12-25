@@ -267,7 +267,7 @@ static bool claudeCheckRefused(const std::string& code) {
            code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
 }
 
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel) {
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel, bool stopNotReported) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
         return {"refused_by_model", "held", "", kDeclinedNext};
@@ -276,6 +276,21 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
         return {"continued", "held", "", "Claude Code continued the reply past the output limit; read what came, then " + rerun};
     if (r.ok && (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded))
         return {"truncated", "held", "", "the reply was cut off at the output limit; read what came, then " + rerun};
+    // MG-4619 FR-010: no stop reason reported and no END OF SONG line: the reply may be cut off, so it is held, never taken as a song
+    if (r.ok && stopNotReported) {
+        bool ended = false;
+        for (std::size_t at = 0; at <= r.text.size() && !ended;) {
+            std::size_t nl = r.text.find('\n', at);
+            if (nl == std::string::npos) nl = r.text.size();
+            std::string line = r.text.substr(at, nl - at);
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) line.pop_back();
+            while (!line.empty() && (line.front() == ' ' || line.front() == '\t')) line.erase(0, 1);
+            ended = line == "END OF SONG";
+            at = nl + 1;
+        }
+        // MG-4619 T6 waits for the owner's yes: until then the next step is the plain rerun command, as for a malformed reply.
+        if (!ended) return {"truncated", "held", "", rerun};
+    }
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
@@ -1242,7 +1257,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
-                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel);
+                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line

@@ -46,7 +46,7 @@ struct Run {
     Json check;       // chart check of the written chart (mg.chart.check/1)
     Json repair;      // the F2 record (mg.chart.repair/1), null when no repair ran
     Json comparison;  // ai::brief::Comparison::toJson of the kept chart
-    std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled
+    std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled | cut_off (MG-4619)
     std::string code;              // the refusal or failure code
     std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
     bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found

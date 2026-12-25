@@ -488,12 +488,18 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     resp.toolCalls = lastToolCalls;
     std::string stop = result["stop_reason"].asString();
     if (stop.empty()) stop = lastAssistantStop;
-    if (stop.empty()) {
-        stop = "end_turn";
-        rec.stopReasonInferred = true;
-    }
+    // MG-4619 FR-001: no stop reported stays "" (StopReason::None), marked as not reported; it is never taken for end_turn.
+    if (stop.empty()) rec.stopReasonInferred = true;
     resp.stopReasonRaw = stop;
     resp.stopReason = parseStopReason(stop);
+    // MG-4619 FR-002: no text and no tool call is an empty reply, unless the reply was cut at a limit (FR-003: the caller decides).
+    const bool cut = resp.stopReason == StopReason::MaxTokens || resp.stopReason == StopReason::ContextWindowExceeded;
+    if (!cut && resp.toolCalls.empty() && resp.text.find_first_not_of(" \t\r\n") == std::string::npos) {
+        const TokenUsage kept = resp.usage;
+        fail(FailureKind::MalformedResponse, "cli.empty_reply", "the CLI result held no text");
+        resp.failure.retryable = false;
+        resp.usage = kept;
+    }
     return rec;
 }
 

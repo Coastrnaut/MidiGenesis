@@ -621,6 +621,7 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
         chk.kind = ReplyKind::ChartSong;
         chk.resultChart = *text;
         const auto doc = findingsOf(*text, d);
+        chk.cutOff = !doc.finished || !doc.fatal.empty();  // MG-4619
         chk.diagnostics = refusingFindings(doc);
         chk.warnings = newFindings({}, doc, false);  // MG-4260: shown before Apply, never a refusal
         if (!chk.diagnostics.empty()) return R(std::move(chk));
