@@ -49,6 +49,17 @@ Composition sixEight() {
     return c;
 }
 
+// One bar of any metre, filled with eighths.
+Composition eighthsIn(int numerator, int denominator) {
+    Composition c;
+    c.timeMap.setMeter(0, numerator, denominator);
+    c.sections = {{"verse", "verse", 0, 1, 0.5, 0.5, false}};
+    Track t = lead(c);
+    for (int i = 0; i < numerator * 8 / denominator; ++i) t.notes.push_back(note(c, i * kEighth, kEighth, 60 + i));
+    c.tracks.push_back(t);
+    return c;
+}
+
 // Eight bars of 4/4: C major, then A major from bar 5 on. Every bar has the notes C E G C and a whole-bar C chord.
 Composition keyChange() {
     Composition c;
@@ -134,6 +145,39 @@ private slots:
     void swingLeavesSixEightAlone() {
         QCOMPARE(errorOf(sixEight(), "rhythm.swing_eighths"), std::string("mutation.not_applicable"));
     }
+    void swingLeavesEveryMetreOfEighthsAlone_data() {
+        QTest::addColumn<int>("numerator");
+        for (int numerator : {3, 5, 7}) QTest::newRow((std::to_string(numerator) + "/8").c_str()) << numerator;
+    }
+    void swingLeavesEveryMetreOfEighthsAlone() {
+        QFETCH(int, numerator);
+        QCOMPARE(errorOf(eighthsIn(numerator, 8), "rhythm.swing_eighths"), std::string("mutation.not_applicable"));
+    }
+    void accentsFallOnTheTwoHalvesOfTwoTwo() {
+        Composition c = eighthsIn(2, 2);
+        QCOMPARE(c.tracks[0].notes.size(), std::size_t(8));
+        apply(c, "expression.articulation_accent_beats", 0, 1);
+        for (int i = 0; i < 8; ++i)
+            QCOMPARE(c.tracks[0].notes[static_cast<std::size_t>(i)].articulation == Articulation::Accent, i == 0 || i == 4);
+    }
+    void everyEighthIsABeatOfFiveEight() {
+        Composition c = eighthsIn(5, 8);
+        apply(c, "expression.articulation_accent_beats", 0, 1);
+        for (const Note& n : c.tracks[0].notes) QVERIFY(n.articulation == Articulation::Accent);
+    }
+    void syncopationMovesTheSecondHalfOfTwoTwoOneQuarter() {
+        // Beat 1 cannot move out of the region, so beat 2 (the fifth eighth) is the only choice for every seed.
+        for (std::uint64_t seed = 1; seed <= 5; ++seed) {
+            Composition c = eighthsIn(2, 2);
+            const StableId second = c.tracks[0].notes[4].id;
+            apply(c, "rhythm.syncopate", 0, 1, seed);
+            for (const Note& n : c.tracks[0].notes)
+                if (n.id == second) {
+                    QCOMPARE(n.start, 2 * kEighth);
+                    QCOMPARE(n.duration, 3 * kEighth);
+                }
+        }
+    }
     void beatsAreCountedFromTheBarStart() {
         // 7/8, then 4/4: the second bar starts between two quarters counted from the start of the song.
         Composition c;
@@ -195,6 +239,31 @@ private slots:
         QCOMPARE(c.chords[4].symbol, std::string("F#m"));
         QCOMPARE(c.chords[4].roman, std::string("vi"));
         QCOMPARE(std::set<int>(c.chords[4].pitchClasses.begin(), c.chords[4].pitchClasses.end()), (std::set<int>{6, 9, 1}));
+    }
+    void aSubstituteIsAChordOfTheNewKey() {
+        // I of A major becomes vi or iii of A major, never of C major.
+        for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+            Composition c = keyChange();
+            const MutationReport r = apply(c, "harmony.substitute", 4, 1, seed);
+            QCOMPARE(r.changedChords.size(), std::size_t(1));
+            const ChordEvent& e = c.chords[4];
+            const std::set<int> pcs(e.pitchClasses.begin(), e.pitchClasses.end());
+            const bool sixth = e.root == 6 && e.symbol == "F#m" && e.roman == "vi" && pcs == std::set<int>{6, 9, 1};
+            const bool third = e.root == 1 && e.symbol == "C#m" && e.roman == "iii" && pcs == std::set<int>{1, 4, 8};
+            QVERIFY2(sixth || third, (e.symbol + " " + e.roman).c_str());
+        }
+    }
+    void anAddedSeventhIsTheSeventhOfTheNewKey() {
+        Composition c = keyChange();
+        apply(c, "harmony.add_seventh", 4, 1);  // A C# E gets G#, not the G of C major
+        QCOMPARE(c.chords[4].root, 9);
+        QCOMPARE(c.chords[4].symbol, std::string("Amaj7"));
+        QCOMPARE(c.chords[4].roman, std::string("Imaj7"));
+        QCOMPARE(std::set<int>(c.chords[4].pitchClasses.begin(), c.chords[4].pitchClasses.end()), (std::set<int>{9, 1, 4, 8}));
+        apply(c, "harmony.add_seventh", 5, 1);  // E G# B gets D
+        QCOMPARE(c.chords[5].symbol, std::string("E7"));
+        QCOMPARE(c.chords[5].roman, std::string("V7"));
+        QCOMPARE(std::set<int>(c.chords[5].pitchClasses.begin(), c.chords[5].pitchClasses.end()), (std::set<int>{4, 8, 11, 2}));
     }
     void aPhraseCopiedOverTheChangeFitsTheNewKey() {
         Composition c = keyChange();
