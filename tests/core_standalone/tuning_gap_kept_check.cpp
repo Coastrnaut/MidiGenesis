@@ -172,6 +172,27 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
         return d.kind == "tuning_gap" && d.disposition == "dropped" && d.detail.rfind("1 notes kept on the channel's bend", 0) == 0;
     }));
 
+    // Convergence T010 (research R208): key tuning changes tuning program 0 for every channel. Two parts (P13 on channel 14,
+    // P14 on channel 15) each hold a gap note on key 62 at 0..480 with different channel bends: one key tuning cannot serve
+    // both, so neither is tuned by key; both are reported dropped and the file carries no key tuning that the other hears.
+    Composition twoParts = crowded({{0, 0, 480, 71, 90}, {0, 0, 480, 62, 90}});
+    twoParts.tracks[13].notes = {{twoParts.allocateId(), 0, 480, 60, 90}, {twoParts.allocateId(), 0, 480, 62, 90}};
+    midi::SmfExportReport twoReport;
+    const Bytes twoFile = midi::writeSmf(midi::compositionToSmf(twoParts, midi::SmfExportVersion::V3, &twoReport));
+    int twoKeyTuned = 0, twoNotKept = 0;
+    for (const auto& g : twoReport.tuningGaps) { twoKeyTuned += g.keyTuned; twoNotKept += g.notKept; }
+    std::fprintf(stderr, "two parts: %zu rows, tuned by key %d, not kept %d, out of tune %d\n", twoReport.tuningGaps.size(), twoKeyTuned,
+                 twoNotKept, outOfTune(twoFile));
+    CHECK(twoReport.tuningGaps.size() == 2 && twoKeyTuned == 0 && twoNotKept == 2);
+    CHECK(!hasKeyTuning(twoFile));
+    CHECK(outOfTune(twoFile) == twoNotKept);  // every note heard out of tune is one the report names
+    // A plain note of another part on the same key (P12 plays 62 with its own bend) also keeps a gap's key tuning away.
+    Composition shared = kept;
+    shared.tracks[12].notes[0].pitch = 62;
+    midi::SmfExportReport sharedReport;
+    midi::compositionToSmf(shared, midi::SmfExportVersion::V3, &sharedReport);
+    CHECK(sharedReport.tuningGaps.size() == 1 && sharedReport.tuningGaps[0].keyTuned == 1 && sharedReport.tuningGaps[0].notKept == 1);
+
     // An unreadable record: one item for the song.
     Composition broken = kept;
     broken.metadata[midi::kTuningMetadata] = "planted 0 1 two";
