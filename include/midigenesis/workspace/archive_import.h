@@ -44,7 +44,7 @@ struct ImportedAssetList {
 // Errors: ws.import.io only when the song folder itself cannot be read.
 Result<ImportedAssetList> listImportedAssets(const std::string& songFolder);
 
-struct ImportLimits {struct ImportLimits {
+struct ImportLimits {
     std::uint64_t maxArchiveBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 4 GiB - 1)
     std::size_t maxEntries = 256;
     std::size_t maxNameBytes = 240;
