@@ -86,7 +86,7 @@ SessionRun session(int calls, std::vector<std::int64_t> reported) {
     mock.reportedOutput = std::move(reported);
     auto st = CompositionState::create(project());
     SessionConfig cfg;
-    cfg.roles = aiSongSessionRoles();
+    cfg.roles = defaultSessionRoles();
     cfg.provider = &mock;
     cfg.budget.maxSteps = 16;
     cfg.budget.providerCallsPerSession = calls;
