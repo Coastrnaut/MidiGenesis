@@ -159,8 +159,10 @@ std::string storedSince(const std::optional<KeptItems>& before, const ToolContex
 
 // MG-4114 amendment 001: a version that cannot be read cannot show its private marks either, so an AI is told nothing about
 // the damage (no code, hash, version or name), whichever tool met it.
-ToolOutcome damageWithheld(std::string said) {
-    ToolOutcome o = errorOutcome(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText);
+// It does learn that the song is damaged, what this call stored (`stored`, empty: nothing) and what the person can do.
+ToolOutcome damageWithheld(std::string said, const std::string& stored) {
+    const std::string written = stored.empty() ? std::string("Nothing was written.") : "About this call: " + stored + ".";
+    ToolOutcome o = errorOutcome(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText + " " + ws::damagedSongAdvice(written));
     o.withheld = std::move(said);
     return o;
 }
@@ -409,7 +411,7 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
         if (!out.structured.isObject() || !out.structured["errors"].isArray())
             out = errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
         if (out.text.empty()) out.text = out.structured.dump();
-        if (ws::tellsStoredDamage(out.text)) out = damageWithheld(std::move(out.text));
+        if (ws::tellsStoredDamage(out.text)) return damageWithheld(std::move(out.text), stores ? storedSince(before, ctx) : std::string());
         if (stores)
             if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
                 out.text += "; " + stored;
@@ -425,11 +427,8 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
     // chart.patch refuses in a result, not in an error: damage of the song is withheld there too (MG-4114), and its last
     // reason names what is there all the same.
     if (std::as_const(out.structured)["verdict"].asString() == "refused")
-        if (std::string said = std::as_const(out.structured)["refusals"].dump(); ws::tellsStoredDamage(said)) {
-            out = damageWithheld(std::move(said));
-            if (const std::string stored = stores ? storedSince(before, ctx) : std::string(); !stored.empty()) out.text += "; " + stored;
-            return out;
-        }
+        if (std::string said = std::as_const(out.structured)["refusals"].dump(); ws::tellsStoredDamage(said))
+            return damageWithheld(std::move(said), stores ? storedSince(before, ctx) : std::string());
     if (stores && std::as_const(out.structured)["verdict"].asString() == "refused" && !std::as_const(out.structured)["refusals"].asArray().empty())
         if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
             Json& reason = out.structured["refusals"].mutArray().back();

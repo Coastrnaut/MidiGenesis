@@ -18,6 +18,8 @@ WriteCheckFacts writeCheckFacts(SqliteWorkspaceStore& store) {
     if (svc.ok()) {
         auto history = historyProblems(svc.value());
         g.problems.insert(g.problems.end(), history.begin(), history.end());
+    } else if (svc.error().code != "ws.service.no_workspace") {  // an empty file has no history yet
+        g.problems.push_back(unreadableHistory(svc.error()));  // never "ok" when the history was not checked
     }
     nameDamageLines(store, g.problems);
     g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;

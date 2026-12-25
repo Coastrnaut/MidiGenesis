@@ -24,6 +24,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/workspace_qt/write_check.h"
 #include "ws_cli.h"
 
 using namespace mg;
@@ -162,6 +163,66 @@ private slots:
         const Out hj = runWs({"health", dir, "--json"});
         QVERIFY2(hj.code == 5 && hj.out.find("the history cannot be read") != std::string::npos, hj.out.c_str());
         QCOMPARE(dbHash(dir), before);
+    }
+
+    // T015: `validate` says it in the same words, and the write guard refuses instead of passing a history it could not check.
+    void validateHistoryUnreadable() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QVERIFY(makeSong(dir));
+        QVERIFY(damageWorkspaceRecord(dir));
+        const QByteArray before = dbHash(dir);
+        const std::string words = "history: ws.store.corrupt: the history cannot be read (";
+        const Out v = runWs({"validate", dir});
+        QVERIFY2(v.code == 5 && v.out.find(words) != std::string::npos, (v.out + v.err).c_str());
+        const Out vj = runWs({"validate", dir, "--json"});
+        bool listed = false;
+        const Json vjj = vj.json();  // kept alive: a range-for does not extend the temporary
+        for (const Json& p : vjj["problems"].asArray()) listed = listed || p.asString().rfind(words, 0) == 0;
+        QVERIFY2(vj.code == 5 && listed, vj.out.c_str());
+        {
+            auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, true);
+            QVERIFY(store.ok());
+            auto* sqlite = dynamic_cast<ws::SqliteWorkspaceStore*>(store.value().get());
+            QVERIFY(sqlite);
+            ws::HealthGuardedStore guard(*sqlite, nullptr);
+            const Status refused = ws::recheckBeforeWrite(guard, *sqlite);
+            QVERIFY2(!refused.ok() && refused.error().code == "ws.health.corrupt" && refused.error().message.find(words) != std::string::npos,
+                     refused.ok() ? "the guard passed" : refused.error().message.c_str());
+        }
+        QCOMPARE(dbHash(dir), before);
+    }
+
+    // T014 (FR-005, SC-002): every committed song fixture, restored or imported into a folder of its own, is sound to the
+    // history check and is written as before.
+    void fixturesStayHealthy() {
+        const QString fixtures = QStringLiteral(MG_FIXTURES_DIR);
+        struct Made { QString name, file; std::vector<std::string> args; };
+        std::vector<Made> songs;
+        const auto addAll = [&](const QString& folder, const QString& filter, const std::vector<std::string>& args) {
+            const QDir at(fixtures + folder);
+            for (const QString& f : at.entryList({filter}, QDir::Files, QDir::Name)) songs.push_back({f, at.filePath(f), args});
+        };
+        addAll("/r6/archive", "*.mgarchive", {"restore"});
+        QCOMPARE(songs.size(), std::size_t(2));
+        addAll("/musicxml", "tempo_key_changes.mgproj", {"import", "--format", "mgproj"});
+        addAll("/r6_export", "planted.mgproj", {"import", "--format", "mgproj"});
+        QCOMPARE(songs.size(), std::size_t(4));
+        addAll("/r6/main/songs", "main-*.mgl", {"import", "--format", "mgl"});
+        QCOMPARE(songs.size(), std::size_t(28));
+        QTemporaryDir d;
+        for (const Made& s : songs) {
+            const std::string dir = d.filePath(s.name + "-song").toStdString();
+            std::vector<std::string> args{s.args[0], s.file.toStdString(), "--into", dir};
+            args.insert(args.end(), s.args.begin() + 1, s.args.end());
+            const Out in = runWs(args);
+            QVERIFY2(in.code == 0, (s.name.toStdString() + ": " + in.out + in.err).c_str());
+            const Out v = runWs({"validate", dir});
+            QVERIFY2(v.code == 0 && v.out.find("history: ") == std::string::npos, (s.name.toStdString() + ": " + v.out + v.err).c_str());
+            const Out w = runWs({"command", dir, "--request", "-"}, kWrite);
+            QVERIFY2(w.code == 0, (s.name.toStdString() + ": " + w.out + w.err).c_str());
+        }
+        qInfo("mg4050_history_damage: OK %d fixtures sound and written", static_cast<int>(songs.size()));
     }
 
     void guardRefusesHistoryDamage() {

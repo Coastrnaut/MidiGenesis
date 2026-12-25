@@ -4,7 +4,6 @@
 
 #include <algorithm>
 
-
 #include "midigenesis/workspace/branch_switch.h"
 
 #include "midigenesis/orchestration/workbench.h"

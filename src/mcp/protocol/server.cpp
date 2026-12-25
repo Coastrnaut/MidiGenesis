@@ -304,7 +304,7 @@ std::optional<std::string> McpServer::refusedAsPrivate(const Json& sessionId) co
 }
 
 namespace {
-Json privateAnswer(const char* more = "") {
+Json privateAnswer(const std::string& more = {}) {
     Json text = Json::object();
     text["type"] = Json("text");
     text["text"] = Json(std::string(ai::kPrivateRefusedCode) + ": " + ai::kPrivateRefusedText + more);
@@ -350,7 +350,10 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
             audit.outcome = "not_run";
             audit_.record(std::move(audit));
             log(LogLevel::Info, "refused " + spec->name + " (" + *why + ")");
-            return privateAnswer();
+            // MG-4114: when the marks can't be read because the song is damaged, the client learns that much and nothing more.
+            const auto saving = options_.songSaveState ? options_.songSaveState() : std::nullopt;
+            const bool damaged = *why == "private.unreadable" && saving && saving->code == "ws.health.corrupt";
+            return privateAnswer(damaged ? " " + ws::damagedSongAdvice() : std::string());
         }
     const std::set<std::string, std::less<>>* restriction = nullptr;
     const Json& cargs = args;  // const access: never inserts keys into the arguments
@@ -421,7 +424,8 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
             JsonArray content;
             Json text = Json::object();
             text["type"] = Json("text");
-            text["text"] = Json(check.error().code + ": " + check.error().message + ". Nothing was run.");
+            text["text"] = Json(check.error().code + ": " + check.error().message + ". Nothing was run." +
+                                (check.error().code == "ws.health.corrupt" ? " Do not send this call again until the person has repaired the song." : ""));
             content.push_back(std::move(text));
             result["content"] = Json(std::move(content));
             result["isError"] = Json(true);

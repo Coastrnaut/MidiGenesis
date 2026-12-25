@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -284,7 +285,7 @@ private slots:
         QVERIFY2(reply["result"]["isError"].asBool(false), reply.dump().c_str());
         const Json content = reply["result"]["content"];  // kept alive for the reads below
         const std::string text = content.asArray().empty() ? std::string() : content.asArray()[0]["text"].asString();
-        QVERIFY2(text.rfind("private.refused", 0) == 0, text.c_str());
+        QCOMPARE(text, "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());  // damaged, nothing written, the steps
         // Nothing of the damage reaches the client, in any answer: not the code, the object, or the person's version name.
         QVERIFY2(r.out.find("ws.blob.") == std::string::npos && r.out.find(m->music) == std::string::npos && r.out.find(words(*m)) == std::string::npos,
                  r.out.c_str());
@@ -318,10 +319,11 @@ private slots:
         const auto texts = answers(r.out);
         for (int id : {2, 3}) {
             QVERIFY2(texts.count(id), r.out.c_str());
-            QCOMPARE(QString::fromStdString(texts.at(id)), QStringLiteral("private.refused: This isn't available for this song."));
+            QCOMPARE(texts.at(id), "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());
         }
         QVERIFY2(texts.count(4) && texts.at(4).find("saving_stopped") != std::string::npos, r.out.c_str());
-        QVERIFY2(texts.count(5) && texts.at(5).rfind("ws.health.corrupt: ", 0) == 0 && texts.at(5).ends_with("Nothing was run."), r.out.c_str());
+        QVERIFY2(texts.count(5) && texts.at(5).rfind("ws.health.corrupt: ", 0) == 0 && texts.at(5).ends_with("Nothing was run. Do not send this call again until the person has repaired the song.") &&
+                     texts.at(5).find("restore a backup into a new folder") != std::string::npos, r.out.c_str());
         for (int id : {2, 3, 4, 5})
             for (const std::string& secret : {std::string("ws.blob."), std::string("ws.envelope."), m->locks, std::string("Chorus"), std::string("version #")})
                 QVERIFY2(texts.at(id).find(secret) == std::string::npos, (secret + " in: " + texts.at(id)).c_str());

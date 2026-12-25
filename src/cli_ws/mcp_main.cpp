@@ -327,10 +327,13 @@ int main(int argc, char** cargv) {
     // Before each request: an imported head that the start's confirmation does not cover, or a head that cannot be read
     // when no unreadable head was confirmed at start, refuses the request (nothing of the song is served).
     // `log` gets the damaged version (MG-4114) for the person's log; the client isn't told it (MG-4303, as at start).
+    bool unreadableNow = false;  // the last refusal was for a branch that can't be read
     auto refusalNow = [&](std::string& log) -> std::optional<std::string> {
+        unreadableNow = false;
         const HeadCheck h = checkHeads();
         if (h.unreadable && !(rightsConfirmed && unreadableAtStart)) {
             log = damageText(h);
+            unreadableNow = true;
             return "a branch of the song can no longer be read, so its material cannot be checked";
         }
         for (const auto& m : h.imported)
@@ -404,7 +407,8 @@ int main(int argc, char** cargv) {
         return mcp::errorResponse(msg.value()["id"],
                                   mcp::ProtocolError{mcp::code::InvalidRequest,
                                                      std::string(mg::ai::sendrights::kUnconfirmedCode) + ": " + *why +
-                                                         "; restart the host with --send-rights-confirmed to confirm you may send it",
+                                                         (unreadableNow ? ". " + ws::damagedSongAdvice()
+                                                                        : std::string("; restart the host with --send-rights-confirmed to confirm you may send it")),
                                                      mg::Json()})
             .dump();
     };

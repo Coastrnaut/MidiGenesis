@@ -27,6 +27,9 @@ bool isDamageCode(std::string_view code);
 // True when `text` (a whole error reply) carries a code that only the reading of a damaged stored object gives. Codes that
 // a caller's own change can give (ws.blob.too_large, ws.envelope.ids, .score, .locked, ...) are not among them.
 bool tellsStoredDamage(std::string_view text);
+// What a connected client reads instead: that the song is damaged, what `written` says, that the same call fails again, and
+// what the person can do. Names no object, version or name.
+std::string damagedSongAdvice(std::string_view written = "Nothing was written.");
 // The first 64-hex-digit word of the text, if any.
 std::optional<std::string> firstContentHash(std::string_view text);
 
@@ -61,5 +64,7 @@ class WorkspaceService;
 // damage, and are left out (specs/4050-mg-4050-validate-checks-history-graph/research.md R1; none so far). Shared by
 // `midigenesis_ws validate`, `health`, the write guard of every writing command and `midigenesis_ws studio`.
 std::vector<std::string> historyProblems(WorkspaceService& svc);
+// The problem line of a history that cannot be read at all: "history: CODE: the history cannot be read (...)".
+std::string unreadableHistory(const Error& e);
 
 }  // namespace mg::ws

@@ -603,7 +603,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     std::size_t branchCount = 0, versions = 0;
     auto svc = WorkspaceService::open(*store.value());
     if (!svc.ok()) {
-        problems.push_back(svc.error().code + ": " + svc.error().message);
+        problems.push_back(unreadableHistory(svc.error()));
     } else {
         auto branches = svc->branches();
         if (!branches.ok()) {
@@ -1160,7 +1160,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             svc.emplace(std::move(s).take());
         } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
             facts.integrity = IntegrityState::Problems;
-            facts.problems.push_back("history: " + s.error().code + ": the history cannot be read (" + s.error().message + ")");
+            facts.problems.push_back(unreadableHistory(s.error()));
         }
     }
     if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
