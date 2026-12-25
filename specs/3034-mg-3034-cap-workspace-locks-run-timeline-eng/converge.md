@@ -25,4 +25,4 @@ NOT    a run with a rejected part and six stopped by a spend refusal: "timeline:
 TEST   backlog.mg_3034.ac01_all_accepted_output_unchanged (real binary); the other three call the library
 ```
 Visible text: the "timeline: ..." line is new output text; it waits for owner.
-Plant: planted-3034-no-cascade.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
+Plant: planted-3034-no-cascade.patch. Red: backlog.mg_3034.ac01_rejected_and_stopped_listed, ac01_earliest_cascading_failure and ac01_planted_timeline_rejected (C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-A-ctest.log). The planted row crashed there (SegFault: it changed the real cascade without checking it exists); e0a4cf0049 makes it fail cleanly, 'the real timeline has a cascade and at least 3 entries' (C:/GIT/MidiGenesis-tmp/slot8-g21/plants/red-3034-ctest.log). Green after revert: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-ctest.log (before e0a4cf0049); and with it, 4 of 4: C:/GIT/MidiGenesis-tmp/slot8-g21/plants/green-3034-ctest.log.
