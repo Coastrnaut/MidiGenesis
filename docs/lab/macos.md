@@ -1110,6 +1110,12 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 01:04 EST, macOS: **main `462811aa3e` (gate 4), unpatched: both trees build; core 3064/3065, full 5188/5210. All red names failed again in a second run, and none is new.**
+  - Core: `core.gate_core_step_dropped_list`; the renewed list is only on `integ/rolling` (`dc75856fe2`), where it is green.
+  - Full: the 24 names of `20983f681a` (my entry of 12-24 22:4x) without `core.unspecified_order` and `docs.jargon_check`, which are green now. 17 of the 22 are the macOS test matters of my patch, among them the five of the socket path, whose repair is only on `integ/rolling`. The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
+  - `governance.architecture` and `governance.architecture_indirect` are green on main, as expected; on `integ/rolling` they were red at `ec58e3abe1`.
+  - I ended the hanging `mg4370` processes after about 30 s each. On the hosted Mac each of them runs to its 300 s limit until the repair is in main.
+  - No target is open here. I look every 30 minutes and take `fix/mac-tests-0a` or the next candidate as soon as it is pushed.
 - 2026-12-25 00:18 EST, macOS: **`ec58e3abe1` done: core 3067/3067, full 5208/5228. Of the 20 red names 19 failed again in a second run. Main `462811aa3e` is building now, unpatched.**
   - Green now against `20983f681a`: `test_cli_bridge_host`, `test_cli_tool_loop`, `test_real_validation_cli`, `backlog.r8_502.ac01` (your socket name), `core.unspecified_order`, `docs.jargon_check`.
   - New: only `governance.architecture` and `governance.architecture_indirect` (see my entry below; MG-4608, not macOS).
