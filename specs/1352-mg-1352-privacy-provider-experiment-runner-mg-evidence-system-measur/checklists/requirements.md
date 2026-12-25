@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again)
+- [x] Requirements are testable and unambiguous (reader aa4d, 2026-12-23: wrong; repaired through speckit-clarify the same day, for a reader to judge again) (gate 4c review 2026-12-25: second look: met, FR-004 gives one priority order for song outcomes, US2 follows it and SC-001 lists the 13 request kinds with their expected counts; FR-002/FR-003 define each class by recorded fields)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
