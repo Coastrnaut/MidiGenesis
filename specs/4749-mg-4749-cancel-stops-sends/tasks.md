@@ -61,7 +61,20 @@
 - [ ] T023 Run the feature tests and the area tests of tests/composer_controls.cmake and tests/qt/CMakeLists.txt
 - [ ] T024 Generated lists in a separate last commit
 
+## Phase 8: Repairs after research's judgement J4749
+
+- [ ] T025 [US2] Ask again once a request has its turn, and give the turn back while paused (FR-002): `SendAsk`, `SendAnswer` in include/midigenesis/ai/provider.h, `GatedRequest` in src/orchestration/run_send_gate.cpp, `OneAtATime` in src/gui/ai_connection.cpp; test pauseWhileAnotherRequestRuns in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T026 [US2] Resume compares the song by Approve's rule before the stored pause is lifted (FR-005) in src/gui/composer_session.cpp and src/gui/session_controls_bar.cpp; test resumeAfterAnEdit in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T027 [US2] Test noAnswerIsPaidTwice in tests/gui/test_run_controls_stop_sends.cpp: single requests and tool turns, the studio closed and its program killed, "the requests before and after it add up to those of the same run without an interruption" (SC-007)
+- [ ] T028 [US2] Single answers are recorded in a run that can be resumed (FR-016): `sendRecorded` in src/orchestration/durable_role_loops.cpp, used in src/orchestration/coordinator.cpp and src/orchestration/roles/role.cpp; every answer's proposals are stored in src/gui/composer_session.cpp
+- [ ] T029 [US2] Closing ends a held run, waits and stores its answers (FR-015) in src/gui/mainwindow.cpp and src/gui/composer_session.cpp; test saveAndCloseDuringAPaidRequest in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T030 [US3] Another song opened: the run is stopped and the bar of the song before is off (FR-017) in src/gui/studio_shell.cpp and src/gui/composer_session.cpp; test otherSong in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T031 [US2] A song opened again shows a started run without a running task as waiting for Resume (FR-019), and Pause records it as resumed (FR-018), in src/gui/session_controls_bar.cpp; test openedAgain in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T032 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: Pause without the run, Save & close without the run, no question after the turn, Resume without the comparison, a single answer not recorded (SC-006)
+
 ## Dependencies
+
+Phase 8 after Phase 6; T027 before T028; T032 last.
 
 T001 and T002-T007 first. US1 before US2 and US3 (same bar). US4 needs only T007. Plants after all stories.
 

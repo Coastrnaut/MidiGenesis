@@ -4,7 +4,8 @@
 
 - `admit()`: returns ok when the run may do something new. Waits while the run is paused, in memory or in the store. Returns an error once
   the run is stopped. Every call reads the stored status again.
-- `beginSend()`: `admit()` and one request under way, as one step. `endSend()` ends it. `sendAgain()`: before a repeat, both in turn.
+- `beginSend(wait)`: `admit()` and one request under way, as one step. `endSend()` ends it. Without `wait` a paused run is an error at once.
+- `GatedRequest`: one request of the run, from the first yes to its answer. It answers the layers that wait inside the provider chain.
 - `pause()`, `resume()`, `stop()`: the person. `stop()` is final.
 - Told on the run's thread: a change (the run began or ended waiting, a request ended while paused), and once that the stored status
   ended the run.
@@ -18,11 +19,15 @@ A refused request ends as `Cancelled` / `budget.cancelled`: nothing was sent.
 
 The questions, each a function that may wait and answers yes or no. No ends the work unsent:
 
-- `ai::StructuredRequest::mayStillSend`: before the budget layer sends after a wait (a repeat after a rate limit, the pace). Never
-  serialised or hashed.
+- `ai::StructuredRequest::askToSend(what)`: for a layer that waits before it sends. `Waits`: the request waits for its turn and is not
+  under way. `Now`: the turn has come; yes, wait (give the turn back), or no. `WhenAllowed`: wait until the run may go on; yes or no.
+  Asked by the studio's shared AI connection and by the budget layer. Never serialised or hashed.
 - `ai::ToolLoopOptions::mayTakeTurn`: before a turn that is not replayed, before the journal records it as sent.
 - `orch::SessionConfig::mayGoOn`: before each role (not before the review, which sends nothing).
 
-Composer session service: `pause()`, `resumePaused()`, `isPaused()`, `requestInFlight()`, `runGoing()`, `runSession()`, `runName()`.
+Composer session service: `pause()`, `resumePaused()`, `isPaused()`, `requestInFlight()`, `runGoing()`, `runSession()`, `runName()`, `resumeRefusal()`, `endsBeforeClose()`, `endForClose()`.
+
+`orch::sendRecorded`: one request without tools through the run's durable loop runner. An answered request is not sent again; its recorded
+answer is returned.
 
 Order in Run controls: the service first, the store second. A failed store never lets the run go on.

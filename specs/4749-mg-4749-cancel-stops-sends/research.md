@@ -7,14 +7,14 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - Decision: `RunProviderGate` (MG-832) stays the outermost layer of the run's provider and asks the send gate in `send`.
 - Rationale: roles, tool turns and repairs all call the provider given in `SessionConfig`.
 - Exception found: the budget layer repeats a rate-limited request inside one `send` (src/ai/keys/budget.cpp, `sendOnce`). The request
-  therefore carries an optional `mayStillSend` question, asked before a repeat and after the pace wait. It is never serialised or hashed, like `content` and `role`.
+  therefore carries an optional `askToSend` question, asked before a repeat and after the pace wait. It is never serialised or hashed, like `content` and `role`.
 - Alternatives: moving the gate inside the chain (the chain is built by others and shared by several senders).
 
 ## R2 Hold or restart on Pause
 
 - Decision: hold the run's thread at the gate.
-- Rationale: only tool turns are recorded durably. A restart would send single requests again.
-- Alternatives: cancel and `resumeRun` (sends twice for roles without tools).
+- Rationale: a run without tools has no records to go on from. A run with tools could be cancelled and resumed, but the person would have
+  to go to another tab for it.
 
 ## R3 The durable tool loop records "sent" before the provider is called
 
@@ -45,6 +45,19 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - Fact: `SessionControls::pause` refuses while no run start is recorded, and approving an AI plan records none.
 - Decision: the bar records the start (the existing Start control) right before the pause of a run that is going.
 - Alternatives: record it at every plan approval. Rejected: nothing records the end, so the tab would say "Running." for good.
+
+## R9 A request that waits for its turn (J4749, point 1)
+
+- Fact: Compose with AI and the AI actions share one provider chain. `OneAtATime::send` (src/gui/ai_connection.cpp, MG-4443) waits for the
+  turn after the run's gate said yes.
+- Decision: the request carries the question; the connection asks it once the turn is taken. While paused it gives the turn back.
+- Alternatives: only asking earlier (the race stays), or holding the turn while paused (blocks the person's other AI actions).
+
+## R10 Single requests of a run that can be resumed (J4749, point 3)
+
+- Fact: only tool loops were recorded. A role without tools sent its request again on resume.
+- Decision: such a request runs as a loop of one turn without tools, on the same task, with the same rules for a lost answer.
+- Alternatives: keeping proposals only (the request would still be sent again), or a second journal.
 
 ## R8 Same fault elsewhere
 

@@ -1,6 +1,6 @@
 # Data model: MG-4749
 
-No stored format changes.
+No stored format changes. A single request of a run that can be resumed is stored as a tool loop of one turn without tools.
 
 ## Send gate (in memory, one per run)
 
