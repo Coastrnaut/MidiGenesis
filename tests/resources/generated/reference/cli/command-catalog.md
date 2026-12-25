@@ -3849,6 +3849,18 @@ Parameter schema:
       "minimum": 2,
       "type": "integer"
     },
+    "min_tool_tokens": {
+      "description": "with --output-budget: below this many output tokens left, the request goes without tools (default 128)",
+      "maximum": 65536,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "output_budget": {
+      "description": "output tokens for the whole role run (0 = no budget, the default); each request asks for at most what is left",
+      "maximum": 65536,
+      "minimum": 0,
+      "type": "integer"
+    },
     "prices": {
       "description": "your prices per million tokens for the dry run's price and for what --session books; the model studio-cli needs an input and an output price; without them the price is 0 USD. A price never makes the mock a real model",
       "items": {

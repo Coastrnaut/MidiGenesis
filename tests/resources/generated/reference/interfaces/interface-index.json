@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 439,
+    "schema": 442,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -6034,6 +6034,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/632-mg-632-owner-preference-loop",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.local_share/1",
+      "owner": "MG-3602",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3602-mg-3602-proof-e-sentence-to-song-core",
       "support": "supported"
     },
     {
