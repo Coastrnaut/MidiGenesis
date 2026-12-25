@@ -1,0 +1,97 @@
+# Feature Specification: A patch or fill replaces the plan and the project together, or neither
+
+**Feature Branch**: `feat/mg-4754-4755-no-overwrite` (ledger id MG-4759, spec folder `specs/4759-mg-4759-plan-and-project-together`)
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4759, a lost-work fault confirmed by the lead in main's code.
+
+## Background (facts at integ/rolling 9c3edf840f)
+
+- `mgl patch PLAN PROJECT PATCH` and `mgl fill PLAN PROJECT` write two files: the changed plan (`--out-plan`) and the changed song
+  (`--out-project`). People name the inputs as outputs to edit in place.
+- The plan is written first. If the project then cannot be written, the message names only the project. The plan file is already the
+  new one and the old plan is gone. The pair no longer belongs together, and the next patch is refused or changes the wrong song.
+- A replaced project leaves a backup (`FILE.mgproj.bak`); a replaced plan leaves none.
+- `--out-plan` and `--out-project` may name one file today; the project then replaces the plan that was just written.
+
+## Clarifications
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A failed write leaves the old pair (Priority: P1)
+
+A person patches a plan and its project in place. The project cannot be written (the file is locked, the disk is full, the name is a
+folder). Both files are then exactly as they were, and the message says so.
+
+**Why this priority**: today the only copy of the old plan is lost and nothing says so.
+
+**Independent Test**: make the project's write fail; the command exits 3 and the plan is byte for byte the old one.
+
+**Acceptance Scenarios**:
+
+1. **Given** `--out-plan` naming the plan and a project output that cannot be written, **When** `mgl patch` runs, **Then** it exits 3,
+   the plan has its old bytes and the message names the project and says that no file was changed.
+2. **Given** the same with `mgl fill`, **When** it runs, **Then** the result is the same.
+3. **Given** `--out-plan` naming a new file, **When** the project cannot be written, **Then** the new plan file does not exist.
+4. **Given** the plan cannot be put back, **When** the command fails, **Then** the message says which file is new, which is as before
+   and where the earlier plan is kept.
+
+---
+
+### User Story 2 - The two outputs and the inputs are not mixed up (Priority: P2)
+
+**Why this priority**: naming one file twice loses the plan at once.
+
+**Independent Test**: name one file for both outputs; the command exits 2 and nothing is written.
+
+**Acceptance Scenarios**:
+
+1. **Given** `--out-plan` and `--out-project` naming one file, **When** patch or fill runs, **Then** it exits 2 and nothing is written.
+2. **Given** `--out-plan` naming the project or the patch file, or `--out-project` naming the plan or the patch file, **When** patch or
+   fill runs, **Then** it exits 2 and nothing is written.
+3. **Given** `--out-plan` naming the plan and `--out-project` naming the project, **When** patch or fill runs, **Then** both are
+   replaced and the command exits 0, as today.
+
+### Edge Cases
+
+- The program is killed between the two replacements: each file is whole, old or new; the earlier plan is still beside it under a
+  working name. Making two replacements one step for a killed program is not possible with ordinary files and is not promised.
+- The disk cannot confirm that a replaced file is stored: both files are in place; the message says so, as today.
+- A `--dry-run` writes nothing, as today.
+- A read-only project file that can still be replaced on the system behaves as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `mgl patch` and `mgl fill` MUST prepare the plan, the project and the project's backup in full beside their targets before
+  they replace any file.
+- **FR-002**: If a replacement fails, the files already replaced MUST be put back, and a file that did not exist before MUST be removed.
+- **FR-003**: The message after a failure MUST name the file that failed and say that no file was changed; or, if a file could not be put
+  back, name each file that is new and each that is as before, and where the earlier content is kept. The exit code stays 3.
+- **FR-004**: Both commands MUST exit 2 before anything is written when the two outputs are one file, when `--out-plan` names the
+  project or the patch file, or when `--out-project` names the plan or the patch file.
+- **FR-005**: `--out-plan` naming the plan and `--out-project` naming the project MUST stay allowed.
+- **FR-006**: The bytes of the plan, the project and the backup, and the printed receipt of a successful run MUST stay as they are. No
+  working file may be left.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With the project's write failing, 100% of the files named in the command have their old bytes, for patch and for fill.
+- **SC-002**: With a failing putting back, the message names the state of every file, and the kept earlier copy has the old bytes.
+- **SC-003**: Every mixed-up pair of names of User Story 2 exits 2 with nothing written.
+- **SC-004**: The existing patch and fill tests pass unchanged, and no extra file is left after a successful run.
+- **SC-005**: With today's order put back (plan first, then project), the tests of User Story 1 fail; without the name check, those of
+  User Story 2 fail.
+
+## Assumptions
+
+- Depends on the shared set writer of MG-4754.
+- Other commands that write a second file after the first (`mgl compile`, `mgl import`, `generate`, chart exports, `recipes`) do not
+  replace their inputs after MG-4755; their half-written sets are reported, not changed here.
+- No network, provider or privacy behaviour is touched.
