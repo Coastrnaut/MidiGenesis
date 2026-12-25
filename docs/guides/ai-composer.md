@@ -488,9 +488,12 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   The count begins when you open the studio and ends when you close it. A changed limit, price, account, model or song does not start it again;
   a composer run that is going keeps the limits it started with. A second window has a count of its own, and so has a local model.
   With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit or open the studio again.
+  A test batch that is still open counts until you get its results, also after you open the studio and its song again.
+  When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
   Claude Code has its own usage limits.
 - **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
-  before you approve anything. Nothing is asked again by itself.
+  before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
+  Nothing is asked again by itself.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
