@@ -47,15 +47,17 @@ mg::Composition scoreWith(int pitch, bool lockLead = false) {
     return c;
 }
 
-std::string commitScore(WorkspaceService& svc, const std::string& branch, const mg::Composition& c) {
+std::string commitScore(WorkspaceService& svc, const std::string& branch, const mg::Composition& c, ChangeKind kind = ChangeKind::ManualEdit) {
     auto head = svc.snapshot(branch);
     if (!head.ok()) return {};
     ChangeRequest r;
     r.branch = branch;
     r.baseToken = head->token.str();
     r.proposed = envelopeFromScore(c).value();
+    r.kind = kind;
     r.reason = "pitch " + std::to_string(c.tracks[0].notes[0].pitch);
     auto done = svc.commit(r, Actor::cli(true, CliDriver::Person));
+    if (!done.ok()) qWarning("commit refused: %s %s", done.error().code.c_str(), done.error().message.c_str());
     return done.ok() ? done->revision.str() : std::string();
 }
 
@@ -108,7 +110,8 @@ private slots:
             QVERIFY(svc.ok());
             mainIds_[1] = svc->snapshot("main")->revision.id.str();
             for (int n = 2; n <= 6; ++n) {
-                mainIds_[n] = commitScore(svc.value(), "main", scoreWith(60 + n, n == 5));  // #5 locks the lead
+                mainIds_[n] = n == 6 ? commitScore(svc.value(), "main", scoreWith(65, true), ChangeKind::LockChange)  // #6 locks the lead
+                                  : commitScore(svc.value(), "main", scoreWith(60 + n));
                 QVERIFY(!mainIds_[n].empty());
                 if (n == 4) QVERIFY(svc->createBranch("alternative", BranchKind::Draft, mainIds_[4], Actor::user()).ok());
             }
@@ -163,8 +166,8 @@ private slots:
         QVERIFY(alt.ok());
         QCOMPARE(alt->revision.scoreHash, altFirstScore_);  // the damaged head is lost; the kept line ends at its first version
         QVERIFY(alt->envelope.score.tracks.size() == 1);
-        auto locked = svc->snapshot("main");  // #6 is the head; #5 locked the lead and #6 keeps what was stored
-        QVERIFY(locked.ok());
+        auto locked = svc->snapshot("main");  // #6 is the head and keeps the lead lock
+        QVERIFY(locked.ok() && locked->envelope.score.tracks[0].locked);
         // The event: ids and numbers only.
         auto rd = store.value()->read();
         QVERIFY(rd.ok());
@@ -190,9 +193,11 @@ private slots:
         QVERIFY(svc.ok());
         auto history = svc->history("main", 100);
         QVERIFY(history.ok() && history->size() == 5);
-        // Newest first: #6, #5 (locked lead).
+        // Newest first: #6 (locked lead), then #5 (not locked).
+        auto six = svc->snapshotAt(history.value()[0].record.id.str());
         auto five = svc->snapshotAt(history.value()[1].record.id.str());
-        QVERIFY(five.ok() && five->envelope.score.tracks[0].locked);
+        QVERIFY(six.ok() && six->envelope.score.tracks[0].locked);
+        QVERIFY(five.ok() && !five->envelope.score.tracks[0].locked);
     }
 
     void salvageRefusals() {
