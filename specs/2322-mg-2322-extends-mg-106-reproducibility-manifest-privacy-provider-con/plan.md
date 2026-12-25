@@ -97,6 +97,13 @@ optional member each.
 - GUI split: show the support record in the provider panel and the export dialog (src/gui, studio window slot); needs a
   new id.
 
+## Results
+
+Gate 4c (0851a01dcd, .autonomy/evidence/MG-1807/20261225T034316Z/test-product.log, Windows Release): backlog.r8_049.ac01,
+backlog.r8_049.ac02, cli.export, cli.reproduce, ai.capability_fingerprint, governance.interface_index and
+governance.r6_test_honesty Passed. In gate 5 (run 20261225T090138Z) backlog.r8_049.ac01,
+backlog.r8_049.ac02 and governance.interface_index Passed again.
+
 ## Complexity Tracking
 
 None.
