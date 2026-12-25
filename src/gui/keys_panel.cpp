@@ -160,7 +160,10 @@ void KeysPanel::addFromClipboard() {
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
     auto next = l.value();
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
-    if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) {
+        refresh();
+        return setStatus(QString::fromStdString(s.error().message));
+    }
     std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
     const auto saved = mg::ai::addKeyToRing(ledgerPath_.toStdString(), *vault_, label, secret, cap);
     wipe(secret);

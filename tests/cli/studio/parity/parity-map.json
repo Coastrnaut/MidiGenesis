@@ -547,7 +547,7 @@
         {
           "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
-            "ai::saveKeyRingLedger("
+            "ai::addKeyToRing("
           ]
         }
       ],
@@ -567,7 +567,7 @@
         {
           "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
-            "ai::saveKeyRingLedger("
+            "session.removeKey("
           ]
         }
       ]
@@ -578,7 +578,7 @@
         {
           "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
-            "ai::saveKeyRingLedger("
+            "ai::updateKeyRingLedger("
           ]
         }
       ]
@@ -589,7 +589,7 @@
         {
           "file": "src/cli/studio/studio_keys.cpp",
           "calls": [
-            "ai::saveKeyRingLedger("
+            "ai::updateKeyRingLedger("
           ]
         }
       ]
