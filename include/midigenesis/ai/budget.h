@@ -11,6 +11,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -299,6 +300,20 @@ struct BudgetSession {
     BudgetLedger used;
 };
 
+// MG-4354, MG-4735: what was used on one way since the window opened. Several providers may book into it, also at the same time:
+// each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
+class SpendCount {
+public:
+    BudgetTotals totals() const;  // booked, and reserved by requests that are running
+
+private:
+    friend class BudgetedProvider;
+    BudgetTotals totalsLocked() const;
+    mutable std::mutex m_;
+    BudgetLedger booked_;
+    BudgetTotals reserved_;
+};
+
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
 public:
@@ -315,6 +330,8 @@ public:
     const BudgetLedger& ledger() const { return ledger_; }
     // MG-4280: count what an earlier provider of the same session used. Call before the first send.
     void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
+    // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
+    void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model
@@ -349,7 +366,10 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
+    std::shared_ptr<SpendCount> count_;        // MG-4354
+    std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 
+    void releaseReservationLocked();  // count_->m_ is held
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);

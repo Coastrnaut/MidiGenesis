@@ -339,14 +339,10 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             o.consentRequest = req;
         }
     }
-    // MG-176 budget from the MG-588 derived parameters (requests and tokens per session). No automatic resend: a request
-    // that left the computer is never sent again by itself (MG-585), so the rate-limit retry is off.
-    mg::ai::BudgetLimits b;
-    if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
-    b.maxRateLimitRetries = 0;
-    // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
-    // and every request recorded in the song's provider ledger before it is sent.
-    w->applySpendSafety(o, "ai_song_flow", b);
+    // MG-833 (RP-178 F5-04/F5-05): the person's limits and prices, and every request recorded in the song's provider ledger
+    // before it is sent. MG-4735: the song pages count together with the Composer session; the AI verbs keep a count of their own.
+    w->applySpendSafety(o, "ai_song_flow");
+    if (!verb) o.spendCount = w->spendCount(r.kind);
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);

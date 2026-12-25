@@ -89,6 +89,7 @@ struct MockRequests {
     std::string answer = "OK";
     std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
+    std::function<void(const mg::ai::StructuredRequest&, mg::ai::StructuredResponse&)> shape;  // MG-4735: changes an accepted answer
     QStringList list() {
         std::lock_guard<std::mutex> l(m);
         return owners;
@@ -129,6 +130,7 @@ struct MockRequests {
             r.usage.reported = true;
             r.usage.inputTokens = 1000;
             r.usage.outputTokens = 200;
+            if (requests.shape) requests.shape(req, r);
             return r;
         }
         MockRequests& requests;

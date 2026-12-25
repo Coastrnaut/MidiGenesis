@@ -2017,6 +2017,21 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4735: the Composer session follows the limits of the AI song flow, and both draw on one count per window and way
+    # (tests/gui/test_mg4735_one_count.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
+    foreach(_oc "resume_request_limit;resumeRequestLimit" "resume_page_request_limit;resumePageRequestLimit" "resume_page_token_limit;resumePageTokenLimit"
+                "resume_cost_limit;resumeCostLimit" "resume_in_new_window;resumeInNewWindow" "ordinary_run;ordinaryRun" "run_then_plan;runThenPlan"
+                "smaller_limit_holds;smallerLimitHolds" "local_model_own_count;localModelOwnCount" "count_goes_on;countGoesOn"
+                "compose_follows_page;composeFollowsPage" "same_time_requests;sameTimeRequests" "same_time_cost;sameTimeCost" "no_limit_both_send;noLimitBothSend")
+        list(GET _oc 0 _oc_name)
+        list(GET _oc 1 _oc_slot)
+        add_test(NAME backlog.mg_4735.${_oc_name} COMMAND mg_studio_tests test_mg4735_one_count ${_oc_slot})
+        set_tests_properties(backlog.mg_4735.${_oc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4735_one_count)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4735_one_count PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # Group 19 (studio window) journey: Check status booked, the studio killed, the song reopened (nothing sent or booked twice),
     # the Cost and tokens note, an oversized view refused (tests/gui/test_group19_studio_journey.cpp; gate tier).
     if(TEST test_group19_studio_journey)

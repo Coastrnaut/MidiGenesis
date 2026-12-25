@@ -42,6 +42,7 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
 #include "midigenesis/ai/audit.h"                    // MG-4207
@@ -234,10 +235,12 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
 // MG-833 (RP-178 F5-04/F5-05/F5-06)
-void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived) const {
+void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const {
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
-    o.budget = qt::studioChainLimits(prefs, derived);
+    // MG-4735: read here for every caller, so that none can leave the limits of the parameters page (MG-588) out.
+    const auto params = qt::ProviderParameterStore(settingsPath()).current(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+    o.budget = qt::studioChainLimits(prefs, params ? std::optional(mg::ai::budgetLimitsFrom(*params)) : std::nullopt);
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);
@@ -648,25 +651,15 @@ void MainWindow::build() {
             o.consentStore = consent_.get();
             o.consentRequest = a.request;
         }
-        applySpendSafety(o, "composer_session");  // MG-833: Provider Studio limits and prices; spend recorded in the song
-        // MG-4287: the limits count every run since the window opened. The session lets go of a run's provider before it asks for
-        // the next one, and what the run used is stored back at that moment.
-        const auto spend = o.claude ? sessionClaudeSpend_ : sessionLocalSpend_;
-        o.budgetSession = spend;
-        std::unique_lock<std::timed_mutex> turn(spend->turn);
+        applySpendSafety(o, "composer_session");  // MG-833: the person's limits and prices; spend recorded in the song
+        // MG-4287, MG-4735: the limits count every run since the window opened, resumed ones too, and the AI song flow with them.
+        o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
         auto chain = providerFactory_->build(std::move(o));
-        turn.unlock();
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
-        a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take().release(), [spend](qt::ProviderChain* used) {
-            {
-                std::lock_guard<std::timed_mutex> lock(spend->turn);
-                spend->used = used->budgetLedger();
-            }
-            delete used;
-        });
+        a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take());
         return a;
     });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.

@@ -485,11 +485,13 @@ std::string BudgetedProvider::pricingModel(const StructuredRequest& req, const S
 }
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const {
-    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_);
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_);
 }
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing, const PlanBounds& bounds) const {
-    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
+    return precheckPlanBudget(plan, rolesSharing, limits_, count_ ? count_->totals() : ledger_.totals(), prices_,
+                              !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
 }
 
 void BudgetedProvider::cancel() {
@@ -504,7 +506,11 @@ void BudgetedProvider::resetCancel() {
 
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
-    const auto& t = ledger_.totals();
+    // MG-4354: with a shared count the look and the reservation are one step, so that two providers never pass on the same rest.
+    std::unique_lock<std::mutex> lock;
+    if (count_) lock = std::unique_lock(count_->m_);
+    const BudgetTotals t = count_ ? count_->totalsLocked() : ledger_.totals();
+    const bool othersOnTheirWay = count_ && count_->reserved_.requestsSent > 0;  // MG-4735
     const PreflightEstimate est = preflightEstimate(req, prices_, model);
     const std::int64_t in = est.inputTokens;
     const std::int64_t out = est.outputTokens;
@@ -560,6 +566,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     // MG-678: one cap hit per crossed dimension for the request's call class. Once one dimension is refused the
     // attempt is refused; the remaining crossed dimensions count as refused too (the approver is not asked again).
     const std::string callClass = req.role.empty() ? std::string(kUnlabelledCallClass) : req.role;
+    if (lock.owns_lock() && !crossed.empty()) lock.unlock();  // the approver may ask a person
     for (std::size_t i = 0; i < crossed.size(); ++i) {
         const auto& o = crossed[i];
         if (!approver_ || !approver_(o)) {
@@ -567,12 +574,55 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
             const std::string dim = budgetDimensionName(o.dimension);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
-                                   "): " + o.reason + "; not approved, nothing was sent");
+                                   "): " + o.reason + (othersOnTheirWay ? "; this counts a request that is still on its way" : "") +
+                                   "; not approved, nothing was sent");
         }
         ledger_.recordCapHit(callClass, o.dimension, true);
     }
     *approved = !crossed.empty();
+    if (count_) {
+        if (!lock.owns_lock()) lock.lock();
+        BudgetTotals r;
+        r.requestsSent = 1;
+        r.inputTokens = in;
+        r.outputTokens = out;
+        if (est.cost.known) r.knownCost = est.cost.amount;
+        else r.unknownCostAttempts = 1;
+        auto& all = count_->reserved_;
+        all.requestsSent += r.requestsSent;
+        all.inputTokens += r.inputTokens;
+        all.outputTokens += r.outputTokens;
+        all.knownCost += r.knownCost;
+        all.unknownCostAttempts += r.unknownCostAttempts;
+        reservation_ = r;
+    }
     return std::nullopt;
+}
+
+BudgetTotals SpendCount::totals() const {
+    std::lock_guard lock(m_);
+    return totalsLocked();
+}
+
+BudgetTotals SpendCount::totalsLocked() const {
+    BudgetTotals t = booked_.totals();
+    t.requestsSent += reserved_.requestsSent;
+    t.inputTokens += reserved_.inputTokens;
+    t.outputTokens += reserved_.outputTokens;
+    t.knownCost += reserved_.knownCost;
+    t.unknownCostAttempts += reserved_.unknownCostAttempts;
+    return t;
+}
+
+void BudgetedProvider::releaseReservationLocked() {
+    if (!reservation_) return;
+    auto& all = count_->reserved_;
+    all.requestsSent -= reservation_->requestsSent;
+    all.inputTokens -= reservation_->inputTokens;
+    all.outputTokens -= reservation_->outputTokens;
+    all.unknownCostAttempts -= reservation_->unknownCostAttempts;
+    all.knownCost = all.requestsSent > 0 ? all.knownCost - reservation_->knownCost : 0;  // no rounding rest
+    reservation_.reset();
 }
 
 std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
@@ -622,6 +672,11 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
         a.chargedOutput = worst.outputTokens;
         a.cost = req.cachePrefix ? preflightEstimate(req, prices_, model).cost : estimateCost(worst, prices_, model);  // MG-1330
         a.cost.reason = "usage not reported; worst case charged; " + a.cost.reason;
+    }
+    if (count_) {
+        std::lock_guard lock(count_->m_);
+        releaseReservationLocked();
+        count_->booked_.record(a);
     }
     ledger_.record(std::move(a));
 }

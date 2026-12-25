@@ -147,17 +147,21 @@ public:
     ProviderStudio* providerStudio() { return providerStudio_; }  // MG-292 "Provider studio" dock
     // MG-482: the single provider factory every model request of this window goes through (tests install mocks here).
     qt::ProviderFactory& providerFactory() { return *providerFactory_; }
-    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the Provider Studio limits (the stricter of
-    // each with `derived`; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
+    // MG-833 (RP-178 F5-04/F5-05): the spend safety of a studio AI chain. Sets the person's limits (the stricter of the Provider
+    // Studio and the parameters page, MG-4735; no automatic retry) and prices, and, with a song workspace attached, binds the chain's
     // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
     // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
-    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role) const;
     // MG-4207: binds the song's provider audit (one row per exchange) and keeps each exchange's redacted, encrypted
     // transcript when the song's transcripts are on. Called by applySpendSafety; nothing for a read-only or legacy song.
     void applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
+    // MG-4735: what the AI song flow and the Composer session used together since this window opened, per way. Never reset.
+    const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
+        return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
+    }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
     const orch::RoutingTable& routingTable() const { return routing_; }
@@ -587,9 +591,9 @@ private:
     // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
     std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
     std::shared_ptr<mg::ai::BudgetSession> composeLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    // MG-4287: the same for the Composer session, over all its runs.
-    std::shared_ptr<mg::ai::BudgetSession> sessionClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    std::shared_ptr<mg::ai::BudgetSession> sessionLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
+    // MG-4287, MG-4735: the same for the Composer session, over all its runs, together with the AI song flow (spendCount()).
+    std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
+    std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
     // MG-4287: the part of applySpendSafety that enters a request in the open song's cost record (nothing without a song
     // workspace); alone for the panels that count their limits themselves.
     void enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const;
