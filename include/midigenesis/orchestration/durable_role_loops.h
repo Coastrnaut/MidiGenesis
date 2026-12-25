@@ -59,6 +59,11 @@ struct DurableRoleLoopConfig {
 // The ToolLoopRunner for RoleToolPolicy::runner. Durable failures (ws.toolloop.*) become loop failures with that code.
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg);
 
+// MG-4749: one request without tools through `runner`, so that its answer is recorded like a tool turn. A request that was
+// answered before in this run is not sent: its recorded answer is returned. `mayGoOn` as SessionConfig::mayGoOn.
+ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn);
+
 // The unfinished loops of a run (in progress or waiting for a decision), from ws::openLoops. Read-only.
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId);
 

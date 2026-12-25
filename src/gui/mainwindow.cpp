@@ -3537,12 +3537,13 @@ bool MainWindow::mayStopSessionRequest() {
         return false;
     }
     const bool paid = (session && session->paidRequestRuns()) || (action && action->paidRequestRuns());
-    if (!paid && !action) return true;
+    const bool ends = session && session->endsBeforeClose();
+    if (!paid && !action && !ends) return true;
     if (paid && !askToStopRequests()) {
         statusBar()->showMessage(tr("Not closed: an AI request is running."));
         return false;
     }
-    if (!paid || (session && !session->isRunning())) session = nullptr;  // a stand-in's run ends with the song, as before
+    if ((!paid && !ends) || (session && !session->isRunning())) session = nullptr;  // a stand-in's run ends with the song, as before
     if (!session && !action) return true;
     closesWhenRunEnds_ = true;
     auto* waiting = new QObject(this);
@@ -3563,7 +3564,7 @@ bool MainWindow::mayStopSessionRequest() {
             closesWhenRunEnds_ = false;
             statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         }, Qt::QueuedConnection);
-    if (session) session->cancel();
+    if (session) session->endForClose();
     if (action) action->cancelRequest();
     statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
     return false;

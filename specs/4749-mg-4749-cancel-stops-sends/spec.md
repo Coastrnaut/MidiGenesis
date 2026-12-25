@@ -201,6 +201,8 @@ A person opened Run controls before the run started, or has several sessions in 
   Resume interrupted run MUST use the recorded answer. A request without a recorded answer MUST wait for the person's decision.
 - **FR-017**: Opening another song MUST stop the run of the song before, and its Run controls MUST act on nothing and write nothing.
 - **FR-018**: Pause MUST record a run that was reopened as resumed, not as started a second time.
+- **FR-019**: When a song is opened again, a run that was started before and has no running task MUST be shown as "Opened again: nothing
+  runs until you resume", with Resume available, not as "Running."
 
 ### Key Entities
 

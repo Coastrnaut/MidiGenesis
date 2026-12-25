@@ -57,6 +57,8 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
+    // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
+    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&)> sendSingle;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h

@@ -153,7 +153,7 @@ public:
     };
     struct ResumeInfo {
         bool available = false;
-        QString runId, state;  // state: running (the studio closed during the run) | interrupted | done
+        QString runId, session, state;  // state: running (the studio closed during the run) | interrupted | done
         int openLoops = 0;
         std::vector<LoopDecision> decisions;  // turns whose answer was lost: the person decides before resuming
         QString reason;                       // why resuming is not offered
@@ -245,6 +245,9 @@ public:
     int unsavedAnswers() const;
     // MG-4399: a request to an AI that costs money (not a stand-in) is under way.
     bool paidRequestRuns() const;
+    // MG-4749: the studio closes. A held run, or a real one between two requests, must end and store its answers first.
+    bool endsBeforeClose() const;
+    void endForClose();
     // MG-4399: tries once to store what waits and is not stored (an offline session's changes too); true when nothing is left.
     // Sends nothing. Called after every save of the song, by Retry save, at the close and before a new session.
     bool saveUnsavedAnswers();

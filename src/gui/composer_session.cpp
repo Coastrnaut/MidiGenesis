@@ -629,9 +629,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
     const bool durable = cfg.tools && cfg.tools->runner && origin_ == QStringLiteral("plan") && durableSession_;
-    // MG-4103: every answer's proposals are stored before the next request is sent. MG-4399: with tools on too, unless the run
-    // can be resumed from its own records (`durable`).
-    if (cfg.provider && !durable)
+    // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
+    if (cfg.provider)
         cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
             return keepAnswerFromRun(role, base, answer);
         };
@@ -1288,6 +1287,16 @@ int ComposerSessionService::unsavedAnswers() const {
 
 bool ComposerSessionService::paidRequestRuns() const { return isRunning() && runGate_ && !runGate_->isMock() && runGate_->inFlight(); }
 
+bool ComposerSessionService::endsBeforeClose() const {
+    return isRunning() && runGate_ && (isPaused() || (!runGate_->isMock() && !runGate_->inFlight()));
+}
+
+void ComposerSessionService::endForClose() {
+    cancel();
+    if (!requestInFlight()) setStatus(tr("The studio closes when the run has stopped. Answers that arrived are saved."));
+    emit updated();
+}
+
 bool ComposerSessionService::saveUnsavedAnswers() {
     if (isRunning()) {
         QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);  // an answer that is on its way from the run's thread is stored now
@@ -1367,6 +1376,13 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             notStored.push_back(p.id + " (no result)");
             continue;
         }
+        if (const auto it = saved_.find(p.id); it != saved_.end() && it->second.candidateRevision && it->second.baseToken == docBase_.toStdString())
+            if (const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
+                stored.ok() && sameDraft(stored.value().envelope.score, result->project.score)) {  // MG-4749: stored before the interruption
+                runKept_.push_back(it->second);
+                ++storedNow;
+                continue;
+            }
         const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
         auto env = ws::envelopeWithScore(at->envelope, result->project.score, reason);
         if (!env.ok()) {
@@ -1613,6 +1629,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         return i;
     }
     i.runId = q(resume_->run);
+    i.session = q(resume_->session);
     i.state = q(resume_->state);
     if (resume_->state == "done") {
         i.reason = tr("the last AI run finished");

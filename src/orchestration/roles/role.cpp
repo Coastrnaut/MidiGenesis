@@ -536,7 +536,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     prov.exchange = resp.recordedExchange;  // MG-4207

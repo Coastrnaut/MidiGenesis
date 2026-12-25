@@ -7,7 +7,9 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QMessageBox>
+#include <QProcess>
 #include <QPushButton>
+#include <QSaveFile>
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -60,8 +62,9 @@ public:
         : holdAt_(holdAt), stoppable_(stoppable), text_(std::move(text)) {}
     std::atomic<int> requests{0}, toolTurns{0}, cancels{0};
     std::atomic<bool> held{false}, released{false};
+    bool paid = false;  // counts as a real model for the studio
     std::string name() const override { return "mock-counting"; }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return !paid; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
     void cancel() override { ++cancels; }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
@@ -74,7 +77,7 @@ public:
         }
         ai::StructuredResponse r;
         r.ok = true;
-        r.isMock = true;
+        r.isMock = !paid;
         r.providerName = name();
         r.usage = {10, 5, 0, 0, true};
         bool asked = false;
@@ -138,12 +141,13 @@ private:
 
 // The studio window over one song folder.
 struct Studio {
-    QTemporaryDir& d;
+    QDir d;
     QString song;
     std::unique_ptr<MainWindow> w;
     std::shared_ptr<CountingMock> mock;
 
-    Studio(QTemporaryDir& dir, const QString& folder = QStringLiteral("song.mgworkspace")) : d(dir), song(dir.filePath(folder)) { open(); }
+    explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
+    explicit Studio(const QString& folder) : d(folder), song(d.filePath("song.mgworkspace")) { open(); }
     ~Studio() { close(); }
     void open() {
         MainWindow::Options o;
@@ -195,6 +199,12 @@ struct Studio {
         const ws::TaskId task = mgtest::taskId(sessions, sid, "form@song");
         run()->setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
     }
+    void useMixedRoles() {
+        std::set<std::string> single;
+        const auto roles = orch::aiSongSessionRoles();
+        for (std::size_t i = 0; i < roles.size(); i += 2) single.insert(roles[i]);
+        run()->setRoleToolsDisabled([single] { return single; });
+    }
     ws::SessionStatus stored(const ws::SessionId& sid) const {
         return std::move(store().store().read()).take()->session(sid).value()->status;
     }
@@ -224,6 +234,28 @@ QString pressCancel(SessionControlsBar* bar) {
 #define SAYS_NOT(bar, words) QVERIFY2(!(bar)->statusText().contains(QStringLiteral(words)), qPrintable((bar)->statusText()))
 #define ENDS(s) QTRY_VERIFY_WITH_TIMEOUT(!(s).run()->isRunning(), 60000)
 
+// Every second role uses no tools, so the run sends single requests and tool turns.
+bool startMixedRun(Studio& s, std::shared_ptr<CountingMock> m, const ws::SessionId& sid) {
+    s.useMixedRoles();
+    return s.start(std::move(m), sid, true);
+}
+
+// Holds the third request, pauses, lets its answer arrive, and writes the session's id to `ready`.
+void pauseAfterTheThirdAnswer(Studio& s, const QString& ready) {
+    const auto sid = s.newSession();
+    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(3), *sid) && s.holding());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    button(bar, "sessionPause")->click();
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+    QCOMPARE(s.mock->requests.load(), 3);
+    QSaveFile f(ready);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(QByteArray::fromStdString(sid->str()));
+    QVERIFY(f.commit());
+}
+
 }  // namespace
 
 class TestRunControlsStopSends : public QObject {
@@ -240,6 +272,11 @@ private slots:
     void resumeAfterAnEdit_data();
     void resumeAfterAnEdit();
     void saveAndClose();
+    void saveAndCloseDuringAPaidRequest();
+    void noAnswerIsPaidTwice_data();
+    void noAnswerIsPaidTwice();
+    void childPausesThenWaits();
+    void openedAgain();
     void pausedRunAfterARestart();
     void tabBuiltBefore_data();
     void tabBuiltBefore();
@@ -484,9 +521,10 @@ void TestRunControlsStopSends::saveAndClose() {
     button(bar, "sessionSaveClose")->click();
     SAYS(bar, "Saved. The studio closes now.");
     QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
-    s.w.reset();  // ends the run
+    QVERIFY(!s.run()->isRunning());  // the window waited for the end of the run
+    s.w.reset();
     QCOMPARE(s.mock->requests.load(), 1);
-    QVERIFY(s.mock->cancels.load() <= 1);
+    QCOMPARE(s.mock->cancels.load(), 1);
     s.open();
     bar = s.controls();
     QVERIFY(bar && bar->lastState());
@@ -494,6 +532,128 @@ void TestRunControlsStopSends::saveAndClose() {
     QVERIFY(button(bar, "sessionResume")->isEnabled());
     QTest::qWait(300);
     QVERIFY(!s.run()->isRunning());  // nothing goes on by itself
+}
+
+// A model that costs money: the studio asks before it stops the request. The person keeps the window open.
+void TestRunControlsStopSends::saveAndCloseDuringAPaidRequest() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    auto model = std::make_shared<CountingMock>(1);
+    model->paid = true;
+    QVERIFY(sid && s.start(model, sid) && s.holding());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    {
+        Presser keep(QStringLiteral("Keep the window open"));
+        button(bar, "sessionSaveClose")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(keep.asked.size(), 1, 20000);
+    }
+    QVERIFY(s.w->isVisible());
+    SAYS(bar, "Saved, but the studio stayed open. The run is paused; Resume goes on.");
+    model->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+    QTest::qWait(1500);
+    QCOMPARE(model->requests.load(), 1);
+    QCOMPARE(model->cancels.load(), 0);
+    {
+        Presser none(QStringLiteral("Keep the window open"));
+        button(bar, "sessionSaveClose")->click();  // nothing is under way: no question
+        QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
+        QCOMPARE(none.asked.size(), 0);
+    }
+    QCOMPARE(model->requests.load(), 1);
+}
+
+void TestRunControlsStopSends::noAnswerIsPaidTwice_data() {
+    QTest::addColumn<bool>("killed");
+    QTest::newRow("the studio was closed") << false;
+    QTest::newRow("the program was ended by force") << true;
+}
+
+// Paused after the third answer, then closed or killed. The resumed run asks only for what was not answered.
+void TestRunControlsStopSends::noAnswerIsPaidTwice() {
+    QFETCH(bool, killed);
+    int whole = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        const auto sid = s.newSession();
+        QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(), *sid));
+        ENDS(s);
+        whole = s.mock->requests.load();
+        QVERIFY(whole > 3 && s.mock->toolTurns.load() > 0 && s.mock->toolTurns.load() < whole);
+    }
+    QTemporaryDir d;
+    const QString ready = d.filePath("paused.txt");
+    if (killed) {
+        QProcess child;
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.insert(QStringLiteral("MG_4749_CHILD_DIR"), d.path());
+        child.setProcessEnvironment(env);
+        child.setProcessChannelMode(QProcess::ForwardedChannels);
+        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_run_controls_stop_sends"), QStringLiteral("childPausesThenWaits")});
+        QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(ready) || child.state() == QProcess::NotRunning, 120000);
+        QVERIFY(QFile::exists(ready));
+        child.kill();  // no save, no close, no destructor
+        QVERIFY(child.waitForFinished(30000));
+    } else {
+        Studio s(d);
+        pauseAfterTheThirdAnswer(s, ready);
+        if (QTest::currentTestFailed()) return;
+        button(s.controls(), "sessionSaveClose")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
+        QCOMPARE(s.mock->requests.load(), 3);
+    }
+    QFile f(ready);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const auto sid = ws::SessionId::parse(f.readAll().toStdString());
+    QVERIFY(sid.ok());
+    Studio s(d);
+    s.useOneTask(sid.value());
+    s.useMixedRoles();
+    QTest::qWait(300);
+    QVERIFY(!s.run()->isRunning());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    bar->setResumeChooser([](ResumeChoiceDialog&) { return true; });
+    button(bar, "sessionResume")->click();
+    SAYS(bar, "No AI request is sent yet: choose Resume interrupted run in the Session tab.");
+    const auto info = s.run()->resumeInfo();
+    QVERIFY2(info.available && info.decisions.empty(), qPrintable(info.reason));
+    s.mock = std::make_shared<CountingMock>();
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QCOMPARE(3 + s.mock->requests.load(), whole);
+}
+
+void TestRunControlsStopSends::childPausesThenWaits() {
+    const QString folder = qEnvironmentVariable("MG_4749_CHILD_DIR");
+    if (folder.isEmpty()) QSKIP("started only by noAnswerIsPaidTwice");
+    Studio s(folder);
+    pauseAfterTheThirdAnswer(s, QDir(folder).filePath("paused.txt"));
+    if (QTest::currentTestFailed()) return;
+    QTest::qWait(120000);
+    QFAIL("the child studio was not killed");
+}
+
+// The run was started before the song was closed, and no task of it is running.
+void TestRunControlsStopSends::openedAgain() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(sid && bar && button(bar, "sessionStart")->isEnabled());
+    button(bar, "sessionStart")->click();
+    SAYS(bar, "Running.");
+    s.close();
+    s.open();
+    bar = s.controls();
+    QVERIFY(bar);
+    SAYS(bar, "Opened again: nothing runs until you resume.");
+    QVERIFY(button(bar, "sessionResume")->isEnabled());
+    QVERIFY(s.stored(*sid) == ws::SessionStatus::Active);
 }
 
 // Paused inside a tool loop, saved and closed, opened again: the run goes on over its records and sends no answered turn again.
@@ -513,7 +673,7 @@ void TestRunControlsStopSends::pausedRunAfterARestart() {
     button(bar, "sessionSaveClose")->click();
     QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
     s.w.reset();
-    const int before = s.mock->toolTurns.load();
+    const int before = s.mock->requests.load();
     QCOMPARE(before, 1);
 
     s.open();
@@ -535,8 +695,8 @@ void TestRunControlsStopSends::pausedRunAfterARestart() {
         QCOMPARE(l.value().deliveredSends, l.value().turnsAnswered);  // no answered turn was sent twice
         recorded += l.value().deliveredSends;
     }
-    QVERIFY(s.mock->toolTurns.load() > 0);
-    QCOMPARE(before + s.mock->toolTurns.load(), recorded);
+    QVERIFY(s.mock->requests.load() > 0);
+    QCOMPARE(before + s.mock->requests.load(), recorded);
 }
 
 void TestRunControlsStopSends::tabBuiltBefore_data() {

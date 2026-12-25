@@ -255,7 +255,7 @@ bool SessionControlsBar::resumeRun() {
 
 bool SessionControlsBar::cancelRun() {
     const QString run = run_->runId();
-    if (confirm_ && !confirm_(tr("Cancel %1, which is working now? Finished results and candidates are kept; unfinished tasks are cancelled.")
+    if (confirm_ && !confirm_(tr("Cancel %1, which is working now? Finished results and candidates are kept. Answers of a role that is not finished are lost, and this run can't be resumed.")
                                   .arg(run_->runName())))
         return false;
     if (leftSong()) return false;
@@ -363,7 +363,10 @@ bool SessionControlsBar::resume() {
             return false;
         }
     }
-    return finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."));
+    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."))) return false;
+    if (run_ && run_->resumeInfo().available && run_->resumeInfo().session == QString::fromStdString(session_->str()))  // MG-4749
+        setStatus(statusText() + QLatin1Char(' ') + tr("No AI request is sent yet: choose Resume interrupted run in the Session tab."));
+    return true;
 }
 
 bool SessionControlsBar::cancel() {
@@ -401,6 +404,10 @@ void SessionControlsBar::closeRefused() {
     QString text = tr("Saved, but the studio stayed open.");
     if ((runGoing() && run_->isPaused()) || (state_ && state_->status == mg::ws::SessionStatus::Paused)) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
     setStatus(text);
+}
+
+void SessionControlsBar::openedAgain() {
+    if (session_ && !runGoing() && state_ && state_->started && state_->count(mg::orch::TaskState::Running) == 0) (void)reopen();
 }
 
 bool SessionControlsBar::reopen() {

@@ -64,6 +64,8 @@ public:
     bool resume();
     bool cancel();
     bool saveAndClose();
+    // MG-4749: the song was opened again. A run that was started before and has no running task is shown as waiting for Resume.
+    void openedAgain();
     void closeRefused();  // MG-4405: the window that closeRequested asked to close stayed open
     bool promote();
 

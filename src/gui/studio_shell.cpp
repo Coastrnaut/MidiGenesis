@@ -1463,6 +1463,7 @@ void StudioShell::consolidateDocks() {
                             if (!*here) b->refresh();
                         });
                         b->setRun(composerService, [here, same] { return *here && same(); });
+                        b->openedAgain();  // the tab is built once per opened song
                         // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
                         b->setResumeItemsSource([&s](const ws::SessionId& sid) {
                             auto view = s.sessions.load(sid);
@@ -1470,7 +1471,7 @@ void StudioShell::consolidateDocks() {
                         });
                         // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
                         connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
-                            if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press
+                            if (w_->isVisible() && !w_->close() && bar && !w_->closesWhenRunEnds()) bar->closeRefused();  // not visible: a second press
                         }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).

@@ -2235,7 +2235,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "save_and_close;saveAndClose" "paused_after_restart;pausedRunAfterARestart" "tab_built_before;tabBuiltBefore"
                 "run_without_session;runWithoutASession" "cancel_not_stored;cancelNotStored" "other_song;otherSong"
                 "no_plan_repair_after_cancel;noPlanRepairAfterCancel" "pause_while_another_request_runs;pauseWhileAnotherRequestRuns"
-                "resume_after_an_edit;resumeAfterAnEdit")
+                "resume_after_an_edit;resumeAfterAnEdit" "save_and_close_paid;saveAndCloseDuringAPaidRequest"
+                "no_answer_paid_twice;noAnswerIsPaidTwice" "opened_again;openedAgain")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})

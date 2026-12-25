@@ -124,6 +124,7 @@ public:
     GeneratorBrowserPanel* generatorBrowser() { return generators_; }  // MG-256 "Generators" dock
 
     ComposerSessionPanel* composerSession() { return session_; }  // MG-221 "Composer session" dock
+    bool closesWhenRunEnds() const { return closesWhenRunEnds_; }  // the window waits for an AI run to end, then closes
     // MG-512: the studio's single transport (song, instrument preview and candidate audition share it).
     qt::TransportService* transport() { return transport_; }
     qt::PreviewPlayer* player() { return transport_->player(); }
