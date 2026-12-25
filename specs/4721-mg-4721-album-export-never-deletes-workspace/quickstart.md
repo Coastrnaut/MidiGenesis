@@ -16,7 +16,8 @@ and requires them equal):
 | ALB-051 | pre-existing `<out>.mgold/marker.txt` and `<out>.mgtmp0/marker.txt`, overwrite export | ok, markers unchanged, target = album files only |
 | ALB-052 | after ALB-051, no `<out>.mgtmp-*` or `<out>.mgold-*` left | none left |
 | ALB-053 | `export --out <parent of DIR>/x.mid` is still allowed (a file beside DIR is not "holding" it) | ok |
-| ALB-054 | `export --out <parent of DIR>` (a folder holding DIR) with `--overwrite` | refused `ws.cli.inside_workspace`, unchanged |
+| ALB-054 | a copy of the workspace inside a folder named `holder.mid`; `export DIR --out <holder.mid> --overwrite` (the `.mid` name passes the format check at ws_cli.cpp:729-734, so the containment check is reached) | refused `ws.cli.inside_workspace`, unchanged |
+| ALB-055 | Windows only (printed skip elsewhere): overwrite export while the test holds a file open inside the old target, so setting it aside fails | refused `ws.cli.io` "...nothing was changed"; old target files, `<out>.mgold/marker.txt` and the workspace unchanged; no `<out>.mgtmp-*` left |
 
 `listen.cli_packet`: `<K>/staging/marker.txt` planted before the first successful build keeps its SHA-256; the packet's
 manifest equals the run without the marker.

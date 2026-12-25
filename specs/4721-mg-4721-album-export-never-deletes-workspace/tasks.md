@@ -29,7 +29,7 @@ current code before the fix.
 - [ ] T006 [US1] Add ALB-047 (`album export DIR --out <parent of DIR> --overwrite`: refused `ws.cli.inside_workspace`, file list and hashes under the parent unchanged) in tests/scripts/album_cli_check.cpp; run it against a copy of the workspace placed in its own parent folder under the test's work folder
 - [ ] T007 [US1] Add ALB-048 (link or junction to the parent of DIR; skipped with a printed reason when links cannot be made) in tests/scripts/album_cli_check.cpp
 - [ ] T008 [US1] Add ALB-049 and ALB-050 (DIR and its parent with other letter case; on a case-ignoring drive refused and unchanged; on a case-sensitive drive print the rule checked and require nothing changed) in tests/scripts/album_cli_check.cpp
-- [ ] T009 [US1] Add ALB-053 (`export DIR --out <parent of DIR>/x.mid` still writes the file) and ALB-054 (`export DIR --out <parent of DIR> --overwrite` refused `ws.cli.inside_workspace`, unchanged) in tests/scripts/album_cli_check.cpp
+- [ ] T009 [US1] Add ALB-053 (`export DIR --out <parent of DIR>/x.mid` still writes the file) and ALB-054 (a workspace copy inside a folder named `holder.mid`; `export DIR --out <holder.mid> --overwrite` refused `ws.cli.inside_workspace`, unchanged; the `.mid` name is needed because an extensionless target is refused as `ws.cli.usage` first, ws_cli.cpp:729-734) in tests/scripts/album_cli_check.cpp
 - [ ] T010 [US1] Build and run `workspace.album_cli`; record in the converge notes that ALB-047 (and ALB-054) fail on the unfixed code (expected: the parent is accepted)
 
 ### Implementation
@@ -46,12 +46,13 @@ current code before the fix.
 ### Tests (write first)
 
 - [ ] T014 [US2] Add ALB-051 (plant `<out>.mgold/marker.txt` and `<out>.mgtmp0/marker.txt`, overwrite export: ok, markers unchanged, target holds exactly the album files) and ALB-052 (no `<out>.mgtmp-*` or `<out>.mgold-*` left) in tests/scripts/album_cli_check.cpp; record that ALB-051 fails on the unfixed code
+- [ ] T014a [US2] Add ALB-055 (Windows only, printed skip elsewhere): hold a file open inside the old target during an overwrite export so setting it aside fails; require `ws.cli.io` with "nothing was changed", the old target's files and `<out>.mgold/marker.txt` unchanged, the workspace unchanged and no `<out>.mgtmp-*` left (spec US2 scenario 2, FR-005) in tests/scripts/album_cli_check.cpp
 
 ### Implementation
 
 - [ ] T015 [US2] Rewrite the replace in src/cli_ws/ws_cli.cpp (2257-2288) per contracts/album-export-target.md: temporary folder `<T>.mgtmp-<16 hex>` claimed with `fs::create_directory` (up to 8 tries, then `ws.cli.io` "no free name..." owner wording), set-aside `<T>.mgold-<16 hex>` checked absent before the rename, never remove a folder that existed before the run
 - [ ] T016 [US2] Implement the failure paths in src/cli_ws/ws_cli.cpp: failure moving into place renames the set-aside folder back and removes only the temporary folder; if the rename back fails nothing is removed and the owner-wording message names both folders; failure of the final removal returns 0 with the stderr notice and JSON `old_folder_kept`
-- [ ] T017 [US2] Run `workspace.album_cli`: ALB-021..ALB-029 and ALB-051, ALB-052 pass; the album bundle bytes are unchanged (ALB-023..ALB-025)
+- [ ] T017 [US2] Run `workspace.album_cli`: ALB-021..ALB-029 and ALB-051, ALB-052, ALB-055 pass; the album bundle bytes are unchanged (ALB-023..ALB-025)
 
 ## Phase 5: User Story 3 - A listening key build keeps a person's staging folder (P2)
 
