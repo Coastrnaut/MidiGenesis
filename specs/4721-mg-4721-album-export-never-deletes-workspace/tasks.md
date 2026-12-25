@@ -101,3 +101,9 @@ the listen staging loss. Commit after each phase.
   ALB-048/055/058 ran, ALB-057 printed its Windows skip).
 - T012, T017, T019, T023 "fails on the unfixed code": shown with the plants above rather than a separate build of the
   unfixed tree (each plant restores one piece of the old behaviour); ALB-057's red needs a Linux or macOS run.
+
+## Phase 7: Convergence
+
+- [ ] T029 Run `workspace.album_cli` on Linux and macOS so ALB-057 runs (green on the fix, red with plant p7-kept-old-copy-hidden.patch) per FR-009 (e), SC-005 (partial)
+- [ ] T030 Review the "no free name" (8 tries, temporary and set-aside names) and "old folder could not be put back" paths of the album export in src/cli_ws/ws_cli.cpp against contracts/album-export-target.md and record the result in converge.md per FR-004, FR-005 (partial)
+- [ ] T031 Keep the set-aside old copy whole when it cannot be removed in full (check every folder and file below it before the final removal), so the kept folder holds 100% of the old target's files, in src/cli_ws/ws_cli.cpp per SC-005, FR-005 (partial: `remove_all` deletes what it can before it fails, so ALB-057 would see a part of the old copy)

@@ -695,6 +695,21 @@ bool isLinkOrJunction(const fs::path& p) {
     return !ec && mg::platform::isLinkOrReparsePoint(st);
 }
 
+// MG-4721 SC-005: true when every folder and file at and below `root` may be changed by its owner (links are not
+// followed), so a removal is expected to take all of it. When not, the set-aside old copy is kept whole and named
+// rather than removed in part. Never throws.
+bool looksRemovable(const fs::path& root) {
+    std::error_code ec;
+    const auto writable = [&ec](const fs::path& p) {
+        const fs::file_status st = fs::symlink_status(p, ec);
+        return !ec && (st.permissions() & fs::perms::owner_write) != fs::perms::none;
+    };
+    if (!writable(root)) return false;
+    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec))
+        if (!writable(it->path())) return false;
+    return !ec;
+}
+
 // MG-4721: 16 lower-case hex digits for a run-owned folder name.
 std::string randomHex16() {
     std::random_device rd;
@@ -2326,7 +2341,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     std::string oldKept;  // MG-4721 FR-005: a set-aside copy that could not be removed is named, never hidden
     if (!old.empty()) {
-        removeTree(old);
+        if (looksRemovable(old)) removeTree(old);  // else kept whole (SC-005): a partial removal would lose part of it
         std::error_code probe;
         if (fs::symlink_status(old, probe).type() != fs::file_type::not_found) oldKept = pathToUtf8(old);
     }
