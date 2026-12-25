@@ -22,6 +22,23 @@ Stored keys are found by a name, here called the target. The real targets are `M
 key), `MidiGenesis/claude-api-key/ring/<label>` (key ring) and `MidiGenesis/compatible-token/<host>:<port>` (the token of
 a local or compatible server). Tests that use the platform's store on purpose name targets below `MidiGenesis/test/`.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No one was asked; each answer is a documented default that can be changed later.
+
+- Q: Some tests use names such as `MidiGenesis/test-mg172-<random>` with the real store. Do they count as test targets? → A: No.
+  One narrow rule is easier to check: only names below `MidiGenesis/test/`. The one test that used the other form with the real
+  store is renamed. Names of that form in stores that live only in a test's memory are not affected (FR-002, FR-010).
+- Q: Does a refused read write a log line? → A: No. Many windows look for a key when they open, and FR-003 asks for the same
+  behaviour as an empty store. A refused write or delete returns its code to the caller, which shows or reports it (FR-003, FR-004).
+- Q: Which answer comes first when the key is malformed and the target is real? → A: The answer about the key's shape, as before.
+  Neither answer reaches the operating system (Edge Cases).
+- Q: Does the rule also apply when a test puts an in-memory stand-in behind one of the three platform stores? → A: Yes; the rule
+  belongs to the store, not to what is behind it. That is what lets a stand-in prove it. Tests with such a stand-in use a test
+  target (FR-009, FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person's keys are safe while tests run (Priority: P1)
@@ -92,10 +109,12 @@ answers, codes and messages as before.
 ### Functional Requirements
 
 - **FR-001**: With `MG_NO_LIVE_CALLS` exactly `1`, the Windows, macOS and Linux credential stores MUST refuse to read, write
-  or delete any target that is not a test target, before any call to the operating system.
+  or delete any target that is not a test target, before any call to the operating system. The rule holds whatever is behind
+  the store.
 - **FR-002**: A test target MUST be exactly: a name that starts with `MidiGenesis/test/` (this spelling and case) and has at
   least one more character. No real target name (Claude key, key ring, server token) may match.
 - **FR-003**: A refused read MUST give the same answer as "nothing is stored", so a window opens as it does for a new person.
+  No log line is written for it.
 - **FR-004**: A refused write or delete MUST fail with the code `cred.live_refused` and a message that names the variable and
   says that nothing was changed. The message MUST NOT contain the key.
 - **FR-005**: The command-line key ring MUST follow FR-001 to FR-004 for every label of its real ring.
