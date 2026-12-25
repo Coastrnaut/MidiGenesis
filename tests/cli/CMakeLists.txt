@@ -994,6 +994,16 @@ add_test(NAME cli.locks_before_saving_writers COMMAND mg_core_tests locks_before
     "${PROJECT_SOURCE_DIR}/src/cli" "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_writers.tsv")
 set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands cli.locks_before_saving_writers PROPERTIES
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
+# MG-3060: the lock check names the channel (locked track settings list, entering locked bars, planted cases).
+mg_test_program(mg_core_tests channel_lock_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/channel_lock_check.cpp")
+target_link_libraries(channel_lock_check PRIVATE mg_core)
+mg_apply_flags(channel_lock_check)
+add_test(NAME backlog.mg_3060.ac01_locked_track_channel_flagged COMMAND mg_core_tests channel_lock_check locked)
+add_test(NAME backlog.mg_3060.ac01_channel_entering_locked_bars_flagged COMMAND mg_core_tests channel_lock_check entering)
+add_test(NAME backlog.mg_3060.ac01_planted_channel_blind_check_rejected COMMAND mg_core_tests channel_lock_check planted)
+set_tests_properties(backlog.mg_3060.ac01_locked_track_channel_flagged PROPERTIES PASS_REGULAR_EXPRESSION "channel_lock_check: OK locked" TIMEOUT 300)
+set_tests_properties(backlog.mg_3060.ac01_channel_entering_locked_bars_flagged PROPERTIES PASS_REGULAR_EXPRESSION "channel_lock_check: OK entering" TIMEOUT 300)
+set_tests_properties(backlog.mg_3060.ac01_planted_channel_blind_check_rejected PROPERTIES PASS_REGULAR_EXPRESSION "channel_lock_check: OK planted" TIMEOUT 300)
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
