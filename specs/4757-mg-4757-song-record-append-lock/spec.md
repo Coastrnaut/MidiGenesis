@@ -1,0 +1,106 @@
+# Feature Specification: Two writers never break a song record
+
+**Feature Branch**: `feat/mg-4757-4760-record-safety`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: User description: "MG-4757: two programs that add an entry to the same song record or run decision log at once both succeed and the log stays valid; a failed append leaves the log as it was; a lock that can't be had within a short time is refused clearly; a crashed holder never blocks; normal bytes identical; a broken record is never repaired." Source: finding 6 of the research sweep of 2026-12-25, confirmed by the lead in the code.
+
+## User Scenarios & Testing *(mandatory)*
+
+A song record holds one line per event (a send, a reply, a listening note and so on). A run folder holds a decision log of the same form. Each line carries a number and
+the hash of the line before it, so a changed or missing line is noticed. Today two programs that add a line at the same moment both report success, but both lines
+carry the same number. From then on the log is broken, and every later line is refused.
+
+### User Story 1 - Two programs add an entry at the same time (Priority: P1)
+
+A person writes a listening note in the Factory panel while a command in a terminal adds an event to the same song. Both entries are kept, in one order, and the record checks clean.
+
+**Why this priority**: today the record is unusable afterwards, although both programs said that it worked.
+
+**Independent Test**: let a second program add an entry between the moment the first one has read the log and the moment it writes.
+
+**Acceptance Scenarios**:
+
+1. **Given** a clean song record, **When** a second entry is added after the first program has read the log and before it writes, **Then** both succeed, both lines are in the log with different numbers, and the record checks clean.
+2. **Given** a clean song record, **When** two programs each add many entries at the same time, **Then** every entry that was reported as added is in the log once and the record checks clean.
+3. **Given** a run folder, **When** two decisions are recorded at the same time, **Then** both are in the decision log and it checks clean.
+
+---
+
+### User Story 2 - A write that fails halfway changes nothing (Priority: P1)
+
+The disk fills up while an entry is being written. The person sees that the entry was not added. After making room, the next entry is added normally.
+
+**Why this priority**: today half a line stays in the log and every later entry is refused.
+
+**Independent Test**: make the write fail after half of the line.
+
+**Acceptance Scenarios**:
+
+1. **Given** a log with entries, **When** the write of a new entry fails halfway, **Then** an error is reported, the log is byte for byte as before, and the next entry is added and the record checks clean.
+2. **Given** no log yet, **When** the first entry fails halfway, **Then** no log file is left behind.
+3. **Given** the unfinished part can't be removed either, **When** the error is reported, **Then** it says that an unfinished line is still in the file and names the file.
+
+---
+
+### User Story 3 - A record in use is refused clearly (Priority: P2)
+
+Another program holds the record for longer than a few seconds. The person gets a message that the record is in use and that nothing was written, instead of a program that hangs.
+
+**Why this priority**: it is rare, but without a limit it would look like a frozen window.
+
+**Independent Test**: hold the record in another program and add an entry.
+
+**Acceptance Scenarios**:
+
+1. **Given** another program holds the record, **When** an entry is added, **Then** it is refused after the wait limit with the code `factory.record_busy`, and the log is unchanged.
+2. **Given** the program that held the record was killed, **When** an entry is added, **Then** it is added; nobody has to remove anything by hand.
+
+### Edge Cases
+
+- The same folder is named in two ways (relative and absolute, or other letter case): both names count as one record.
+- A program that does not know this rule (an older version) adds a line in between: the new entry is refused with `factory.record_busy` when the file has another length than was read; a line of another program is never cut off.
+- The record was broken before: as today, nothing is appended and nothing is changed.
+- Two programs write the header of the same new song at once: one succeeds, the other gets `factory.record_exists`; the header of the first is unchanged.
+- The run folder does not exist yet when the first decision is recorded: it is made, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Adding an entry to a song record or a run decision log MUST read the log, work out the number and the previous hash, and write the line without any other entry being added in between by this version of the program on the same computer and in the same user session.
+- **FR-002**: While another program is adding an entry, the program MUST wait for it, at most 5 seconds. After that it MUST refuse with `factory.record_busy`, say that nothing was written, and change nothing.
+- **FR-003**: A program that ended or crashed while adding an entry MUST NOT keep others waiting.
+- **FR-004**: When the log's length just before the write differs from what was read, the program MUST refuse with `factory.record_busy` and change nothing.
+- **FR-005**: When writing a line fails, the program MUST report the failure and put the log back to its earlier length; a log that did not exist MUST be gone again. It MUST remove only its own unfinished line.
+- **FR-006**: When the unfinished line can't be removed, the message MUST say so and name the file.
+- **FR-007**: The bytes of a line that is added normally MUST be the same as before this feature. Existing logs and their hashes stay valid.
+- **FR-008**: A log that is already broken MUST NOT be changed or repaired; the refusal stays as it is.
+- **FR-009**: A header MUST be written only when no header is there at the moment it gets its name; an existing header is never replaced.
+- **FR-010**: The rule MUST hold for every place of the program that adds an entry: the commands and the Factory panel.
+
+### Key Entities
+
+- **Song record**: the header file and the event log in a song folder.
+- **Run decision log**: the decision lines of a run folder.
+- **Record lock**: the right to add an entry to one log; one holder at a time; ends with its holder.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With two programs adding 100 entries each to one record at the same time, all 200 are in the log and the record has 0 problems.
+- **SC-002**: After a write that failed halfway, the log is byte for byte the same as before, and the next entry succeeds.
+- **SC-003**: A record that stays in use is refused within 6 seconds.
+- **SC-004**: A log made with fixed times has exactly the bytes that the program wrote before this feature.
+
+## Assumptions
+
+- All programs run on one computer in one user session, as today. Two computers that share a folder, and two sessions, are not kept apart by the lock; FR-004 catches most of these cases.
+- Wait limit: 5 seconds. An entry normally takes far less than that.
+- Repairing logs that were broken earlier is out of scope. What a person can do about one goes to the owner as a proposal, not into the program.
+- Reading a record (check, show) doesn't need the lock; a reader may see the log just before or after an entry.
+- No connection, provider or secret is involved.
