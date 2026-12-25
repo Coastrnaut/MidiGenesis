@@ -17,6 +17,16 @@ Two things go wrong today:
 1. The studio looks at the record, decides that a send is still free, and books it in a separate step. Two windows can both see the last free send and both take it. The limit is then passed.
 2. If the computer stops while a line is being written, half a line stays at the end. From then on the studio refuses every proof send, in every project, for good. It doesn't say what is wrong or what to do.
 
+## Clarifications
+
+### Session 2026-12-25
+
+The build agent took the recommended answer for each question, as a default that can be changed.
+
+- Q: In which proof's share does a cut-off line count when its proof letter can still be read? → A: In every share. Half a line proves nothing, and this is the highest value it can stand for.
+- Q: Does a cut-off line keep counting once later lines follow it? → A: Yes, always. It never becomes free, and it never blocks.
+- Q: May the studio offer to repair or replace a damaged record? → A: No. It names the file and the line and says that the person can put back a whole copy or turn the proof run off.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two windows can't both take the last send (Priority: P1)
