@@ -3,7 +3,10 @@
 // secrets) has been applied to the whole name, so no fragment of a protected word is sent; a reply naming the sent form
 // leads back to the track; names that are not cut, and cut names in which the policy replaces nothing, send today's bytes;
 // a safe form equal to another track's name gets the next " #<n>" ending. Requests go through SongScopedProvider and
-// PrivacyFilteredProvider to a recording provider. Every planted name is invented for this test. No network, no Qt.
+// PrivacyFilteredProvider to a recording provider. J4717: fragments are counted with words split at every byte that is not a
+// letter or a digit ('_' included) and by a substring search of each sent or safe form; every plant keeps 3+ letters of the
+// protected word under today's cut, so it fails with the fix removed. FR-012: a personal term joined with '_' is replaced.
+// Every planted name is invented for this test. No network, no Qt.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -61,13 +64,13 @@ std::string wire(const StructuredRequest& r) {
     return bytes;
 }
 
-bool wordByte(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+bool wordByte(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 std::string lower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return s;
 }
-// Whole words (bounded by bytes that are not letters, digits or '_'), case-insensitive, that are a prefix of 3 or more
-// characters of `term`, raw or JSON-escaped.
+// Whole words (bounded by bytes that are not letters or digits, so '_' splits words), case-insensitive, that are a prefix of
+// 3 or more characters of `term`, raw or JSON-escaped.
 std::vector<std::string> fragments(const std::string& bytes, const std::string& term) {
     std::vector<std::string> found;
     const std::string hay = lower(bytes);
@@ -83,6 +86,14 @@ std::vector<std::string> fragments(const std::string& bytes, const std::string& 
             }
     }
     return found;
+}
+
+// Check (2): any prefix of 3 or more characters of `term` anywhere in a name-derived field (a sent or safe form).
+bool carriesPrefix(const std::string& field, const std::string& term) {
+    const std::string hay = lower(field);
+    for (std::size_t k = 3; k <= term.size(); ++k)
+        if (hay.find(lower(term.substr(0, k))) != std::string::npos) return true;
+    return false;
 }
 
 Track track(const std::string& name, StableId id, TrackRole role) {
@@ -157,21 +168,22 @@ MG_TEST_MAIN(mg4717_shared_name_cut_check) {
     policy.personalTerms = {term};
     policy.secrets = {secret};
 
-    // (a) a 70-byte name with the term across the cut. The cut of a sent name is at 64 bytes less its " #<id>" ending (61 for
-    // " #7"), so the term starts at byte 56: the old cut leaves "Rosal". (b) a listed secret across the cut. The same term at
-    // byte 60 leaves 1 letter and is planted as well.
+    // (a) 70-byte names with the term across the cut. The cut of a sent name is at 64 bytes less its " #<id>" ending (61 for
+    // " #7"), so a term at byte 56 keeps "Rosal" under today's cut and one at byte 58 keeps "Ros". (b) a listed secret across
+    // the cut (it starts at byte 56, the cut keeps 5 of its bytes).
     const std::string termName = std::string(55, 'a') + " " + term + " " + std::string(5, 'z');
-    const std::string termAt60 = std::string(59, 'm') + " " + term + " q";
-    const std::string secretName = std::string(45, 'b') + " " + secret + " cc";
+    const std::string termAt58 = std::string(57, 'm') + " " + term + " qqq";
+    const std::string secretName = std::string(55, 'b') + " " + secret + " cc";
     check(termName.size() == 70 && termName.find(term) == 56, "planted term name: 70 bytes, term at byte 56");
-    check(termAt60.size() == 70 && termAt60.find(term) == 60, "planted term name: 70 bytes, term at byte 60");
-    check(secretName.find(secret) < 64 && secretName.find(secret) + secret.size() > 64, "planted secret crosses byte 64");
-    const Composition song = songOf({track(termName, 7, TrackRole::Lead), track(secretName, 8, TrackRole::Bass), track(termAt60, 9, TrackRole::Pad),
+    check(termAt58.size() == 70 && termAt58.find(term) == 58, "planted term name: 70 bytes, term at byte 58");
+    check(secretName.find(secret) == 56 && secretName.find(secret) + secret.size() > 61, "planted secret crosses the cut at 61 bytes");
+    const Composition song = songOf({track(termName, 7, TrackRole::Lead), track(secretName, 8, TrackRole::Bass), track(termAt58, 9, TrackRole::Pad),
                                      track("Piano", 10, TrackRole::Piano)});
     const SentTrackNames names(song);
-    // the default sent forms do carry the fragments (what this feature closes)
-    check(!fragments(names.at(0), term).empty(), "the default sent form of (a) carries a fragment of the term");
-    check(!fragments(names.at(1), secret).empty(), "the default sent form of (b) carries a fragment of the secret");
+    // the default sent forms do carry the fragments (what this feature closes): each plant keeps 3+ letters under today's cut
+    check(!fragments(names.at(0), term).empty(), "the default sent form of (a) at byte 56 carries a fragment of the term: " + names.at(0));
+    check(!fragments(names.at(2), term).empty(), "the default sent form of (a) at byte 58 carries a fragment of the term: " + names.at(2));
+    check(!fragments(names.at(1), secret).empty(), "the default sent form of (b) carries a fragment of the secret: " + names.at(1));
 
     const Sent sent = sendShared(song, policy);
     const std::string bytes = wire(sent.request);
@@ -190,6 +202,8 @@ MG_TEST_MAIN(mg4717_shared_name_cut_check) {
         check(safe[0] != names.at(0) && safe[0].size() <= kMaxSentTrackNameBytes && safe[0].substr(safe[0].size() - 3) == " #7", "(a) safe form, ending kept: " + safe[0]);
         check(safe[1] != names.at(1) && safe[1].size() <= kMaxSentTrackNameBytes && safe[1].substr(safe[1].size() - 3) == " #8", "(b) safe form, ending kept: " + safe[1]);
         check(safe[3] == "Piano", "a plain name is unchanged");
+        for (std::size_t i : {std::size_t(0), std::size_t(2)}) check(!carriesPrefix(safe[i], term), "(a) safe form carries no prefix of the term: " + safe[i]);
+        check(!carriesPrefix(safe[1], secret), "(b) safe form carries no prefix of the secret: " + safe[1]);
         // a reply naming a safe form leads back to the track (1 of 1 for each)
         for (std::size_t i : {std::size_t(0), std::size_t(1)}) {
             Json reply = Json::object();
@@ -236,6 +250,41 @@ MG_TEST_MAIN(mg4717_shared_name_cut_check) {
         const Sent back = sendShared(both, policy, reply.dump());
         const std::string named = Json::parse(back.response.text).value()["track"].asString();
         check(bothNames.tracksNamed(named) == std::vector<std::size_t>{0}, "(e) the reply leads back to the first track: " + named);
+    }
+
+    // (f) a name with a control character, 62 bytes after cleaning (oneLine turns it into a blank, the length is kept), id 7:
+    // longer than 61, so MG-3551 numbers and cuts it; the term at byte 54 keeps "Rosalin" under today's cut.
+    {
+        const std::string control = std::string(20, 'd') + '\x07' + std::string(32, 'd') + " " + term;
+        check(control.size() == 62 && control.find(term) == 54, "planted control-character name: 62 bytes, term at byte 54");
+        const Composition one = songOf({track(control, 7, TrackRole::Lead), track("Bass", 2, TrackRole::Bass)});
+        const SentTrackNames oneNames(one);
+        check(oneNames.at(0).size() == kMaxSentTrackNameBytes && !fragments(oneNames.at(0), term).empty(),
+              "(f) today's sent form is cut and carries a fragment: " + oneNames.at(0));
+        const Sent s = sendShared(one, policy);
+        for (const auto& f : fragments(wire(s.request), term)) check(false, "(f) fragment of the personal term sent: " + f);
+        const Json t = Json::parse(s.request.turns.front().text).value();
+        const std::string first = t["tracks"].asArray().empty() ? std::string() : t["tracks"].asArray()[0].asString();
+        check(!carriesPrefix(first, term) && first.size() >= 3 && first.substr(first.size() - 3) == " #7", "(f) safe form: " + first);
+    }
+
+    // (g) the consent preview (sanitizeRequest with the request's song tracks, as src/qt/payload.cpp:59 calls it) shows the
+    // bytes that are sent
+    {
+        StructuredRequest preview = requestNaming(song);
+        preview.songTracks = songTrackAliases(song);
+        check(wire(sanitizeRequest(preview, policy)) == bytes, "(g) the preview bytes equal the sent bytes");
+    }
+
+    // (h) FR-012: names shared, the personal term "Greta" joined with '_' in a track name is replaced
+    {
+        PrivacyPolicy greta;
+        greta.shareTrackNames = true;
+        greta.personalTerms = {"Greta"};
+        const Composition joined = songOf({track("Song_for_Greta", 1, TrackRole::Lead), track("Bass", 2, TrackRole::Bass)});
+        const std::string sentBytes = wire(sendShared(joined, greta).request);
+        for (const auto& f : fragments(sentBytes, "Greta")) check(false, "(h) the personal term joined with '_' is sent: " + f);
+        check(sentBytes.find("Song_for_") != std::string::npos, "(h) the rest of the name is still sent");
     }
 
     if (failures) {

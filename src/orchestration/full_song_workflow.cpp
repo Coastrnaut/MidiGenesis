@@ -214,13 +214,14 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
 
 std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair, const std::vector<std::string>& issues,
                               const std::vector<std::string>& issueLines) {
-    // MG-4717: the track is named by its model-facing words (never the window's name string); the task key is built from
-    // the same words, and the internal key (w.key) is unchanged. Unique plain names give the bytes of before.
+    // MG-4717: the track is named by its model-facing words (never the window's name string). The sent task never carries a
+    // name: "track<i>" with i the track's position in the base snapshot, or "track" when the window's track is not there
+    // (a key made from a name joins its words with '_', which the privacy layer does not match). The internal key (w.key) is
+    // unchanged and never sent.
     const std::string words = windowTrackWords(base, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
     std::string task = "track";  // the window's track
     for (std::size_t i = 0; i < base.tracks.size(); ++i)
-        if (w.trackId != 0 && base.tracks[i].id == w.trackId)
-            task = words == "track at position " + std::to_string(i) + " (counted from 0)" ? "track" + std::to_string(i) : keyName(words);
+        if (w.trackId != 0 && base.tracks[i].id == w.trackId) task = "track" + std::to_string(i);
     Json j = Json::object();
     j["task"] = task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
     j["track"] = words;

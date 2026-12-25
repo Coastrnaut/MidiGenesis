@@ -535,16 +535,21 @@ void TestFsdSameCall::repairTurnLocation() {
     patch.add = {{"Song for Greta", 200, 0, 480, 90}, {"no_such_track", 60, 0, 480, 90}};
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    orch::StudyWindow place = *late;
+    orch::StudyWindow place;  // MG-4717: built here, not copied from a window of the run (its key is never sent)
     place.track = "Song for Greta";
     place.trackId = 7;
+    place.role = late->role;
+    place.kind = late->kind;
+    place.fromBar = 1;
+    place.toBar = 4;
     const auto told = orch::formatRepairIssueLines(named, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
                                                     {0, "Song for Greta", 1, 4, 7});
     ai::StructuredRequest request;
     request.turns = {{"user", orch::windowRequestText(named, place, 1, {"ingest.range", "ingest.track"}, told), {}, {}}};
     request.songTracks = ai::songTrackAliases(named);
     const std::string turn = "user: " + ai::sanitizeRequest(request, ai::PrivacyPolicy{}).turns.front().text;
-    QVERIFY2(turn.find("Greta") == std::string::npos, qPrintable(QString::fromStdString(turn)));
+    QVERIFY2(turn.find("Greta") == std::string::npos && wholeWordCount(turn, "greta") == 0, qPrintable(QString::fromStdString(turn)));
+    QVERIFY2(turn.find("\"task\":\"track0@1-4\"") != std::string::npos, qPrintable(QString::fromStdString(turn)));
     const auto lines = repairLines(turn);
     QCOMPARE(lines.size(), std::size_t(2));
     for (const auto& line : lines) QVERIFY(line.find("track " + request.songTracks.front().alias) != std::string::npos);
@@ -1156,12 +1161,13 @@ public:
         return ai::StructuredResponse{true, "{}"};
     }
 };
-bool wordByte(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+// Check (1) of the spec (J4717 revision): a word ends at any character that is not a letter or a digit, '_' included.
+bool wordByte(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 std::string lowerText(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return s;
 }
-// Whole-word, case-insensitive occurrences of `name` in `bytes`, raw and in its JSON-escaped form.
+// Whole-word, case-insensitive occurrences of `name` in `bytes`, raw and in its JSON-escaped form ('_' splits words).
 int wholeWordCount(const std::string& bytes, const std::string& name) {
     std::string escaped = Json(name).dump();
     escaped = escaped.substr(1, escaped.size() - 2);
@@ -1179,6 +1185,27 @@ int wholeWordCount(const std::string& bytes, const std::string& name) {
         }
     }
     return n;
+}
+// Check (2): a plain case-insensitive substring search, raw and JSON-escaped, for fields built from a name.
+bool hasSubstring(const std::string& field, const std::string& name) {
+    std::string escaped = Json(name).dump();
+    escaped = escaped.substr(1, escaped.size() - 2);
+    const std::string hay = lowerText(field);
+    return hay.find(lowerText(name)) != std::string::npos || hay.find(lowerText(escaped)) != std::string::npos;
+}
+// The sent task: "track", optional digits, "@", digits, "-", digits.
+bool taskForm(const std::string& t) {
+    std::size_t i = 0;
+    if (t.rfind("track", 0) != 0) return false;
+    i = 5;
+    while (i < t.size() && std::isdigit(static_cast<unsigned char>(t[i]))) ++i;
+    if (i >= t.size() || t[i++] != '@') return false;
+    const std::size_t a = i;
+    while (i < t.size() && std::isdigit(static_cast<unsigned char>(t[i]))) ++i;
+    if (i == a || i >= t.size() || t[i++] != '-') return false;
+    const std::size_t b = i;
+    while (i < t.size() && std::isdigit(static_cast<unsigned char>(t[i]))) ++i;
+    return i > b && i == t.size();
 }
 Track plantedTrack(const std::string& name, StableId id, TrackRole role) {
     Track t;
@@ -1206,7 +1233,9 @@ orch::StudyWindow plantedWindow(const Track& t) {
     return w;
 }
 // The user turn of each attempt of one window, as the route builds it: the first request, a repair after a draft that is not
-// JSON, a repair after a draft with issues (the draft names the window by its own name and a track the song does not have).
+// JSON, a repair after a draft with issues (the draft names the window by its own name and a track the song does not have),
+// and the plan-feedback turn after that draft (the check's lines, full_song_workflow.cpp:783). The draft itself, resent as
+// the model's own words, is not part of the planted bytes.
 std::vector<std::string> attemptTurns(const Composition& base, const orch::StudyWindow& w) {
     const orch::WindowPlace place{w.section, w.track, w.fromBar, w.toBar, w.trackId};
     orch::NotePatch patch;
@@ -1216,14 +1245,16 @@ std::vector<std::string> attemptTurns(const Composition& base, const orch::Study
     const std::vector<orch::IngestIssue> issues = {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}};
     return {orch::windowRequestText(base, w, 0),
             orch::windowRequestText(base, w, 1, {"ingest.json"}, orch::formatRepairIssueLines(base, Json(), {}, place)),
-            orch::windowRequestText(base, w, 2, {"ingest.range", "ingest.track"}, orch::formatRepairIssueLines(base, draft, issues, place))};
+            orch::windowRequestText(base, w, 2, {"ingest.range", "ingest.track"}, orch::formatRepairIssueLines(base, draft, issues, place)),
+            orch::planFeedbackTurn(orch::checkWindowDraft(base, orch::IngestScope::bars(w.role, w.fromBar, w.toBar, {w.track}), draft.dump()).lines)};
 }
 enum class Chain { Withheld, Shared, None };
 // The bytes the provider receives for every attempt through one chain.
-std::vector<std::string> outbound(const Composition& base, const orch::StudyWindow& w, Chain chain) {
+std::vector<std::string> outbound(const Composition& base, const orch::StudyWindow& w, Chain chain, const std::vector<std::string>& terms = {}) {
     CaptureProvider capture;
     ai::PrivacyPolicy policy;
     policy.shareTrackNames = chain == Chain::Shared;
+    policy.personalTerms = terms;
     ai::PrivacyFilteredProvider filtered(capture, policy);
     ai::ModelProvider& below = chain == Chain::None ? static_cast<ai::ModelProvider&>(capture) : filtered;
     ai::SongScopedProvider scoped(below, base, [] { return PrivateMarks{}; });
@@ -1240,13 +1271,17 @@ std::vector<std::string> outbound(const Composition& base, const orch::StudyWind
 
 // US1 (FR-001..FR-004, FR-007; SC-001, SC-003): planted names never reach a model, in any attempt, through any chain.
 void TestFsdSameCall::rawNamePlanted() {
+    // Each plant fails with the fix removed in the chains it names (J4717): duplicates in chains b and c, where no alias stands
+    // in; the multi-word name through the task field with names withheld and with a personal term shared.
     struct Plant {
         const char* what;
         Composition reference, base;
-        std::size_t window;               // index of the window's track in the reference
-        std::string words, task;          // the model-facing track words and the sent task
-        std::vector<std::string> never;   // in no chain
+        std::size_t window;                 // index of the window's track in the reference
+        std::string words, task;            // the model-facing track words and the sent task (chains b and c, no terms)
+        std::vector<std::string> never;     // in no chain
         std::vector<std::string> withheld;  // also not in the withheld chain
+        std::vector<std::string> terms = {};   // the person's personal terms in the shared chain
+        std::vector<std::string> shared = {};  // also not in the shared chain
     };
     const std::string control = std::string("Line\nTwo") + '\x07' + "Bell";
     std::vector<Plant> plants;
@@ -1258,7 +1293,7 @@ void TestFsdSameCall::rawNamePlanted() {
         const Composition ref = plantedSong({plantedTrack("Harbour", 21, TrackRole::Lead), plantedTrack("Line", 22, TrackRole::Bass)});
         Composition renamed = ref;
         renamed.tracks[0].name = "Quay";
-        plants.push_back({"renamed", ref, renamed, 0, "Quay", "quay@1-4", {"Harbour"}, {"Quay"}});
+        plants.push_back({"renamed", ref, renamed, 0, "Quay", "track0@1-4", {"Harbour"}, {"Quay"}});
         Composition gone = ref;
         gone.tracks[0] = plantedTrack("Quay", 23, TrackRole::Lead);
         plants.push_back({"renamed, id gone", ref, gone, 0, "the window's track", "track@1-4", {"Harbour", "Quay"}, {}});
@@ -1268,33 +1303,46 @@ void TestFsdSameCall::rawNamePlanted() {
         plants.push_back({"two characters", song, song, 0, "track at position 0 (counted from 0)", "track0@1-4", {"Jo"}, {}});
     }
     {
-        const Composition song = plantedSong({plantedTrack(control, 41, TrackRole::Lead), plantedTrack("Bassline", 42, TrackRole::Bass)});
-        const std::string sent = ai::SentTrackNames(song).at(0);
-        QVERIFY(sent.find('\n') == std::string::npos && sent != control);
-        std::string key;
-        for (char c : sent) key.push_back(std::isalnum(static_cast<unsigned char>(c)) ? static_cast<char>(std::tolower(static_cast<unsigned char>(c))) : '_');
-        plants.push_back({"control characters", song, song, 0, sent, key + "@1-4", {control, "Line\nTwo"}, {}});
+        const Composition song = plantedSong({plantedTrack(control, 41, TrackRole::Lead), plantedTrack(control, 42, TrackRole::Bass)});
+        plants.push_back({"control characters", song, song, 1, "track at position 1 (counted from 0)", "track1@1-4", {control, "Line\nTwo", "Bell"}, {}});
+    }
+    {
+        const Composition song = plantedSong({plantedTrack("Song for Greta", 51, TrackRole::Lead), plantedTrack("Bassline", 52, TrackRole::Bass)});
+        plants.push_back({"multi-word", song, song, 0, "Song for Greta", "track0@1-4", {}, {"Song for Greta", "greta"}, {"Greta"}, {"greta"}});
     }
     const QString logDir = qEnvironmentVariable("MG4717_OUTBOUND_DIR");
     for (const auto& p : plants) {
         const orch::StudyWindow w = plantedWindow(p.reference.tracks[p.window]);
         for (const Chain chain : {Chain::Withheld, Chain::Shared, Chain::None}) {
-            const auto sent = outbound(p.base, w, chain);
+            const auto sent = outbound(p.base, w, chain, chain == Chain::Shared ? p.terms : std::vector<std::string>{});
             const QString what = QString("%1, chain %2").arg(p.what).arg(static_cast<int>(chain));
-            QVERIFY2(sent.size() == 3, qPrintable(what));
+            QVERIFY2(sent.size() == 4, qPrintable(what));
+            std::vector<std::string> banned = p.never;
+            if (chain == Chain::Withheld) banned.insert(banned.end(), p.withheld.begin(), p.withheld.end());
+            if (chain == Chain::Shared) banned.insert(banned.end(), p.shared.begin(), p.shared.end());
             for (std::size_t a = 0; a < sent.size(); ++a) {
                 const QString at = what + QString(", attempt %1: ").arg(a) + QString::fromStdString(sent[a]);
-                for (const auto& name : p.never) QVERIFY2(wholeWordCount(sent[a], name) == 0, qPrintable(at));
-                if (chain == Chain::Withheld)
-                    for (const auto& name : p.withheld) QVERIFY2(wholeWordCount(sent[a], name) == 0, qPrintable(at));
-                if (chain == Chain::Withheld) continue;  // the alias stands in for the words; the fields are checked below
-                const auto turn = Json::parse(sent[a].substr(sent[a].find("user: ") + 6, sent[a].find('\n', sent[a].find("user: ")) - sent[a].find("user: ") - 6));
+                for (const auto& name : banned) QVERIFY2(wholeWordCount(sent[a], name) == 0, qPrintable(at));
+                const std::size_t from = sent[a].find("user: ") + 6;
+                const std::string text = sent[a].substr(from);
+                if (a == 3) {  // the plan-feedback turn: plain text; its lines hold no name of the window
+                    for (const auto& name : banned) QVERIFY2(!hasSubstring(text, name), qPrintable(at));
+                    continue;
+                }
+                const auto turn = Json::parse(sent[a].substr(from, sent[a].find('\n', from) - from));
                 QVERIFY2(turn.ok(), qPrintable(at));
-                QVERIFY2(turn.value()["track"].asString() == p.words, qPrintable(at));
-                QVERIFY2(turn.value()["task"].asString() == p.task, qPrintable(at));
+                const std::string task = turn.value()["task"].asString(), track = turn.value()["track"].asString();
+                QVERIFY2(taskForm(task), qPrintable(at));
+                std::vector<std::string> fields{task, track};
+                for (const auto& line : turn.value()["issue_lines"].asArray()) fields.push_back(line.asString());
+                for (const auto& name : banned)
+                    for (const auto& f : fields) QVERIFY2(!hasSubstring(f, name), qPrintable(at));
+                for (const auto& issue : turn.value()["issues"].asArray()) QVERIFY2(issue.asString().rfind("ingest.", 0) == 0, qPrintable(at));
+                if (chain == Chain::Withheld || (chain == Chain::Shared && !p.terms.empty())) continue;  // replaced words
+                QVERIFY2(track == p.words, qPrintable(at));
+                QVERIFY2(task == p.task, qPrintable(at));
                 for (const auto& line : turn.value()["issue_lines"].asArray())
                     QVERIFY2(line.asString().find("track " + p.words + "; counted from 1") != std::string::npos, qPrintable(at));
-                for (const auto& issue : turn.value()["issues"].asArray()) QVERIFY2(issue.asString().rfind("ingest.", 0) == 0, qPrintable(at));
             }
             if (!logDir.isEmpty()) {
                 QDir().mkpath(logDir);
@@ -1347,13 +1395,14 @@ void TestFsdSameCall::rawNameFormatter() {
              QString::fromStdString("ingest.track /patch/add/1/track: m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
     QCOMPARE(QString::fromStdString(orch::formatRepairIssueLines(plain, Json(), {}, {0, "Piano", 1, 4, 1}).front()),
              QString::fromStdString("ingest.json: the draft is not valid JSON (" + place + ")"));
-    // the request turn: the bytes of the text before MG-4717 (task from the window's key, track the song's own name)
+    // the request turn: the bytes of the text before MG-4717 (track the song's own name), except the task, which is now the
+    // track's position (J4717 B1: never built from a name)
     orch::StudyWindow w = plantedWindow(plain.tracks[0]);
     w.key = "piano@1-4";
     w.role = "harmony";
     for (int repair : {0, 1}) {
         Json before = Json::object();
-        before["task"] = w.key;
+        before["task"] = "track0@1-4";
         before["track"] = w.track;
         before["role"] = w.role;
         before["section"] = w.section;
@@ -1414,9 +1463,8 @@ void TestFsdSameCall::rawNamePrivate() {
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
     const std::vector<orch::IngestIssue> issues = {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.range", "/patch/add/1/pitch", "m"}};
-    Composition twice = song;
-    twice.tracks.push_back(plantedTrack("Secret Choir", 7, TrackRole::Lead));
-    for (const Composition* s : {&song, &twice}) {
+    // the marked name is unique, so only the private-part check keeps it out (a doubled name is left out for being doubled)
+    for (const Composition* s : {&song}) {
         std::vector<std::string> lines = orch::formatRepairIssueLines(*s, draft, issues, {0, "Secret Choir", 1, 4, 5});
         for (const auto& l : orch::formatRepairIssueLines(*s, Json(), {}, {0, "Secret Choir", 1, 4, 5})) lines.push_back(l);
         lines.push_back(orch::windowRequestText(*s, plantedWindow(s->tracks[0]), 1, {"ingest.range"}, lines));

@@ -42,6 +42,10 @@ RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
 namespace {
 bool wordChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
 
+// MG-4717 FR-012: a personal term ends at any character that is not a letter or a digit, '_' included, so "Song_for_Greta"
+// has the term "Greta" replaced. The alias pass keeps wordChar.
+bool termChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
 std::string replaceTerm(const std::string& in, const std::string& term, int* count) {
     if (term.size() < 3) return in;
     std::string lowerIn(in), lowerTerm(term);
@@ -50,8 +54,8 @@ std::string replaceTerm(const std::string& in, const std::string& term, int* cou
     std::string out;
     std::size_t pos = 0, last = 0;
     while ((pos = lowerIn.find(lowerTerm, pos)) != std::string::npos) {
-        const bool startOk = pos == 0 || !wordChar(in[pos - 1]);
-        const bool endOk = pos + term.size() >= in.size() || !wordChar(in[pos + term.size()]);
+        const bool startOk = pos == 0 || !termChar(in[pos - 1]);
+        const bool endOk = pos + term.size() >= in.size() || !termChar(in[pos + term.size()]);
         if (startOk && endOk) {
             out.append(in, last, pos - last);
             out += "[personal]";
