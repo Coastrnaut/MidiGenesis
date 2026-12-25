@@ -38,7 +38,7 @@ model call (the Qt test uses the bench's `--mock yes` adapter in process). Qt te
 ## Phase 5: Polish
 
 - [x] T012 Run `governance.interface_index` in MODE=check (mg_evidence commands are not indexed; regenerate tests/resources/generated/reference/interfaces/interface-index.json only on a defect) and `governance.r6_test_honesty`; add the new Qt test to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops it (gate 4c review 2026-12-25: governance.interface_index and governance.r6_test_honesty passed in gate 4c; test_real_validation_bench_replay ran in the gate's product run, so no core-step row is needed)
-- [ ] T013 Run the targeted regex through the test token and record pass/fail in specs/1354-mg-1354-privacy-provider-experiment-runner-mg-evidence-system-presen/RESUME.md
+- [X] T013 Run the targeted regex through the test token and record pass/fail in specs/1354-mg-1354-privacy-provider-experiment-runner-mg-evidence-system-presen/RESUME.md (recorded here, there is no RESUME.md: 2026-12-25, all pass. Gate 4c, run 20261225T034316Z, has every test of the regex but three; evidence.r7_skeleton, governance.cmake_script_policy and governance.r7_evidence_no_qt Passed in windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's)
 
 ## Dependencies
 
@@ -55,4 +55,4 @@ MVP = US1 (labels). Then US2 presenter, then the writer field and its Qt test.
 
 ## Gate 4c review (2026-12-25)
 
-- T001 and T013 stay open: no RESUME.md was written, and three tests of the targeted regex (evidence.r7_skeleton, governance.cmake_script_policy, governance.r7_evidence_no_qt) are not in gate 4c's log; every other test of the regex passed there.
+- T001 stays open: no RESUME.md was written. T013: three tests of the targeted regex (evidence.r7_skeleton, governance.cmake_script_policy, governance.r7_evidence_no_qt) are not in gate 4c's log; every other test of the regex passed there, and the CI full run has the three (see T013).

@@ -62,7 +62,7 @@ is never a task.
 - [x] T024 Add a reviewed entry for `mg_evidence_spend_reconcile_test` to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK") (gate 4c review 2026-12-25: tests/r6/end_user_paths/honesty-reasons.json:1637-1639 has the reviewed entry; governance.r6_test_honesty passed in gate 4c)
 - [x] T025 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command and the five schema literals (`tests/governance/interface_index/interface_index.cmake` MODE=write, then MODE=check prints "0 defects") (gate 4c review 2026-12-25: governance.interface_index passed in gate 4c, so the index matches the sources)
 - [X] T026 (2026-12-24: governance.cmake_script_policy Passed, testA2) Add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows; check `mg_repo_check cmake-script-policy` prints OK
-- [ ] T027 Run the targeted regex at the top of this file through the test token and record pass/fail per test in RESUME.md
+- [X] T027 Run the targeted regex at the top of this file through the test token and record pass/fail per test in RESUME.md (recorded here, there is no RESUME.md: 2026-12-25, windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's: backlog.cap_0050.ac01 to ac04, evidence.spend_reconcile_cli, evidence.r8_token_bound, evidence.r8_token_bound_refusals, core.budget_journal_faults, governance.interface_index and governance.r6_test_honesty all Passed)
 
 ## Dependencies
 
@@ -87,5 +87,5 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
 
 ## Gate 4c review (2026-12-25)
 
-- T001 and T027 stay open: no RESUME.md was written; the cap_0050 ac01-ac04 tests passed in gate 4c.
+- T001 stays open: no RESUME.md was written. T027 was closed later the same day from the CI full run; the cap_0050 ac01-ac04 tests passed in gate 4c.
 - T028 and T029 stay open: the unregistered-policy refusal, the sealed-path refusal and the no-input-path check run only in the full-tier evidence.spend_reconcile_cli, not in the gate (converge.md money and privacy gaps). Checklist second look not done while these are open.

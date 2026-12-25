@@ -34,7 +34,7 @@ left open for the reader.
 ## Planted faults and tests
 
 - [x] CHK016 Is one planted fault defined per version, and is each "today's silent field"? [Completeness, Spec §FR-007] (reader acac, 2026-12-23: right)
-- [ ] CHK017 Is it stated how each planted fault is fed to the test and what rejection means? [Clarity, Contract C-3] (gate 4c review 2026-12-25: open, outside reader: contract C-3 says what each fault holds but not how it is fed to the test or what rejected means, and it lacks the parts both and v1_resume that SC-004 counts (they exist only in tests/cli/campaign_seed.cmake:13-15))
+- [ ] CHK017 Is it stated how each planted fault is fed to the test and what rejection means? [Clarity, Contract C-3] (gate 4c review 2026-12-25: open, outside reader: contract C-3 says what each fault holds but not how it is fed to the test or what rejected means, and it lacks the parts both and v1_resume that SC-004 counts (they exist only in tests/cli/campaign_seed.cmake:13-15)) (2026-12-25: contract C-3 now has the parts both, v1_resume and rejected and says how a fault is fed and what rejected means; for the outside reader to judge)
 - [x] CHK018 Is every acceptance scenario on the user's way (the command line), with zero network? [Coverage, Spec §FR-008] (reader acac, 2026-12-23: right)
 - [x] CHK019 Is the song kind the change covers named (campaign files, not staged campaigns)? [Scope, Spec Assumptions] (reader acac, 2026-12-23: right)
 - [x] CHK020 Are the acceptance ids AC-1, AC-2 and AC-3 mapped to requirements? [Traceability, Spec §FR] (reader acac, 2026-12-23: right)

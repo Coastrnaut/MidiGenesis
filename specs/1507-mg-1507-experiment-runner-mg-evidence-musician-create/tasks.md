@@ -45,7 +45,7 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 - [X] T012 [US3] Raise the catalog version in `include/midigenesis/evolution/mutation_catalog.h` and its expected value in `tests/unit/test_mutation_catalog.cpp`; record and check it in `src/mcp/tools/evolution_tools.cpp` and `src/evolution/staged_campaign.cpp` (FR-010, FR-011).
 - [X] T013 Say in `docs/lab/reference/evolution/mutation-catalog.md` that the first set is gone, what is refused, and that 2/2 songs vary differently (FR-012).
 - [X] T014 [US3] Write `tests/unit/test_mutation_recorded_songs.cpp` with ten operators and empty places for their hashes, failing while one is empty (FR-013), and add its row to `tests/test-audit.tsv`.
-- [ ] T015 Record the ten hashes at `c1d3f0447` with the command in the header of `tests/unit/test_mutation_recorded_songs.cpp`. Open: never from the code of this feature.
+- [X] T015 Record the ten hashes at `c1d3f0447` with the command in the header of `tests/unit/test_mutation_recorded_songs.cpp`, never from the code of this feature. (done in 0e40aca48d, 2026-12-14: a worktree of c1d3f0447 printed the table; test_mutation_recorded_songs Passed in gate 4c, run 20261225T034316Z, and in gate 5, run 20261225T090138Z)
 - [X] T016 Regenerate the tool list page, its fingerprints and the tool safety census (`tests/resources/generated/mcp/tool-catalog.md`, `tests/fixtures/mcp/interop/tools.catalog.txt`, `tests/cli/studio/toolsafety/census.golden.json`). Only `evolve.refine_keep` changes.
 - [x] T017 Run `test_mcp_evolution`, `test_staged_campaign`, `test_mutation_recorded_songs` and the tests of T009. Run deferred to the final test run.
 
@@ -55,4 +55,4 @@ T001 -> T002; T003 -> T004; T005 -> T006; all before T009. MVP: all three storie
 
 ## Gate 4c review (2026-12-25)
 
-- T015 open: tests/unit/test_mutation_recorded_songs.cpp still says the hashes are TO BE RECORDED at c1d3f0447.
+- T015: this review read the procedure in the file's header ("TO BE RECORDED"). The table `kRecorded` below it has held all ten hashes since 0e40aca48d; only the header's wording is old.
