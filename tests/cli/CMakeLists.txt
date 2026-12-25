@@ -2072,6 +2072,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_ws_promote_merge PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1618: a score with a rest-only part brought back into a song by the released midigenesis_ws: one version with one track of
+# notes, also when the program is ended right after the write (offline, own scratch folders).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests reimport_score_check cli/reimport_score_check.cpp)
+    target_link_libraries(reimport_score_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(reimport_score_check)
+    add_test(NAME cli.mg1618_reimport_rest_only_part COMMAND mg_qt_tests reimport_score_check "$<TARGET_FILE:midigenesis_ws>"
+             "${CMAKE_CURRENT_BINARY_DIR}/mg1618_reimport")
+    set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
 # against `midigenesis_ws merge|promote` and the studio path on byte-identical copies, plus the real executable
 # for the stale-base exit code; writes the evidence transcript r6_studio_branch_transcript.txt (Qt builds only).

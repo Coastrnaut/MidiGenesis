@@ -13,6 +13,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport)
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store" 12)
     set_tests_properties(backlog.mg4201.ac01_programs_share_one_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
                          RUN_SERIAL TRUE TIMEOUT 900)
+    # The same with the wait that the studio and the command line use (the default options), not 20 seconds.
+    add_test(NAME backlog.mg4201.ac01_programs_share_one_store_studio_wait COMMAND mg_qt_tests r6_consent_single_store many
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store_studio_wait" 12 studio-wait)
+    set_tests_properties(backlog.mg4201.ac01_programs_share_one_store_studio_wait PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
+                         RUN_SERIAL TRUE TIMEOUT 900)
     # MG-1290: the rights answer of imported material, apart from the send consent (scratch store, in-memory songs).
     mg_test_program(mg_qt_tests rights_answer_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/rights_answer_check.cpp")
     target_link_libraries(rights_answer_check PRIVATE mg_studio_cli mg_core)
