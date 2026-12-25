@@ -20,6 +20,15 @@
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (reversible).
+
+- Q: May `mgl compile --base X --project X` update the base in place? → A: No, it is refused. The lead asked for every input; no document or test uses that form, and `mgl patch` edits in place.
+- Q: Which exit code do the newly closed commands use? → A: 2, except `mgl registers` (5) and `suggest` (its own check, 1), which keep the code they already use for this refusal.
+- Q: Is `lanes copy X --out X --replace` a fault? → A: No. `--replace` is the person's explicit yes to writing over an existing file, so it stays, as `--overwrite` does in `studio` and `midigenesis_ws`.
+- Q: Is a project's backup copy (`X.mgproj.bak`) compared with the inputs? → A: No; naming a backup as the base while writing the project it belongs to is reported as a known gap.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Compile, decompile and import keep their inputs (Priority: P1)
@@ -76,7 +85,7 @@ unchanged; the table names every command.
 **Acceptance Scenarios**:
 
 1. **Given** a command closed here, **When** an output names a file it reads, **Then** it refuses with its usual exit code for this
-   (2, or 5 for `mgl registers` and `suggest`) and the file is unchanged.
+   (2; 5 for `mgl registers`; 1 for `suggest`) and the file is unchanged.
 2. **Given** a command that edits its file in place on purpose, **When** it runs in place, **Then** it works as today and the table
    says so.
 
