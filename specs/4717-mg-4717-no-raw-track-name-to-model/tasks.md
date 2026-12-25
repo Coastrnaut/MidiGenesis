@@ -46,6 +46,18 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - [ ] T013 [P] [US3] Re-run the audit search over src/ (track and section names written into request text, tool results or tool inputs) at the revision being merged; update research.md R5 rows and file:line; every row has a decision
 - [ ] T014 [US3] For research.md R5 row 15 (chart repair lane list, src/orchestration/chart_repair.cpp:92, 211): check whether the chart repair and revise routes refuse a song with private marks before send; write the answer into research.md and, if not, list it for the lead as a proposed follow-up id in the final report (do not fix here)
 
+## Phase 5b: User Story 4 - A shared name never carries a fragment of a private word (P1, lead addition)
+
+- [ ] T020 [US4] Test first: in tests/core (privacy area, beside the existing sanitizeRequest tests), a 70-byte track name with
+  "Rosalind" starting at byte 60, sharing on, personal terms {"Rosalind"}; and a listed secret across byte 64; send a request
+  naming the sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert no prefix of 3+
+  characters of the term or secret in the outbound bytes; a reply naming the safe form maps back to the song's name; a name of
+  at most 64 bytes is unchanged
+- [ ] T021 [US4] Add a word-boundary cut helper beside `cutBetweenLetters` in include/midigenesis/core/text.h:143 and use it in
+  src/ai/consent/sent_names.cpp:19-22 and :26-30
+- [ ] T022 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404) and `PrivacyFilteredProvider::send` (:440-452), with
+  `shareTrackNames` on, replace each default sent name by its policy-first safe form and map it back in the reply (plan Design 7)
+
 ## Phase 6: Polish and cross-cutting
 
 - [ ] T015 Review every item of checklists/requirements.md and checklists/privacy.md against spec, plan and contract; tick only items met, fix the spec or plan for the rest; report 100% ticked (before /speckit-analyze is re-run)
@@ -57,6 +69,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 ## Dependencies
 
 - T001 → T002-T005 → US1 (T006-T011) → US2 (T012 needs T002-T004 only, may run beside US1 after Phase 2)
+- US4 (T020-T022) is independent of US1-US3 (different files) and may run beside them
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
 

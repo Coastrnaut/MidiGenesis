@@ -29,6 +29,14 @@ song's own track name; audit every other raw track or section name in text bound
   otherwise leaves the track out (`result_ingestion.cpp:304-309`).
 - The same raw name is also the `track` field of every window request (`windowRequestText`,
   `full_song_workflow.cpp:214-235`, `j["track"] = w.track` at :217).
+- Shared names cut before the person's redaction (added by the lead, 2026-12-25): a sent track name is redacted with a
+  default `PrivacyPolicy{}` and then cut to 64 bytes (`src/ai/consent/sent_names.cpp:19-22` and `:26-30`,
+  `kMaxSentTrackNameBytes`). The person's listed secrets and personal terms are applied only later, over the whole request
+  (`sanitizeRequest`, `src/ai/consent/privacy.cpp:374-404`), and personal terms are replaced only as whole words
+  (`replaceTerm`, `privacy.cpp:44-58`). When the person shares track names (`shareTrackNames`, `privacy.cpp:387` gives no
+  aliases), a personal term that crosses byte 64 leaves the cut name as a fragment ("...Rosal") that no longer matches, so it
+  is sent. `nameForProvider` itself redacts before it cuts (`privacy.cpp:141-144`); the second, shorter cut is the fault
+  (from MG-3551 FR-003). When names are withheld, the cut name is aliased too (`privacy.cpp:304-316`), so that case is safe.
 - Rules broken: MG-179 (track names withheld unless the person shares them), MG-3551 (only cleaned sent names), MG-4303
   (private marks honoured on every route; `specs/4303-mg-4303-private-marks/spec.md` FR-020, FR-021). In stage 1 of MG-4303 a
   song with any private mark is refused before any send (`full_song_workflow.cpp:622-624`), so the leak of a marked name
@@ -58,6 +66,11 @@ privacy.
 - Q: Does changing the repair text break comparisons with experiment records that used MG-3817? → A: The new text gets a new
   `repairIssueTextSha256` value; the experiment record field `repair_turn_text_sha256` (`tests/tools/real_validation.cpp:5108-5110`)
   carries it, so runs with the old and new text are told apart and never pooled. Research is told before the change lands.
+- Q: Where is the person's policy applied before the cut, given that the request builders and the answer reader do not know
+  it? (added by the lead) → A: In the privacy layer, which holds the policy: when names are shared, it recomputes each song
+  track's sent name with the person's policy applied before the cut (and a word-boundary cut), replaces the default-policy sent
+  name with it in the request, as it does for aliases, and maps it back in the answer. The request builders and
+  `SentTrackNames` stay policy-free, so the way back from an answer is the same on both sides.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,6 +136,26 @@ test covers each "fixed here" row.
 1. **Given** the audit table, **When** a reviewer opens each cited line, **Then** each row's decision matches the code.
 2. **Given** a row marked "fixed here", **When** its test runs with planted names, **Then** no raw name is in the outbound bytes.
 
+### User Story 4 - A shared name never carries a fragment of a private word (Priority: P1)
+
+A person shares track names but lists a personal term (for example a name) to keep private. A long track name has that term
+across the 64-byte limit of a sent name. The request carries no fragment of the term.
+
+**Why this priority**: a fragment of a person's private word leaves the machine, against the person's own list.
+
+**Independent Test**: a track name of more than 64 bytes with the personal term "Rosalind" starting at byte 60; sharing on,
+personal terms {"Rosalind"}; capture the outbound bytes after the privacy layer; none of "Ros", "Rosa", "Rosal", "Rosali",
+"Rosalin", "Rosalind" appears (case-insensitive) where the name is written; a model answer naming the sent form maps back to the
+track.
+
+**Acceptance Scenarios**:
+
+1. **Given** the planted name and policy, **When** any request naming that track is sent, **Then** the outbound bytes contain
+   no prefix of 3 or more characters of the term at the cut.
+2. **Given** a listed secret that crosses byte 64, **When** the request is sent, **Then** no part of the secret is in the bytes.
+3. **Given** a name of at most 64 bytes, or no personal terms, **When** a request is sent, **Then** the bytes are unchanged
+   from today.
+
 ### Edge Cases
 
 - The window's track name matches exactly one track, but that track's sent name is its alias "track #3": the alias is used.
@@ -168,6 +201,10 @@ test covers each "fixed here" row.
   different values are never pooled.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
+- **FR-011**: A sent track name MUST be cut only after the person's own policy (listed secrets, personal terms) has been
+  applied to the whole name, and the cut MUST fall on a word boundary, so no fragment of a secret or personal term crosses the
+  cut. An answer that names the track by this sent form MUST lead back to the same track. Names of at most 64 bytes and songs
+  without listed terms send the same bytes as today.
 - **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
 
 ### Key Entities
@@ -182,6 +219,8 @@ test covers each "fixed here" row.
   private-marked track), 0 occurrences of a planted raw name in the captured outbound bytes.
 - **SC-002**: The private-marked song gives 0 requests to the provider.
 - **SC-003**: For a song with unique plain names, the repair lines are byte-identical to today's.
+- **SC-005**: With the planted 70-byte name and the term across byte 64, 0 fragments (prefixes of 3+ characters) of the term
+  in the outbound bytes; 1 of 1 model answers naming the sent form maps back to the track.
 - **SC-004**: 100% of the audit rows have a decision and a file:line; 0 rows "to be decided".
 
 ## Assumptions

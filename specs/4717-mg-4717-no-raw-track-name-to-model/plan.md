@@ -78,6 +78,9 @@ specs/4717-mg-4717-no-raw-track-name-to-model/
 ### Source Code (repository root)
 
 ```text
+src/ai/consent/privacy.cpp                             # FR-011: shared names redacted before the cut, mapped back
+src/ai/consent/sent_names.cpp                          # FR-011: cut on a word boundary
+include/midigenesis/core/text.h                        # FR-011: word-boundary cut beside cutBetweenLetters
 include/midigenesis/orchestration/result_ingestion.h   # WindowPlace gains trackId; windowTrackWords declared
 include/midigenesis/orchestration/full_song_workflow.h # StudyWindow gains trackId
 src/orchestration/result_ingestion.cpp                 # formatRepairIssueLines uses windowTrackWords; text hash value
@@ -107,6 +110,14 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    case with a duplicate name so the hash moves; the new value is written into the test's expected constant and research is told.
 6. Private marks: no route change; the test asserts the existing refusal at `full_song_workflow.cpp:622-624` gives zero sends, and
    the formatter on a marked song (called directly) has no marked name (it never writes a name that is not unique and sent).
+
+7. FR-011 (lead addition): in `sanitizeRequest` (`src/ai/consent/privacy.cpp:374-404`), when `shareTrackNames` is on, build
+   for each song track a pair (default sent name, safe sent name), where the safe form is `redactText` of the one-line name with
+   the person's policy first, then a cut to `kMaxSentTrackNameBytes` on a word boundary (keeping the `#id` suffix rule of
+   `sent_names.cpp:26-30`). Replace the default form by the safe form wherever it differs (same one-pass rule as
+   `replaceTrackNames`), and map it back in `PrivacyFilteredProvider::send` (`privacy.cpp:440-452`). A word-boundary cut helper
+   goes beside `text::cutBetweenLetters` (`include/midigenesis/core/text.h:143`). `sent_names.cpp` gains the word-boundary cut
+   too, so the default form never ends inside a word.
 
 ## Complexity Tracking
 

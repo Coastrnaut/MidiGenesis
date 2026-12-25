@@ -55,6 +55,13 @@ the implementing agent's review before /speckit-analyze (CLAUDE.md, lesson 2026-
 - [ ] CHK026 - Are the overlaps with MG-4303, MG-3551, MG-179/611 and MG-3817 named with who owns what? [Dependency, research.md R6]
 - [ ] CHK027 - Is the proposed follow-up for chart repair's lane list stated with an owner (the lead) and a trigger? [Assumption, research.md R5 row 15]
 
+## Lead addition: shared names cut before redaction (FR-011)
+
+- [ ] CHK028 - Is the order "the person's policy, then the cut" stated for every place a sent name is cut? [Completeness, Spec §FR-011]
+- [ ] CHK029 - Is "fragment" defined measurably (prefixes of 3+ characters, case-insensitive)? [Measurability, Spec §SC-005]
+- [ ] CHK030 - Is the way back from an answer that names the safe form required? [Coverage, Spec §FR-011]
+- [ ] CHK031 - Is the unchanged-bytes case (short names, no listed terms) required? [Consistency, Spec §FR-011, §SC-003]
+
 ## Notes
 
 - /speckit-implement reads checklist state but does not modify markers.

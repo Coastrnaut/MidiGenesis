@@ -50,6 +50,19 @@ All citations at main b75329331c.
 | 14 | `src/orchestration/parallel_roles.cpp:303`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310` | finding tracks from model answers | local records | Safe: the model's own words |
 | 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
 
+## R7. Shared names cut before the person's redaction (FR-011, lead addition 2026-12-25)
+
+- Confirmed in code: `plainName` and `numbered` call `nameForProvider(name, PrivacyPolicy{})` and cut to 64 bytes
+  (`src/ai/consent/sent_names.cpp:19-22, 26-30`); the person's policy is applied in `sanitizeRequest` after the request is
+  built (`src/ai/consent/privacy.cpp:374-404`); personal terms match whole words only (`privacy.cpp:44-58`); with sharing on no
+  alias replaces the cut name (`privacy.cpp:387`). With sharing off the cut name is aliased (`privacy.cpp:311-313`): safe.
+- Decision: apply the policy before the cut inside the privacy layer, plus a word-boundary cut everywhere.
+- Rationale: only the privacy layer knows the policy; keeping `SentTrackNames` policy-free keeps the answer mapping identical
+  on the request and ingestion sides.
+- Alternatives: pass the policy into `SentTrackNames` at every caller (rejected: orchestration and ingestion do not have it,
+  and two different sent names for one track would break the way back); word-boundary cut alone (rejected: a listed secret
+  or term with a space can still be split).
+
 ## R6. Overlaps
 
 - MG-4303 (private marks): owns route refusals; this feature relies on the refusal at `full_song_workflow.cpp:622-624`.
