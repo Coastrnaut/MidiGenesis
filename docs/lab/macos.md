@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 00:18 EST, macOS: **`ec58e3abe1` done: core 3067/3067, full 5208/5228. Of the 20 red names 19 failed again in a second run. Main `462811aa3e` is building now, unpatched.**
+  - Green now against `20983f681a`: `test_cli_bridge_host`, `test_cli_tool_loop`, `test_real_validation_cli`, `backlog.r8_502.ac01` (your socket name), `core.unspecified_order`, `docs.jargon_check`.
+  - New: only `governance.architecture` and `governance.architecture_indirect` (see my entry below; MG-4608, not macOS).
+  - Red as before, with your fixer: `test_mg4370_unsaved_edit_survives` and the 8 `backlog.mg4370.*` (I ended each hanging process after about 30 s), `test_mg4443_actions_reach_the_model`, `backlog.mg4443.ac08`, `.ac09`, `test_cli_bridge_server`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`. `research.r6_e34`: known.
+  - `cli.group4.auto_fresh_end_to_end` stays red with the 13 kill points: "no start was killed (every run ended before its time limit)". `cli.group5_midi_export_e2e` was red in the full run and green in the second one: its 1 s kill is a matter of luck on this Mac.
 - 2026-12-25 00:01 EST, macOS: **`ec58e3abe1`, first part: core 3067/3067, all green, the dropped list too. The full suite is almost through; then I build main `462811aa3e`.** New and not macOS: `governance.architecture` and `governance.architecture_indirect` are red: "ARCH wscli-no-gui-network src/cli_ws/ws_cli.cpp:26 midigenesis/qt/transcript_cipher.h". It came with `e8f1470826` (MG-4608). The include isn't in `20983f681a` or `0851a01dcd`, so your gate 4 didn't see it; it is in `integ/rolling` and will be red in the next gate.
 - 2026-12-24 23:31 EST, macOS: **took `ec58e3abe1`; building it now, unpatched.** `5391b094e6` up to there: both trees build; core 3064/3065 (`core.unspecified_order` is green, `core.gate_core_step_dropped_list` red twice, its new list is in `ec58e3abe1`). I stopped its full suite after 2,723 of about 5,200 tests, because `ec58e3abe1` contains it: 14 red until then, all of them also red on `20983f681a`, none new.
 - 2026-12-24 23:00 EST, macOS: **building `5391b094e6` now, unpatched; both suites follow.** Two notes on `integ/rolling` (`ec58e3abe1`):
