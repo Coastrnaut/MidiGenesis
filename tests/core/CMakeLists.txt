@@ -2504,6 +2504,12 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 add_test(NAME core.util_midi_export_digest COMMAND mg_core_tests util_file_io_check midi_digest "${MG_UTIL_FILE_IO_WORK}/midi_digest")  # MG-1025 FR-013
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_replace_file core.util_place_new_file core.util_read_limited core.util_paths core.util_midi_export_digest PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
+# MG-4754, MG-4755, MG-4759: output names compared with every spelling, and a set of files written together or not at all.
+mg_test_program(mg_core_tests output_files_check "${CMAKE_CURRENT_LIST_DIR}/util/output_files_check.cpp")
+target_link_libraries(output_files_check PRIVATE mg_core)
+mg_apply_flags(output_files_check)
+add_test(NAME core.output_files COMMAND mg_core_tests output_files_check "${CMAKE_CURRENT_BINARY_DIR}/output_files")
+set_tests_properties(core.output_files PROPERTIES PASS_REGULAR_EXPRESSION "output_files_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")

@@ -1,0 +1,189 @@
+// MG-4754, MG-4755, MG-4759: output_files.h. An output that is an input is found under another case, a relative path, a
+// short name, a hard link and a symbolic link (what this system cannot make is printed as skipped). A set of files is
+// written whole; a failure at any file leaves every old byte, no new file and no working file; when putting back fails
+// the message says what each file holds and the kept copy holds the earlier content.
+//   output_files_check <work>
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <set>
+#include <string>
+#include <system_error>
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+#include "mg_test_main.h"
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
+
+namespace {
+
+namespace fs = std::filesystem;
+using mg::platform::SaveStep;
+int g_failures = 0;
+void expect(bool ok, const std::string& what) {
+    if (ok) return;
+    ++g_failures;
+    std::cerr << "FAIL: " << what << "\n";
+}
+
+void put(const fs::path& p, const std::string& bytes) { std::ofstream(p, std::ios::binary | std::ios::trunc) << bytes; }
+std::string get(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+std::string text(const fs::path& p) { return mg::pathToUtf8(p); }
+
+fs::path fresh(const fs::path& work, const std::string& name) {
+    std::error_code ec;
+    fs::remove_all(work / name, ec);
+    fs::create_directories(work / name);
+    return work / name;
+}
+std::set<std::string> names(const fs::path& dir) {
+    std::set<std::string> all;
+    for (const auto& e : fs::directory_iterator(dir)) all.insert(text(e.path().filename()));
+    return all;
+}
+
+void namesCase(const fs::path& dir) {
+    const fs::path in = dir / "a song with a long name.mid";
+    put(in, "input");
+    const auto clash = [&](const fs::path& out) { return mg::outputClash({{"--out", text(out)}}, {{"the input file", text(in)}}); };
+    expect(clash(in) == "--out names the input file: " + text(in) + "; nothing was written", "the same name: " + clash(in));
+    expect(!clash(fs::relative(in)).empty(), "a relative path");
+    expect(!clash(dir / "." / in.filename()).empty(), "a ./ in the path");
+    expect(clash(dir / "other.mid").empty(), "a new file is no clash");
+    put(dir / "older.mid", "input");
+    expect(clash(dir / "older.mid").empty(), "an unrelated older file with the same bytes is no clash");
+    expect(mg::outputClash({{"--out", ""}}, {{"the input file", ""}}).empty(), "names that were not given are skipped");
+
+    std::string upper = text(in.filename());
+    std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    // Where case matters, the upper case name is another file and does not exist.
+    if (fs::exists(dir / upper)) expect(!clash(dir / upper).empty(), "another case");
+    else expect(clash(dir / upper).empty(), "another case is another file here");
+
+    std::error_code ec;
+    fs::create_hard_link(in, dir / "hard.mid", ec);
+    if (ec) std::cout << "skipped: hard link (" << ec.message() << ")\n";
+    else expect(!clash(dir / "hard.mid").empty(), "a hard link");
+    fs::create_symlink(in, dir / "soft.mid", ec);
+    if (ec) std::cout << "skipped: symbolic link (" << ec.message() << ")\n";
+    else expect(!clash(dir / "soft.mid").empty(), "a symbolic link");
+#ifdef _WIN32
+    wchar_t shortName[MAX_PATH] = {};
+    const DWORD n = GetShortPathNameW(in.c_str(), shortName, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH || fs::path(shortName).filename() == in.filename()) std::cout << "skipped: short name (this disk has none)\n";
+    else expect(!clash(shortName).empty(), "a short name");
+#else
+    std::cout << "skipped: short name (Windows only)\n";
+#endif
+
+    const std::string both = text(dir / "new.mid");
+    expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project name the same file: " + both + "; nothing was written",
+           "two outputs that are one file");
+    expect(mg::existingFiles({both, text(in), text(dir / "older.mid")}) == std::vector<std::string>{text(in), text(dir / "older.mid")},
+           "existingFiles keeps the order and leaves out what is not there");
+}
+
+// Three targets: an old one, a new one and an old one with a backup.
+struct Set {
+    fs::path a, b, c;
+    std::vector<mg::FileToWrite> files;
+};
+Set makeSet(const fs::path& dir) {
+    Set s{dir / "a.mid", dir / "b.mid", dir / "c.mgproj", {}};
+    put(s.a, "old a");
+    put(s.c, "old c");
+    put(dir / "c.mgproj.bak", "older c");
+    s.files = {{text(s.a), "new a"}, {text(s.b), "new b"}, {text(s.c), "new c", true}};
+    return s;
+}
+
+void setCase(const fs::path& work) {
+    {
+        const fs::path dir = fresh(work, "whole");
+        const Set s = makeSet(dir);
+        const auto st = mg::writeFilesTogether(s.files);
+        expect(st.ok() && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c" && get(dir / "c.mgproj.bak") == "old c", "a whole set");
+        expect(names(dir) == std::set<std::string>{"a.mid", "b.mid", "c.mgproj", "c.mgproj.bak"}, "a whole set leaves no working file");
+    }
+    const auto asBefore = [](const fs::path& dir, const Set& s) {
+        return get(s.a) == "old a" && !fs::exists(s.b) && get(s.c) == "old c" && get(dir / "c.mgproj.bak") == "older c" &&
+               names(dir) == std::set<std::string>{"a.mid", "c.mgproj", "c.mgproj.bak"};
+    };
+    for (const std::string failing : {"a.mid", "b.mid", "c.mgproj.bak", "c.mgproj"})
+        for (const SaveStep step : {SaveStep::Flush, SaveStep::Replace}) {
+            const fs::path dir = fresh(work, "fault");
+            const Set s = makeSet(dir);
+            const auto st = mg::writeFilesTogether(s.files, [&](const std::string& path, bool puttingBack) {
+                return !puttingBack && path == text(dir / failing) ? step : SaveStep::None;
+            });
+            expect(!st.ok() && st.error().code == (step == SaveStep::Flush ? "io.flush" : "io.rename"), "fault code at " + failing);
+            expect(!st.ok() && st.error().message.rfind("cannot write '" + text(dir / failing) + "': ", 0) == 0 &&
+                       st.error().message.ends_with("; no file was changed"), "fault message at " + failing + (st ? "" : ": " + st.error().message));
+            expect(asBefore(dir, s), "everything is as before after a fault at " + failing);
+        }
+    {
+        // A target that is a folder is found while preparing.
+        const fs::path dir = fresh(work, "folder");
+        Set s = makeSet(dir);
+        fs::create_directory(s.b);
+        const auto st = mg::writeFilesTogether(s.files);
+        expect(!st.ok() && st.error().message.ends_with("a folder has that name; no file was changed"), "a folder in the way");
+        expect(get(s.a) == "old a" && get(s.c) == "old c" && names(dir).size() == 4, "a folder in the way changes nothing");
+    }
+    {
+        // The third file fails and the first cannot be put back: the message is the whole truth.
+        const fs::path dir = fresh(work, "stuck");
+        const Set s = makeSet(dir);
+        const auto st = mg::writeFilesTogether(s.files, [&](const std::string& path, bool puttingBack) {
+            return path == text(puttingBack ? s.a : s.c) ? SaveStep::Replace : SaveStep::None;
+        });
+        const std::string m = st.ok() ? "" : st.error().message;
+        expect(m.find("; new: " + text(s.a) + "; as before: " + text(s.b) + ", " + text(s.c) + ".bak, " + text(s.c) + ";") != std::string::npos, "states: " + m);
+        const std::string lead = "; the earlier content of " + text(s.a) + " is kept in ";
+        const auto at = m.find(lead);
+        expect(at != std::string::npos && get(mg::pathFromUtf8(m.substr(at + lead.size()))) == "old a", "the kept copy holds the earlier content: " + m);
+        expect(get(s.a) == "new a" && !fs::exists(s.b) && get(s.c) == "old c", "the files are as the message says");
+    }
+    {
+        // Not confirmed by the disk: everything is in place and it is still reported.
+        const fs::path dir = fresh(work, "unconfirmed");
+        const Set s = makeSet(dir);
+        const auto st = mg::writeFilesTogether(s.files, [&](const std::string& path, bool) { return path == text(s.a) ? SaveStep::FolderFlush : SaveStep::None; });
+        expect(!st.ok() && st.error().code == "io.folder_flush" && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c", "a set the disk did not confirm");
+    }
+    {
+        const fs::path dir = fresh(work, "same");
+        put(dir / "p.mgproj", "old");
+        for (const std::string other : {"p.mgproj", "p.mgproj.bak"}) {
+            const auto st = mg::writeFilesTogether({{text(dir / other), "x"}, {text(dir / "p.mgproj"), "y", true}});
+            expect(!st.ok() && st.error().code == "io.same_file" && get(dir / "p.mgproj") == "old" && names(dir).size() == 1, "one file twice: " + other);
+        }
+    }
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(output_files_check, int argc, char** argv) {
+    if (argc != 2) {
+        std::cerr << "usage: output_files_check <work>\n";
+        return 2;
+    }
+    const fs::path work = fs::absolute(argv[1]);
+    namesCase(fresh(work, "names"));
+    setCase(work);
+    if (g_failures) return 1;
+    std::cout << "output_files_check: OK\n";
+    return 0;
+}

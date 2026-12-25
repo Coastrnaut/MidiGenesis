@@ -313,6 +313,8 @@ int sourceRoutes(const std::filesystem::path& fixtures) {
 MG_TEST_MAIN_ARGS(export_planned_check, int argc, char** argv) {
     if (argc == 3 && std::string(argv[1]) == "--write-lanes32") {  // the CLI test's input (cli.export_ports)
         const Composition song = lanes32();
+        if (std::string(argv[2]).ends_with(".mid"))  // MG-4754: the same lanes as one MIDI file (cli.export_ports_keep)
+            return midi::writeFileAtomic(argv[2], midi::writeSmf(midi::compositionToSmf(song))).ok() ? 0 : 1;
         return saveProject(argv[2], song).ok() ? 0 : 1;
     }
     if (argc < 2) {
