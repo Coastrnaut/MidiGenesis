@@ -2854,6 +2854,13 @@ mg_apply_flags(ai_verbs_check)
 add_test(NAME core.ai_verbs COMMAND mg_core_tests ai_verbs_check "${MG_FIXTURE_DIR}/ai_verbs")
 set_tests_properties(core.ai_verbs PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_check: OK" TIMEOUT 300)
 
+# MG-4740: which locks are in the way of an AI request, asked with the commit's own lock rule before anything is paid for.
+mg_test_program(mg_core_tests lock_send_check core/test_lock_send_check.cpp)
+target_link_libraries(lock_send_check PRIVATE mg_core)
+mg_apply_flags(lock_send_check)
+add_test(NAME core.lock_send_check COMMAND mg_core_tests lock_send_check)
+set_tests_properties(core.lock_send_check PROPERTIES PASS_REGULAR_EXPRESSION "lock_send_check: OK" TIMEOUT 300)
+
 # MG-3602 (proof E, slice 1): the sentence-to-song core path over captured replies: the brief (profiles as data, local
 # reading, strict interpreter reply, BRIEF section, comparison) and the run on a draft branch (sends with F2 run events,
 # chart check, a confirmed F2 repair, open sends never resent, one backend). Synthetic fixtures only; no provider.

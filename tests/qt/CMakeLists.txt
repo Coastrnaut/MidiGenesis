@@ -2216,6 +2216,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_ar_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4740: a request whose every answer the locks refuse is not sent, in the four places of the studio that ask for a change
+    # (offscreen; stand-ins answer, nothing leaves the computer).
+    foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"
+                "backlog.mg4740.ac02_verbs;test_ai_verbs_gui;lockedMusicIsNotPaidFor"
+                "backlog.mg4740.ac03_selection;test_mg4443_actions_reach_the_model;lockedBarsAreNotPaidFor"
+                "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair")
+        list(GET _lk 0 _lk_name)
+        list(GET _lk 1 _lk_test)
+        list(GET _lk 2 _lk_slot)
+        add_test(NAME ${_lk_name} COMMAND mg_studio_tests ${_lk_test} ${_lk_slot})
+        set_tests_properties(${_lk_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song

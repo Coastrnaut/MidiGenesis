@@ -598,6 +598,59 @@ int globalCreateAsk(const std::string& chartText) {
 
 }  // namespace
 
+namespace {
+// MG-4740: no request is built when the locks refuse every answer; a lock beside the request's part of the song changes nothing.
+int locksBeforeSending(const Composition& song) {
+    const auto refusedFor = [](const v::VerbInput& in, const char* lock) {
+        const auto r = v::buildVerbRequest(in);
+        if (!r.ok()) std::printf("%s: %s\n", r.error().code.c_str(), r.error().message.c_str());
+        return !r.ok() && r.error().code == "ai.verb.locked" && r.error().message.find(lock) != std::string::npos &&
+               r.error().message.find("Unlock it and ask again") != std::string::npos;
+    };
+    const auto trackNamed = [](Composition& c, const char* name) -> Track& {
+        return *std::find_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == name; });
+    };
+    Composition section = song;
+    section.sections[1].locked = true;
+    v::VerbInput in = editInput(section, "w1-2-test");
+    CHECK(refusedFor(in, section.sections[1].label.c_str()));
+    Composition lane = song;
+    trackNamed(lane, "02 Snare").locked = true;
+    in = editInput(lane, "w1-2-test");
+    CHECK(v::buildVerbRequest(in).ok());  // the kick and the hats may change
+    in.scope.lanes = {"SNARE"};
+    CHECK(refusedFor(in, "track '02 Snare'"));
+    Composition elsewhere = song;
+    elsewhere.sections[0].locked = true;
+    trackNamed(elsewhere, "09 Picked bass").locked = true;
+    CHECK(v::buildVerbRequest(editInput(elsewhere, "w1-2-test")).ok());
+
+    v::VerbInput global = editInput(song, "w1-2-test");
+    global.verb = v::Verb::GlobalChange;
+    global.scope = {};
+    global.scope.permittedFields = {v::Field::Velocity};
+    global.sentence = "make everything louder";
+    CHECK(v::buildVerbRequest(global).ok());
+    global.song = &lane;
+    CHECK(v::buildVerbRequest(global).ok());
+    Composition all = song;
+    for (Track& t : all.tracks) t.locked = true;
+    global.song = &all;
+    CHECK(refusedFor(global, "track '02 Snare'"));
+
+    v::VerbInput create;
+    create.verb = v::Verb::Create;
+    create.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
+    const std::string free = requestOf(create).text;
+    create.replaces = &song;
+    CHECK(requestOf(create).text == free);  // the open song is not in the request
+    create.replaces = &lane;
+    CHECK(refusedFor(create, "track '02 Snare'"));
+    CHECK(v::lockInTheWay(v::Verb::Ask, {}, all).empty());
+    return 0;
+}
+}  // namespace
+
 MG_TEST_MAIN_ARGS(ai_verbs_check, int argc, char** argv) {
     if (argc < 2) {
         std::printf("ai_verbs_check: FAIL no fixture folder\n");
@@ -619,6 +672,7 @@ MG_TEST_MAIN_ARGS(ai_verbs_check, int argc, char** argv) {
     if (int r = sectionEdits(chartText)) return r;
     if (int r = globalCreateAsk(chartText)) return r;
     if (int r = newSongWithRemarks()) return r;
+    if (int r = locksBeforeSending(song)) return r;
     if (int r = editsWithRemarks(chartText)) return r;
     {  // the funk fixture builds and gives a chart request
         const std::string funk = slurp(dir + "/funk-small.mgchart");

@@ -201,6 +201,7 @@ private slots:
     void lockedSongIsNotAsked();
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
+    void lockSetBeforeTheRepair();
     void editedKeyAndNameAreUsedOrRefused();
     void retryRateLimitedPlanStep();
     void retryIsCheckedLikeTheFirstRequest();
@@ -750,6 +751,46 @@ void TestAiSongFlow::lockSetDuringTheRequest() {
             QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
             QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
         }
+}
+
+// MG-4740: the first answer is not valid. A lock that the person sets while it is under way stops the second paid request, and the first
+// answer is kept. Without a lock the repair is asked for as before.
+void TestAiSongFlow::lockSetBeforeTheRepair() {
+    std::vector<LockCase> cases = lockCases();
+    cases.push_back({"none", "", nullptr});
+    for (const LockCase& c : cases) {
+        Page p(ownSong());
+        const std::string bad = "MGL 1\nthis is not a plan\n";
+        std::vector<ai::StructuredResponse> script(2);
+        script[0].text = bad;
+        script[1].text = exampleMgl();
+        for (auto& r : script) {
+            r.stopReason = ai::StopReason::EndTurn;
+            r.usage.inputTokens = 800;
+            r.usage.outputTokens = 100;
+            r.usage.reported = true;
+        }
+        p.mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), script);
+        QVERIFY(p.flow->askForPlan());
+        if (c.set) QVERIFY2(p.lock(c, true), c.what);  // the answer has not been taken yet
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(p.mock->calls(), c.set ? 1 : 2);
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(c.set ? 1 : 2));
+        if (!c.set) {
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            continue;
+        }
+        const QString text = p.flow->statusText();
+        qInfo("%s", qPrintable(text));
+        QVERIFY2(text.startsWith("The model's plan was not valid, and it was not asked again") && text.contains(c.named) &&
+                     text.contains("Unlock it and ask again") && text.contains("Show refused plan") && !text.contains("repair turn"),
+                 qPrintable(QString(c.what) + ": " + text));
+        const auto kept = p.flow->refusedAttempt();
+        QVERIFY(p.flow->hasRefusedPlan() && kept);
+        QCOMPARE(kept->refusedMgl, bad);
+        QVERIFY(!p.flow->continueOffline());  // the built-in plan is no way round the lock
+    }
 }
 
 // MG-1316 (CAP-0030 AC-1): a rate-limited plan request is told in its own words with Retry this step beside Continue offline.
