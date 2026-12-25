@@ -23,3 +23,13 @@
 | v2_refuse | version 2 shorthand `seed` and `request.seed`: exit 5, `campaign.seed_ignored`, names evolutionSeed, no campaign.json | an answer with exit 0 and a written campaign.json (today's silent field) |
 | same_bytes | one job without seed as version 1 and version 2: equal best.mid; version 1 without seed has no note | — |
 | v2_resume | version 2 with 2 jobs, `--max-jobs 1`, then `--resume`: both exit 0, copy has version 2 and no `"seed"` | — |
+| both | a job's own `seed` beside a `request` object: version 2 refuses it as in v2_refuse; version 1 gives the note for that seed | the version 1 run with its note removed from standard error and `notes` |
+| v1_resume | version 1, one job with a seed and one without, `--max-jobs 1`, then `--resume`: the resumed run gives the note again, on both channels | the resumed run with its note removed |
+| rejected | a rejected job of version 2: its result.json has status `rejected` and no request `seed` | that result.json with `"seed": 1` put into its request |
+
+How a fault is fed and what rejected means: each check is a function of the script that takes the answer of a run (exit code,
+standard error, and the report text, the result text or the output folder) and gives back a reason, empty when the answer is
+right. The test first calls it with the answer of the real program and stops if there is a reason. It then builds the planted
+answer: a copy of the real one with the named part removed or added (v2_refuse: exit 0, no message and a folder that holds a
+campaign.json), and calls the same function again. The fault is rejected when that second call gives a reason; an empty reason
+stops the test with "the planted ... was accepted". No program is rebuilt for this; the faults in the code are separate patches.
