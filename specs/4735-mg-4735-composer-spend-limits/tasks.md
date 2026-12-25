@@ -36,7 +36,7 @@ tests/support/studio_accounts.h
 
 **Independent Test**: `ctest -R "^backlog\.mg_4735\.(ordinary|flow_after|smaller|local|compose)"`
 
-- [ ] T009 [US2] Tests in tests/gui/test_mg4735_one_count.cpp: flow then an ordinary run with each kind of limit; an ordinary run then the flow's own plan request, with the text the flow shows; the smaller of two limits; a local model with a count of its own; Generate > Compose follows the parameters page
+- [ ] T009 [US2] Tests in tests/gui/test_mg4735_one_count.cpp: flow then an ordinary run with each kind of limit; an ordinary run then the flow's own plan request, with the text the flow shows; the smaller of two limits; a local model with a count of its own; Generate > Compose follows the parameters page; the count goes on when a price, a limit or the song changes (FR-004); every request of both is in the song's cost record (FR-009)
 
 ## Phase 5: User Story 3 - Both at the same time (P1)
 
