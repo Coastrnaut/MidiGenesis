@@ -34,8 +34,10 @@ through the real `midigenesis_ws`), `listen.cli_packet` (`tests/cli/studio/liste
 
 **Project Type**: CLI programs (`midigenesis_ws`, `midigenesis_studio_core`) over the Qt-free core
 
-**Performance Goals**: no measurable change; the containment check reads a few path parts and at most one folder listing
-(`mg::caseRuleAt`)
+**Performance Goals**: no measurable change; the containment check reads a few path parts, at most one folder listing per
+path for the case answer (`mg::detail::caseAnswerAt`), and asks `fs::equivalent` once per folder up both ancestor chains
+(the identity walk); the overwrite check (FR-013) hashes each file of the old export once, twice in all (before and just
+before T is set aside)
 
 **Constraints**: refuse before opening anything; never remove a folder not created by this run; Windows outputs and the
 album bundle bytes unchanged; Qt-free core
@@ -122,3 +124,11 @@ Re-checked after Phase 1: unchanged, all pass. The new refusal and notice texts 
 ## Complexity Tracking
 
 None.
+
+## Revision after Music's review and research's re-check J4721c (2026-12-25)
+
+- FR-013 (lead decision, replaces M4): `--overwrite` replaces only an unchanged earlier export; research R8, contract rows and
+  steps 0 and 2a. FR-014: the replace step checks `--overwrite` again; research R9. Owner wording added: the "not an unchanged
+  export" and "no readable manifest" refusals, and the listen "no free name" text (contracts).
+- ALB-057 write-protects T itself; ALB-063..ALB-068 cover FR-013/FR-014 (quickstart). The test-only pause
+  `MG_TEST_ALBUM_EXPORT_GATE` is read only when set (research R9).

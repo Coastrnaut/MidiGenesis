@@ -134,3 +134,39 @@ All facts at main b75329331c. Updated after the re-check J4721b (MidiGenesis-tmp
   `core.util_paths` rows that compare DIR with itself and its parents through the same spelling (a path-part check passes
   them too; the identity proof is ALB-059/061 and the new two-way unit rows), and `looksRemovable` (ALB-057 passes without
   it, since the protected files survive `remove_all` anyway; the pre-check is best effort, N3).
+
+## R8 - Only an unchanged earlier export is replaced (lead decision after Music's review, FR-013)
+
+- **Decision**: with `--overwrite` and an existing T, read `T/manifest.json` (at most 64 MiB, `Json::parse`); it must be an
+  object with `schema` `mg.album.export/1` and a `tracks` array whose items give `mgl`/`mgl_sha256` and `mid`/`mid_sha256`.
+  Walk T (`recursive_directory_iterator`, links not followed): every entry other than `manifest.json` at the top must be a
+  regular file at the top whose name is listed, with a SHA-256 (`sha256File`) equal to the listed one. Anything else (a
+  folder, a link, an unlisted or edited file) is an offender. Offenders are sorted, the first three are named and the rest
+  counted. A missing, unreadable or foreign manifest is its own refusal. Both refuse with `ws.cli.exists` before anything is
+  created, renamed or removed. The check runs again just before step 2 (T set aside), after the temporary folder is written;
+  a refusal there removes only the temporary folder.
+- **Rationale**: the old rule let `--overwrite` remove any folder the person named, including files the export never wrote
+  (a mix, notes, a `.git` file). The manifest is the export's own record of what it wrote, so a folder that matches it
+  exactly holds nothing of the person's. A listed file that is missing loses nothing, so it is not refused.
+- **Own folders**: the temporary `<T>.mgtmp-<hex>` and set-aside `<T>.mgold-<hex>` folders sit beside T, never inside it, so
+  they never appear in the walk.
+- **Alternatives**: move only the listed files (rejected: leaves a mixed folder and still needs the same check); refuse every
+  existing T (rejected: breaks the overwrite the person asked for).
+
+## R9 - The replace step checks --overwrite again (FR-014)
+
+- **Decision**: at the replace step, `if (exists(T) && !--overwrite)` refuses with `ws.cli.exists` and the existing text, after
+  removing only the temporary folder. The test pause: when the environment variable `MG_TEST_ALBUM_EXPORT_GATE` names a file,
+  the export writes `<file>.waiting` after its checks and before the replace step, then waits up to 30 s for `<file>` to exist.
+  The test (ALB-068) starts the export with that variable, waits for `<file>.waiting`, creates T with a marker, creates
+  `<file>`, and requires `ws.cli.exists` with T unchanged. Unset (every real run), nothing is read or written.
+- **Rationale**: the existence check before the album is written leaves a window; without the flag a folder made in that
+  window (a second export to the same new name) was set aside and removed.
+- **Alternatives**: claim T itself with `create_directory` and write into it (rejected: a partial album would be visible);
+  race the export from the test without a pause (rejected: not reproducible).
+
+## R10 - ALB-057 now write-protects T (FR-009 e)
+
+- **Decision**: since T may hold only exported files, ALB-057 removes owner-write from T itself. A rename within the same
+  parent needs write permission on the parent only, so step 2 and 3 succeed; the best-effort pre-check sees T unwritable and
+  keeps the copy whole, so every old file keeps its bytes under the named folder. Linux and macOS only (T029).

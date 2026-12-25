@@ -24,6 +24,12 @@ and requires them equal):
 | ALB-061 | `--out` = `\\localhost\<drive>$\...` path to an existing folder inside the workspace copy, `--overwrite` (Windows; printed skip elsewhere) | refused `ws.cli.inside_workspace`, every file unchanged |
 | ALB-062 | `--out X:\` where `X:` is a free drive letter mapped with `subst` to a scratch folder, `--overwrite` (Windows; printed skip elsewhere) | refused `ws.cli.usage`, scratch folder unchanged, mapping removed |
 | ALB-060 | `--out <out>/ --overwrite` (trailing separator) | ok; target = album files only; entries beside the target unchanged |
+| ALB-063 | old album plus `mix.wav`, `--overwrite` | refused `ws.cli.exists` naming `mix.wav`; every file of the target unchanged |
+| ALB-064 | an exported `.mgl` edited, `--overwrite` | refused `ws.cli.exists` naming that file; unchanged |
+| ALB-065 | `manifest.json` removed, `--overwrite` | refused `ws.cli.exists` "no readable album manifest"; unchanged |
+| ALB-066 | a `.git` file in the target (a worktree root), `--overwrite` | refused `ws.cli.exists` naming `.git`; unchanged |
+| ALB-067 | an unchanged old album, `--overwrite` (with five extra files: names three and "and 2 more" in ALB-063b) | replaced; target = album files only; entries beside it unchanged |
+| ALB-068 | no `--overwrite`; the test creates the target while the export waits (`MG_TEST_ALBUM_EXPORT_GATE`) | refused `ws.cli.exists`; the created target and its marker unchanged; no run-owned folder left |
 | ALB-058 | `--out` = a link (or junction) to a folder outside DIR, `--overwrite` (printed skip where links cannot be made) | refused `ws.cli.exists`; the link and the folder it points to unchanged; workspace unchanged |
 
 `listen.cli_packet`: `<K>/staging/marker.txt` and `<K>/staging/<first item name>` planted before the first successful build

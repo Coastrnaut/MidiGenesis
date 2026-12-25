@@ -8,6 +8,8 @@
 | T is the root of a drive after normalizing | `ws.cli.usage` | as today for usage | **owner wording**: "the target must name a folder, not the root of a drive; nothing was changed" |
 | T holds DIR (DIR inside T), through links, case ignored per FR-002, or T is the same folder as DIR or a folder above DIR by folder identity, or T or a folder above T is the same folder as DIR (another path: bind mount, UNC or admin share, mapped or `subst` drive) | `ws.cli.inside_workspace` | same | **owner wording**: "the target folder holds the workspace; an export never replaces the folder of the song it exports, so choose a folder outside it. Nothing was changed" |
 | T is itself a link or junction (to a folder that neither holds nor lies inside DIR) and `--overwrite` is given (FR-012) | `ws.cli.exists` | as today for `ws.cli.exists` | **owner wording**: "the target is a link; an export never replaces a link or the folder it points to, so choose a real folder or a new name. Nothing was changed" |
+| `--overwrite`, T exists and holds anything that is not a file listed in its `manifest.json` with a matching SHA-256 (FR-013) | `ws.cli.exists` | as today for `ws.cli.exists` | **owner wording**: "the target folder is not an unchanged album export: <up to three names> and <N> more are not files it wrote, or were changed since; an export replaces only an unchanged earlier export. Nothing was changed" (the "and <N> more" part only when there are more) |
+| `--overwrite`, T exists and has no readable `manifest.json` of schema `mg.album.export/1` (FR-013) | `ws.cli.exists` | as today for `ws.cli.exists` | **owner wording**: "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export replaces only an unchanged earlier export. Nothing was changed" |
 | No fresh temporary name after 8 tries | `ws.cli.io` | as today | **owner wording**: "no free name for a temporary export folder next to the target; nothing was changed" |
 
 `midigenesis_ws export` and `candidate export` use the same both-ways rule; their "holds" refusal uses the same code with
@@ -17,6 +19,9 @@
 
 0. T is absolute and normalized (no trailing separator); every name below is derived from it and sits beside it.
 1. Write all album files into `<T>.mgtmp-<16 hex>` (claimed exclusively).
+1a. If T exists now and `--overwrite` was not given: remove only the temporary folder and refuse with `ws.cli.exists`
+   "the target folder already exists and was not changed; pass --overwrite to replace it" (FR-014). If T exists and
+   `--overwrite` was given: run the FR-013 check again; a refusal removes only the temporary folder.
 2. Rename T to `<T>.mgold-<16 hex>` (a fresh name checked absent just before; not claimed exclusively, FR-004).
 3. Rename the temporary folder to T.
 4. Check again, both ways, that `<T>.mgold-<16 hex>` is not DIR, a folder above DIR or a folder inside DIR (folder
@@ -30,7 +35,8 @@
 - Failure at 4, or the check of step 4 fails: exit 0; stderr notice, **owner wording**: "warning: the album is exported; the
   old folder could not be removed and is kept as '<set-aside name>'". JSON adds `"old_folder_kept": "<name>"`. The named
   folder holds what is left of the old copy; after a failed removal some old files may already be gone (FR-005).
-- Never removed or renamed: DIR, any folder that existed before the run other than T itself, and never a link or the folder
+- Never removed or renamed: DIR, any folder that existed before the run other than T itself when it is an unchanged
+  earlier export (FR-013), and never a link or the folder
   it points to (FR-012 refuses a link target first).
 
 ## Texts kept unchanged

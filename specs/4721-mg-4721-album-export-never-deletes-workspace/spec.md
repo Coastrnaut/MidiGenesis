@@ -36,13 +36,13 @@ programs and fix the unsafe ones.
 | # | Place | What it removes | Verdict |
 |---|-------|-----------------|---------|
 | 1 | `midigenesis_ws export` (song file and `.mgarchive`), `candidate export` (`ws_cli.cpp:754-761, 785, 1402-1418, 901-909`) | Writes one file through the atomic writer (`src/core/project.cpp:116-133` -> `src/platform/platform.cpp:281-295`) or the archive writer, which refuses a target that is not a file (`src/workspace/archive.cpp:328-330`). No folder is ever removed or renamed. | Safe |
-| 2 | `midigenesis_ws import` undo (`ws_cli.cpp:1220-1227, 1257-1258, 1286, 1310`) | The target folder only when this run created it; otherwise the entries of a target that had to be empty. | Safe |
+| 2 | `midigenesis_ws import` undo (`ws_cli.cpp:1268, 1271` at b4bb65af43) | The target folder only when this run created it; otherwise the entries of a target that had to be empty. | Safe |
 | 3 | `midigenesis_ws restore` (`ws_cli.cpp:933-960`) | Nothing removed here; restore writes into a new workspace through the workspace library. | Safe |
 | 4 | Studio dry-run scratch (`src/cli_ws/studio_host.cpp:87-93, 132-139`) | A folder with a fresh random name in the temporary folder; `create_directories` returning false (already there) refuses. | Safe |
 | 5 | `studio reproduce` archive unpack (`src/cli/studio/studio_reproduce.cpp:141-159`) | `temp/mg-reproduce-<new revision id>` on every way out; the id is new in this process. | Low risk, kept as is |
 | 6 | `studio album export` and the other studio outputs (`src/cli/studio/studio_album_export.cpp:113-132, 373-410, 1300-1311`) | Write files into an existing folder; remove only files they wrote in this run. No folder is removed. | Safe (see the note under Assumptions on its case rule) |
-| 7 | **`studio listen packet`** (`src/cli/studio/studio_listen.cpp:586-587, 669`) | `<key-dir>/staging` with `fs::remove_all`. The staging folder is made with `create_directories`, which accepts one that already exists; the key folder is only checked for `key.json` and `provenance.json` (`:335-336`). A person's own `staging` folder in the key folder is deleted. | **Unsafe: in scope** |
-| 8 | **`album export`** (`ws_cli.cpp:2003-2004, 2273-2288`) | The target's old copy and any `<target>.mgold`. | **Unsafe: in scope** |
+| 7 | **`studio listen packet`** (`src/cli/studio/studio_listen.cpp:606, 689` at b4bb65af43; before the fix 586-587, 669) | `<key-dir>/staging` with `fs::remove_all`. The staging folder is made with `create_directories`, which accepts one that already exists; the key folder is only checked for `key.json` and `provenance.json` (`:335-336`). A person's own `staging` folder in the key folder is deleted. | **Unsafe: in scope** |
+| 8 | **`album export`** (`ws_cli.cpp:2023-2369` at b4bb65af43; before the fix 2003-2004, 2273-2288) | The target's old copy and any `<target>.mgold`. | **Unsafe: in scope**; after the fix only run-owned folders and an unchanged earlier export (FR-013, every entry a listed file with a matching hash) are removed, and without `--overwrite` nothing existing is replaced (FR-014) |
 
 ## Clarifications
 
