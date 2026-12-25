@@ -1110,6 +1110,84 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 18:53 EST, macOS: **`9c3edf840f`, unpatched: core 3123/3125 (as `a29f9a7077`), full 5282/5294. `fix/mac-tests-0a` works. Two new red names would stop gate 6 on Windows too, beside the six of group 19. A patch for one of them and for `mg4443` is below.**
+  - **Green now:** `test_mg4370_unsaved_edit_survives` and its 8 `backlog.mg4370.*` (0.5 to 7 s, nothing ended by hand), `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `backlog.mg4443.ac08`.
+  - **New, `governance.build_token`** (from `7b719aadc5`), two causes:
+    - `tests/governance/CMakeLists.txt:482` still expects "51 cases", but the script now prints "54 cases". Red on every platform.
+    - Off Windows, case `wait_record_taken` gets `<SIGPIPE;0>`: the two callers form a pipe, and the first writes its status line after the second has ended. With both parts of the patch it passes, 2 of 2.
+  - **New, `governance.r6_tooling_portable`** (from `fix/mac-tests-0a`): `tests/cli/kill_at_write.cmake:175` "[shell-command] powershell" and `:176` "launch.ps1". The file needs an entry in the allowlist of `tools/repo_check/checks/tooling_portable.cpp`, or a launcher without PowerShell. That is a rule of yours, so I propose no patch.
+  - **Still red under load: `test_mg4443_actions_reach_the_model` (both runs) and `backlog.mg4443.ac09` (first run).** My earlier patch was not enough. On macOS the question disappears before the first `close()` has returned; the test then calls `close()` again inside it, which does nothing, and it waits 60 s for a second question. With 24 copies at the same time: 6 of 48 red before the patch, 0 of 48 after it. It is a matter of the test, not of the product.
+  - `test_group19_studio_journey` is red again, as expected (same second). `research.r6_e34`: known.
+  - Patch against `9c3edf840f`, tests only:
+
+  ```diff
+  diff --git a/tests/governance/CMakeLists.txt b/tests/governance/CMakeLists.txt
+  index d626df957f..2b3798e6bf 100644
+  --- a/tests/governance/CMakeLists.txt
+  +++ b/tests/governance/CMakeLists.txt
+  @@ -479,7 +479,7 @@ add_test(NAME governance.build_token
+   # tests, so not RUN_SERIAL). About 5 s alone, 77-104 s in a loaded gate, and over 180 s in two batch J gates: process starts
+   # slow down under load, so the limit is 600 s, as for the other heavy tests.
+   set_tests_properties(governance.build_token PROPERTIES TIMEOUT 600
+  -                     PASS_REGULAR_EXPRESSION "build token: OK [(]51 cases[)]")
+  +                     PASS_REGULAR_EXPRESSION "build token: OK [(]54 cases[)]")
+   # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
+   # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
+   # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
+  diff --git a/tests/governance/build_token_test.cmake b/tests/governance/build_token_test.cmake
+  index cb859402fc..6054746d19 100644
+  --- a/tests/governance/build_token_test.cmake
+  +++ b/tests/governance/build_token_test.cmake
+  @@ -398,7 +398,11 @@ endif()
+   # token and writes one "taken" line with at least 1 s.
+   set(_wd "${WORK}/waits-taken")
+   file(MAKE_DIRECTORY "${_wd}")
+  -execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+  +# The commands form a pipe. The first one writes nothing into it: off Windows a write after the second has ended would
+  +# kill it (SIGPIPE).
+  +file(WRITE "${_wd}.cmake" "execute_process(COMMAND \"${CMAKE_COMMAND}\" \"-DTOKEN_DIR=${_wd}\" -DSLOTS=1 -P \"${_wrap}\" -- "
+  +     "\"${CMAKE_COMMAND}\" -E sleep 4 OUTPUT_QUIET RESULT_VARIABLE r)\nif(NOT r STREQUAL \"0\")\n  message(FATAL_ERROR \"exit \${r}\")\nendif()\n")
+  +execute_process(COMMAND "${CMAKE_COMMAND}" -P "${_wd}.cmake"
+                   COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+                   RESULTS_VARIABLE _rcs OUTPUT_QUIET ERROR_VARIABLE _err)
+   _wait_lines("${_wd}" _l)
+  diff --git a/tests/gui/test_mg4443_actions_reach_the_model.cpp b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  index c0710af56b..1644c1ecc7 100644
+  --- a/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  +++ b/tests/gui/test_mg4443_actions_reach_the_model.cpp
+  @@ -611,12 +611,13 @@ void TestMg4443ActionsReachTheModel::closingTheWindowAsks() {
+       s.holdFrom = 1;
+       QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+       QVERIFY(dlg);
+  -    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); }},
+  +    bool closeReturned = false;  // a second close() inside the first one does nothing
+  +    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); closeReturned = true; }},
+                            {[] { return question() != nullptr; }, [] {
+                                isTheQuestion(question());
+                                QTest::keyClick(question(), Qt::Key_Escape);
+                            }},
+  -                         {[] { return question() == nullptr; }, [&] {
+  +                         {[&] { return closeReturned && question() == nullptr; }, [&] {
+                                QVERIFY(dlg->isVisible() && dlg->requestRuns());
+                                dlg->close();
+                            }},
+  @@ -640,12 +641,13 @@ void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
+       s.holdFrom = 2;
+       ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
+       QVERIFY(dlg);
+  -    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); }},
+  +    bool closeReturned = false;  // a second close() inside the first one does nothing
+  +    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); closeReturned = true; }},
+                            {[] { return question() != nullptr; }, [] {
+                                isTheQuestion(question());
+                                QTest::keyClick(question(), Qt::Key_Escape);
+                            }},
+  -                         {[] { return question() == nullptr; }, [&] {
+  +                         {[&] { return closeReturned && question() == nullptr; }, [&] {
+                                QVERIFY(s.w->isVisible() && dlg->requestRuns());
+                                s.w->close();
+                            }},
+  ```
 - 2026-12-25 18:11 EST, macOS: **`a29f9a7077`, unpatched: core 3123/3125, full 5271/5294; nothing new. After the revert of group 21 its files are the same as those of `a96fe8fac8`, so this is a second run of the same code.** All red names failed again in a second run.
   - **Six of the seven group 19 names are still red and would stop gate 6 as it stands:** `ux.capability_map`, `ux.capability_map_negative` (both also in core), `governance.repo_check_helpers_shard3`, `governance.r8_module_edges`, `governance.temp_cleanup`, `governance.temp_leak`. `fix/g19-ci-reds` has to be joined before it.
   - The seventh, `test_group19_studio_journey`, was green this time by luck: under load it took 3.4 s, so the two windows started in different seconds. Please don't take it as repaired; the cause is in my entry of 06:1x.
