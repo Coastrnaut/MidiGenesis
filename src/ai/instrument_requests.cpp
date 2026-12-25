@@ -37,6 +37,17 @@ const std::vector<Name>& names() {
     return list;
 }
 
+// Names that are no request of their own, but whose last word is a part word: "without acoustic piano" must not ask for a
+// piano. Read only after a refusal.
+const std::vector<Name>& refusedOnlyNames() {
+    using T = TrackRole;
+    static const std::vector<Name> list = {
+        {"acoustic piano", "", T::Piano},  {"grand piano", "", T::Piano},      {"acoustic guitar", "", T::Guitar},
+        {"electric guitar", "", T::Guitar}, {"distorted guitar", "", T::Guitar}, {"acoustic bass", "", T::Bass},
+        {"upright bass", "", T::Bass}};
+    return list;
+}
+
 const std::vector<std::pair<const char*, TrackRole>>& partWords() {
     using T = TrackRole;
     static const std::vector<std::pair<const char*, TrackRole>> list = {
@@ -75,18 +86,52 @@ std::size_t matchAt(const std::string& text, std::size_t i, std::string_view wor
 
 std::string partLabel(TrackRole r) { return roleName(r); }
 
-}  // namespace
+bool blank(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
 
-std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& prompt) {
+// The word that ends before `at`, with nothing between but blanks (one line break at most) or one hyphen: its start and
+// end, or two equal numbers.
+std::pair<std::size_t, std::size_t> wordBefore(const std::string& s, std::size_t at) {
+    std::size_t end = at;
+    int lines = 0;
+    while (end > 0 && blank(s[end - 1])) lines += s[--end] == '\n' ? 1 : 0;
+    if (end == at && end > 0 && s[end - 1] == '-') --end;
+    if (end == at || lines > 1) return {at, at};
+    std::size_t from = end;
+    while (from > 0 && letter(s[from - 1])) --from;
+    return {from, end};
+}
+
+// `refused` null: every name is a request (the earlier readings).
+std::vector<InstrumentRequest> readRequests(const std::string& prompt, std::vector<RefusedInstrument>* refused) {
     const std::string s = lowered(prompt);
     std::vector<InstrumentRequest> out;
-    std::vector<std::string> seen;
-    for (std::size_t i = 0; i < s.size() && out.size() < 8; ++i) {
+    std::vector<std::string> seen, refusedNames;  // the names asked for; the refused ones, as `refused`
+    for (std::size_t i = 0; i < s.size() && (refused || out.size() < 8); ++i) {
         if (i > 0 && letter(s[i - 1])) continue;
+        if (refused)
+            for (const auto& n : refusedOnlyNames())
+                if (const std::size_t len = matchAt(s, i, n.words))
+                    if (const std::string refusal = refusalBefore(s, i); !refusal.empty()) {
+                        refused->push_back({refusal + " " + s.substr(i, len), i, i + len, false});
+                        refusedNames.push_back(n.words);
+                    }
         for (const auto& n : names()) {
             const std::size_t len = matchAt(s, i, n.words);
             if (len == 0) continue;
-            if (std::find(seen.begin(), seen.end(), n.words) == seen.end()) {
+            if (const std::string refusal = refused ? refusalBefore(s, i) : std::string(); !refusal.empty()) {
+                std::size_t to = i + len;  // "without a violin lead" refuses the lead too
+                if (to < s.size() && (s[to] == ' ' || s[to] == '-'))
+                    for (const auto& [word, role] : partWords())
+                        if (const std::size_t part = matchAt(s, to + 1, word)) {
+                            to += 1 + part;
+                            break;
+                        }
+                refused->push_back({refusal + " " + s.substr(i, to - i), i, to, false});
+                refusedNames.push_back(n.words);
+                i = to - 1;
+                break;
+            }
+            if (out.size() < 8 && std::find(seen.begin(), seen.end(), n.words) == seen.end()) {
                 seen.push_back(n.words);
                 InstrumentRequest r{prompt.substr(i, len), i, n.own, n.instrument, {}};
                 const std::size_t after = i + len;
@@ -107,7 +152,38 @@ std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& pro
             break;
         }
     }
+    for (std::size_t k = 0; k < refusedNames.size(); ++k)
+        (*refused)[k].askedElsewhere = std::find(seen.begin(), seen.end(), refusedNames[k]) != seen.end();
     return out;
+}
+
+}  // namespace
+
+std::string refusalBefore(const std::string& s, std::size_t at) {
+    static const std::vector<std::string> refusals = {"without", "no", "minus", "except"}, articles = {"a", "an", "the", "any"};
+    const auto oneOf = [](const std::vector<std::string>& list, const std::string& w) { return std::find(list.begin(), list.end(), w) != list.end(); };
+    const auto [from, end] = wordBefore(s, at);
+    const std::string word = s.substr(from, end - from);
+    if (oneOf(refusals, word)) return word;
+    if (!oneOf(articles, word)) return "";
+    const auto [from2, end2] = wordBefore(s, from);
+    const std::string before = s.substr(from2, end2 - from2);
+    return oneOf(refusals, before) ? before + " " + word : "";
+}
+
+std::string refusedPart(const std::string& phrase) {
+    std::size_t at = phrase.find(' ') + 1;  // after the refusal word
+    for (const char* article : {"a ", "an ", "the ", "any "})
+        if (phrase.compare(at, std::char_traits<char>::length(article), article) == 0) {
+            at += std::char_traits<char>::length(article);
+            break;
+        }
+    return phrase.substr(at);
+}
+
+std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& prompt) { return readRequests(prompt, nullptr); }
+std::vector<InstrumentRequest> instrumentRequestsInPrompt(const std::string& prompt, std::vector<RefusedInstrument>& refused) {
+    return readRequests(prompt, &refused);
 }
 
 std::vector<InstrumentEntry> instrumentReport(const std::vector<InstrumentRequest>& requests, const Composition& song) {
