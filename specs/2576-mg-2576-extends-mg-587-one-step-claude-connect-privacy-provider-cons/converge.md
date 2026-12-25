@@ -50,3 +50,18 @@ Person-visible text (owner wording): there is no new sentence. The reopen questi
 announcement texts of connect_reopen.cpp, and the held reason adds the code "(connect.saved_model_retired)". The settings
 AI section's new button reuses the File menu item's text "Conn&ect AI..." and its status tip. The question box title "Connect AI"
 reuses the menu item's words. T014 needs a new consent sentence, which is owner wording.
+
+# Converge record 3: MG-2576
+
+- Date: 2026-12-25 (after the usage pause)
+- Commit: 4b3542bc9b
+- Outcome: **no new gap**; the one open item is still T014 (FR-004/US2-AC1/SC-003, partial, MEDIUM). tasks.md is unchanged.
+- Checked again at HEAD: qt::savedModelHold in StudioAiConnection::route/build and ModelManager::providerGateReason (every
+  Claude send through claudeConfig), the reopen question from installStudioAiConnection, ClaudeConnector::commit ->
+  keepModelList, StudioConnectionFlow planned by connectFlowSteps for both entries, and the settings AI section button aiConnectAi.
+- Evidence: backlog.r8_303.ac01..ac04 green in the targeted run (292 of 292,
+  C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/final-ctest.log). Studio plants p1-p5 are each red alone and green after
+  (logs/p*-red.log, logs/green-after-plants.log).
+- T014 stays open. It needs a new consent sentence shown before the local offer (owner wording), and that extra dialog
+  changes the walked order of the existing connect-flow tests (r6_connect_flow, test_local_offer_asks_first), so it is left
+  for the owner's wording instead of being written here.
