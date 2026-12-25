@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-4760: seam preview, metric cards, the factory provenance record, the factory picks and the developer theory fixtures report a file as written only when it is; `studio audibility plan` refuses when a mix file could not be copied; written bytes stay identical." Source: findings 1 to 3 of section 6 and section 8 of the research sweep of 2026-12-25. The build agent confirmed each one by reading the code.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: reversible defaults recorded by the build agent, not owner approvals.
+
+- Q: Which commands are the six places? → A: `midigenesis seam-preview`; `studio metrics card --all --markdown`; `factory provenance step` and `factory provenance historical` (one shared writer); the picks that a factory batch puts into `0 Play first`; `studio theory fixtures`; and `studio audibility plan`.
+- Q: May a page that was replaced before the failed one be put back? → A: No. Pages written before the failure stay, each complete; the error names the page that failed. This is what the command does today.
+- Q: What if the mix changes between the check at the start of the plan and the copy? → A: The copied files must have the hash that the cell names; else the command ends with `studio.io.audibility` (FR-005).
+- Q: Does an unplayable plan of an earlier run stay when a copy fails? → A: Yes, the earlier `plan.json` and `jobs.tsv` are not touched; the command ends with an error, so the person knows that no new plan was made.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Several commands hand their text to the system and ask at once whether all went well. At that moment part of the text may still wait in memory. When the disk is full, the last part is lost only afterwards, and the command
@@ -23,7 +34,7 @@ A person writes seam previews, metric cards, a provenance record or the picks of
 
 **Acceptance Scenarios**:
 
-1. **Given** a disk that takes no more bytes, **When** `factory seam-preview`, `studio metric-cards`, `factory provenance --out` or the picks of a batch write a file, **Then** the command ends with an error that names the file, and no cut-off file has the wanted name.
+1. **Given** a disk that takes no more bytes, **When** `seam-preview`, `studio metrics card --all --markdown`, `factory provenance step` or the picks of a batch write a file, **Then** the command ends with an error that names the file, and no cut-off file has the wanted name.
 2. **Given** an older file with the same name that may be replaced, **When** the write fails, **Then** the older file is unchanged.
 3. **Given** a provenance record at the wanted place, **When** the command runs, **Then** it is refused as today and never replaced, also when the file appears during the run.
 
@@ -54,7 +65,7 @@ A developer writes the theory test values. A failed write is an error, so that n
 
 **Acceptance Scenarios**:
 
-1. **Given** a failing write, **When** `studio theory-fixtures` writes its files, **Then** it ends with `studio.io.output`, naming the file.
+1. **Given** a failing write, **When** `studio theory fixtures` writes its files, **Then** it ends with `studio.io.output`, naming the file.
 
 ### Edge Cases
 
@@ -69,7 +80,7 @@ A developer writes the theory test values. A failed write is an error, so that n
 - **FR-002**: When a write fails, no partly written file MUST have the wanted name; a file that was there before MUST be unchanged.
 - **FR-003**: The error MUST name the file and keep the error code and exit code that the command already has for a failed write.
 - **FR-004**: The provenance record MUST never replace a file, also not one that appears during the run.
-- **FR-005**: `studio audibility plan` MUST end with `studio.io.audibility`, naming the file, when a file of a mix can't be read, copied or removed, and MUST NOT write a plan that contains that job.
+- **FR-005**: `studio audibility plan` MUST end with `studio.io.audibility`, naming the file, when a file of a mix can't be read, copied or removed, and MUST NOT write a plan that contains that job. The copied files MUST have the hash of the mix that the cell names.
 - **FR-006**: The bytes of every file written without a failure MUST be the same as before.
 - **FR-007**: The commands MUST work without a connection, and no error MUST contain more than the path that the person gave and the file's name.
 
