@@ -824,6 +824,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0070.ac01_start_latency_timer_after_credential COMMAND mg_qt_tests test_provider_latency)
     set_tests_properties(backlog.cap_0070.ac01_start_latency_timer_after_credential PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1357: the audit record keeps connection set-up and first-byte times beside the latency (fake servers on 127.0.0.1).
+    add_test(NAME backlog.cap_0071.ac01_record_time_first_byte_separately COMMAND mg_qt_tests test_provider_transport_timing)
+    set_tests_properties(backlog.cap_0071.ac01_record_time_first_byte_separately PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-2543: the pipeline apply report names every dropped addition outside the applied region (planted sequence).
     add_test(NAME backlog.r8_270.ac01 COMMAND mg_qt_tests test_pipeline_dropped_additions sequenceAdditionsNamed)
     set_tests_properties(backlog.r8_270.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT

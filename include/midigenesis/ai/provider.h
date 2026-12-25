@@ -188,6 +188,10 @@ struct StructuredResponse {
     // more than once), 0 when no key was read. Latency timers subtract it; it is never serialised, hashed, logged,
     // written to a transcript or shown.
     std::int64_t credentialReadMs = 0;
+    // MG-1357: copied from the transport of the attempt whose answer is returned: ms from its start to the connection
+    // accepting the request, and to the first answer byte. Unset when not measured (nothing reached the network). Never
+    // serialised to a provider, hashed or shown as model text.
+    std::optional<std::int64_t> transportConnectMs, transportFirstByteMs;
     // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.

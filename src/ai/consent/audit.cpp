@@ -250,6 +250,8 @@ Json auditToJson(const SessionAudit& a) {
                      {"request_id", Json(r.requestId)},
                      {"usage", usageJson(r.usage)}};
         if (r.latencyMs) o["latency_ms"] = Json(*r.latencyMs);  // unknown latency (format 1) is omitted, never 0
+        if (r.connectMs) o["connect_ms"] = Json(*r.connectMs);         // MG-1357: only when measured
+        if (r.firstByteMs) o["first_byte_ms"] = Json(*r.firstByteMs);
         if (r.transcript) {
             const auto& t = *r.transcript;
             o["transcript"] = Json(JsonObject{{"request", Json(t.request)},
@@ -397,6 +399,8 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.stopReason = v["stop_reason"].asString();
         r.stopReasonRaw = v["stop_reason_raw"].asString();  // absent in format 1: unknown (empty)
         if (v.contains("latency_ms") && v["latency_ms"].isNumber()) r.latencyMs = v["latency_ms"].asInt();
+        if (v.contains("connect_ms") && v["connect_ms"].isNumber()) r.connectMs = v["connect_ms"].asInt();  // MG-1357
+        if (v.contains("first_byte_ms") && v["first_byte_ms"].isNumber()) r.firstByteMs = v["first_byte_ms"].asInt();
         r.failureCode = v["failure_code"].asString();
         r.failureKind = v["failure_kind"].asString();
         r.failureStatus = static_cast<int>(v["failure_status"].asInt());
@@ -612,6 +616,9 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.stopReason = stopReasonName(r.stopReason);
     rec.stopReasonRaw = boundedRedacted(r.stopReasonRaw, kRecordIdBytes);  // MG-1080 T010: provider text, bounded
     rec.latencyMs = static_cast<std::int64_t>(latency);
+    // MG-1357: the transport's figures, kept in order and never past the latency (the key lookup is in none of them).
+    if (r.transportFirstByteMs) rec.firstByteMs = std::clamp<std::int64_t>(*r.transportFirstByteMs, 0, *rec.latencyMs);
+    if (r.transportConnectMs) rec.connectMs = std::clamp<std::int64_t>(*r.transportConnectMs, 0, rec.firstByteMs ? *rec.firstByteMs : *rec.latencyMs);
     rec.usage = r.usage;
     rec.requestId = boundedRedacted(r.requestId, kRecordIdBytes);  // MG-1080 T010 (same value under 128 bytes)
     if (r.ok) {

@@ -113,6 +113,9 @@ struct GuardedHttpResult {
     // decision for that target. Never followed, resolved or contacted; empty and unset for other answers.
     QString redirectTarget;
     std::optional<PolicyDecision> redirectDecision;
+    // MG-1357: ms from transport start (the clock of elapsedMs) to the connection accepting the first bytes of the
+    // request, and to the first byte of the answer; unset when not reached. 0 <= connectMs <= firstByteMs <= elapsedMs.
+    std::optional<qint64> connectMs, firstByteMs;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
 // MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
@@ -162,6 +165,7 @@ private:
     Telemetry last_;
     std::int64_t keyReadMs_ = 0;  // MG-1356: this request's token lookup time (0 when none was read)
     bool handedOver_ = false;  // MG-2620: the last sendOnce handed its body to the transport
+    std::optional<std::int64_t> connectMs_, firstByteMs_;  // MG-1357: the last transport's timing (unset: not measured)
 };
 
 struct ModelProfile {

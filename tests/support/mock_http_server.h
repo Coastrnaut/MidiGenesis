@@ -45,6 +45,9 @@ public:
     int chunkIntervalMs = 0;
     bool holdOpenAfterChunks = false;
     int chunksWritten = 0;
+    // MG-1357: wait this long after a complete request before writing any byte of the reply (fixed replies only); 0
+    // answers at once, as before.
+    int firstByteDelayMs = 0;
     QTcpServer server;
 
     MockHttpServer() {
@@ -114,6 +117,13 @@ private:
                     const QByteArray resp = "HTTP/1.1 " + QByteArray::number(r.status) + " " + r.reason + "\r\nContent-Type: " + contentType +
                                             "\r\nContent-Length: " + QByteArray::number(r.body.size()) + "\r\n" + r.extraHeaders +
                                             "Connection: close\r\n\r\n" + r.body;
+                    if (firstByteDelayMs > 0) {  // MG-1357
+                        QTimer::singleShot(firstByteDelayMs, Qt::PreciseTimer, s, [s, resp] {
+                            s->write(resp);
+                            s->disconnectFromHost();
+                        });
+                        return;
+                    }
                     s->write(resp);
                     s->disconnectFromHost();
                 });
