@@ -100,6 +100,19 @@ elseif(CASE STREQUAL "ac02")
     present(bc bad-count)
     err_code(bc r)
     check_eq("${r}" "7|evidence.bench_present.row" "ac02: a replayed count above requests is refused")
+    # Another command's folder and a damaged summary are refused, and nothing is presented.
+    foreach(_case "other|{\"command\": \"fullsong\", \"provider\": \"claude\", \"model\": \"m\"}|not_bench" "damaged|{\"command\": |summary")
+        string(REPLACE "|" ";" _case "${_case}")
+        list(GET _case 0 _dir)
+        list(GET _case 1 _summary)
+        list(GET _case 2 _rule)
+        file(WRITE "${WORK}/${_dir}/result.json" "${_summary}\n")
+        file(WRITE "${WORK}/${_dir}/cells.jsonl" "")
+        execute_process(COMMAND "${EXE}" bench-present --run "${WORK}/${_dir}" --json RESULT_VARIABLE sm_RC
+                        OUTPUT_VARIABLE sm_OUT ERROR_QUIET)
+        err_code(sm r)
+        check_eq("${r}" "7|evidence.bench_present.${_rule}" "ac02: summary case ${_dir}")
+    endforeach()
     # FR-009: a sealed path is refused before it is read (the folder is never created), an unreadable run folder and a
     # missing --run have their own exit codes; no usage of the command is a silent success.
     execute_process(COMMAND "${EXE}" bench-present --run "${WORK}/r6-holdout/bench" --json RESULT_VARIABLE se_RC
