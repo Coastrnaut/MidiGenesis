@@ -12,7 +12,8 @@ Returns the record as saved. Errors, always with the lock released:
 | `keyring.spend_lowered` (new) | see data-model.md | 7 | unchanged | untouched |
 | `keyring.change_invalid` (new) | the result would not be a valid record | 7 | unchanged | untouched |
 | the vault's code (`cred.*`) | the credential step failed | as today | unchanged | taken back |
-| `keyring.ledger_write` | the save failed | 3 | unchanged, or in place when the message says so | taken back, or kept when the record is in place |
+| `keyring.ledger_write` | the save failed | 3 | unchanged | taken back |
+| `keyring.ledger_unconfirmed` (new) | the record was replaced, but the disk did not confirm it | 3 | in place | kept |
 
 `Result<KeyRingLedger> addKeyToRing(path, vault, label, secret, cap, ownerOverride)` is the add of the command and the panel. A refusal
 before the vault was used ends with "; the key you gave was not stored".

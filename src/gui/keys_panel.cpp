@@ -30,6 +30,12 @@ void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
 }
+
+// `start` says what did not happen; a change that is in place but not confirmed by the disk is told as it is.
+QString notDone(const QString& start, const mg::Error& e) {
+    const QString why = QString::fromStdString(e.message);
+    return e.code == "keyring.ledger_unconfirmed" ? why : start.arg(why);
+}
 }  // namespace
 
 KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath, std::function<QString()> clipboard, QWidget* parent,
@@ -156,15 +162,11 @@ void KeysPanel::addFromClipboard() {
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
     if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
-    auto put = vault_->put(label, secret);
+    const auto saved = mg::ai::addKeyToRing(ledgerPath_.toStdString(), *vault_, label, secret, cap);
     wipe(secret);
-    if (!put.ok()) return setStatus(tr("The key was not added: %1").arg(QString::fromStdString(put.error().message)));
-    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok()) {
-        (void)vault_->remove(label);
-        return setStatus(tr("The ledger could not be written; the key was not added."));
-    }
+    refresh();  // MG-4756: what is on disk now, also after a refusal
+    if (!saved.ok()) return setStatus(notDone(tr("The key was not added: %1"), saved.error()));
     label_->clear();
-    refresh();
     setStatus(tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap)));
 }
 
@@ -174,12 +176,12 @@ void KeysPanel::removeSelected() {
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    const std::string path = ledgerPath_.toStdString();
-    mg::ai::KeyRingSession session(l.value(), [path](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(path, x); });
+    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString()));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
-    if (auto s = session.removeKey(label.toStdString(), *vault_); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    const auto removed = session.removeKey(label.toStdString(), *vault_);
     refresh();
+    if (!removed.ok()) return setStatus(notDone(tr("The key was not removed: %1"), removed.error()));
     QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);
     for (const auto& n : session.notices()) text += " " + QString::fromStdString(n.text);
     setStatus(text);
@@ -188,14 +190,12 @@ void KeysPanel::removeSelected() {
 void KeysPanel::setCapSelected() {
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to set its cap."));
-    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
-    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    auto next = l.value();
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
-    if (auto s = mg::ai::setCap(next, label.toStdString(), cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
-    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok())
-        return setStatus(tr("The ledger could not be written; nothing was changed."));
+    mg::ai::KeyRingChange change;
+    change.apply = [&](mg::ai::KeyRingLedger& l) { return mg::ai::setCap(l, label.toStdString(), cap); };
+    const auto saved = mg::ai::updateKeyRingLedger(ledgerPath_.toStdString(), change);
     refresh();
+    if (!saved.ok()) return setStatus(notDone(tr("The cap was not changed: %1"), saved.error()));
     setStatus(tr("Key %1 cap set to %2.").arg(label, usd(cap)));
 }
 

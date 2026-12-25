@@ -708,11 +708,13 @@ bool ensureRing(std::string& error) {
     const std::string path = g_share.ledgerPath.toStdString();
     g_ring = std::make_shared<ai::KeyRingSession>(
         l.value(),
-        [path](const ai::KeyRingLedger& x) {
-            auto s = ai::saveKeyRingLedger(path, x);
-            if (!s.ok()) noteRecordFailure(QString::fromStdString(path), "the key ring could not be written (" + s.error().code + ")");
-            return s;
-        },
+        // MG-4756: every reservation and cost is booked on the ledger as it is on disk, never on this run's old copy.
+        ai::KeyRingStore{[path](const ai::KeyRingChange& change) {
+            auto saved = ai::updateKeyRingLedger(path, change);
+            if (!saved.ok() && saved.error().code.starts_with("keyring.ledger_"))
+                noteRecordFailure(QString::fromStdString(path), "the key ring could not be written (" + saved.error().code + ")");
+            return saved;
+        }},
         ai::KeyRingSession::JournalSink{},
         [](const ai::KeyRingNotice& n) {
             std::printf("real_validation: key ring %s: %s\n", n.kind.c_str(), n.text.c_str());

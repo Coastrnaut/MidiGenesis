@@ -149,7 +149,7 @@ A paid session reserves and books cost on the ring while a person changes the ri
   not saved, a stored credential MUST be taken back. When it cannot be taken back, or was already deleted, the message MUST name
   the label and say what to do. A failed change MUST NOT say "nothing was changed" when something was.
 - **FR-007**: When the new record is in place although saving reported a fault, the credential MUST be kept and the message MUST say
-  that the change is in place.
+  that the change is in place (code `keyring.ledger_unconfirmed`).
 - **FR-008**: A lock that is not free within 5 seconds MUST lead to a refusal with the code `keyring.ledger_busy` (exit code of an
   input/output failure) that says nothing was changed. A lock whose holder ended or was killed MUST NOT block.
 - **FR-009**: The Keys panel MUST show the record as it is on disk after every action, refused actions included.
@@ -157,14 +157,16 @@ A paid session reserves and books cost on the ring while a person changes the ri
 
 ### Owner texts (wait for the owner's yes)
 
-1. `another program is changing the key ring and did not finish within 5 seconds; nothing was changed. Try again`
+1. `try again: another program is changing the key ring and did not finish within 5 seconds; nothing was changed`; when the lock cannot be made:
+   `the key ring could not be locked for this change; nothing was changed`; from inside another change:
+   `the key ring is already being changed by this program; nothing was changed`
 2. `...; the key you gave was not stored` (added to the reason of a refused add)
 3. `the change would lower recorded spend or bring back a removed key; nothing was changed`
 4. `the change would leave the key ring invalid; nothing was changed`
 5. `...; the new key-ring record is in place. Check it with studio keys list`
 6. `the credential of "k1" is stored but has no entry in the ring, because it could not be deleted again; add "k1" again and then remove it`
 7. `the credential of "k1" is already deleted, but "k1" is still listed; remove "k1" again`
-8. Keys panel: `The key was not added: <reason>`, `The key was not removed: <reason>`, `The cap was not changed: <reason>`
+8. Keys panel: `The key was not added: <reason>`, `The key was not removed: <reason>`, `The cap was not changed: <reason>`; text 5 stands without such a start
 
 ### Key Entities
 
