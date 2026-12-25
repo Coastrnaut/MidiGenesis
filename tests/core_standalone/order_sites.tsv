@@ -31,6 +31,7 @@ src/analysis/corpus_holdout.cpp	1	values	names or ids (text)	std::sort(problems.
 src/analysis/corpus_holdout.cpp	1	values	names or ids (text)	std::sort(sortedUnique.begin(), sortedUnique.end());
 src/analysis/corpus_taxonomy.cpp	1	values	names or ids (text)	std::sort(unreadable.begin(), unreadable.end());
 src/analysis/critique_set.cpp	1	values	names or ids (text)	std::sort(fs.begin(), fs.end());
+src/analysis/density_report.cpp	1	values	(start, end) tick pairs	std::sort(spans.begin(), spans.end());
 src/analysis/diversity.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(others.begin(), others.end());
 src/analysis/factory_extra.cpp	1	values	the tuple holds every field (onset, lane, indices)	std::sort(found.begin(), found.end());
 src/analysis/factory_judge.cpp	1	values	the comparison covers every JNote field	std::sort(all.begin(), all.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.dur, a.pitch, a.vel) < std::tie(b.start, b.dur, b.pitch, b.vel); });
@@ -79,6 +80,8 @@ src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(out.begin(), out.
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/analysis/metric_voice.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/analysis/metric_voice_findings.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
+src/analysis/motif_details.cpp	1	values	whole numbers (note indices)	std::sort(places.begin(), places.end());
+src/analysis/near_duplicates.cpp	1	values	(start, pitch, duration, velocity) tuples of whole numbers	std::sort(notes.begin(), notes.end());
 src/analysis/originality_screen.cpp	1	values	the whole pair: shared cells and label	std::sort(holders.begin(), holders.end(), [](const auto& a, const auto& b) { return std::tie(b.second, a.first) < std::tie(a.second, b.first); });
 src/analysis/originality_screen.cpp	1	total	MG-3466: overlap, source, reference track, song track, then source position and reference line; one row per source line and song track	std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
 src/analysis/originality_screen.cpp	1	values	the whole row: label, provenance, version	std::sort(setRows.begin(), setRows.end());
@@ -95,6 +98,7 @@ src/analysis/rhythm_relationship.cpp	1	total	the note id decides last and is uni
 src/analysis/section_boundaries.cpp	1	values	compares every member of the pair	std::sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) { return std::tie(a.distance, a.section, a.bar) < std::tie(b.distance, b.section, b.bar); });
 src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
 src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
+src/analysis/song_context.cpp	1	values	whole numbers (velocities)	std::sort(v.begin(), v.end());
 src/analysis/stats/experiment_stats_association.cpp	2	values	names or ids (text)	std::sort(merged.begin(), merged.end());
 src/analysis/stats/experiment_stats_association.cpp	1	values	names or ids (text)	std::sort(next.begin(), next.end());
 src/analysis/stats/experiment_stats_association.cpp	1	values	names or ids (text)	std::sort(sorted.begin(), sorted.end());
