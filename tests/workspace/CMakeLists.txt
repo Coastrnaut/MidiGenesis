@@ -326,6 +326,16 @@ mg_test_program(mg_core_tests full_song_core_check core_standalone/full_song_che
 target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
+# MG-3034: the run timeline (not-accepted parts in run order, the earliest cascading failure, planted false timelines).
+mg_test_program(mg_core_tests run_timeline_check core_standalone/run_timeline_check.cpp)
+target_link_libraries(run_timeline_check PRIVATE mg_core)
+mg_apply_flags(run_timeline_check)
+add_test(NAME backlog.mg_3034.ac01_rejected_and_stopped_listed COMMAND mg_core_tests run_timeline_check listed)
+add_test(NAME backlog.mg_3034.ac01_earliest_cascading_failure COMMAND mg_core_tests run_timeline_check cascade)
+add_test(NAME backlog.mg_3034.ac01_planted_timeline_rejected COMMAND mg_core_tests run_timeline_check planted)
+set_tests_properties(backlog.mg_3034.ac01_rejected_and_stopped_listed PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK listed" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_earliest_cascading_failure PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK cascade" TIMEOUT 300)
+set_tests_properties(backlog.mg_3034.ac01_planted_timeline_rejected PROPERTIES PASS_REGULAR_EXPRESSION "run_timeline_check: OK planted" TIMEOUT 300)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
 # MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre): the draft a check accepted is the answer.
 add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check

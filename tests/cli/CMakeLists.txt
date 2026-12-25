@@ -1240,6 +1240,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.compose_locked PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-3034: an all-accepted compose carries no run timeline (output unchanged).
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.mg_3034.ac01_all_accepted_output_unchanged
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_run_timeline" -P "${PROJECT_SOURCE_DIR}/tests/cli/compose_run_timeline.cmake")
+    set_tests_properties(backlog.mg_3034.ac01_all_accepted_output_unchanged PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-879 (RP-178 F3-09): planted implausible SMF files give one named warning each through validate and import.
 if(TARGET midigenesis_ws AND TARGET midigenesis)
     add_test(NAME cli.r6_smf_plausibility_warnings
