@@ -28,6 +28,21 @@ A lost key has to be created again at the provider, and until someone notices, a
 This feature builds on MG-4756 (one locked change to the record). It replaces the order "delete the key, then save the record"
 of MG-4756 FR-006 for removals; the rest of MG-4756 stays.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run (owner's standing rule: documented defaults for reversible choices).
+
+- Q: The key can't be deleted after the record was written: should the entry stay removed or be put back? → A: Put it back. Then
+  the same command can be repeated, and nothing is stored without an entry. If it can't be put back, the message names the leftover.
+- Q: The given key is already stored under the given label: refuse, or use it? → A: Use it and say so. This is how a person gets
+  back a ring whose record was lost.
+- Q: What does an import do with a label under which another key is stored? → A: Use the next number; the result names the label.
+- Q: May `keys remove` be repeated for an entry that is already removed, to delete a leftover key? → A: No. The key under that label
+  can belong to another record by now. The list shows the notice, and the person decides.
+- Q: Is a stored value that is not a valid Claude key protected too? → A: Yes. It is never replaced.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Adding a key never replaces another (Priority: P1)
