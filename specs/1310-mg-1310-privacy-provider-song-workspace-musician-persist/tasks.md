@@ -44,7 +44,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T008 Build through the build token and run the regex through the test token. Confirm the MG-450 tests are unchanged and nothing in src/ changed (`git diff --stat main -- src` is empty).
+- [x] T008 (group-logs/g19/b9.log build rc 0; t7.log, 2026-12-24 18:26: the 3 tests of the regex passed. FR-006: `git diff --stat d32d585a9e^ d32d585a9e` lists only tests/gui/mg1310_erase_bytes_test.cpp and tests/privacy_provider_r7.cmake, and the record commits 053d351f17 and b6125b5152 change no file under src or include. The group branch also held other features, so the check is made per commit and not as `git diff main -- src`. The two MG-450 test files were last changed by 314c6b504d, before this feature) Build through the build token and run the regex through the test token. Confirm the MG-450 tests are unchanged and nothing in src/ changed (`git diff --stat main -- src` is empty).
 
 ## Dependencies
 

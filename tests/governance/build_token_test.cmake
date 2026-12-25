@@ -377,4 +377,46 @@ foreach(_fail OFF ON)
     endif()
     message(STATUS "build_token case 'record_fail_${_fail}': record there during the command and gone afterwards")
 endforeach()
-message(STATUS "build token: OK (51 cases)")
+# 52-54. Wait record (B15.5): a wait-mode caller that waited appends one line to waits.log (end time, pool, seconds,
+# taken or timeout, folder, reason); one that got a token at once writes nothing. Each case has its own token folder.
+function(_wait_lines dir out)
+    set(lines "")
+    if(EXISTS "${dir}/waits.log")
+        file(STRINGS "${dir}/waits.log" lines)
+    endif()
+    set(${out} "${lines}" PARENT_SCOPE)
+endfunction()
+# 52. No wait, no line.
+set(_wd "${WORK}/waits-none")
+file(MAKE_DIRECTORY "${_wd}")
+_case(wait_record_none 0 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+_wait_lines("${_wd}" _l)
+if(NOT _l STREQUAL "")
+    message(FATAL_ERROR "build_token case 'wait_record_none': expected no waits.log line, got <${_l}>")
+endif()
+# 53. Two one-slot callers start at once and one holds the token for 4 s: whichever comes second waits, gets the
+# token and writes one "taken" line with at least 1 s.
+set(_wd "${WORK}/waits-taken")
+file(MAKE_DIRECTORY "${_wd}")
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+                COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+                RESULTS_VARIABLE _rcs OUTPUT_QUIET ERROR_VARIABLE _err)
+_wait_lines("${_wd}" _l)
+list(LENGTH _l _n)
+if(NOT _rcs STREQUAL "0;0" OR NOT _n EQUAL 1 OR NOT _l MATCHES "^[0-9T:-]+Z\tbuild\t[1-9][0-9]*\ttaken\t[^\t]+\tall 1 tokens are taken$")
+    message(FATAL_ERROR "build_token case 'wait_record_taken': expected exits 0;0 and one taken line, got <${_rcs}> "
+                        "<${_l}>\n${_err}")
+endif()
+message(STATUS "build_token case 'wait_record_taken': one line <${_l}>")
+# 54. A caller that gives up after MAX_WAIT writes one "timeout" line; the holder, which did not wait, writes none.
+set(_wd "${WORK}/waits-timeout")
+file(MAKE_DIRECTORY "${_wd}")
+_case(wait_record_timeout 3 "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" --
+      "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -DMAX_WAIT=15 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E true)
+_wait_lines("${_wd}" _l)
+list(LENGTH _l _n)
+if(NOT _n EQUAL 1 OR NOT _l MATCHES "\tbuild\t(1[5-9]|[2-9][0-9])\ttimeout\t")
+    message(FATAL_ERROR "build_token case 'wait_record_timeout': expected one timeout line of 15 s or more, got <${_l}>")
+endif()
+message(STATUS "build_token case 'wait_record_timeout': one line <${_l}>")
+message(STATUS "build token: OK (54 cases)")

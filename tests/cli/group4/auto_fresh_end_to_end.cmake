@@ -5,11 +5,13 @@
 # records with an intact hash chain and fresh steps; a later run (restart) leaves run 1's stored log byte for byte, and
 # the same arguments give the same answer (nothing lost, nothing sent twice). Refusal: fresh samples on the album loop
 # without a budget are not the subject here; fresh_samples with revision_cap 0 is refused with exit 2 and nothing stored.
-# KILL: the same run is killed at six points (execute_process TIMEOUT), at least once after it stored its run; every stored run keeps an intact chain and is
+# KILL: the same run is killed twelve times, at the 1st..12th change in its project folder (tests/cli/kill_at_write.cmake),
+# at least once after it stored its run; every stored run keeps an intact chain and is
 # finished or named unfinished, run 1's log is unchanged and the next full run gives the reference answer.
 # Planted: a result whose outcome names only the fresh end fails the outcome check.
 # Inputs: -DWS= -DSCRIPTS= (the MG-758 mock scripts) -DFIXTURES= -DWORK=
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/../kill_at_write.cmake")
 
 set(_failures 0)
 macro(fail msg)
@@ -91,18 +93,30 @@ if(NOT l1b STREQUAL l1)
 endif()
 string(JSON _restart_run ERROR_VARIABLE _e GET "${o2}" result run)
 
-# KILL (brief 3b, template field KILL): the process is killed in the middle of a run (execute_process TIMEOUT ends it),
-# at thirteen points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
+# KILL (brief 3b, template field KILL): the process is killed in the middle of a run (at a stored write, see below),
+# at twelve points, and at least one kill must come after the run was stored (else the test fails); then the same command is started again. Whatever the kill point: every run the workspace holds has
 # an intact stored chain and is either finished or named unfinished (orch.auto.run_unknown "has no finished loop run");
 # run 1's stored log is unchanged; the next full run gives the reference answer with the same provider requests
 # (nothing sent twice, nothing lost, nothing older written back).
 set(_kills 0)
-# Kill points are dense between 0.3 and 2.4 s so that one of them lands after the run is stored even when the machine is
-# loaded (gate 4b: every kill up to 0.8 s came before the write and 1.6 s already finished).
+# The run is killed at a stored write, not after a fixed time: the macOS run of 2026-12-24 ended every start before even
+# 0.1 s, and on Windows the gate-4b time points (0.1-3.2 s) killed only before the write (0.6 s) or not at all (0.8 s).
+# tests/cli/kill_at_write.cmake starts the run and kills it at the n-th change it sees in the project folder (n = 1..12);
+# the first changes may be the store opening, so a range of n is used, and the check below still requires that a killed
+# start had stored its run.
 set(_ok_starts 0)
-foreach(_t 0.1 0.2 0.3 0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.4 3.2)
-    execute_process(COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}"
-        OUTPUT_VARIABLE _ko ERROR_VARIABLE _ke RESULT_VARIABLE _krc WORKING_DIRECTORY "${WORK}" TIMEOUT ${_t})
+set(_points 1 2 3 4 5 6 7 8 9 10 11 12)
+list(LENGTH _points _n_points)
+foreach(_t IN LISTS _points)
+    kill_at_write(_kw WATCH "${_p}" AT ${_t} WORK "${WORK}/kill-${_t}" CWD "${WORK}"
+        COMMAND "${WS}" studio auto run ${_common} --stop "{\"revision_cap\":1,\"fresh_samples\":true}" --budget "{\"evaluations\":4}")
+    set(_ko "${_kw_OUT}")
+    set(_ke "")
+    if(_kw MATCHES "^killed")
+        set(_krc "terminated: ${_kw}")
+    else()
+        set(_krc "${_kw_EXIT}")
+    endif()
     if(_krc STREQUAL "0")
         math(EXPR _ok_starts "${_ok_starts} + 1")
     elseif(_krc MATCHES "terminated|timeout")
@@ -112,20 +126,28 @@ foreach(_t 0.1 0.2 0.3 0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.4 3.2)
         # failure is not).
         string(JSON _kcode ERROR_VARIABLE _kerr GET "${_ko}" error code)
         if(_kerr OR _kcode STREQUAL "")
-            fail("kill: the start limited to ${_t} s ended with ${_krc} and no named error: ${_ko} ${_ke}")
+            fail("kill: the start killed at change ${_t} ended with ${_krc} and no named error: ${_ko} ${_ke}")
         endif()
-        message(STATUS "kill after ${_t} s: the start was refused with ${_kcode}")
+        message(STATUS "kill at change ${_t}: the start was refused with ${_kcode}")
     endif()
-    message(STATUS "kill after ${_t} s: result '${_krc}'")
+    message(STATUS "kill at change ${_t}: ${_kw} (result '${_krc}')")
 endforeach()
 math(EXPR _k "${_restart_run} + 1")
 set(_unfinished 0)
 set(_found 0)
 set(_kept_runs "")
-while(_k LESS 40)
+# Every start takes at most one run number; a killed start may leave a number without its session (named
+# orch.auto.run_unknown), so a gap doesn't end the count.
+math(EXPR _k_end "${_restart_run} + ${_n_points}")
+while(NOT _k GREATER _k_end)
     run(lk lkrc studio auto log --project "${_p}" --run ${_k} --json)
     if(NOT lkrc EQUAL 0)
-        break()
+        string(JSON _lc ERROR_VARIABLE _e GET "${lk}" error code)
+        if(NOT _lc STREQUAL "orch.auto.run_unknown")
+            fail("kill: run ${_k} can't be read and is not named unknown: ${lk}")
+        endif()
+        math(EXPR _k "${_k} + 1")
+        continue()
     endif()
     math(EXPR _found "${_found} + 1")
     list(APPEND _kept_runs ${_k})
@@ -144,7 +166,7 @@ while(_k LESS 40)
     endif()
     math(EXPR _k "${_k} + 1")
 endwhile()
-message(STATUS "kill: ${_kills} of 13 starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
+message(STATUS "kill: ${_kills} of ${_n_points} starts killed, ${_found} runs stored, ${_unfinished} of them unfinished and named")
 # The step only counts when a start was really killed, and killed after it had written its run (a stored run more than
 # the starts that finished): otherwise nothing was tested.
 if(_kills LESS 1)
