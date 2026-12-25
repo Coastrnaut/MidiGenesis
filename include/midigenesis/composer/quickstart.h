@@ -22,6 +22,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::composer {
@@ -68,18 +69,10 @@ struct LocationCheck {
     bool ok() const { return problems.empty(); }
 };
 LocationCheck checkLocation(std::string_view parent, std::string_view folder, const LocationFacts& facts);
-// MG-1315: the risk of the place a song folder is kept, by the same rules as checkLocation's warnings: the first path
-// component that names a synchronised folder (case-insensitive), else a network share (a path that starts with two
-// separators), else none. Text only: no file-system or operating-system call. Codes: composer.location.sync_folder,
-// composer.location.network_share.
-enum class LocationRiskKind { SyncFolder, NetworkShare };
-struct LocationRisk {
-    LocationRiskKind kind = LocationRiskKind::SyncFolder;
-    std::string name;  // the matching component as written (SyncFolder); empty for NetworkShare
-    std::string code;
-    bool operator==(const LocationRisk&) const = default;
-};
-std::optional<LocationRisk> locationRisk(std::string_view path);
+// MG-1315: the same rules for one path, shared with the notice on opening a song (midigenesis/core/song_location.h).
+using mg::LocationRisk;
+using mg::LocationRiskKind;
+using mg::locationRisk;
 
 // ---------------- providers ----------------
 struct ProviderOption {

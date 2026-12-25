@@ -1,15 +1,15 @@
 #pragma once
 // MG-1315: one warning when the studio opens a song workspace kept in a synchronised folder or on a network share, once per
 // song per studio session (specs/1315-mg-1315-privacy-provider-studio-window-musician-guard). The place is judged by
-// composer::locationRisk, the rules of the new-song location check, so the two never disagree. Qt-free; the memory of warned
-// songs lives in this object only and is never stored.
+// mg::locationRisk (core/song_location.h), the rules of the new-song location check, so the two never disagree. Qt-free;
+// the memory of warned songs lives in this object only and is never stored.
 #include <cstddef>
 #include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 
-#include "midigenesis/composer/quickstart.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/shell/notifications.h"
 
 namespace mg::shell {
@@ -22,7 +22,7 @@ inline constexpr std::string_view kExportArchiveLabel = "Export Portable Archive
 std::string normalisedSongPath(std::string_view path);
 // The notice for one risky place: Warning, source Save, key "location:<normalised path>", one action that runs
 // File > Export Portable Archive.... The sentence about the place is the new-song location check's own.
-Notice syncedOpenNotice(const composer::LocationRisk& risk, std::string_view songPath);
+Notice syncedOpenNotice(const LocationRisk& risk, std::string_view songPath);
 
 class SyncedOpenNotices {
 public:
