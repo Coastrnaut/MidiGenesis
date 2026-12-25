@@ -124,7 +124,7 @@ public:
         return out;
     }
 };
-QString text(const Figures& f) { return QString("connect %1, first byte %2, latency %3").arg(f.connect).arg(f.firstByte).arg(f.latency); }
+QString figuresText(const Figures& f) { return QString("connect %1, first byte %2, latency %3").arg(f.connect).arg(f.firstByte).arg(f.latency); }
 }  // namespace
 
 class TestProviderTransportTiming : public QObject {
@@ -143,7 +143,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(text(f)));
+        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
         QCOMPARE(srv.requests.size(), 1);
     }
     // SC-001 on the local compatible route.
@@ -157,7 +157,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(text(f)));
+        QVERIFY2(f.firstByte >= kDelayMs && f.connect < kDelayMs, qPrintable(figuresText(f)));
         QCOMPARE(srv.requests.size(), 1);
     }
     // SC-002: the first byte comes at once and the stream lasts at least 400 ms.
@@ -177,7 +177,7 @@ private slots:
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Figures f = figures(*chain);
         QVERIFY2(orderProblem(f).isEmpty(), qPrintable(orderProblem(f)));
-        QVERIFY2(f.firstByte < kDelayMs && f.latency >= kDelayMs, qPrintable(text(f)));
+        QVERIFY2(f.firstByte < kDelayMs && f.latency >= kDelayMs, qPrintable(figuresText(f)));
     }
     // FR-004: refused before any connection (no consent): neither field; a mock call: neither field.
     void refusedAndMockHaveNone() {
@@ -207,7 +207,7 @@ private slots:
         const auto r = chain->send(request());
         QVERIFY(!r.ok);
         const Figures f = figures(*chain);
-        QVERIFY2(f.connect >= 0 && f.firstByte < 0, qPrintable(text(f)));
+        QVERIFY2(f.connect >= 0 && f.firstByte < 0, qPrintable(figuresText(f)));
         QCOMPARE(srv.requests.size(), 1);  // never resent
     }
     // SC-003: an older audit read and written again keeps its bytes (no new field appears).
