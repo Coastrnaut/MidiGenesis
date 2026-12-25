@@ -1030,7 +1030,7 @@ void ComposerSessionService::finishRefresh() {
     // MG-4735: a role that a limit stopped went on offline. Said before the person approves; nothing is asked again.
     QStringList offline;
     std::string why;
-    for (const auto& o : c.outcomes())
+    for (const auto& o : c.roleOutcomes())
         if (!o.limitText.empty()) {
             if (!offline.contains(q(o.role))) offline << q(o.role);
             why = o.limitText;
