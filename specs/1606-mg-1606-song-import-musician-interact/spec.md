@@ -20,6 +20,11 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: How does the command-line import show it? → A: One line per warning with its place (file track, channel, tick, instruments), not a summed count
 - Q: Is a change at the same tick as the channel's first note a change? → A: No; only a change at a later tick than the channel's first note start
 
+### Session 2026-12-24 (research ruling R161, lead 2026-12-24)
+
+- Q: What is "the role guessed ... as the import does today" in FR-001? → A: In this order: the part's role mark, then the file track's name,
+  then the channel and its instrument at tick 0 (src/midi/smf.cpp, the per-channel loop of `smfToComposition`); this feature does not change it
+
 ## User Scenarios & Testing
 
 ### User Story 1 - One part per instrument (Priority: P1)

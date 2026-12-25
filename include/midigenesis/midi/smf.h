@@ -220,6 +220,11 @@ inline constexpr int kPlausibleMaxBpm = 1000;                  // 60,000 us per 
 inline constexpr int kPlausibleMaxDenominatorExponent = 6;     // denominator 64
 inline constexpr int kPlausibleMaxBars = 1024;                 // the MGL section limit
 bool isPlausibilityWarning(const std::string& code);
+// MG-1606: a channel that changes to another instrument after its first note; its notes stay in one part (one warning per
+// change: file track, channel, tick, "instrument <old> -> <new>", 1-based).
+inline constexpr const char* kChannelInstrumentChange = "import.channel_instrument_change";
+// MG-1606: the warnings that the import shows one line each, with their place: the plausibility codes and kChannelInstrumentChange.
+bool isPlacedImportWarning(const std::string& code);
 // "<code> at track <N> tick <T>: value <V>; <message>" (N 1-based) or "<code> at end tick <T>: ..." without a track.
 std::string describeImportWarning(const ImportWarning& w);
 // MG-2177: one created song part and the SMF track it was read from (0-based index, the file track's name).

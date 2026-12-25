@@ -79,6 +79,15 @@ set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED v
 # human-only (docs/guides/professional.md) and never a CTest result.
 set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
 set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
+# MG-2116: generate --velocity-arc section: each section softest in its first bar; the arc of before without it.
+mg_test_program(mg_core_tests velocity_arc_section_check core_standalone/velocity_arc_section_check.cpp)
+target_link_libraries(velocity_arc_section_check PRIVATE mg_core)
+mg_apply_flags(velocity_arc_section_check)
+add_test(NAME backlog.cap_0500a.ac01_velocity_arc_section_start COMMAND mg_core_tests velocity_arc_section_check arc)
+add_test(NAME backlog.cap_0500a.ac02_velocity_arc_song COMMAND mg_core_tests velocity_arc_section_check song)
+add_test(NAME backlog.cap_0500a.ac03_velocity_arc_stored COMMAND mg_core_tests velocity_arc_section_check stored)
+set_tests_properties(backlog.cap_0500a.ac01_velocity_arc_section_start backlog.cap_0500a.ac02_velocity_arc_song backlog.cap_0500a.ac03_velocity_arc_stored
+                     PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "velocity_arc_section_check: [a-z]+ OK")
 mg_test_program(mg_core_tests production_midi_check core_standalone/production_midi_check.cpp)
 target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
