@@ -9,6 +9,13 @@ mg_apply_flags(mg2355_retention_role_check)
 add_test(NAME backlog.r8_082.ac01 COMMAND mg_core_tests mg2355_retention_role_check)
 set_tests_properties(backlog.r8_082.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2355_retention_role_check: OK" TIMEOUT 300)
 
+# MG-1311a (CAP-0025 AC-1): after Continue offline each candidate of the task is marked kept (provider) or new (offline).
+mg_test_program(mg_core_tests mg1311_continuation_marks_check core_standalone/mg1311_continuation_marks_check.cpp)
+target_link_libraries(mg1311_continuation_marks_check PRIVATE mg_core)
+mg_apply_flags(mg1311_continuation_marks_check)
+add_test(NAME backlog.cap_0025.ac01_mark_retained_new_part_offline_conti COMMAND mg_core_tests mg1311_continuation_marks_check)
+set_tests_properties(backlog.cap_0025.ac01_mark_retained_new_part_offline_conti PROPERTIES PASS_REGULAR_EXPRESSION "mg1311_continuation_marks_check: OK" TIMEOUT 300)
+
 # MG-2579 (extends MG-589) backlog.r8_306.ac01/ac02: the routed run record names the server that received the brief beside the
 # requested instance id (instance) and keeps the model id the answer returned as reported (returned).
 mg_test_program(mg_core_tests mg2579_run_record_check ai/privacy/mg2579_run_record_check.cpp)
