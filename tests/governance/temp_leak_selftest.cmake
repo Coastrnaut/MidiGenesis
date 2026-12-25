@@ -9,6 +9,9 @@
 #   planted_held   current stamp, held.txt held open in it (file lock)         -> the check fails naming held.txt
 #   planted_clean  current stamp, empty root                                    -> judged from its first run, OK
 #   planted_stale  stamp older than the marker (another invocation)             -> re-run by the check, OK
+#   planted_skip   current stamp pass=no, its output names its skip expression -> skipped, not failed, OK
+#   planted_skip2  no stamp; re-run, prints its skip expression               -> skipped, not failed, OK
+#   planted_failed current stamp pass=no, output without the skip expression   -> the check fails naming it
 # The stamp runner itself (tests/cmake/mg_test_stamp_run.cmake) is run once with a command that prints its arguments:
 # each must arrive unchanged, also with a semicolon, empty or with a backslash at its end.
 # Prints `temp_leak_selftest: OK` when every case behaves as listed.
@@ -30,6 +33,13 @@ foreach(s IN LISTS subjects)
            "set_tests_properties(${s} PROPERTIES ENVIRONMENT \"TEMP=${build}/test-temp/${s};TMP=${build}/test-temp/${s};"
            "TMPDIR=${build}/test-temp/${s}\" PASS_REGULAR_EXPRESSION \"${s}: OK\")\n")
 endforeach()
+# Tests that skip themselves (as research.r7_equiv_e50 does without the pinned Python): "<name>: Not Run".
+foreach(s planted_skip planted_skip2 planted_failed)
+    file(MAKE_DIRECTORY "${build}/test-temp/${s}")
+    string(APPEND testfile "add_test(${s} \"${CMAKE_COMMAND}\" \"-E\" \"echo\" \"${s}: Not Run\")\n"
+           "set_tests_properties(${s} PROPERTIES ENVIRONMENT \"TEMP=${build}/test-temp/${s};TMP=${build}/test-temp/${s};"
+           "TMPDIR=${build}/test-temp/${s}\" PASS_REGULAR_EXPRESSION \"${s}: OK\" SKIP_REGULAR_EXPRESSION \"${s}: Not Run\")\n")
+endforeach()
 file(WRITE "${build}/CTestTestfile.cmake" "${testfile}")
 
 # The marker of "this invocation" and the stamps: three current ones and one written before the marker.
@@ -42,6 +52,12 @@ endforeach()
 file(WRITE "${build}/temp-leak/planted_stale.ran"
      "invocation=earlier-run\nrun_id=stale-1\nstart_utc=x\nstart_us=1999999999999999\nend_utc=y\nexit=0\npass=yes\n")
 file(WRITE "${build}/test-temp/planted_leak/leak.txt" "planted leak\n")
+foreach(s planted_skip planted_failed)
+    file(WRITE "${build}/temp-leak/${s}.ran"
+         "invocation=selftest-run\nrun_id=${s}-1\nstart_utc=x\nstart_us=2000000000000001\nend_utc=y\nexit=0\npass=no\n")
+endforeach()
+file(WRITE "${build}/temp-leak/planted_skip.out" "planted_skip: Not Run\n")
+file(WRITE "${build}/temp-leak/planted_failed.out" "FAIL: something\n")
 
 set(failures "")
 function(run_check name regex out_rc out_text)
@@ -86,6 +102,17 @@ if(NOT text MATCHES "\\[first\\] planted_clean \\(0 leftovers\\)" OR NOT text MA
     list(APPEND failures "clean/stale: want planted_clean judged from its first run and planted_stale re-run")
 endif()
 
+# Case 5: a test that skipped itself is not a failure (from its stamp, and re-run); a failed one still is
+run_check(skip "^(planted_skip|planted_skip2)$" rc text)
+if(NOT rc EQUAL 0 OR NOT text MATCHES "temp_leak: OK" OR NOT text MATCHES "\\[skip\\] planted_skip:"
+   OR NOT text MATCHES "\\[skip\\] planted_skip2 ")
+    list(APPEND failures "skipped subjects: want OK with both named as skipped")
+endif()
+run_check(failed "^planted_failed$" rc text)
+if(rc EQUAL 0 OR NOT text MATCHES "\\[FAIL\\] planted_failed")
+    list(APPEND failures "failed subject: want FAIL naming planted_failed although it has a skip expression")
+endif()
+
 # Case 4: the stamp runner passes every argument on whole (it needs CMake 3.29, as in MidiGenesisParamTests.cmake)
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
     file(WRITE "${WORK}/args.cmake" [=[
@@ -111,4 +138,4 @@ if(failures)
     message(FATAL_ERROR "temp_leak_selftest: FAILED\n  ${failures}")
 endif()
 file(REMOVE_RECURSE "${WORK}")
-message("temp_leak_selftest: OK (leaked file and leaked child process fail, clean first-run and stale re-run pass)")
+message("temp_leak_selftest: OK (leaked file and leaked child process fail, clean first-run and stale re-run pass, skipped subjects pass, a failed one fails)")
