@@ -457,11 +457,14 @@ fs::path adminSharePath(const fs::path& p) {
     return u8path("\\\\localhost\\" + s.substr(0, 1) + "$" + s.substr(2));
 }
 
-// A drive letter that names no drive now (Z down to H), or 0.
-char freeDriveLetter() {
+// Maps a drive letter that names no drive now (Z down to H) to `folder` with subst; the letter, or 0 when none could be
+// mapped (a letter can be in use without a reachable drive, so each free-looking letter is tried).
+char substFreeLetter(const fs::path& folder) {
     std::error_code ec;
     for (char c = 'Z'; c >= 'H'; --c) {
-        if (!fs::exists(u8path(std::string(1, c) + ":\\"), ec)) {
+        const std::string drive = std::string(1, c) + ":";
+        if (!fs::exists(u8path(drive + "\\"), ec) && runCmd({"subst", drive, text(fs::path(folder).make_preferred())}) == 0 &&
+            fs::exists(u8path(drive + "\\"), ec)) {
             return c;
         }
     }
@@ -611,19 +614,15 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
             refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(second), "--overwrite"}, plant / "c59",
                              "ws.cli.inside_workspace", "ALB-059", "album export --out the admin-share path of the parent");
         }
-        const char letter = freeDriveLetter();
+        const char letter = substFreeLetter(plant / "c59");
         if (letter == 0) {
-            std::printf("ALB-059 subst row skipped: no free drive letter\n");
+            std::printf("ALB-059 subst row skipped: no drive letter could be mapped with subst\n");
         } else {
             const std::string drive = std::string(1, letter) + ":";
-            if (runCmd({"subst", drive, text(fs::path(plant / "c59").make_preferred())}) != 0) {
-                std::printf("ALB-059 subst row skipped: subst %s failed\n", drive.c_str());
-            } else {
-                std::printf("ALB-059 form: subst %s\n", drive.c_str());
-                refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\holder", "--overwrite"}, plant / "c59",
-                                 "ws.cli.inside_workspace", "ALB-059", "album export --out the parent through a subst drive");
-                runCmd({"subst", drive, "/D"});
-            }
+            std::printf("ALB-059 form: subst %s\n", drive.c_str());
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\holder", "--overwrite"}, plant / "c59",
+                             "ws.cli.inside_workspace", "ALB-059", "album export --out the parent through a subst drive");
+            runCmd({"subst", drive, "/D"});
         }
     }
     // ALB-061: --out a second path to an existing folder inside the workspace (N1).
@@ -656,9 +655,9 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         const fs::path scratch = plant / "c62" / "scratch";
         mgh::writeBytes(scratch / "keep.txt", "the person's own file\n");
         const fs::path copy = placeCopy(wsPath, plant / "c62" / "song");
-        const char letter = freeDriveLetter();
+        const char letter = substFreeLetter(scratch);
         const std::string drive = std::string(1, letter) + ":";
-        if (letter == 0 || runCmd({"subst", drive, text(fs::path(scratch).make_preferred())}) != 0) {
+        if (letter == 0) {
             std::printf("ALB-062 skipped: no drive letter could be mapped with subst\n");
         } else {
             std::printf("ALB-062 form: subst %s\n", drive.c_str());
