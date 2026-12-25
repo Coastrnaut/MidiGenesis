@@ -36,7 +36,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Header comments naming MG-4196 in album_duplicates.h/.cpp and the new test
-- [ ] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages
+- [X] T014 With the next shared build (a77): `ctest -R "^core\.album_dup_hints_|album_dup|r6_album_duplicates|album_findings|auto_album|catalog"`; the recorded guard report (tests/fixtures/album_duplicates/album-dup-report.txt) must keep its bytes; regenerate the catalog pages (gate 4c review 2026-12-25: gate 4c build in place of the a77 build: core.album_dup_hints_*, core.r6_album_dup_guard (the recorded guard report keeps its bytes), cli.r6_album_duplicates, cli.r6_auto_album, core.r6_auto_album_loop, cli/core.album_dup_controls and governance.r6_studio_catalog_docs (catalog pages current) passed in test-product.log; the one test the "catalog" word also matches, cli.r6_studio_catalog_sufficiency, is outside the gate tier and was not run)
 
 T001-T013: written, not yet compiled or run.
 - T004 (in tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp, linked with mg_studio_cli; the honesty row is the existing mg_core_tests.exe entry)
