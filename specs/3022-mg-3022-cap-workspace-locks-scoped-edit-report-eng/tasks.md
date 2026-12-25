@@ -51,3 +51,7 @@ MVP: US1 and US2 together (one acceptance sentence), then polish.
 ## Phase 6: Convergence
 
 - [ ] T012 Call the reporting variant acceptScopedProposalReported from a product entry point (the develop-idea panel of the studio window, or the scoped acceptance of a studio command or MCP tool) and show or return the report, with a registered tier_gate test through that entry point, per FR-001..FR-003, FR-005, SC-001, SC-002 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T012 stays open: acceptScopedProposalReported has no product entry point and no tier_gate test through one.

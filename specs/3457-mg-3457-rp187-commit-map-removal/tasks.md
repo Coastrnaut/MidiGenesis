@@ -25,3 +25,7 @@ Proof first; delete only what the proof finds.
 ## Phase 2: Convergence
 
 - [ ] T006 Decide whether a gate guard for "no commit-map file and no reader" is wanted, or record that the one-time search proof is the accepted evidence, per SC-001 and SC-002 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T006 stays open: it asks for a decision (a gate guard, or the one-time search proof accepted); no decision is recorded. A lead call.

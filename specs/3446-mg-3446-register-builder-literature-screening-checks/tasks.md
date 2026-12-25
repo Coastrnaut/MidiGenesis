@@ -34,3 +34,7 @@ T003 and T004 describe the first version with one number per rule and claim; T00
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T007, T008, T009 -> T006. MVP: all nine; without US2 the test cannot be registered.
+
+## Gate 4c review (2026-12-25)
+
+- T006 stays open: quickstart steps 1-3 on the real registers and the git-status check have no recorded run. backlog.cap_0517.ac01_add_checker_research_ledger passed in gate 4c.

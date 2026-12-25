@@ -23,3 +23,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005. MG-3445, MG-3446 and MG-3447 start after T001 in the same slot. MVP: T001-T004.
+
+## Gate 4c review (2026-12-25)
+
+- T005 stays open: quickstart steps 2-4 (the real research ledger, the step-3 time for SC-003) have no recorded run; the r6_repo_check tests it names are outside gate 4c. backlog.cap_0517.ac01_add_checker_research_ledger passed.
