@@ -417,6 +417,41 @@ void pathsCase(const fs::path& base) {
         expect(mg::overlapsDir(base / "OV", ovWs), "overlapsDir: the parent in other letter case holds the folder (Windows)");
         expect(mg::overlapsDir(base / "ov" / "WS", ovWs), "overlapsDir: the folder in other letter case (Windows)");
     }
+    // MG-4721: holdsByIdentity compares folder identity both ways. Same-spelling rows (coverage only: a path-part check
+    // passes them too); the second-path rows below are the identity proof.
+    expect(!mg::holdsByIdentity(base / "ov" / "missing", ovWs), "holdsByIdentity: a missing target holds nothing");
+    expect(mg::holdsByIdentity(ovWs, ovWs), "holdsByIdentity: the folder itself");
+    expect(mg::holdsByIdentity(base / "ov", ovWs), "holdsByIdentity: the parent");
+    expect(mg::holdsByIdentity(base, ovWs), "holdsByIdentity: a grandparent");
+    expect(mg::holdsByIdentity(ovWs / "inner", ovWs), "holdsByIdentity: a folder inside");
+    expect(mg::holdsByIdentity(ovWs / "inner" / "new", ovWs), "holdsByIdentity: a new name inside (nearest existing folder)");
+    expect(!mg::holdsByIdentity(base / "ov" / "ws2", ovWs), "holdsByIdentity: a sibling");
+#ifdef _WIN32
+    {
+        // Second paths through the admin share (\\localhost\C$\...), which compare differently by path parts.
+        const auto share = [](const fs::path& p) -> fs::path {
+            const std::wstring s = fs::absolute(p).make_preferred().wstring();
+            if (s.size() < 3 || s[1] != L':' || s[2] != L'\\') {
+                return {};
+            }
+            return fs::path(L"\\\\localhost\\" + s.substr(0, 1) + L"$" + s.substr(2));
+        };
+        const fs::path parent2 = share(base / "ov"), inner2 = share(ovWs / "inner"), sib2 = share(base / "ov" / "ws2");
+        if (parent2.empty() || !fs::exists(parent2, ec)) {
+            std::cout << "note: the admin share cannot be opened here; second-path rows skipped\n";
+        } else {
+            std::error_code eq;
+            const bool same = fs::equivalent(parent2, base / "ov", eq);
+            expect(!eq && same, "holdsByIdentity: the file system answers identity for the second path (no answer fails)");
+            expect(mg::holdsByIdentity(parent2, ovWs), "holdsByIdentity: a second path to the parent");
+            expect(mg::holdsByIdentity(inner2, ovWs), "holdsByIdentity: a second path to a folder inside");
+            expect(mg::holdsByIdentity(inner2 / "new", ovWs), "holdsByIdentity: a new name under a second path inside");
+            expect(!mg::holdsByIdentity(sib2, ovWs), "holdsByIdentity: a second path to a sibling");
+        }
+    }
+#else
+    std::cout << "note: second-path rows need the Windows admin share; skipped here\n";
+#endif
     expect(mg::pathToGenericUtf8(fs::path("a") / "b" / "c.mid") == "a/b/c.mid", "pathToGenericUtf8 uses /");
 
     // Repository-root finder.

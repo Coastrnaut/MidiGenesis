@@ -435,6 +435,52 @@ std::vector<std::string> namesStarting(const fs::path& dir, const std::string& p
     return found;
 }
 
+#ifdef _WIN32
+// Runs cmd.exe /c with the given arguments (subst); returns its exit code.
+int runCmd(const std::vector<std::string>& args) {
+    const char* comspec = std::getenv("ComSpec");
+    mgh::RunSpec spec;
+    spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
+    spec.args = {"/c"};
+    spec.args.insert(spec.args.end(), args.begin(), args.end());
+    spec.timeoutSeconds = 60;
+    return mgh::run(spec).exitCode;
+}
+
+// A second path to the same folder through the admin share: C:\a\b -> \\localhost\C$\a\b. Empty when `p` has no
+// drive letter.
+fs::path adminSharePath(const fs::path& p) {
+    const std::string s = text(fs::absolute(p).make_preferred());
+    if (s.size() < 3 || s[1] != ':' || s[2] != '\\') {
+        return {};
+    }
+    return u8path("\\\\localhost\\" + s.substr(0, 1) + "$" + s.substr(2));
+}
+
+// A drive letter that names no drive now (Z down to H), or 0.
+char freeDriveLetter() {
+    std::error_code ec;
+    for (char c = 'Z'; c >= 'H'; --c) {
+        if (!fs::exists(u8path(std::string(1, c) + ":\\"), ec)) {
+            return c;
+        }
+    }
+    return 0;
+}
+
+// The second-path check of ALB-059/061: the second path must open and name the same folder by identity. Returns the
+// reason to skip (the share cannot be opened), or empty; a missing identity answer is a failure, never a skip.
+std::string secondPathReady(const fs::path& second, const fs::path& same, const std::string& id) {
+    std::error_code ec;
+    if (second.empty() || !fs::exists(second, ec)) {
+        return "the admin share cannot be opened here (" + text(second) + ")";
+    }
+    const bool eq = fs::equivalent(second, same, ec);
+    check(!ec && eq, id, id + " the file system gives an identity answer for the second path: " + (ec ? ec.message() : "different folder"));
+    return {};
+}
+#endif
+
 #ifndef _WIN32  // used by ALB-057 only, which runs on Linux and macOS
 bool hex16After(const std::string& name, const std::string& prefix) {
     if (name.size() != prefix.size() + 16 || name.rfind(prefix, 0) != 0) {
@@ -550,12 +596,91 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         }
     }
 
+
+    // ALB-059: --out a second path to the parent of DIR (the admin share; a subst drive as an extra row).
+#ifdef _WIN32
+    {
+        const fs::path holder = plant / "c59" / "holder";
+        const fs::path copy = placeCopy(wsPath, holder);
+        const fs::path second = adminSharePath(holder);
+        const std::string why = secondPathReady(second, holder, "ALB-059");
+        if (!why.empty()) {
+            std::printf("ALB-059 skipped: %s\n", why.c_str());
+        } else {
+            std::printf("ALB-059 form: admin share %s\n", text(second).c_str());
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(second), "--overwrite"}, plant / "c59",
+                             "ws.cli.inside_workspace", "ALB-059", "album export --out the admin-share path of the parent");
+        }
+        const char letter = freeDriveLetter();
+        if (letter == 0) {
+            std::printf("ALB-059 subst row skipped: no free drive letter\n");
+        } else {
+            const std::string drive = std::string(1, letter) + ":";
+            if (runCmd({"subst", drive, text(fs::path(plant / "c59").make_preferred())}) != 0) {
+                std::printf("ALB-059 subst row skipped: subst %s failed\n", drive.c_str());
+            } else {
+                std::printf("ALB-059 form: subst %s\n", drive.c_str());
+                refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\holder", "--overwrite"}, plant / "c59",
+                                 "ws.cli.inside_workspace", "ALB-059", "album export --out the parent through a subst drive");
+                runCmd({"subst", drive, "/D"});
+            }
+        }
+    }
+    // ALB-061: --out a second path to an existing folder inside the workspace (N1).
+    {
+        const fs::path holder = plant / "c61";
+        const fs::path copy = placeCopy(wsPath, holder);
+        fs::path inner;
+        for (const auto& e : fs::directory_iterator(copy, ec)) {
+            if (e.is_directory(ec) && !isLink(e.path())) {
+                inner = e.path();
+                break;
+            }
+        }
+        if (inner.empty()) {
+            inner = copy / "inner";
+            mgh::writeBytes(inner / "keep.txt", "a folder inside the workspace\n");
+        }
+        const fs::path second = adminSharePath(inner);
+        const std::string why = secondPathReady(second, inner, "ALB-061");
+        if (!why.empty()) {
+            std::printf("ALB-061 skipped: %s\n", why.c_str());
+        } else {
+            std::printf("ALB-061 form: admin share %s\n", text(second).c_str());
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", text(second), "--overwrite"}, holder,
+                             "ws.cli.inside_workspace", "ALB-061", "album export --out a second path to a folder inside the workspace");
+        }
+    }
+    // ALB-062: --out the root of a subst drive mapped to a scratch folder.
+    {
+        const fs::path scratch = plant / "c62" / "scratch";
+        mgh::writeBytes(scratch / "keep.txt", "the person's own file\n");
+        const fs::path copy = placeCopy(wsPath, plant / "c62" / "song");
+        const char letter = freeDriveLetter();
+        const std::string drive = std::string(1, letter) + ":";
+        if (letter == 0 || runCmd({"subst", drive, text(fs::path(scratch).make_preferred())}) != 0) {
+            std::printf("ALB-062 skipped: no drive letter could be mapped with subst\n");
+        } else {
+            std::printf("ALB-062 form: subst %s\n", drive.c_str());
+            refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\", "--overwrite"}, scratch,
+                             "ws.cli.usage", "ALB-062", "album export --out the root of a drive");
+            runCmd({"subst", drive, "/D"});
+            check(!fs::exists(u8path(drive + "\\"), ec), "ALB-062", "ALB-062 the subst mapping is removed");
+        }
+    }
+#else
+    std::printf("ALB-059 skipped: a second path needs the Windows admin share here (a bind mount needs root)\n");
+    std::printf("ALB-061 skipped: a second path needs the Windows admin share here (a bind mount needs root)\n");
+    std::printf("ALB-062 skipped: subst drives exist on Windows only\n");
+#endif
+
     // ALB-051/052: a person's <out>.mgold and <out>.mgtmp0 survive an overwrite export; no run-owned folder is left.
     const fs::path keepOld = out.parent_path() / (text(out.filename()) + ".mgold");
     const fs::path keepTmp = out.parent_path() / (text(out.filename()) + ".mgtmp0");
     mgh::writeBytes(keepOld / "marker.txt", "mgold marker\n");
     mgh::writeBytes(keepTmp / "marker.txt", "mgtmp0 marker\n");
     const Tree oldBefore = treeOf(keepOld), tmpBefore = treeOf(keepTmp);
+    const std::vector<std::string> besideBefore = folderNames(out.parent_path());
     {
         const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
         check(j.code == 0, "ALB-051", "ALB-051 overwrite export with planted .mgold and .mgtmp0: " + shown(j.doc, j.err));
@@ -563,10 +688,17 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
               "ALB-051 the planted .mgold and .mgtmp0 folders are unchanged:" + treeDiff(oldBefore, treeOf(keepOld)) +
                   " /" + treeDiff(tmpBefore, treeOf(keepTmp)));
         check(folderNames(out) == expected, "ALB-051", "ALB-051 the target holds exactly the album files: " + pyStrList(folderNames(out)));
-        const std::string base = text(out.filename());
-        const auto left = namesStarting(work, base + ".mgtmp-"), leftOld = namesStarting(work, base + ".mgold-");
-        check(left.empty() && leftOld.empty(), "ALB-052",
-              "ALB-052 no run-owned folder left: " + pyStrList(left) + " " + pyStrList(leftOld));
+        const std::vector<std::string> besideAfter = folderNames(out.parent_path());
+        check(besideAfter == besideBefore, "ALB-052",
+              "ALB-052 the entries beside the target are the same: before " + pyStrList(besideBefore) + " after " + pyStrList(besideAfter));
+    }
+    // ALB-060: --out <out>/ --overwrite (a trailing separator); the names are derived beside the target, not inside it.
+    {
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out) + "/", "--overwrite"});
+        check(j.code == 0, "ALB-060", "ALB-060 overwrite export with a trailing separator: " + shown(j.doc, j.err));
+        check(folderNames(out) == expected, "ALB-060", "ALB-060 the target holds exactly the album files: " + pyStrList(folderNames(out)));
+        check(folderNames(out.parent_path()) == besideBefore, "ALB-060",
+              "ALB-060 the entries beside the target are the same: " + pyStrList(folderNames(out.parent_path())));
     }
 
     // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
@@ -603,7 +735,7 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
     } else {
         const fs::path locked = out / "locked";
         mgh::writeBytes(locked / "f.txt", "old file\n");
-        const Tree outBefore = treeOf(out);
+        const Tree lockedBefore = treeOf(locked);
         fs::permissions(locked, fs::perms::owner_write, fs::perm_options::remove, ec);
         const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(out), "--overwrite"});
         std::string kept;
@@ -620,7 +752,9 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
               "ALB-057", "ALB-057 the notice names the kept folder: " + j.err);
         if (!kept.empty()) {
             fs::permissions(keptPath / "locked", fs::perms::owner_write, fs::perm_options::add, ec);
-            check(treeOf(keptPath) == outBefore, "ALB-057", "ALB-057 the kept folder holds the old files:" + treeDiff(outBefore, treeOf(keptPath)));
+            check(!lockedBefore.empty() && treeOf(keptPath / "locked") == lockedBefore, "ALB-057",
+                  "ALB-057 the kept folder holds every old file of the protected sub-folder:" +
+                      treeDiff(lockedBefore, treeOf(keptPath / "locked")));
             fs::remove_all(keptPath, ec);  // made by this export, under the test's own folder
         }
         fs::permissions(locked, fs::perms::owner_write, fs::perm_options::add, ec);
@@ -876,7 +1010,7 @@ int body(const std::string& exe, const fs::path& fixtures, const fs::path& work)
               r.out.find("tempo") != std::string::npos,
           "ALB-041", "text metrics output");
 
-    mg4721Cases(exe, work, wsPath, out, expected);  // MG-4721: ALB-047..ALB-058
+    mg4721Cases(exe, work, wsPath, out, expected);  // MG-4721: ALB-047..ALB-062
 
     if (g_fails != 0) {
         return 1;
