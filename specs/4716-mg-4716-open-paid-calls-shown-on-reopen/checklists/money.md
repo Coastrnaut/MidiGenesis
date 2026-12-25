@@ -22,15 +22,15 @@ reopen, notice wording.
 - [x] CHK004 - Is the single allowed write to the shared journal (settling one of its own held reservations) named, together with who performs it? [Completeness, Spec §FR-007, Spec §Assumptions]
 - [x] CHK005 - Are the refusal outcomes of a send under the new journals (over the room, lock timeout, unreadable journal) each required to happen before the open line and to send nothing? [Completeness, contracts §Route send, Gap in spec]
 - [x] CHK006 - Is a requirement stated for which journal holds an open call's reservation, so that a later settlement reaches the right file? [Completeness, Spec §FR-007, data-model.md `journal` field]
-- [ ] CHK007 - Are every pooling reader and its decision listed, including readers judged "not pooling"? [Completeness, Spec §FR-005, research.md R2]
+- [x] CHK007 - Are every pooling reader and its decision listed, including readers judged "not pooling"? [Completeness, Spec §FR-005, research.md R2]
 
 ## Requirement Clarity
 
 - [x] CHK008 - Is the studio-wide limit expressed as an exact formula (which journals, which totals: settled, held, reserved) rather than in words only? [Clarity, Spec §FR-008, data-model.md Limit check]
-- [ ] CHK009 - Is "reserved amount" defined as the open line's worst case, and is the value for an old line without it (0) stated and acceptable for a money notice? [Clarity, Spec §FR-002, data-model.md OpenCall]
-- [ ] CHK010 - Is "may have been charged" distinguished from "was charged" for mock calls, which carry no cost? [Clarity, Spec §Edge Cases]
+- [x] CHK009 - Is "reserved amount" defined as the open line's worst case, and is the value for an old line without it (0) stated and acceptable for a money notice? [Clarity, Spec §FR-002, data-model.md OpenCall]
+- [x] CHK010 - Is "may have been charged" distinguished from "was charged" for mock calls, which carry no cost? [Clarity, Spec §Edge Cases]
 - [x] CHK011 - Is the notice text given verbatim and marked as owner wording (OD-2), including the optional "and N more" and unreadable-record sentences? [Clarity, Spec §FR-002, contracts §reopenNoticeText]
-- [ ] CHK012 - Is "before any AI action is offered" tied to a defined point of the opening, for both the workspace and the song-file path? [Ambiguity, Spec §FR-001, plan Design 2]
+- [x] CHK012 - Is "before any AI action is offered" tied to a defined point of the opening, for both the workspace and the song-file path? [Ambiguity, Spec §FR-001, plan Design 2]
 - [x] CHK013 - Is "pooling" defined so that a labelled list and a count or sum can be told apart? [Clarity, Spec §FR-005, Spec §Clarifications]
 - [x] CHK014 - Is the amount format of the notice (currency, precision, UTC time format) specified? [Clarity, contracts §reopenNoticeText]
 
@@ -59,7 +59,7 @@ reopen, notice wording.
 ## Edge Case Coverage
 
 - [x] CHK028 - Are torn lines, an unreadable claude-api folder and more than 20 open calls each given a defined notice outcome? [Edge Case, Spec §Edge Cases]
-- [ ] CHK029 - Is the "studio-song" key (song without project id) covered for both the notice and the journal? [Edge Case, Spec §Clarifications]
+- [x] CHK029 - Is the "studio-song" key (song without project id) covered for both the notice and the journal? [Edge Case, Spec §Clarifications]
 - [x] CHK030 - Is the behaviour defined when a journal used in the limit sum cannot be read (refuse versus treat as zero)? [Edge Case, data-model.md Limit check, Gap in spec]
 - [x] CHK031 - Is an open line whose `journal` field has an unknown value addressed? [Edge Case, data-model.md]
 
@@ -71,14 +71,14 @@ reopen, notice wording.
 
 ## Revision after J4716 (2026-12-25; new items, open for research's re-check)
 
-- [ ] CHK035 - Is there an acceptance scenario in which only another project's held and settled amounts push a request over the cap, and is it stated that a sum over the shared journal and the project's own journal alone must fail it? [Coverage, Spec §US3 AS4, §SC-004, J4716 B2]
-- [ ] CHK036 - Is the lock-timeout refusal specified with a settable wait, 0 sends and no open line, and covered by an acceptance scenario? [Completeness, Spec §FR-008, §US3 AS5, J4716 B2]
+- [x] CHK035 - Is there an acceptance scenario in which only another project's held and settled amounts push a request over the cap, and is it stated that a sum over the shared journal and the project's own journal alone must fail it? [Coverage, Spec §US3 AS4, §SC-004, J4716 B2]
+- [x] CHK036 - Is the lock-timeout refusal specified with a settable wait, 0 sends and no open line, and covered by an acceptance scenario? [Completeness, Spec §FR-008, §US3 AS5, J4716 B2]
 - [ ] CHK037 - Are the three states of an open line (held, answered and booked, sent again) defined, with wording for each that is true for that state, and is "still counts against your cost limit" limited to held calls? [Clarity, Spec §FR-002, §Key Entities, J4716 B3, H5]
-- [ ] CHK038 - Is it stated that nothing records a late answer after a stop, with no remaining text that names such a path? [Consistency, Spec §FR-004, data-model.md, J4716 B3]
+- [x] CHK038 - Is it stated that nothing records a late answer after a stop, with no remaining text that names such a path? [Consistency, Spec §FR-004, data-model.md, J4716 B3]
 - [ ] CHK039 - Is the behaviour in a window that asks no questions (status-line count, no modal box) specified, including the `--workspace` launch and the smoke test? [Coverage, Spec §FR-001, §Edge Cases, J4716 H4]
-- [ ] CHK040 - Are the song-opening doors (every workspace door including New Song, the `.mgproj` open) and the project key (the panel's workspace id, "studio-song" only when empty) stated, with MIDI import excluded? [Completeness, Spec §FR-001, §US1 AS6, J4716 B1]
-- [ ] CHK041 - Is the scope of FR-005 stated (Proof D as the one reader, `tools/` reviewed, two Claude Code arms out of scope)? [Scope, Spec §FR-005, research.md R8, J4716 H6]
-- [ ] CHK042 - Are closed calls with an unknown outcome (cancelled, HTTP 500), an unlistable `projects/` folder, an older binary booking without the lock and the factory caller (decision 201) each placed in or out of scope in words? [Scope, Spec §Clarifications, §Edge Cases, J4716 H10, H11]
+- [x] CHK040 - Are the song-opening doors (every workspace door including New Song, the `.mgproj` open) and the project key (the panel's workspace id, "studio-song" only when empty) stated, with MIDI import excluded? [Completeness, Spec §FR-001, §US1 AS6, J4716 B1]
+- [x] CHK041 - Is the scope of FR-005 stated (Proof D as the one reader, `tools/` reviewed, two Claude Code arms out of scope)? [Scope, Spec §FR-005, research.md R8, J4716 H6]
+- [x] CHK042 - Are closed calls with an unknown outcome (cancelled, HTTP 500), an unlistable `projects/` folder, an older binary booking without the lock and the factory caller (decision 201) each placed in or out of scope in words? [Scope, Spec §Clarifications, §Edge Cases, J4716 H10, H11]
 
 ## Notes
 
@@ -102,3 +102,6 @@ reopen, notice wording.
   wording against "may have been charged"; the wrong doors; "studio-song" is the empty-id key). The spec and plan now address
   each (research.md R8, plan Design 2 and 7). CHK035-CHK042 added for the new requirements, open for research. All other ticks
   kept.
+- 2026-12-25 second revision, research's re-check J4716b (C:/GIT/MidiGenesis-tmp/research-r/J4716/report-b.md): CHK007, 009,
+  010, 012, 029, 035, 036, 038, 040, 041 and 042 ticked as research judged them; CHK037 (N1, H5) and CHK039 (H4, N3) stay open
+  for research's judgement on the built result.
