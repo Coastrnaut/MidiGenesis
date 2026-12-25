@@ -720,6 +720,12 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(backlog.r8_301.ac02_reopen_no_key_prompt_no_tour backlog.r8_301.ac03_no_request_on_any_route PROPERTIES
         RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2576 (T013): the retired saved model on reopen and the one connect flow, driven from the studio (offscreen, MOCK lists).
+    add_test(NAME backlog.r8_303.ac03_studio_reopen_holds_retired_model COMMAND mg_studio_tests test_mg2576_retired_model_studio keptAtConnect reopenAnnounces oldRoute)
+    add_test(NAME backlog.r8_303.ac04_studio_connect_entries COMMAND mg_studio_tests test_mg2576_retired_model_studio entries)
+    set_tests_properties(backlog.r8_303.ac03_studio_reopen_holds_retired_model backlog.r8_303.ac04_studio_connect_entries PROPERTIES
+        RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3798 (R8-347): the provider window names the served and the pinned model (offscreen, loopback stand-in).
     add_test(NAME backlog.r8_347.ac02_studio_names_served_and_pinned COMMAND mg_studio_tests test_served_model_text)
     set_tests_properties(backlog.r8_347.ac02_studio_names_served_and_pinned PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

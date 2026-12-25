@@ -42,6 +42,9 @@ struct NextStepModel {
     bool allowed = false;
     std::string model;
     std::string reason;  // kSavedModelRetired when held
+    // When held: the no-offer announcement of the reopen check ("The saved Claude model <id> is retired. Nothing was sent.
+    // Connect again to choose a model."), for the studio to show instead of sending (T011).
+    std::string message;
 };
 // Held while the kept list marks the saved model retired; otherwise the saved model (the old route included).
 NextStepModel nextStepModel(const SavedConnection& saved);
@@ -59,6 +62,12 @@ struct ConnectFlow {
 };
 // The same steps for both entries; the consent statement first; a local offer only when isLoopbackHost(host).
 ConnectFlow connectFlowSteps(ConnectEntry entry, const std::optional<DetectedLocal>& detected);
+
+// T012: the model list kept with the saved settings (providers/claude/keptModelList). Only the fields the reopen check and
+// selectNewestOpus read: id, display_name, created_epoch, lifecycle, line, line_known, list_index. Entries without a usable
+// id are skipped; a value that is not an array gives an empty list.
+Json keptModelsToJson(const std::vector<ListedClaudeModel>& models);
+std::vector<ListedClaudeModel> keptModelsFromJson(const Json& j);
 
 Json reopenCheckToJson(const ReopenCheck& c);   // state, announcement, requests_sent, offered_model
 Json connectFlowToJson(const ConnectFlow& f);   // entry, steps, local_offer (null or {host, model})

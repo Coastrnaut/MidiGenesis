@@ -90,6 +90,13 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     connect(pin_, &QLineEdit::editingFinished, this, [this] {
         if (pin_->isModified() || pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
     });
+    if (deps_.connectAi) {  // MG-2576: the same connect flow as File > Connect AI (texts of that menu item)
+        auto* connectAi = button(claude, tr("Conn&ect AI..."),
+                                 tr("Connect Claude with your API key or use a model running on this computer; nothing is sent until you agree"));
+        connectAi->setObjectName(QStringLiteral("aiConnectAi"));
+        connect(connectAi, &QPushButton::clicked, this, [f = deps_.connectAi] { f(); });
+        cform->addWidget(connectAi);
+    }
     cform->addWidget(keyState_);
     cform->addWidget(key_);
     cform->addLayout(keyRow);

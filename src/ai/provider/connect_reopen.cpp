@@ -22,6 +22,7 @@ const ListedClaudeModel* findKept(const SavedConnection& saved) {
         if (m.id == saved.model) return &m;
     return nullptr;
 }
+std::string retiredHead(const std::string& model) { return "The saved Claude model " + model + " is retired. Nothing was sent. "; }
 }  // namespace
 
 ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved) {
@@ -33,7 +34,7 @@ ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved) {
         return c;
     }
     const ModelSelection offer = selectNewestOpus(saved.keptModels);
-    const std::string head = "The saved Claude model " + saved.model + " is retired. Nothing was sent. ";
+    const std::string head = retiredHead(saved.model);
     if (offer.found) {
         c.state = ReopenState::RetiredOffer;
         c.offeredModel = offer.model.id;
@@ -56,6 +57,7 @@ NextStepModel nextStepModel(const SavedConnection& saved) {
     const ListedClaudeModel* kept = findKept(saved);
     if (kept && kept->lifecycle == "retired") {
         n.reason = kSavedModelRetired;
+        n.message = retiredHead(saved.model) + "Connect again to choose a model.";
         return n;
     }
     n.allowed = true;
@@ -76,6 +78,42 @@ ConnectFlow connectFlowSteps(ConnectEntry entry, const std::optional<DetectedLoc
     }
     f.steps.push_back("connect");
     return f;
+}
+
+Json keptModelsToJson(const std::vector<ListedClaudeModel>& models) {
+    Json a = Json::array();
+    for (const auto& m : models) {
+        Json o = Json::object();
+        o["id"] = m.id;
+        o["display_name"] = m.displayName;
+        o["created_epoch"] = m.createdEpoch;
+        o["lifecycle"] = m.lifecycle;
+        o["line"] = m.line;
+        o["line_known"] = m.lineKnown;
+        o["list_index"] = m.listIndex;
+        a.push(o);
+    }
+    return a;
+}
+
+std::vector<ListedClaudeModel> keptModelsFromJson(const Json& j) {
+    std::vector<ListedClaudeModel> out;
+    if (!j.isArray()) return out;
+    for (const auto& e : j.asArray()) {
+        if (!e.isObject()) continue;
+        ListedClaudeModel m;
+        m.id = e["id"].asString();
+        if (m.id.empty() || m.id.size() > kMaxListedModelIdLength) continue;
+        m.displayName = e["display_name"].asString(m.id);
+        m.createdEpoch = e["created_epoch"].asInt();
+        m.lifecycle = e["lifecycle"].asString("active");
+        if (m.lifecycle.empty()) m.lifecycle = "active";
+        m.line = e["line"].asString();
+        m.lineKnown = e["line_known"].asBool();
+        m.listIndex = static_cast<int>(e["list_index"].asInt());
+        out.push_back(std::move(m));
+    }
+    return out;
 }
 
 Json reopenCheckToJson(const ReopenCheck& c) {

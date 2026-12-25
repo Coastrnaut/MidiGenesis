@@ -1287,6 +1287,7 @@ QString ModelManager::providerGateReason() const {
         case qt::ProviderChoice::Claude: break;
     }
     if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (const QString held = qt::savedModelHold(prov_); !held.isEmpty()) return held;  // MG-2576 (T011): never used silently
     if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
