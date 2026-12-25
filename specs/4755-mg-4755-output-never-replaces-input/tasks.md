@@ -1,0 +1,58 @@
+---
+description: "Task list for MG-4755: a command never writes its output over a file it reads"
+---
+
+# Tasks: A command never writes its output over a file it reads
+
+**Input**: `specs/4755-mg-4755-output-never-replaces-input/` (spec.md, plan.md, research.md, data-model.md, contracts/command-table.md)
+
+**Tests**: required. Each story has a plant that puts today's behaviour back and must turn its test red. Plants are patches in
+`C:/GIT/MidiGenesis-tmp/w-4754/` and are never committed.
+
+## Phase 1: Setup
+
+- [ ] T001 Use `outputClash` from `include/midigenesis/core/output_files.h` (MG-4754 T001, T002); no second comparison is written
+
+## Phase 2: Foundational
+
+- [ ] T002 Add the helper that prints the refusal and returns exit 2 in `src/cli/mgl_cli.cpp` and in `src/cli/main.cpp`
+
+## Phase 3: User Story 1 - compile, decompile and import keep their inputs (P1, MVP)
+
+**Goal**: FR-001..FR-004, FR-007. **Independent test**: `ctest -R cli.output_never_input`
+
+- [ ] T003 [US1] Real-binary test `tests/cli/output_never_input.cmake`: every output option against every input of the three commands, two outputs that are one file, bytes and backup unchanged, exit 2; an unrelated older `--out` is replaced with exit 0
+- [ ] T004 [US1] Refuse in `cmdCompile`, `cmdDecompile` and `cmdImport` of `src/cli/mgl_cli.cpp` before anything is read or written
+
+## Phase 4: User Story 2 - another spelling is caught (P1)
+
+**Goal**: FR-005. **Independent test**: `ctest -R "cli.output_never_input|core.output_files"`
+
+- [ ] T005 [US2] In `tests/cli/output_never_input.cmake`, name the plan by other letter case, a relative path, a short name, a hard link and a symbolic link; a spelling the system cannot make is printed as skipped
+
+## Phase 5: User Story 3 - every other command is checked (P2)
+
+**Goal**: FR-006. **Independent test**: `ctest -R cli.output_never_input`
+
+- [ ] T006 [US3] In `tests/cli/output_never_input.cmake`, one refused run for each command closed here
+- [ ] T007 [US3] Refuse in `cmdGenerate`, `cmdPreview`, `cmdPipeline`, `cmdOccurrences` and `cmdChartMidiExport` of `src/cli/main.cpp`
+- [ ] T008 [P] [US3] Refuse in `src/cli/envelope_cli.cpp` (pool) and `src/cli/recipes_cli.cpp` (compose)
+- [ ] T009 [P] [US3] Use `isSameFile` in `src/cli/suggest.cpp` (`--batch`, `--score-batch`, `--midi-dir`) and in `cmdRegisters` of `src/cli/mgl_cli.cpp`
+- [ ] T010 [US3] Compare contracts/command-table.md with research's table of runs and explain every difference in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md`
+
+## Phase 6: Polish
+
+- [ ] T011 [P] State the rule in the existing-files paragraphs of `docs/mgl/README.md` and `docs/cli/README.md`
+- [ ] T012 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4755-*.patch`: no check in the three commands (US1 red), names compared as text only (US2 red), no check in the other commands (US3 red); then the MGL and CLI area tests
+
+## Dependencies
+
+T001 → T002 → T004, T007. T005 and T006 extend T003's script. T010 waits for research's table.
+
+## Parallel example
+
+T008 and T009 touch different files from T007.
+
+## Implementation strategy
+
+US1 is the MVP. US2 needs no more code than US1. US3 follows command by command.
