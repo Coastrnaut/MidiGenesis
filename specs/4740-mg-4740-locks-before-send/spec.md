@@ -28,6 +28,18 @@ of sending. Sends whose answer could still be stored go through. A paid reply is
 
 ### Session 2026-12-25
 
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: When is a partly locked selection refused? → A: Only when no change within the reach could be stored. If one lane, bar, note or field is free, the
+  request goes out; the locks are named in its text as today.
+- Q: Which lock counts for Write: that of the open song or that of the run's working copy? → A: Both. The song is written on the working copy and
+  applied to the open song; either refuses. A run is not started on a locked song, so that its copy never keeps a lock that the person has taken away.
+- Q: A lock is set after the preview, but outside the reach. Is the request still sent? → A: As today: the verbs and the contextual actions refuse a
+  preview of an older song version with their own message, because the answer could not be applied. Write goes on, since it replaces the song and is
+  refused by any lock.
+- Q: What does the offline Write do on a locked song? → A: It stays as it is. It costs nothing, and Apply names the lock.
+- Q: Which of two refusals comes first, the lock or a missing AI connection? → A: As in each place today: with no AI connected nothing is sent anyway.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write on a song with a lock costs nothing (Priority: P1)
