@@ -50,4 +50,4 @@ MVP = US1 (pure graph). About 2.5 h; split if over 3 h: ac01 alone, then ac02 + 
 
 ## Gate 4c review (2026-12-25)
 
-- T010 stays open: TakeComp::start/accept has no product entry point; the alternative (record that MG-1611 has no product caller and FR-003 is core-proven only) is a lead record.
+- T010 (closed later the same day by the lead's decision): TakeComp::start/accept has no product entry point here; its caller is MG-4752, and FR-003 of this feature is proven in the core only.

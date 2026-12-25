@@ -8,7 +8,7 @@ Build target: `mg_evidence` only. Spec ahead: a later build agent implements; no
 
 ## Phase 1: Setup
 
-- [x] T001 ~~Write RESUME.md (stage, open tasks) in specs/1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/RESUME.md~~ (not needed: no RESUME.md, judge D)
+- [x] T001 ~~Write RESUME.md (stage, open tasks) in specs/1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/RESUME.md~~ (not needed, waived by the lead 2026-12-25, reversible: a work-in-progress aid that was never written, and no other task needs the file)
 
 ## Phase 2: Foundational
 
@@ -56,4 +56,4 @@ MVP is US1 (the AC-1 proof). US2 makes it safe against wrong inputs and is requi
 
 ## Gate 4c review (2026-12-25)
 
-- T001 stays open: RESUME.md was never written (T014 notes none exists). A work-in-progress aid; only the lead can waive it.
+- T001: RESUME.md was never written (T014 notes none exists). A work-in-progress aid; the lead waived it later the same day (see T001).
