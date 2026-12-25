@@ -1,0 +1,57 @@
+# Research: No raw track name in text sent to a model (MG-4717)
+
+All citations at main b75329331c.
+
+## R1. Why the privacy layer does not catch the fallback
+
+- Decision: the formatter must be safe on its own (FR-004).
+- Rationale: `SongScopedProvider` builds its alias list from the base snapshot (`include/midigenesis/ai/privacy.h:133-139`,
+  `songTrackAliases`); a name the snapshot lacks is not on it. `effectiveTrackAliases` drops later duplicates and role names, and
+  `replaceTrackNames` replaces text names only with at least 3 characters (`privacy.h:80-90`). A caller may also build the
+  provider chain without `PrivacyFilteredProvider` (the full-song route takes a factory, `full_song_workflow.cpp:712`).
+- Alternatives: extend the privacy layer to every short or missing name (rejected: it can't know names it is not given, and short
+  names like "Jo" would also replace ordinary words).
+
+## R2. How to find the window's own track among duplicates
+
+- Decision: carry the track's stable id from planning (`full_song_workflow.cpp:129-136`, `t->id`) in `StudyWindow` and `WindowPlace`.
+- Rationale: a name can't tell two "Velvet" tracks apart; the id can. Position counted from 0 names it without a name.
+- Open check for implement (T005): the base snapshot's track ids must equal the reference's ids (the workspace is seeded from the
+  reference). If they differ, the id lookup fails and the words fall back to "the window's track", which is still safe.
+- Alternatives: index of the first name match (rejected: names the wrong track for the second duplicate).
+
+## R3. Sharing setting
+
+- Decision: sharing never allows a raw name (Clarifications Q2). With `shareTrackNames`, the privacy layer passes the sent name of
+  a unique match through as today.
+
+## R4. Text hash
+
+- Decision: new `repairIssueTextSha256` value; record field `repair_turn_text_sha256` (`tests/tools/real_validation.cpp:5108-5110`)
+  carries it; old records are not rewritten; runs with different values are separate arms. Research is told before merge.
+
+## R5. Audit of model-bound track and section names (FR-006)
+
+| # | Site (file:line) | What is written | Where it goes | Decision |
+|---|------------------|-----------------|---------------|----------|
+| 1 | `src/orchestration/result_ingestion.cpp:332-334` | `window.track` when 0 or 2+ matches | repair-turn text to the model | **Fixed here** (FR-001, FR-002) |
+| 2 | `result_ingestion.cpp:335` | same place in the unparsable-draft line | repair-turn text | **Fixed here** (same `place`) |
+| 3 | `result_ingestion.cpp:304-309` (`entryPlace`) | sent name only when unique, else omitted | repair and check lines | Safe: unique sent name |
+| 4 | `result_ingestion.cpp:298-301, 333` | section by number only | repair lines | Safe: no label |
+| 5 | `src/orchestration/full_song_workflow.cpp:217` | `j["track"] = w.track` | every window request | **Fixed here** (FR-003) |
+| 6 | `full_song_workflow.cpp:216` with `:143`, `:98-104` | `task` key built from the lowercased track name | every window request | **Fixed here** (FR-003; internal key unchanged) |
+| 7 | `result_ingestion.cpp:451` (`notePatchToJson`) | track of each addition (song name after `:647`) | callers: `candidate_store.cpp:93` (hash), `parallel_roles.cpp:309`, `proposal_review.cpp:147`, `refused_answer.cpp:188`, `revision_request.cpp:381`, `contextual_actions.cpp:813` | Safe: local records and hashes, not request text |
+| 8 | `result_ingestion.cpp:544, 553` | lookup and scope comparison of the model's own name | issue messages hold no name (`:131`, `:246`) | Safe: not written into text |
+| 9 | `result_ingestion.cpp:647` | `songName` on the accepted patch | the stored candidate | Safe: local, not model-bound |
+| 10 | `result_ingestion.cpp:678-711` | finding and claim tracks, the model's own words, cleaned | local findings | Safe: the model's own words; no song name swapped in |
+| 11 | `src/orchestration/concurrent_realisation.cpp:191, 212, 239` | all track names in the request | mock provider only (`:167-168` refuses a real provider) | Safe: never reaches a real model |
+| 12 | `src/orchestration/context_compression.cpp:399` | note track in `retrievalToJson` | no product caller (only `tests/unit/test_orch_context.cpp:386`) | Safe: not model-bound today |
+| 13 | `src/orchestration/critique_iteration.cpp:595` | finding track in the iteration report | local report; the critique route's sends go through `SongScopedProvider` (`:399`) | Safe: not model-bound |
+| 14 | `src/orchestration/parallel_roles.cpp:303`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310` | finding tracks from model answers | local records | Safe: the model's own words |
+| 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
+
+## R6. Overlaps
+
+- MG-4303 (private marks): owns route refusals; this feature relies on the refusal at `full_song_workflow.cpp:622-624`.
+- MG-3551 (sent names) and MG-179/MG-611 (alias layer): used, not changed.
+- MG-3817 (repair-turn location): its text changes; its spec folder is not edited (later change, cycle-time rule 8).

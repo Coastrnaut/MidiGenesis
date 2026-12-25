@@ -146,7 +146,9 @@ test covers each "fixed here" row.
   "the window's track". No other track's name and never the name string of the window is used in its place.
 - **FR-003**: No text built by the full-song window route for a model MUST contain a track name that is not a sent name
   of the base snapshot. This covers the window request's `track` field (`full_song_workflow.cpp:217`), which MUST carry the
-  sent name of the window's track, or the neutral place of FR-002.
+  sent name of the window's track, or the neutral place of FR-002, and the `task` field (`full_song_workflow.cpp:216`), whose key
+  is built from the lowercased track name (`:143`, `:98-104`), which MUST be built from those same words. The internal window
+  key used by the plan and the records is unchanged.
 - **FR-004**: The rule MUST hold whether or not a privacy layer sits between the route and the provider, and whether or not
   the person shares track names: the formatter is safe on its own.
 - **FR-005**: A song with any private mark MUST still be refused before any send on this route (MG-4303 stage 1, unchanged),
