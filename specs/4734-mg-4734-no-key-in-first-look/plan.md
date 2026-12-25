@@ -54,7 +54,7 @@ specs/589-mg-589-local-model-auto-detect/amendments/   note that FR-011 is repla
 | Connect AI, Compose with AI (`ai_connection.cpp`, StudioConnectionFlow) | first look | sent | none |
 | AI settings page opened, Detect button (`ai_settings_page.cpp`) | first look | sent | none, then one picked look |
 | Studio start and reopen | no look (PlainLaunch is refused) | none | none |
-| Status line Retry (`ai_connection_wiring.cpp` localCheck) | chosen connection, on a press | sent to the chosen address | unchanged (FR-007) |
+| Status line Retry (`ai_connection_wiring.cpp` localCheck) | chosen connection, on a press | sent to the chosen address | same address and key; now read from the window's key store, and tested (FR-007) |
 | Provider studio Check status (`provider_studio.cpp`) | chosen connection, on a press | sent to the chosen address | unchanged (FR-007) |
 
 ## Complexity Tracking

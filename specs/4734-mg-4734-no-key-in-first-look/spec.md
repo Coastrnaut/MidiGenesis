@@ -27,8 +27,12 @@ has seen which program answers or has chosen it. This feature replaces FR-011 of
 - Q: What if another server offers a usable model without a key? → A: That offer is shown, as today; no key is used.
 - Q: What does Connect AI do with a server that needs its key? → A: What it does today for any server that is not ready: the Claude
   dialog opens with the sentence about the server and the button that opens the AI settings, where the person can pick it.
-- Q: Are new sentences needed? → A: No. The existing sentences and button text are used. "The local server requires a token. Add it
-  in the AI settings." does not fit well when a key is stored already; better words are proposed to the owner and not built.
+- Q: Are new sentences needed? → A: No. The existing sentence is shortened to "The local server requires a token.", because the AI
+  settings have no field for a local key (that field is MG-4779); no text here points to one. The final words are the owner's.
+- Q: May a text on this path say that nothing is contacted or sent? → A: No. Opening the AI settings looks for a server on this
+  computer (allowed, MG-589), so the two texts that said so lose that part (lead decision, 2026-12-25, reversible).
+- Q: What does Retry in the status line send? → A: One question to the saved connection, with the key stored for exactly that
+  address, read from the studio's own key store (lead decision, 2026-12-25).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,10 +96,12 @@ musician presses the button, the studio asks that server again with the key, and
 - **FR-005**: A look with a key to any address other than `127.0.0.1` and a picked port MUST be refused before anything is sent.
 - **FR-006**: The key MUST NOT appear in a result, a text, a log or a list of asked addresses.
 - **FR-007**: Requests to a connection the person has already chosen (AI requests, Check status, Retry) MUST stay as they are: the key
-  stored for the chosen address goes to that address.
+  stored for the chosen address goes to that address. Retry MUST ask no other address and send no other key.
 - **FR-008**: The gates of MG-589 (nothing at a plain start, the setting that asks first) MUST hold for both looks.
 - **FR-009**: Gate tests MUST drive the real window against a recording listener for FR-001 to FR-004, and a planted return of the old
   behaviour MUST turn them red.
+- **FR-010**: No text on these paths may point to a key field that does not exist, or say that nothing is contacted or sent on a page
+  that looks for a server.
 
 ### Key Entities
 

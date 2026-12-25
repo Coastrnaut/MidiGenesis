@@ -11,4 +11,4 @@ No `Authorization` header. A 401 or 403 ends the look at that port and names the
 
 Look at the picked server: the same requests to that one address with `Authorization: Bearer <key stored for 127.0.0.1:<port>>`.
 
-Texts (all existing): "The local server requires a token. Add it in the AI settings." followed by the address in brackets.
+Text: "The local server requires a token." followed by the address in brackets.
