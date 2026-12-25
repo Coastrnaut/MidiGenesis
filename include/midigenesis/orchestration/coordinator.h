@@ -93,6 +93,9 @@ struct SessionConfig {
     // each role and before the review; the session's score then takes over its locks. Never asks a model.
     std::function<std::shared_ptr<const Composition>()> openSong;
     KeepAnswerHook keepAnswer;  // MG-4103 (empty = proposals are kept only by the caller at the end of the run)
+    // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
+    // False: the run ends as cancelled and nothing more starts. Empty = no question.
+    std::function<bool()> mayGoOn;
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);

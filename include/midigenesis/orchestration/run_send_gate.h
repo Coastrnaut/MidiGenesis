@@ -1,0 +1,60 @@
+#pragma once
+// Run send gate (MG-4749). Contract: specs/4749-mg-4749-cancel-stops-sends/contracts/run-send-gate.md.
+// One per run. Before each role, tool turn, request and repeated request the run's thread asks here: go on, wait (paused)
+// or end (stopped). The person's Pause, Resume and Cancel arrive from the window's thread. When the run belongs to a saved
+// session, every question also reads the session's stored status: a session that is cancelled, closed, interrupted or cannot
+// be read ends the run and nothing more is sent. Thread-safe. Part of mg_core: no Qt, no network.
+#include <condition_variable>
+#include <functional>
+#include <mutex>
+#include <optional>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/store.h"
+
+namespace mg::orch {
+
+inline constexpr const char* kRunStoppedCode = "orch.run.stopped";
+
+// What the stored records of `session` say about new work. ok: go on. orch.pause.pending, orch.pause.paused: wait for the
+// person. orch.cancel.cancelled, orch.session.closed, orch.session.interrupted, orch.session.not_found and the store's own
+// errors: nothing may start.
+Status storedRunStatus(ws::WorkspaceStore& store, const ws::SessionId& session);
+bool runMayWait(const Error& e);  // the two pause codes
+
+class RunSendGate {
+public:
+    using StatusReader = std::function<Status()>;
+    // `stored`: called on the run's thread, without the gate's lock (empty: the run has no saved session).
+    // `onChange`: the run began or ended waiting, or a request ended while the run is paused.
+    // `onRefused`: the stored status ended the run (once). Both are called on the run's thread, without the lock.
+    explicit RunSendGate(StatusReader stored = {}, std::function<void()> onChange = {}, std::function<void()> onRefused = {});
+
+    // The run's thread. ok: go on; waits while the run is paused. An error: the run was stopped, nothing may start.
+    Status admit() { return pass(false); }
+    Status beginSend() { return pass(true); }  // admit() and one request under way, in one step
+    void endSend();
+    Status sendAgain();  // before a request is repeated or sent after a wait: endSend() and beginSend()
+
+    // The person.
+    void pause();
+    void resume();
+    void stop();  // final
+
+    bool paused() const;
+    bool stopped() const;
+    bool inFlight() const;
+    std::optional<Error> refusal() const;  // the stored status that ended the run
+
+private:
+    Status pass(bool send);
+    StatusReader stored_;
+    std::function<void()> onChange_, onRefused_;
+    mutable std::mutex m_;
+    std::condition_variable wake_;
+    bool paused_ = false, stopped_ = false;
+    int inFlight_ = 0;
+    std::optional<Error> refusal_;
+};
+
+}  // namespace mg::orch

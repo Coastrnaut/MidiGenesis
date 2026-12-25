@@ -7,7 +7,7 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - Decision: `RunProviderGate` (MG-832) stays the outermost layer of the run's provider and asks the send gate in `send`.
 - Rationale: roles, tool turns and repairs all call the provider given in `SessionConfig`.
 - Exception found: the budget layer repeats a rate-limited request inside one `send` (src/ai/keys/budget.cpp, `sendOnce`). The request
-  therefore carries an optional `beforeRepeat` question, asked before a repeat. It is never serialised or hashed, like `content` and `role`.
+  therefore carries an optional `mayStillSend` question, asked before a repeat and after the pace wait. It is never serialised or hashed, like `content` and `role`.
 - Alternatives: moving the gate inside the chain (the chain is built by others and shared by several senders).
 
 ## R2 Hold or restart on Pause
@@ -18,7 +18,7 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 
 ## R3 The durable tool loop records "sent" before the provider is called
 
-- Decision: `ToolLoopOptions::beforeTurn`, asked before the journal's `beforeSend`.
+- Decision: `ToolLoopOptions::mayTakeTurn`, asked before the journal's `beforeSend`.
 - Rationale: a program killed while paused would otherwise leave a turn that looks sent, and the person would be asked about a charge that
   never happened.
 

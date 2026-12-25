@@ -9,7 +9,6 @@ No stored format changes.
 | paused | the person paused this run |
 | stopped | the run was stopped; final |
 | in flight | requests that passed and have not returned |
-| holding | the run waits at the gate now |
 | refusal | the stored reason that ended the run, if any |
 
 Transitions: going -> paused -> going; going or paused -> stopped. Stopped never changes back.
@@ -26,5 +25,4 @@ Transitions: going -> paused -> going; going or paused -> stopped. Stopped never
 
 ## Resume record (existing draft `composer.resume`)
 
-`state` gets one more value, `cancelled`: the run's session was cancelled or completed when the run ended. Older programs treat it as not
-done; they still see the cancelled session in Run controls.
+Unchanged. Whether a run is offered again is read from the session status each time, so the record cannot disagree with it.

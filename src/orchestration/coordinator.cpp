@@ -477,6 +477,8 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
 }
 
 bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
+    // MG-4749: not before the review, which sends nothing and lists what was answered.
+    if (role != kReviewerRole && !cancelRequested_.load() && config_.mayGoOn && !config_.mayGoOn()) cancelRequested_ = true;
     if (!cancelRequested_.load()) return false;
     log_.add(role, sessionStageName(stage), "cancel", "cancelled by the user before " + role);
     return true;
@@ -545,6 +547,7 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
+    ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749
     log_.add(role, sessionStageName(stage), "tools",
              "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel +
                  (policy->callsPerTurn() != kDefaultToolCallsPerTurn ? "; calls per turn " + std::to_string(policy->callsPerTurn()) : std::string()));

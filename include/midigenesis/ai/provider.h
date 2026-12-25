@@ -4,6 +4,7 @@
 // (local OpenAI-compatible, Claude Messages API) live in the optional Qt service layer and implement
 // ModelProvider. Mock providers test protocols only and are never reported as real model results.
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -112,6 +113,10 @@ struct StructuredRequest {
     // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
     // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
     std::optional<sendrights::Material> material;
+    // MG-4749: asked by the budget layer right before it sends this request after a wait (a repeat after a rate limit, the
+    // requests-per-minute pace); it may wait while the run is paused. False ends the request, nothing more is sent.
+    // Empty = no question. Never serialised or hashed.
+    std::function<bool()> mayStillSend;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 

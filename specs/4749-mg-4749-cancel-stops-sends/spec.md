@@ -67,8 +67,8 @@ A person composes a song with a cloud model, sees something wrong and presses Ca
 
 ### User Story 2 - Pause and Save & close stop new requests (Priority: P1)
 
-A person pauses the run to think, or saves and closes the studio. The request under way finishes, its answer is kept, and nothing new
-starts. Resume goes on where it stopped.
+A person pauses the run to think, or saves and closes the studio. Nothing new starts. After Pause the request under way
+finishes and its answer is kept; Resume goes on where it stopped.
 
 **Why this priority**: the same money fault as Cancel, on two more buttons.
 
