@@ -468,9 +468,28 @@ private slots:
             o.workspaceRecoveryPrompt = true;
             return o;
         };
+        // J4716c: an asking window installs the "Recover song" question; offscreen it is answered here (Recover), never left
+        // to a modal box, and counted. A watchdog closes any modal box left open so the test fails instead of hanging.
+        int recoverAsked = 0;
+        const auto answerRecovery = [&recoverAsked](MainWindow& w) {
+            w.document()->setRecoveryDecider([&recoverAsked](const ws::RecoveryScan&) {
+                ++recoverAsked;
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
+        };
+        QTimer watchdog;
+        int modalClosed = 0;
+        QObject::connect(&watchdog, &QTimer::timeout, [&modalClosed] {
+            if (QWidget* m = QApplication::activeModalWidget()) {
+                ++modalClosed;
+                m->close();
+            }
+        });
+        watchdog.start(2000);
         // Restart: open the song again.
         {
             MainWindow w(asking());
+            answerRecovery(w);
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 1);
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
@@ -485,10 +504,12 @@ private slots:
         // US1-3: dismissed (the sink is the OK button) and reopened: shown again.
         {
             MainWindow w(asking());
+            answerRecovery(w);
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 2);
             // US1-4: a second window opens the same song read-only: shown, nothing written.
             MainWindow ro(asking());
+            answerRecovery(ro);
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
@@ -510,6 +531,7 @@ private slots:
         }
         {
             MainWindow w(asking());
+            answerRecovery(w);
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
@@ -543,6 +565,7 @@ private slots:
         const auto beforeFile = filesUnder(apiFolder);
         {
             MainWindow w(asking());
+            answerRecovery(w);
             QVERIFY(w.openProject(file).ok());
             QCOMPARE(int(shown.size()), 5);
             QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock, never charged")),
@@ -551,6 +574,22 @@ private slots:
             w.close();
         }
         QVERIFY(filesUnder(apiFolder) == beforeFile);
+        QCOMPARE(p->calls(), 0);
+        // J4716b N4: the key is the AI panel's: the workspace id, and "studio-song" only when that id is empty.
+        QCOMPARE(QString::fromStdString(MainWindow::verbApiProjectIdFor("")), QStringLiteral("studio-song"));
+        QCOMPARE(QString::fromStdString(MainWindow::verbApiProjectIdFor(id)), QString::fromStdString(id));
+        // New Song (a workspace attached outside openSongWorkspace): the notice check runs for the new song's own id.
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.document()->attachWorkspace(d.filePath("new.mgworkspace"), QStringLiteral("New")).ok());
+            QVERIFY(w.document()->workspaceService());
+            QCOMPARE(QString::fromStdString(w.lastOpenApiCallsProject()), QString::fromStdString(w.document()->workspaceService()->info().id.str()));
+            QCOMPARE(w.openApiCallCount(), std::size_t(0));
+            w.close();
+        }
+        QCOMPARE(int(shown.size()), 5);  // no calls for the new song: no box
+        QCOMPARE(modalClosed, 0);        // no modal box was left open
         QCOMPARE(p->calls(), 0);
         clearVerbRoute("api");
         qInfo("mg4716 reopen: shown %d times (4 song openings, one read-only, and 1 song file; none in the window that asks no questions), provider calls after the restart 0",

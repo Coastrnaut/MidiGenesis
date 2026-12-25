@@ -181,6 +181,8 @@ public:
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
     std::string verbApiProjectId() const;
+    static std::string verbApiProjectIdFor(const std::string& workspaceId);  // "studio-song" when empty
+    const std::string& lastOpenApiCallsProject() const { return lastOpenApiCallsProject_; }  // the key the last check read
     // MG-592: "Compose with AI" (the AI song creation flow) in the studio2 shell; false in the classic shell.
     bool composeWithAi();
     QString shellName() const { return shell_ ? QStringLiteral("studio2") : QStringLiteral("classic"); }
@@ -449,6 +451,7 @@ private:
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
+    std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen

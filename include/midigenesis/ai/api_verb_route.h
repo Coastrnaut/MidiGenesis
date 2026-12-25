@@ -46,6 +46,8 @@ struct Options {
     std::chrono::milliseconds limitLockWait{30000};
     // MG-4716 test seam: runs between the limit sum and the reservation, with the limit lock held. Empty in the product.
     std::function<void()> afterLimitSumForTest;
+    // MG-4716 test seam: runs once the reservation is stored, with the limit lock still held. Empty in the product.
+    std::function<void()> afterReservationForTest;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).

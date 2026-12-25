@@ -141,6 +141,7 @@ void sendCase() {
     p->during = [&] {
         const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
         openBefore = ls.size() == 1 && ls[0]["event"].asString() == "open";
+        EXPECT(!fs::exists(d / "budget-journal.jsonl"));  // MG-4716 T033: no send writes the shared journal
         auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
         if (j.ok()) {
             auto ro = j.value().readOut();
@@ -168,6 +169,7 @@ void sendCase() {
     }
     const std::string all = readAll(d / "projects" / projectKey(kProject) / "calls.jsonl");
     EXPECT(all.find("funk song") == std::string::npos && all.find("CHART v1") == std::string::npos && all.find(kKeyText) == std::string::npos);
+    EXPECT(!fs::exists(d / "budget-journal.jsonl"));  // MG-4716 T033: no send writes the shared journal
     auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
     EXPECT(j.ok());
     if (j.ok()) {
@@ -276,6 +278,7 @@ void spendCase() {
     SendOutcome c = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!c.ok && c.failureCode == "route.api.stopped" && !c.providerCalled);
     EXPECT(p->seen.size() == 2);
+    EXPECT(!fs::exists(d / "budget-journal.jsonl"));  // MG-4716 T033: no send writes the shared journal
     auto j = BudgetJournal::open(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");  // MG-4716: the project journal (J4716 H9: was the shared d / "budget-journal.jsonl")
     EXPECT(j.ok() && j.value().readOut().ok() && j.value().readOut().value().keysRefused == 1);
     const auto ls = lines(d / "projects" / projectKey(kProject) / "calls.jsonl");
@@ -642,6 +645,7 @@ void reopenNoticeTextCase() {
     groups.calls = {call(1, t0 + 60000, OpenCallGroup::NoCharge), call(2, t0, OpenCallGroup::Booked, true), call(3, t0, OpenCallGroup::NoKnownOutcome),
                     call(4, t0 + 120000, OpenCallGroup::Held, false, t0 + 180000), call(5, t0, OpenCallGroup::Held, true)};
     const std::string g = reopenNoticeText(groups);
+    std::printf("four-group notice:\n%s\n", g.c_str());  // shown in the log for the reviewer
     EXPECT(g == kTitle + "\n\n" + kHeldHead +
                     "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
                     "\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
@@ -799,6 +803,43 @@ void openCallStatesCase() {
     writeLines(d3 / "projects" / projectKey(kProject) / "budget-journal.jsonl", {"{}"});
     const OpenCallsRead bj = openCallsOf(d3, kProject);
     EXPECT(bj.calls.size() == 1 && bj.calls[0].group == OpenCallGroup::Held && bj.folderUnreadable);
+    // J4716c: a line whose journal file is missing (the reservation was never written): held, and the record is not called
+    // unreadable (nothing could be read wrong; the safe side keeps it counted).
+    const fs::path d4 = freshDir("open_call_no_journal");
+    writeLines(d4 / "projects" / projectKey(kProject) / "calls.jsonl",
+               {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r1","project":")" +
+                projectKey(kProject) + "\"}"});
+    const OpenCallsRead nj = openCallsOf(d4, kProject);
+    EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::Held && !nj.folderUnreadable && nj.unreadableLines == 0);
+    EXPECT(!fs::exists(d4 / "projects" / projectKey(kProject) / "budget-journal.jsonl"));
+    // J4716c: a reservation in the released state (a block's; the route never makes one) has no group of its own: held.
+    const fs::path d5 = freshDir("open_call_released");
+    const fs::path j5 = d5 / "projects" / projectKey(kProject) / "budget-journal.jsonl";
+    fs::create_directories(j5.parent_path());
+    std::string blockId;
+    {
+        JournalHeader h;
+        h.globalCapMicros = INT64_C(1000000000000000);
+        h.pots[kPot] = INT64_C(1000000000000000);
+        auto j = BudgetJournal::create(j5, h);
+        EXPECT(j.ok());
+        if (j.ok()) {
+            PriceStamp st;
+            st.tableDate = "studio";
+            st.tableSha256 = std::string(64, 'a');
+            auto b = j.value().reserveBlock(kPot, "block-1", "batch", 5000, INT64_C(1000000000000), st);
+            EXPECT(b.ok());
+            if (b.ok()) {
+                blockId = b.value();
+                EXPECT(j.value().releaseRemainder(blockId).ok());
+            }
+        }
+    }
+    writeLines(d5 / "projects" / projectKey(kProject) / "calls.jsonl",
+               {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":5000,"journal":"project","reservation":")" +
+                blockId + R"(","project":")" + projectKey(kProject) + "\"}"});
+    const OpenCallsRead rl = openCallsOf(d5, kProject);
+    EXPECT(!blockId.empty() && rl.calls.size() == 1 && rl.calls[0].group == OpenCallGroup::Held && !rl.folderUnreadable);
 }
 
 // A journal at `file` holding one charged (settled) or one held (uncertain) reservation of `micros`.
@@ -859,12 +900,21 @@ void limitLockScopeCase() {
         ++seam;
         freeAtSeam = lockFreeFromAnotherThread(d);
     };
+    int stored = 0;
+    bool freeAtStored = true, reservationWritten = false;
+    o.afterReservationForTest = [&] {
+        ++stored;
+        freeAtStored = lockFreeFromAnotherThread(d);
+        auto t = BudgetJournal::readTotalsNoWrite(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+        reservationWritten = t.ok() && t.value().requests.size() == 1;
+    };
     auto r = make(p, o);
     EXPECT(r->grantConsent(kProject).ok());
     bool freeDuringSend = false;
     p->during = [&] { freeDuringSend = lockFreeFromAnotherThread(d); };
     EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
     EXPECT(seam == 1 && !freeAtSeam);  // held between the sum and the reservation (P3)
+    EXPECT(stored == 1 && !freeAtStored && reservationWritten);  // still held once the reservation is stored (J4716c: no release before it)
     EXPECT(freeDuringSend);            // released before the provider send (P5)
 }
 

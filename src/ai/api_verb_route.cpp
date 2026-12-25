@@ -196,6 +196,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     std::ifstream in(file, std::ios::binary);
     if (!in) return out.folderUnreadable = true, out;
     std::map<std::int64_t, Json> open;
+    std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
     std::string line;
     while (std::getline(in, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -209,31 +210,92 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         if (r["schema"].asString() != kCallSchema) continue;
         if (r["event"].asString() == "open") open[r["call"].asInt()] = r;
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
+        else if (r["event"].asString() == "resend") resentAt.emplace(r["resend_of"].asString(), r["at"].asInt());
     }
-    for (const auto& [n, j] : open) out.calls.push_back(openCallOf(j));
+    // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
+    // A settle line alone says nothing: an uncertain settle keeps the money held.
+    std::map<fs::path, std::optional<std::map<std::string, JournalRequestState>>> journals;  // nullopt: unreadable
+    const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestState>>& {
+        auto found = journals.find(path);
+        if (found != journals.end()) return found->second;
+        std::optional<std::map<std::string, JournalRequestState>> states = std::map<std::string, JournalRequestState>{};
+        std::error_code je;
+        if (fs::exists(path, je)) {
+            std::ifstream jin(path, std::ios::binary);
+            std::stringstream bytes;
+            if (jin) bytes << jin.rdbuf();
+            auto details = journalRequestDetails(bytes.str());
+            if (!jin || !details.ok()) states.reset();
+            else
+                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d.state;
+        } else if (je) {
+            states.reset();
+        }
+        return journals.emplace(path, std::move(states)).first->second;
+    };
+    for (const auto& [n, j] : open) {
+        OpenCall c = openCallOf(j);
+        if (auto r = resentAt.find(c.id); r != resentAt.end()) c.resentAt = r->second;
+        if (const auto path = journalPathFor(folder, j)) {
+            const auto& states = statesOf(*path);
+            if (!states) {
+                out.folderUnreadable = true;  // the call stays held (the safe side)
+            } else if (auto s = states->find(j["reservation"].asString()); s != states->end()) {
+                switch (s->second) {
+                    case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
+                    case JournalRequestState::Charged: c.group = OpenCallGroup::Booked; break;
+                    case JournalRequestState::RateLimited:
+                    case JournalRequestState::SpendRefused:
+                    case JournalRequestState::NotSent: c.group = OpenCallGroup::NoCharge; break;
+                    default: c.group = OpenCallGroup::Held; break;  // reserved, dispatched, or a block's released state: held
+                }
+            }
+        }
+        out.calls.push_back(std::move(c));
+    }
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
 }
 
 std::string reopenNoticeText(const OpenCallsRead& read) {
     if (read.calls.empty() && read.unreadableLines == 0 && !read.folderUnreadable) return {};
-    // Owner wording (OD-2): specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md.
-    std::string text =
-        "Claude API requests with no known outcome\n\n"
-        "The studio closed while these requests for this song were being sent. They may have been charged. Their reserved amount "
-        "still counts against your cost limit. They were not sent again, and they will not be sent again by themselves.";
+    // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
+    // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
+    std::string text = "Claude API requests with no known outcome";
     constexpr std::size_t kListed = 20;
-    if (!read.calls.empty()) {
+    std::size_t listed = 0;
+    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
+        std::vector<const OpenCall*> in;
+        bool real = false;
+        for (const OpenCall& c : read.calls)
+            if (c.group == g) in.push_back(&c), real = real || !c.mock;
+        if (in.empty() || listed >= kListed) continue;
+        std::stable_sort(in.begin(), in.end(), [](const OpenCall* a, const OpenCall* b) { return a->at != b->at ? a->at < b->at : a->call < b->call; });  // oldest first
+        const std::string charged = real ? " They may have been charged." : "";
+        const std::string counts = " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+        const bool holds = g == OpenCallGroup::Held || g == OpenCallGroup::NoKnownOutcome;
+        switch (g) {
+            case OpenCallGroup::Held: text += "\n\nThe studio closed while these requests for this song were being sent." + charged + counts; break;
+            case OpenCallGroup::NoKnownOutcome:
+                text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
+                        " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+                break;
+            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them."; break;
+            case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
+        }
         text += "\n";
-        for (std::size_t i = 0; i < read.calls.size() && i < kListed; ++i) {
-            const OpenCall& c = read.calls[i];
-            text += "\n" + utcMinute(c.at) + " - " + c.model + " (key " + c.keyLabel + "), " +
-                    (c.worstMicros >= 0 ? "reserved " + usd(c.worstMicros) : std::string("reserved amount unknown")) + (c.mock ? ", mock" : "");
+        for (const OpenCall* c : in) {
+            if (listed >= kListed) break;
+            ++listed;
+            text += "\n" + utcMinute(c->at) + " - " + c->model + " (key " + c->keyLabel + ")";
+            if (holds) text += c->worstMicros >= 0 ? ", reserved " + usd(c->worstMicros) : std::string(", reserved amount unknown");
+            if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
+            if (c->mock) text += ", mock, never charged";
         }
     }
     std::string tail;
-    const auto add = [&tail](const std::string& s) { tail += (tail.empty() ? "" : "\n") + s; };
-    if (read.calls.size() > kListed) add("and " + std::to_string(read.calls.size() - kListed) + " more");
+    const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
+    if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
     if (read.unreadableLines > 0) add("Some lines could not be read.");
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
     if (!tail.empty()) text += "\n\n" + tail;
@@ -241,8 +303,9 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
 }
 
 std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
-    (void)read;
-    return 0;  // MG-4716 stub (test-first, T035)
+    return static_cast<std::size_t>(std::count_if(read.calls.begin(), read.calls.end(), [](const OpenCall& c) {
+        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome;
+    }));
 }
 
 std::optional<fs::path> journalPathFor(const fs::path& folder, const Json& openLine) {
@@ -449,9 +512,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     JournalHeader h;
     h.globalCapMicros = INT64_C(1000000000000000);
     h.pots[kPot] = INT64_C(1000000000000000);
-    platform::NamedProcessLock limitLock(limitLockName(o_.folder));
-    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !limitLock.acquire(false);) {
-        if (limitLock.createFailed() || std::chrono::steady_clock::now() >= end)
+    std::optional<platform::NamedProcessLock> limitLock;
+    limitLock.emplace(limitLockName(o_.folder));
+    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !limitLock->acquire(false);) {
+        if (limitLock->createFailed() || std::chrono::steady_clock::now() >= end)
             return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
@@ -492,8 +556,11 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     const std::int64_t call = nextCallNumber();
     const std::string id = "api-call-" + std::to_string(call);
     const std::int64_t room = std::max<std::int64_t>(0, o_.capMicros - spentElsewhere);
+    if (o_.afterLimitSumForTest) o_.afterLimitSumForTest();  // test seam: the lock is still held here
     auto reservation = j.reserveAndDispatch(kPot, pv.value().worstMicros, stamp, room, id);
     if (!reservation.ok()) return refuse(reservation.error().code, reservation.error().message);
+    if (o_.afterReservationForTest) o_.afterReservationForTest();  // test seam: stored, the lock still held
+    limitLock.reset();  // J4716b N2: the reservation is written; another window may count it now, and the send never holds the lock
 
     // MG-1364: the resend line is durable before the new call's open line; a second resend of the key is refused from it.
     if (resend) {
