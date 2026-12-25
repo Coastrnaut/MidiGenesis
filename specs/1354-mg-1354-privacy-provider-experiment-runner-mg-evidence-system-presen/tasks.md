@@ -56,3 +56,8 @@ MVP = US1 (labels). Then US2 presenter, then the writer field and its Qt test.
 ## Gate 4c review (2026-12-25)
 
 - T001 (waived by the lead later the same day): no RESUME.md was written. T013: three tests of the targeted regex (evidence.r7_skeleton, governance.cmake_script_policy, governance.r7_evidence_no_qt) are not in gate 4c's log; every other test of the regex passed there, and the CI full run has the three (see T013).
+
+## Phase 6: Convergence
+
+- [ ] T014 Run the exit-code cases of tests/evidence/bench_present/bench_present.cmake (sealed path 7, unreadable folder 3, no --run 2) on a build and show the planted fault "sealed path not checked" red per FR-009 (partial)
+- [ ] T015 Add a folder that is not a bench run and a damaged run summary to case ac02 of tests/evidence/bench_present/bench_present.cmake, each refused with its own code, per Edge Cases "Damaged rows or summary" (partial)
