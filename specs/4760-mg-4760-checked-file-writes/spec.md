@@ -1,0 +1,92 @@
+# Feature Specification: A file is reported as written only when it is
+
+**Feature Branch**: `feat/mg-4757-4760-record-safety`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: User description: "MG-4760: seam preview, metric cards, the factory provenance record, the factory picks and the developer theory fixtures report a file as written only when it is; `studio audibility plan` refuses when a mix file could not be copied; written bytes stay identical." Source: findings 1 to 3 of section 6 and section 8 of the research sweep of 2026-12-25. The build agent confirmed each one by reading the code.
+
+## User Scenarios & Testing *(mandatory)*
+
+Several commands hand their text to the system and ask at once whether all went well. At that moment part of the text may still wait in memory. When the disk is full, the last part is lost only afterwards, and the command
+has already reported success. The person finds a cut-off file later, or never.
+
+### User Story 1 - A full disk is reported (Priority: P1)
+
+A person writes seam previews, metric cards, a provenance record or the picks of a batch to a disk that is full. The command names the file, says that it was not written, and ends with an error.
+
+**Why this priority**: today a cut-off file is reported as finished.
+
+**Independent Test**: let the write of one named file fail inside each command and read its answer and the folder.
+
+**Acceptance Scenarios**:
+
+1. **Given** a disk that takes no more bytes, **When** `factory seam-preview`, `studio metric-cards`, `factory provenance --out` or the picks of a batch write a file, **Then** the command ends with an error that names the file, and no cut-off file has the wanted name.
+2. **Given** an older file with the same name that may be replaced, **When** the write fails, **Then** the older file is unchanged.
+3. **Given** a provenance record at the wanted place, **When** the command runs, **Then** it is refused as today and never replaced, also when the file appears during the run.
+
+---
+
+### User Story 2 - A mix that was not copied is not planned (Priority: P1)
+
+`studio audibility plan` prepares listening jobs from finished mixes. When a file of a mix can't be copied, the command names it and stops, and does not write a plan that contains the job.
+
+**Why this priority**: the failure is ignored today, and the job would be rendered with an older or missing file.
+
+**Independent Test**: block the place of one file of the mix.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mix file that can't be copied, **When** the plan is made, **Then** the command ends with `studio.io.audibility`, naming the file, and the job is not in a plan.
+2. **Given** an old file of an earlier plan that the mix no longer has, **When** it can't be removed, **Then** the command ends with the same error.
+
+---
+
+### User Story 3 - The developer's test values are complete (Priority: P3)
+
+A developer writes the theory test values. A failed write is an error, so that no cut-off test value is committed.
+
+**Why this priority**: only developers run it.
+
+**Independent Test**: the same injected failure.
+
+**Acceptance Scenarios**:
+
+1. **Given** a failing write, **When** `studio theory-fixtures` writes its files, **Then** it ends with `studio.io.output`, naming the file.
+
+### Edge Cases
+
+- One of many pages fails: the pages before it stay, the command stops and names the failed one.
+- The output folder can't be made: an error, as today.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The five writers MUST report success only after the system has confirmed the whole file.
+- **FR-002**: When a write fails, no partly written file MUST have the wanted name; a file that was there before MUST be unchanged.
+- **FR-003**: The error MUST name the file and keep the error code and exit code that the command already has for a failed write.
+- **FR-004**: The provenance record MUST never replace a file, also not one that appears during the run.
+- **FR-005**: `studio audibility plan` MUST end with `studio.io.audibility`, naming the file, when a file of a mix can't be read, copied or removed, and MUST NOT write a plan that contains that job.
+- **FR-006**: The bytes of every file written without a failure MUST be the same as before.
+- **FR-007**: The commands MUST work without a connection, and no error MUST contain more than the path that the person gave and the file's name.
+
+### Key Entities
+
+- **Writer**: a command step that makes one file from finished text.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: With an injected failure, 6 of 6 places end with an error that names the file.
+- **SC-002**: 0 cut-off files have a wanted name after those failures.
+- **SC-003**: The existing tests of these commands pass unchanged.
+
+## Assumptions
+
+- A power cut is outside the promise beyond what the shared safe write already gives.
+- Writers that the sweep did not name are outside this feature.
+- The failure is injected in the test; no disk is filled.
