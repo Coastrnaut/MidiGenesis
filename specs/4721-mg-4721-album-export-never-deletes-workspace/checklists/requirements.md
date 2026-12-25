@@ -36,3 +36,6 @@
   `listen.cli_packet`) are contract names, not implementation details; the Background section cites code (file:line) as
   evidence only. No [NEEDS CLARIFICATION] markers. Scope fixed by the audit table and OD-4721-1 (out of scope, follow-up
   note).
+- J4721 outside judge (MidiGenesis-tmp/research-r/J4721/report.md), 2026-12-25: "Requirements are testable and
+  unambiguous" (M4, H3), "Success criteria are measurable" and "Feature meets measurable outcomes" (SC-005, B2) are open
+  again for research's re-check after the revision of 2026-12-25; every other tick is kept.

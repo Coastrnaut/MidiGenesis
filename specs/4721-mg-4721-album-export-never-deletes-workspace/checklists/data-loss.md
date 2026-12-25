@@ -12,23 +12,23 @@
 
 - [x] CHK001 Are all three overlap relations (target is DIR, inside DIR, holds DIR) stated as refusals for album export? [Completeness, Spec §FR-001]
 - [x] CHK002 Is the moment of the refusal defined relative to opening the workspace and creating, renaming or removing any folder? [Completeness, Spec §FR-001]
-- [x] CHK003 Are the folders this run may remove enumerated, and is every other folder explicitly protected? [Completeness, Spec §FR-003, data-model.md]
+- [ ] CHK003 Are the folders this run may remove enumerated, and is every other folder explicitly protected? [Completeness, Spec §FR-003, data-model.md]
 - [x] CHK004 Is the behaviour defined for each failure point of the replace (write, set aside, move into place, final removal)? [Completeness, Spec §FR-005, contracts/album-export-target.md]
 - [x] CHK005 Are requirements stated for song export and candidate export targets, not only album export? [Completeness, Spec §FR-006]
 - [x] CHK006 Is the studio listen staging rule specified for both success and refusal after staging was made? [Completeness, Spec §FR-007, contracts/listen-staging.md]
-- [x] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
+- [ ] CHK007 Does the audit table cover every recursive removal and folder rename in src/cli_ws and src/cli, with a verdict and a file:line for each? [Completeness, Spec §Background]
 
 ## Requirement Clarity
 
-- [x] CHK008 Is "holds the workspace" defined in terms of resolved paths (links followed) rather than spelling? [Clarity, Spec §FR-002, Clarifications]
-- [x] CHK009 Is the case rule specified per platform, including what happens when the drive's rule cannot be read? [Clarity, Spec §FR-002]
+- [ ] CHK008 Is "holds the workspace" defined in terms of resolved paths (links followed) rather than spelling? [Clarity, Spec §FR-002, Clarifications]
+- [ ] CHK009 Is the case rule specified per platform, including what happens when the drive's rule cannot be read? [Clarity, Spec §FR-002]
 - [x] CHK010 Is "fresh name claimed exclusively" defined precisely enough to test (name shape, number of tries, refusal when none)? [Clarity, Spec §FR-004, research.md R2]
 - [x] CHK011 Is "nothing changed" defined as the same file list and bytes under the workspace and the target? [Clarity, Spec §SC-001, §FR-009]
 
 ## Requirement Consistency
 
 - [x] CHK012 Do the refusal code and exit status for "holds DIR" agree between spec, clarifications and the contract? [Consistency, Spec §FR-008, contracts/album-export-target.md]
-- [x] CHK013 Does the final-removal-failure rule (export complete, old copy named) agree with "never leaves a run folder silently" in the edge cases? [Consistency, Spec §FR-005, §Edge Cases]
+- [ ] CHK013 Does the final-removal-failure rule (export complete, old copy named) agree with "never leaves a run folder silently" in the edge cases? [Consistency, Spec §FR-005, §Edge Cases]
 - [x] CHK014 Are the one-way checks kept for import and restore consistent with the both-ways rule for exports, and is the difference explained? [Consistency, research.md R1]
 - [x] CHK015 Is leaving the studio's exact-case inside-project check unchanged consistent with FR-002's "refuse more, never less" stance, and is it recorded as an owner decision? [Consistency, Spec §Assumptions, research.md R5]
 
@@ -51,6 +51,16 @@
 - [x] CHK024 Is the Qt-free core constraint stated for the shared helper's location? [Constraint, Spec §FR-011, plan.md]
 - [x] CHK025 Is the assumption that the album bundle bytes and manifest are unchanged stated and testable? [Assumption, Spec §Assumptions]
 
+## J4721 outside judge (2026-12-25): new items, open for research's re-check
+
+- [ ] CHK026 Is the folder identity refusal (T is DIR or a folder above DIR by the file system's identity, not by spelling) stated for every export command, and is the re-check before removing the set-aside copy specified with its outcome (kept and named)? [Completeness, Spec §FR-002, §FR-003, Clarifications J4721]
+- [ ] CHK027 Is the target's normalization (trailing separator, `.` and `..`) defined before every check and every derived name, and is the drive-root refusal given a code and owner wording? [Clarity, Spec §FR-002, §Edge Cases, contracts/album-export-target.md]
+- [ ] CHK028 Does FR-005 promise only that the named folder holds what is left of the old copy, and does SC-005 measure only the files planted under the protected sub-folder? [Measurability, Spec §FR-005, §SC-005]
+- [ ] CHK029 Is the set-aside name's remaining risk (fresh and checked absent, not exclusive; POSIX empty-folder replace, never on Windows) stated consistently in FR-004, research R2 and the data model? [Consistency, Spec §FR-004, research.md R2, data-model.md]
+- [ ] CHK030 Is the case rule's "no answer" defined as a three-way answer that ignores case, consistently in FR-002 and research? [Clarity, Spec §FR-002, research.md R1b]
+- [ ] CHK031 Are the listen staging requirements stated for a failed build and for a file in the person's staging folder named like a rendered item, each with a measurable outcome? [Coverage, Spec §FR-007, §FR-010, US3 scenarios 2-3]
+- [ ] CHK032 Are the planted-test fixes measurable without passing vacuously: ALB-048's code pinned, ALB-052 as the parent's whole entry list, planted folders below the top of the work folder, SC-004 covering ALB-021..ALB-046, and ALB-059/ALB-060 with printed skips where a second path cannot be made? [Measurability, Spec §FR-009, §SC-004, quickstart.md]
+
 ## Notes
 
 - Outside spec review 2026-12-25: every item judged and ticked. Fixed before ticking: CHK014 (research R1 now says why
@@ -61,3 +71,8 @@
   refused with `--overwrite`). CHK007 re-checked at origin/main: every `remove_all` and folder `rename` in src/cli_ws and
   src/cli is in the audit table (the other hits are single-file or empty-folder `fs::remove`). Analyze medium findings
   closed: FR-009 (d) ALB-056 candidate export target that holds the workspace, (e) ALB-057 failed final removal.
+- J4721 outside judge (MidiGenesis-tmp/research-r/J4721/report.md), 2026-12-25: CHK003 (M4: FR-003 and the data model must
+  allow T itself to be replaced), CHK007 (unconfirmed for the rest of src/cli), CHK008 (B1: another path to the same folder),
+  CHK009 (H3: "cannot be read" undefined on caseRuleAt) and CHK013 (B2: SC-005 cannot hold after a partial `remove_all`)
+  are reopened. The spec, plan and contracts were revised (clarify session "outside judge J4721"); these five and the new
+  CHK026-CHK032 are left open for research's re-check. Every other tick is kept.
