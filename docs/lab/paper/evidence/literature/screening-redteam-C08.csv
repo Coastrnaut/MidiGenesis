@@ -1295,7 +1295,7 @@ doi:10.1051/0004-6361:20041244,High resolution solar magnetometry with the spect
 openalex:W2786636001,An audio-to-MIDI application in Java,2009,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
 doi:10.7916/d8s472cz,Ground-Truth Transcriptions of Real Music from Force-Aligned MIDI Syntheses,2003,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
 openalex:W753045813,Real-time MIDI performance evaluation for beginning piano students,2008,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
-doi:10.1007/978-3-319-47602-5_38,The Song Remains the Same: Lossless Conversion and Streaming of MIDI to RDF and Back,2016,C08-R2,irrelevant,exclude,RDF linked-data conversion; does not bear on MIDI timing
+doi:10.1007/978-3-319-47602-5_38,The Song Remains the Same: Lossless Conversion and Streaming of MIDI to RDF and Back,2016,C08-R2,irrelevant,exclude,on topic (MIDI round trip and event order) but an authors' statement with no test reported; read in full 2026-12-24 (R214)
 doi:10.48550/arxiv.2310.17202,miditok: A Python package for MIDI file tokenization,2023,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
 openalex:W2784064282,Mixing Music as Linked Data: SPARQL-based MIDI Mashups,2017,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
 doi:10.7717/peerj-cs.1410,A transformers-based approach for fine and coarse-grained classification and generation of MIDI songs and soundtracks,2023,C08-R2,irrelevant,exclude,music topic but does not bear on the reason (OpenAlex title/abstract screen)
