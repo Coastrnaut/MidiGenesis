@@ -158,9 +158,13 @@ void request() {
 }
 
 void combined() {
-    Song song(band(true));
+    Song song(band(false));
+    song.edit("lock the drums and the bass", [](Composition& c) { c.tracks[0].locked = c.tracks[1].locked = true; }, "main", ws::ChangeKind::LockChange);
+    const Composition stored = song.notes();
+    EXPECT(stored.tracks.size() == 4 && stored.tracks[0].locked && stored.tracks[1].locked, "the band is stored with two locked tracks");
+    if (stored.tracks.size() != 4) return;
     const std::string from = song.head().revision.id.str();
-    const StableId lead = song.notes().tracks[2].id;
+    const StableId lead = stored.tracks[2].id;
     song.edit("lead in bars 9-16", editLead);
     const Answer r = song.studio({"branch", "diff", "--from", from, "--request-tracks", std::to_string(lead), "--request-bars", "9-16"});
     std::printf("combined %s\n", r.text().c_str());
