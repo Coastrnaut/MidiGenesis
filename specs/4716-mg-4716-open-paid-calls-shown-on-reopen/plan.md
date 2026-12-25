@@ -10,7 +10,7 @@ Code citations are at main b75329331c and were re-read for this plan.
 
 Three wiring gaps of MG-3655 close (its FR-009, FR-010 and FR-012):
 
-1. **Reopen notice**: when a song opens (workspace or plain song file, writable or read-only), the studio reads the open
+1. **Reopen notice**: when a song opens (every workspace door and the `.mgproj` open, writable or read-only; Design 2), the studio reads the open
    Claude API call records of that song's project only, through a new Qt-free `openCallsOf(folder, projectId)` beside
    `openCalls` (`src/ai/api_verb_route.cpp:117-138`), and shows them in one message box whose text comes from a Qt-free
    `reopenNoticeText(...)` (owner wording, OD-2). Nothing is sent, booked or written.
@@ -30,8 +30,8 @@ only for the notice box
 **Primary Dependencies**: `mg::ai::apiroute` (mg_core, Qt-free: `include/midigenesis/ai/api_verb_route.h`), `BudgetJournal`
 (`include/midigenesis/ai/budget_journal.h:88-135`; `JournalTotals` :53-59, `readOut()` :130), `platform::NamedProcessLock`
 (`include/midigenesis/core/platform.h:356-366`), studio `StudioAiConnection::ensureVerbApiRoute` area
-(`src/gui/ai_connection.cpp:1225-1252`), `MainWindow::openSongWorkspace` (`src/gui/mainwindow.cpp:1872`) and the song-file
-open path (`src/gui/mainwindow.cpp:2806`)
+(`src/gui/ai_connection.cpp:1225-1252`), `MainWindow::afterSongAttached` (`src/gui/mainwindow.cpp:1927-1953`) and `MainWindow::openProject`
+(`:1688`); `:2806` is MIDI import and is not hooked (Design 2, research R8)
 
 **Storage**: JSON-lines files under the studio's data folder `claude-api/` (folder rule inline at
 `src/gui/ai_connection.cpp:1241-1242`)

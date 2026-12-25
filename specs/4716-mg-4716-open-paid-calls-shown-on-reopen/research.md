@@ -5,6 +5,8 @@ decision with the code it rests on.
 
 ## R1. Where and how the notice is shown
 
+- **Replaced by R7's note and R8 (J4716 B1)**: the doors are `afterSongAttached` and `openProject`, `:2806` is MIDI import, and
+  "studio-song" is the empty-id key, not the song-file key. The original decision follows for the record.
 - **Decision**: in `MainWindow`, after a song has opened, on both open paths (`openSongWorkspace`, `src/gui/mainwindow.cpp:1872`,
   and the song-file path, `:2806`), as one message box with an OK button; the text comes from a Qt-free function.
 - **Rationale**: the API route is built only when a verb is used (`src/gui/ai_connection.cpp:1225-1252`), so it is not opened at
