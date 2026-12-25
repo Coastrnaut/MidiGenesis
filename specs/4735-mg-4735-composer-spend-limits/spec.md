@@ -18,6 +18,22 @@ Provider studio's only, and has a count of its own.
 | Provider studio 0 (no limit), parameters page N | stops at N | the page's token limit is never looked at; its request limit is counted anew for each run |
 | Provider studio N | stops at N | sends up to N more |
 
+## Clarifications
+
+### Session 2026-12-25 (documented defaults; nobody could be asked)
+
+- Q: Do requests that were used before an interruption still count after "Resume interrupted run"? → A: Yes, in the same window: the count belongs
+  to the window, not to the run (FR-004).
+- Q: Do they still count after the program was closed and opened again? → A: No. A new window starts a new count, as for every other limit
+  (MG-4354, lead, 2026-12-23: "the count stays per window"). A count that outlives the program would need a word and a reset for the
+  person, and is a new feature. Reversible; reported to the lead.
+- Q: What happens when the flow's request holds the rest of the limit while the composer session wants to send? → A: The composer's request
+  is refused and nothing is sent; it does not wait. The message says that a request on its way is counted (FR-006).
+- Q: What does a local model do? → A: The same rule with its own count. Its own default is "no limit", so nothing changes until the person
+  sets a limit (FR-001, FR-002).
+- Q: Do Generate > Compose, the connection test and the status check join this count? → A: No. They get the parameters page's limits where
+  they take the studio's spend safety (FR-008), but keep their own counts, as MG-4354 decided. Reported.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A resumed run gets what is left, not a new limit (Priority: P1)
@@ -90,6 +106,7 @@ counts what reaches it.
 - The person changes from Claude to a model on the local computer: that way has a count of its own, as before.
 - A local model: the parameters page sets no request or token limit for it by itself. A limit that the person set there holds in the
   composer session too.
+- The rest of the limit is held by a request on its way: the other request is refused, not queued.
 - A run is cancelled while its request is on its way: the request counts.
 - A request fails before it leaves the computer: it does not count, and what was held for it is free again.
 - A request was sent and the answer reports no use: it counts at its highest possible price.
