@@ -436,15 +436,19 @@ std::vector<std::string> namesStarting(const fs::path& dir, const std::string& p
 }
 
 #ifdef _WIN32
-// Runs cmd.exe /c with the given arguments (subst); returns its exit code.
-int runCmd(const std::vector<std::string>& args) {
-    const char* comspec = std::getenv("ComSpec");
+// Runs %SystemRoot%\\System32\\subst.exe with the given arguments; returns its exit code (the output is printed when it
+// fails, so a skip names the reason).
+int runSubst(const std::vector<std::string>& args) {
+    const char* root = std::getenv("SystemRoot");
     mgh::RunSpec spec;
-    spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
-    spec.args = {"/c"};
-    spec.args.insert(spec.args.end(), args.begin(), args.end());
+    spec.program = std::string(root ? root : "C:\\Windows") + "\\System32\\subst.exe";
+    spec.args = args;
     spec.timeoutSeconds = 60;
-    return mgh::run(spec).exitCode;
+    const auto r = mgh::run(spec);
+    if (r.exitCode != 0) {
+        std::printf("note: subst rc=%d %s%s\n", r.exitCode, r.out.c_str(), r.err.c_str());
+    }
+    return r.exitCode;
 }
 
 // A second path to the same folder through the admin share: C:\a\b -> \\localhost\C$\a\b. Empty when `p` has no
@@ -463,7 +467,7 @@ char substFreeLetter(const fs::path& folder) {
     std::error_code ec;
     for (char c = 'Z'; c >= 'H'; --c) {
         const std::string drive = std::string(1, c) + ":";
-        if (!fs::exists(u8path(drive + "\\"), ec) && runCmd({"subst", drive, text(fs::path(folder).make_preferred())}) == 0 &&
+        if (!fs::exists(u8path(drive + "\\"), ec) && runSubst({drive, text(fs::path(folder).make_preferred())}) == 0 &&
             fs::exists(u8path(drive + "\\"), ec)) {
             return c;
         }
@@ -622,7 +626,7 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
             std::printf("ALB-059 form: subst %s\n", drive.c_str());
             refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\holder", "--overwrite"}, plant / "c59",
                              "ws.cli.inside_workspace", "ALB-059", "album export --out the parent through a subst drive");
-            runCmd({"subst", drive, "/D"});
+            runSubst({drive, "/D"});
         }
     }
     // ALB-061: --out a second path to an existing folder inside the workspace (N1).
@@ -663,7 +667,7 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
             std::printf("ALB-062 form: subst %s\n", drive.c_str());
             refusedUnchanged(exe, {"album", "export", text(copy), "--out", drive + "\\", "--overwrite"}, scratch,
                              "ws.cli.usage", "ALB-062", "album export --out the root of a drive");
-            runCmd({"subst", drive, "/D"});
+            runSubst({drive, "/D"});
             check(!fs::exists(u8path(drive + "\\"), ec), "ALB-062", "ALB-062 the subst mapping is removed");
         }
     }
