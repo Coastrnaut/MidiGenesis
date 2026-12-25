@@ -119,7 +119,7 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    `folder/projects/<projectKey(projectId)>/calls.jsonl` with the same pairing as `openCalls` (open minus close by call
    number, `api_verb_route.cpp:117-138`). It returns `OpenCallsRead { calls (oldest first), unreadableLines, folderUnreadable }`.
    Each `OpenCall` gains `worstMicros` (open line `worst_micros`, written at `:375`; -1 when missing or negative, never 0),
-   `mock`, `journal`, `settled` and `resentAt` (Design 7).
+   `mock`, `journal`, `group` and `resentAt` (Design 7).
    `readLines` (`:35-46`) skips torn lines silently today; `openCallsOf` uses a counting variant so the notice can say a line
    could not be read. A missing folder or file is not an error and creates nothing. `openCalls` is kept for its tests.
 2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls,
