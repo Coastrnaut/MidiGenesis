@@ -33,9 +33,12 @@ a unique private-marked "Secret Choir" with an entry naming it), and the checks 
 fields as substrings. Qt Test program `fsd_same_call` (`tests/qt/CMakeLists.txt:557-561`, existing `repairTurnLocation` case at
 `tests/qt/fs/fsd_same_call.cpp:450` and formatter case at :528) plus a new planted-names case that captures the bytes the
 provider receives. Outbound-byte coverage (reviewer, 2026-12-25), one capture per chain: (a) `SongScopedProvider` +
-`PrivacyFilteredProvider`, names withheld; (b) the same with `shareTrackNames` on; (c) no privacy layer. Each chain runs every
-workflow variant of the route that sends `windowRequestText`, and captures every attempt: the first request, a repair after an
-unparsable draft, a repair after a draft with issues. In (a) no planted name is in any byte; in (b) and (c) the `track`,
+`PrivacyFilteredProvider`, names withheld; (b) the same with `shareTrackNames` on; (c) no privacy layer. Each chain is driven
+as T006 drives it: the route's own builders (`windowRequestText`, `formatRepairIssueLines`, `checkWindowDraft` lines into
+`planFeedbackTurn`) on planted base snapshots, for every attempt: the first request, a repair after an unparsable draft, a
+repair after a draft with issues, the plan-feedback turn. The tool-use arm's tool results (`critiqueClientTools`,
+`full_song_workflow.cpp:786-790`) are not driven and are outside AS3 and SC-001 (research.md R5 rows 17c, 17e, proposed
+follow-up). In (a) no planted name is in any byte; in (b) and (c) the `track`,
 `task` and `issue_lines` fields hold only the contract words. FR-011 is covered by a privacy-area core test (T020) through
 `SongScopedProvider` + `PrivacyFilteredProvider` with sharing on.
 
@@ -155,6 +158,10 @@ tests/qt/fs/fsd_same_call.cpp                          # planted names, outbound
    the safe form whenever its request carries the song tracks, exactly as it shows aliases today; implement checks each caller of
    the preview and lists any that passes a request without song tracks in the audit (or fixes it here when it is on this route).
    Decision 201: changed bytes make sends under an older plan approval refuse (the safe direction), stated in the spec.
+8. FR-012 (J4717b N1): in `src/ai/consent/privacy.cpp`, `replaceTerm` (personal terms, :45-60) uses its own boundary test, a
+   letter or digit only, so `_` ends a word; `wordChar` (:43), used by the alias pass (:216, :243-245), is unchanged. Test: case
+   (h) of `core.mg4717_shared_name_cut` ("Song_for_Greta", names shared, term "Greta"), whose plant restores `_` as a word
+   character.
 
 ## Complexity Tracking
 

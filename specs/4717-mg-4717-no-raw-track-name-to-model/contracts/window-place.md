@@ -37,8 +37,11 @@ Qt-free, in mg_core (`mg::orch`).
 
 For any song and window, the bytes the provider receives on this route after the privacy layer contain no track name of the
 song that is not the sent name of a unique track, and no name of a private-marked track (the route refuses a marked song).
-Checked case-insensitively as whole words, raw and JSON-escaped, in every attempt (spec FR-007), with names withheld, with
-names shared and with no privacy layer (plan, Testing).
+Checked case-insensitively, raw and JSON-escaped, in every attempt (spec FR-007), with names withheld, with names shared and
+with no privacy layer (plan, Testing), by two checks: (1) words split at every character that is not a letter or a digit (`_`
+splits words, so `greta` in `song_for_greta` counts); (2) a substring search for the name in every field built from a name (the
+`task` and `track` fields and the window place of each line). The `task` field also matches `^track[0-9]*@[0-9]+-[0-9]+$`.
+The tool-use arm's tool results are outside this guarantee (research.md R5 rows 17c, 17e).
 
 ## Renamed track (spec AS2, AS2b)
 
