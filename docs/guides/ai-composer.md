@@ -504,6 +504,7 @@ This is the actual behaviour of a song session in a workspace project.
 | You assign a task to a role and provider | The assignment, in the task's assignment history | The task with its provider profile |
 | Before a request is sent | The request intent, its budget reservation and a journal entry, in one save; if saving fails, new requests pause (`ws.journal.persistence`) | Nothing is sent until this save succeeds |
 | The request is sent | A dispatch mark, saved before the request leaves | The task is running |
+| An AI verb request (Create, Ask, Section edit, Global change) is sent | On the Claude API route: its budget reservation and dispatch mark in the song's provider ledger, saved before it leaves. On the Claude Code route: one line in the song's `calls.jsonl`. Neither keeps a journal entry (MG-4610) | The send's outcome in the AI panel |
 | A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
 | A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
 | An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |
@@ -1234,8 +1235,9 @@ Every provider request also passes a
 raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
 signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
 
-**Response isolation (MG-489).** Everything a model returns is untrusted data. The outermost layer of every provider
-chain checks each response before any musical code sees it, and denies it with a typed, non-retryable failure:
+**Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
+the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
+non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
