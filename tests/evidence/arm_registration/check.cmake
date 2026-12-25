@@ -49,7 +49,7 @@ endif()
 
 # Each planted fault, refused with exactly its code first.
 foreach(pair "k-minus-1:plan_count" "seed-repeat:seed_repeat" "other-arm:arm" "unregistered-brief:brief_unregistered"
-             "repairs-1:repairs" "model-differs:model" "mock:mock" "sent-1:not_dry" "verdict-refused:verdict"
+             "repairs-1:repairs" "model-differs:model" "effort-differs:model" "mock:mock" "sent-1:not_dry" "verdict-refused:verdict"
              "not-bench:command" "sum-off:budget_sum" "registered-differs:budget_registration" "over-cap:budget_cap")
     string(REPLACE ":" ";" pair "${pair}")
     list(GET pair 0 name)
@@ -71,6 +71,21 @@ foreach(pair "k-minus-1:plan_count" "seed-repeat:seed_repeat" "other-arm:arm" "u
         endif()
     endif()
 endforeach()
+
+# Two planted faults (a mock dry run with another effort): both reasons in one report, in the text form too (FR-003).
+check_pair(two-faults)
+string(JSON n ERROR_VARIABLE err LENGTH "${report}" reasons)
+string(JSON code0 ERROR_VARIABLE err2 GET "${report}" reasons 0 code)
+string(JSON code1 ERROR_VARIABLE err3 GET "${report}" reasons 1 code)
+if(NOT rc STREQUAL "7" OR NOT n STREQUAL "2" OR NOT code0 STREQUAL "evidence.arm_registration.mock"
+   OR NOT code1 STREQUAL "evidence.arm_registration.model")
+    list(APPEND failures "two-faults: want exit 7 with the two reasons mock and model: exit ${rc} ${report}${json}")
+endif()
+execute_process(COMMAND "${EXE}" arm-registration check --registration "${F}/two-faults.registration.json"
+                        --dry-run "${F}/two-faults.dry-run.json" RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)
+if(NOT rc STREQUAL "7" OR NOT "${o}${e}" MATCHES "evidence.arm_registration.mock, evidence.arm_registration.model")
+    list(APPEND failures "two-faults text: want exit 7 naming both codes on the first line: ${rc} ${o}${e}")
+endif()
 
 # Malformed inputs: exit 3, no report.
 foreach(name dup-brief k-0 no-cells wrong-schema)
