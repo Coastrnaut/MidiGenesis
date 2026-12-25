@@ -1,113 +1,95 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Locks are checked before an AI request for a song change is sent
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-4740-locks-before-send` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/4740-mg-4740-locks-before-send/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+One Qt-free function, `ws::lockInTheWayOfSend(song, reach)`, says whether the locks of a song refuse every answer a request could bring. It makes trial
+changes on copies and asks `ws::checkLockRule` (MG-3931), the rule of the commit. It returns "" (send) or the sentence for the person. The run of Write,
+the verb request builder and the contextual preview ask it at the preview and again right before each send. The AI song page asks MG-4043's own test
+of a plan again before its repair request.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (no Qt); Qt 6 Widgets for the windows
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the song workspace (SQLite or memory store); this feature writes no new kind of record
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; core programs with CHECK macros, Qt Test offscreen; stand-in transports only
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (of record), Linux x64, macOS arm64
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: desktop studio, command line and MCP server over one core library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the check of a song of 10,000 notes with every section locked takes less than 1 s (SC-006)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: request bytes unchanged for a request that goes out (FR-007); mg_core never links Qt; no new consent, budget or network path
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one new function; six callers; about 400 lines with tests
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: passed before Phase 0; checked again after Phase 1 with the same result.*
 
-[Gates determined based on constitution file]
+- **I, II**: C++20 in mg_core and the existing windows; no Qt in the core; no request leaves the computer in any test.
+- **III**: no new option, provider or download; the offline engines keep their behaviour.
+- **IV**: locks keep deciding at the commit; the new check only asks earlier and fails closed when region locks cannot be read.
+- **V**: each check has a test that turns red without it; the evidence names its logs.
+- **VI, VII**: no quality claim; the refusal never shows the person's own reason of a region lock.
+- **Studio 2.0**: "Locks, scope and stale revision checks MUST precede every mutation"; here they also precede the paid request. A paid reply stays stored.
+
+No violation; Complexity Tracking is empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/4740-mg-4740-locks-before-send/
+├── spec.md
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/locks-before-send.md   # the function, the codes, the wording, the table of sending routes
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/workspace/lock_send_check.h     # new: SendReach, lockInTheWayOfSend
+src/workspace/lock_send_check.cpp                   # new
+src/orchestration/sentence_song.cpp                 # start of a run, brief, write, repair
+src/ai/verbs.cpp (+ .h)                             # Create, Section edit, Global change
+src/gui/ai_verb_panel.cpp (+ .h)                    # the open song for Create; the check at Send
+src/gui/brief_editor.cpp                            # a repair that was not sent because of a lock is said
+src/orchestration/contextual_actions.cpp (+ .h)     # the preview of a provider action; the check for each request
+src/gui/ai_connection.cpp                           # asks it before each request
+src/gui/context_action_dialog.cpp                   # a preview that a lock refuses is taken back
+src/orchestration/llm_song_plan.cpp (+ .h)          # a check before a further plan request is recorded
+src/gui/ai_song_flow.cpp (+ .h)                     # sets it; the words
+tests/core/test_lock_send_check.cpp                 # new: the function
+tests/core/test_proof_e_flow.cpp, test_ai_verbs.cpp # the run and the builder
+tests/gui/test_locks_before_send.cpp                # new: the windows, with counting stand-ins
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the function sits beside the lock rule in `workspace`, because `ai`, `orchestration` and `gui` already use that module.
+
+## Phases
+
+1. The function and its core test.
+2. The run (brief, Write, repair).
+3. The verbs (builder, panel).
+4. The contextual actions (preview, each request, window).
+5. The repair request of the AI song page.
+6. The window test, the plants, the table of routes, the area tests; the generated lists last.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Empty.

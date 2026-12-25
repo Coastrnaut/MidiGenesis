@@ -21,8 +21,10 @@ of sending. Sends whose answer could still be stored go through. A paid reply is
   when everything selected is locked. The reply is refused afterwards as `regen.lock_violation` (`src/ai/verb_reply.cpp:373-385`, 508).
 - **Vary, Regenerate, Revise** of marked bars through a provider: the target leaves out locked tracks (`src/orchestration/contextual_actions.cpp:311`),
   but a locked section or region lock over the bars is only found in the answer (`src/orchestration/result_ingestion.cpp:135-137`, 640).
-- MG-4043 (passed) already does this for the plan request of the AI song page. MG-4357 (open) is about the specialist roles of a composer
-  session. This feature covers the requests that neither of them covers.
+- **AI song page, repair turn**: when the first plan is not valid, a second paid request goes out by itself, and nobody looks at the locks again
+  (`src/gui/ai_song_flow.cpp`, onReply). A lock set while the first answer was under way is noticed only after the second request is paid.
+- MG-4043 (passed) already does this for the first plan request of the AI song page, and MG-1316 for its retry. MG-4357 (open) is about the specialist roles of a composer
+  session. This feature covers the requests that none of them covers.
 
 ## Clarifications
 
@@ -62,6 +64,8 @@ of the locked music, which the song refuses in every case. The window says at on
 5. **Given** a written song with chart errors, **When** a lock is set before the repair request, **Then** the repair request is not sent and the
    written song stays on its draft line, as today.
 6. **Given** a song with a lock and the verb Create, **When** the person presses Prepare, **Then** it is refused as in scenario 1.
+7. **Given** a plan request of the AI song page under way, **When** a lock is set that no plan from this brief can keep, and the first answer turns out not to be
+   valid, **Then** no repair request is sent or recorded, the message names the lock, and the first answer is kept with its reasons (Show refused plan).
 
 ---
 
@@ -131,7 +135,7 @@ request with those of today.
   on. It MUST NOT show the reason that the person wrote for a region lock.
 - **FR-005**: The AI brief MUST be refused under the same condition as Write, since a brief without a Write is of no use here.
 - **FR-006**: The check MUST be made again at the moment of sending, before the sent request is recorded, with the locks as they are then: for
-  brief, write and each repair request, for the verbs, and for each request of a contextual action.
+  brief, write and each repair request, for the verbs, for each request of a contextual action, and for the repair request of a plan on the AI song page.
 - **FR-007**: A request whose answer could still be stored MUST go through, with the same bytes as before.
 - **FR-008**: Ask MUST NOT be refused because of locks.
 - **FR-009**: A reply that was paid for MUST be kept as today when the song refuses it after all.
@@ -152,7 +156,8 @@ request with those of today.
 - **SC-001**: With a lock that covers the reach, 0 requests are sent and 0 sent requests are recorded in 7 of 7 kinds of request (brief, Write,
   Create, Section edit, Global change, Vary, Regenerate), and each message names the lock.
 - **SC-002**: With a lock outside the reach, exactly 1 request is sent, byte for byte as before, for Section edit and for Vary.
-- **SC-003**: With a lock set between preview and send, 0 requests are sent for Write, Section edit and Vary.
+- **SC-003**: With a lock set between preview and send, 0 requests are sent for Write, Section edit and Vary. With a lock set during the first plan
+  request, 0 further requests are sent and the first answer is stored.
 - **SC-004**: Each check that is taken out makes at least one named test fail.
 - **SC-005**: The person sees the refusal in the window after pressing the real button, in one test through the window.
 - **SC-006**: The check of a song of 10,000 notes with every section locked takes less than 1 second.
@@ -160,7 +165,7 @@ request with those of today.
 ## Assumptions
 
 - The person's own way on is unlocking; the program does not offer to unlock by itself.
-- MG-4043 keeps the plan request of the AI song page, and MG-4357 keeps the roles of a composer session; neither is changed here.
-- The shared check before a send that MG-1316 adds to the AI song page is not on integ/rolling yet. This feature's check is one small function,
-  so that both can be joined later.
+- MG-4043 keeps the first plan request of the AI song page, MG-1316 its retry, and MG-4357 the roles of a composer session; none is changed here. This
+  feature adds the check before the repair request, with the same test of the plan that MG-4043 made.
+- The shared check before a plan request (MG-1316, branch fix/g19-ci-reds, 34a0820e4a) is merged into this branch and used as it is.
 - Requests of command lines and of MCP that change a song with a live AI: the list of FR-010 records what exists.
