@@ -44,4 +44,4 @@
 | AI song page: repair | the same, onReply | yes | this feature |
 | Composer session: roles | `src/gui/composer_session.cpp` | yes | plan level by MG-4043; each role by MG-4357 (open) |
 | `studio` factory, MCP and window batches | `src/ai/factory` | no, new songs | not needed |
-| `studio song`, `studio provider`, `studio album` | `src/cli/studio/studio_provider.cpp` dispatchProvider | see research of the implementation, task T016 | task T016 |
+| `studio song`, `studio provider`, `studio album` | `src/cli/studio/studio_provider.cpp` dispatchProvider | `studio song`: a plan on a draft | not needed: the studio command line has only the classes offline, mock and replay; no paid request can leave it |
