@@ -1,4 +1,4 @@
-# Implementation Plan: the composer session and the AI song flow share one limit and one count
+# Implementation Plan: every paid page of a window shares one limit and one count
 
 **Branch**: `feat/mg-4735-composer-spend-limits` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
@@ -6,10 +6,13 @@
 
 ## Summary
 
-Two changes. `MainWindow::applySpendSafety` reads the parameters-page limits (MG-588) itself, so no caller can leave them out (FR-001, FR-008).
-The window owns one `SpendCount` for Claude and one for the local model; the flow's connection and the composer session's provider are both
-built on it. The budget layer looks at the count and reserves the request's worst case in one locked step, and books the real use after the
-answer (FR-002..FR-005). `SpendCount` is the class of the unmerged MG-4354 branch, taken with the same names and text.
+The window owns one `SpendCount` for Claude and one for the local model. `MainWindow::enterInSongRecord`, which every paid page passes before
+it sends, hands the window's count to the provider chain (FR-002, FR-008). `MainWindow::applySpendSafety` reads the limits of both pages itself
+(FR-001); the two pages that do not use it, Test connection and the status check, read them through the same helper, `qt::parameterLimits`.
+The budget layer looks at the count and holds the request's estimate in one locked step, and books the real use after the answer
+(FR-003..FR-005). Batches are not sent through that layer: the Provider studio holds a batch in the same count before it sends it.
+`ai::limitReachedText` makes the one sentence of a refusal (FR-006), and the composer session's text names the roles that went on offline (FR-011).
+`SpendCount` is the class of the unmerged MG-4354 branch, taken with the same names.
 
 ## Technical Context
 
@@ -28,10 +31,10 @@ the parameter store (MG-588)
 
 **Performance Goals**: none; one short lock per request
 
-**Constraints**: the flow and the composer session send on their own worker threads; the lock is never held while a request is on its way or
+**Constraints**: the pages send on their own worker threads; a provider object sends one request at a time; the lock is never held while a request is on its way or
 while a person is asked
 
-**Scale/Scope**: `budget.h/.cpp`, `provider_factory.h/.cpp`, `mainwindow.h/.cpp`, `ai_connection.cpp`, tests
+**Scale/Scope**: the budget layer, the provider factory, the role runner's failure text, the window and the pages that send; tests and the guide
 
 ## Constitution Check
 
@@ -59,15 +62,25 @@ specs/4735-mg-4735-composer-spend-limits/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp   SpendCount; the budget layer checks, reserves and books in it
-include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the option spendCount
-src/gui/mainwindow.h, .cpp       applySpendSafety reads both pages; spendCount(kind); the composer session's provider
-src/gui/ai_connection.cpp        the flow's connection takes the window's count
-tests/unit/ or tests/core_standalone/   the count under threads
+include/midigenesis/ai/budget.h, src/ai/keys/budget.cpp          SpendCount, limitReachedText; the budget layer checks, holds and books
+include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the option spendCount (the option budgetSession goes)
+include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp   parameterLimits
+src/qt/studioprefs.cpp           studioChainLimits also says which page set the limit that holds
+src/orchestration/roles/role.cpp, src/orchestration/coordinator.cpp   the limit's text in the role's reason and outcome
+src/gui/mainwindow.h, .cpp       spendCount(kind), enterInSongRecord, applySpendSafety, Generate > Compose
+src/gui/ai_connection.cpp, src/gui/ai_song_flow.cpp   the flow, the AI actions and the AI verbs
+src/gui/composer_session.cpp     the sentence about roles that went on offline
+src/gui/panels.h, .cpp           Test connection
+src/gui/provider_studio.h, .cpp  status check and batches
+tests/core_standalone/shared_spend_count_check.cpp, tests/privacy_provider.cmake
 tests/gui/test_mg4735_one_count.cpp, tests/qt/CMakeLists.txt
+docs/guides/ai-composer.md
 ```
 
 **Structure Decision**: existing files, two new test files. The test window is `tests/support/studio_accounts.h`.
+
+**Not split**: the count is set in one place for all pages, so a first part with two pages would need code to keep the others out. If the
+pages had to be joined separately, that code would be thrown away by the second part.
 
 ## Complexity Tracking
 

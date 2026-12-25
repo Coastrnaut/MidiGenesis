@@ -1,68 +1,86 @@
-# Tasks: the composer session and the AI song flow share one limit and one count
+# Tasks: every paid page of a window shares one limit and one count
 
 **Input**: Design documents from `/specs/4735-mg-4735-composer-spend-limits/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/shared-count.md, quickstart.md; the test window
 tests/support/studio_accounts.h
 
-**Tests**: required (FR-010): red first against today's composer supplier, a stand-in for Claude only.
+**Tests**: required (FR-010): red against today's limits and counts, a stand-in provider only.
 
 **Boxes**: a box is ticked only from the file or a build or test log.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg_4735.*` in tests/qt/CMakeLists.txt after the MG-4287 block, and `core.mg_4735_shared_count` beside the budget check of the core tests
+- [ ] T001 Register `backlog.mg_4735.*` in tests/qt/CMakeLists.txt after the MG-4287 block, and `core.mg_4735_shared_count.*` in tests/privacy_provider.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 Core test of the count: threads never pass a request, token or cost limit together; a request that was not sent frees what was held; no reported use books the worst case; an unknown price on its way refuses under a cost limit; the text about a request on its way, in tests/core_standalone/shared_spend_count_check.cpp
-- [ ] T003 `SpendCount` ("booked", "reserved"; "never negative") and `BudgetedProvider::shareCount`: look, reserve, book, in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp
-- [ ] T004 The option `spendCount` in include/midigenesis/qt/provider_factory.h and src/qt/provider_factory.cpp
-- [ ] T005 `applySpendSafety` reads the parameters-page limits itself, for every caller, in src/gui/mainwindow.h, src/gui/mainwindow.cpp and src/gui/ai_connection.cpp
-- [ ] T006 The window's count per way, `spendCount(kind)`, taken by the flow's connection (src/gui/ai_connection.cpp) and by the composer session's provider in place of `sessionClaudeSpend_` and `sessionLocalSpend_` (src/gui/mainwindow.h, src/gui/mainwindow.cpp)
+- [ ] T002 Core test in tests/core_standalone/shared_spend_count_check.cpp: threads never pass a request, token or cost limit together; a request that was not sent frees what was held; a broken connection and an answer without a report of use keep the estimate; an HTTP error counts one request and no cost; an unknown price on its way refuses under a cost limit; a batch is held in one step and seen by the others; every sentence of contracts/shared-count.md, each under 300 bytes with the role's code
+- [ ] T003 `SpendCount` ("booked", "reserved", "batches"; "never negative") and `BudgetedProvider::shareCount`: look, hold, book, in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp
+- [ ] T004 `limitReachedText` in include/midigenesis/ai/budget.h and src/ai/keys/budget.cpp; the page of each limit from `studioChainLimits` in src/qt/studioprefs.cpp
+- [ ] T005 The option `spendCount` in place of `budgetSession` in include/midigenesis/qt/provider_factory.h and src/qt/provider_factory.cpp
+- [ ] T006 `parameterLimits` in include/midigenesis/qt/provider_parameters.h and src/qt/provider_parameters.cpp; `applySpendSafety` reads both pages itself in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T007 The window's count per way, `spendCount(kind)`, set in `enterInSongRecord` for every page, in place of the pages' own counts, in src/gui/mainwindow.h, src/gui/mainwindow.cpp and src/gui/ai_connection.cpp
 
 ## Phase 3: User Story 1 - A resumed run gets what is left (P1)
 
 **Goal**: the count survives the interruption.
 
-**Independent Test**: `ctest -R "^backlog\.mg_4735\.(resume|restart)"`
+**Independent Test**: `ctest -R "^backlog\.mg_4735\.resume"`
 
-- [ ] T007 [US1] Tests in tests/gui/test_mg4735_one_count.cpp: N-1 used in the flow, an interrupted run, the button "Resume interrupted run", 1 more request, the text of the session's log; for the request limit of the Provider studio, the request and the token limit of the parameters page, and a cost limit
-- [ ] T008 [US1] Test in tests/gui/test_mg4735_one_count.cpp: a new window starts a new count and the resumed run is limited by it
+- [ ] T008 [US1] The limit's sentence in the role's reason, and so in the session's log, in src/orchestration/roles/role.cpp
+- [ ] T009 [US1] Tests in tests/gui/test_mg4735_one_count.cpp with N = 3: N-1 used in the flow, an interrupted run, the button "Resume interrupted run", 1 more request, the sentence in the session's log with N, what is used and the page; for the request limit of the Provider studio, the request and the token limit of the parameters page, and a cost limit
+- [ ] T010 [US1] Test in tests/gui/test_mg4735_one_count.cpp: a new window starts a new count; with a limit of 2 on the parameters page and 1 request used there, the resumed run sends 1 more (red with today's limits)
 
-## Phase 4: User Story 2 - An ordinary composer run follows the same limits (P1)
+## Phase 4: User Story 2 - Every page draws on the same limit (P1)
 
-**Goal**: one count in both orders.
+**Goal**: one count in every order and for every page.
 
-**Independent Test**: `ctest -R "^backlog\.mg_4735\.(ordinary|flow_after|smaller|local|compose)"`
+**Independent Test**: `ctest -R "^backlog\.mg_4735\.(ordinary|run_then|smaller|local|count_goes|compose|other_pages|lost)"`
 
-- [ ] T009 [US2] Tests in tests/gui/test_mg4735_one_count.cpp: flow then an ordinary run with each kind of limit; an ordinary run then the flow's own plan request, with the text the flow shows; the smaller of two limits; a local model with a count of its own; Generate > Compose follows the parameters page; the count goes on when a price, a limit or the song changes (FR-004); every request of both is in the song's cost record (FR-009)
+- [ ] T011 [US2] The flow passes the sentence on in src/gui/ai_song_flow.cpp; Generate > Compose shows it in place of its own wording in src/gui/mainwindow.cpp
+- [ ] T012 [US2] Test connection takes both pages' limits and the window's count in src/gui/panels.h and src/gui/panels.cpp
+- [ ] T013 [US2] The status check and the batches take both pages' limits and the window's count in src/gui/provider_studio.h and src/gui/provider_studio.cpp; a batch is held with `holdBatch` before it is sent
+- [ ] T014 [US2] Tests in tests/gui/test_mg4735_one_count.cpp: flow then an ordinary run with each kind of limit; an ordinary run then the flow's own plan request with the text the flow shows; the smaller of two limits, with its page; Generate > Compose follows the parameters page; the count goes on when a price, a limit or the song changes (FR-004)
+- [ ] T015 [US2] Test in tests/gui/test_mg4735_one_count.cpp: a local model has one count for the flow and the session, set on the parameters page (red with separate counts), and Claude's count is not touched
+- [ ] T016 [US2] Tests in tests/gui/test_mg4735_one_count.cpp: after N requests in the flow an AI verb, Generate > Compose, Test connection, the status check and a batch send nothing and show the sentence
+- [ ] T017 [US2] Test of FR-007 in tests/gui/test_mg4735_one_count.cpp: a lost limit refuses a composer run, a failed request is not sent again, and no other provider is contacted; every request that was sent has one entry in the song's cost record (FR-009, a control: it is not red without the count)
 
-## Phase 5: User Story 3 - Both at the same time (P1)
+## Phase 5: User Story 3 - Two pages at the same time (P1)
 
 **Goal**: nothing is spent twice.
 
 **Independent Test**: `ctest -R "^(backlog\.mg_4735\.same_time|core\.mg_4735)"`
 
-- [ ] T010 [US3] Tests in tests/gui/test_mg4735_one_count.cpp: the flow's connection and the composer session's run send at the same time, with a request limit (20 repetitions) and with a cost limit; the text about a request on its way
+- [ ] T018 [US3] Tests in tests/gui/test_mg4735_one_count.cpp: the flow's connection and the composer session's run send at the same time, with a request limit (20 repetitions) and with a cost limit; the words about a request on its way
+- [ ] T019 [US3] Tests in tests/gui/test_mg4735_one_count.cpp: a request of an AI verb, Generate > Compose, Test connection and the status check is held on its way with a limit of N while the flow and the composer session send: N requests in all, then the refusal
 
-## Phase 6: Polish & Cross-Cutting Concerns
+## Phase 6: User Story 4 - The person learns what was not done by the AI (P2)
 
-- [ ] T011 Planted faults, each red and then green again: today's composer supplier (limits and own count) against every group of tests/gui/test_mg4735_one_count.cpp; look and reservation apart in src/ai/keys/budget.cpp against the threads
-- [ ] T012 Tests of the touched areas (budget, provider factory, composer session, AI song flow, AI connection, MG-4280, MG-4287, MG-4207) and the product guards, tests/
-- [ ] T013 The guide's sentence about limits agrees with one count, in docs/guides/ (or a note here that no sentence is wrong)
-- [ ] T014 Generated lists in a separate last commit (test census, test audit, interface index)
+**Goal**: offline work is never taken for the model's.
+
+**Independent Test**: `ctest -R "^backlog\.mg_4735\.offline"`
+
+- [ ] T020 [US4] `limitText` of a role's outcome in include/midigenesis/orchestration/role.h, include/midigenesis/orchestration/coordinator.h and src/orchestration/coordinator.cpp; the sentence about offline roles in src/gui/composer_session.cpp
+- [ ] T021 [US4] Test in tests/gui/test_mg4735_one_count.cpp: a run that a limit stops says before the approval how many roles were done offline, which and why, and sends nothing more; a run without a limit says nothing of it
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+- [ ] T022 Planted faults, each red and then green again, logs in the report: today's composer supplier (limits and own count) against every group of tests/gui/test_mg4735_one_count.cpp; `applySpendSafety` without the parameters page against the Generate > Compose test; the flow's count inside its connection against the test that the count goes on; each other page with a count of its own against T016 and T019; look and hold apart in src/ai/keys/budget.cpp against the threads
+- [ ] T023 Tests of the touched areas (budget, provider factory, provider studio, batches, panels, composer session, AI song flow, AI connection, MG-4280, MG-4287, MG-4207) and the product guards, tests/
+- [ ] T024 The guide says that all pages share one limit, what a new window and a local model do, and what holds without a limit of the person's own, in docs/guides/ai-composer.md
+- [ ] T025 Generated lists in a separate last commit (test census, test audit, interface index)
 
 ## Dependencies & Execution Order
 
-- T001 and T002 first; T003 before T004; T004 before T006; T005 before T006.
-- US1, US2 and US3 need phase 2 and do not need each other. They share one test file, so they are written one after the other.
-- T011 after all stories; T014 last.
+- T001 and T002 first; T003 before T004 and T005; T005 and T006 before T007.
+- US1 to US4 need phase 2. T021 needs T008. They share one test file, so they are written one after the other.
+- T022 after all stories; T025 last.
 
 ## Parallel Example
 
-T002 (core test) and T007 (window test) are in different files and can be written at the same time.
+T012 (Test connection) and T013 (Provider studio) are in different files and can be written at the same time.
 
 ## Implementation Strategy
 
-Phase 2 and US1 are the smallest useful part: they stop the double spending after a resume. US2 and US3 prove the same count for the other ways.
+Phase 2 already gives every page the one count. US1 shows the reported fault gone, US2 and US3 prove it for the other pages, US4 adds the announcement.

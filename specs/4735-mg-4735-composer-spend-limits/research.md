@@ -12,28 +12,50 @@ Read at a29f9a7077. No outside source was needed; every fact below is a place in
 | `composeWithProvider`, "generate_compose" | Provider studio only (and the Models panel's request limit through its consent check) | `composeClaudeSpend_` |
 | `composeWithLocalLlm`, "generate_compose" | Provider studio only | `composeLocalSpend_` |
 
+Two more pages send without `applySpendSafety`, through `enterInSongRecord` only: Test connection (`src/gui/panels.cpp`, Provider studio only,
+`testSpend_`) and the status check (`src/gui/provider_studio.cpp`, Provider studio only, `usedRequests_` and its neighbours). Batches of the Provider studio are sent by
+`BatchSender`, which has a ledger of its own and shares the status check's totals.
+
 **Decision**: `applySpendSafety` reads the parameters page itself; its third parameter goes. **Rationale**: this closes the gap for all five in
 one place, and MG-4354 gives the function the same signature. **Alternative**: a third argument at each caller; the fault was one forgotten argument.
 
 ## R2. The count
 
 **Decision**: take `SpendCount`, `BudgetedProvider::shareCount` and `ProviderChainOptions::spendCount` from MG-4354
-(branch `feat/mg-4307-4409-4316-4354-batches`, e5fda00b90, not joined), without its live limits. **Rationale**: it already looks and reserves
-under one lock, and equal text makes the later merge simple. **Alternatives**: `BudgetSession` (MG-4280) needs its `turn` held for the
-whole use of a provider, so a composer run would block the flow for minutes, or each would start from a copy and spend the rest twice.
+(branch `feat/mg-4307-4409-4316-4354-batches`, e5fda00b90, not joined), without its live limits, and set the count in `enterInSongRecord`.
+**Rationale**: it looks and holds under one lock, and `enterInSongRecord` is the one step that every paid page passes. **Alternatives**:
+
+- `ProviderBudgetLedger::reserve` with a shared limit (research's proposal). It also checks and books in one step, but its place is the song: there may be no
+  song, the song may be read-only, and after opening another song the record is another one, so the limit would start anew. It stays the evidence.
+- `BudgetSession` (MG-4280) needs its `turn` held for the whole use of a provider, so a composer run would block the other pages for minutes, or each
+  would start from a copy and spend the rest twice. It is removed; Generate > Compose keeps only the turn, so that a second plan waits.
 
 ## R3. What is held for a request on its way
 
-One request, the upper estimate of its input, its maximum output and the worst-case price: the numbers `preflightEstimate` already gives. An unknown price
-is held as unknown, so a cost limit refuses the next one until the answer is known.
+One request, the upper estimate of its input, its maximum output and their price: the numbers `preflightEstimate` already gives. It is an estimate: a provider that counts more
+input than estimated can charge more. An unknown price is held as unknown, so a cost limit refuses the next request until the window is closed.
+An HTTP error (400 or higher) without a report of use is booked as one request with no tokens and no cost, as before; a broken connection is booked at the estimate.
 
-## R4. Resume and restart
+## R4. Resume, restart, windows
 
-The supplier of `src/gui/mainwindow.cpp` is asked for a new run and for "Resume interrupted run" alike, so one change covers both. The count is a member of the window: it
+The supplier of `src/gui/mainwindow.cpp` is asked for a new run and for "Resume interrupted run" alike. The count is a member of the window: it
 outlives runs and connections and ends with the window (spec, Clarifications).
 
-## R5. Overlap
+## R5. Batches
 
-- MG-4287 introduced `sessionClaudeSpend_`; the shared count replaces it. Its tests must stay green unchanged.
-- MG-4354 counts per page, `counts_` in `StudioAiConnection`. At its merge the song pages' entry must become the window's count.
-- `fix/g19-ci-reds` changes `spendPeriod()`. Nothing here reads or changes it.
+**Decision**: `SpendCount::holdBatch` looks and holds a batch's estimate in one step before `BatchSender::send`; `setBatches` puts what became of it in its place.
+**Rationale**: `BatchSender` keeps records that outlive the window and must keep its own ledger. **Alternative**: only read the count before a batch. Then other pages
+would not see an open batch, and two sends could pass on the same rest.
+
+## R6. The sentence and the offline roles
+
+The run's log had only the code ("provider failed: limit_exceeded (budget.requests)"), the flow did not pass budget messages on, and Generate > Compose always
+named the Provider studio. **Decision**: `limitReachedText` in the budget layer; `studioChainLimits` fills in the page that set each limit. Limits without a page (command line)
+keep their old text. The role's text also goes into its outcome, from which the session's text counts the offline roles (ruling 282). **Alternative**: a text per page;
+six places would drift apart.
+
+## R7. Overlap
+
+- MG-4287 introduced the composer session's own count, MG-4280 that of Generate > Compose; the window's count replaces both. Their tests must stay green unchanged.
+- MG-4354: the decisions are in the spec's table "When MG-4354 joins".
+- `fix/g19-ci-reds` changes `spendPeriod()` (e7744f2e45, merged here with 34a0820e4a). Nothing here changes it.
