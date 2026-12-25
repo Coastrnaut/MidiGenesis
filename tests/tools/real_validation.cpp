@@ -3110,7 +3110,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             };
         }
     }
-    clibridge::ProcessCliInvoker invoker;
+    // MG-4742: the one place that lets the tool loop start the real program: `--backend cli` without `--mock yes`.
+    clibridge::ProcessCliInvoker invoker(c.mock ? clibridge::CliPrograms::StandInsOnly : clibridge::CliPrograms::RealAllowed);
     const auto t0 = std::chrono::steady_clock::now();
     clibridge::CliLoopOutcome out = clibridge::runCliToolLoop(req, runTools, opts, ro, invoker);
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();

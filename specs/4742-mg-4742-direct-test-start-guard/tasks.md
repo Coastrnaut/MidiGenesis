@@ -51,10 +51,20 @@
 - [ ] T010 [US4] Add planted cases to the self-test in `tools/repo_check/checks/no_live_calls.cpp` and a real planted CTest project to `tests/governance/no_live_calls/no_live_calls.cmake`: `unset:`, `set:0`, `set:1`, `reset:`, a lower-case name, and a list with other variables only (FR-006, SC-004)
 - [ ] T011 [US4] Refuse those entries in `tools/repo_check/checks/no_live_calls.cpp`, naming the test and the entry (FR-006)
 
+## Phase 6b: Tools that can start a real program (P1, lead's finding 2026-12-25)
+
+**Goal**: the tool loop starts marked stand-ins only, except in a consented `mg_real_run`.
+
+**Independent Test**: `test_cli_tool_loop onlyStandInsStartWithoutTheVariable`.
+
+- [ ] T015 [US1] Add `onlyStandInsStartWithoutTheVariable` to `tests/qt/test_cli_tool_loop.cpp` with a file that is no program (SC-006)
+- [ ] T016 [US1] Refuse unmarked programs in `tests/tools/cli_bridge/cli_tool_loop.cpp` unless the caller asked for a real one; ask for it in `tests/tools/real_validation.cpp` only when the run is not a mock (FR-009)
+- [ ] T017 [US1] Keep the variable as given in `tests/tools/real_validation_main.cpp` through `tests/support/mg_headless.h` (FR-010)
+
 ## Phase 7: Polish and evidence
 
 - [ ] T012 Build the runners and `mg_repo_check`; run `core.direct_start_guard`, `governance.no_live_calls_env`, the check program's self-test and the workflow policy tests in `tests/cmake`; logs in `C:/GIT/MidiGenesis-tmp/w-4741/`
-- [ ] T013 Plant one fault per rule and show its test red, then green again: start routine sets nothing; `0` is not announced; an unknown value is kept; a workflow without the setting; the second list not read (SC-005)
+- [ ] T013 Plant one fault per rule and show its test red, then green again: start routine sets nothing; `0` is not announced; an unknown value is kept; a workflow without the setting; the second list not read; the tool loop asking only for the variable (SC-005)
 - [ ] T014 Run the product guards (`ctest --preset agent-ninja-product`) and record each test whose result differs from the parent commit
 
 ## Dependencies

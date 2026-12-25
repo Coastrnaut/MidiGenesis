@@ -33,6 +33,8 @@ No one was asked; each answer is a documented default that can be changed later.
   easier to check, and no test needs it (FR-006).
 - Q: Are test programs outside the three runners changed? → A: No, they are listed. They are stand-ins and tests of the evidence
   tools; a later feature can add the guard if the list shows a need (FR-008).
+- Q: A tool loop started by hand without the variable could start the real Claude Code program (lead's finding). Who may? → A: Only
+  the consented runs of `mg_real_run --backend cli`; every other caller gets marked stand-ins only (FR-009, FR-010).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,7 +111,8 @@ A test that removes or changes the variable through the second list of settings 
 - The name in another case (`mg_no_live_calls`): refused in both lists, because Windows treats it as the same variable.
 - A test program that switches the guard off and on inside its own run, to test it, is not affected: the start is over by then.
 - Test programs that are not in one of the three runners are not covered; they are listed (FR-008).
-- The paid-run program `mg_real_run` is not a test runner and is not changed.
+- The paid-run program `mg_real_run` is not a test runner. It shares the start routine and must say there that it leaves the variable
+  alone, so consented paid runs keep working; a value that a person gives it still holds.
 
 ## Requirements *(mandatory)*
 
@@ -130,6 +133,11 @@ A test that removes or changes the variable through the second list of settings 
 - **FR-008**: The test programs outside the three runners MUST be listed in this feature's research, with whether each can reach a
   real model or a stored key.
 
+- **FR-009**: The tool loop that starts the Claude Code program (`tests/tools/cli_bridge/cli_tool_loop.cpp`) MUST refuse a program that
+  is not a marked stand-in, also when the variable is absent. The one exception MUST be asked for by its caller: `mg_real_run` with
+  `--backend cli` and without `--mock yes`. The variable at `1` still refuses there.
+- **FR-010**: `mg_real_run` MUST keep the variable as given; it does not turn the guard on or off.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -140,6 +148,7 @@ A test that removes or changes the variable through the second list of settings 
 - **SC-003**: All 3 workflow files pass the check, and 2 planted copies fail it.
 - **SC-004**: Planted tests that remove or change the variable are refused in every planted form.
 - **SC-005**: Each rule has a planted fault that turns its test red.
+- **SC-006**: Without the variable the tool loop refuses an unmarked file (0 starts) and still runs the marked stand-in.
 
 ## Assumptions
 

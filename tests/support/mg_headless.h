@@ -5,7 +5,8 @@
 // any program constructs its Q*Application:
 //   - MG_NO_LIVE_CALLS (MG-4742) unset or empty -> 1, first of all and inherited by child processes. CTest sets it too; this
 //     covers a direct start. "0" is kept and announced on stderr (for hybrid_run and provider_smoke, docs/guides/
-//     ai-composer.md). The product reads every value but "1" as off, so any other value, a misspelling, becomes 1;
+//     ai-composer.md). The product reads every value but "1" as off, so any other value, a misspelling, becomes 1.
+//     mg_real_run (consented paid runs) also starts here and asks for LiveCalls::AsGiven: its variable is left alone;
 //   - QT_QPA_PLATFORM unset or empty -> offscreen (an explicit value, e.g. "windows" for the native screenshot
 //     inventory, is respected);
 //   - QT_PLUGIN_PATH unset or empty -> the Qt plugins folder found at configure time (MG_QT_PLUGINS_DIR). The build
@@ -175,8 +176,11 @@ inline void guardLiveCalls() {
     }
 }
 
-inline void prepareHeadlessStart([[maybe_unused]] int argc, [[maybe_unused]] char** argv) {
-    guardLiveCalls();
+// AsGiven leaves MG_NO_LIVE_CALLS as it is; only mg_real_run, the client of the consented paid runs, asks for it.
+enum class LiveCalls { Guarded, AsGiven };
+
+inline void prepareHeadlessStart([[maybe_unused]] int argc, [[maybe_unused]] char** argv, LiveCalls live = LiveCalls::Guarded) {
+    if (live == LiveCalls::Guarded) guardLiveCalls();
 #ifdef _WIN32
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
     _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
