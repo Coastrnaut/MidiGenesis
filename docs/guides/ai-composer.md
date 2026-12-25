@@ -368,6 +368,12 @@ The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **
 not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
 
+While the composer's run is going, Run controls name it, whichever session the tab showed before, and the buttons act on that run.
+**Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
+request under way once; it may still be charged. "Run cancelled." appears once nothing is under way. Before each request the run also
+reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
+**Resume interrupted run**. Opening another song stops the run.
+
 ### Routing roles to providers
 
 Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
@@ -605,6 +611,7 @@ Each row names where the statement is implemented and a test that covers it (che
 | Autonomous mode records limits at an explicit start | `include/midigenesis/orchestration/autonomous_mode.h` | `AutonomyLimits` | `core.autonomous_mode` | `orch.auto.not_started`, `orch.auto.limit` |
 | Autonomous result handling: stage valid or hold all | `include/midigenesis/orchestration/autonomous_mode.h` | `AcceptancePolicy` | `test_autonomous_sqlite` | - |
 | Run policy changes apply to future tasks only | `include/midigenesis/orchestration/run_policy.h` | `class RunPolicyService` | `tests/gui/test_run_policy_panel.cpp::boundariesMilestonesFutureOnlyReopen` | - |
+| Run controls stop the run that is sending; its saved session is checked before each request | `include/midigenesis/orchestration/run_send_gate.h` | `class RunSendGate` | `tests/gui/test_run_controls_stop_sends.cpp::cancelInTheFirstRequest` | - |
 | Session controls and save & close | `include/midigenesis/orchestration/session_controls.h` | `saveAndClose` | `tests/gui/test_session_controls_bar.cpp::lifecycleCloseReopen` | - |
 | Routing precedence task > role > default | `include/midigenesis/orchestration/routing.h` | `enum class RouteSource { Default, Role, Task }` | `tests/unit/test_role_routing.cpp::precedenceAndSources` | - |
 | Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
