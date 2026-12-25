@@ -16,8 +16,9 @@ name: macos-ci
 #   core:    restores the shard caches, builds the Qt-free core tree (macos-appleclang-core) and runs its ctest suite
 #            (governance/docs excluded as in the core test preset).
 #   qt:      restores the shard caches, builds the full tree and runs the full-tree tests that the core job does not
-#            already run (governance, docs, Qt, studio, workspace and tool tests), offscreen; saves the merged cache that
-#            the next run's shards start from.
+#            already run (governance, docs, Qt, studio, workspace and tool tests), offscreen, split over 3 test shards
+#            (ctest -I N,,3: every third test); shard 1 saves the merged cache that the next run's shards start from and
+#            builds the package.
 # core and qt also run when a shard failed or was not picked up; they then compile what is missing themselves.
 # Every job builds in the same folder (build/ci), so the core objects of both trees have identical command lines and
 # share cache entries. Compiles go through the repository's opt-in sccache hook (cmake/MidiGenesisCompilerCache.cmake);
@@ -278,10 +279,16 @@ jobs:
           if-no-files-found: ignore
 
   qt:
-    name: macOS arm64 full tree with Qt 6.8.3 (AppleClang)
+    name: macOS arm64 full tree with Qt 6.8.3 (AppleClang) test shard ${{ matrix.shard }}/3
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
+    # The offscreen tests took about 295 min of test time on the hosted runner (run 51631789783 was stopped at 180 min with
+    # 42 of 2,168 tests to go), so each shard builds the tree and runs every third of them (docs/lab/macos.md 2026-12-24).
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     # MAC-CI-010: run 48872493092 (main 69bdf1c16) built for 67 min from a cold compiler cache (the compile shards stop
     # at 20 min) before its 61-min tests; 180 min covers a cold build, the tests and the package step.
     timeout-minutes: 180  # MAC-CI-005 raised 75 -> 120 for the tests alone (run 48163858040)
@@ -411,7 +418,7 @@ jobs:
         if: always()
         run: sccache --show-stats || true
       - name: Save the merged cache for the next run's shards
-        if: always()
+        if: ${{ always() && matrix.shard == 1 }}
         uses: actions/cache/save@v4
         with:
           path: .sccache
@@ -419,7 +426,7 @@ jobs:
       # Keep the shared repository cache small: drop this ref's older macOS compiler caches and any install-qt-action
       # copies once this run's merged cache is saved. Best effort (a fork's read-only token cannot delete).
       - name: Delete superseded macOS caches on this ref
-        if: success()
+        if: ${{ success() && matrix.shard == 1 }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -429,7 +436,7 @@ jobs:
             awk -v sha="$GITHUB_SHA" '($2 ~ /^macos-/ && index($2, sha) == 0) || $2 ~ /^install-qt-action-mac-/ { print $1, $2 }' |
             while read -r id key; do echo "delete $key"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/$id" || true; done
       # The core job runs the core tree's tests (minus governance/docs); here they are not run a second time.
-      - name: Test Release offscreen (tests the core job does not run; known macOS gaps not run)
+      - name: Test Release offscreen (tests the core job does not run; known macOS gaps not run; every third test)
         run: |
           cmake --preset macos-appleclang-core -B build/core-names > /dev/null
           ctest --test-dir build/core-names -N | sed -nE 's/^ *Test +#[0-9]+: (.*)$/\1/p' | grep -vE '^(governance|docs)\.' > "$RUNNER_TEMP/exclude.txt"
@@ -442,7 +449,7 @@ jobs:
           echo "Program not built (a target in known-build-failures.txt): $(wc -l < "$RUNNER_TEMP/unbuilt.txt" | tr -d ' ') tests not run"
           cat "$RUNNER_TEMP/unbuilt.txt" >> "$RUNNER_TEMP/exclude.txt"
           ctest --test-dir build/ci -C Release -LE "^registered_run$" -j 4 --timeout 600 --output-on-failure --no-tests=error \
-            --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+            --exclude-from-file "$RUNNER_TEMP/exclude.txt" -I "${{ matrix.shard }},,3"
       # MG-1011: the 15 slowest tests of this job from ctest's own durations of this run (no
       # sampling). Information only: it never fails the job.
       - name: Slowest tests of this job (information only)
@@ -457,6 +464,7 @@ jobs:
       # Chore C56: install, package and check the arm64 .dmg; a failed smoke check fails the job. The runner has a GUI
       # session, so the check also opens the studio window on the Cocoa plugin (--smoke-window).
       - name: Package (.dmg) and bundle smoke check
+        if: ${{ matrix.shard == 1 }}
         timeout-minutes: 15
         run: |
           # Licence texts (lead 2026-12-08): the repository keeps no copies and nothing is downloaded. The LGPL-3,
@@ -497,6 +505,7 @@ jobs:
           hdiutil detach "$RUNNER_TEMP/dmg" || true
           exit $status
       - name: Upload the .dmg
+        if: ${{ matrix.shard == 1 }}
         uses: actions/upload-artifact@v4
         with:
           name: MidiGenesis-macos-arm64-dmg
@@ -529,7 +538,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: macos-qt-logs
+          name: macos-qt-logs-shard${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/build.log
             ${{ runner.temp }}/package.log
@@ -539,7 +548,8 @@ jobs:
   # Lead decision 2026-12-21 (build engineer): GitHub sometimes has no macOS arm64 runner free. The qt job then waits
   # 15 min and ends with no step run ("not acquired by Runner of type hosted"), and the run has no full-tree check
   # (runs 50880789044, 50920130467, 51439354294). This job starts one new run of the same commit for that case only.
-  # The job record says "cancelled", but in run 51439354294 this job was skipped, so needs.qt.result was something else,
+  # With the test shards (2026-12-24) the record of the first shard is read: the shards start together and wait for a
+  # runner alike. The job record says "cancelled", but in run 51439354294 this job was skipped, so needs.qt.result was something else,
   # most likely "failure" (the run itself ended as failure). Both results are accepted here; the step then reads the job
   # record and goes on only when it says that no runner ever took the job. A failed test had a runner, so it is never retried.
   # Never for a fork (other repository) or a pull request, never from a retried run (retry_of is set), at most one
