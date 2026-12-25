@@ -226834,13 +226834,46 @@
       "spec_path": "specs/4105-mg-4105-running-work-follows-offline",
       "scope": "composer_session.cpp:291-322 and brief_editor.cpp:480-487 keep their connection until the run ends",
       "acceptance": "AC-1: after Offline is chosen a running session sends no further request, says so, and keeps what arrived [planted: the kept chain] | AC-2: the same for an open proof run",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:04:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.api_verb_route|test_running_work_follows_offline|test_verb_api_route_follows_limits)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.api_verb_route|test_running_work_follows_offline|test_verb_api_route_follows_limits)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.api_verb_route|test_running_work_follows_offline|test_verb_api_route_follows_limits)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -226848,7 +226881,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 00, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(core\\.api_verb_route|test_running_work_follows_offline|test_verb_api_route_follows_limits)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-10.tsv rows MG-4105 (batch 10 has no .md; FR-005 and SC-004 PARTIAL there: planted faults only as a scratch patch, not repeatable from the repository; process evidence only). Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228005,19 +228039,53 @@
       "spec_path": "specs/4128-mg-4128-song-names-missing-provider",
       "scope": "A song stores its provider choice (quick_start_wizard.cpp:320), but no product code reads it back (quickstart.cpp:226; provider_profile.cpp:272, 343 have no caller)",
       "acceptance": "AC-1: the studio shows kind, address, model and what to do, and the song opens [planted: choice not read] | AC-2: the same after an archive import and on the command line | AC-3: nothing is contacted or switched | AC-4: a damaged choice is named and the song opens | AC-5: no refusal repeats key-like text from kind, id or origin [planted: the raw kind text]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:05:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4128\\.ac01_studio_open_names_provider|backlog\\.mg_4128\\.ac02_command_line_names_provider|backlog\\.mg_4128\\.ac02_import_names_provider|backlog\\.mg_4128\\.ac04_damaged_choice_imported|backlog\\.mg_4128\\.ac04_damaged_choice_opens|backlog\\.mg_4128\\.ac05_no_key_like_text|backlog\\.mg_4128\\.fr001_draft_names_provider|backlog\\.mg_4128\\.fr009_one_song_per_window)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4128\\.ac01_studio_open_names_provider|backlog\\.mg_4128\\.ac02_command_line_names_provider|backlog\\.mg_4128\\.ac02_import_names_provider|backlog\\.mg_4128\\.ac04_damaged_choice_imported|backlog\\.mg_4128\\.ac04_damaged_choice_opens|backlog\\.mg_4128\\.ac05_no_key_like_text|backlog\\.mg_4128\\.fr001_draft_names_provider|backlog\\.mg_4128\\.fr009_one_song_per_window)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4128\\.ac01_studio_open_names_provider|backlog\\.mg_4128\\.ac02_command_line_names_provider|backlog\\.mg_4128\\.ac02_import_names_provider|backlog\\.mg_4128\\.ac04_damaged_choice_imported|backlog\\.mg_4128\\.ac04_damaged_choice_opens|backlog\\.mg_4128\\.ac05_no_key_like_text|backlog\\.mg_4128\\.fr001_draft_names_provider|backlog\\.mg_4128\\.fr009_one_song_per_window)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "re-check of MG-3308, 2026-12-22",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(backlog\\.mg_4128\\.ac01_studio_open_names_provider|backlog\\.mg_4128\\.ac02_command_line_names_provider|backlog\\.mg_4128\\.ac02_import_names_provider|backlog\\.mg_4128\\.ac04_damaged_choice_imported|backlog\\.mg_4128\\.ac04_damaged_choice_opens|backlog\\.mg_4128\\.ac05_no_key_like_text|backlog\\.mg_4128\\.fr001_draft_names_provider|backlog\\.mg_4128\\.fr009_one_song_per_window)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-10.tsv rows MG-4128 (batch 10 has no .md; SC-005 PARTIAL there: process evidence only). Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228983,19 +229051,53 @@
       "spec_path": "specs/4151-mg-4151-motif-answer-reachable",
       "scope": "The answer function has no caller outside the tests (motif_develop.cpp:157-232, 504), so its warning about notes outside the key is never seen",
       "acceptance": "AC-1: a command stores a waiting candidate and prints the report with the warning [planted: no caller] | AC-2: the same from the window | AC-3: an empty source bar or locked bars are refused with the reason",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:05:36+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.mg4151\\.motif_answer|test_mg4151_motif_answer_window)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.mg4151\\.motif_answer|test_mg4151_motif_answer_window)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(core\\.mg4151\\.motif_answer|test_mg4151_motif_answer_window)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "re-check of passed features, rows 65-71, 2026-12-22",
         "Lead note 2026-12-23: its work is on the branch fix/part-edit-faults (0ca3823e40); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(core\\.mg4151\\.motif_answer|test_mg4151_motif_answer_window)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-10.tsv rows MG-4151 (batch 10 has no .md). Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -229013,20 +229115,54 @@
       "spec_path": "specs/4152-mg-4152-edit-apply-names-moved-note",
       "scope": "Only pitches are compared, so a note moved in time into a part with another key gives no warning (studio_edit.cpp:263)",
       "acceptance": "AC-1: F moved from a C major bar to a G major bar gives one warning [planted: the pitch condition] | AC-2: a move inside C major gives none",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:03:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.r8_006\\.ac01|mg4152\\.moved_note)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.r8_006\\.ac01|mg4152\\.moved_note)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.r8_006\\.ac01|mg4152\\.moved_note)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "re-check of passed features, rows 65-71, 2026-12-22",
         "Lead note 2026-12-23: its work is on the branch fix/part-edit-faults (0ca3823e40); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(backlog\\.r8_006\\.ac01|mg4152\\.moved_note)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-11.md section \"MG-4152: converge note to commit\", rows in outside-converge-11.tsv. Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -230303,19 +230439,53 @@
       "spec_path": "specs/4186-mg-4186-damaged-kept-candidate-named",
       "scope": "Split from MG-4145 AC-3: the reload loop (candidate_flow.cpp:229-234) fails for the whole list on one damaged record",
       "acceptance": "AC-1: the damaged record is named with its number and reason, the others can be listened to, compared and applied [planted: the present loop] | AC-2: nothing is deleted, and the damaged one cannot be applied | AC-3: the same in the studio's tab and on the command line",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:04:17+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4186\\.ac01_tab_names_damaged|backlog\\.mg_4186\\.ac02_damaged_not_applied|backlog\\.mg_4186\\.ac03_nothing_deleted|backlog\\.mg_4186\\.ac04_command_line_names_damaged)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4186\\.ac01_tab_names_damaged|backlog\\.mg_4186\\.ac02_damaged_not_applied|backlog\\.mg_4186\\.ac03_nothing_deleted|backlog\\.mg_4186\\.ac04_command_line_names_damaged)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(backlog\\.mg_4186\\.ac01_tab_names_damaged|backlog\\.mg_4186\\.ac02_damaged_not_applied|backlog\\.mg_4186\\.ac03_nothing_deleted|backlog\\.mg_4186\\.ac04_command_line_names_damaged)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "split from MG-4145 by the lead, 2026-12-22",
         "Lead note 2026-12-23: wording of AC-1: 'can be listened to, compared and applied' means here that a readable candidate keeps everything the Kept candidates tab offers today (preview text, Apply, Confirm, Discard, Undo), unchanged. The tab has no listening or comparing of its own, and none is added. No requirement changes (T017 of its tasks).",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(backlog\\.mg_4186\\.ac01_tab_names_damaged|backlog\\.mg_4186\\.ac02_damaged_not_applied|backlog\\.mg_4186\\.ac03_nothing_deleted|backlog\\.mg_4186\\.ac04_command_line_names_damaged)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-11.md section \"MG-4186: converge note to commit\", rows in outside-converge-11.tsv. Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -231034,19 +231204,53 @@
       "spec_path": "specs/4204-mg-4204-compound-metre-tempo-in-every-request",
       "scope": "The funk request says 'Tempo: 88 bpm (felt)' and the sheet explains TEMPO as quarter notes per minute, but the sentence that gives the number to write (src/orchestration/factory_prompt.cpp:536-539, felt tempo times 1.5) is in none of 456 funk requests research checked. 21 of 43 compound-metre songs of f200 play at two thirds of the asked speed. By research, 2026-12-22",
       "acceptance": "AC-1: a funk request in 6/8, 9/8 or 12/8 contains the number to write [planted: today's request] | AC-2: 4/4 requests keep their bytes | AC-3: factory post gives a remark when the first TEMPO equals the felt number in these metres; no note changes and nothing is refused | AC-4: the new text has its own version; plans already approved keep their old text, and a new text is sent only under a newly approved plan",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "6fb05928c24b52ca075f77c2a052fa2ac0e9e9f2",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-25T11:04:36+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/configure.log",
+          "log_sha256": "edd92fee9456350ee3af6280989e84b919c511e6470885bf93a1919cc1ec1766",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(cli\\.factory_compound_tempo|core\\.factory_brief|core\\.factory_prompt)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/build-release.log",
+          "log_sha256": "91aae5bca5b9f0fefc4cc4710ea7ba17528c8a1602f59b18b940c2a9885fff54",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(cli\\.factory_compound_tempo|core\\.factory_brief|core\\.factory_prompt)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261225T090138Z/test-product.log",
+          "log_sha256": "bcdb5cbd10721d174daf46e8f3de9cdd37f10a69f5f9b6abedab703f7007aafb",
+          "kind": "native-windows",
+          "run_id": "20261225T090138Z",
+          "tests": "^(cli\\.factory_compound_tempo|core\\.factory_brief|core\\.factory_prompt)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261225T090138Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research, 2026-12-22",
         "Lead note 2026-12-23: its work is on the branch fix/compound-tempo (8b6c0871bc); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 36 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 36 open boxes in checklists/tasks.md.",
+        "gate 5 (candidate 6fb05928c2, merged to main as c7c7887b3e; MG-1807 run 20261225T090138Z), two attempts of test-product: attempt 1 red only on gui.zoom_frame_budget (p95 42/36 ms against 33 under agent build load; shown in the gate console log C:/GIT/MidiGenesis-tmp/gate5c2-6fb05928.log, '[FAIL] test-product exit=8'); the resumed test step, attempt 2, passed 4793/4793. The run folder's test-product.log holds only attempt 2, because the resume overwrote attempt 1's log. Not one clean pass. This id's tests (^(cli\\.factory_compound_tempo|core\\.factory_brief|core\\.factory_prompt)$) passed in attempt 2. Outside converge (research): C:/GIT/MidiGenesis-tmp/big-gate-1223/d451/outside-converge-11.md section \"MG-4204: converge note to commit\", rows in outside-converge-11.tsv. Recorded under the lead ruling of 2026-12-25 (outside converge required from gate 5)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -242821,7 +243025,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-25T11:00:57+00:00",
+  "updated_utc": "2026-12-25T11:05:57+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
