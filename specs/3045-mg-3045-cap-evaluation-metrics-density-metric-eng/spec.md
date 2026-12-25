@@ -18,6 +18,12 @@ approvals.
 - Q: Are part entries also split by section? → A: No; parts are given over the whole song and sections over all parts, which is enough to tell a few long notes from many short ones.
 - Q: How are numbers rounded? → A: To 4 decimals in the output; the test compares to 1e-4.
 
+### Session 2026-12-24
+
+Lead ruling (research R161, groups 15-20; reversible, recorded by the group 15 builder).
+
+- Q: Do the song's end and its bar count follow one rule? → A: Yes, one rule: the bar count is `Composition::totalBars()` (the end of the last section; without sections the bar holding the last note's end, a note ending on a bar line opening no bar), and the song's end is the start of the bar after that (`barToTick(bar count)`); a note starting at or after that end is not counted, and every length and share is cut at it. No second end (such as the last note's end tick) is used.
+
 ## Background
 
 The song's density metrics (rhythm.density_consistency, arrangement.density_balance, arrangement.section_contrast and texture.density_arc) count note starts only, so two held pad notes and sixty-four short hi-hat notes over the same eight bars are told apart only by count, and a part that sounds all the time can read as sparse. Those metrics are read by the CHART, so their meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only density report next to the song analysis that gives, for each part and for each section, both the number of notes and the time in which notes sound. The existing playing report already gives a sounding share, but for pitched parts only, with no note rate and no sections, and it stays as it is. Numbers only; no judgement and no score.

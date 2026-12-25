@@ -13,40 +13,40 @@ The test builds the correct report, applies each fault to a copy of its JSON, an
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `include/midigenesis/analysis/motif_reference.h` with `MotifReference` (fields as data-model.md: "when the theme is unknown, `meanDistance` is none (never 0) and `exactRepeats` is 0"), `MotifReference motifReference(const Composition&)`, `Json motifReferenceToJson(const MotifReference&)`; no Qt, no I/O
+- [x] T001 (build-2.log rc 0) Create `include/midigenesis/analysis/motif_reference.h` with `MotifReference` (fields as data-model.md: "when the theme is unknown, `meanDistance` is none (never 0) and `exactRepeats` is 0"), `MotifReference motifReference(const Composition&)`, `Json motifReferenceToJson(const MotifReference&)`; no Qt, no I/O
 
 ## Phase 2: Foundational
 
-- [ ] T002 In new `src/analysis/motif_reference.cpp`: melody notes from `melodyNotes(c)` and track names from `melodySource(c).tracks` (`include/midigenesis/analysis/analysis.h:73-74`); intervals between consecutive notes; a local `levenshtein` with unit costs (same as `src/analysis/metric_development.cpp:38-49`, which stays unedited); full cells only
-- [ ] T003 Leading intros in `src/analysis/motif_reference.cpp`: walk `c.sections` in stored order while a section's `type` equals "intro" or its `label` starts with "intro" (both case-insensitive); intro end tick = `timeMap.barToTick(startBar + bars)` of the last of them
-- [ ] T004 [P] Register `motif_reference_check` in `tests/analysis/CMakeLists.txt` (pattern lines 3-10) with entries `analysis.motif_reference_intro`, `analysis.motif_reference_plain`, `analysis.motif_reference_planted`, `PASS_REGULAR_EXPRESSION "motif_reference_check <case>: OK"`, `TIMEOUT 300`
-- [ ] T005 [P] Add a reviewed entry for program `motif_reference_check` (id MG-3003, reason "planted melodies with known cells; OK only after every check") to `tests/r6/end_user_paths/honesty-reasons.json`
+- [x] T002 (test-a2.log: analysis.motif_reference_* passed) In new `src/analysis/motif_reference.cpp`: melody notes from `melodyNotes(c)` and track names from `melodySource(c).tracks` (`include/midigenesis/analysis/analysis.h:73-74`); intervals between consecutive notes; a local `levenshtein` with unit costs (same as `src/analysis/metric_development.cpp:38-49`, which stays unedited); full cells only
+- [x] T003 (test-a2.log: analysis.motif_reference_theme passed) Leading intros in `src/analysis/motif_reference.cpp`: walk `c.sections` in stored order while a section's `type` equals "intro" or its `label` starts with "intro" (both case-insensitive); intro end tick = `timeMap.barToTick(startBar + bars)` of the last of them
+- [x] T004 (test-a2.log, three tests registered: reference, theme, planted) [P] Register `motif_reference_check` in `tests/analysis/CMakeLists.txt` (pattern lines 3-10) with entries `analysis.motif_reference_intro`, `analysis.motif_reference_plain`, `analysis.motif_reference_planted`, `PASS_REGULAR_EXPRESSION "motif_reference_check <case>: OK"`, `TIMEOUT 300`
+- [x] T005 (test-final3.log: governance.r6_test_honesty passed with entry g15-motif-reference-mg3003, a name pattern, since mg_core_tests already has the test-runners entry) [P] Add a reviewed entry for program `motif_reference_check` (id MG-3003, reason "planted melodies with known cells; OK only after every check") to `tests/r6/end_user_paths/honesty-reasons.json`
 
 ## Phase 3: User Story 1 - the reference is in the intro (P1)
 
 **Independent test**: `analysis.motif_reference_intro` and `analysis.motif_reference_plain`
 
-- [ ] T006 [US1] In `tests/analysis/motif_reference_check.cpp` case `intro`: sections intro (bars 1-4, type "intro", a 6-note figure) and verse (bars 5-8, the four-note theme four times from the same pitch plus a closing note on it: 17 notes) → `reference.bar` 1, `inIntro` true, `introEndBar` 5; case `plain`: the same verse alone with one section of type "verse" → `theme.isReference` true, `introEndBar` null
-- [ ] T007 [US1] Reference cell in `src/analysis/motif_reference.cpp`: bar = `tickToBar(first note).bar + 1`; `inIntro` = first note start < intro end tick; "no full cell" when fewer than 4 intervals
+- [x] T006 (test-a2.log: analysis.motif_reference_reference passed; the intro case is named `reference`) [US1] In `tests/analysis/motif_reference_check.cpp` case `intro`: sections intro (bars 1-4, type "intro", a 6-note figure) and verse (bars 5-8, the four-note theme four times from the same pitch plus a closing note on it: 17 notes) → `reference.bar` 1, `inIntro` true, `introEndBar` 5; case `plain`: the same verse alone with one section of type "verse" → `theme.isReference` true, `introEndBar` null
+- [x] T007 (test-a2.log: analysis.motif_reference_reference passed) [US1] Reference cell in `src/analysis/motif_reference.cpp`: bar = `tickToBar(first note).bar + 1`; `inIntro` = first note start < intro end tick; "no full cell" when fewer than 4 intervals
 
 ## Phase 4: User Story 2 - the theme after the intro (P1)
 
 **Independent test**: `analysis.motif_reference_intro`
 
-- [ ] T008 [US2] In case `intro` of `tests/analysis/motif_reference_check.cpp`: `theme.bar` 5, `laterCells` 3, `meanDistance` 0, `exactRepeats` 3; the registry value of `development.motif_edit_distance` (from `registryReport(c).values`, as `analyze --all` prints it, src/cli/main.cpp:1010) equals the mean Levenshtein distance of cells 1..m to cell 0 computed in the test, and the JSON `note` names the development metrics; edge cases: "intro" then "Intro 2" → theme after both; an intro after a verse is not skipped; no sections → theme = reference; line ending in the intro → theme unknown "no full cell after the intro", `meanDistance` null; a line of 3 notes → reference and theme unknown, reason "no full cell"
-- [ ] T009 [US2] Theme in `src/analysis/motif_reference.cpp`: with a leading intro and `inIntro`, cut cells from the first melody note whose start is >= intro end tick; theme = first cell, later cells = following full cells; mean distance over later cells (none when 0 later cells), exact repeats = later cells with equal intervals; without a leading intro, theme = reference cell and its later cells
+- [x] T008 (test-a2.log: analysis.motif_reference_theme passed; the theme checks are in case `theme`) [US2] In case `intro` of `tests/analysis/motif_reference_check.cpp`: `theme.bar` 5, `laterCells` 3, `meanDistance` 0, `exactRepeats` 3; the registry value of `development.motif_edit_distance` (from `registryReport(c).values`, as `analyze --all` prints it, src/cli/main.cpp:1010) equals the mean Levenshtein distance of cells 1..m to cell 0 computed in the test, and the JSON `note` names the development metrics; edge cases: "intro" then "Intro 2" → theme after both; an intro after a verse is not skipped; no sections → theme = reference; line ending in the intro → theme unknown "no full cell after the intro", `meanDistance` null; a line of 3 notes → reference and theme unknown, reason "no full cell"
+- [x] T009 (test-a2.log: analysis.motif_reference_theme passed) [US2] Theme in `src/analysis/motif_reference.cpp`: with a leading intro and `inIntro`, cut cells from the first melody note whose start is >= intro end tick; theme = first cell, later cells = following full cells; mean distance over later cells (none when 0 later cells), exact repeats = later cells with equal intervals; without a leading intro, theme = reference cell and its later cells
 
 ## Phase 5: Output and planted rejection
 
-- [ ] T010 `motifReferenceToJson` in `src/analysis/motif_reference.cpp` per contracts/motif-reference.md (bars 1-based, `meanDistance` 4 decimals, nulls with reasons, the fixed `note` sentence)
-- [ ] T011 In `src/cli/main.cpp` cmdAnalyze (line 956), beside the `playing` part: `if (!all) out["motifReference"] = analysis::motifReferenceToJson(analysis::motifReference(c.value()));`
-- [ ] T012 Case `planted` in `tests/analysis/motif_reference_check.cpp`: PF-1 and PF-2 rejected (2 of 2), the unchanged report accepted
-- [ ] T013 [P] `cli.analyze_motif_reference` in `tests/cli/CMakeLists.txt`: `midigenesis analyze "${MG_CLI_OUT}/ref.mgproj"`, FIXTURES_REQUIRED cli_song, PASS_REGULAR_EXPRESSION `"motifReference"`
+- [x] T010 (test-a4.log: cli.analyze_motifReference passed, now registered as cli.analyze_motif_reference) `motifReferenceToJson` in `src/analysis/motif_reference.cpp` per contracts/motif-reference.md (bars 1-based, `meanDistance` 4 decimals, nulls with reasons, the fixed `note` sentence)
+- [x] T011 (test-a4.log: cli.analyze_motifReference passed) In `src/cli/main.cpp` cmdAnalyze (line 956), beside the `playing` part: `if (!all) out["motifReference"] = analysis::motifReferenceToJson(analysis::motifReference(c.value()));`
+- [x] T012 (test-a2.log: analysis.motif_reference_planted passed) Case `planted` in `tests/analysis/motif_reference_check.cpp`: PF-1 and PF-2 rejected (2 of 2), the unchanged report accepted
+- [x] T013 (test-a4.log: passed under the earlier name cli.analyze_motifReference; renamed to the task's name) [P] `cli.analyze_motif_reference` in `tests/cli/CMakeLists.txt`: `midigenesis analyze "${MG_CLI_OUT}/ref.mgproj"`, FIXTURES_REQUIRED cli_song, PASS_REGULAR_EXPRESSION `"motifReference"`
 
 ## Phase 6: Polish
 
-- [ ] T014 Build `mg_core_tests midigenesis` through the build token; run the feature regex plus `^cli\.analyze` and `^governance\.(interface_index|r6_test_honesty)$`; `core.metrics_identity_w1` must pass unchanged
-- [ ] T015 `git diff --stat main -- src/analysis/metric_development.cpp resources/analysis docs/metrics` is empty
+- [x] T014 (build-2.log; test-a2.log, test-a4.log, test-a5.log) Build `mg_core_tests midigenesis` through the build token; run the feature regex plus `^cli\.analyze` and `^governance\.(interface_index|r6_test_honesty)$`; `core.metrics_identity_w1` must pass unchanged
+- [x] T015 (group-logs/g15/metric-files-unchanged.log: empty diff) `git diff --stat main -- src/analysis/metric_development.cpp resources/analysis docs/metrics` is empty
 
 ## Dependencies
 

@@ -1338,7 +1338,8 @@ class api:
         return client.call("melody expectancy", *words, **given(locals()))
 
     @staticmethod
-    def melody_motifs(client, *words, branch: str = None, track: str = None, **host) -> Result:
+    def melody_motifs(client, *words, branch: str = None, start: str = None, start_notes: str = None, track: str = None,
+                      **host) -> Result:
         return client.call("melody motifs", *words, **given(locals()))
 
     @staticmethod
@@ -1544,8 +1545,8 @@ class api:
 
     @staticmethod
     def role_run(client, *words, branch: str = None, content_scope: str = None, events: bool = None,
-                 max_turns: int = None, prices: list = None, provider: str = None, session: str = None,
-                 task: str = None, **host) -> Result:
+                 max_turns: int = None, min_tool_tokens: int = None, output_budget: int = None, prices: list = None,
+                 provider: str = None, session: str = None, task: str = None, **host) -> Result:
         return client.call("role run", *words, **given(locals()))
 
     @staticmethod

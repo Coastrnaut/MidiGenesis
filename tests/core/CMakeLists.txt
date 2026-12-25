@@ -1269,6 +1269,26 @@ add_test(NAME core.r6_simrepr_deterministic COMMAND mg_core_tests simrepr_determ
 set_tests_properties(core.r6_simrepr_invariance PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_invariance_check: OK")
 set_tests_properties(core.r6_simrepr_containment PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_containment_check: OK")
 set_tests_properties(core.r6_simrepr_deterministic PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_deterministic_check: OK")
+
+# MG-2701 (backlog.r8_428): identical candidates grouped, near duplicates dropped from a ranked shortlist, similar
+# section pairs (ac04 flag-rate table and ac07 per-representation goldens not built yet).
+mg_test_program(mg_core_tests mg2701_near_dup_check ${_simrepr_dir}/mg2701_near_dup_check.cpp)
+target_link_libraries(mg2701_near_dup_check PRIVATE mg_core)
+mg_apply_flags(mg2701_near_dup_check)
+foreach(_mg2701_case ac01 ac02 ac03 ac05 ac06)
+    add_test(NAME backlog.r8_428.${_mg2701_case} COMMAND mg_core_tests mg2701_near_dup_check ${_mg2701_case})
+    set_tests_properties(backlog.r8_428.${_mg2701_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2701 ${_mg2701_case}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2416 (backlog.r8_143): where a change between two versions lands (changed bars and notes, one metric per bar,
+# ranked passages, regions, finding statuses) and the opt-in motif search limits.
+mg_test_program(mg_core_tests mg2416_change_localization_check core_standalone/mg2416_change_localization_check.cpp)
+target_link_libraries(mg2416_change_localization_check PRIVATE mg_core)
+mg_apply_flags(mg2416_change_localization_check)
+foreach(_mg2416_case ac01 ac02 ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case})
+    set_tests_properties(backlog.r8_143.${_mg2416_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2416_change_localization_check ${_mg2416_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-695: album checks on the realised tracks: palette and harmonic signature, the arc baseline of a chosen
 # order profile against every (or 10,000 seeded) shuffled orders, and the cross-track duplication screen on the MG-743
 # interval representation. Fixtures: the frozen plan item 004 songs and hand-built readings; every preset incl. core-only.
@@ -2842,6 +2862,14 @@ target_link_libraries(proof_e_flow_check PRIVATE mg_core)
 mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
+# MG-1365 FR-003 (CAP-0079 AC-2): the sentence is read locally first; one mg.local_share/1 line (counts only) before the
+# brief send; a brief send without it is refused. Scripted transport only.
+mg_test_program(mg_core_tests local_share_check core_standalone/local_share_check.cpp)
+target_link_libraries(local_share_check PRIVATE mg_core)
+mg_apply_flags(local_share_check)
+add_test(NAME backlog.cap_0079.ac02_process_free_text_locally_before_clo COMMAND mg_core_tests local_share_check)
+set_tests_properties(backlog.cap_0079.ac02_process_free_text_locally_before_clo PROPERTIES PASS_REGULAR_EXPRESSION "local_share_check: OK"
+    TIMEOUT 300)
 
 # MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
 # fault per check code. Synthetic data only.

@@ -44,6 +44,13 @@
 #include "midigenesis/analysis/expression_report.h"
 #include "midigenesis/analysis/markov_compare.h"
 #include "midigenesis/analysis/playing_report.h"
+#include "midigenesis/analysis/coverage_report.h"
+#include "midigenesis/analysis/density_report.h"
+#include "midigenesis/analysis/dynamics_report.h"
+#include "midigenesis/analysis/song_context.h"
+#include "midigenesis/analysis/phrase_boundaries.h"
+#include "midigenesis/analysis/motif_reference.h"
+#include "midigenesis/analysis/role_metrics.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/analysis/range_profile.h"
@@ -158,7 +165,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums", "gate-ranges", "markov-compare"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums", "gate-ranges", "markov-compare", "by-role"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -240,7 +247,7 @@ const char* usageText() {
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] [--velocity-arc phrase|section] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums] [--gate-ranges] [--markov-compare]   (--markov-compare: add markovMotifComparison, each motif under the baseline and the song's own Markov model; --gate-ranges: add hardGateRangeCheck, the range each pitched track was judged by and the range check version, also written when a range check fails; --drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums] [--gate-ranges] [--markov-compare] [--by-role]   (--by-role: add byRole, every catalogue metric for each role's parts alone, not read by the CHART, ranges or scores; --markov-compare: add markovMotifComparison, each motif under the baseline and the song's own Markov model; --gate-ranges: add hardGateRangeCheck, the range each pitched track was judged by and the range check version, also written when a range check fails; --drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -1034,11 +1041,17 @@ int cmdAnalyze(const Args& a) {
         return e;
     };
     if (all) {
-        const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
-        for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
-        for (const auto& r : metrics)  // MG-3527: the baseline entries as v1 (equal to the registry's except the four)
-            if (!selected || r.category != analysis::MetricCategory::Melody) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
-        out["metricCount"] = static_cast<std::int64_t>(values.size());
+        if (!selected) {  // MG-3041: the same assembly as the per-role view (analysis::listedMetricValues)
+            const auto listed = analysis::listedMetricValues(c.value());
+            for (const auto& r : listed) m[r.id] = analysis::listedMetricEntry(r);
+            out["metricCount"] = static_cast<std::int64_t>(listed.size());
+        } else {
+            const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
+            for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
+            for (const auto& r : metrics)  // MG-3527: the baseline entries as v1 (equal to the registry's except the four)
+                if (r.category != analysis::MetricCategory::Melody) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
+            out["metricCount"] = static_cast<std::int64_t>(values.size());
+        }
         out["seams"] = analysis::seamReportToJson(analysis::seamReport(c.value()));  // MG-756 per-boundary seam values
     }
     for (const auto& r : metrics)
@@ -1075,6 +1088,16 @@ int cmdAnalyze(const Args& a) {
         out["expression"] = analysis::expressionReportToJson(expression);
     if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
         out["playing"] = analysis::playingReportToJson(playing);
+    if (const auto coverage = analysis::coverageReport(c.value()); !all && !coverage.empty())  // MG-3043
+        out["coverage"] = analysis::coverageReportToJson(coverage);
+    if (const auto density = analysis::densityReport(c.value()); !all && !density.empty())  // MG-3045
+        out["density"] = analysis::densityReportToJson(density);
+    if (const auto dynamics = analysis::dynamicsReport(c.value()); !all && !dynamics.empty())  // MG-3042
+        out["dynamics"] = analysis::dynamicsReportToJson(dynamics);
+    if (!all) out["context"] = analysis::songContextToJson(analysis::songContext(c.value()));  // MG-3000
+    if (!all) out["phrases"] = analysis::phraseBoundaryJson(analysis::phraseBoundaryReport(c.value()));  // MG-3027
+    if (!all) out["motifReference"] = analysis::motifReferenceToJson(analysis::motifReference(c.value()));  // MG-3003
+    if (a.has("by-role")) out["byRole"] = analysis::roleMetricsJson(c.value());  // MG-3041: opt-in, the rest unchanged
     const auto statedGenre = c.value().metadata.find("mgl.genre");  // MG-1396: GENRE of the MGL plan
     const bool stated = statedGenre != c.value().metadata.end();
     if (stated || a.has("brief"))

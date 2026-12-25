@@ -8,6 +8,12 @@ mg_apply_flags(call_identity_check)
 
 add_test(NAME ai.call_identity COMMAND mg_core_tests call_identity_check "${CMAKE_CURRENT_BINARY_DIR}/ai_call_identity")
 set_tests_properties(ai.call_identity PROPERTIES PASS_REGULAR_EXPRESSION "call_identity_check: OK" TIMEOUT 120 LABELS ai)
+# MG-1367 AC-5 (CAP-0081): the call record names the sampling parameters, the weights checksum and the server version; the
+# same check under the ledger's test name, in a work folder of its own.
+add_test(NAME backlog.cap_0081.ac05_record_sampling_parameter_local_runt COMMAND mg_core_tests call_identity_check
+         "${CMAKE_CURRENT_BINARY_DIR}/ai_call_identity_cap0081")
+set_tests_properties(backlog.cap_0081.ac05_record_sampling_parameter_local_runt PROPERTIES PASS_REGULAR_EXPRESSION "call_identity_check: OK"
+    TIMEOUT 120 LABELS ai)
 
 # MG-1693: the context length in the call identity record (schema 2; schema 1 still read). Mock providers only; 0 real
 # sends; 0 USD.

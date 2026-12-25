@@ -329,6 +329,11 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
         case orch::LlmPlanStatus::ProviderFailed:
             announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)) +
                              (detail.isEmpty() ? QString() : QStringLiteral(": ") + detail));
+            // MG-1316: a rate limit is told in its own words; Continue offline stays offered and Retry this step is added.
+            if (out.failureKind == ai::failureKindName(ai::FailureKind::RateLimited))
+                setStatus(tr("The plan request was rate limited by %1. Nothing is sent automatically. Retry this step sends the same "
+                             "request once; Continue offline uses the built-in planner.")
+                              .arg(qs(out.provenance.provider.empty() ? (ask_ ? ask_->who.provider : std::string()) : out.provenance.provider)));
             break;
         default: break;
     }
@@ -386,6 +391,67 @@ Result<orch::LlmPlanOutcome> AiSongFlow::saveRepair(const QString& text) {
                       .arg(rs.join(QStringLiteral(", "))));
     }
     return out;
+}
+
+bool AiSongFlow::retryAvailable() const {
+    ws::WorkspaceService* svc = song();
+    if (!svc || isBusy()) return false;
+    orch::SongSessionPlanner planner(*svc);
+    auto h = planner.history();
+    return h.ok() && !h.value().empty() && h.value().back().status == orch::LlmPlanStatus::ProviderFailed &&
+           h.value().back().failureKind == ai::failureKindName(ai::FailureKind::RateLimited);
+}
+
+bool AiSongFlow::retryPlanStep() {
+    if (isBusy()) {
+        setStatus(tr("The flow is busy; wait for the current step or cancel it."));
+        return false;
+    }
+    ws::WorkspaceService* svc = song();
+    if (!svc || !retryAvailable()) {
+        setStatus(tr("Nothing was sent: only a rate-limited plan request can be retried."));
+        return false;
+    }
+    if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);
+    auto h = planner_->history();
+    if (!h.ok() || h.value().empty()) return false;
+    const orch::PlanAttemptView failed = h.value().back();
+    const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (!c.provider) {
+        setStatus(tr("Nothing was sent: %1.").arg(c.unavailable.isEmpty() ? tr("no AI connection is set up") : c.unavailable));
+        return false;
+    }
+    if (c.provider) {  // the same name list as the first request (MG-4149)
+        auto list = ws::readNameList(settingsFile_.toStdString());
+        if (!list.ok()) {
+            setStatus(tr("Nothing was asked: %1").arg(qs(list.error().message)));
+            return false;
+        }
+        planner_->setArtistDenyList(std::move(list.value().names));
+    }
+    const ai::ProviderCapabilities caps = c.provider->capabilities();
+    const ai::GrammarOption grammar{c.constrainToGrammar};
+    orch::PlanPromptOptions options = planner_->promptOptions();
+    options.grammarFormat = !grammar.enabled ? std::string() : caps.grammarFormat.empty() ? std::string(ai::kGrammarFormatEbnf) : caps.grammarFormat;
+    planner_->setPromptOptions(options);
+    const orch::PlanDraft base = repairBase();  // never the Brief tab: the brief saved for the failed request
+    auto ask = planner_->retryRateLimited(failed.attempt, base, orch::labelOf(*c.provider, c.model.toStdString()), c.maxTokens);
+    if (!ask.ok()) {
+        setStatus(tr("Nothing was sent: %1").arg(qs(ask.error().message)));
+        return false;
+    }
+    base_ = base;
+    briefHash_ = ask.value().briefHash;
+    refused_ = false;
+    fallbackReason_.clear();
+    fallbackShown_ = false;
+    ask_ = std::move(ask).take();
+    inFlight_ = c.provider;
+    setStep(composer::AiFlowStep::Plan);
+    setStatus(tr("Step 2 of 5: asking %1 again for the plan with the same request (recorded as a retry; it is not resent automatically)...")
+                  .arg(qs(ask_->who.provider) + (ask_->who.mock ? tr(" (mock provider, not a real model)") : QString())));
+    sendAsync();
+    return true;
 }
 
 bool AiSongFlow::continueOffline() {
@@ -767,6 +833,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     newPlan_ = new QPushButton(tr("Ask for a new plan"), this);
     newPlan_->setObjectName(QStringLiteral("aiSongNewPlan"));
     newPlan_->setAccessibleName(tr("Ask the AI for a new plan instead of this one"));
+    retry_ = new QPushButton(tr("Retry this step"), this);
+    retry_->setObjectName(QStringLiteral("aiSongRetry"));
+    retry_->setAccessibleName(tr("Retry the rate-limited plan request"));
     refused_ = new QPushButton(tr("Show refused plan"), this);
     refused_->setObjectName(QStringLiteral("aiSongRefused"));
     refused_->setAccessibleName(tr("Show the refused plan and its reasons to repair it locally"));
@@ -775,6 +844,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     cancel->setAccessibleName(tr("Cancel the running step"));
     row->addWidget(primary_);
     row->addWidget(newPlan_);
+    row->addWidget(retry_);
     row->addWidget(offline_);
     row->addWidget(refused_);
     row->addWidget(cancel);
@@ -783,6 +853,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addStretch(1);
     connect(primary_, &QPushButton::clicked, this, [this] { (void)triggerPrimary(); });
     connect(offline_, &QPushButton::clicked, flow_, [this] { (void)flow_->continueOffline(); });
+    connect(retry_, &QPushButton::clicked, flow_, [this] { (void)flow_->retryPlanStep(); });
     connect(newPlan_, &QPushButton::clicked, flow_, [this] { (void)flow_->askForPlan(); });
     connect(refused_, &QPushButton::clicked, this, [this] { (void)openRefusedPlan(); });
     connect(cancel, &QPushButton::clicked, flow_, &AiSongFlow::cancel);
@@ -911,6 +982,7 @@ void AiSongFlowPanel::refresh() {
     newPlan_->setVisible(flow_->step() == composer::AiFlowStep::Review && plan && mgl::countsApart(plan->flags));
     newPlan_->setEnabled(!flow_->isBusy());
     offline_->setVisible(flow_->fallbackAnnounced());
+    retry_->setVisible(flow_->retryAvailable());  // MG-1316
     refused_->setVisible(flow_->hasRefusedPlan() && flow_->step() == composer::AiFlowStep::Plan);
     // The status line above is the announcement; it counts as shown once this panel is on screen.
     if (flow_->fallbackAnnounced() && isVisible()) flow_->noteFallbackShown();
