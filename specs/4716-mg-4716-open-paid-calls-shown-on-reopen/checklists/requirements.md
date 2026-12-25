@@ -32,5 +32,5 @@
 ## Notes
 
 - Boxes are left open on purpose: the implementing agent reviews each item before /speckit-analyze (CLAUDE.md, lesson 2026-12-03).
-- Validation pass at specify (2026-12-25): no [NEEDS CLARIFICATION] markers. File:line citations in Background and FR-006 are
-  folder and file names are product-facing (MG-3655 FR-012), not implementation design.
+- Validation pass at specify (2026-12-25): no [NEEDS CLARIFICATION] markers. File:line citations in Background are facts
+  for the plan; folder and file names are product-facing (MG-3655 FR-012), not implementation design.

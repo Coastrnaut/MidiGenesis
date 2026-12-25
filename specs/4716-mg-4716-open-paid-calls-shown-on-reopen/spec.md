@@ -32,6 +32,31 @@ pooling check into the record readers; give each project its own budget journal,
 - The earlier-sends list of MG-4303 (`src/workspace/private_present.cpp:155-180`) reads the studio audit and the Claude Code
   calls but not the API route's calls (noted for the lead; see Assumptions).
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (lead decision, reversible), the conservative option on
+money. Questions 1 and 2 are also listed as open owner decisions in the report.
+
+- Q: Once each project has its own journal, does the cost limit apply per project or to all projects together? → A: To all
+  projects together, as today (the shared journal made it studio-wide): the limit check adds what every project journal and the
+  shared journal hold and spent. A per-project limit could multiply what can be spent by the number of songs. Owner decision
+  open (OD-1); the conservative default stands until the owner says otherwise.
+- Q: How is the notice shown, and does it block new requests? → A: A message box when the song has finished opening, before the
+  AI panels take input, listing the open calls; it has one button ("OK"). It does not block new requests after it is closed:
+  the route's existing rules (consent, preview, limit counting the held amounts) still apply. Its text is owner wording
+  (OD-2). Settling or abandoning a call is MG-4666's door, not this notice's.
+- Q: Which readers count as reading records "as one set"? → A: Any product reader that counts, sums, compares or exports
+  studio call records of more than one file, route or arm together. A list that shows each record with its own route label is
+  not pooling. The plan names each reader and its decision.
+- Q: How are the entries of the shared journal split between projects? → A: They are not split or copied. The shared file is
+  kept as it is and read only; its held reservations count against the limit until settled; new reservations go to the project
+  journal. Settling a held shared reservation (a late close line) writes its settlement to the shared journal, the one place
+  that reservation lives (the only write to it after migration).
+- Q: Does the notice also appear for songs opened read-only, and for the "studio-song" key of a song without a project id?
+  → A: Yes to both; read-only opening writes nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unanswered paid request is shown when the song reopens (Priority: P1)
@@ -121,12 +146,14 @@ check counted the held amount.
   call records or journals.
 - **FR-004**: The notice MUST appear at every opening while the record stays open; only a closing line (a late answer
   recorded by the route, or the person's explicit step through MG-4666) removes it.
-- **FR-005**: Every product reader that reads studio call records of more than one route or arm into one set MUST run the
-  arm pooling check first and refuse with `gen.arms_mixed`, naming the arms, when they differ. The plan lists the readers.
+- **FR-005**: Every product reader that counts, sums, compares or exports studio call records of more than one file, route or
+  arm together MUST run the arm pooling check first and refuse with `gen.arms_mixed`, naming the arms, when they differ. A list
+  that shows each record with its own route label is not pooling. The plan lists the readers and the decision for each.
 - **FR-006**: Each project MUST have its own budget journal in its `claude-api/projects/<project key>/` folder; new
   reservations are booked there.
-- **FR-007**: The shared journal `claude-api/budget-journal.jsonl` MUST be kept unchanged (never deleted, moved or written
-  after migration); its held reservations MUST keep counting against the cost limit until settled.
+- **FR-007**: The shared journal `claude-api/budget-journal.jsonl` MUST never be deleted, moved, split or copied, and gets
+  no new reservation. Its held reservations MUST keep counting against the cost limit until settled; the settlement of one of
+  them (a late close) is written to the shared journal, which is the only write to it.
 - **FR-008**: The cost limit MUST keep its present scope: it covers the sum of what every project journal and the shared
   journal hold and spent, so moving to per-project journals never raises what can be spent.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
