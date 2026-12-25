@@ -228,12 +228,57 @@ int checkMergePath() {
     return 0;
 }
 
+// MG-1375 (CAP-0089 AC-2, `planted-count`): a count-only comparator (the number of notes per track outside the declared
+// scope) misses a pitch move outside the scope that keeps the count; the real rule refuses it and stores nothing.
+int checkPlantedCount() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "scope-count").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    const mg::Tick bar = main.score().timeMap.barToTick(1);
+    DeclaredScope scope;
+    scope.tracks = {main.score().tracks[0].id};
+    scope.begin = 4 * bar;
+    scope.end = 8 * bar;
+    const auto inScope = [&](const mg::Track& t, const mg::Note& n) {
+        return std::find(scope.tracks.begin(), scope.tracks.end(), t.id) != scope.tracks.end() && n.start >= *scope.begin && n.start < *scope.end;
+    };
+    const auto countOnlyAccepts = [&](const Composition& before, const Composition& after) {
+        if (before.tracks.size() != after.tracks.size()) return false;
+        for (std::size_t k = 0; k < before.tracks.size(); ++k) {
+            const auto outside = [&](const mg::Track& t) {
+                return std::count_if(t.notes.begin(), t.notes.end(), [&](const mg::Note& n) { return !inScope(t, n); });
+            };
+            if (outside(before.tracks[k]) != outside(after.tracks[k])) return false;
+        }
+        return true;
+    };
+    auto head = svc.snapshot("main").take();
+    Composition c = head.envelope.score;
+    at(c, 1, 5).pitch += 3;  // a Lead note outside the scope: same note count, different content
+    ChangeRequest q;
+    q.branch = "main";
+    q.baseToken = head.token.str();
+    q.kind = ChangeKind::ManualEdit;
+    q.reason = "count-only plant";
+    q.scope = "bass bars 5-8";
+    q.proposed = envelopeFromScore(c).take();
+    q.declaredScope = scope;
+    auto r = svc.commit(q, Actor::user());
+    CHECK(CODE(r, "ws.service.out_of_scope") && HAS(r, std::to_string(at(c, 1, 5).id)));
+    CHECK(svc.snapshot("main").take().token.str() == head.token.str());
+    CHECK(countOnlyAccepts(head.envelope.score, c));  // the planted comparator misses the change
+    std::printf("planted count-only comparator accepted the pitch move; the declared-scope rule refused it\n");
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(r6_declared_scope_check) {
+MG_TEST_MAIN_ARGS(r6_declared_scope_check, int argc, char** argv) {
     if (checkCommitPath()) return 1;
     if (checkSharedCheck()) return 1;
     if (checkMergePath()) return 1;
+    if (argc > 1 && std::string(argv[1]) == "planted-count" && checkPlantedCount()) return 1;
     std::printf("r6_declared_scope_check: OK\n");
     return 0;
 }
