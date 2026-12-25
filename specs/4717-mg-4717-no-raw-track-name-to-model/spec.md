@@ -34,6 +34,31 @@ song's own track name; audit every other raw track or section name in text bound
   song with any private mark is refused before any send (`full_song_workflow.cpp:622-624`), so the leak of a marked name
   needs a second fault today; this feature makes the formatter safe on its own, so stage 2 ("leave out") cannot reopen it.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (lead decision, reversible), the conservative option on
+privacy.
+
+- Q: How does the repair turn find the window's own track when two tracks share its name? → A: The window place carries the
+  window track's stable id (taken where the window is planned, `full_song_workflow.cpp:136`); the formatter looks the id up in
+  the base snapshot and names that track by its sent name only if its name is unique there, else by its position counted from
+  0. With no id match it says "the window's track". The name string is never used as the fallback.
+- Q: Should the person's "share track names" setting let the raw name through in the repair turn? → A: No. Sharing allows the
+  cleaned, redacted sent name of a unique match (as the score context does); a raw, uncleaned or non-unique name is never sent.
+- Q: Should the window request's `track` field (`full_song_workflow.cpp:217`) change too, although it is not the reported line?
+  → A: Yes, in this feature: it carries the same raw name to the same model on the same route. For unique plain names the sent
+  name equals the song's name, so those request bytes are unchanged (SC-003).
+- Q: What happens to audit rows on other routes that also write a raw name (for example the lane list of chart repair or the
+  name list of concurrent realisation)? → A: This feature fixes the full-song window route and the shared formatters in
+  `result_ingestion.cpp`. A row on another route that can send a raw name with no privacy layer in front is recorded with a
+  proposed follow-up and listed for the lead to allocate (one new id for the group), not silently left. A route whose content is
+  the person's own chart text (names are part of the content and MG-4303 refuses marked songs) is classified safe with that reason.
+- Q: Does changing the repair text break comparisons with experiment records that used MG-3817? → A: The new text gets a new
+  `repairIssueTextSha256` value; the experiment record field `repair_turn_text_sha256` (`tests/tools/real_validation.cpp:5108-5110`)
+  carries it, so runs with the old and new text are told apart and never pooled. Research is told before the change lands.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The repair turn never names a track by its own name (Priority: P1)
@@ -103,7 +128,7 @@ test covers each "fixed here" row.
 - The window's track name matches exactly one track, but that track's sent name is its alias "track #3": the alias is used.
 - The window's track name matches nothing and the song has one track of that role: no guess; the neutral place is used.
 - The person shares track names (`PrivacyPolicy::shareTrackNames`): the sent (cleaned, redacted) name of a unique match is
-  used as today; a non-unique or missing match still uses the neutral place, never the raw name.
+  used as today; a non-unique or missing match still uses the neutral place, never the raw name (Clarifications).
 - The draft is not JSON (empty issue list): the single unparsable-draft line carries the same window place and follows the
   same rule (`result_ingestion.cpp:335`).
 - A section label: the repair lines name sections by number only (`result_ingestion.cpp:298-301, 333`); no label is added.
@@ -115,9 +140,10 @@ test covers each "fixed here" row.
 
 - **FR-001**: The repair-turn lines MUST name the window's track only by the sent name of exactly one matching track of the
   base snapshot. With 0 or 2+ matches they MUST NOT contain the window's raw name.
-- **FR-002**: With 2+ matches the window place MUST name the window's own track by its position in the base snapshot,
-  counted from 0 ("track at position 3 (counted from 0)"), when the window's track can be identified by its id; otherwise
-  "the window's track". With 0 matches it MUST say "the window's track". No other track's name is used in its place.
+- **FR-002**: The window place MUST identify the window's track by its stable id. If that id is in the base snapshot and its
+  name matches exactly one track, the line uses its sent name; if the name matches 2+ tracks, the line names it by its position
+  in the base snapshot, counted from 0 ("track at position 3 (counted from 0)"); if the id is not in the snapshot, the line says
+  "the window's track". No other track's name and never the name string of the window is used in its place.
 - **FR-003**: No text built by the full-song window route for a model MUST contain a track name that is not a sent name
   of the base snapshot. This covers the window request's `track` field (`full_song_workflow.cpp:217`), which MUST carry the
   sent name of the window's track, or the neutral place of FR-002.
@@ -131,11 +157,13 @@ test covers each "fixed here" row.
   `context_compression.cpp:399`, `critique_iteration.cpp:595`, `critique_check_guard.cpp:133`, `durable_critique.cpp:40, 310`,
   and every prompt builder found by a search of `src/`. Each row MUST carry one decision: fixed here, safe (unique sent name;
   replaced by a privacy layer that is on that route; not model-bound; or the name is the model's own words), or handed to a
-  named ledger id.
+  named ledger id. Rows on other routes that can send a raw name without a privacy layer are listed as a proposed follow-up
+  for the lead to allocate (see Clarifications).
 - **FR-007**: Each "fixed here" row MUST have a planted test that captures the outbound bytes after the privacy layer and
   finds no raw name.
-- **FR-008**: The change of the repair-turn text MUST be versioned: `repairIssueTextSha256` gets its new value, and records
-  that cite the old value keep it (experiment records at the cited revision are not rewritten).
+- **FR-008**: The change of the repair-turn text MUST be versioned: `repairIssueTextSha256` gets its new value, the experiment
+  record field `repair_turn_text_sha256` carries it, records that cite the old value keep it (not rewritten), and runs with
+  different values are never pooled.
 - **FR-009**: The neutral-place words of FR-002 are text a model reads, not text the person sees; any new person-visible text
   added by this feature MUST be marked owner wording in the plan and the tests.
 - **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
