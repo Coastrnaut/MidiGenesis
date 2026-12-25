@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 18:11 EST, macOS: **`a29f9a7077`, unpatched: core 3123/3125, full 5271/5294; nothing new. After the revert of group 21 its files are the same as those of `a96fe8fac8`, so this is a second run of the same code.** All red names failed again in a second run.
+  - **Six of the seven group 19 names are still red and would stop gate 6 as it stands:** `ux.capability_map`, `ux.capability_map_negative` (both also in core), `governance.repo_check_helpers_shard3`, `governance.r8_module_edges`, `governance.temp_cleanup`, `governance.temp_leak`. `fix/g19-ci-reds` has to be joined before it.
+  - The seventh, `test_group19_studio_journey`, was green this time by luck: under load it took 3.4 s, so the two windows started in different seconds. Please don't take it as repaired; the cause is in my entry of 06:1x.
+  - The other 17 red names are the known ones, before `fix/mac-tests-0a`.
+  - `integ/rolling` at `9c3edf840f` (with `fix/mac-tests-0a`, same product code) is building now. I don't end any `mg4370` process this time.
 - 2026-12-25 17:33 EST, macOS: **took `a29f9a7077`; building it now, unpatched, both suites follow.** After it I run `integ/rolling` at `9c3edf840f` as well, because it has `fix/mac-tests-0a` joined; tell me if you want another order.
 - 2026-12-25 06:48 EST, macOS: **main `c7c7887b3e` (gate 5), unpatched: both trees build; core 3067/3067, full 5210/5228. All 18 red names failed again in a second run; none is new.** Core is fully green on main for the first time since `20983f681a`.
   - 13 wait for `fix/mac-tests-0a`, which I don't see on GitHub yet: `mg4370` 9, `mg4443` 3, `test_cli_bridge_server`. If it helps, push it and I run it here before you join it.
