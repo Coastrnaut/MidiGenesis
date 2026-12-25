@@ -1,0 +1,52 @@
+# Research: MG-4749
+
+All from the code at integ/rolling 9c3edf840f. No outside source was needed.
+
+## R1 Where every request passes
+
+- Decision: `RunProviderGate` (MG-832) stays the outermost layer of the run's provider and asks the send gate in `send`.
+- Rationale: roles, tool turns and repairs all call the provider given in `SessionConfig`.
+- Exception found: the budget layer repeats a rate-limited request inside one `send` (src/ai/keys/budget.cpp, `sendOnce`). The request
+  therefore carries an optional `beforeRepeat` question, asked before a repeat. It is never serialised or hashed, like `content` and `role`.
+- Alternatives: moving the gate inside the chain (the chain is built by others and shared by several senders).
+
+## R2 Hold or restart on Pause
+
+- Decision: hold the run's thread at the gate.
+- Rationale: only tool turns are recorded durably. A restart would send single requests again.
+- Alternatives: cancel and `resumeRun` (sends twice for roles without tools).
+
+## R3 The durable tool loop records "sent" before the provider is called
+
+- Decision: `ToolLoopOptions::beforeTurn`, asked before the journal's `beforeSend`.
+- Rationale: a program killed while paused would otherwise leave a turn that looks sent, and the person would be asked about a charge that
+  never happened.
+
+## R4 What the stored check reads
+
+- Decision: the session row and the session's pause and cancel events, not `SessionService::load`.
+- Rationale: that is all the check needs, and a damaged task graph must not decide about money. The row or the events cannot be read: stop.
+- The two existing gates (`PauseControl::admit`, `SessionCanceller::admit`) need the writing services and give the same codes. The new
+  reader reuses their event names and codes.
+
+## R5 Which thread reads
+
+- Decision: open the song file read-only per check on the run's own thread.
+- Rationale: SQLite connections in this project belong to one thread, and a run may go on on another pool thread after the plan decision.
+
+## R6 The bar's session
+
+- Decision: the bar listens to `ComposerSessionService::updated` and shows the run's session while a run is going.
+- Rationale: one signal already covers start, end, decisions and stops.
+- Alternatives: rebuild the tab on every start (loses focus and text).
+
+## R7 Pause needs a recorded start
+
+- Fact: `SessionControls::pause` refuses while no run start is recorded, and approving an AI plan records none.
+- Decision: the bar records the start (the existing Start control) right before the pause of a run that is going.
+- Alternatives: record it at every plan approval. Rejected: nothing records the end, so the tab would say "Running." for good.
+
+## R8 Same fault elsewhere
+
+- `AiSongFlow::cancel` during the plan request: an invalid answer that arrives all the same starts the paid repair. Fixed here (small).
+- Other senders: see the table in the report; each has its own stop flag that is read before the next send.
