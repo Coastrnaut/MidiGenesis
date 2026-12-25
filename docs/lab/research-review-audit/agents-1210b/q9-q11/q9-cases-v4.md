@@ -157,3 +157,13 @@ V08, V10, V12, V16, V17 (9). Ambiguous: V19 (1). Q9 fallback = 1 in all 20. Boun
 V06/V01 (coverage 50%/40%), V07/V08 (one pitch), V07/V10 (span 14/28), V11/V12, V15/V16 (50%), V17/V18 (50%/47%).
 Not done: no independent recomputation by a second reader. Q9R or another research reader should recheck every row
 before any use. No fixture file (MIDI or MGL) was written.
+
+## Second reading and ruling (2026-12-24, 21:05 EST)
+
+A blind second reader (R218) worked all 20 cases from q9-rule-v3 alone, then compared: 20 of 20 agree, including the V19 split.
+Shared readings both readers took: IOI_in is not compared for a run's first event; offset 0 compares only `below`; exactly 50%
+coverage fails; only maximal runs go through the filter.
+
+Research-lead ruling on V19, for the v3 text: the sentence in section 6 about harmony tracks is the more specific rule and wins,
+so V19 passes under v3. Rule v4 must define "harmony track" and say whether transposed parallel progressions count. The edges
+above (repeat count at V01/V06, the p = L-1 gap at V11, one changed pickup at V04/V05) go to the rule v4 draft.
