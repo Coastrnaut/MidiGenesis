@@ -23,7 +23,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 
 ### Tests first
 
-- [ ] T006 [US1] Add planted-names cases to tests/qt/fs/fsd_same_call.cpp (spec US1, Clarifications J4717 revision). How names reach the route: the route composes its own reference (`full_song_workflow.cpp:627`; base a copy of it, `:80-84`, `:658`), so each case builds a planted base snapshot (nonzero track ids), the route's own window and requests (`windowRequestText`, `formatRepairIssueLines`, `checkWindowDraft` lines into `planFeedbackTurn`) for every attempt (first request, repair after an unparsable draft, repair after a draft with issues, plan-feedback turn), and sends each through `SongScopedProvider`, then (a) `PrivacyFilteredProvider` with names withheld, (b) with names shared, (c) no privacy layer, into a capturing provider. Plants (each must fail with the fix removed; plant patches in C:/GIT/MidiGenesis-tmp/spec-handover/): duplicate "Velvet" x2 on the second track, asserted in chains b and c (AS1); "Harbour" renamed "Quay" with the id kept (words "Quay", 0 x "Harbour") and with the id gone (`the window's track`, `track@...`, 0 x "Harbour" and "Quay") (AS2, AS2b); "Jo" (AS3); a duplicate name with a line break and a control character, chains b and c (AS4); unique "Song for Greta" with names withheld, and shared with the personal term "Greta" (AS6). Checks over every captured byte, raw and JSON-escaped, case-insensitive: whole words split at every character that is not a letter or digit (`_` splits, so `song_for_greta` and `greta` count); a substring search of the planted name in the `task`, `track` and window-place fields; the `task` field matches `^track[0-9]*@[0-9]+-[0-9]+$`. The real-route tests (`fullsong.repair_turn_location`, `fullsong.fsd_*`) cover the id match and SC-003 on the composed reference
+- [ ] T006 [US1] Add planted-names cases to tests/qt/fs/fsd_same_call.cpp (spec US1, Clarifications J4717 revision). How names reach the route: the route composes its own reference (`full_song_workflow.cpp:627`; base a copy of it, `:80-84`, `:658`), so each case builds a planted base snapshot (nonzero track ids), the route's own window and requests (`windowRequestText`, `formatRepairIssueLines`, `checkWindowDraft` lines into `planFeedbackTurn`) for every attempt (first request, repair after an unparsable draft, repair after a draft with issues, plan-feedback turn), and sends each through `SongScopedProvider`, then (a) `PrivacyFilteredProvider` with names withheld, (b) with names shared, (c) no privacy layer, into a capturing provider. Plants (each must fail with the fix removed; plant patches in C:/GIT/MidiGenesis-tmp/spec-handover/): duplicate "Velvet" x2 on the second track, asserted in chains b and c (AS1); "Harbour" renamed "Quay" with the id kept (words "Quay", 0 x "Harbour") and with the id gone (`the window's track`, `track@...`, 0 x "Harbour" and "Quay") (AS2, AS2b); "Jo" (AS3); a duplicate name with a line break and a control character, chains b and c (AS4); unique "Song for Greta" with names withheld, and shared with the personal term "Greta" (AS6). Checks over every captured byte, raw and JSON-escaped, case-insensitive: whole words split at every character that is not a letter or digit (`_` splits, so `song_for_greta` and `greta` count); a substring search of the planted name in the `task`, `track` and window-place fields; the `task` field matches `^track[0-9]*@[0-9]+-[0-9]+$`. The real-route tests (`fullsong.repair_turn_location`, `fullsong.fsd_*`) cover the id match and SC-003 on the composed reference. AS3 and SC-001 cover the turn text and request fields only; the tool-use arm's tool results are outside them (research.md R5 rows 17c, 17e)
 - [ ] T007 [US1] Add a direct formatter case to tests/qt/fs/fsd_same_call.cpp next to the existing one at :528: `formatRepairIssueLines` with each plant gives exactly the words of contracts/window-place.md (`track at position N (counted from 0)`, `the window's track`, the sent name); and a unique plain name gives today's bytes (SC-003)
 
 ### Implementation
@@ -51,19 +51,23 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 **Goal**: FR-011, SC-005 (plan Design 7: policy-first safe form, only for cut names; no word-boundary cut).
 **Independent test**: planted 70-byte names through `SongScopedProvider` + `PrivacyFilteredProvider`, outbound bytes captured.
 
-- [ ] T020 [US4] Test first: in tests/ai/privacy/mg4717_shared_name_cut_check.cpp (privacy area, beside payload_guard_check; registered in tests/core/CMakeLists.txt; CTest `core.mg4717_shared_name_cut`), sharing on: (a) a 70-byte
-  track name with "Rosalind" starting at byte 60, and one starting at byte 56 (implement finding: the numbered cut of MG-3551 is at 64 bytes less the " #<id>" ending, 61 for " #7", so a term at byte 60 leaves 1 letter and only the byte-56 plant leaves "Rosal"), personal terms {"Rosalind"}; (b) a listed secret across byte 64; send a request
+- [ ] T020 [US4] Test first: in tests/ai/privacy/mg4717_shared_name_cut_check.cpp (privacy area, beside payload_guard_check; registered in tests/core/CMakeLists.txt; CTest `core.mg4717_shared_name_cut`), sharing on: (a) track id 7,
+  so the numbered cut of MG-3551 is at 61 bytes (64 less " #7"): a 70-byte name with "Rosalind" starting at byte 56 (the cut keeps
+  "Rosal") and one starting at byte 58 (keeps "Ros"), personal terms {"Rosalind"}; (b) a listed secret across the cut (byte 64
+  less the " #<id>" ending, starting at byte 56); send a request
   naming the default sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert 0
   fragments (whole words, case-insensitive, that are prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
   and JSON-escaped; a reply naming the safe form maps back to the song's name (1 of 1); (c) a name of at most 64 bytes and (d) a
   70-byte name with no listed term or secret give the same outbound bytes as today (cut between letters, `#<id>` ending kept;
-  SC-003); (e) two cut names whose safe forms collide: the second gets the next ` #n` ending, never the default form; (f) a
-  62-byte name with a control character (numbered and cut by MG-3551, `sent_names.cpp:26-30`) with the term across the cut;
+  SC-003); (e) two cut names whose safe forms collide: the second gets the next ` #n` ending, never the default form; (f) id 7,
+  a name with a control character that is 62 bytes after cleaning (`text::oneLine` turns it into a blank, length kept; 62 > 61,
+  so MG-3551 numbers and cuts it, `sent_names.cpp:26-30`), with "Rosalind" at byte 54 (the default cut keeps "Rosalin");
   every fragment check also splits words at `_` and at every character that is not a letter or digit (so `_rosal` counts) and
   searches the sent and safe forms as substrings; (g) the preview bytes (`sanitizeRequest` as `src/qt/payload.cpp:59` calls it,
-  with the song tracks) equal the sent bytes; it fails before T021-T022
+  with the song tracks) equal the sent bytes; (h) names shared, term "Greta", a unique track "Song_for_Greta": no `greta` by
+  either check (FR-012); (a), (b), (f) fail before T021-T022 and (h) before T024
 - [ ] T021 [US4] In src/ai/consent/privacy.cpp `sanitizeRequest` (:374-404), with `shareTrackNames` on, build for each track of
-  `req.songTracks` whose default sent name was cut the pair (default sent name, safe sent name): safe = `redactText` of the
+  `req.songTracks` whose default sent name was cut (the numbered form of MG-3551, whose cleaned name is longer than 64 bytes less the ` #<id>` ending, so 59-64-byte names that are not plain too) the pair (default sent name, safe sent name): safe = `redactText` of the
   one-line name with the person's policy first, then today's cut (`text::cutBetweenLetters` to `kMaxNameBytes`, then to
   `kMaxSentTrackNameBytes` less the ending, keeping the default form's ` #id` ending, src/ai/consent/sent_names.cpp:26-30); keep
   a pair only where safe differs from default; a safe form equal to another track's sent or safe form gets the next ` #n`
@@ -73,6 +77,8 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
   `PrivacyFilteredProvider::send` (:440-452) through the shared alias in `songTrackAliases` (:304-316); a route that sends sent
   names without `SongScopedProvider` gets no safe form and is listed by T013 as a proposed follow-up
 
+- [ ] T024 [US4] FR-012: in src/ai/consent/privacy.cpp give `replaceTerm` (:45-60, personal terms) its own boundary test,
+  a letter or digit only, so `_` ends a word; leave `wordChar` (:43) and the alias pass (:216, :243-245) unchanged
 - [ ] T023 [US4] Check every caller of the consent preview (src/qt/payload.cpp:59, 79, 94 and their callers): each builds the preview with the request's song tracks, so the preview shows the safe form (FR-011); fix a caller on this route that passes none, list any other in research.md R5 row 17d
 
 ## Phase 6: Polish and cross-cutting
@@ -86,7 +92,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 ## Dependencies
 
 - T001 → T002-T005 → US1 (T006-T011) → US2 (T012 needs T002-T004 only, may run beside US1 after Phase 2)
-- US4 (T020-T023) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022 → T023
+- US4 (T020-T024) is independent of US1-US3 (different files: privacy.cpp and tests/core only) and may run beside them; T020 → T021 → T022 → T023, T024
 - US3 (T013-T014) is independent of code and may run any time after Phase 2
 - T015-T019 last
 - J4717 revision (2026-12-25): implement does not resume until research's re-check of the reopened checklist items (T015)

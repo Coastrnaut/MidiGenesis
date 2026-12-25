@@ -21,7 +21,7 @@ Expected:
 | unique private-marked "Secret Choir" | route refused, 0 requests; direct formatter call with an entry naming it: 0 x "Secret Choir" |
 | unique plain names (3+ characters, no marks) | lines and the `track` field identical to before (SC-003); `task` = `track<i>@...` |
 | every attempt | `task` matches `^track[0-9]*@[0-9]+-[0-9]+$` |
-| 70-byte shared names, "Rosalind" at byte 56 and at byte 60; a 62-byte name with a control character; a secret across the cut | 0 prefixes of 3+ characters (words split at `_`); the answer maps back (SC-005); preview bytes = sent bytes |
+| id 7 (cut at 61 bytes): 70-byte shared names with "Rosalind" at byte 56 and at byte 58; a name with a control character, 62 bytes after cleaning, term at byte 54; a secret across the cut; "Song_for_Greta" shared with the term "Greta" | 0 prefixes of 3+ characters (words split at `_`); the answer maps back (SC-005); preview bytes = sent bytes |
 | 70-byte shared name with no listed term or secret | outbound bytes identical to before (cut between letters, `#<id>` ending kept; SC-003) |
 | two cut shared names whose safe forms collide | the second gets the next ` #n` ending, never the default form (FR-011) |
 | `repairIssueTextSha256` | new value, equal to the test's constant |
