@@ -42,6 +42,9 @@ permissions:
 concurrency:
   group: windows-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+env:
+  # MG-4742: every step, also one that starts a test program directly, runs without real models and stored keys.
+  MG_NO_LIVE_CALLS: '1'
 jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
