@@ -374,6 +374,11 @@ request under way once; it may still be charged. "Run cancelled." appears once n
 reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
 **Resume interrupted run**. Opening another song stops the run.
 
+**Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
+stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
+answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
+sent again. When a request was sent and its answer got lost, you decide.
+
 ### Routing roles to providers
 
 Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
