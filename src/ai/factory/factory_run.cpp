@@ -798,7 +798,7 @@ static bool replyFileUnsaved(const Json& record) {
     return false;
 }
 
-Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive) {
+Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLive, bool checkReplies) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Result<std::vector<CellState>>::fail("factory.run", "not a factory run folder");
     std::vector<CellState> out;
@@ -845,7 +845,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
                 s.nextAction = (*v)["next_action"].asString();
             }
             // MG-3386: a reply on record whose file is gone or changed is incomplete (after the rules above; reads only).
-            if (r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
+            if (checkReplies && r && (s.state == "replied" || s.state == "held") && (*r)["reply_sha256"].isString() && !replyFileUnsaved(*r)) {
                 const fs::path reply = attemptDir(runDir, s.number, s.attempt) / "reply.txt";
                 std::error_code none;
                 const bool present = fs::exists(reply, none);

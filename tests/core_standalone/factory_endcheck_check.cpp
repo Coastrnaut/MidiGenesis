@@ -15,6 +15,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
@@ -283,6 +285,144 @@ MG_TEST_MAIN(factory_endcheck_check) {
         editJson(recordOf(d, 1), [](JsonObject& r) { r.erase("reply_sha256"); });
         const Json rep = endCheck(d);
         check(onlyFails(rep, "artifacts") && hasFailure(rep, "artifacts", "artifacts.no_recorded_hash", 1), "a replied record without its hash: " + rep.dump());
+    }
+    // --- the guard comes before any hash: a guarded folder whose status table names a changed reply. Its replies are not
+    // opened, so nothing confirms the table's word and the table is reported.
+    {
+        const fs::path guarded = root / "changed-HoldOut-plant";
+        fs::copy(clean, guarded, fs::copy_options::recursive);
+        writeFile(attemptFolder(guarded, 1, 1) / "reply.txt", "SONG \"changed\"\nEND OF SONG\n");
+        const auto changedRow = [](const fs::path& run) {
+            std::string table = readFile(run / "status.tsv");
+            const std::size_t at = table.find("\treplied\t", table.find("\n1\t"));
+            check(at != std::string::npos, "the status table has cell 1 replied");
+            if (at != std::string::npos) table.replace(at, 9, "\tincomplete\t");
+            writeFile(run / "status.tsv", table);
+        };
+        changedRow(guarded);
+        const Json rg = endCheck(guarded);
+        check(rg["checks"]["artifacts"]["failures"].size() == 3 && !hasFailure(rg, "artifacts", "artifacts.hash_mismatch", 1) &&
+                  hasFailure(rg, "attempts", "attempts.summary_differs", 1) && rg["tally"]["replied"].asInt() == 3,
+              "guarded folder: no reply is opened to confirm the status table: " + rg.dump());
+        // Outside a guarded folder the same change is found by the artifacts check, and the table agrees with it.
+        const fs::path d = copyOf(clean);
+        writeFile(attemptFolder(d, 1, 1) / "reply.txt", "SONG \"changed\"\nEND OF SONG\n");
+        changedRow(d);
+        const Json rep = endCheck(d);
+        check(onlyFails(rep, "artifacts") && hasFailure(rep, "artifacts", "artifacts.hash_mismatch", 1), "a changed reply named incomplete: " + rep.dump());
+        fs::remove(attemptFolder(d, 1, 1) / "reply.txt");
+        check(hasFailure(endCheck(d), "artifacts", "artifacts.missing_file", 1), "a missing reply: artifacts.missing_file");
+    }
+    // --- a reply recovered from disk: its served model and its joined file are checked with the receipt
+    {
+        const fs::path joinedBlock = root / "joined-recovered";
+        check(makeBlock(joinedBlock, 2), "the joined block for the recovery ran");
+        const auto recover = [&](const fs::path& run) {  // the runner died after the receipt, before the record's end
+            const Json rec = readJson(recordOf(run, 2));
+            editJson(recordOf(run, 2), [](JsonObject& r) {
+                r["state"] = Json("sending");
+                for (const char* k : {"model_served", "model_pinned", "reply_sha256", "joined"}) r.erase(k);
+            });
+            writeFile(attemptFolder(run, 2, 1) / "recovery.json",
+                      Json(JsonObject{{"schema", Json(kRecoverySchema)}, {"state", Json("replied")}, {"class", Json("ok")},
+                                      {"code", Json("factory.recovered_from_disk")}, {"reply_sha256", rec["reply_sha256"]}}).dump() + "\n");
+        };
+        const fs::path receiptOf = attemptFolder(joinedBlock, 2, 1) / kReplyReceiptFile;
+        check(fs::exists(receiptOf) && readJson(receiptOf).contains("joined_sha256"), "the runner wrote a receipt with the joined file's hash");
+        recover(joinedBlock);
+        const auto pinAndFiles = [&](const fs::path& run) {
+            const Json rep = endCheck(run);
+            return std::pair(rep, passes(rep, "model_pin") && passes(rep, "artifacts"));
+        };
+        check(pinAndFiles(joinedBlock).second, "a recovered joined reply passes: " + pinAndFiles(joinedBlock).first.dump());
+        const fs::path other = copyOf(joinedBlock);
+        editJson(attemptFolder(other, 2, 1) / kReplyReceiptFile, [](JsonObject& r) { r["model_served"] = Json("another-model"); });
+        const Json ro = endCheck(other);
+        check(hasFailure(ro, "model_pin", "model.mismatch", 2) && passes(ro, "artifacts"), "a recovered reply from another model: " + ro.dump());
+        const fs::path noReceipt = copyOf(joinedBlock);
+        fs::remove(attemptFolder(noReceipt, 2, 1) / kReplyReceiptFile);
+        check(hasFailure(endCheck(noReceipt), "model_pin", "model.mismatch", 2), "a recovered reply without its receipt has no known model");
+        const fs::path changed = copyOf(joinedBlock);
+        writeFile(attemptFolder(changed, 2, 1) / "joined.txt", "SONG \"changed\"\nEND OF SONG\n");
+        const Json rc = endCheck(changed);
+        check(hasFailure(rc, "artifacts", "artifacts.hash_mismatch", 2) && passes(rc, "model_pin"), "a recovered reply's changed joined.txt: " + rc.dump());
+    }
+    // --- an alias arm: compared with the models the run recorded and a person accepted, never with the record's own copy
+    {
+        const fs::path d = copyOf(clean);
+        editJson(d / "run.json", [](JsonObject& r) { r["arm"].mutObject()["model_alias"] = Json("mock-model"); });
+        const auto served = [&d](int cell, const char* model) {
+            editJson(recordOf(d, cell), [model](JsonObject& r) { r["model_alias"] = Json("mock-model"); r["model_served"] = r["model_resolved"] = Json(model); });
+        };
+        served(1, "model-a");
+        served(2, "model-a");
+        served(3, "model-b");
+        const auto resolved = [&d](const char* acceptedAt) {
+            writeFile(d / kModelResolvedFile, std::string(R"({"alias":"mock-model","model":"model-a","boundaries":[{"from":"model-a","to":"model-b","accepted_at":)") +
+                                                  acceptedAt + "}]}\n");
+        };
+        check(hasFailure(endCheck(d), "model_pin", "model.mismatch", 1), "an alias arm without model-resolved.json is not passed");
+        resolved("null");
+        const Json open = endCheck(d);
+        check(onlyFails(open, "model_pin") && hasFailure(open, "model_pin", "model.mismatch", 3) && open["checks"]["model_pin"]["failures"].size() == 1,
+              "an alias arm: a model change nobody accepted: " + open.dump());
+        resolved("1900000000");
+        check(endCheck(d)["pass"].asBool(false), "an alias arm: an accepted model change passes");
+    }
+    // --- events.log: missing, and a start without its end; an earlier attempt left open
+    {
+        const fs::path d = copyOf(clean);
+        fs::remove(d / "events.log");
+        const Json rep = endCheck(d);
+        check(onlyFails(rep, "attempts") && hasFailure(rep, "attempts", "attempts.event_unmatched", 0), "no events.log: attempts.event_unmatched: " + rep.dump());
+        const fs::path e = copyOf(clean);
+        std::string log = readFile(e / "events.log");
+        const std::size_t at = log.find("\tend\t2\t1\t");
+        check(at != std::string::npos, "the event log ends cell 2");
+        if (at != std::string::npos) log.replace(at, 5, "\tnote\t");
+        writeFile(e / "events.log", log);
+        const Json un = endCheck(e);
+        check(onlyFails(un, "attempts") && hasFailure(un, "attempts", "attempts.event_unmatched", 2), "a start without its end: " + un.dump());
+        const fs::path f = copyOf(clean);
+        fs::copy(attemptFolder(f, 2, 1), attemptFolder(f, 2, 2), fs::copy_options::recursive);
+        editJson(recordOf(f, 2, 1), [](JsonObject& r) { r["state"] = Json("sending"); });
+        bool named = false;
+        const Json early = endCheck(f);
+        for (const auto& x : early["checks"]["attempts"]["failures"].asArray())
+            named = named || (x["code"].asString() == "attempts.open" && x["cell"].asInt() == 2 && x["attempt"].asInt() == 1);
+        check(named, "an earlier attempt left sending: attempts.open: " + early.dump());
+        const fs::path g = copyOf(clean);
+        writeFile(recordOf(g, 2), "{ cut off");
+        check(hasFailure(endCheck(g), "attempts", "attempts.unreadable", 2), "a record that cannot be read: attempts.unreadable");
+    }
+    // --- the options codes one by one
+    {
+        struct Option {
+            const char* key;
+            Json value;
+            const char* code;
+        };
+        const std::vector<Option> cases = {{"label", Json("another-label"), "options.label"},
+                                           {"seed", Json(1), "options.seed"},
+                                           {"route_actual", Json("api"), "options.route"},
+                                           {"route_identity", Json(JsonObject{{"route", Json("mock")}, {"flags_sha256", Json("other")}}), "options.flags"}};
+        for (const auto& c : cases) {
+            const fs::path d = copyOf(clean);
+            editJson(recordOf(d, 2), [&c](JsonObject& r) { r[c.key] = c.value; });
+            const Json rep = endCheck(d);
+            check(onlyFails(rep, "options") && hasFailure(rep, "options", c.code, 2), std::string(c.code) + " (" + c.key + "): " + rep.dump());
+        }
+    }
+    // --- the pilot tally: cells after an unreleased pilot are not_run_pilot, not missing
+    {
+        const fs::path d = copyOf(clean);
+        editJson(d / "run.json", [](JsonObject& r) { r["pilot"] = Json(2); });
+        fs::remove_all(attemptFolder(d, 3, 1).parent_path());
+        const Json rep = endCheck(d);
+        check(rep["tally"]["not_run_pilot"].asInt() == 1 && rep["tally"]["not_run"].asInt() == 0 && !hasFailure(rep, "attempts", "attempts.missing", 3),
+              "an unreleased pilot: not_run_pilot: " + rep.dump());
+        writeFile(d / "release.json", "{}\n");
+        check(hasFailure(endCheck(d), "attempts", "attempts.missing", 3), "the same block after the release: attempts.missing");
     }
     // --- a joined reply: the clean block passes; a changed joined.txt fails
     {

@@ -530,7 +530,8 @@ struct CellState {
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
-Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, bool runnerLive = false);
+// MG-1333: checkReplies false opens no reply file (a changed or missing reply is then not named incomplete here).
+Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, bool runnerLive = false, bool checkReplies = true);
 
 // MG-3526: the bench part of an attempt record (`bench`, mg.bench_cell/1): the cell's state (done | stopped | refused |
 // not_run), its billed charge {billed_usd number|null, source}, the one call's cost estimate, its settings and whether a

@@ -64,6 +64,19 @@ std::optional<int> wholeNumber(const std::string& s) {
     return std::atoi(s.c_str());
 }
 
+// MG-3909: the models an alias arm may be served by: the first one the alias resolved to and every change a person accepted.
+// Empty when the run keeps no such record.
+std::set<std::string> acceptedModels(const std::optional<Json>& resolved) {
+    std::set<std::string> out;
+    if (!resolved || !resolved->isObject()) return out;
+    const auto& boundaries = (*resolved)["boundaries"].asArray();
+    out.insert(boundaries.empty() ? (*resolved)["model"].asString() : boundaries.front()["from"].asString());
+    for (const auto& b : boundaries)
+        if (!b["accepted_at"].isNull()) out.insert(b["to"].asString());
+    out.erase(std::string());
+    return out;
+}
+
 bool ended(const std::string& recordState) { return !recordState.empty() && recordState != "sending"; }
 
 }  // namespace
@@ -96,12 +109,13 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
     if (now == 0) now = static_cast<std::int64_t>(std::time(nullptr));
     if (runnerAlive(runDir, now, live).value_or(false))  // R6: the lock is only read, never taken or removed
         return Result<Json>::fail("factory.runner_busy", "a live runner holds this run folder; the block has not ended; check it after the runner ends");
-    auto states = cellStates(runDir, false);
+    auto states = cellStates(runDir, false, false);  // opens no reply file: the path guard below comes before every hash
     if (!states.ok()) return Result<Json>(states.error());
 
     const Json& arm = pin["arm"];
     const std::string armRoute = arm["route"].asString();
     const std::string armModel = arm["model"].asString();
+    const std::set<std::string> aliasModels = acceptedModels(loadJson(runDir / kModelResolvedFile));
     const std::string label = pin["label"].asString();
     const int pilot = static_cast<int>(pin["pilot"].asInt(0));
     std::error_code none;
@@ -130,7 +144,8 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
     }
     std::vector<std::pair<int, int>> starts;
     std::set<std::pair<int, int>> closed;
-    if (const auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20); log.ok()) {
+    const auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20);
+    if (log.ok()) {
         std::istringstream lines(log.value());
         for (std::string line; std::getline(lines, line);) {
             const auto f = splitTabs(line);
@@ -156,8 +171,8 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
         const int idx = index++;
         const auto row = rows.find(s.number);
         const Json pinRow = row != rows.end() ? row->second : Json::object();
+        bool lastReplyChanged = false;  // this pass found the last reply changed or missing
         // Every attempt folder of the cell: options, model pin and artifacts are read from each record.
-        std::string lastRecordState;
         for (int k = 1; k <= s.attempt; ++k) {
             const fs::path dir = attemptFolder(runDir, s.number, k);
             const auto rec = loadJson(dir / "record.json");
@@ -166,11 +181,12 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
                 continue;
             }
             const Json& r = *rec;
-            if (k == s.attempt) lastRecordState = r["state"].asString();
             // options (R2)
             if (r["label"].asString() != label) options.fail(s.number, k, "options.label", "label");
             if (r["route_assigned"].asString() != armRoute || !r["route_match"].isBool() || !r["route_match"].asBool(false))
                 options.fail(s.number, k, "options.route", r["route_assigned"].asString() != armRoute ? "route_assigned" : "route_match");
+            // the route that sent it, by its own name (old records do not hold it)
+            if (r["route_actual"].isString() && r["route_actual"].asString() != armRoute) options.fail(s.number, k, "options.route", "route_actual");
             if (!r["seed"].isInt() || !pinRow["seed"].isInt() || r["seed"].asInt() != pinRow["seed"].asInt()) options.fail(s.number, k, "options.seed", "seed");
             if (!r["request_sha256"].isString() || r["request_sha256"].asString() != pinRow["request_sha256"].asString())
                 options.fail(s.number, k, "options.request_hash", "request_sha256");
@@ -187,39 +203,51 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
                 if (auto v = loadJson(dir / "recovery.json"); v && v->isObject()) recovery = std::move(v);
             const Json& outcome = recovery ? *recovery : r;  // read only: [] on a changeable object would add keys
             const std::string state = outcome["state"].asString();
-            if (!ended(state)) continue;
+            if (!ended(state)) {
+                // an earlier attempt with no outcome (the last one is judged by the tally below)
+                if (k < s.attempt) attempts.fail(s.number, k, "attempts.open", "state");
+                continue;
+            }
             // model_pin (R4)
             if (r["mock"].asBool(false) && armRoute != "mock") modelPin.fail(s.number, k, "model.mock_in_real_arm", "mock");
-            if (ended(r["state"].asString()) && r["model_served"].isString() && !r["model_served"].asString().empty()) {
-                const std::string served = r["model_served"].asString();
-                const bool alias = r["model_alias"].isString() && !r["model_alias"].asString().empty();
-                const std::string pinned = alias ? r["model_resolved"].asString()
-                                                 : (r["model_pinned"].isString() ? r["model_pinned"].asString() : armModel);
-                if (served != pinned) modelPin.fail(s.number, k, "model.mismatch", "model_served");
+            // A reply recovered from disk has its served model in the receipt only: its record never ended.
+            const bool fromReceipt = recovery && (state == "replied" || state == "held");
+            Json receipt = Json::object();
+            if (fromReceipt)
+                if (auto v = loadJson(dir / kReplyReceiptFile); v && v->isObject()) receipt = std::move(*v);
+            const Json& answer = fromReceipt ? receipt : r;
+            const std::string served = answer["model_served"].asString();
+            if (served.empty()) {
+                if (fromReceipt) modelPin.fail(s.number, k, "model.mismatch", kReplyReceiptFile);
+            } else if (!arm["model_alias"].asString().empty() || !r["model_alias"].asString().empty()) {
+                // an alias arm: the models the run recorded and a person accepted, never the record's own copy of the answer
+                if (aliasModels.empty()) modelPin.fail(s.number, k, "model.mismatch", kModelResolvedFile);
+                else if (!aliasModels.count(served)) modelPin.fail(s.number, k, "model.mismatch", "model_served");
+            } else if (served != (r["model_pinned"].isString() ? r["model_pinned"].asString() : armModel)) {
+                modelPin.fail(s.number, k, "model.mismatch", "model_served");
             }
             // artifacts (R5): hash-only; every path is built from the run folder, never taken from record text
             const auto hashCheck = [&](const char* file, const std::string& recorded) {
+                const auto changed = [&](const char* code) {
+                    artifacts.fail(s.number, k, code, file);
+                    if (k == s.attempt) lastReplyChanged = true;
+                };
                 const fs::path p = dir / file;
                 if (!endCheckPathAllowed(runDir, p)) {
                     artifacts.fail(s.number, k, "artifacts.path_refused", file);
                     return;
                 }
                 std::error_code e;
-                if (!fs::exists(p, e)) {
-                    artifacts.fail(s.number, k, "artifacts.missing_file", file);
-                    return;
-                }
+                if (!fs::exists(p, e)) return changed("artifacts.missing_file");
                 const auto sum = sha256File(pathToUtf8(p));
-                if (!sum.ok()) {
-                    artifacts.fail(s.number, k, "artifacts.missing_file", file);
-                    return;
-                }
-                if (sum.value().first != recorded) artifacts.fail(s.number, k, "artifacts.hash_mismatch", file);
+                if (!sum.ok()) return changed("artifacts.missing_file");
+                if (sum.value().first != recorded) changed("artifacts.hash_mismatch");
             };
             const bool withReply = state == "replied" || (state == "held" && fs::exists(dir / "reply.txt", none));
             if (outcome["reply_sha256"].isString()) hashCheck("reply.txt", outcome["reply_sha256"].asString());
             else if (withReply) artifacts.fail(s.number, k, "artifacts.no_recorded_hash", "reply_sha256");
             if (r["joined"]["resolved"].asBool(false) && r["joined"]["sha256"].isString()) hashCheck("joined.txt", r["joined"]["sha256"].asString());
+            else if (fromReceipt && std::as_const(receipt)["joined_sha256"].isString()) hashCheck("joined.txt", std::as_const(receipt)["joined_sha256"].asString());
         }
         // attempts and the tally (R3): the last attempt of each planned cell, as the status reader gives it
         std::string tallied;
@@ -229,8 +257,6 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
             if (!pilotHeld) attempts.fail(s.number, 0, "attempts.missing", "attempt");
         } else {
             tallied = s.state;
-            // MG-3386 names a changed reply incomplete; the artifacts check owns that finding, the tally keeps the record's state
-            if (tallied == "incomplete") tallied = lastRecordState.empty() ? std::string("uncertain") : lastRecordState;
             if (!tally.count(tallied) || tallied == "not_run" || tallied == "not_run_pilot") tallied = "uncertain";
             if (tallied == "uncertain") attempts.fail(s.number, s.attempt, "attempts.open", "state");
         }
@@ -241,11 +267,15 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
             if (tsvText.ok() || s.attempt > 0) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "status.tsv");
         } else {
             const std::string expected = s.attempt == 0 ? std::string("waiting") : tallied;
-            const bool sameState = t->second.first == expected || (s.attempt > 0 && t->second.first == s.state);
+            // MG-3386 writes a changed reply as incomplete; the artifacts check owns that finding when it saw the change
+            const bool sameState = t->second.first == expected || (s.attempt > 0 && t->second.first == s.state) ||
+                                   (t->second.first == "incomplete" && lastReplyChanged);
             if (!sameState) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "state");
             if (t->second.second != std::to_string(s.attempt)) attempts.fail(s.number, s.attempt, "attempts.summary_differs", "attempts");
         }
     }
+    if (!log.ok() && std::any_of(states.value().begin(), states.value().end(), [](const CellState& c) { return c.attempt > 0; }))
+        attempts.fail(0, 0, "attempts.event_unmatched", "events.log");  // no log to match the attempts with
     for (const auto& [cell, attempt] : starts)
         if (!closed.count({cell, attempt})) attempts.fail(cell, attempt, "attempts.event_unmatched", "events.log");
 
