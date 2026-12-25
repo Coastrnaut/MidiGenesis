@@ -16,7 +16,7 @@ Outcome: DONE. Both checks green in the targeted run.
 | FR-012 | one run folder per command | cli.factory_endcheck |
 | SC-001..SC-004 | clean block 4 of 4; each plant caught by its own check | both |
 
-Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): planted-1333-options-request-hash, -attempts-open, -attempts-missing, -summary-differs, -model-mismatch, -mock-in-real-arm, -hash-mismatch, -no-recorded-hash, -path-guard, -content-opened. Run: options-request-hash turned ac01 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); hash-mismatch, rewritten so it compiles under /WX, turned it red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); the other eight not run and may need the same compile check
+Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): all ten turned ac01 red, each with its own finding, and the clean tree is green. options-request-hash (group22-plants1-red.log) and hash-mismatch, rewritten so it compiles under /WX (group22-plants2-red.log); the other eight, one build per plant at commit 7ec1a30c10, log group22-plant-1333-<name>.log: attempts-missing, attempts-open, summary-differs (attempts check), model-mismatch, mock-in-real-arm (model_pin), no-recorded-hash (rewritten so it compiles under /WX: the unused withReply is kept in the condition), path-guard, content-opened (artifacts and the report's no-reply-bytes case). Green: group22-plant-none.log and group22-plants3-green.log (ac01 and cli.factory_endcheck pass).
 
 Acceptance (seven fields):
 ```

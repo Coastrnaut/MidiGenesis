@@ -13,7 +13,7 @@ Outcome: DONE (library level; no released command turns the hold on). Targeted r
 | FR-006 | RetryPolicy::holdNextAfterRateLimit defaults to false; loopback/scripted only | core.budget_*, core.r6_multikey_* (unchanged) |
 | SC-001 | 3 ceiling cases plus the tool-on-final-turn case | backlog.cap_0077.ac01_ceiling_verdict |
 | SC-002 | planted-1363-hidden-retry.patch, planted-1363-reservation-unchecked.patch | reservation-unchecked turned ac01 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); hidden-retry turned ac01 red and, as a resend in every budgeted send, also other budget users (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log) |
-| SC-003 | planted-1363-replay-after-429.patch, planted-1363-rollover-on-429.patch | rollover-on-429 (rewritten at the rollover test, key_ring.cpp send) turned ac02 red, with core.r6_multikey_rollover (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); replay-after-429 not run |
+| SC-003 | planted-1363-replay-after-429.patch, planted-1363-rollover-on-429.patch | rollover-on-429 (rewritten at the rollover test, key_ring.cpp send) turned ac02 red, with core.r6_multikey_rollover (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); replay-after-429 turned ac02 red (the loopback saw 3 requests, the 429 not returned to the caller; C:/GIT/MidiGenesis-tmp/spec-handover/group22-plant-1363-replay-after-429.log); clean tree green (group22-plants3-green.log) |
 
 Acceptance (seven fields):
 ```

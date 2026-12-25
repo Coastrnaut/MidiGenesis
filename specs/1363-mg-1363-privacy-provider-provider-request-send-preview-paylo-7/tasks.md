@@ -41,7 +41,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T013 Build `agent-ninja-release` through the build token and run the CTest regex above through the test token; all pass and each planted fault fails its check when enabled.
+- [X] T013 Build `agent-ninja-release` through the build token and run the CTest regex above through the test token; all pass and each planted fault fails its check when enabled.
 - [ ] T014 Confirm `git diff` touches no stored format, no src/gui and no metric registry; mg_core links no Qt.
 
 ## Dependencies
