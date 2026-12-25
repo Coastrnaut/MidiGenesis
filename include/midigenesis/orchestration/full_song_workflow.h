@@ -56,12 +56,13 @@ Composition studySkeleton(const Composition& reference);
 
 struct StudyWindow {
     std::string key;    // <track>@<from>-<to>
-    std::string track;  // track name in the reference
+    std::string track;  // track name in the reference; local use only (plan, records, batching), never sent (MG-4717)
     std::string role;   // role profile of the task kind
     TaskKind kind = TaskKind::Orchestration;
     int section = 0;    // section index
     int index = 0;      // window index within the track (even / odd batches)
     int fromBar = 1, toBar = 1;  // 1-based, inclusive
+    StableId trackId = 0;        // MG-4717: the reference track's stable id (0 = unknown)
 };
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
@@ -71,8 +72,9 @@ NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* c
 // From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
 // The canonical request text of a window (user turn); `repair` > 0 adds the attempt and the issue codes, and MG-3817 the lines
-// with the place of every issue when there are any.
-std::string windowRequestText(const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {},
+// with the place of every issue when there are any. MG-4717: `base` is the song the request is built from; the `track` field
+// is windowTrackWords(base, window) and the `task` field is built from those words, never from the window's name string.
+std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair = 0, const std::vector<std::string>& issues = {},
                               const std::vector<std::string>& issueLines = {});
 
 using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;

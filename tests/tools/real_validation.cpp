@@ -4482,9 +4482,9 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
         const auto ctx = genWindowContext(base, edit::canonicalEventHash(*base), w);
         for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
             const std::string st = stage;
-            const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
-                                     : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
-                                                      : orch::windowRequestText(w, 1, {"critique.finding"});
+            const std::string text = st == "draft"    ? orch::windowRequestText(*base, w, 0)
+                                     : st == "repair" ? orch::windowRequestText(*base, w, 1, {"ingest.json"})
+                                                      : orch::windowRequestText(*base, w, 1, {"critique.finding"});
             const auto tools = genArmTools(ctx, w, scope, gs.deniedFamilies);
             std::set<std::string> names;
             std::vector<const ai::ClientTool*> offer;
@@ -5180,7 +5180,7 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
     req.model = model;
     req.maxTokens = o.maxTokens;
     req.system = (study ? studyWindowSystemText(reference, *study, w) : windowSystemText(reference, w)) + systemSuffix;
-    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    req.turns = {{"user", orch::windowRequestText(skeleton, w), {}, {}}};
     if (o.variant == orch::WorkflowVariant::ToolUse) {
         const auto score = std::make_shared<const Composition>(skeleton);
         const orch::IngestScope scope = orch::windowScope(reference, w);
@@ -5235,8 +5235,8 @@ std::string longestRepairTurn(const Composition& reference, const orch::StudyWin
     }
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar});
-    return orch::windowRequestText(w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
+    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
+    return orch::windowRequestText(reference, w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
 }
 
 std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {

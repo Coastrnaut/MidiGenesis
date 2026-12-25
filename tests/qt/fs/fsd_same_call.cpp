@@ -17,6 +17,10 @@
 //   fullsong.repair_preserves_notes   repairPreservesNotes  MG-3818 the record lists what a repair did to the correct notes
 //   fullsong.record_tool_selections   recordToolSelections  MG-3819 generator notes, tool selections and own notes told apart
 //   backlog.cap_0056.ac02_accept_on_check_cli  acceptOnCheck  MG-1342 the draft the check accepted is the answer
+// MG-4717 (no raw track name in text sent to a model):
+//   fullsong.raw_name_planted       rawNamePlanted    US1 planted names, every attempt, three provider chains, outbound bytes
+//   fullsong.raw_name_formatter     rawNameFormatter  US1 the window's words, entry places, today's bytes for plain names
+//   fullsong.raw_name_private_mark  rawNamePrivate    US2 a marked song is refused before any send; the formatter never names it
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
@@ -25,6 +29,7 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 #include <mutex>
 #include <optional>
@@ -38,6 +43,9 @@
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
+#include "midigenesis/core/private_marks.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/window_answers.h"
 #include "midigenesis/workspace/store.h"
@@ -227,6 +235,9 @@ private slots:
     void repairPreservesNotes();
     void recordToolSelections();
     void acceptOnCheck();
+    void rawNamePlanted();
+    void rawNameFormatter();
+    void rawNamePrivate();
 };
 
 // US1 (FR-001, FR-002, FR-010; SC-001, SC-002): every draft gets exactly one validation call, in every arm.
@@ -517,6 +528,7 @@ void TestFsdSameCall::repairTurnLocation() {
     Composition named;
     named.tracks.resize(1);
     named.tracks[0].name = "Song for Greta";
+    named.tracks[0].id = 7;  // MG-4717: the window names its track by id
     named.sections.resize(1);
     named.sections[0].bars = 4;
     orch::NotePatch patch;
@@ -525,10 +537,11 @@ void TestFsdSameCall::repairTurnLocation() {
     draft["patch"] = orch::notePatchToJson(patch);
     orch::StudyWindow place = *late;
     place.track = "Song for Greta";
+    place.trackId = 7;
     const auto told = orch::formatRepairIssueLines(named, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
-                                                    {0, "Song for Greta", 1, 4});
+                                                    {0, "Song for Greta", 1, 4, 7});
     ai::StructuredRequest request;
-    request.turns = {{"user", orch::windowRequestText(place, 1, {"ingest.range", "ingest.track"}, told), {}, {}}};
+    request.turns = {{"user", orch::windowRequestText(named, place, 1, {"ingest.range", "ingest.track"}, told), {}, {}}};
     request.songTracks = ai::songTrackAliases(named);
     const std::string turn = "user: " + ai::sanitizeRequest(request, ai::PrivacyPolicy{}).turns.front().text;
     QVERIFY2(turn.find("Greta") == std::string::npos, qPrintable(QString::fromStdString(turn)));
@@ -1119,6 +1132,303 @@ void TestFsdSameCall::defaults() {
         QVERIFY(!res.contains("fsd"));
         QVERIFY(res["report"].isObject());
     }
+}
+
+// ---------------- MG-4717: no raw track name in text sent to a model ----------------
+namespace {
+// Every request the provider below the chain receives, as wire text: system, each turn's role and text, earlier tool-call
+// inputs, tool results and tool descriptions. songTracks, content and the other local fields are never sent.
+class CaptureProvider final : public ai::ModelProvider {
+public:
+    std::vector<std::string> sent;
+    std::string name() const override { return "capture"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        std::string bytes = "system: " + r.system + "\n";
+        for (const auto& t : r.turns) {
+            bytes += t.role + ": " + t.text + "\n";
+            for (const auto& c : t.toolCalls) bytes += "tool_call " + c.name + " " + c.input.dump() + "\n";
+            for (const auto& x : t.toolResults) bytes += "tool_result " + x.content + "\n";
+        }
+        for (const auto& d : r.tools) bytes += "tool " + d.name + ": " + d.description + "\n";
+        sent.push_back(std::move(bytes));
+        return ai::StructuredResponse{true, "{}"};
+    }
+};
+bool wordByte(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+std::string lowerText(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+// Whole-word, case-insensitive occurrences of `name` in `bytes`, raw and in its JSON-escaped form.
+int wholeWordCount(const std::string& bytes, const std::string& name) {
+    std::string escaped = Json(name).dump();
+    escaped = escaped.substr(1, escaped.size() - 2);
+    std::vector<std::string> forms{name};
+    if (escaped != name) forms.push_back(escaped);
+    const std::string hay = lowerText(bytes);
+    int n = 0;
+    for (const auto& form : forms) {
+        if (form.empty()) continue;
+        const std::string needle = lowerText(form);
+        for (std::size_t at = hay.find(needle); at != std::string::npos; at = hay.find(needle, at + 1)) {
+            const bool startOk = at == 0 || !wordByte(needle.front()) || !wordByte(hay[at - 1]);
+            const bool endOk = at + needle.size() >= hay.size() || !wordByte(needle.back()) || !wordByte(hay[at + needle.size()]);
+            if (startOk && endOk) ++n;
+        }
+    }
+    return n;
+}
+Track plantedTrack(const std::string& name, StableId id, TrackRole role) {
+    Track t;
+    t.name = name;
+    t.id = id;
+    t.role = role;
+    return t;
+}
+Composition plantedSong(std::vector<Track> tracks) {
+    Composition c;
+    c.tracks = std::move(tracks);
+    c.sections.resize(1);
+    c.sections[0].bars = 4;
+    return c;
+}
+orch::StudyWindow plantedWindow(const Track& t) {
+    orch::StudyWindow w;
+    w.track = t.name;
+    w.trackId = t.id;
+    w.kind = orch::TaskKind::Motif;
+    w.role = "melody";
+    w.fromBar = 1;
+    w.toBar = 4;
+    w.key = "planted@1-4";
+    return w;
+}
+// The user turn of each attempt of one window, as the route builds it: the first request, a repair after a draft that is not
+// JSON, a repair after a draft with issues (the draft names the window by its own name and a track the song does not have).
+std::vector<std::string> attemptTurns(const Composition& base, const orch::StudyWindow& w) {
+    const orch::WindowPlace place{w.section, w.track, w.fromBar, w.toBar, w.trackId};
+    orch::NotePatch patch;
+    patch.add = {{w.track, 200, 0, 480, 90}, {"no_such_track", 60, 0, 480, 90}};
+    Json draft = Json::object();
+    draft["patch"] = orch::notePatchToJson(patch);
+    const std::vector<orch::IngestIssue> issues = {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}};
+    return {orch::windowRequestText(base, w, 0),
+            orch::windowRequestText(base, w, 1, {"ingest.json"}, orch::formatRepairIssueLines(base, Json(), {}, place)),
+            orch::windowRequestText(base, w, 2, {"ingest.range", "ingest.track"}, orch::formatRepairIssueLines(base, draft, issues, place))};
+}
+enum class Chain { Withheld, Shared, None };
+// The bytes the provider receives for every attempt through one chain.
+std::vector<std::string> outbound(const Composition& base, const orch::StudyWindow& w, Chain chain) {
+    CaptureProvider capture;
+    ai::PrivacyPolicy policy;
+    policy.shareTrackNames = chain == Chain::Shared;
+    ai::PrivacyFilteredProvider filtered(capture, policy);
+    ai::ModelProvider& below = chain == Chain::None ? static_cast<ai::ModelProvider&>(capture) : filtered;
+    ai::SongScopedProvider scoped(below, base, [] { return PrivateMarks{}; });
+    for (const auto& turn : attemptTurns(base, w)) {
+        ai::StructuredRequest r;
+        r.model = "mock-model";
+        r.system = "Write the window.";
+        r.turns = {{"user", turn, {}, {}}};
+        (void)scoped.send(r);
+    }
+    return capture.sent;
+}
+}  // namespace
+
+// US1 (FR-001..FR-004, FR-007; SC-001, SC-003): planted names never reach a model, in any attempt, through any chain.
+void TestFsdSameCall::rawNamePlanted() {
+    struct Plant {
+        const char* what;
+        Composition reference, base;
+        std::size_t window;               // index of the window's track in the reference
+        std::string words, task;          // the model-facing track words and the sent task
+        std::vector<std::string> never;   // in no chain
+        std::vector<std::string> withheld;  // also not in the withheld chain
+    };
+    const std::string control = std::string("Line\nTwo") + '\x07' + "Bell";
+    std::vector<Plant> plants;
+    {
+        const Composition song = plantedSong({plantedTrack("Velvet", 11, TrackRole::Lead), plantedTrack("Velvet", 12, TrackRole::Bass)});
+        plants.push_back({"duplicate", song, song, 1, "track at position 1 (counted from 0)", "track1@1-4", {"Velvet"}, {}});
+    }
+    {
+        const Composition ref = plantedSong({plantedTrack("Harbour", 21, TrackRole::Lead), plantedTrack("Line", 22, TrackRole::Bass)});
+        Composition renamed = ref;
+        renamed.tracks[0].name = "Quay";
+        plants.push_back({"renamed", ref, renamed, 0, "Quay", "quay@1-4", {"Harbour"}, {"Quay"}});
+        Composition gone = ref;
+        gone.tracks[0] = plantedTrack("Quay", 23, TrackRole::Lead);
+        plants.push_back({"renamed, id gone", ref, gone, 0, "the window's track", "track@1-4", {"Harbour", "Quay"}, {}});
+    }
+    {
+        const Composition song = plantedSong({plantedTrack("Jo", 31, TrackRole::Lead), plantedTrack("Bassline", 32, TrackRole::Bass)});
+        plants.push_back({"two characters", song, song, 0, "track at position 0 (counted from 0)", "track0@1-4", {"Jo"}, {}});
+    }
+    {
+        const Composition song = plantedSong({plantedTrack(control, 41, TrackRole::Lead), plantedTrack("Bassline", 42, TrackRole::Bass)});
+        const std::string sent = ai::SentTrackNames(song).at(0);
+        QVERIFY(sent.find('\n') == std::string::npos && sent != control);
+        std::string key;
+        for (char c : sent) key.push_back(std::isalnum(static_cast<unsigned char>(c)) ? static_cast<char>(std::tolower(static_cast<unsigned char>(c))) : '_');
+        plants.push_back({"control characters", song, song, 0, sent, key + "@1-4", {control, "Line\nTwo"}, {}});
+    }
+    const QString logDir = qEnvironmentVariable("MG4717_OUTBOUND_DIR");
+    for (const auto& p : plants) {
+        const orch::StudyWindow w = plantedWindow(p.reference.tracks[p.window]);
+        for (const Chain chain : {Chain::Withheld, Chain::Shared, Chain::None}) {
+            const auto sent = outbound(p.base, w, chain);
+            const QString what = QString("%1, chain %2").arg(p.what).arg(static_cast<int>(chain));
+            QVERIFY2(sent.size() == 3, qPrintable(what));
+            for (std::size_t a = 0; a < sent.size(); ++a) {
+                const QString at = what + QString(", attempt %1: ").arg(a) + QString::fromStdString(sent[a]);
+                for (const auto& name : p.never) QVERIFY2(wholeWordCount(sent[a], name) == 0, qPrintable(at));
+                if (chain == Chain::Withheld)
+                    for (const auto& name : p.withheld) QVERIFY2(wholeWordCount(sent[a], name) == 0, qPrintable(at));
+                if (chain == Chain::Withheld) continue;  // the alias stands in for the words; the fields are checked below
+                const auto turn = Json::parse(sent[a].substr(sent[a].find("user: ") + 6, sent[a].find('\n', sent[a].find("user: ")) - sent[a].find("user: ") - 6));
+                QVERIFY2(turn.ok(), qPrintable(at));
+                QVERIFY2(turn.value()["track"].asString() == p.words, qPrintable(at));
+                QVERIFY2(turn.value()["task"].asString() == p.task, qPrintable(at));
+                for (const auto& line : turn.value()["issue_lines"].asArray())
+                    QVERIFY2(line.asString().find("track " + p.words + "; counted from 1") != std::string::npos, qPrintable(at));
+                for (const auto& issue : turn.value()["issues"].asArray()) QVERIFY2(issue.asString().rfind("ingest.", 0) == 0, qPrintable(at));
+            }
+            if (!logDir.isEmpty()) {
+                QDir().mkpath(logDir);
+                QFile f(QDir(logDir).filePath(QString("%1-chain%2.txt").arg(QString(p.what).replace(' ', '_').replace(',', "")).arg(static_cast<int>(chain))));
+                if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                    for (const auto& b : sent) f.write(QByteArray::fromStdString(b + "\n----\n"));
+            }
+        }
+    }
+}
+
+// US1 (FR-001, FR-002, FR-005; SC-003): the window's words, the entry places, and today's bytes for unique plain names.
+void TestFsdSameCall::rawNameFormatter() {
+    const Composition dup = plantedSong({plantedTrack("Velvet", 11, TrackRole::Lead), plantedTrack("Velvet", 12, TrackRole::Bass)});
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(dup, {0, "Velvet", 1, 4, 12})), QString("track at position 1 (counted from 0)"));
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(dup, {0, "Velvet", 1, 4, 99})), QString("the window's track"));
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(dup, {0, "Velvet", 1, 4, 0})), QString("the window's track"));
+    const Composition jo = plantedSong({plantedTrack("Jo", 31, TrackRole::Lead), plantedTrack("Bassline", 32, TrackRole::Bass)});
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(jo, {0, "Jo", 1, 4, 31})), QString("track at position 0 (counted from 0)"));
+    // the name string is never the fallback, also when it names another track of the song
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(jo, {0, "Bassline", 1, 4, 31})), QString("track at position 0 (counted from 0)"));
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(jo, {0, "Jo", 1, 4, 32})), QString("Bassline"));
+    // an entry naming a track whose sent name is under 3 characters leaves the name out and carries the window's place
+    orch::NotePatch patch;
+    patch.add = {{"Jo", 200, 0, 480, 90}};
+    Json draft = Json::object();
+    draft["patch"] = orch::notePatchToJson(patch);
+    const auto joLines = orch::formatRepairIssueLines(jo, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}}, {0, "Jo", 1, 4, 31});
+    QCOMPARE(joLines.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(joLines[0]),
+             QString("ingest.range [path] m (counted from 0: added note 0, section 0; counted from 1: bar 1, beat 1; the window: counted from 0: "
+                     "section 0; track track at position 0 (counted from 0); counted from 1: bar 1, beat 1 to the end of bar 4)"));
+    QCOMPARE(wholeWordCount(joLines[0], "Jo"), 0);
+    QCOMPARE(QString::fromStdString(orch::issuePosition(jo, draft, {"ingest.range", "/patch/add/0/pitch", "m"})),
+             QString("counted from 0: added note 0, section 0; counted from 1: bar 1, beat 1"));
+
+    // SC-003: a unique plain name of 3+ characters and no marks gives today's bytes
+    const Composition plain = plantedSong({plantedTrack("Piano", 1, TrackRole::Piano), plantedTrack("Bass", 2, TrackRole::Bass)});
+    orch::NotePatch pianoPatch;
+    pianoPatch.add = {{"Piano", 200, 0, 480, 90}, {"no_such_track", 60, 0, 480, 90}};
+    Json pianoDraft = Json::object();
+    pianoDraft["patch"] = orch::notePatchToJson(pianoPatch);
+    const std::string place = "the window: counted from 0: section 0; track Piano; counted from 1: bar 1, beat 1 to the end of bar 4";
+    const auto lines = orch::formatRepairIssueLines(plain, pianoDraft, {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.track", "/patch/add/1/track", "m"}},
+                                                    {0, "Piano", 1, 4, 1});
+    QCOMPARE(lines.size(), std::size_t(2));
+    QCOMPARE(QString::fromStdString(lines[0]),
+             QString::fromStdString("ingest.range [path] m (counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 1; " + place + ")"));
+    QCOMPARE(QString::fromStdString(lines[1]),
+             QString::fromStdString("ingest.track [path] m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
+    QCOMPARE(QString::fromStdString(orch::formatRepairIssueLines(plain, Json(), {}, {0, "Piano", 1, 4, 1}).front()),
+             QString::fromStdString("ingest.json: the draft is not valid JSON (" + place + ")"));
+    // the request turn: the bytes of the text before MG-4717 (task from the window's key, track the song's own name)
+    orch::StudyWindow w = plantedWindow(plain.tracks[0]);
+    w.key = "piano@1-4";
+    w.role = "harmony";
+    for (int repair : {0, 1}) {
+        Json before = Json::object();
+        before["task"] = w.key;
+        before["track"] = w.track;
+        before["role"] = w.role;
+        before["section"] = w.section;
+        before["from_bar"] = w.fromBar;
+        before["to_bar"] = w.toBar;
+        before["instruction"] = "Return one mg.role.result/1 document adding this track's notes for these bars only.";
+        if (repair) {
+            before["repair"] = repair;
+            Json is = Json::array();
+            is.push(Json("ingest.range"));
+            before["issues"] = is;
+            Json ls = Json::array();
+            for (const auto& l : lines) ls.push(Json(l));
+            before["issue_lines"] = ls;
+        }
+        const std::string now = repair ? orch::windowRequestText(plain, w, 1, {"ingest.range"}, lines) : orch::windowRequestText(plain, w);
+        QCOMPARE(QString::fromStdString(now), QString::fromStdString(before.dump()));
+    }
+}
+
+// US2 (FR-005; SC-001, SC-002): a song with a private mark is refused before any send on the route; called directly, the
+// formatter never writes the name of a track with a private part, unique or not.
+void TestFsdSameCall::rawNamePrivate() {
+    // the route
+    ws::MemoryWorkspaceStore store;
+    auto service = ws::WorkspaceService::create(store, "study").take();
+    Composition marked = plantedSong({plantedTrack("Secret Choir", 5, TrackRole::Pad), plantedTrack("Piano", 6, TrackRole::Piano)});
+    ws::ChangeRequest change{"main", service.snapshot("main").value().token.str(), ws::envelopeFromScore(marked).value(), ws::ChangeKind::ManualEdit, "song", "song", {}};
+    QVERIFY(service.commit(change, ws::Actor::user()).ok());
+    PrivateMark mark;
+    mark.id = "pm1";
+    mark.kind = PrivateMarkKind::Track;
+    mark.tracks = {5};
+    mark.at = "2026-12-25T06:00:00Z";
+    ws::PrivateMarksChange add;
+    add.branch = "main";
+    add.add = mark;
+    QVERIFY(service.changePrivateMarks(add, ws::Actor::user()).ok());
+    int built = 0;
+    orch::FullSongOptions o;
+    o.variant = orch::WorkflowVariant::PlanOnly;
+    o.critiqueRounds = 0;
+    o.workers = 1;
+    o.repairTurnLocation = true;
+    o.providers = [&built]() -> std::unique_ptr<ai::ModelProvider> {
+        ++built;
+        return std::make_unique<CaptureProvider>();
+    };
+    const auto refused = orch::runFullSongWorkflow(service, o);
+    QVERIFY(!refused.ok());
+    QCOMPARE(built, 0);  // no provider was made, so nothing was sent
+
+    // the formatter, called directly
+    Composition song = plantedSong({plantedTrack("Secret Choir", 5, TrackRole::Pad), plantedTrack("Piano", 6, TrackRole::Piano)});
+    QVERIFY(setPrivateMarks(song, {mark}).ok());
+    orch::NotePatch patch;
+    patch.add = {{"Secret Choir", 200, 0, 480, 90}, {"Piano", 300, 0, 480, 90}};
+    Json draft = Json::object();
+    draft["patch"] = orch::notePatchToJson(patch);
+    const std::vector<orch::IngestIssue> issues = {{"ingest.range", "/patch/add/0/pitch", "m"}, {"ingest.range", "/patch/add/1/pitch", "m"}};
+    Composition twice = song;
+    twice.tracks.push_back(plantedTrack("Secret Choir", 7, TrackRole::Lead));
+    for (const Composition* s : {&song, &twice}) {
+        std::vector<std::string> lines = orch::formatRepairIssueLines(*s, draft, issues, {0, "Secret Choir", 1, 4, 5});
+        for (const auto& l : orch::formatRepairIssueLines(*s, Json(), {}, {0, "Secret Choir", 1, 4, 5})) lines.push_back(l);
+        lines.push_back(orch::windowRequestText(*s, plantedWindow(s->tracks[0]), 1, {"ingest.range"}, lines));
+        for (const auto& l : lines) {
+            QVERIFY2(wholeWordCount(l, "Secret Choir") == 0, qPrintable(QString::fromStdString(l)));
+            QVERIFY2(l.find("track at position 0 (counted from 0)") != std::string::npos, qPrintable(QString::fromStdString(l)));
+        }
+    }
+    // marks that can't be read count as private
+    Composition unreadable = plantedSong({plantedTrack("Secret Choir", 5, TrackRole::Pad)});
+    unreadable.metadata[kPrivateMarksKey] = "not a list";
+    QCOMPARE(QString::fromStdString(orch::windowTrackWords(unreadable, {0, "Secret Choir", 1, 4, 5})), QString("track at position 0 (counted from 0)"));
 }
 
 MG_QTEST_GUILESS_MAIN(fsd_same_call, TestFsdSameCall)

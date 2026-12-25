@@ -570,10 +570,11 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3820: the position of each issue in that text; MG-3817, MG-3818, MG-3819: the repair turn and what the record says about
-    # the answers (same program)
+    # the answers; MG-4717: no raw track name in text sent to a model (same program)
     foreach(_fsp IN ITEMS issue_text_positions:positions issue_text_positions_limits:positionLimits issue_text_hash:textHash
                           repair_turn_location:repairTurnLocation repair_preserves_notes:repairPreservesNotes
-                          record_tool_selections:recordToolSelections)
+                          record_tool_selections:recordToolSelections
+                          raw_name_planted:rawNamePlanted raw_name_formatter:rawNameFormatter raw_name_private_mark:rawNamePrivate)
         string(REPLACE ":" ";" _fsp_pair "${_fsp}")
         list(GET _fsp_pair 0 _fsp_name)
         list(GET _fsp_pair 1 _fsp_slot)

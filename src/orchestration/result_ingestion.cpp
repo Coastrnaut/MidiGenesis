@@ -327,11 +327,15 @@ std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, 
     return lines;
 }
 
-std::vector<std::string> formatRepairIssueLines(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues, const WindowPlace& window) {
-    const ai::SentTrackNames names(song);
+std::string windowTrackWords(const Composition& base, const WindowPlace& window) {
+    const ai::SentTrackNames names(base);
     const auto track = names.tracksNamed(window.track);
+    return track.size() == 1 ? names.at(track.front()) : window.track;
+}
+
+std::vector<std::string> formatRepairIssueLines(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues, const WindowPlace& window) {
     const std::string place = "the window: counted from 0: section " + std::to_string(window.section) + "; track " +
-                              (track.size() == 1 ? names.at(track.front()) : window.track) + "; counted from 1: bar " + std::to_string(window.fromBar) +
+                              windowTrackWords(song, window) + "; counted from 1: bar " + std::to_string(window.fromBar) +
                               ", beat 1 to the end of bar " + std::to_string(window.toBar);
     if (issues.empty()) return {formatUnparsableDraftLine() + " (" + place + ")"};
     std::vector<std::string> lines;

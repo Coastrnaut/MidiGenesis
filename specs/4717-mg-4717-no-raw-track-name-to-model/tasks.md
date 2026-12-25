@@ -51,8 +51,8 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 **Goal**: FR-011, SC-005 (plan Design 7: policy-first safe form, only for cut names; no word-boundary cut).
 **Independent test**: planted 70-byte names through `SongScopedProvider` + `PrivacyFilteredProvider`, outbound bytes captured.
 
-- [ ] T020 [US4] Test first: in tests/core/ai/privacy/shared_name_cut_check.cpp (privacy area, beside payload_guard_check; CTest `core.mg4717_shared_name_cut`), sharing on: (a) a 70-byte
-  track name with "Rosalind" starting at byte 60, personal terms {"Rosalind"}; (b) a listed secret across byte 64; send a request
+- [ ] T020 [US4] Test first: in tests/ai/privacy/mg4717_shared_name_cut_check.cpp (privacy area, beside payload_guard_check; registered in tests/core/CMakeLists.txt; CTest `core.mg4717_shared_name_cut`), sharing on: (a) a 70-byte
+  track name with "Rosalind" starting at byte 60, and one starting at byte 56 (implement finding: the numbered cut of MG-3551 is at 64 bytes less the " #<id>" ending, 61 for " #7", so a term at byte 60 leaves 1 letter and only the byte-56 plant leaves "Rosal"), personal terms {"Rosalind"}; (b) a listed secret across byte 64; send a request
   naming the default sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert 0
   fragments (whole words, case-insensitive, that are prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
   and JSON-escaped; a reply naming the safe form maps back to the song's name (1 of 1); (c) a name of at most 64 bytes and (d) a

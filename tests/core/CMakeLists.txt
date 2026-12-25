@@ -1942,6 +1942,12 @@ mg_apply_flags(payload_guard_check)
 add_test(NAME backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i COMMAND mg_core_tests payload_guard_check brief)
 set_tests_properties(backlog.cap_0078.ac04_redact_personal_term_brief_keeping_i PROPERTIES
                      PASS_REGULAR_EXPRESSION "payload_guard_check: OK \\(brief\\)" TIMEOUT 300)
+# MG-4717 (FR-011): with track names shared, a cut sent name is cut only after the person's policy; no fragment is sent.
+mg_test_program(mg_core_tests mg4717_shared_name_cut_check ai/privacy/mg4717_shared_name_cut_check.cpp)
+target_link_libraries(mg4717_shared_name_cut_check PRIVATE mg_core)
+mg_apply_flags(mg4717_shared_name_cut_check)
+add_test(NAME core.mg4717_shared_name_cut COMMAND mg_core_tests mg4717_shared_name_cut_check)
+set_tests_properties(core.mg4717_shared_name_cut PROPERTIES PASS_REGULAR_EXPRESSION "mg4717_shared_name_cut_check: OK" TIMEOUT 120)
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
 
