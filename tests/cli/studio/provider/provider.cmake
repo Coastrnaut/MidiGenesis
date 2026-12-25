@@ -68,6 +68,13 @@ mg_apply_flags(budget_uncertainty_check)
 add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check)
 set_tests_properties(cli.r8_256_budget_uncertainty PROPERTIES PASS_REGULAR_EXPRESSION "budget_uncertainty_check: OK" TIMEOUT 300)
 
+# MG-1375 (CAP-0089 AC-3): budget overruns reads the estimate overruns of a session (reads only, sends nothing).
+mg_test_program(mg_core_tests budget_overruns_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_overruns/budget_overruns_check.cpp")
+target_link_libraries(budget_overruns_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(budget_overruns_check)
+add_test(NAME cli.cap_0089_budget_overruns COMMAND mg_core_tests budget_overruns_check)
+set_tests_properties(cli.cap_0089_budget_overruns PROPERTIES PASS_REGULAR_EXPRESSION "budget_overruns_check: OK" TIMEOUT 300)
+
 # MG-2725: budget verify checks uncertain calls against stored proof and holds the rest (sends nothing).
 mg_test_program(mg_core_tests budget_verify_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_verify/budget_verify_check.cpp")
 target_link_libraries(budget_verify_check PRIVATE mg_studio_cli mg_core)
