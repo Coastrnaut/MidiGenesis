@@ -62,6 +62,22 @@ the implementing agent's review before /speckit-analyze (CLAUDE.md, lesson 2026-
 - [x] CHK030 - Is the way back from an answer that names the safe form required? [Coverage, Spec §FR-011]
 - [x] CHK031 - Is the unchanged-bytes case (short names, no listed terms) required? [Consistency, Spec §FR-011, §SC-003]
 
+## Revision after outside judge J4717 (2026-12-25; open for research's re-check)
+
+- [ ] CHK032 - Is the sent `task` field required never to be built from a name, with its exact form (`track<i>@<from>-<to>`, `track@<from>-<to>`) and pattern stated? [Completeness, Spec §FR-003, Clarifications J4717]
+- [ ] CHK033 - Is it explicit that the internal window key stays unchanged and is never sent, and is SC-003 consistent with the changed `task` field? [Consistency, Spec §FR-003, §SC-003]
+- [ ] CHK034 - Is "no raw name or fragment" defined so that a word joined with `_` counts (word boundary = any character that is not a letter or digit), with a substring search in name-derived fields? [Measurability, Spec §FR-007, §SC-005]
+- [ ] CHK035 - Is the FR-011 trigger defined as every numbered (cut) sent name, including 59-64-byte names that are not plain? [Clarity, Spec §FR-011, Edge Cases]
+- [ ] CHK036 - Is each plant required to fail with the fix removed, and are the plants that would pass without it (chain a duplicates, a unique control-character name, a doubled private name) replaced or limited to the chains where they discriminate? [Acceptance Criteria, Spec §US1, §US2, §SC-001]
+- [ ] CHK037 - Is the way planted names reach the route stated (the route's own builders and provider chain on planted base snapshots; the real-route tests for SC-003 and the id match)? [Completeness, Spec Clarifications J4717]
+- [ ] CHK038 - Is the renamed-track case split by whether the window's id is still in the base snapshot, with the outcome per chain? [Consistency, Spec §US1 AS2, AS2b, contracts/window-place.md]
+- [ ] CHK039 - Is the requirement for a unique private-marked track with a draft entry naming it stated (FR-005 "also when that name is unique")? [Coverage, Spec §US2]
+- [ ] CHK040 - Is the rule that a track id of 0 means "unknown", and that test songs and the canonical song use nonzero ids, stated with the effect on the text hash? [Clarity, Spec Edge Cases, Plan Design 5]
+- [ ] CHK041 - Is the consent preview required to show the bytes that are sent (the safe form), with what happens when a preview is built without the song tracks? [Completeness, Spec §FR-011]
+- [ ] CHK042 - Is the effect of the changed bytes on recorded plan approvals (decision 201) stated as the intended safe direction? [Assumption, Spec Assumptions]
+- [ ] CHK043 - Are the plan-feedback turn, the caller's draft validator, the window tool results and the raw lane names of chart repair each an audit row with one decision from the closed list? [Coverage, Spec §FR-006, research.md R5 rows 15, 17a-17d]
+- [ ] CHK044 - Is the limit of FR-004 ("safe on its own") for the window tool results stated rather than implied? [Clarity, Spec §FR-004]
+
 ## Notes
 
 - /speckit-implement reads checklist state but does not modify markers.
@@ -73,3 +89,4 @@ the implementing agent's review before /speckit-analyze (CLAUDE.md, lesson 2026-
   MG-179/611 and MG-3817 for CHK026; FR-011 (policy first, today's cut kept, collision rule, 200-byte cut of other names as
   audit row 16) for CHK028, CHK031; US4 and SC-005 define a fragment as a whole word for CHK029. Plan: Testing names the three
   provider chains and the evidence logs in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/.
+- J4717 revision (2026-12-25): CHK002, 007, 011, 015, 016, 018, 028 and 029 reopened, and CHK032-CHK044 added open; all are left for research's re-check against the revised spec (judge report C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md).
