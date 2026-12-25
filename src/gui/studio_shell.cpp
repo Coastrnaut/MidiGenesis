@@ -1452,9 +1452,17 @@ void StudioShell::consolidateDocks() {
                     }),
                "run_policy", tr("Run policy"));
         addTab(host(tr("the run controls"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, composerService](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-4749: the buttons reach the composer's run. Once another song is open, `s` is of the song before.
+                        auto here = std::make_shared<bool>(true);
+                        const auto same = [this, song = &s.song] { return w_->document()->workspaceService() == song; };
+                        connect(w_->document(), &StudioDocument::projectOpened, b, [here, same, b] {
+                            *here = *here && same();
+                            if (!*here) b->refresh();
+                        });
+                        b->setRun(composerService, [here, same] { return *here && same(); });
                         // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
                         b->setResumeItemsSource([&s](const ws::SessionId& sid) {
                             auto view = s.sessions.load(sid);

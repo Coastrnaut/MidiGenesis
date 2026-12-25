@@ -43,6 +43,8 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/role_model_change.h"  // MG-4558
+#include "midigenesis/orchestration/run_send_gate.h"      // MG-4749
+#include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durability.h"
@@ -155,7 +157,8 @@ std::string newRunId(const std::string& previous) {
 // Cancel and close come from the GUI thread.
 class RunProviderGate : public ai::ModelProvider {
 public:
-    explicit RunProviderGate(std::shared_ptr<ai::ModelProvider> inner) : inner_(std::move(inner)) {}
+    // MG-4749: `gate` decides about each request (paused: it waits; stopped or a stored stop: nothing is sent).
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate) : inner_(std::move(inner)), gate_(std::move(gate)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -163,46 +166,30 @@ public:
         return inner_->refusalBeforeSend(req);
     }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        {
-            std::lock_guard lock(m_);
-            if (stopped_)
-                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
-                                                                 "the session was cancelled before request; nothing was sent"));
-            ++inFlight_;
-        }
-        ai::StructuredResponse r = inner_->send(req);
-        std::lock_guard lock(m_);
-        --inFlight_;
+        if (!gate_->beginSend().ok())
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
+                                                             "the session was cancelled before request; nothing was sent"));
+        ai::StructuredRequest asked = req;
+        asked.mayStillSend = [gate = gate_] { return gate->sendAgain().ok(); };
+        ai::StructuredResponse r = inner_->send(asked);
         // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
-        const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (stopped_ && r.failure.code == "net.uncertain_delivery");
+        const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (gate_->stopped() && r.failure.code == "net.uncertain_delivery");
         if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
+        gate_->endSend();
         return r;
     }
     void cancel() override {
-        bool forward = false;
-        {
-            std::lock_guard lock(m_);
-            stopped_ = true;
-            forward = inFlight_ > 0;
-        }
-        if (forward) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
+        gate_->stop();
+        if (gate_->inFlight()) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
     }
     void resetCancel() override { inner_->resetCancel(); }
-    bool stoppedInFlight() const {
-        std::lock_guard lock(m_);
-        return stoppedInFlight_;
-    }
-    bool inFlight() const {
-        std::lock_guard lock(m_);
-        return inFlight_ > 0;
-    }
+    bool stoppedInFlight() const { return stoppedInFlight_; }
+    bool inFlight() const { return gate_->inFlight(); }
 
 private:
     std::shared_ptr<ai::ModelProvider> inner_;
-    mutable std::mutex m_;
-    int inFlight_ = 0;
-    bool stopped_ = false;
-    bool stoppedInFlight_ = false;
+    std::shared_ptr<orch::RunSendGate> gate_;
+    std::atomic<bool> stoppedInFlight_{false};
 };
 
 // MG-4044: the open song for the run. The window's thread puts it here, the run's thread reads it.
@@ -253,6 +240,14 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     });
     connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
+    // MG-4749: the run belongs to the song before; its next answers could be kept nowhere, so nothing more is sent.
+    connect(doc_, &StudioDocument::projectOpened, this, [this] {
+        if (!isRunning()) return;
+        otherSongOpened_ = true;
+        cancel();
+        setStatus(tr("Another song was opened, so the run was stopped. ") + status_);
+        emit updated();
+    });
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
@@ -266,6 +261,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
 
 ComposerSessionService::~ComposerSessionService() {
     closing_ = true;  // MG-4103: a run waiting for its answer to be stored stops instead of waiting for this thread
+    if (sendGate_) sendGate_->stop();  // MG-4749: a paused run ends too
     if (coordinator_) coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: closing stops the provider request in flight instead of waiting for it
     watcher_->waitForFinished();
@@ -295,6 +291,7 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
         return false;
     }
     offer_.reset();
+    durableSession_.reset();  // MG-4749: this run is not the AI song's before it
     auto seed = compilePlan(QString::fromUtf8(kSessionSeedPlan), gen::PadBassGuard{doc_->newSongGuard(), {}}, doc_->comp());
     if (!seed.project) {
         if (seed.lockInTheWay) offer_ = planOfTheSong();
@@ -373,6 +370,7 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
         emit updated();
         return false;
     }
+    durableSession_.reset();  // MG-4749
     return startFromPlanText(text, p);
 }
 
@@ -496,7 +494,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_);  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
@@ -624,6 +622,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
     setStatus(tr("Starting offline."));
+    openSendGate();
+    cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
     chooseProvider(cfg);
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
@@ -737,7 +737,7 @@ void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
     showSongToRun();
     arrivedUnsaved_ = unsavedAnswers();  // MG-4399: a run that goes on after a decision keeps only what still waits unsaved
-    setStatus(tr("Running (%1)...").arg(providerMode_));
+    showRunning();
     if (coordinator_->usage().providerCalls == 0)  // MG-4558: shown at Start, before the run's first request
         for (const auto& line : modelChanges_) setStatus(status_ + QLatin1Char('\n') + q(line));
     orch::Coordinator* c = coordinator_.get();
@@ -751,8 +751,73 @@ void ComposerSessionService::runAsync() {
     emit updated();
 }
 
+// MG-4749: the gate reads the session's stored status in the song this run started in, on the run's own thread (SQLite
+// connections belong to one thread).
+void ComposerSessionService::openSendGate() {
+    otherSongOpened_ = showsPause_ = false;
+    runSession_ = doc_->workspaceService() ? durableSession_ : std::nullopt;
+    orch::RunSendGate::StatusReader stored;
+    if (runSession_)
+        stored = [open = doc_->readStoreFactory(), session = *runSession_]() -> Status {
+            if (!open) return Status::fail("ws.store.unavailable", "the song file is not open");
+            auto store = open();
+            if (!store.ok()) return store.error();
+            return orch::storedRunStatus(*store.value(), session);
+        };
+    sendGate_ = std::make_shared<orch::RunSendGate>(
+        std::move(stored),
+        [this] {
+            QMetaObject::invokeMethod(this, [this] {
+                if (isRunning() && !sendGate_->stopped() && (isPaused() || showsPause_)) showRunning();
+                emit updated();
+            }, Qt::QueuedConnection);
+        },
+        [this] { coordinator_->cancel(); });  // the run's thread: the coordinator outlives the run
+}
+
+bool ComposerSessionService::runGoing() const {
+    return isRunning() || (coordinator_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval);
+}
+
+bool ComposerSessionService::isPaused() const { return sendGate_ && runGoing() && sendGate_->paused(); }
+bool ComposerSessionService::requestInFlight() const { return sendGate_ && sendGate_->inFlight(); }
+
+QString ComposerSessionService::runName() const {
+    return runSession_ ? tr("run %1 of session %2").arg(q(runId_), q(runSession_->str())) : tr("run %1 of the Session tab").arg(q(runId_));
+}
+
+void ComposerSessionService::showRunning() {
+    if (isPaused()) return showPause();
+    showsPause_ = false;
+    setStatus(tr("Running (%1)...").arg(providerMode_));
+}
+
+void ComposerSessionService::showPause() {
+    showsPause_ = true;
+    setStatus(requestInFlight() ? tr("Pausing: the request already sent finishes and its answer is kept; no new request starts.")
+                                : tr("Paused: nothing more is sent until you choose Resume in Run controls."));
+}
+
+bool ComposerSessionService::pause() {
+    if (!runGoing() || sendGate_->stopped()) return false;
+    sendGate_->pause();
+    showPause();
+    emit updated();
+    return true;
+}
+
+bool ComposerSessionService::resumePaused() {
+    if (!isPaused() || sendGate_->stopped()) return false;
+    sendGate_->resume();
+    showRunning();
+    if (!isRunning()) setStatus(tr("The lead composer's plan is staged: approve or reject it to continue."));
+    emit updated();
+    return true;
+}
+
 void ComposerSessionService::cancel() {
     if (!coordinator_) return;
+    if (sendGate_) sendGate_->stop();  // MG-4749: first, so a paused run wakes up and ends
     coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: the provider request in flight is cancelled too (once)
     if (!isRunning()) {
@@ -1017,7 +1082,14 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Cancelled: {
             int waiting = 0;  // MG-4399: what arrived before the stop
             for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
-            setStatus((runGate_ && runGate_->stoppedInFlight()
+            QString cause;
+            if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt)  // MG-4749: the stored status ended the run
+                cause = (why->code == "orch.cancel.cancelled" || why->code == "orch.session.closed"
+                             ? tr("The saved session of this run was cancelled or closed, so nothing more was sent. ")
+                         : why->code == "orch.session.interrupted"
+                             ? tr("The saved session of this run was interrupted, so nothing more was sent. ")
+                             : tr("The saved session of this run could not be read (%1), so nothing more was sent. ").arg(q(why->code)));
+            setStatus(cause + (runGate_ && runGate_->stoppedInFlight()
                            ? tr("Cancelled: no further role runs. The request in flight was stopped: its outcome is unknown, it may be "
                                 "charged, and it is not resent.")
                            : tr("Cancelled: no further role runs.")) +
@@ -1510,12 +1582,12 @@ void ComposerSessionService::loadResumeRecord() {
 void ComposerSessionService::settleResumeRecord() {
     if (!resume_ || resume_->run != runId_ || resume_->state == "done") return;
     auto* svc = doc_->workspaceService();
-    if (!svc) return;
+    if (!svc || otherSongOpened_) return;  // MG-4749: the record belongs to the song before
     auto open = orch::openRunLoops(svc->store(), runId_);
     const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
     resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
     saveResumeRecord();
-    if (resume_->state == "interrupted")
+    if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again)."));
 }
 
@@ -1534,6 +1606,15 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     if (isRunning()) {
         i.reason = tr("a session is running");
         return i;
+    }
+    if (auto* song = doc_->workspaceService()) {  // MG-4749: a run that the person cancelled is never offered again
+        const Status st = orch::storedRunStatus(song->store(), ws::SessionId::parse(resume_->session).value());
+        if (!st.ok() && !orch::runMayWait(st.error()) && st.error().code != "orch.session.interrupted") {
+            i.reason = st.error().code == "orch.cancel.cancelled" ? tr("the run was cancelled")
+                       : st.error().code == "orch.session.closed" ? tr("the run's session is closed")
+                                                                  : tr("the run's session cannot be read (%1)").arg(q(st.error().code));
+            return i;
+        }
     }
     if (resume_->plan.empty() || resume_->origin != "plan") {
         i.reason = tr("the run's plan was not kept");
@@ -1597,6 +1678,14 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     auto& project = compiled.project;
     if (!project) return refuse(compiled.refusal(tr("Not resumed: %1"), tr("Not resumed: %1.")));
     const ResumeRecord rec = *resume_;
+    // MG-4749: the person resumes, so the stored pause (or interruption) is lifted first; without that nothing may be sent.
+    if (const auto sid = ws::SessionId::parse(rec.session).value(); !orch::storedRunStatus(svc->store(), sid).ok()) {
+        orch::SessionService sessions(svc->store());
+        ws::RequestJournal journal(svc->store());
+        orch::SessionControls controls(*svc, sessions, journal);
+        if (const auto lifted = controls.resume(sid, orch::TaskActor::user()); !lifted.ok())
+            return refuse(tr("Not resumed: %1 (%2)").arg(q(lifted.error().message), q(lifted.error().code)));
+    }
     params_ = rec.params;
     origin_ = QStringLiteral("plan");
     planText_ = q(rec.plan);

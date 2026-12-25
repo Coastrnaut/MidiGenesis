@@ -41,7 +41,7 @@ public:
     void resume();
     void stop();  // final
 
-    bool paused() const;
+    bool paused() const;  // by the person here, or the run waits because the stored session is paused
     bool stopped() const;
     bool inFlight() const;
     std::optional<Error> refusal() const;  // the stored status that ended the run
@@ -52,7 +52,7 @@ private:
     std::function<void()> onChange_, onRefused_;
     mutable std::mutex m_;
     std::condition_variable wake_;
-    bool paused_ = false, stopped_ = false;
+    bool paused_ = false, waiting_ = false, stopped_ = false;
     int inFlight_ = 0;
     std::optional<Error> refusal_;
 };

@@ -42,6 +42,10 @@
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
+namespace mg::orch {
+class RunSendGate;  // MG-4749
+}
+
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
 class OpenSong;         // MG-4044, composer_session.cpp
@@ -190,6 +194,16 @@ public:
     };
     ProviderGrant grantProvider();
     void cancel();
+    // MG-4749: the person's pause of the run that is going. The request under way finishes and its answer is kept; the run then
+    // waits before the next role or request until resumePaused() (or ends with cancel()). False: no run is going.
+    bool pause();
+    bool resumePaused();
+    bool isPaused() const;
+    bool requestInFlight() const;  // a request to an AI is under way
+    bool runGoing() const;         // running, paused, or waiting for the decision about its plan
+    // The saved session the run belongs to; none for a run started in the Session tab.
+    std::optional<ws::SessionId> runSession() const { return runSession_; }
+    QString runName() const;  // how texts name the run
     bool approveRow(int row);
     bool rejectRow(int row);
     bool isRunning() const;
@@ -266,6 +280,14 @@ private:
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
     // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
     std::shared_ptr<RunProviderGate> runGate_;
+    // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
+    std::shared_ptr<orch::RunSendGate> sendGate_;
+    std::optional<ws::SessionId> runSession_;
+    bool otherSongOpened_ = false;  // during the run
+    bool showsPause_ = false;
+    void openSendGate();
+    void showPause();  // the status text of a paused run
+    void showRunning();
     std::unique_ptr<orch::CancellationSignal> runSignal_;
     std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;
     void releaseRunProvider();

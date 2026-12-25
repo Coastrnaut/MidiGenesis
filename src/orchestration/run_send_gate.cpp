@@ -41,7 +41,7 @@ RunSendGate::RunSendGate(StatusReader stored, std::function<void()> onChange, st
 
 Status RunSendGate::pass(bool send) {
     constexpr auto kLookAgain = std::chrono::milliseconds(500);  // a stored pause may be lifted without resume() here
-    bool waiting = false;
+    bool told = false;
     std::unique_lock lock(m_);
     const auto tell = [&](const std::function<void()>& f) {
         lock.unlock();
@@ -66,11 +66,13 @@ Status RunSendGate::pass(bool send) {
         }
         if (!wait) {
             if (send) ++inFlight_;
-            if (waiting) tell(onChange_);
+            waiting_ = false;
+            if (told) tell(onChange_);
             return okStatus();
         }
-        if (!waiting) {
-            waiting = true;
+        waiting_ = true;
+        if (!told) {
+            told = true;
             tell(onChange_);
             continue;  // the state may have changed meanwhile
         }
@@ -106,7 +108,7 @@ void RunSendGate::pause() {
 void RunSendGate::resume() {
     {
         std::lock_guard lock(m_);
-        paused_ = false;
+        paused_ = waiting_ = false;
     }
     wake_.notify_all();
 }
@@ -121,7 +123,7 @@ void RunSendGate::stop() {
 
 bool RunSendGate::paused() const {
     std::lock_guard lock(m_);
-    return paused_;
+    return paused_ || waiting_;
 }
 
 bool RunSendGate::stopped() const {
