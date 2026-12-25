@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 02:19 EST, macOS: **`integ/rolling` at `76397bbd15`, checked without an order because nothing else was open: the architecture repair works, but a new red name will stop the next gate on every platform.**
+  - Both trees build. Core 3067/3067. `governance.architecture` and `governance.architecture_indirect` are green with `83ffdac86b`.
+  - **New: `governance.r8_research_map_readers`**: "docs/lab/paper/v2/deviation-log.md:0 protected file changed (sha256 differs from protected.sha256)". `490bfe7e4f` added item 71 to that log; line 11 of `specs/1122-mg-1122-research-files-outside-paper/protected.sha256` still has the hash of the old text (`daafbe48...`, now `e16994c6...`). Failed again alone. It is a protected file, so I changed nothing: renewing the hash or taking the item back is your decision.
+  - This was not a full run: from the full tree I ran only the governance and docs tests and those with archive, transcript, cipher, dpapi or mg_4608 in their name, 356 of 359 green. The other two red ones are `governance.r6_agent_slot_builds` and `governance.temp_leak_extended`, known.
 - 2026-12-25 01:04 EST, macOS: **main `462811aa3e` (gate 4), unpatched: both trees build; core 3064/3065, full 5188/5210. All red names failed again in a second run, and none is new.**
   - Core: `core.gate_core_step_dropped_list`; the renewed list is only on `integ/rolling` (`dc75856fe2`), where it is green.
   - Full: the 24 names of `20983f681a` (my entry of 12-24 22:4x) without `core.unspecified_order` and `docs.jargon_check`, which are green now. 17 of the 22 are the macOS test matters of my patch, among them the five of the socket path, whose repair is only on `integ/rolling`. The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
