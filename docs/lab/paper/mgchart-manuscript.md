@@ -814,6 +814,21 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   to the unlocked built-in profile when no gate pass exists, while the MCP tool `chart.analyze` accepts only a locked
   profile and otherwise refuses (MG-3598). The two never give different numbers for the same profile, only a report
   against a refusal. The recorded CHART values come from the graded target rules, not from either path.
+- *Corpus bass reading.* Corpus files and our own songs get their bass part in different ways. In 1,230 sampled corpus
+  files from the five largest genres, the bass came from a track named bass in 46%, from the low-register guess alone
+  in 22%, from an unnamed track in 15%, and 17% had no bass, so `groove.kick_bass_alignment` is unknown there. The
+  alignment averages 0.620 when the bass is named and 0.569 when it is only guessed. All 183 of our delivered songs name
+  their bass parts, and marking or unmarking the bass changed none of their values. The cause is in the import: it takes
+  a track's instrument only from a program change at the very start of the same track as the notes, so a later program
+  change, or one on a separate set-up track, reads as program 0 and the bass program is missed. Engineering adds a new
+  reading beside the current one (MG-4724). Under research ruling 277 the CHART does not switch in place: genre ranges
+  are recomputed under the new reading as a candidate and replace the lock only after the section 9 check and the damage
+  check pass. Until then the recorded ranges and grades stand, and how much the bass-dependent ranges move is open.
+<!-- src (outside the repository, MidiGenesis-tmp/research-r): R262/report.md items 1-5 (1,230 Lakh files, Rock 300, Pop
+300, Country 300, Electronic 167, RnB 163; name 567, guess 266, other 182, none 215; kick_bass_alignment mean 0.6202 name,
+n 556, 0.5686 guess, n 252); R261/report.md items 1-3 (183 songs, 99 funk, 84 industrial; no mg:role marks; marked and
+stripped runs equal in every metric). Cause from engineering's check: src/midi/smf.cpp:1049-1050, 1110-1112, set-up
+track dropped at :1138 (not re-read here). RP-793 outcome in docs/lab/paper/ledger.json; ruling 277. -->
 <!-- src (outside the repository, MidiGenesis-tmp/research-r): R257/report.md (two rules: analysis.cpp:915-927,
 range_profile.cpp, v4_target.cpp:468-517, MG-3706 spec 127-129; recomputation of lock/v1-check-songs.json and
 remedy-caa5967027 rows-locked-c0.tsv, 1013 rows and 165 songs; ruling 275 on 042 and 105); R255/report.md (MG-4712,
