@@ -317,6 +317,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // refusal, so the run stops with the songs that are left untouched.
     // MG-4574: the command line differs from the approved plan; nothing started, the person approves the plan again.
     if (f.code == "factory.argv_mismatch") return {"argv_mismatch", "refused", "pause", "read the plan and approve it again, " + again};
+    // MG-4562: the run was told to stop between the booking of this song and its start; the reason to stop is the run's, not this song's.
+    if (f.code == kRunStoppingCode) return {"run_stopping", "refused", "", "nothing was sent; read why the run stopped, " + again};
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
@@ -1083,6 +1085,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    // MG-4562: an ended song gives a reason to stop the run. Set before that song waits for m, which another job may hold through a slow
+    // usage reading; the song then sets halt under m. Every use of it is followed by a halt.
+    std::atomic<bool> stopComing{false};
+    const auto tellStop = [&](const std::string& why) {
+        stopComing = true;
+        if (opt.onStopComing) opt.onStopComing(why);
+    };
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     res.errorKey = opt.lastErrorKey;  // MG-4047
     // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
@@ -1153,22 +1162,32 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         modelState = Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json(arm.modelAlias)}, {"model", Json("")},
                                      {"since", Json()}, {"boundaries", Json(JsonArray{})}});
 
-    enum Gate { kStop = 0, kGo = 1, kWait = 2 };
-    auto gate = [&]() -> int {  // under m: may the next send start?
-        if (!halt.empty() || next >= work.size()) return kStop;
-        if (superseded || !ownsRunnerLock(run, owner)) {  // MG-3675 FR-002
+    auto fileSet = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+        std::error_code ec;
+        return fs::exists(p, ec) || static_cast<bool>(ec);
+    };
+    // One look at the lock file can fail while another program reads it: two looks in a row (as in waitForReset).
+    auto takenOver = [&] { return superseded || (!ownsRunnerLock(run, owner) && !ownsRunnerLock(run, owner)); };
+    auto toldToStop = [&]() -> bool {  // under m: another runner, STOP or PAUSE
+        if (takenOver()) {  // MG-3675 FR-002
             superseded = true;
             halt = "stopped"; haltCode = "factory.runner_superseded";
             haltMessage = "another runner took this run folder over; this runner sends nothing more";
             appendEvent(run, now(), "superseded", 0, 0, "stopped", "factory.runner_superseded");
-            return kStop;
+        } else if (fileSet(run / "STOP")) {
+            halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set";
+        } else if (fileSet(run / "PAUSE")) {
+            halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set";
         }
-        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
-            std::error_code ec;
-            return fs::exists(p, ec) || static_cast<bool>(ec);
-        };
-        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
-        if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        return !halt.empty();
+    };
+    // MG-4562: what may have come while the usage was read (up to 90 s): asked again before every kGo of the subscription route.
+    auto stoppedMeanwhile = [&] { return stopComing || toldToStop() || routeHolds(); };
+
+    enum Gate { kStop = 0, kGo = 1, kWait = 2 };
+    auto gate = [&]() -> int {  // under m: may the next send start?
+        if (!halt.empty() || stopComing || next >= work.size()) return kStop;
+        if (toldToStop()) return kStop;
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
             const Json last = pendingOf(modelState).asArray().back();
             halt = "paused"; haltCode = kModelChangedCode;
@@ -1197,7 +1216,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kStop;
             }
         }
-        if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
+        if (!opt.quietDir.empty() && (fileSet(opt.quietDir / "QUIET") || fileSet(opt.quietDir / "gate.lock"))) {  // FR-007
             if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
             quietWaiting = true;
             return kWait;
@@ -1243,6 +1262,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     return kStop;
                 }
                 if (hold) {
+                    if (stoppedMeanwhile()) return kStop;  // MG-4562
                     gateHold = std::move(hold);
                     budget = Json(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
                     return kGo;
@@ -1281,6 +1301,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 u.reading.source == kUsageStreamSource)
                 budget["source_documented"] = Json(false);
             if (u.reading.shared) budget["usage_shared"] = Json(true);  // MG-3929
+            if (stoppedMeanwhile()) return kStop;  // MG-4562: the last thing before kGo
         }
         return kGo;
     };
@@ -1361,8 +1382,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->plannedArgvSha256.clear();  // MG-4574: the route compares it with the command line before the start
             for (const auto& row : pin.value()["cells"].asArray())
                 if (row["number"].asInt() == cell->number && arm.route == "cli") sender->plannedArgvSha256 = row["argv_sha256"].asString();
+            // MG-4562: the way from the gate to the program's start (a new sender, the check of the program) can take seconds. No lock here.
+            sender->lastLook = [&]() -> std::optional<Error> {
+                if (!stopComing && !takenOver() && !fileSet(run / "STOP") && !fileSet(run / "PAUSE")) return std::nullopt;
+                return Error{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
+            };
             SendOutcome out;
-            if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
+            if (const auto told = heldBefore ? std::nullopt : sender->lastLook()) {
+                out.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+                out.reachedModel = false;
+            } else if (heldBefore) {  // MG-4462: as the route's refusal before the start, with the same code and text
                 out.response.failure = makeFailure(FailureKind::PolicyRefused, heldBefore->code, heldBefore->message);
                 out.reachedModel = false;
             } else {
@@ -1371,12 +1400,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
             const auto store = [&](const std::string& file, const std::string& bytes) {
-                if (!saveText(dir / file, bytes).ok()) unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+                if (saveText(dir / file, bytes).ok()) return;
+                unsaved.push_back(Json(JsonObject{{"file", Json(file)}, {"text", Json(bytes)}}));
+                tellStop(file);  // MG-4562
             };
             if (out.streamUnsaved || (!out.rawStream.empty() && !saveText(dir / "stream.jsonl", out.rawStream).ok())) {
                 JsonArray lost;
                 for (const auto& r : facts.replies) lost.push_back(Json(r.text));
                 unsaved.push_back(Json(JsonObject{{"file", Json("stream.jsonl")}, {"replies", Json(std::move(lost))}}));
+                tellStop("stream.jsonl");  // MG-4562
             }
             // MG-4562: the stop of MG-3930 is set the moment a file is known to be unsaved, under the start lock, so no other
             // job starts a send meanwhile (the record and the after-send usage reading come later). Its own event goes first.
@@ -1448,6 +1480,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
                                    : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
+            if (!oc.runEffect.empty()) tellStop(resp.failure.code);  // MG-4562: the halt follows below, under the lock
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
@@ -1695,7 +1728,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::optional<UsageReading> after;
             // MG-3675 FR-004: settle the budget receipt with an after-send reading. MG-4462: a song held by the stored usage hold
             // started nothing, so no reading follows it.
-            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code)) {
+            if (rt.usesSubscriptionGuard() && !usageHoldCode(resp.failure.code) && resp.failure.code != kRunStoppingCode) {
                 // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
                 // The Claude Code route writes the stream itself (stream.jsonl in the attempt folder) and leaves rawStream empty.
                 if (opt.usageFromReply) {
@@ -1738,6 +1771,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     appendEvent(run, now(), "receipt_unsaved", cell->number, attempt, "sending", "factory.io");
             }
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
+            if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -1756,9 +1790,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
                 const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
-                if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
+                const bool mayWait = canWait && more && loginLimit && !unsavedOwn;  // MG-4562: an unsaved reply stops the run; no wait
+                if (mayWait && settled && !reachedLimit(*after, arm).empty()) {
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
-                } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
+                } else if (mayWait && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
                 } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
                     halt = code == "cli.usage.extra_usage" ? "stopped" : "paused"; haltCode = code;
@@ -1837,6 +1872,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
     };
     auto sendRound = [&] {
+        stopComing = false;  // MG-4562: no worker runs; the halt that followed it was a wait that has ended
         const int n = std::min<int>(opt.jobs, static_cast<int>(std::max<std::size_t>(work.size(), 1)));
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);
