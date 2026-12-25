@@ -56,7 +56,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
   "Rosal") and one starting at byte 58 (keeps "Ros"), personal terms {"Rosalind"}; (b) a listed secret across the cut (byte 64
   less the " #<id>" ending, starting at byte 56); send a request
   naming the default sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert 0
-  fragments (whole words, case-insensitive, that are prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
+  fragments (by both checks of the spec Clarifications, case-insensitive: prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
   and JSON-escaped; a reply naming the safe form maps back to the song's name (1 of 1); (c) a name of at most 64 bytes and (d) a
   70-byte name with no listed term or secret give the same outbound bytes as today (cut between letters, `#<id>` ending kept;
   SC-003); (e) two cut names whose safe forms collide: the second gets the next ` #n` ending, never the default form; (f) id 7,
