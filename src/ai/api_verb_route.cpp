@@ -117,9 +117,13 @@ std::string consentText(const Preview& p, const std::string& song) {
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
 
 std::string limitLockName(const fs::path& folder) {
-    (void)folder;
-    return "mg-4716-stub";  // MG-4716 stub (test-first, T026)
+    std::error_code ec;
+    return "mg-claude-api-limit-" + sha256Hex(fs::absolute(folder, ec).lexically_normal().generic_string()).substr(0, 16);
 }
+
+namespace {
+OpenCall openCallOf(const Json& j);  // MG-4716, below
+}  // namespace
 
 std::vector<OpenCall> openCalls(const fs::path& folder) {
     std::vector<OpenCall> out;
@@ -137,8 +141,7 @@ std::vector<OpenCall> openCalls(const fs::path& folder) {
             if (j["event"].asString() == "open") open[n] = j;
             else if (j["event"].asString() == "close") open.erase(n);
         }
-        for (const auto& [n, j] : open)
-            out.push_back(OpenCall{j["id"].asString(), n, j["project"].asString(), j["model"].asString(), j["key_label"].asString(), j["at"].asInt()});
+        for (const auto& [n, j] : open) out.push_back(openCallOf(j));  // MG-4716 T027: the same fields as openCallsOf
     }
     std::stable_sort(out.begin(), out.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
@@ -441,17 +444,26 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     JournalHeader h;
     h.globalCapMicros = INT64_C(1000000000000000);
     h.pots[kPot] = INT64_C(1000000000000000);
-    const std::string folderName = fs::absolute(o_.folder, ec).lexically_normal().generic_string();
-    platform::NamedProcessLock limitLock("mg-claude-api-limit-" + sha256Hex(folderName).substr(0, 16));
-    for (const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(30); !limitLock.acquire(false);) {
+    platform::NamedProcessLock limitLock(limitLockName(o_.folder));
+    for (const auto end = std::chrono::steady_clock::now() + o_.limitLockWait; !limitLock.acquire(false);) {
         if (limitLock.createFailed() || std::chrono::steady_clock::now() >= end)
-            return refuse("journal.lock_timeout", "the studio's cost limit lock was not free within 30 s; nothing was sent");
+            return refuse("journal.lock_timeout", "the studio's cost limit lock was not free in time (another studio window may be sending); nothing was sent");
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
     std::vector<fs::path> others{o_.folder / "budget-journal.jsonl"};
-    if (fs::is_directory(o_.folder / "projects", ec))
-        for (const auto& e : fs::directory_iterator(o_.folder / "projects", ec))
-            if (e.path().filename() != projectKey(projectId)) others.push_back(e.path() / "budget-journal.jsonl");
+    {
+        // A projects folder that cannot be listed never counts the other journals as zero (FR-008, converge T025).
+        const auto unlisted = [&] {
+            return refuse("route.api.limit_unreadable", "the folder of the other songs' budget journals cannot be read, so the cost limit cannot be checked; nothing was sent");
+        };
+        std::error_code le;
+        fs::directory_iterator it(o_.folder / "projects", le);
+        if (le) return unlisted();
+        for (; it != fs::directory_iterator(); it.increment(le)) {
+            if (it->path().filename() != projectKey(projectId)) others.push_back(it->path() / "budget-journal.jsonl");
+        }
+        if (le) return unlisted();
+    }
     std::int64_t spentElsewhere = 0;
     for (const auto& path : others) {
         auto t = BudgetJournal::readTotalsNoWrite(path);
