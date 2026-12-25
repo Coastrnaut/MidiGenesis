@@ -19,6 +19,10 @@ All citations at main b75329331c.
 - Open check for implement (T005): the base snapshot's track ids must equal the reference's ids (the workspace is seeded from the
   reference). If they differ, the id lookup fails and the words fall back to "the window's track", which is still safe.
 - Alternatives: index of the first name match (rejected: names the wrong track for the second duplicate).
+- Finding (T005, implement 2026-12-25): equal. The route's base snapshot is `studySkeleton(reference)` (a copy of the reference
+  with its notes cleared, `src/orchestration/full_song_workflow.cpp:80-84`) stored through `ws::envelopeFromScore`, which keeps
+  the score as given (`src/workspace/envelope.cpp:108-116`); so every window's `trackId` is in the base snapshot. Shown by the
+  route tests: `fullsong.repair_turn_location` still names each window's track by its sent name (SC-003) with the id lookup.
 
 ## R3. Sharing setting
 
@@ -51,6 +55,24 @@ All citations at main b75329331c.
 | 15 | `src/orchestration/chart_repair.cpp:92, 211` | lane list "id: name, channel" in chart repair and revision requests | Claude over the chart route (`studio_chart.cpp:582`, `sentence_song.cpp:315`) | Content: the request also carries the chart source, which holds the lane names. No private-mark check was found in `chart_repair.cpp` or its two callers in this read. **Proposed follow-up** for the lead: confirm the MG-4303 route table covers chart repair and revise (refuse a marked song before send); allocate a new id if not |
 | 16 | `src/ai/consent/sent_names.cpp:78-102` (`songForProvider`), callers `role_context.cpp:43`, `song_tools.cpp:958`, `region_instructions.cpp:253`, `mcp/tools/*` | title, section label and type, engine, group, motif id cut to 200 bytes after redaction with the default policy, before the person's policy | tool results and role context | **Proposed follow-up** for the lead (reviewer, 2026-12-25): same order fault as FR-011 for names over 200 bytes; apply the person's policy before that cut |
 | 17 | text-mode turn text on any route (`privacy.h:80-90`, names under 3 characters) | a unique sent name under 3 characters ("Jo") in plain turn text | every route whose request text is not JSON tool results | Fixed here for the window route (FR-002 position form); **proposed follow-up** for the lead for other routes that write a short sent name into plain text with names withheld (T013 lists them) |
+
+### R5 re-run at implement (T013, 2026-12-25, branch `feat/mg-4717-no-raw-names`)
+
+Search commands and hits: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4717/audit-search.txt` (outside the repository). The rows
+above were re-read at the implement revision; the code they cite moved as follows, and three rows were added.
+
+| # | Now at | Decision at implement |
+|---|--------|-----------------------|
+| 1, 2 | `src/orchestration/result_ingestion.cpp:341-350` (`windowTrackWords`), used at `:352-357` | **Fixed here**, tests `fullsong.raw_name_planted`, `fullsong.raw_name_formatter`, `fullsong.raw_name_private_mark` |
+| 3 | `result_ingestion.cpp:280-327` (`entryPlace`, track check at `:317`) | **Fixed here** as well (FR-005, FR-002): a track with a private part or a sent name under 3 characters is left out like a non-unique one; tests `fullsong.raw_name_formatter`, `fullsong.raw_name_private_mark` |
+| 5, 6 | `src/orchestration/full_song_workflow.cpp:215-227` (`track` at `:226`, `task` at `:225`), called at `:762` | **Fixed here**, test `fullsong.raw_name_planted` (fields of every attempt) |
+| 7-14 | unchanged in content (line numbers moved by at most 15 lines in `result_ingestion.cpp`) | as above |
+| 15 | `src/orchestration/chart_repair.cpp:92, 211` | T014 answer: no private-mark refusal and no name cleaning were found in `chart_repair.cpp` or its two callers: `src/cli/studio/studio_chart.cpp:576-582` replays captured replies only (its transport never sends), and `src/orchestration/sentence_song.cpp:308-315` (proof E writer) sends to the run's backend a chart the model itself wrote from the person's sentence (lane names are the model's own words). **Proposed follow-up** stays for the lead: refuse a marked song before the chart repair and revise sends, and write lane names as sent names (MG-3551), so a later person-edited chart cannot carry a raw or uncleaned name |
+| 16 | `src/ai/consent/sent_names.cpp:78-102` | **Proposed follow-up**, unchanged (FR-011 last sentence) |
+| 17 | `privacy.h:80-90` | unchanged: fixed for the window route; **proposed follow-up** for other plain-text routes |
+| 18 (new) | `src/ai/consent/privacy.cpp:375-434` (`cutEnding`, `safeSharedNames`, `replaceInJsonText`), used in `sanitizeRequest` (`:436`) and `PrivacyFilteredProvider::send` (`:512`) | **Fixed here** (FR-011), test `core.mg4717_shared_name_cut` |
+| 19 (new) | `src/orchestration/roles/role_context.cpp:41-44` -> `src/orchestration/context_compression.cpp:196, 209` | track names (sent names, `songForProvider`) and section labels (cut at 200 bytes after the default-policy redaction) in the role context | Safe for track names: sent names, aliased (withheld) or safe-formed (shared, FR-011) by the privacy layer on routes with `SongScopedProvider`. Section labels: the order fault of row 16 (proposed follow-up, same group) |
+| 20 (new) | `src/mcp/tools/arrangement_tools.cpp:126, 252`, `evaluation_tools.cpp:554`, `inspection_tools.cpp:242` | section labels (cut to 128 bytes) in tool results | In-app routes: redacted by the person's policy as tool results (`sanitizeRequest`), labels are never aliased (MG-179 withholds track names only). External MCP clients (stdio) are the person's own client, with no privacy layer of ours in front. **Proposed follow-up** for the lead (same group as rows 15-17): confirm the MG-4303 route table covers MCP tool results for marked songs |
 
 ## R7. Shared names cut before the person's redaction (FR-011, lead addition 2026-12-25)
 

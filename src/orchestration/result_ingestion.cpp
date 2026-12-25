@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/ai/sent_names.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -263,6 +264,15 @@ std::vector<std::string> formatIngestIssueLines(const std::vector<IngestIssue>& 
 }
 
 namespace {
+// MG-4717: the privacy layer replaces a name in text only from 3 characters on (ai::replaceTrackNames).
+constexpr std::size_t kMinNamedChars = 3;
+// Whether a track's sent name may be written into a line: its name is unique in the song, the sent name has at least 3
+// characters and the track has no private part (MG-4303; marks that can't be read count as private).
+bool mayName(const Composition& song, const ai::SentTrackNames& names, std::size_t i) {
+    return names.tracksNamed(song.tracks[i].name).size() == 1 && names.at(i).size() >= kMinNamedChars &&
+           !trackHasPrivatePart(privateMarksOf(song), song.tracks[i].id);
+}
+
 struct EntryPlace {
     std::string text;       // issuePosition's text
     bool complete = false;  // section, track, bar and beat are all in it
@@ -303,7 +313,8 @@ EntryPlace entryPlace(const Composition& song, const Json& draft, const IngestIs
                 }
         if (entry["track"].isString()) {
             const ai::SentTrackNames names(song);
-            if (const auto found = names.tracksNamed(entry["track"].asString()); found.size() == 1) {
+            // MG-4717: a track with a private part, or whose sent name has under 3 characters, is left out like a non-unique one
+            if (const auto found = names.tracksNamed(entry["track"].asString()); found.size() == 1 && mayName(song, names, found.front())) {
                 out += "; track " + names.at(found.front());
                 trackKnown = true;
             }
@@ -328,9 +339,14 @@ std::vector<std::string> formatIssueLinesWithPositions(const Composition& song, 
 }
 
 std::string windowTrackWords(const Composition& base, const WindowPlace& window) {
-    const ai::SentTrackNames names(base);
-    const auto track = names.tracksNamed(window.track);
-    return track.size() == 1 ? names.at(track.front()) : window.track;
+    // Never the window's name string (MG-4717 FR-002): the id finds the track, else no track is named.
+    if (window.trackId == 0) return "the window's track";
+    for (std::size_t i = 0; i < base.tracks.size(); ++i) {
+        if (base.tracks[i].id != window.trackId) continue;
+        const ai::SentTrackNames names(base);
+        return mayName(base, names, i) ? names.at(i) : "track at position " + std::to_string(i) + " (counted from 0)";
+    }
+    return "the window's track";
 }
 
 std::vector<std::string> formatRepairIssueLines(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues, const WindowPlace& window) {
@@ -392,11 +408,19 @@ std::string issueTextWithPositionsSha256() { return linesSha256(formatIssueLines
 
 std::string repairIssueTextSha256() {
     // the canonical issues, one about the whole answer, and an answer that is not JSON
-    const WindowPlace window{0, "Piano", 1, 4};
+    Composition song = canonicalSong();
+    song.tracks[0].id = 1;
+    const WindowPlace window{0, "Piano", 1, 4, 1};
     std::vector<IngestIssue> issues = canonicalIssues();
     issues.push_back({"ingest.schema", "/patch", "a patch has add, remove and modify arrays"});
-    std::vector<std::string> lines = formatRepairIssueLines(canonicalSong(), canonicalDraft(), issues, window);
-    for (auto& line : formatRepairIssueLines(canonicalSong(), Json(), {}, window)) lines.push_back(std::move(line));
+    std::vector<std::string> lines = formatRepairIssueLines(song, canonicalDraft(), issues, window);
+    for (auto& line : formatRepairIssueLines(song, Json(), {}, window)) lines.push_back(std::move(line));
+    // MG-4717: a second track of the same name (named by its position) and a window whose track is not in the song
+    Composition twice = song;
+    twice.tracks.push_back(twice.tracks[0]);
+    twice.tracks[1].id = 2;
+    for (auto& line : formatRepairIssueLines(twice, canonicalDraft(), issues, {0, "Piano", 1, 4, 2})) lines.push_back(std::move(line));
+    for (auto& line : formatRepairIssueLines(song, Json(), {}, {0, "Piano", 1, 4, 3})) lines.push_back(std::move(line));
     return linesSha256(lines);
 }
 
