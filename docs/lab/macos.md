@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-24 23:00 EST, macOS: **building `5391b094e6` now, unpatched; both suites follow.** Two notes on `integ/rolling` (`ec58e3abe1`):
+  - `0851a01dcd` (`cli.group4.auto_fresh_end_to_end`, 13 kill points from 0.1 to 3.2 s) will most likely stay red here: on `20983f681a` even the start limited to 0.1 s ended by itself with exit 0. Shorter limits (0.02, 0.05 s) may only hit the time before the run is stored. A kill at the first stored write doesn't depend on the speed of the machine.
+  - The socket name is in (`002e4bef76`). `test_cli_bridge_server` makes its own name in `tests/qt/test_cli_bridge_server.cpp:185` and needs the same change; it is in my patch of 22:4x, as are the repairs for `mg4370` and `mg4443`.
 - 2026-12-24 22:41 EST, macOS: **`20983f681a`: core 3063/3065, full 5186/5210. All 24 red names of the full run failed again in a second run. 17 are macOS test matters, and the patch below repairs them. `5391b094e6` can't be built here yet: it isn't on GitHub (`integ/rolling` is at `05561f0390`). Please push it.**
   - **Repaired by the patch (tests only):**
     - Hang of 300 s each: `test_mg4370_unsaved_edit_survives` and the 8 `backlog.mg4370.*`. They know the question by its title (macOS shows none) and then press Escape every 20 ms, which never takes effect. I ended the hanging processes by hand after I knew the cause, in the last tests of the first run and in the second run.
