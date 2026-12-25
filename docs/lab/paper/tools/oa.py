@@ -13,11 +13,16 @@ Budget rules (specs/rp-179-peer-review-panel): pass cap 0.60 USD, per caller 0.1
 specs/rp-180-review-wave-fact-audit): log archive/review-wave2/oa-calls.jsonl, pass cap 0.80 USD, referees cc|pl|rse|law|daw 0.10
 USD each, everyone else (data build, lead, verifiers) shares 0.30 USD, same floor. Costs come from the X-RateLimit-Cost-USD
 response header. The key is read from the owner's key file at call time and sent only as a bearer header; it is never
-printed, logged or put in a URL. Exit codes: 0 ok, 2 refused by budget, 3 HTTP or network error.
+printed, logged or put in a URL. Exit codes: 0 ok, 2 refused before sending, 3 HTTP, network or unreadable reply.
+Refused before sending, besides the budget rules: an empty or missing key file (a call without a key is never made),
+10 minutes after an HTTP 429 reply, and more than 50 results per page. A reply that cannot be read is still booked.
 """
+import calendar
+import io
 import json
 import os
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -31,6 +36,8 @@ FLOOR = 0.03
 REVIEWERS = {"mir", "agents", "hci", "stats", "systems", "ethics"}
 SHARED_CAP = 0.10
 SHARED = "lead+verifiers"
+WAIT_AFTER_429 = 600  # seconds
+MAX_PER_PAGE = 50
 PASSES = {
     "review1": {"LOG": os.path.join("archive", "review-wave1", "oa-calls.jsonl"), "PASS_CAP": 0.60, "CALLER_CAP": 0.10,
                 "REVIEWERS": {"mir", "agents", "hci", "stats", "systems", "ethics"}, "SHARED_CAP": 0.10,
@@ -102,6 +109,20 @@ def refusal(rows, who, expected_cost):
     return None
 
 
+def refusal_before_sending(rows, params, secret, now):
+    """Reason to refuse any call, paid or free, else None."""
+    if not secret:
+        return "no_key"
+    size = str(params.get("per-page", "1"))
+    if not size.isdecimal() or not 1 <= int(size) <= MAX_PER_PAGE:
+        return "per_page"
+    sent = [x for x in rows if x.get("status") != "refused"]
+    if sent and sent[-1].get("status") == 429:
+        if now - calendar.timegm(time.strptime(sent[-1]["ts"], "%Y-%m-%dT%H:%M:%SZ")) < WAIT_AFTER_429:
+            return "wait_after_429"
+    return None
+
+
 def log(rec):
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, "a", encoding="utf-8", newline="\n") as f:
@@ -109,6 +130,9 @@ def log(rec):
 
 
 def key():
+    """The key, or an empty text when the file is missing or empty."""
+    if not os.path.exists(KEY_FILE):
+        return ""
     with open(KEY_FILE, encoding="utf-8") as f:
         return "".join(f.read().split())
 
@@ -143,7 +167,8 @@ def compact(w, abstract=False):
 
 def request(who, kind, path, params, expected_cost, abstract):
     rows = read_log()
-    why = refusal(rows, who, expected_cost)
+    secret = key()
+    why = refusal_before_sending(rows, params, secret, time.time()) or refusal(rows, who, expected_cost)
     shown = path + ("?" + urllib.parse.urlencode(params) if params else "")
     if why:
         log({"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "reviewer": who, "kind": kind,
@@ -151,7 +176,7 @@ def request(who, kind, path, params, expected_cost, abstract):
              "pass_total_usd": round(totals(rows)[0], 4), "reason": why})
         print(json.dumps({"refused": why, "budget": budget_summary(read_log())}))
         return 2
-    req = urllib.request.Request(BASE + shown, headers={"Authorization": "Bearer " + key(),
+    req = urllib.request.Request(BASE + shown, headers={"Authorization": "Bearer " + secret,
                                                         "User-Agent": "midigenesis-research/1.0"})
     status, cost, remaining, body = None, 0.0, None, None
     try:
@@ -160,7 +185,10 @@ def request(who, kind, path, params, expected_cost, abstract):
             cost = float(resp.headers.get("X-RateLimit-Cost-USD") or 0)
             rem = resp.headers.get("X-RateLimit-Remaining-USD")
             remaining = float(rem) if rem is not None else None
-            body = json.loads(resp.read().decode("utf-8"))
+            try:
+                body = json.loads(resp.read().decode("utf-8"))
+            except ValueError:  # cost and remaining budget are known by now, so the call is booked below
+                status = "unreadable reply"
     except urllib.error.HTTPError as e:
         status = e.code
         cost = float(e.headers.get("X-RateLimit-Cost-USD") or 0)
@@ -187,6 +215,68 @@ def budget_summary(rows):
     return {"pass_total_usd": round(p, 4), "pass_cap": PASS_CAP, "per_caller": {k: round(v, 4) for k, v in per.items()},
             "caller_cap": CALLER_CAP, "shared_cap": SHARED_CAP, "log": LOG, "last_daily_remaining_usd": rem, "floor": FLOOR, "calls": len(rows),
             "refused": sum(1 for r in rows if r.get("status") == "refused")}
+
+
+class FakeReply:
+    """Stands in for the service in the self-test; nothing is sent."""
+
+    def __init__(self, body):
+        self.status, self.body = 200, body
+        self.headers = {"X-RateLimit-Cost-USD": "0.001", "X-RateLimit-Remaining-USD": "0.5"}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *unused):
+        return False
+
+    def read(self):
+        return self.body
+
+
+def selftest_calls():
+    """One planted case per fault of RP-735, through request() itself, with a temporary log and a made-up key."""
+    g, ok = globals(), True
+    saved = {k: g[k] for k in ("LOG", "key")}
+    real_open, real_out = urllib.request.urlopen, sys.stdout
+    sent = []
+
+    def fake_open(body):
+        def opener(req, timeout):
+            sent.append(req.full_url)
+            return FakeReply(body)
+        return opener
+    ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    old = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - WAIT_AFTER_429 - 5))
+    too_many = {"reviewer": "mir", "cost_usd": 0, "remaining_usd": 0.5, "status": 429}
+    cases = [  # name, rows already logged, key, reply, per-page, wanted exit, calls sent, last status, cost booked
+        ("good reply is booked", [], "k", b'{"results": []}', "10", 0, 1, 200, 0.001),
+        ("unreadable reply is booked", [], "k", b"<html>", "10", 3, 1, "unreadable reply", 0.001),
+        ("no key, no call", [], "", b"{}", "10", 2, 0, "refused", 0),
+        ("no call right after a 429", [{**too_many, "ts": ts}], "k", b"{}", "10", 2, 0, "refused", 0),
+        ("a refusal does not end the wait", [{**too_many, "ts": ts}, {**too_many, "ts": ts, "status": "refused"}], "k",
+         b"{}", "10", 2, 0, "refused", 0),
+        ("call allowed after the wait", [{**too_many, "ts": old}], "k", b'{"results": []}', "10", 0, 1, 200, 0.001),
+        ("page too large", [], "k", b"{}", "200", 2, 0, "refused", 0),
+    ]
+    with tempfile.TemporaryDirectory() as folder:
+        for i, (name, rows, secret, body, size, code, calls, status, cost) in enumerate(cases):
+            g["LOG"] = os.path.join(folder, f"{i}.jsonl")
+            g["key"] = lambda secret=secret: secret
+            for x in rows:
+                log(x)
+            sent.clear()
+            urllib.request.urlopen, sys.stdout = fake_open(body), io.StringIO()
+            try:
+                got = request("mir", "search", "/works", {"per-page": size}, 0.001, False)
+            finally:
+                urllib.request.urlopen, sys.stdout = real_open, real_out
+                last = read_log()[-1] if os.path.exists(LOG) else {}
+            good = (got, len(sent), last.get("status"), last.get("cost_usd")) == (code, calls, status, cost)
+            print("PASS" if good else "FAIL", name, "->", got, len(sent), last.get("status"), last.get("cost_usd"))
+            ok &= good
+    g.update(saved)
+    return ok
 
 
 def selftest():
@@ -226,8 +316,9 @@ def selftest():
         print(("PASS" if got == want else "FAIL"), name, "->", got)
         ok &= got == want
     globals().update(saved)
+    ok &= selftest_calls()
     log_text = "".join(open(p["LOG"], encoding="utf-8").read() for p in PASSES.values() if os.path.exists(p["LOG"]))
-    leaks = "Authorization" in log_text or "Bearer" in log_text or (os.path.exists(KEY_FILE) and key() in log_text)
+    leaks = "Authorization" in log_text or "Bearer" in log_text or (key() != "" and key() in log_text)
     print(("PASS" if not leaks else "FAIL"), "key never printed or logged")
     return 0 if ok and not leaks else 1
 
