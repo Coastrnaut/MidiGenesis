@@ -31,7 +31,7 @@ Provider studio's only, and has a count of its own.
   is refused and nothing is sent; it does not wait. The message says that a request on its way is counted (FR-006).
 - Q: What does a local model do? → A: The same rule with its own count. Its own default is "no limit", so nothing changes until the person
   sets a limit (FR-001, FR-002).
-- Q: Do Generate > Compose, the connection test and the status check join this count? → A: No. They get the parameters page's limits where
+- Q: Do the AI verbs, Generate > Compose, the connection test and the status check join this count? → A: No. They get the parameters page's limits where
   they take the studio's spend safety (FR-008), but keep their own counts, as MG-4354 decided. Reported.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -121,8 +121,8 @@ counts what reaches it.
 
 - **FR-001**: A composer run with a provider, new or resumed, MUST follow the stricter of the Provider studio's limits and the limits on the
   parameters page, for requests, tokens and cost, as the AI song flow does.
-- **FR-002**: The AI song flow, the AI verbs that use its connection, and the composer session MUST be counted together, one count per window
-  and way (Claude, local model).
+- **FR-002**: The AI song flow, with the AI actions that use its connection, and the composer session MUST be counted together, one count
+  per window and way (Claude, local model).
 - **FR-003**: The largest possible use of a request (one request, its tokens and its cost) MUST be held in that count before the request is
   sent, in one step with the look at the limit; after the answer the real use MUST replace it.
 - **FR-004**: The count MUST go on when a run ends, is cancelled or is resumed, and when a limit, a price, the model or the song changes. It
@@ -157,7 +157,7 @@ counts what reaches it.
 
 - "Session" in "Requests per session" means the time since the window was opened, as MG-4280, MG-4287 and MG-4354 decided.
 - MG-4354 decided that each page keeps its own count. For the flow and the composer session this feature replaces that by one count, on the
-  lead's instruction. Generate > Compose, the connection test, the status check and the batches keep their own counts; that is reported.
+  lead's instruction. The AI verbs (their own connection), Generate > Compose, the connection test, the status check and the batches keep their own counts; that is reported.
 - A changed parameters-page limit reaches a connection that is already open with MG-4354, not here.
 - The request limit of the Models panel is checked by the consent for each connection, as before; MG-4354 changes that.
 - Existing tests with a stand-in provider and no real one are the evidence; no real request is made.
