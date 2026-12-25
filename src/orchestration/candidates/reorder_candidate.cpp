@@ -59,7 +59,7 @@ R reorderFrom(ws::WorkspaceService& song, const ws::Snapshot& from, const std::v
                                                 std::to_string(n) + "; nothing was stored");
     ReorderCandidate out;
     out.permutation = perm;
-    out.inverse = analysis::invertPermutation(perm);
+    out.inverse = analysis::mr::invertPermutation(perm);
     Composition work = base;
     std::vector<int> cur(n);
     for (std::size_t i = 0; i < n; ++i) cur[i] = static_cast<int>(i);
@@ -85,7 +85,7 @@ R reorderFrom(ws::WorkspaceService& song, const ws::Snapshot& from, const std::v
     next.score = std::move(work);
     next.locks = lockSummaryOf(next.score);
     if (env.plan) {
-        next.plan = analysis::permuteDocumentSections(*env.plan, perm);
+        next.plan = analysis::mr::permuteDocumentSections(*env.plan, perm);
         out.plan = "permuted";
     } else {
         out.plan = "no plan";
