@@ -5,14 +5,17 @@
 // Scripted in-process mock providers only (protocol tests, not real models): no socket, client or credential.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role.h"
+#include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/usage_measure.h"
 
@@ -49,6 +52,13 @@ public:
             return r;
         }
         r.ok = true;
+        if (toolFirst && !req.tools.empty() && req.turns.size() == 1) {  // the tool loop's first turn reads song_summary
+            r.toolCalls = {{"c" + std::to_string(n + 1), "song_summary", Json::object()}};
+            r.stopReason = ai::StopReason::ToolUse;
+            r.stopReasonRaw = "tool_use";
+            if (n < reportedOutput.size() && reportedOutput[n] >= 0) r.usage = {40, reportedOutput[n], 0, 0, true};
+            return r;
+        }
         r.text = kAnswer;
         r.stopReason = ai::StopReason::EndTurn;
         r.stopReasonRaw = "end_turn";
@@ -58,7 +68,15 @@ public:
     std::vector<std::int64_t> reportedOutput;  // -1 = not reported
     std::vector<int> limits;
     bool refuseUnsent = false;
+    bool toolFirst = false;  // with tools offered, the first turn is a song_summary call (a tool loop of two turns)
 };
+
+std::shared_ptr<RoleToolPolicy> toolPolicy() {
+    static const auto registry = mcp::inAppRegistry();
+    auto policy = std::make_shared<RoleToolPolicy>();
+    policy->registryTool = mcp::registryToolResolver(registry);
+    return policy;
+}
 
 mgl::Project project() {
     mgl::Project p;
@@ -134,6 +152,38 @@ MG_TEST_MAIN(unreported_usage_check) {
               "provenance JSON: unreported_calls 2, output_tokens_bound 2048, output_tokens 0: " + show(j["usage"]));
         check(prov.source == ProvenanceSource::Mock && j["label"].asString().find("mock provider") != std::string::npos,
               "the provenance keeps its mock label");
+    }
+    // ---- the same in a role's tool loop: each sent turn without usage counts at its sent limit (P4 in the loop guard) ----
+    {
+        ScriptedUsage mock;
+        mock.toolFirst = true;
+        auto created = CompositionState::create(project());
+        auto session = std::make_shared<RoleToolSession>("harmony_specialist", created.state->current(), toolPolicy());
+        Provenance prov;
+        prov.role = "harmony_specialist";
+        ProviderBudget b;
+        b.maxCalls = 4;
+        b.maxOutputTokens = 1024;
+        b.maxLoopOutputTokens = 65536;
+        ai::StructuredRequest req;
+        req.system = "You are the harmony specialist. Answer with one JSON object.";
+        req.turns.push_back({"user", "Improve the harmony.", {}, {}});
+        req.maxTokens = 1024;
+        (void)askProvider(mock, req, b, prov, session.get());
+        check(mock.limits.size() == 2, "tool loop: two turns sent (" + std::to_string(mock.limits.size()) + ")");
+        check(prov.unreportedCalls == static_cast<int>(mock.limits.size()) && prov.unreportedOutputBound == sum(mock.limits) &&
+                  sum(mock.limits) > 0,
+              "tool loop: every unreported turn counted at its sent limit (" + std::to_string(prov.unreportedCalls) + " calls, bound " +
+                  std::to_string(prov.unreportedOutputBound) + ", sent " + std::to_string(sum(mock.limits)) + ")");
+        // A loop whose turns all report usage adds nothing.
+        ScriptedUsage reported;
+        reported.toolFirst = true;
+        reported.reportedOutput = {120, 80};
+        Provenance p2;
+        p2.role = "harmony_specialist";
+        (void)askProvider(reported, req, b, p2, session.get());
+        check(reported.limits.size() == 2 && p2.unreportedCalls == 0 && p2.unreportedOutputBound == 0 && p2.usage.outputTokens == 200,
+              "tool loop, all reported: no unreported call, output 200 (" + std::to_string(p2.usage.outputTokens) + ")");
     }
     // ---- a role refused before sending adds nothing (FR-004, P5) ----
     {
