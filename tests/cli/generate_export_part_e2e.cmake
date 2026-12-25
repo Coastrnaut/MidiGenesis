@@ -14,6 +14,7 @@ foreach(v EXE WORK)
 endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
+include("${CMAKE_CURRENT_LIST_DIR}/kill_at_write.cmake")
 
 function(mg prefix)
     execute_process(COMMAND "${EXE}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 600 WORKING_DIRECTORY "${WORK}")
@@ -75,14 +76,16 @@ endif()
 mg(r generate --help)
 expect_in("${r_TEXT}" "[--velocity-arc phrase|section]" "generate help")
 
-# 2. A generate killed while it writes over an earlier song
+# 2. A generate killed while it writes over an earlier song: killed at its first write into the song folder
+#    (kill_at_write.cmake), not after a fixed time (an unloaded machine finished the whole generate within a 1 s limit).
 file(SHA256 "${WORK}/off.mid" earlier)
 file(SHA256 "${WORK}/off.mgproj" earlier_project)
-execute_process(COMMAND "${EXE}" generate --preset pop --seed 9 --bars 2048 --out off.mid --project off.mgproj RESULT_VARIABLE kill_rc OUTPUT_QUIET ERROR_QUIET
-                WORKING_DIRECTORY "${WORK}" TIMEOUT 1)
-if(kill_rc MATCHES "^[0-9]+$")
-    message(FATAL_ERROR "the generate was not killed: it ended by itself with exit ${kill_rc}")
+kill_at_write(kill WATCH "${WORK}" AT 1 WORK "${WORK}-kill" CWD "${WORK}"
+              COMMAND "${EXE}" generate --preset pop --seed 9 --bars 2048 --out off.mid --project off.mgproj)
+if(NOT kill MATCHES "^killed")
+    message(FATAL_ERROR "the generate was not killed at a write: ${kill} (exit ${kill_EXIT})")
 endif()
+set(kill_rc "${kill}")
 # The MIDI file is written whole (write and rename) before the project, so the stop may come before it or after it: each file
 # is either the one of before, byte for byte, or a whole new file that the program reads back.
 file(SHA256 "${WORK}/off.mid" after)
