@@ -14,18 +14,18 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
+- [ ] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
+- [ ] All functional requirements have clear acceptance criteria
+- [ ] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
@@ -38,3 +38,7 @@
   FR-008, SC-001, SC-004, edge cases).
 - Validation pass at specify (2026-12-25): no [NEEDS CLARIFICATION] markers. File:line citations in Background are facts
   for the plan; folder and file names are product-facing (MG-3655 FR-012), not implementation design.
+- 2026-12-25 revision: four items put back open for research's re-check after the outside judge J4716
+  (C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md): testable (FR-001 doors and key, FR-004 late answer), edge cases
+  (settled-but-open, resent, no-question window), FR acceptance (FR-008 cross-project sum) and primary flows (`.mgproj` and New
+  Song doors). The spec now addresses each; research ticks them after its re-check.

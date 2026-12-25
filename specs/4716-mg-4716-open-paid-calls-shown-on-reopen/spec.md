@@ -28,7 +28,15 @@ pooling check into the record readers; give each project its own budget journal,
 - The budget journal is one file for every project, `claude-api/budget-journal.jsonl` (`src/ai/api_verb_route.cpp:333`),
   against MG-3655 FR-012 ("per project", `spec.md:186-187`). The cost limit is applied against that shared journal
   (`:340`, `reserveAndDispatch(kPot, worst, stamp, o_.capMicros, id)`), so today the limit is studio-wide.
-- A song with no project id uses the key of "studio-song" (`src/gui/api_verb_transport.cpp:41-44`).
+- The AI panel sends with the project id of the document's workspace service (`src/gui/ai_verb_panel.cpp:628`, `song_` always
+  set); only when that id is empty does the transport use the key "studio-song" (`src/gui/api_verb_transport.cpp:41-44`). Every
+  song with an empty id therefore shares the one "studio-song" project folder and journal.
+- `send` settles the journal (`src/ai/api_verb_route.cpp:467` at b2732d09d5) before it appends the close line (`:489`), and a
+  failed close append is ignored, so an open line can stand behind a reservation that is already settled. A person's resend
+  through MG-1364 writes a `resend` line naming the original call but never closes the original open line. A cancel and
+  failures mapped to `Uncertain` (for example HTTP 500) are closed with the reservation still held.
+- Only the studio GUI builds the route (`src/gui/ai_connection.cpp`); no factory caller of the route exists in `src/`, `tools/`
+  or `include/` (J4716 re-check, 2026-12-25). `tools/` (mg_evidence) has no reader of `calls.jsonl`.
 - The earlier-sends list of MG-4303 (`src/workspace/private_present.cpp:155-180`) reads the studio audit and the Claude Code
   calls but not the API route's calls (noted for the lead; see Assumptions).
 
@@ -58,6 +66,34 @@ the outside review, 2026-12-25, reversible; the owner may change either).
 - Q: Does the notice also appear for songs opened read-only, and for the "studio-song" key of a song without a project id?
   → A: Yes to both; read-only opening writes nothing.
 
+### Session 2026-12-25 (revision after the outside judge J4716)
+
+Autonomous run, each answer the documented conservative default (lead decision, reversible). Source: research's judge report
+`C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md` (NOT READY at b2732d09d5; B1-B3, H4-H11).
+
+- Q: At which song-opening steps is the notice shown, and which project key does it read? → A: At the shared after-open step
+  that every workspace door takes (`afterSongAttached`, MG-4350, including the New Song ways through `workspaceAttached`) and at
+  the `.mgproj` open (`openProject`: File > Open and the library); never at MIDI import, which opens no song. The key is derived
+  exactly as the AI panel derives it when it sends: the document's workspace service id, and "studio-song" only when that id is
+  empty (J4716 B1).
+- Q: What does a window that asks no questions (no recovery prompt, smoke test, the `--workspace` launch before the shell
+  restores) show instead of the message box? → A: The status line with the count, as the kept-edits rule of that window does;
+  it never opens a modal box (J4716 H4).
+- Q: How are open lines described whose reservation is already settled (a failed close, or a stop between settling and
+  closing) and open lines the person already sent again? → A: The reader looks up each open line's reservation in the journal
+  that holds it, read without writing. A settled one is listed in its own group, "answered and booked, but its record was not
+  closed", and does not count as held. One with a `resend` line is listed as "sent again by you" with the resend's time. Only
+  the remaining lines get the "the studio closed while ... being sent" and "still counts against your cost limit" wording.
+  Nothing else closes a record: no late answer is ever recorded after a stop (J4716 B3, H5).
+- Q: How does the notice word mock calls? → A: A mock call's line says "mock, never charged", and "They may have been charged"
+  is said only of the calls that are not mock; when every listed call is a mock the charge sentence is left out (J4716 H8).
+- Q: Which neighbours are out of this feature's scope? → A: (a) Closed calls whose outcome is unknown (cancelled, HTTP 500
+  mapped to unknown) stay with MG-4666's indicator; this notice lists open lines only. (b) FR-005's pooling check is wired into
+  the one product reader of studio call records, Proof D; `tools/` has none. (c) Decision 201: no factory caller of the route
+  exists, so an approved factory plan's caps are unaffected; any later factory caller of this route shares the studio-wide
+  limit of FR-008. (d) An older studio binary running at the same time books in the shared journal without the limit lock;
+  accepted and named, not prevented (J4716 H6, H10, H11, decision 201).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An unanswered paid request is shown when the song reopens (Priority: P1)
@@ -79,10 +115,14 @@ check the notice text and that the scripted provider received zero requests.
 2. **Given** open records for two other projects only, **When** the song opens, **Then** no notice about them appears for
    this song.
 3. **Given** an open record, **When** the person dismisses the notice and reopens the song, **Then** the notice appears again
-   (the record is still open); it disappears only when the call is closed by a later answer or an explicit step of the person
-   (MG-4666's door), never by itself.
+   (the record is still open); it disappears only when the call is closed by an explicit step of the person (MG-4666's door),
+   never by itself.
 4. **Given** an open record and a read-only opening of the song, **When** the song opens, **Then** the notice is shown and
    nothing is written.
+5. **Given** a real send through the route whose close line failed to append, **When** the song is reopened, **Then** the call
+   is listed as answered and booked with its record not closed, with no "still counts against your cost limit" sentence for it.
+6. **Given** an open record, **When** the song is opened by File > Open of a `.mgproj` or by New Song in a window that asks no
+   questions, **Then** the notice (or, in that window, the status-line count) appears for the key the AI panel would send with.
 
 ---
 
@@ -121,6 +161,10 @@ check counted the held amount.
 2. **Given** a held reservation in the shared journal, **When** a new request would pass the cost limit only without it,
    **Then** the request is refused before any send.
 3. **Given** two projects, **When** each sends once, **Then** each project's journal holds only its own reservation.
+4. **Given** an amount held and an amount settled in project B's journal and a cap that project A's request fits only without
+   B's amounts, **When** A sends, **Then** it is refused with `journal.over_pot` before its open line and 0 requests are sent.
+5. **Given** another studio window holds the cost limit lock, **When** a send waits past its lock wait, **Then** it is refused
+   with `journal.lock_timeout`, 0 requests are sent and no open line is written.
 
 ### Edge Cases
 
@@ -130,8 +174,16 @@ check counted the held amount.
 - More than 20 open calls: the notice lists the 20 oldest and says how many more.
 - The claude-api folder can't be read: the notice says that the record of earlier Claude API requests can't be read; nothing
   is sent.
-- A song without a project id ("studio-song" key): its open calls are shown when such a song opens.
-- Mock calls (`mock: true` on the open line) are named as mock and carry no cost.
+- A song whose workspace id is empty ("studio-song" key): its open calls are shown when such a song opens; every such song
+  shares that one project folder and journal.
+- Mock calls (`mock: true` on the open line) are named "mock, never charged"; the charge sentence is said only of real calls.
+- An open line whose reservation is already settled (a failed close, or a stop between settling and closing) is listed as
+  answered and booked with its record not closed, not as held.
+- An open call the person already sent again (a `resend` line names it) is listed as sent again by them, with that time.
+- A window that asks no questions (no recovery prompt, the smoke test, the `--workspace` launch) shows the count in the status
+  line, never a modal box.
+- Closed calls with an unknown outcome (cancelled, HTTP 500) are not listed here; MG-4666's indicator owns them.
+- An older studio binary running at the same time books in the shared journal without the limit lock (accepted, named).
 - The person never used the API route: no folder, no notice, no file created.
 
 ## Requirements *(mandatory)*
@@ -139,21 +191,28 @@ check counted the held amount.
 ### Functional Requirements
 
 - **FR-001**: When the studio opens a song (writable or read-only), it MUST read the open call records of that song's project
-  under `claude-api/projects/<project key>/` and, if there is at least one, show one modal notice once the song has finished
-  opening, before the AI panels take input. This holds on both opening paths: a workspace song and a plain song file (the
-  "studio-song" key).
+  under `claude-api/projects/<project key>/` and, if there is at least one, show one notice once the song has finished opening,
+  before the AI panels take input. It is shown at every song-opening step: the shared after-open step of every workspace door
+  (including New Song) and the `.mgproj` open; MIDI import opens no song and shows nothing. The project key is the one the AI
+  panel sends with: the document's workspace service id, or "studio-song" only when that id is empty. The notice is a message
+  box with one OK button; in a window that asks no questions it is a status line with the count instead, never a modal box.
 - **FR-002**: The notice MUST name, per open call, the open time (UTC, to the minute), the model, the key label and the
   reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
-  0), and a mock label for mock calls, and MUST
-  say that the outcome is unknown, that it may have been charged, that the amount stays counted against the cost limit and
-  that nothing was or will be sent again by itself. Its words are owner wording.
+  0), and "mock, never charged" for mock calls. It MUST tell three groups apart and word each truthfully: (a) calls still held
+  (reservation not settled, no resend): the studio closed while they were being sent, their outcome is unknown, they may have
+  been charged (said only when at least one of them is not a mock), the amount stays counted against the cost limit and they
+  were not and will not be sent again by themselves; (b) calls already answered and booked whose record was not closed: no
+  amount held, nothing sent again; (c) calls the person sent again: named with the resend's time, the original's outcome still
+  unknown. The words are owner wording (OD-2); the group (b) and (c) sentences are lead wording for the owner to confirm.
 - **FR-003**: Opening a song, showing the notice and dismissing it MUST send nothing, book nothing and write nothing to the
   call records or journals.
-- **FR-004**: The notice MUST appear at every opening while the record stays open; only a closing line (a late answer
-  recorded by the route, or the person's explicit step through MG-4666) removes it.
+- **FR-004**: The notice MUST appear at every opening while the record stays open; only a closing line written by the
+  person's explicit step through MG-4666 removes it. Nothing records a late answer after a stop.
 - **FR-005**: Every product reader that counts, sums, compares or exports studio call records of more than one file, route or
   arm together MUST run the arm pooling check first and refuse with `gen.arms_mixed`, naming the arms, when they differ. A list
-  that shows each record with its own route label is not pooling. The plan lists the readers and the decision for each.
+  that shows each record with its own route label is not pooling. The one such reader is Proof D (`studio proof-d`); `tools/`
+  holds none. Its check is a guard: today it reads only the Claude Code records folder, so the mixed case arises only from a
+  planted or hand-copied API line; telling two Claude Code arms apart is out of scope (those records carry no arm).
 - **FR-006**: Each project MUST have its own budget journal in its `claude-api/projects/<project key>/` folder; new
   reservations are booked there.
 - **FR-007**: The shared journal `claude-api/budget-journal.jsonl` MUST never be deleted, moved, split or copied, and gets
@@ -165,15 +224,18 @@ check counted the held amount.
   journal hold and spent (settled + held + reserved of each), so moving to per-project journals never raises what can be
   spent. The sum and the reservation happen under one studio-wide lock, so two studio windows cannot both use the same room.
   A send is refused before its open line, with nothing sent, when the request does not fit the room (`journal.over_pot`),
-  when any journal in the sum cannot be read (`route.api.limit_unreadable`; an unreadable journal never counts as zero) or
-  when the lock cannot be taken in time (`journal.lock_timeout`). A journal that does not exist yet counts as zero.
+  when any journal in the sum, or the folder that lists the project journals, cannot be read (`route.api.limit_unreadable`; an
+  unreadable journal never counts as zero) or when the lock cannot be taken in time (`journal.lock_timeout`). A journal that
+  does not exist yet counts as zero. An amount held or spent in another project's journal counts exactly as one in the shared
+  journal.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
 ### Key Entities
 
 - **Open call**: an `open` line with no `close` line: id, call number, project key, model, key label, open time, reserved
-  amount, mock flag.
+  amount, mock flag, and its state: held, answered and booked (reservation settled, record not closed), or sent again by the
+  person (a `resend` line names it, with its time).
 - **Project journal**: the budget journal of one project's folder.
 - **Shared journal**: the earlier `claude-api/budget-journal.jsonl`, kept unchanged.
 - **Notice**: the reopen message listing the open calls of the song being opened.
@@ -185,7 +247,9 @@ check counted the held amount.
 - **SC-002**: With 0 open calls for the song, 0 notices are shown and 0 files are created.
 - **SC-003**: 100% of the listed pooling readers refuse a planted mixed set with `gen.arms_mixed`.
 - **SC-004**: After migration the shared journal is byte-identical (same bytes before and after) and no `.quarantine` file
-  appears beside it; a request that only the held shared amount pushes over the limit is refused with 0 sends.
+  appears beside it; a request that only the held shared amount, or only another project's held and settled amounts, pushes
+  over the limit is refused with 0 sends; the test of the other project's amounts fails when the sum covers only the shared
+  journal and the project's own.
 
 ## Assumptions
 
