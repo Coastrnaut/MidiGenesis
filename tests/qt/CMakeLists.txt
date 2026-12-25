@@ -51,7 +51,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1365 FR-001 as reworded (lead ruling for research R161): the passed proxy rule; this computer and an approved LAN
     # server go direct, never through a proxy; an approved remote host keeps this computer's proxy settings (MG-1196, MG-4072).
     add_test(NAME backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas COMMAND mg_qt_tests test_local_compatible
-             lanServerNeverUsesAProxy loopbackPostNeverUsesAProxy)
+             lanServerNeverUsesAProxy loopbackPostNeverUsesAProxy proxyVariablesAreIgnoredForThisComputer)
     set_tests_properties(backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2321 (R8-048, extends MG-105): batch takes keep their index and origin; their MIDI equals a single export.

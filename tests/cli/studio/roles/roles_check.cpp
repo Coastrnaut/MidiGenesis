@@ -550,6 +550,55 @@ int modeOutputBudget(const fs::path& dir) {
     r = run("badmin", {"--output-budget", "600", "--min-tool-tokens", "0"});
     EXPECT(r.code == 2 && r.errCode() == "studio.usage.params" && r.err.find("min_tool_tokens") != std::string::npos,
            "--min-tool-tokens 0 is refused by the command's schema " + describe(r));
+    // The limit of every request, read from the budget ledger (it books each request's own output limit before the send):
+    // budget 400, tool minimum 128, 200 then 100 tokens used -> 256 (the task's own limit), 200, then 100 without tools.
+    struct Request {
+        std::int64_t input = 0, output = 0;
+        bool operator==(const Request&) const = default;
+    };
+    const auto requests = [&](const std::string& name, std::vector<std::string> extra, const std::string& secondStop, RunOut& out) {
+        Song song;
+        EXPECT(ws::ProviderBudgetLedger(*song.store).openSession("s", {10, 1000000, 100000, 0, "USD"}).ok(), "open the budget session");
+        const auto h = song.head();
+        std::vector<Json> replies;
+        for (int i = 0; i < 2; ++i) {
+            mg::Composition c = h.envelope.score;
+            c.tracks[0].notes[static_cast<std::size_t>(i)].pitch += 1;
+            replies.push_back(withUsage(toolReply({proposeCall("call_" + std::to_string(i + 1), h.token.str(), c)}), i == 0 ? 200 : 100));
+        }
+        if (!secondStop.empty()) replies[1]["stop_reason"] = Json(secondStop);
+        replies.push_back(withUsage(endReply("done"), 40));
+        const auto script = mockScript(dir / (name + ".mock.json"), replies);
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "raise two notes", "--provider", "mock:" + script.generic_string(),
+                                   "--max-turns", "4", "--project", "p", "--session", "s", "--events"};
+        a.insert(a.end(), extra.begin(), extra.end());
+        out = runStudio(a, song.host);
+        std::vector<Request> seen;
+        const auto booked = ws::ProviderBudgetLedger(*song.store).attempts("s");
+        if (booked.ok())
+            for (const auto& x : booked.value()) seen.push_back({x.reservedInputTokens, x.reservedOutputTokens});
+        return seen;
+    };
+    const auto limits = [](const std::vector<Request>& v) {
+        std::string s;
+        for (const auto& x : v) s += (s.empty() ? "" : ",") + std::to_string(x.output);
+        return s;
+    };
+    RunOut budgeted, plain, zero, cut;
+    const auto capped = requests("limits", {"--output-budget", "400"}, "", budgeted);
+    EXPECT(budgeted.code == 0 && limits(capped) == "256,200,100", "each request asks for no more than what is left: " + limits(capped) + " " + describe(budgeted));
+    EXPECT(capped.size() == 3 && capped[2].input < capped[1].input, "the last request goes without the tool definitions");
+    EXPECT(budgeted.err.find("tools withheld: budget left 100 < minimum call 128") != std::string::npos, "the withheld tools are named " + describe(budgeted));
+    // Without the option, and with 0, every request keeps the task's own limit and its size.
+    const auto noBudget = requests("free", {}, "", plain), off = requests("off", {"--output-budget", "0"}, "", zero);
+    EXPECT(plain.code == 0 && limits(noBudget) == "256,256,256", "no budget: the task's own limit each time: " + limits(noBudget) + " " + describe(plain));
+    EXPECT(zero.code == 0 && off == noBudget, "budget 0 books the same requests as no budget: " + limits(off));
+    // A tool call in a reply that was cut off at the limit never runs, and nothing is sent after it.
+    const auto stopped = requests("cut", {"--output-budget", "400"}, "max_tokens", cut);
+    EXPECT(cut.code != 0 && cut.result()["failure"].asString() == "tool.arguments_truncated", "a cut-off tool call is refused " + describe(cut));
+    EXPECT(stopped.size() == 2 && cut.result()["provider_calls"].asInt(-1) == 2 && cut.result()["tool_calls"].asInt(-1) == 1,
+           "only the complete first call ran; no third request " + describe(cut));
+    EXPECT(cut.result()["proposals"].size() == 1 && cut.result()["main_unchanged"].asBool(), "the cut-off change is not stored " + describe(cut));
     if (g_failures) return 1;
     std::printf("r6_studio_roles_check: OK output_budget\n");
     return 0;

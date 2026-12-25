@@ -6,12 +6,15 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
 #include <QNetworkProxy>
+#include <QNetworkReply>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
 
 #include <map>
+#include <optional>
 
 #include <QElapsedTimer>
 
@@ -112,6 +115,7 @@ private slots:
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
     void loopbackPostNeverUsesAProxy();
+    void proxyVariablesAreIgnoredForThisComputer();
     void lanServerNeverUsesAProxy();  // MG-4072 AC-1
     void transportReportsWhatWasSent();
     void nonChatModelsAreLabeled();
@@ -600,6 +604,53 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     QVERIFY(!requestLeft(elsewhere));
     QTest::qWait(50);
     QVERIFY(!unknown.hasPendingConnections());
+    QCOMPARE(proxy.connections, before);
+}
+
+// MG-1365 SC-001: HTTPS_PROXY and HTTP_PROXY name a stand-in proxy on this computer. Qt reads them itself only on some
+// systems, so the test adds a factory that answers every proxy question from the two variables. A chat request and a model
+// list for a server on this computer still go to that server, and the proxy gets no connection.
+void TestLocalCompatible::proxyVariablesAreIgnoredForThisComputer() {
+    MockHttpServer srv;
+    MockHttpServer proxy;
+    proxy.status = 502;
+    proxy.reason = "Bad Gateway";
+    const std::vector<const char*> variables{"HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"};
+    struct Restore {
+        std::vector<std::pair<QByteArray, std::optional<QByteArray>>> before;
+        bool system = QNetworkProxyFactory::usesSystemConfiguration();
+        ~Restore() {
+            for (const auto& [name, value] : before) value ? qputenv(name.constData(), *value) : qunsetenv(name.constData());
+            QNetworkProxyFactory::setApplicationProxyFactory(nullptr);
+            QNetworkProxyFactory::setUseSystemConfiguration(system);
+        }
+    } restore;
+    for (const char* name : variables)
+        restore.before.push_back({name, qEnvironmentVariableIsSet(name) ? std::optional<QByteArray>(qgetenv(name)) : std::nullopt});
+    for (const char* name : variables) qputenv(name, "http://127.0.0.1:" + QByteArray::number(proxy.port()));
+    struct FromVariables : QNetworkProxyFactory {
+        QList<QNetworkProxy> queryProxy(const QNetworkProxyQuery& query) override {
+            const QUrl named(qEnvironmentVariable(query.protocolTag() == QLatin1String("https") ? "HTTPS_PROXY" : "HTTP_PROXY"));
+            return {QNetworkProxy(QNetworkProxy::HttpProxy, named.host(), static_cast<quint16>(named.port()))};
+        }
+    };
+    QNetworkProxyFactory::setApplicationProxyFactory(new FromVariables);
+    {   // the control: a client without our rule really does ask that proxy
+        QNetworkAccessManager plain;
+        QScopedPointer<QNetworkReply> reply(plain.get(QNetworkRequest(QUrl(QStringLiteral("http://127.0.0.1:%1/v1/models").arg(srv.port())))));
+        QTRY_VERIFY(reply->isFinished());
+        QVERIFY(proxy.connections >= 1);
+        QCOMPARE(srv.connections, 0);
+    }
+    const int before = proxy.connections;
+    srv.body = kLocalOk;
+    const auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(srv.requests.size(), 1);
+    std::atomic<bool> cancel{false};
+    (void)listCompatibleModels(localFor(srv, ""), cancel);
+    QCOMPARE(srv.requests.size(), 2);
+    QTest::qWait(50);
     QCOMPARE(proxy.connections, before);
 }
 
