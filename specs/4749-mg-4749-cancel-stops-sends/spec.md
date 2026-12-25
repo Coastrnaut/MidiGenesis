@@ -26,6 +26,21 @@ session than the one that is sending.
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Agent defaults under the owner's rule of autonomous work; each is reversible.
+
+- Q: Does Pause end the run and start it again on Resume, or hold it? → A: It holds the same run at its next request or role. Ending it would
+  send single requests again on Resume, because only tool turns are recorded.
+- Q: What does Save & close do with a request that is under way? → A: The run is held and the session is stored as paused. Then the window
+  closes as its own close does: for a paid request it asks "Stop the request and close" or "Keep the window open" (MG-4399). No second
+  question is added.
+- Q: What happens when the session was cancelled or closed in the store by another way? → A: The run ends before its next request and says why.
+- Q: Does the Session tab's Cancel cancel the saved session too? → A: No, as today (MG-611: such a run can be resumed). Run controls' Cancel
+  run does.
+- Q: May the tab switch to another session by itself? → A: Yes, only while a run is going, and the text names the run. After the run the tab
+  keeps showing that run's session.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel run stops the paid requests (Priority: P1)
