@@ -1,0 +1,85 @@
+# Tasks: Album export never deletes the workspace or a folder it did not create (MG-4721)
+
+**Input**: Design documents from `specs/4721-mg-4721-album-export-never-deletes-workspace/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+
+**Tests**: requested (spec FR-009, FR-010). Planted tests are written first and must fail (or show the loss) on the
+current code before the fix.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Merge current main into the feature branch and confirm the line references of research.md still hold in src/cli_ws/ws_cli.cpp (681-695, 2003-2006, 2257-2288) and src/cli/studio/studio_listen.cpp (586-587, 669); record any drift in research.md
+- [ ] T002 Review and tick every item of checklists/requirements.md and checklists/data-loss.md against spec.md, plan.md and contracts/; fix the spec or plan for any item that fails (CLAUDE.md "Review checklists before implement")
+
+## Phase 2: Foundational
+
+- [ ] T003 Add `mg::overlapsDir(a, b)` (true when a is b, a lies inside b, or b lies inside a; links resolved as `isInsideDir`; case rule Insensitive on Windows, else `caseRuleAt` with an unreadable answer counted as Insensitive) in include/midigenesis/core/paths.h, header-only, std::filesystem only (research.md R1)
+- [ ] T004 [P] Add unit cases for `overlapsDir` (equal, inside, holds, sibling with a shared prefix such as `ws` vs `ws2`, trailing separator, other case on Windows) in tests/core/util/file_io_check.cpp next to its existing `isInsideDir` cases (tests/reliability/paths/rel_paths.cpp also covers the helper)
+
+## Phase 3: User Story 1 - An album export never deletes the workspace (P1) MVP
+
+**Goal**: `album export` (and `export`, `candidate export`) refuse a target that is DIR, inside DIR or holds DIR, before anything is touched.
+**Independent Test**: ALB-047..ALB-050, ALB-053, ALB-054 in `workspace.album_cli`.
+
+### Tests (write first; they must fail on current code)
+
+- [ ] T005 [US1] Add a helper that lists every file under a folder with its SHA-256 (use `mgh::sha256File`, as at line 460) in tests/scripts/album_cli_check.cpp
+- [ ] T006 [US1] Add ALB-047 (`album export DIR --out <parent of DIR> --overwrite`: refused `ws.cli.inside_workspace`, file list and hashes under the parent unchanged) in tests/scripts/album_cli_check.cpp; run it against a copy of the workspace placed in its own parent folder under the test's work folder
+- [ ] T007 [US1] Add ALB-048 (link or junction to the parent of DIR; skipped with a printed reason when links cannot be made) in tests/scripts/album_cli_check.cpp
+- [ ] T008 [US1] Add ALB-049 and ALB-050 (DIR and its parent with other letter case; on a case-ignoring drive refused and unchanged; on a case-sensitive drive print the rule checked and require nothing changed) in tests/scripts/album_cli_check.cpp
+- [ ] T009 [US1] Add ALB-053 (`export DIR --out <parent of DIR>/x.mid` still writes the file) and ALB-054 (`export DIR --out <parent of DIR> --overwrite` refused `ws.cli.inside_workspace`, unchanged) in tests/scripts/album_cli_check.cpp
+- [ ] T010 [US1] Build and run `workspace.album_cli`; record in the converge notes that ALB-047 (and ALB-054) fail on the unfixed code (expected: the parent is accepted)
+
+### Implementation
+
+- [ ] T011 [US1] Replace the local `insideDir` in src/cli_ws/ws_cli.cpp (681-695) with calls to `mg::overlapsDir` at the album export check (2003), song export (754) and candidate export (1402); keep one-way `isInsideDir` with the same case rule for `sameOrInside` (1214-1217) and restore (946)
+- [ ] T012 [US1] Add the "holds the workspace" refusal texts (owner wording, contracts/album-export-target.md) with code `ws.cli.inside_workspace` and the existing exit status in src/cli_ws/ws_cli.cpp
+- [ ] T013 [US1] Run `workspace.album_cli`: ALB-021 and ALB-047..ALB-050, ALB-053, ALB-054 pass
+
+## Phase 4: User Story 2 - An album export never deletes a folder it did not make (P1)
+
+**Goal**: only run-owned folders are removed; the old target is restored on failure.
+**Independent Test**: ALB-051, ALB-052 in `workspace.album_cli`.
+
+### Tests (write first)
+
+- [ ] T014 [US2] Add ALB-051 (plant `<out>.mgold/marker.txt` and `<out>.mgtmp0/marker.txt`, overwrite export: ok, markers unchanged, target holds exactly the album files) and ALB-052 (no `<out>.mgtmp-*` or `<out>.mgold-*` left) in tests/scripts/album_cli_check.cpp; record that ALB-051 fails on the unfixed code
+
+### Implementation
+
+- [ ] T015 [US2] Rewrite the replace in src/cli_ws/ws_cli.cpp (2257-2288) per contracts/album-export-target.md: temporary folder `<T>.mgtmp-<16 hex>` claimed with `fs::create_directory` (up to 8 tries, then `ws.cli.io` "no free name..." owner wording), set-aside `<T>.mgold-<16 hex>` checked absent before the rename, never remove a folder that existed before the run
+- [ ] T016 [US2] Implement the failure paths in src/cli_ws/ws_cli.cpp: failure moving into place renames the set-aside folder back and removes only the temporary folder; if the rename back fails nothing is removed and the owner-wording message names both folders; failure of the final removal returns 0 with the stderr notice and JSON `old_folder_kept`
+- [ ] T017 [US2] Run `workspace.album_cli`: ALB-021..ALB-029 and ALB-051, ALB-052 pass; the album bundle bytes are unchanged (ALB-023..ALB-025)
+
+## Phase 5: User Story 3 - A listening key build keeps a person's staging folder (P2)
+
+**Goal**: `studio listen packet` removes only the staging folder it made.
+**Independent Test**: `listen.cli_packet` with a planted `<K>/staging/marker.txt`.
+
+- [ ] T018 [US3] Plant `${K}/staging/marker.txt` before the first successful packet build in tests/cli/studio/listen/listen_cli.cmake (PART=packet) and require its SHA-256 unchanged afterwards and the packet manifest as before; record that it fails on the unfixed code
+- [ ] T019 [US3] In src/cli/studio/studio_listen.cpp (586-587, 669) use a staging folder `<key-dir>/staging-<16 hex>` claimed with `fs::create_directory` after creating the key folder; remove it at the end and on every refusal after it was made; never touch other entries (contracts/listen-staging.md)
+- [ ] T020 [US3] Run `listen.cli_packet` and `listen.cli_unblind`: pass
+
+## Phase 6: Polish and cross-cutting
+
+- [ ] T021 Targeted tests (cycle-time rule 2) after the final `git merge main`, through the test token: `ctest --preset agent-ninja-release -R "^(workspace\.album_cli|workspace\.ws_cli_process|listen\.cli_.*)$" -j 8`, the test that runs tests/core/util/file_io_check.cpp (T004), and, because tests/ and CMake files changed, `ctest --preset agent-ninja-product`
+- [ ] T022 [P] Regenerate the generated lists if the CLI catalog or command texts are listed (tests/resources/generated/reference/cli/) in a separate last commit
+- [ ] T023 Write converge notes: which tests ran, that the planted tests failed before the fix, and the open owner decisions (OD-4721-1 studio exact-case check; owner wording of the new texts)
+
+## Dependencies
+
+- T001-T002 before everything; T003 before T011; T005 before T006-T009, T014.
+- US1 (Phase 3) before US2 (Phase 4): both edit src/cli_ws/ws_cli.cpp and tests/scripts/album_cli_check.cpp.
+- US3 (Phase 5) is independent of US1/US2 (different files) and may run in parallel after Phase 2.
+
+## Parallel examples
+
+- T004 alongside T005-T009 (different files).
+- Phase 5 (T018-T020) alongside Phases 3-4.
+
+## Implementation strategy
+
+MVP is US1 (the workspace can no longer be deleted). US2 then removes the `.mgold` loss; US3 the listen staging loss.
+Commit after each phase.
