@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-014 had no scenario; repaired as US1 scenario 4, for a second look)
+- [X] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-014 had no scenario; repaired as US1 scenario 4, for a second look) (gate 4c review 2026-12-25: outside second look: US1 scenario 4 now gives FR-014 both pickup cases; every FR-001..FR-014 has a scenario)
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification

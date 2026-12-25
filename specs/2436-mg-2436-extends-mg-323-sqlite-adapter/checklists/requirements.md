@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [X] Feature meets measurable outcomes defined in Success Criteria (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch) (gate 4c review 2026-12-25: outside reader: backlog.r8_163.ac01_unicode_title_after_migration and test_workspace_sqlite passed in gate 4c test-product.log (SC-001); SC-002 planted case in the same test, product plant red in spec-handover/MG-2436-plants-run-2026-12-24/)
 - [x] No implementation details leak into specification
 
 ## Notes

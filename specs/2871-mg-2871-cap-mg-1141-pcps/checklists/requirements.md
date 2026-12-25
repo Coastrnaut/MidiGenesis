@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, US1 and FR-004 differed on the cause; US1 carries the reader's sentence; open for a second look)
+- [X] Requirements are testable and unambiguous (reader ae11, 2026-12-23: wrong, US1 and FR-004 differed on the cause; US1 carries the reader's sentence; open for a second look) (gate 4c review 2026-12-25: outside second look: US1 AS4 and FR-004 now give the same causes, reasoning_exhausted for a clipped reply and invalid_music for a complete one)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined

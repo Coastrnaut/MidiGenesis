@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (met: FR-001 s1, FR-002 s2, FR-003 s3, FR-004 s4)
 - [x] User scenarios cover primary flows (met: User Story 1)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-004 trace to FR-001..FR-004) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch)
+- [X] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-004 trace to FR-001..FR-004) (reader acc0, 2026-12-23: undecidable until the build and test log of the group-2 branch) (gate 4c review 2026-12-25: outside reader: backlog.cap_0225.ac03_merge_waits_for_finding_approval, core.r6_semantic_merge, core.r6_semantic_merge_scripted_approval passed in gate 4c test-product.log (SC-001..SC-003); SC-004 plants red in spec-handover/MG-1621-plants-run-2026-12-24/)
 - [x] No implementation details leak into specification (met: Requirements name no internal code; file names appear only in the Already on main note)
 
 ## Notes
