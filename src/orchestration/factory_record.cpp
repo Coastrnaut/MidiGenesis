@@ -9,10 +9,12 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <thread>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/call_guard.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
-#include "midigenesis/midi/smf.h"
 
 namespace mg::factory {
 
@@ -272,6 +274,8 @@ struct Log {
     bool sendOpen = false;
     std::string state = "planned";
     std::vector<RecordProblem> problems;
+    bool fileThere = false;       // MG-4757: the event file existed, with this many bytes
+    std::uintmax_t fileBytes = 0;
 };
 
 void addP(Log& l, const std::string& code, const std::string& detail) { l.problems.push_back({code, detail}); }
@@ -309,6 +313,8 @@ void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
         addP(l, "factory.record_chain", file.filename().string() + " cannot be read");
         return;
     }
+    l.fileThere = true;
+    l.fileBytes = log.size();
     std::string prev = anchor;
     std::size_t at = 0;
     int seq = 0;
@@ -355,6 +361,67 @@ void readEvents(const fs::path& file, const std::string& anchor, Log& l) {
         prev = ev["sha256"].asString();
         l.events.push_back(ev);
     }
+}
+
+// ---------------- one writer at a time (MG-4757) ----------------
+
+// The lock of one record or decision log: named after its real folder, so two ways to name the folder give one lock.
+class RecordLock {
+public:
+    Status take(const fs::path& dir, int waitMs) {
+        std::error_code ec;
+        fs::path real = fs::weakly_canonical(fs::absolute(dir, ec), ec);
+        if (ec) real = fs::absolute(dir, ec);
+        if (!real.has_filename()) real = real.parent_path();
+        std::string name = pathToGenericUtf8(real);
+        for (char& c : name)
+            if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        const auto user = platform::getEnv(platform::kWindows ? "USERNAME" : "USER");
+        lock_.emplace("factory-record-" + sha256Hex(name + "\n" + user.value_or("")).substr(0, 32));
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
+        while (!lock_->acquire(false)) {
+            if (lock_->createFailed())
+                return Status::fail("factory.record_busy", "this record could not be reserved for writing; nothing was written");
+            if (std::chrono::steady_clock::now() >= until)
+                return Status::fail("factory.record_busy", "another program is writing this record; nothing was written, try again in a moment");
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        return okStatus();
+    }
+
+private:
+    std::optional<platform::NamedProcessLock> lock_;
+};
+
+// Brings the log back to the length it had when it was read. Cuts only when everything after that length is the start of
+// `line`, so a line of another program is never cut.
+bool cutBack(const fs::path& file, const std::string& line, const Log& l) {
+    std::error_code ec;
+    if (!fs::exists(file, ec)) return !ec && !l.fileThere;
+    std::string now;
+    if (!readAll(file, now) || now.size() < l.fileBytes) return false;
+    const std::string tail = now.substr(static_cast<std::size_t>(l.fileBytes));
+    if (tail.size() > line.size() || line.compare(0, tail.size(), tail) != 0) return false;
+    if (!l.fileThere) return fs::remove(file, ec) && !ec;
+    if (!tail.empty()) fs::resize_file(file, l.fileBytes, ec);
+    return !ec;
+}
+
+// Adds one finished line to a log that was read into `l` under the lock.
+Status addLine(const fs::path& file, const std::string& line, const Log& l, const RecordAppendOptions& o) {
+    if (o.beforeWriteForTest) o.beforeWriteForTest();
+    std::error_code ec;
+    const bool there = fs::exists(file, ec);
+    const std::uintmax_t bytes = there ? fs::file_size(file, ec) : 0;
+    if (ec || there != l.fileThere || bytes != l.fileBytes)
+        return Status::fail("factory.record_busy", "the record changed while this entry was being prepared; nothing was written, try again");
+    platform::AppendOptions append;
+    append.failAt = o.failAtForTest;
+    const Status st = platform::appendDurable(file, line, append);
+    if (st.ok()) return st;
+    std::string why = st.error().message + "; the entry was not added";
+    if (o.cutFailsForTest || !cutBack(file, line, l)) why += ", but an unfinished line could not be removed from " + pathToUtf8(file);
+    return Status::fail(st.error().code, why);
 }
 
 }  // namespace
@@ -442,7 +509,7 @@ Status validateHeader(const Json& h) {
     return okStatus();
 }
 
-Result<std::string> writeHeader(const std::string& dir, Json header) {
+Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save) {
     using R = Result<std::string>;
     const fs::path d{dir};
     std::error_code ec;
@@ -460,16 +527,21 @@ Result<std::string> writeHeader(const std::string& dir, Json header) {
     header["sha256"] = sha;
     fs::create_directories(d, ec);
     const std::string text = header.dump(1) + "\n";
-    if (auto st = midi::writeFileAtomic((d / kRecordFile).string(), std::vector<std::uint8_t>(text.begin(), text.end())); !st)
+    if (core::guardWrite("file.save")) return R::fail("gen.not_read_only", "a GEN tool call may not write files");  // as midi::writeFileAtomic
+    if (auto st = platform::saveNew(d / kRecordFile, text, save); !st) {
+        if (st.error().code == "io.exists") return R::fail("factory.record_exists", (d / kRecordFile).string() + " exists; a record is written once");
         return st.error();
+    }
     return sha;
 }
 
 // ---------------- events ----------------
 
-Result<Json> appendEvent(const std::string& dir, const EventInput& in) {
+Result<Json> appendEvent(const std::string& dir, const EventInput& in, const RecordAppendOptions& options) {
     using R = Result<Json>;
     const fs::path d{dir};
+    RecordLock lock;  // MG-4757: from the read to the write
+    if (auto st = lock.take(d, options.waitMs); !st) return st.error();
     Log l = readLog(d);
     if (l.state == "unreadable") return R::fail("factory.record_schema", "no readable record.json in " + dir);
     for (const auto& p : l.problems)
@@ -512,24 +584,42 @@ Result<Json> appendEvent(const std::string& dir, const EventInput& in) {
     if (auto p = v2Problem(l.header, e); !p.empty()) return R::fail(p.code, p.detail);
     if (auto s = findSecret(e); !s.empty()) return R::fail("factory.record_secret", "the event holds a secret-looking value in " + s);
     e["sha256"] = sha256Hex(e.dump());
-    std::ofstream out(d / kEventsFile, std::ios::binary | std::ios::app);
-    if (!out) return R::fail("io.write", "cannot open " + (d / kEventsFile).string());
-    out << e.dump() << '\n';
-    out.flush();
-    if (!out) return R::fail("io.write", "cannot append to " + (d / kEventsFile).string());
+    if (auto st = addLine(d / kEventsFile, e.dump() + "\n", l, options); !st) return st.error();
     return e;
+}
+
+OwnFilesRemoved removeOwnRecordFiles(const std::string& dir, const std::vector<OwnRecordFile>& own) {
+    OwnFilesRemoved r;
+    const fs::path d{dir};
+    std::string ownLog = kAbsent;
+    for (const auto& f : own)
+        if (f.name == kEventsFile) ownLog = f.sha256;
+    RecordLock lock;
+    if (!lock.take(d, RecordAppendOptions{}.waitMs) || fileHash(d / kEventsFile) != ownLog) {
+        r.kept = true;
+        return r;
+    }
+    for (auto it = own.rbegin(); it != own.rend(); ++it) {
+        const fs::path p = d / fs::path(it->name);
+        std::error_code ec;
+        if (fileHash(p) == it->sha256) fs::remove(p, ec);
+        if (fs::exists(p, ec)) r.left.push_back(it->name);
+    }
+    return r;
 }
 
 // ---------------- run decisions (MG-3672) ----------------
 
 std::string decisionsAnchor() { return sha256Hex(std::string("mg.factory.decisions/1")); }
 
-Result<Json> appendDecision(const std::string& runDir, const EventInput& input) {
+Result<Json> appendDecision(const std::string& runDir, const EventInput& input, const RecordAppendOptions& options) {
     using R = Result<Json>;
     EventInput in = input;
     in.kind = "decision";
     in.files.clear();
     const fs::path d{runDir};
+    RecordLock lock;  // MG-4757: from the read to the write
+    if (auto st = lock.take(d, options.waitMs); !st) return st.error();
     Log l;
     readEvents(d / kDecisionsFile, decisionsAnchor(), l);
     if (!l.problems.empty()) return R::fail(l.problems.front().code, "the decision log is broken; nothing is appended: " + l.problems.front().detail);
@@ -557,11 +647,7 @@ Result<Json> appendDecision(const std::string& runDir, const EventInput& input) 
     e["sha256"] = sha256Hex(e.dump());
     std::error_code ec;
     fs::create_directories(d, ec);
-    std::ofstream out(d / kDecisionsFile, std::ios::binary | std::ios::app);
-    if (!out) return R::fail("io.write", "cannot open " + (d / kDecisionsFile).string());
-    out << e.dump() << '\n';
-    out.flush();
-    if (!out) return R::fail("io.write", "cannot append to " + (d / kDecisionsFile).string());
+    if (auto st = addLine(d / kDecisionsFile, e.dump() + "\n", l, options); !st) return st.error();
     return e;
 }
 

@@ -6,6 +6,7 @@
 // decision, state) is an event naming its author, reason, time and the before and after sha256 of each file it
 // touched. checkRecord proves the files on disk are the ones the log describes. No secret is ever written.
 // Contract: specs/3659-mg-3659-factory-record/contracts/cli.md and data-model.md.
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -13,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
 
 namespace mg::factory {
@@ -33,8 +35,9 @@ inline constexpr const char* kDecisionsFile = "decisions.jsonl";  // MG-3672: a 
 // FR-002 / clarified required fields; factory.record_schema or factory.record_secret.
 Status validateHeader(const Json& header);
 // Writes record.json once (adds `created` when absent, then its sha256). factory.record_exists when a record is there.
-// Returns the header sha256.
-Result<std::string> writeHeader(const std::string& dir, Json header);
+// Returns the header sha256. MG-4757: a record.json that another program puts there meanwhile is never replaced, and a
+// failed write leaves none. `save` holds test switches only.
+Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save = {});
 
 struct EventInput {
     std::string kind;
@@ -47,10 +50,34 @@ struct EventInput {
     Json data = Json::object();
     std::optional<std::string> utc;  // tests: a fixed time "YYYY-MM-DDTHH:MM:SSZ"
 };
+// MG-4757: adding an entry to a log. One lock per folder, shared by the programs of one user, is held from the read to the
+// write; the lock of a program that ended is free. No product caller sets anything here.
+struct RecordAppendOptions {
+    int waitMs = 5000;                          // how long to wait for the lock; then factory.record_busy
+    std::function<void()> beforeWriteForTest;   // called between the read and the write
+    platform::AppendFault failAtForTest = platform::AppendFault::None;
+    bool cutFailsForTest = false;               // the unfinished line cannot be removed
+};
 // FR-003/FR-004: appends one event (before from the last recorded after, after from the disk) and flushes it.
 // Errors: factory.record_schema, factory.record_secret, factory.record_chain (the log is broken, a send is already
-// open, or a result has no open send), io.* .
-Result<Json> appendEvent(const std::string& dir, const EventInput& in);
+// open, or a result has no open send), io.* , factory.record_busy (MG-4757: another program is writing, or the log has
+// another length than was read). On every error the log keeps its earlier bytes; a line that was written in part is removed,
+// and when that fails the message names the file. A log that was broken before is refused and never changed.
+Result<Json> appendEvent(const std::string& dir, const EventInput& in, const RecordAppendOptions& options = {});
+
+// MG-4758: the clean-up of a record that could not be finished. Removes, under the record's lock, the files of `own` that
+// still have the bytes the caller wrote, newest first. Removes nothing (`kept`) when the event log is not exactly the
+// caller's, because then another program has added to the record, or when the lock cannot be had. `left`: names of own files
+// that are still there. Never removes the folder.
+struct OwnRecordFile {
+    std::string name;
+    std::string sha256;
+};
+struct OwnFilesRemoved {
+    bool kept = false;
+    std::vector<std::string> left;
+};
+OwnFilesRemoved removeOwnRecordFiles(const std::string& dir, const std::vector<OwnRecordFile>& own);
 
 struct RecordProblem {
     std::string code;
@@ -70,7 +97,7 @@ RecordCheck checkRecord(const std::string& dir, bool study = false);
 
 // MG-3672: run decisions. RUN/decisions.jsonl holds `decision` events chained from sha256("mg.factory.decisions/1").
 // data {rule, value, ref?}; files empty; a reason is required. Errors as appendEvent.
-Result<Json> appendDecision(const std::string& runDir, const EventInput& in);
+Result<Json> appendDecision(const std::string& runDir, const EventInput& in, const RecordAppendOptions& options = {});
 RecordCheck checkDecisions(const std::string& runDir);
 
 // MG-3672: regenerate a song's MIDI from its recorded chart with the product's chart builder, and append a `rebuild`

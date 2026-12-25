@@ -120,6 +120,12 @@ struct SaveOptions {
 };
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
 
+// MG-4757: saves a new file, as saveAtomic does, but never replaces one: io.exists when the name is taken, also when it was
+// taken while the bytes were written. On every failure, io.folder_flush included, nothing of this call is left. Other codes:
+// io.open, io.write, io.rename. On a disk that cannot name a file exclusively the check and the naming are two steps.
+// Messages name the path. failAt: all steps but Backup; beforePublish and the two disk switches apply.
+mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
+
 // MG-3838: on macOS each flush of a durable save (the temporary file, flushFileDurably, the folder) first asks the drive to
 // empty its write cache (fcntl F_FULLFSYNC) and falls back to fsync when that is refused; Linux uses fsync; Windows is
 // unchanged. Process-wide counts of those calls, for tests: fullAsked and fullRefused (macOS only), plain (POSIX fsync
@@ -132,6 +138,9 @@ struct DurableFlushCounts {
 DurableFlushCounts durableFlushCounts();
 // MG-3838 test switch only (no product caller): the durable save flushes as an fsync-only build would (no full flush).
 void setPlainFlushOnlyForTest(bool on);
+// MG-4760 test switch only (no product caller): every saveAtomic and saveNew of this process whose target has the file name
+// `fileName` fails at `step`, as if the system call had failed. SaveStep::None turns it off.
+void setSaveFaultForTest(SaveStep step, const std::filesystem::path& fileName = {});
 
 // MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
 // flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also

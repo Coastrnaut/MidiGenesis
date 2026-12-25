@@ -7,6 +7,7 @@
 #include <chrono>
 #include <fstream>
 #include <iterator>
+#include <mutex>
 #include <random>
 #include <system_error>
 #include <thread>
@@ -224,17 +225,45 @@ std::string withSystem(std::string message, const std::string& sys) {
     return message;
 }
 
+// The new temporary file of a save, beside its target.
+std::filesystem::path tempBeside(const std::filesystem::path& target) {
+    std::filesystem::path tmpName = ".";
+    tmpName += target.filename();
+    tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
+    return target.parent_path() / tmpName;
+}
+
+// MG-4760: the process-wide test fault of the saves. `on` keeps the usual path free of the lock.
+std::atomic<bool> saveFaultOn{false};
+std::mutex saveFaultMutex;
+SaveStep saveFaultStep = SaveStep::None;
+std::filesystem::path saveFaultName;
+
+SaveStep testFaultFor(const std::filesystem::path& target) {
+    if (!saveFaultOn.load()) return SaveStep::None;
+    const std::lock_guard<std::mutex> lock(saveFaultMutex);
+    return target.filename() == saveFaultName ? saveFaultStep : SaveStep::None;
+}
+
 }  // namespace
+
+void setSaveFaultForTest(SaveStep step, const std::filesystem::path& fileName) {
+    const std::lock_guard<std::mutex> lock(saveFaultMutex);
+    saveFaultStep = step;
+    saveFaultName = fileName;
+    saveFaultOn.store(step != SaveStep::None);
+}
 
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
     namespace fs = std::filesystem;
+    if (const SaveStep fault = testFaultFor(target); fault != SaveStep::None && options.failAt == SaveStep::None) {
+        SaveOptions failing = options;
+        failing.failAt = fault;
+        return saveAtomic(target, bytes, failing);
+    }
     const std::string where = nativeUtf8(target);
-    const fs::path name = target.filename();
-    if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
-    fs::path tmpName = ".";
-    tmpName += name;
-    tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
-    const fs::path tmp = target.parent_path() / tmpName;
+    if (target.filename().empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
+    const fs::path tmp = tempBeside(target);
     const auto discard = [&tmp]() {
         std::error_code ec;
         fs::remove(tmp, ec);
@@ -332,6 +361,41 @@ mg::Status placeNewFile(const std::filesystem::path& tmp, const std::filesystem:
     if (options.failAt == SaveStep::FolderFlush || ((linked || !kWindows) && detail::flushNaming(target, sys) != 0))
         return mg::Status::fail("io.folder_flush", withSystem("in place, but the folder could not be flushed", sys));
     return mg::okStatus();
+}
+
+mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
+    namespace fs = std::filesystem;
+    if (const SaveStep fault = testFaultFor(target); fault != SaveStep::None && options.failAt == SaveStep::None) {
+        SaveOptions failing = options;
+        failing.failAt = fault;
+        return saveNew(target, bytes, failing);
+    }
+    const std::string where = nativeUtf8(target);
+    if (target.filename().empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
+    std::error_code ec;
+    const auto taken = [&where] { return mg::Status::fail("io.exists", "'" + where + "' exists; it was not changed"); };
+    const auto nameTaken = [&target, &ec] { return fs::exists(fs::symlink_status(target, ec)); };
+    if (nameTaken()) return taken();
+    const fs::path tmp = tempBeside(target);
+    std::string sys;
+    const int written = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
+    if (written == 1) return mg::Status::fail("io.open", withSystem("cannot create a temporary file for '" + where + "'", sys));
+    mg::Status placed = mg::okStatus();
+    if (written != 0) placed = mg::Status::fail("io.write", withSystem("cannot write '" + where + "'", sys));
+    else if (options.failAt == SaveStep::Replace) placed = mg::Status::fail("io.rename", "cannot give '" + where + "' its name");
+    else placed = placeNewFile(tmp, target, options);
+    if (!placed.ok() && placed.error().code == "io.no_exclusive_rename")
+        placed = nameTaken() ? mg::Status::fail("io.exists", "") : replaceFile(tmp, target, options);
+    if (placed.ok()) return placed;
+    const mg::Error e = placed.error();
+    fs::remove(tmp, ec);
+    if (e.code == "io.exists") return taken();
+    if (e.code == "io.folder_flush") {  // it has its name, but the caller is told that it was not saved
+        fs::remove(target, ec);
+        return mg::Status::fail("io.write", withSystem("cannot flush the folder of '" + where + "'", e.message));
+    }
+    if (written != 0 || options.failAt == SaveStep::Replace) return placed;
+    return mg::Status::fail(e.code == "io.flush" ? "io.write" : e.code, withSystem("cannot save '" + where + "'", e.message));
 }
 
 mg::Status checkPlaceNewFile(const std::filesystem::path& probe, const std::filesystem::path& probe2, const SaveOptions& options) {
