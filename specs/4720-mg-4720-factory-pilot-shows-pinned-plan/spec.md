@@ -31,6 +31,18 @@ cell's brief and prompt hash, the arm, N and the caps; any send whose bytes diff
   `:1139`, every route other than Claude Code refused at `:1140-1141`, wired into the page at `:1527`). That resolver lives
   in an unnamed namespace; the page exposes the resolver it was given (`src/gui/factory_run_page.h:48`).
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run (lead decision, reversible): each question is answered with a documented default, the conservative option
+on money (owner decision 201).
+
+- Q: When the Pilot box differs from the pinned pilot, should the page refuse or quietly set the box to the pinned value? → A: Refuse, naming both values (FR-002). Quietly changing a value the person typed would show a number they did not choose; the refusal makes them look again. Setting the box to the pinned value is left to the person.
+- Q: May Start or a rerun go ahead when the page has not shown a plan in this session (for example a folder approved earlier from the command line)? → A: No. Start and rerun need a plan shown on the page whose box values still match (FR-004, FR-005); otherwise they refuse with `consent.required` and the text "make the plan and read it first", nothing sent. The approval file in the folder is not touched.
+- Q: How can the approval tests use the studio's resolver when its mock route has no subscription guard? → A: The page-level tests build the page with the studio's own resolver. Tests that must show the guarded consent check wrap that resolver (adding only the guard to whatever route it returns) instead of choosing routes themselves, so route choice and refusals always come from the studio's code (FR-006).
+- Q: Does the USD-eq cap shown come from the plan even when the page gives none? → A: Yes. The caps line shows the pinned USD-eq cap, or "none" when the plan pins none; the page never sets or changes the cap (only `factory plan` re-pins it, factory_run.cpp:468-471).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What I read is what I approve (Priority: P1)
@@ -126,7 +138,7 @@ with `factory.route_unavailable`.
 - **FR-004**: Changing the Pilot, Jobs or Cell cap box after a plan is shown MUST clear the shown plan (sha, table and caps
   line) and make Approve and Start refuse with `consent.required` until the plan is made again.
 - **FR-005**: The jobs and cell-cap values the person read with the plan MUST be the values Start uses; if they differ,
-  Start MUST refuse with nothing sent.
+  or no plan was shown on the page in this session, Start and rerun MUST refuse with `consent.required` and nothing sent.
 - **FR-006**: The Run page's approval tests MUST resolve routes through the studio's own resolver (the one the studio wires
   into the page), not a stub; the stub-only tests may remain for runner-only checks that need a guarded mock, and say so.
 - **FR-007**: A planted test MUST plan a folder with pilot 1, then (a) with the Pilot box at 2 require the FR-002 refusal and
