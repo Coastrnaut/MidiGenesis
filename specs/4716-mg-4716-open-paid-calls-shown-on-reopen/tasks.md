@@ -1,55 +1,135 @@
+---
+
+description: "Task list for MG-4716: open paid Claude API calls shown on reopen"
+---
+
 # Tasks: Open paid Claude API calls are shown when the studio reopens (MG-4716)
 
-**Input**: `specs/4716-mg-4716-open-paid-calls-shown-on-reopen/` (spec.md, plan.md, research.md, data-model.md,
-contracts/reopen-notice-and-journals.md, quickstart.md)
+**Input**: Design documents from `specs/4716-mg-4716-open-paid-calls-shown-on-reopen/`
 
-**Tests**: requested (test-first, planted records, mock provider only, offscreen studio).
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reopen-notice-and-journals.md, quickstart.md
+
+**Tests**: requested (test-first). Scripted mock provider only, no network; GUI tests with `QT_QPA_PLATFORM=offscreen`
+(spec FR-010). Builds and tests through the build and test tokens, Release, agent Ninja preset (quickstart.md).
+
+**Organization**: by user story: US1 notice (P1, MVP), US2 pooling (P2), US3 journals (P2).
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: can run in parallel (different files, no dependency on an unfinished task)
+- **[Story]**: US1, US2, US3 from spec.md
+
+---
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-4716 to this folder with `mg_ledger bind` (lead or the implementing agent; not done at spec time) and merge current main into the group branch; check MG-4666 / MG-4667 branches for the same files (ai_connection.cpp, mainwindow.cpp) and note any divergence
+- [ ] T001 Merge current main into the group branch, then check open MG-4666 and MG-4667 branches for edits to src/gui/mainwindow.cpp, src/gui/ai_connection.cpp and src/ai/api_verb_route.cpp and record any divergence in specs/4716-mg-4716-open-paid-calls-shown-on-reopen/research.md R7 (the ledger bind is the lead's step, `mg_ledger bind`, before implement)
 
-## Phase 2: Foundational
+---
 
-- [ ] T002 Add `worstMicros` ("from worst_micros, 0 when missing") and `mock` to `OpenCall` in include/midigenesis/ai/api_verb_route.h:80-87 and fill them in `openCalls`, src/ai/api_verb_route.cpp:117-138
-- [ ] T003 Add `openCallsOf(folder, projectId)` returning the calls of one project and the count of unreadable lines (contract) in src/ai/api_verb_route.cpp and its header
-- [ ] T004 Move the claude-api folder rule (src/gui/ai_connection.cpp:1241-1242) into one function `verbApiFolder()` used by the route and the notice
+## Phase 2: Foundational (blocks every story)
 
-## Phase 3: User Story 1 - An unanswered paid request is shown when the song reopens (P1) MVP
+- [ ] T002 Extend `OpenCall` in include/midigenesis/ai/api_verb_route.h:80-87 with `worstMicros` ("`worst_micros`; 0 when missing"), `mock` ("`mock`; false when missing") and `journal` ("`journal`; empty = shared"), and fill them in `openCalls` in src/ai/api_verb_route.cpp:117-138 (data-model.md OpenCall)
+- [ ] T003 Add `OpenCallsRead { calls, unreadableLines, folderUnreadable }` and `openCallsOf(folder, projectId)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp: reads only `folder/projects/<projectKey(projectId)>/calls.jsonl`, pairs open and close by `call`, oldest first (`at`, then `call`), counts unparsable lines (skipped, "never repaired"), never writes or creates, a missing folder or file gives an empty result (contract §openCallsOf)
+- [ ] T004 Take the claude-api folder rule out of src/gui/ai_connection.cpp:1241-1242 into one function `verbApiFolder()` (declared in src/gui/ai_connection.h) used by the route build and by the notice
 
-- [ ] T005 [P] [US1] Test first in tests/ai/budget/api_verb_route_check.cpp: `openCallsOf` with open lines for two projects, a closed pair, a torn last line and a missing folder (no folder created)
-- [ ] T006 [US1] Test first in tests/gui/test_api_verb_route.cpp (offscreen): plant `claude-api/projects/<key>/calls.jsonl` with one open line for the song's project and one for another project; open the song in the studio; expect one message box with the contract text naming only the song's call; scripted provider 0 requests; SHA-256 of calls.jsonl and of every journal unchanged; a second opening shows the box again; a read-only opening shows it and writes nothing
-- [ ] T007 [US1] Show the notice in the studio's song-open path after the song is open (src/gui/mainwindow.cpp, at the point after src/gui/document.cpp:1625-1634 has run), using `openCallsOf(verbApiFolder(), songId)`, at most 20 lines then "and N more"; text exactly as contracts/reopen-notice-and-journals.md (owner wording OD-2)
-- [ ] T008 [US1] Expose the open-call count through a getter for MG-4666's status indicator (no dependency on MG-4666)
+**Checkpoint**: core reader and folder rule ready; stories can start.
 
-## Phase 4: User Story 2 - Records of different routes are never read as one set (P2)
+---
 
-- [ ] T009 [P] [US2] Test first: a studio CLI test with an API record placed in provider/claude-cli/calls.jsonl; `studio proof-d record` fails `gen.arms_mixed` naming both arms; a one-arm file gives today's output
-- [ ] T010 [US2] Call `checkArmsNotPooled(calls)` in src/cli/studio/studio_proof_d.cpp right after the read at :80 and before the schema check at :110
-- [ ] T011 [US2] Re-run the reader search of research.md R2 at the merge revision; update the table
+## Phase 3: User Story 1 - An unanswered paid request is shown when the song reopens (Priority: P1) MVP
 
-## Phase 5: User Story 3 - Each project has its own budget journal; the old one is kept (P2)
+**Goal**: at every song opening, the open API calls of that song's project are shown in one box; nothing is sent, booked or
+written.
 
-- [ ] T012 [P] [US3] Test first in tests/ai/budget/api_verb_route_check.cpp: planted shared journal with one settled and one held reservation; a mock send for project A books in `projects/<A>/budget-journal.jsonl`; shared file hash unchanged; two projects each hold only their own reservation; a request that only the held shared amount pushes over the cap is refused before the open line with 0 provider requests; a late close of a shared-journal call settles it in the shared journal
-- [ ] T013 [US3] In src/ai/api_verb_route.cpp `send` (:326-340): book in `projectDir(projectId) / "budget-journal.jsonl"`; under `claude-api/limit.lock`, sum settled + held + reserved of the shared journal and every other project journal and pass `cap - others` (clamped at 0) as `potCapMicros`; write `journal: "project"` on the open line (data-model.md)
-- [ ] T014 [US3] Settle a call in the journal named by its open line (absent = shared) in the close path (:471 area)
+**Independent Test**: plant an open call for the song's project key, start the studio offscreen with that song, read the
+notice text and count 0 scripted provider requests (quickstart scenarios 1-7).
+
+### Tests for User Story 1 (write first, expect them to fail)
+
+- [ ] T005 [P] [US1] In tests/ai/budget/api_verb_route_check.cpp add case `open_calls_of`: open lines for two projects, one closed pair, a torn last line, a missing folder (no folder created), 25 open lines; expect only the asked project's calls, oldest first, `unreadableLines == 1`, `worstMicros`, `mock` and `journal` read as in data-model.md
+- [ ] T006 [P] [US1] In tests/ai/budget/api_verb_route_check.cpp add case `reopen_notice_text`: compare `reopenNoticeText` byte for byte with the contract text for 1 call, a mock call, 25 calls ("and 5 more", 20 lines listed), an unreadable line and an unreadable folder; empty text for no calls
+- [ ] T007 [US1] In tests/gui/test_api_verb_route.cpp add an offscreen case: plant `claude-api/projects/<key>/calls.jsonl` with one open line for the song's project and one for another project; open the song through `MainWindow::openSongWorkspace`; the notice sink records exactly one box naming only the song's call; scripted provider 0 requests; SHA-256 of `calls.jsonl` and of every journal unchanged and no new file; a second opening shows the box again; a read-only opening shows it and writes nothing; a song file without a workspace with an open line under the "studio-song" key shows it
+
+### Implementation for User Story 1
+
+- [ ] T008 [US1] Add `reopenNoticeText(const OpenCallsRead&)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp with the exact contract text (owner wording OD-2): title line, the fixed sentences, at most 20 lines "`<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, mock]" using the route's `usd()`, then "and N more" and the unreadable sentences; empty when nothing is to be shown
+- [ ] T009 [US1] Add `MainWindow::showOpenApiCalls(const std::string& projectId)` in src/gui/mainwindow.cpp (declared in src/gui/mainwindow.h): `openCallsOf(verbApiFolder(), projectId)`, then one modal `QMessageBox` with an OK button when the text is not empty, through an injectable notice sink for tests (as `askApiConsentBox`, src/gui/api_verb_transport.cpp:46-49); builds no route, reads no settings or key, writes nothing
+- [ ] T010 [US1] Call `showOpenApiCalls` after the song is open in `MainWindow::openSongWorkspace` (src/gui/mainwindow.cpp:1872, after MG-833's recovery in src/gui/document.cpp:1625-1634 and after MG-4667's messages when present) with the workspace song id, and after the song-file open path (src/gui/mainwindow.cpp:2806) with "studio-song" (src/gui/api_verb_transport.cpp:41-44); read-only openings included
+- [ ] T011 [US1] Keep the last open-call count in `MainWindow` behind a getter `openApiCallCount()` for MG-4666's indicator (no dependency on MG-4666)
+
+**Checkpoint**: US1 complete and testable alone (T005-T007 green).
+
+---
+
+## Phase 4: User Story 2 - Records of different routes are never read as one set (Priority: P2)
+
+**Goal**: the one pooling reader refuses mixed arms with `gen.arms_mixed`.
+
+**Independent Test**: one API and one Claude Code record in `provider/claude-cli/calls.jsonl`; `studio proof-d record` fails
+`gen.arms_mixed` naming both arms; a one-arm file gives today's output (quickstart scenario 8).
+
+### Tests for User Story 2
+
+- [ ] T012 [P] [US2] In tests/cli/proof_d_record.cmake add a case that writes a calls.jsonl with one `mg.studio_cli_call/1` record and one `mg.studio_api_call/1` record and expects the command to fail with `gen.arms_mixed` and both arm names; keep the existing one-arm case unchanged
+
+### Implementation for User Story 2
+
+- [ ] T013 [US2] In src/cli/studio/studio_proof_d.cpp call `ai::apiroute::checkArmsNotPooled(calls.value())` right after the read at :80 and before the per-row loop (schema check at :110); on failure return its code and message with the command's parse-refusal exit code
+- [ ] T014 [US2] Re-run the reader search of research.md R2 (`calls.jsonl`, `mg.studio_api_call`, `mg.studio_cli_call`, `"arm"`, `"route"` over src/) at the final merge revision and update the table in specs/4716-mg-4716-open-paid-calls-shown-on-reopen/research.md if a new reader appeared
+
+**Checkpoint**: US2 complete and testable alone.
+
+---
+
+## Phase 5: User Story 3 - Each project has its own budget journal; the old one is kept (Priority: P2)
+
+**Goal**: new reservations go to the project journal; the shared journal is only read; the limit stays studio-wide (OD-1).
+
+**Independent Test**: planted shared journal with one settled and one held reservation; one mock send for project A; A's
+journal holds the new reservation, the shared file is byte-identical with no `.quarantine`, and the held amount was counted
+(quickstart scenarios 9-11).
+
+### Tests for User Story 3
+
+- [ ] T015 [P] [US3] In tests/ai/budget/api_verb_route_check.cpp add case `project_journal`: shared journal with one settled and one held reservation; mock send for project A books in `projects/<A>/budget-journal.jsonl` and the open line carries `"journal": "project"`; shared file bytes unchanged and no `budget-journal.jsonl.quarantine`; projects A and B each send once and each journal holds only its own reservation
+- [ ] T016 [P] [US3] In tests/ai/budget/api_verb_route_check.cpp add case `limit_over_all_journals`: a cap that the request fits only without the held shared amount is refused with `journal.over_pot` before the open line and with 0 provider requests; an unreadable other journal refuses with `route.api.limit_unreadable`, 0 requests; `journalPathFor` returns the project path for `"journal": "project"`, the shared path when absent, none for another value
+- [ ] T017 [P] [US3] In tests/ai/budget/budget_journal_check.cpp add a case for `readTotalsNoWrite`: same totals as `open` + `readOut` on a journal with a corrupt line, no `.quarantine` written, file bytes unchanged, `journal.not_found` for a missing file
+
+### Implementation for User Story 3
+
+- [ ] T018 [US3] Add `BudgetJournal::readTotalsNoWrite(path)` to include/midigenesis/ai/budget_journal.h and src/ai/budget_journal.cpp: the replay of `open` (src/ai/budget_journal.cpp:345-347) without the lock, the quarantine copy or file creation; a corrupt line's readable worst case still counts as held
+- [ ] T019 [US3] In `ApiVerbRoute::send` (src/ai/api_verb_route.cpp:326-341): open `projectDir(projectId) / "budget-journal.jsonl"` with the same wide header; hold a `platform::NamedProcessLock` named `"mg-claude-api-limit-" + sha256Hex(folder).substr(0, 16)` from the sum to the written reservation; `others` = settled + held + reserved of the shared journal and every other `projects/*/budget-journal.jsonl` via `readTotalsNoWrite` (missing = 0, unreadable = refuse `route.api.limit_unreadable`, lock timeout = `journal.lock_timeout`); pass `max(0, o_.capMicros - others)` as `potCapMicros`; all refusals before the open line, nothing sent
+- [ ] T020 [US3] Write `"journal": "project"` on the open line (src/ai/api_verb_route.cpp:359-376) and add `journalPathFor(folder, openLine)` to include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp (contract §journalPathFor); add no settle call for older open calls (FR-009)
+
+**Checkpoint**: all three stories testable alone.
+
+---
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T015 Review every item of checklists/requirements.md and checklists/money.md against spec, plan and contract; tick only items met, fix the rest; report 100% ticked before /speckit-analyze is re-run
-- [ ] T016 Tell the lead the MG-4303 finding (earlier-sends list omits API route calls, src/workspace/private_present.cpp:155-180) and the open owner decisions OD-1, OD-2
-- [ ] T017 Targeted tests (cycle-time rule 2) through the build and test tokens, per quickstart.md, plus the studio and CLI suites (src/gui and src/cli changed) and `ctest --preset agent-ninja-product` (tests/ changed)
-- [ ] T018 Write converge.md (/speckit-converge) and commit
+- [ ] T021 Review every item of checklists/requirements.md and checklists/money.md against spec.md, plan.md and the contract; tick only items met, fix the spec or plan for the rest (spec gaps named in money.md CHK005, CHK024, CHK030), and report 100% ticked before /speckit-analyze is re-run
+- [ ] T022 [P] Report to the lead: the MG-4303 finding (earlier-sends list omits API route calls, src/workspace/private_present.cpp:155-180) and the open owner decisions OD-1 and OD-2
+- [ ] T023 Targeted tests (cycle-time rule 2) per quickstart.md through the tokens: `core.api_verb_route`, `test_api_verb_route`, `cli.proof_d_record`, the journal test, the studio and CLI suites (src/gui and src/cli changed) and `ctest --preset agent-ninja-product` (tests/ changed)
+- [ ] T024 Run /speckit-converge, write converge.md in specs/4716-mg-4716-open-paid-calls-shown-on-reopen/, and commit
 
-## Dependencies
+---
 
-- T001 → T002-T004 → US1 (T005-T008); US2 (T009-T011) needs only T001; US3 (T012-T014) needs T002
-- T015-T018 last
+## Dependencies and Execution Order
 
-## Parallel examples
+- Phase 1 (T001) -> Phase 2 (T002-T004) -> stories.
+- US1 (T005-T011) needs T002-T004. US2 (T012-T014) needs only T001. US3 (T015-T020) needs T002.
+- Inside a story: tests first and failing, then implementation. T008 before T009 before T010; T018 before T019 before T020.
+- Polish (T021-T024) after the stories it covers; T021 before analyze, T024 last.
 
-- After Phase 2: T005, T009 and T012 (different test files) together.
+## Parallel Opportunities
 
-## Implementation strategy
+- After Phase 2: T005, T006, T012, T015, T016 and T017 (test files or independent cases) together.
+- US2 can run beside US1 entirely (different files: studio_proof_d.cpp, proof_d_record.cmake).
+- T018 (budget_journal.cpp) beside T008-T009 (api_verb_route text, mainwindow.cpp).
 
-MVP = US1 (the person sees possible charges). US3 next (money records per project, limit unchanged), US2 last.
+## Implementation Strategy
+
+1. MVP: Phase 1, Phase 2, US1. Stop and validate quickstart scenarios 1-7: the person sees possible charges at reopen.
+2. US3 next (money records per project, limit unchanged, shared journal untouched), then US2.
+3. Polish: checklists, finding to the lead, targeted tests, converge.
