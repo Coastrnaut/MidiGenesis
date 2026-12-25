@@ -164,3 +164,30 @@ Regular-Constrained Variable-Order Markov Generation via Sparse Context-State Be
 
 **Not checked.** Whether any shortlisted work changes a claim; the titles left out by the keyword pass; whether a work is a
 retitled version of one we hold.
+
+## Screening of the new works from the OpenAlex rerun (2026-12-24, 20:45 to 21:00 EST)
+
+No counter found. The five works flagged as possible counters were read in full from lawful open copies (arXiv PDFs,
+the Frontiers open PDF, and the alphaXiv PDF that the DOI 10.83249/j3ar-ej62 resolves to); copies are in
+`MidiGenesis-tmp/research-r/R224/`. **C09:** PromptCrash (arXiv 2612.18011, Sections 4.2 and 4.4) found 185
+crash-consistency bugs in Claude Code and Codex file workflows, none from the built-in editors that write a temporary
+file, call fsync and rename; checkpoints taken between tool calls still split logical updates. This is a limit of the
+same kind as Pillai et al. (2014), not a counter: it measures ad hoc agent writes, not a transactional store, and C09
+already calls recovery a design property. AtMem (10.83249/j3ar-ej62, Sections 6.3 and 8; one author, the vendor's own
+system) avoided one repeat request after a kill between a committed tool call and its reply, while the destination's
+own guard stopped the duplicate effect; it supports C09 and C12 as worded. The Frontiers study
+(10.3389/fpsyg.2026.2052895) has no persistence content and bears on no claim. **C06:** Zhao (arXiv 2612.33596, Tables
+II, V and VII) found that at most 31.5% of failures on LLM-written tests were reliable, and refinement guided by
+unreliable failures broke passing code in up to 55.6% of attempts; this supports C06's condition that the check be
+sound and not written by a model. **C12:** CapLease (arXiv 2608.01710, Figure 2, Proposition 1) found equivalent
+re-proposals after an uncertain outcome in 39.8% of 10,152 agent trajectories; durable state bounds admission, and
+exactly-once effects need an idempotent receiver. It concerns tool actions, not LLM API calls, so the sentence "no
+counted source studies LLM API calls" still holds. No manuscript or technical-report sentence has to change. Optional
+additions: PromptCrash beside Pillai et al. in the C09 passage, Zhao beside "is not a sound check and must not be a
+revision target", CapLease and AtMem beside Birrell and Nelson (1984) in the C12 passage. The other 15 shortlisted works
+were screened by abstract only: none is a counter; supports by analogy for C01 (Programmatic Inference, 2612.08326),
+C03 (NgramMarkov, IJCAI 2024), C07 (justification ledger, 2612.18963), C11 (Canonifier 2612.08359; Who Answered?,
+10.5281/zenodo.25404039), C09/C12 (Governed Recovery, 10.5281/zenodo.25129913) and C14 (GroupOT, 2612.34832). **Open:**
+Programmatic Inference reports that local repair used fewer tokens than rejection sampling on fixed programs; whether
+that bears on C06's "resampling ... is a competitive baseline" needs a full reading. One row per work is in
+`R224/screen.tsv`. No register, ledger, manuscript or log file was edited.
