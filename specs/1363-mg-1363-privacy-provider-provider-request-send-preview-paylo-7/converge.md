@@ -1,7 +1,7 @@
 # MG-1363 converge
 
 Date: 2026-12-24. Code commit: 2dadc548f3 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1363
+Outcome: DONE (library level; no released command turns the hold on). Targeted run green.
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -12,8 +12,8 @@ Outcome: RESULT_1363
 | FR-005 | src/ai/keys/key_ring.cpp failure class (RateLimited stays RefusedByProvider) | backlog.cap_0077.ac02_rate_limit_arm_wait |
 | FR-006 | RetryPolicy::holdNextAfterRateLimit defaults to false; loopback/scripted only | core.budget_*, core.r6_multikey_* (unchanged) |
 | SC-001 | 3 ceiling cases plus the tool-on-final-turn case | backlog.cap_0077.ac01_ceiling_verdict |
-| SC-002 | planted-1363-hidden-retry.patch, planted-1363-reservation-unchecked.patch | PLANT_1363A |
-| SC-003 | planted-1363-replay-after-429.patch, planted-1363-rollover-on-429.patch | PLANT_1363B |
+| SC-002 | planted-1363-hidden-retry.patch, planted-1363-reservation-unchecked.patch | reservation-unchecked turned ac01 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); hidden-retry turned ac01 red and, as a resend in every budgeted send, also other budget users (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log) |
+| SC-003 | planted-1363-replay-after-429.patch, planted-1363-rollover-on-429.patch | rollover-on-429 (rewritten at the rollover test, key_ring.cpp send) turned ac02 red, with core.r6_multikey_rollover (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); replay-after-429 not run |
 
 Acceptance (seven fields):
 ```

@@ -1,7 +1,7 @@
 # MG-1357 converge
 
 Date: 2026-12-24. Code commit: efaa2689de (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1357
+Outcome: DONE. Targeted run green after the older-audit test compared pass against pass (the fixture already gained earlier defaults on its first rewrite).
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -15,7 +15,7 @@ Outcome: RESULT_1357
 | FR-008 | registered name | same |
 | FR-009 | the fields are outside requestHash, responseHash and the schema hash | same |
 | SC-001..SC-003 | 400 ms first-byte delay; fast first byte; old records byte-identical | same |
-| SC-004 | planted-1357-total-only.patch | PLANT_1357 |
+| SC-004 | planted-1357-total-only.patch | total-only turned the check red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log) |
 
 Acceptance (seven fields):
 ```

@@ -1,7 +1,7 @@
 # MG-1327 converge
 
 Date: 2026-12-24. Code commit: 093aafbf32 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1327
+Outcome: DONE. backlog.cap_0041.ac01_whole_song_hatching_crossing_notes passed in the targeted run.
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|

@@ -1,7 +1,7 @@
 # MG-1371 converge
 
 Date: 2026-12-24. Code commit: 1933b85f96 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1371
+Outcome: DONE for the counting and the off case; the user path waits for the owner (see below).
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -12,7 +12,7 @@ Outcome: RESULT_1371
 | FR-007 | scripted provider only | same |
 | SC-001 | 3 follow-ups: 3, 2, 1 calls left and the token counts | same |
 | SC-002 | notice off: 0 requests differ | same |
-| SC-003 | planted-1371-fixed-figure.patch (and planted-1371-notice-when-off.patch) | PLANT_1371 |
+| SC-003 | planted-1371-fixed-figure.patch (and planted-1371-notice-when-off.patch) | fixed-figure turned the check red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); notice-when-off turned it red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log) |
 
 Acceptance (seven fields):
 ```

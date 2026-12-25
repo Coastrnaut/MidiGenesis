@@ -18,7 +18,7 @@ built: no booking, reservation or charge rule changed.
 
 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/, against src/ai/keys/spend_record.cpp): planted-1337-ac01-drop-failed-tasks,
 -ac03-double-rounding, -ac03-absent-as-zero, -ac04-read-for-write, -ac06-discounted-reference, -ac07-fixed-denominator,
--ac08-estimate-reported. PLANT_1337
+-ac08-estimate-reported. Run: ac03-double-rounding turned ac03 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); ac07-fixed-denominator turned ac07 and ac01 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); the other five not run
 
 Acceptance (seven fields):
 ```

@@ -1,7 +1,7 @@
 # MG-1368 converge
 
 Date: 2026-12-24. Code commit: 74b071e328 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1368
+Outcome: DONE. Targeted run green after two test fixes (group22-green-t1.log, -t2.log).
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -13,7 +13,7 @@ Outcome: RESULT_1368
 | FR-006 | scripted providers only (both tests) | both tests |
 | SC-001 | 3 calls, 3 markers each, 0 on added turns | backlog.cap_0082.ac01_mark_stable_song_context_prompt_cach |
 | SC-002 | 3 of 3 records name the marks; 0 with caching off | backlog.cap_0082.ac01_record |
-| SC-003 | plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-1368-tail-marker.patch (and planted-1368-settings-not-recorded.patch) | PLANT_1368 |
+| SC-003 | plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-1368-tail-marker.patch (and planted-1368-settings-not-recorded.patch) | tail-marker turned the body test red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); settings-not-recorded turned backlog.cap_0082.ac01_record red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log) |
 
 Acceptance (seven fields):
 ```

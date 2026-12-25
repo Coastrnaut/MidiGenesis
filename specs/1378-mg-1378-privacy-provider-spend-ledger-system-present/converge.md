@@ -1,7 +1,7 @@
 # MG-1378 converge
 
 Date: 2026-12-24. Code commit: 1e474c3649 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1378
+Outcome: DONE. All four checks green in the targeted run.
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -13,7 +13,7 @@ Outcome: RESULT_1378
 | FR-010..FR-012 | no charged field, planted folders and mock only, labels and counts only | all four |
 | SC-001..SC-004 | planted two-song run; planted dry run; comparison; pre-feature folder | all four |
 
-Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): planted-1378-unreported-summed, -reasoning-without-breakdown, -dry-bounds-no-growth, -compare-mismatch, -compare-not-mock, -compare-copies-charge, -compare-missing-as-reported. PLANT_1378
+Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): planted-1378-unreported-summed, -reasoning-without-breakdown, -dry-bounds-no-growth, -compare-mismatch, -compare-not-mock, -compare-copies-charge, -compare-missing-as-reported. Run: unreported-summed turned ac01 and cli.factory_song_usage red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); compare-mismatch turned test_real_validation_dry_compare red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); the five real_validation patches were rewritten to LF so they apply again; the others not run
 
 Acceptance (seven fields):
 ```

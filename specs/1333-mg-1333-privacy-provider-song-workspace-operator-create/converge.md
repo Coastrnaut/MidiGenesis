@@ -1,7 +1,7 @@
 # MG-1333 converge
 
 Date: 2026-12-24. Code commit: 1e474c3649 (branch feat/group-22-ai-routes, merged with integ/rolling 635d5b5629).
-Outcome: RESULT_1333
+Outcome: DONE. Both checks green in the targeted run.
 
 | Id | Entry point | Registered test |
 |----|-------------|-----------------|
@@ -16,7 +16,7 @@ Outcome: RESULT_1333
 | FR-012 | one run folder per command | cli.factory_endcheck |
 | SC-001..SC-004 | clean block 4 of 4; each plant caught by its own check | both |
 
-Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): planted-1333-options-request-hash, -attempts-open, -attempts-missing, -summary-differs, -model-mismatch, -mock-in-real-arm, -hash-mismatch, -no-recorded-hash, -path-guard, -content-opened. PLANT_1333
+Plants (C:/GIT/MidiGenesis-tmp/spec-handover/): planted-1333-options-request-hash, -attempts-open, -attempts-missing, -summary-differs, -model-mismatch, -mock-in-real-arm, -hash-mismatch, -no-recorded-hash, -path-guard, -content-opened. Run: options-request-hash turned ac01 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants1-red.log); hash-mismatch, rewritten so it compiles under /WX, turned it red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); the other eight not run and may need the same compile check
 
 Acceptance (seven fields):
 ```

@@ -17,7 +17,7 @@ declaration, T008, FR-004..FR-006 attempt 2) is not built: it needs the owner's 
 | FR-013 | mock providers and planted keys only | all three |
 
 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/, against src/ai/keys/key_ring.cpp): planted-1377-hash-v1,
--unconfirmed, -second-carryover, -view-hash. PLANT_1377
+-unconfirmed, -second-carryover, -view-hash. Run: unconfirmed turned ac02 red (C:/GIT/MidiGenesis-tmp/spec-handover/group22-plants2-red.log); the other three not run
 
 Acceptance (seven fields):
 ```
