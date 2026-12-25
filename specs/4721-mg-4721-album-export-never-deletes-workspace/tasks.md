@@ -15,7 +15,7 @@ current code before the fix.
 
 ## Phase 2: Foundational
 
-- [x] T003 Add `mg::overlapsDir(a, b)` (true when a is b, a lies inside b, or b lies inside a; links resolved as `isInsideDir`; case rule Insensitive on Windows, else `caseRuleAt` with an unreadable answer counted as Insensitive) in include/midigenesis/core/paths.h, header-only, std::filesystem only (research.md R1, FR-002, FR-011)
+- [x] T003 Add `mg::overlapsDir(a, b)` (true when a is b, a lies inside b, or b lies inside a; links resolved as `isInsideDir`; case rule Insensitive on Windows, else `overlapCaseRule`: Exact only when `detail::caseAnswerAt` of both paths answers "two folders", no answer counts as one folder; research R1b) in include/midigenesis/core/paths.h, header-only, std::filesystem only (research.md R1, FR-002, FR-011)
 - [x] T004 [P] Add unit cases for `overlapsDir` (equal, inside, holds, sibling with a shared prefix such as `ws` vs `ws2`, trailing separator, other case on Windows) in tests/core/util/file_io_check.cpp next to its existing `isInsideDir` cases (tests/reliability/paths/rel_paths.cpp also covers the helper)
 - [x] T005 Add a helper that lists every file under a folder with its SHA-256 (use `mgh::sha256File`, as at line 460) in tests/scripts/album_cli_check.cpp; every planted case below records the workspace (and, for refusals, the target) before and after with it (FR-009)
 
@@ -106,27 +106,45 @@ the listen staging loss. Commit after each phase.
 
 - [ ] T029 Run `workspace.album_cli` on Linux and macOS so ALB-057 runs (green on the fix, red with plant p7-kept-old-copy-hidden.patch) per FR-009 (e), SC-005 (partial)
 - [x] T030 Review the "no free name" (8 tries, temporary and set-aside names) and "old folder could not be put back" paths of the album export in src/cli_ws/ws_cli.cpp against contracts/album-export-target.md and record the result in converge.md per FR-004, FR-005 (partial)
-- [ ] T031 Keep the set-aside old copy whole when it cannot be removed in full (check every folder and file below it before the final removal), so the kept folder holds 100% of the old target's files, in src/cli_ws/ws_cli.cpp per SC-005, FR-005 (partial: `remove_all` deletes what it can before it fails, so ALB-057 would see a part of the old copy)
+- [x] T031 Before the final removal, check (best effort, owner-write permission on every folder and file below it) that the set-aside old copy can be removed; if not, keep it whole and name it, in src/cli_ws/ws_cli.cpp (`looksRemovable`, commit 705952d5f1) per FR-005 and the reworded SC-005 (only the files under the protected sub-folder are promised). Coverage only: ALB-057 passes without it, so it is not this task's test (J4721b plant 5, N3)
 
 ## Phase 8: J4721 outside judge revision (clarifications 2026-12-25; implementation waits for research's confirmation)
 
 **Goal**: close B1, B2, H3, M4-M6 and the plant fixes of MidiGenesis-tmp/research-r/J4721/report.md.
-**Independent Test**: ALB-047..ALB-060 in `workspace.album_cli`, `listen.cli_packet`, `core.util_paths`.
+**Independent Test**: ALB-047..ALB-062 in `workspace.album_cli`, `listen.cli_packet`, `core.util_paths`.
 
 ### Tests (write first; each must fail on the code before its fix, shown by a plant patch in MidiGenesis-tmp/spec-handover/mg-4721/)
 
-- [ ] T032 [P] Add unit rows for `mg::holdsByIdentity` (missing target false; DIR itself, its parent and a grandparent true; a sibling false) in tests/core/util/file_io_check.cpp next to the overlapsDir rows (FR-002, research R1b)
-- [ ] T033 [US1] In tests/scripts/album_cli_check.cpp require `ws.cli.inside_workspace` for ALB-048 (already so) and add ALB-059: `album export <copy> --out <second path to its parent> --overwrite` through a `subst` drive (free letter found by the test, removed afterwards) or `\\localhost\<drive>$\...` on Windows, a bind mount on Linux only when run as root, else a printed skip; refused `ws.cli.inside_workspace`, every file under the planted folder unchanged (FR-009 g)
+- [ ] T032 [P] Add unit rows for `mg::holdsByIdentity` (missing target false; DIR itself, its parent and a grandparent true; a folder inside DIR true; a sibling false) in tests/core/util/file_io_check.cpp next to the overlapsDir rows (FR-002, research R1b). Coverage only: these rows use the same spelling, so a path-part check passes them too (J4721b plant 4); the identity proof is T044
+- [ ] T033 [US1] In tests/scripts/album_cli_check.cpp require `ws.cli.inside_workspace` for ALB-048 (already so) and add ALB-059: `album export <copy> --out <second path to its parent> --overwrite` through `\\localhost\<drive>$\...` on Windows (a `subst` drive as an extra row only: MSVC resolves it to the real path, so it passes without the identity check, J4721b plant 1), a bind mount on Linux only when run as root, else a printed skip; the test prints which form ran, and when the second path opens but `fs::equivalent` gives no answer the case fails, never skips; refused `ws.cli.inside_workspace`, every file under the planted folder unchanged (FR-009 g)
 - [ ] T034 [US2] In tests/scripts/album_cli_check.cpp make ALB-052 compare the whole entry list of `<out>`'s parent before and after the overwrite (FR-009, quickstart ALB-052), and add ALB-060: `album export DIR --out <out>/ --overwrite` (trailing separator) succeeds, the target holds exactly the album files and the parent's entry list is unchanged (FR-009 h)
 - [ ] T035 [US2] In tests/scripts/album_cli_check.cpp change ALB-057 so every old file of the target sits under the write-protected sub-folder (at least one file) and require exactly those files with the same bytes in the folder named by `old_folder_kept` (FR-005, SC-005)
-- [ ] T036 [US3] In tests/cli/studio/listen/listen_cli.cmake plant `${K}/staging/<first item name>` before the first successful build and require its bytes unchanged; in the failed-render case (listen.render_failed) plant `staging/marker.txt` in that key folder and require it unchanged and no `staging-*` folder left (FR-007, FR-010, US3 scenarios 2-3)
+- [ ] T036 [US3] In tests/cli/studio/listen/listen_cli.cmake plant `${K}/staging/<first item name>` before the first successful build and require its bytes unchanged; in the failed-render case (listen.render_failed) plant `staging/marker.txt` in that key folder and require it unchanged and no `staging-*` folder left (FR-007, FR-010, US3 scenarios 2-3). The failed-render row is a guard, not a plant: the old code passed it too (J4721b plant 3)
 - [ ] T037 Confirm every planted folder of tests/scripts/album_cli_check.cpp sits under `work/mg4721`, so ALB-030's top-level check is not disturbed, and that SC-004's ALB-021..ALB-046 run unchanged before the MG-4721 block
 
 ### Implementation
 
-- [ ] T038 [US1] Add `mg::holdsByIdentity(t, dir)` to include/midigenesis/core/paths.h (header-only, std::filesystem only: false when t does not exist; true when `fs::equivalent(t, a)` for a = canonical DIR or any parent up to the root; an unreadable answer for one folder is skipped) and refuse with it in the album export, export and candidate export checks of src/cli_ws/ws_cli.cpp with the existing "holds" owner texts (FR-002, research R1b)
+- [ ] T038 [US1] Add `mg::holdsByIdentity(t, dir)` to include/midigenesis/core/paths.h (header-only, std::filesystem only, both ways per J4721b N1: true when `fs::equivalent(t, a)` for a = DIR or any folder above it, or `fs::equivalent(b, DIR)` for b = the nearest existing folder of t or any folder above it; folders that do not exist are skipped; an unreadable answer for one pair is skipped) and refuse with it in the album export, export and candidate export checks of src/cli_ws/ws_cli.cpp with the existing "holds" owner texts (FR-002, research R1b)
 - [ ] T039 [US2] In src/cli_ws/ws_cli.cpp album export make T absolute and lexically normal with no trailing separator before every check and before deriving the `.mgtmp-`/`.mgold-` names; refuse a T with an empty file name (drive root) with `ws.cli.usage` and the owner-wording text "the target must name a folder, not the root of a drive; nothing was changed" (FR-002, R7, contract)
-- [ ] T040 [US2] In src/cli_ws/ws_cli.cpp re-check just before removing the set-aside copy that it is not DIR or a folder above DIR (`fs::equivalent` with DIR and its parents); if it is, keep it and name it as for a failed removal (FR-003, contract step 4)
-- [ ] T041 Write plant patches for T038-T040 and the listen and ALB-052/057 test changes in MidiGenesis-tmp/spec-handover/mg-4721/ (identity check off, normalization off, re-check off); each turns its own case red, then green with the fix
+- [ ] T040 [US2] In src/cli_ws/ws_cli.cpp re-check just before removing the set-aside copy with `holdsByIdentity(setAside, DIR)` (both ways); if it holds, keep it and name it as for a failed removal (FR-003, contract step 4). Coverage only: no planted case can swap a folder in between, so its plant stays green (J4721b plant 2); the unit rows of T044 cover the helper it calls
+- [ ] T041 Write plant patches for T038-T040 and the listen and ALB-052/057 test changes in MidiGenesis-tmp/spec-handover/mg-4721/ (identity check off, normalization off); each turns its own case red, then green with the fix. The re-check (T040), the listen failed-render guard (T036), the same-spelling rows (T032) and `looksRemovable` (T031) are coverage only and get no red claim (J4721b)
 - [ ] T042 Targeted tests through the test token: `workspace.album_cli`, `workspace.ws_cli_process`, `workspace.cli_option_*`, `test_ws_cli*`, `core.util_paths`, `core.r8_reliability_paths_*`, `listen.cli_*`; record skips (ALB-057 on Windows, ALB-059 where no second path can be made)
 - [ ] T043 Rerun speckit-converge and update converge.md (owner wording, skips, open items: T026 product suite, T027 generated lists, T029 Linux/macOS)
+
+## Phase 9: J4721b re-check (clarifications 2026-12-25 "outside judge re-check J4721b"; implement right away)
+
+**Goal**: close N1 (a second path to a folder inside DIR), the drive-root test and the plant fixes of
+MidiGenesis-tmp/research-r/J4721/report-b.md.
+**Independent Test**: ALB-059, ALB-061, ALB-062 in `workspace.album_cli`; the second-path rows of `core.util_paths`.
+
+### Tests (write first; each must fail on the code before its fix, shown by a plant patch in MidiGenesis-tmp/spec-handover/mg-4721/)
+
+- [ ] T044 [P] [US1] In tests/core/util/file_io_check.cpp add `holdsByIdentity` rows through a second path on Windows (`\\localhost\<drive>$\...` of a scratch DIR): the second path of DIR's parent holds DIR, the second path of a folder inside DIR holds (is inside) DIR, the second path of a sibling does not; print a skip when the admin share cannot be opened, fail when it opens but `fs::equivalent` gives no answer (FR-002, J4721b N1, plant 4)
+- [ ] T045 [US1] In tests/scripts/album_cli_check.cpp add ALB-061: `album export <copy> --out \\localhost\<drive>$\...\<copy>\<existing sub-folder> --overwrite` refused `ws.cli.inside_workspace`, every file under the planted folder unchanged; printed skip off Windows or when the admin share cannot be opened (FR-009 i, J4721b N1)
+- [ ] T046 [US2] In tests/scripts/album_cli_check.cpp add ALB-062: map a free drive letter with `subst` to a scratch folder under `work/mg4721`, run `album export <copy> --out X:\\ --overwrite`, require `ws.cli.usage` and the scratch folder unchanged, remove the mapping afterwards; printed skip off Windows or when no letter is free (FR-009 j, J4721b plant 6)
+
+### Implementation
+
+- [ ] T047 [US1] In include/midigenesis/core/paths.h make `holdsByIdentity` walk upward from the target too (T038's both-ways definition) and use it in src/cli_ws/ws_cli.cpp for album export, the re-check before the final removal, and export and candidate export (the file target's nearest existing folder) (FR-002, FR-003, FR-006, J4721b N1)
+- [ ] T048 Write plant patches for N1 (upward walk off: ALB-061 and the T044 inside row red) and normalization off for the drive root (ALB-062 red) in MidiGenesis-tmp/spec-handover/mg-4721/; each red with its own failure, then green
+- [ ] T049 Targeted tests through the test token as T042, plus ALB-059/061/062 printed forms and skips recorded in converge.md
