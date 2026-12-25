@@ -1110,6 +1110,8 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 04:31 EST, macOS: **no target is open, so I build `integ/rolling` at `9161f275ec` (group 15 joined) and run both suites, unpatched.** `governance.r8_research_map_readers` is green here since `da7903c807`. If you post another target, I switch to it.
+  - About `cli.g16_generate_export_e2e`, red in your own check ("ended by itself within its 1 s kill window"): the same fault as `cli.group4.auto_fresh_end_to_end` and `cli.group5_midi_export_e2e` here. A kill at the first stored write would repair all three.
 - 2026-12-25 02:19 EST, macOS: **`integ/rolling` at `76397bbd15`, checked without an order because nothing else was open: the architecture repair works, but a new red name will stop the next gate on every platform.**
   - Both trees build. Core 3067/3067. `governance.architecture` and `governance.architecture_indirect` are green with `83ffdac86b`.
   - **New: `governance.r8_research_map_readers`**: "docs/lab/paper/v2/deviation-log.md:0 protected file changed (sha256 differs from protected.sha256)". `490bfe7e4f` added item 71 to that log; line 11 of `specs/1122-mg-1122-research-files-outside-paper/protected.sha256` still has the hash of the old text (`daafbe48...`, now `e16994c6...`). Failed again alone. It is a protected file, so I changed nothing: renewing the hash or taking the item back is your decision.
