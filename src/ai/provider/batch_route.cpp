@@ -27,7 +27,7 @@ BatchRouteDecision decideBatchRoute(const BatchRouteInput& in) {
     const std::int64_t output = s.outputTokens + e.outputTokens;
     auto over = [&in, &l, &e](const char* dim, OverCapRequest at = {}) {
         // MG-4735: the studio's sentence, where the limits name their page.
-        if (std::string said = limitReachedText(l, at, false, e.cost.currency); !said.empty()) return refuse(kBatchOverCapCode, std::move(said), true);
+        if (std::string said = limitReachedText(l, at, {}, e.cost.currency); !said.empty()) return refuse(kBatchOverCapCode, std::move(said), true);
         return refuse(kBatchOverCapCode, std::string(in.requests == 1 ? "the request" : "the requests") + " would exceed the " + dim + " cap", true);
     };
     if (l.maxRequests > 0 && s.requestsSent + in.requests > l.maxRequests) return over("requests", {BudgetDimension::Requests, double(l.maxRequests), double(s.requestsSent), double(in.requests), 0, {}});

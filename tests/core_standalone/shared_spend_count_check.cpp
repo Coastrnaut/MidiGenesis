@@ -149,7 +149,7 @@ int held() {
     const auto refusal = b.budget.send(request());
     CHECK(refusal.failure.code == "budget.requests");
     CHECK(refusal.failure.message.find("on its way") == std::string::npos);
-    CHECK(refusal.failure.message.find("your request limit of 1 (used 1, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
+    CHECK(refusal.failure.message.find("your request limit of 1 (used 1 since this window opened, this request up to 1); nothing was sent. The limit is set in page R") != std::string::npos);
     return 0;
 }
 
@@ -210,7 +210,7 @@ int batch() {
     CHECK(!count->holdBatch(l, two));
     CHECK(count->totals().requestsSent == 3 && count->totalsWithoutBatches().requestsSent == 1);
     CHECK(!page.budget.send(request()).ok && page.inner.sends == 1);  // the batch counts for the page
-    count->setBatches({});  // it was refused by the provider: free again
+    count->setBatches({}, {});  // it was refused by the provider: free again
     CHECK(page.budget.send(request()).ok);
 
     auto other = std::make_shared<SpendCount>();
@@ -232,14 +232,14 @@ int said() {
     l.requestsPlace = l.totalTokensPlace = "AI settings (Provider parameters)";
     l.costPlace = "the Provider studio (Cost and budget)";
     using D = BudgetDimension;
-    CHECK(limitReachedText(l, {D::TotalTokens, 2000000, 1999000, 5000, 0, {}}, true) ==
-          "it could go past your token limit of 2,000,000 (used 1,999,000, this request up to 5,000, with a request that is still on its way); "
-          "nothing was sent. The limit is set in AI settings (Provider parameters)");
-    CHECK(limitReachedText(l, {D::Cost, 5, 4.99, 0.0204, 0, {}}, false, "USD") ==
-          "it could go past your cost limit of 5 USD (used 4.99, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
+    CHECK(limitReachedText(l, {D::TotalTokens, 2000000, 1999000, 5000, 0, {}}, "a request that is still on its way") ==
+          "it could go past your token limit of 2,000,000 (used 1,999,000 since this window opened, this request up to 5,000, with a request that is "
+          "still on its way); nothing was sent. The limit is set in AI settings (Provider parameters)");
+    CHECK(limitReachedText(l, {D::Cost, 5, 4.99, 0.0204, 0, {}}, {}, "USD") ==
+          "it could go past your cost limit of 5 USD (used 4.99 since this window opened, this request up to 0.0204); nothing was sent. The limit is set in the Provider "
           "studio (Cost and budget)");
-    CHECK(limitReachedText(l, {D::InputTokens, 5, 5, 1, 0, {}}, false).empty());  // no page sets it
-    CHECK(limitReachedText(BudgetLimits{}, {D::Requests, 5, 5, 1, 0, {}}, false).empty());  // the command line keeps its own text
+    CHECK(limitReachedText(l, {D::InputTokens, 5, 5, 1, 0, {}}).empty());  // no page sets it
+    CHECK(limitReachedText(BudgetLimits{}, {D::Requests, 5, 5, 1, 0, {}}).empty());  // the command line keeps its own text
 
     // The two sentences about a cost that cannot be checked, as the budget layer says them.
     l.maxCost = 1;
@@ -251,6 +251,30 @@ int said() {
     text = page.budget.send(request()).failure.message;
     CHECK(text == "your cost limit of 1 USD cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in the "
                   "Provider studio (Cost and budget), or open the studio again to start a new count");
+    // An open batch without a price: opening the studio again would load it again, so the way out is its results.
+    BudgetTotals open;
+    open.requestsSent = open.unknownCostAttempts = 1;
+    count->setBatches({}, open);
+    const std::string batch = page.budget.send(request()).failure.message;
+    CHECK(batch == "your cost limit of 1 USD cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or "
+                   "remove the limit in the Provider studio (Cost and budget)");
+    BudgetLimits one;
+    one.maxRequests = 1;
+    one.requestsPlace = l.costPlace;
+    auto held = std::make_shared<SpendCount>();
+    open.unknownCostAttempts = 0;
+    held->setBatches({}, open);
+    Way after(one, held);
+    CHECK(after.budget.send(request()).failure.message.find("this request up to 1, with a batch that is still open); nothing was sent") != std::string::npos);
+    // The longest of them: a billable model without a price, with a long name.
+    Scripted real;
+    BudgetedProvider billed(real, l, prices());
+    billed.setUnpricedPolicy(true, false);
+    const std::string unpriced = billed.send(request("claude-some-long-model-name-20260101-extended-thinking-preview")).failure.message;
+    CHECK(unpriced.find("nothing was sent") != std::string::npos && real.sends == 0);
+    CHECK(("budget: tool loop failed: budget.price_missing after 10 call(s): " + unpriced + "; stop_reason max_tokens").size() <= 300);
+    CHECK(("budget: provider failed: limit_exceeded (budget.cost): " + batch).size() <= 300);
+    CHECK(limitsUnconfirmedText(kParametersUnreadable) == "the limits in AI settings (Provider parameters) cannot be read; connect the model again there; nothing was sent");
     CHECK(("budget: provider failed: limit_exceeded (budget.cost): " + text).size() <= 300);  // one line of the session's log
     return 0;
 }

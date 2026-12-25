@@ -2024,7 +2024,10 @@ if(MIDIGENESIS_BUILD_QT)
                 "smaller_limit_holds;smallerLimitHolds" "local_model_own_count;localModelOwnCount" "count_goes_on;countGoesOn"
                 "compose_follows_page;composeFollowsPage" "same_time_requests;sameTimeRequests" "same_time_cost;sameTimeCost" "no_limit_both_send;noLimitBothSend"
                 "other_pages_refused;otherPagesRefused" "other_pages_same_time;otherPagesSameTime" "batch_counts;batchCounts" "lost_limit_refuses;lostLimitRefuses"
-                "failure_not_repeated;failureNotRepeated" "offline_roles_told;offlineRolesTold")
+                "failure_not_repeated;failureNotRepeated" "offline_roles_told;offlineRolesTold"
+                "offline_roles_after_restart;offlineRolesAfterRestart" "offline_roles_after_cancel;offlineRolesAfterCancel"
+                "models_panel_limit_told;modelsPanelLimitTold" "parameters_page_unreadable;parametersPageUnreadable"
+                "going_run_keeps_limits;goingRunKeepsLimits" "batch_exact_room;batchExactRoom" "pages_say_what_counts;pagesSayWhatCounts")
         list(GET _oc 0 _oc_name)
         list(GET _oc 1 _oc_slot)
         add_test(NAME backlog.mg_4735.${_oc_name} COMMAND mg_studio_tests test_mg4735_one_count ${_oc_slot})

@@ -352,6 +352,8 @@ private:
     void finishRefresh();
     void setStatus(const QString& s) { status_ = s; }
     ws::SessionRecord buildRecord() const;
+    std::vector<ws::SessionOfflineRole> offlineRoles() const;                              // MG-4735
+    static QString offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles);
     bool approveRestored(int row);
     bool mayReplaceSession();
 };

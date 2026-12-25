@@ -131,7 +131,7 @@ private:
 
 // MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
 std::string limitText(const ai::ProviderFailure& f) {
-    return f.kind == ai::FailureKind::LimitExceeded && f.code.rfind("budget.", 0) == 0 && ai::failedBeforeSending(f) ? f.message : std::string();
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f) ? f.message : std::string();
 }
 std::string limitReason(const ai::ProviderFailure& f) {
     const std::string text = limitText(f);

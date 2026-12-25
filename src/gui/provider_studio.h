@@ -181,17 +181,13 @@ private:
     int heldEntries_ = 0;   // MG-4173: expired entries kept because the person said no
     QDateTime heldSince_;   // when the person said no
     std::optional<mg::ai::AccountNotice> lastNotice_;
-    // Session usage across checks (the budget applies to the whole studio session).
-    int usedRequests_ = 0;
-    qint64 usedTokens_ = 0;
-    double usedCost_ = 0;
-    int unknownCostAttempts_ = 0;
     // MG-4735: checks and batches are counted with the other pages of the window; without a window in a count of this page.
-    mg::ai::BudgetTotals batchUsed_;  // the part of the usage above that batches used
+    mg::ai::BudgetTotals batchUsed_;
+    mg::ai::UncachedEquivalent batchUncached_;  // MG-1330: the batches' spend as if nothing were cached
+    mg::ai::UncachedEquivalent uncachedInAll() const;
     std::shared_ptr<mg::ai::SpendCount> countOf(mg::ai::ProviderKind way) const { return spendCount_ ? spendCount_(way) : ownCount_; }
     std::shared_ptr<mg::ai::SpendCount> ownCount_ = std::make_shared<mg::ai::SpendCount>();
     std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> spendCount_;
-    mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;

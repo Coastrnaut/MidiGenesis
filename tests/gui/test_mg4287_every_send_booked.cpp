@@ -207,7 +207,7 @@ void TestMg4287EverySendBooked::connectionTestLimited() {
     QVERIFY2(first.contains("Connected"), qPrintable(first));
     const QString second = pressTest(s);
     QVERIFY2(s.requests.count() == 1, qPrintable(QString("%1 requests with a limit of 1").arg(s.requests.count())));
-    QVERIFY2(second.contains("Not contacted") && second.contains("nothing was sent") && second.contains("your request limit of 1"), qPrintable(second));
+    QVERIFY2(second.contains("Not contacted") && second.contains("nothing was sent") && second.contains("your request limit of 1 (used 1 since this window opened"), qPrintable(second));
     QVERIFY2(!second.contains("failed"), qPrintable(second));
     s.setLimits(start(Way::Local, 2));
     pressTest(s);

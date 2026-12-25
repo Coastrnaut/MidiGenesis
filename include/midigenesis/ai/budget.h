@@ -113,6 +113,8 @@ struct BudgetLimits {
     std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+// MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
+inline constexpr const char* kParametersUnreadable = "the limits in AI settings (Provider parameters)";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
 // MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
@@ -168,9 +170,9 @@ struct AttemptRecord {
 };
 
 // MG-4735: the sentence every page of the studio shows for a limit that stopped a request: which limit, its value, what is used,
-// that nothing was sent and where the limit is set. "" when `limits` names no place for this limit (the command line).
+// that nothing was sent and where the limit is set. `including` names what else is held ("a request that is still on its way"). "" when `limits` names no place for this limit (the command line).
 // Short: the Composer session's log keeps 300 bytes a line.
-std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, bool withRequestOnItsWay, const std::string& currency = {});
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, const std::string& including = {}, const std::string& currency = {});
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
 struct AccountUsage {
@@ -309,7 +311,8 @@ public:
     // MG-4735: batches keep their own books (BatchSender). Holds the worst case of a batch that is about to be sent, in one
     // step with the look; returns the limit it could go past, and then holds nothing.
     std::optional<OverCapRequest> holdBatch(const BudgetLimits& limits, const BudgetTotals& worst);
-    void setBatches(const BudgetTotals& usedAndOpen);  // in place of everything held or set for batches before
+    void setBatches(const BudgetTotals& used, const BudgetTotals& open);  // in place of everything held or set for batches before
+    BudgetLedger booked() const;  // without batches
     BudgetTotals totalsWithoutBatches() const;
 
 private:
@@ -318,7 +321,7 @@ private:
     mutable std::mutex m_;
     BudgetLedger booked_;
     BudgetTotals reserved_;
-    BudgetTotals batches_;
+    BudgetTotals batchesUsed_, batchesOpen_;
 };
 void addTotals(BudgetTotals& to, const BudgetTotals& more);
 

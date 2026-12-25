@@ -302,7 +302,7 @@ void AiSongFlow::onReply() {
     const std::string& code = reply.failure.code;
     // MG-4379: and so is a lost limit, with the way to confirm it.
     // MG-4735: and so is a spending limit, with its value, what is used and where it is set.
-    const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && code.rfind("budget.", 0) == 0;
+    const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
     const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());

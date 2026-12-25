@@ -758,7 +758,9 @@ void ComposerSessionService::cancel() {
     if (!isRunning()) {
         coordinator_->run();  // records the cancellation
         finishRefresh();
-        setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+        const QString offline = offlineRolesText(offlineRoles());  // MG-4735: it stays beside changes that can still be approved
+        setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them.") +
+                  (offline.isEmpty() ? QString() : QLatin1Char(' ') + offline));
         persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
         emit updated();
         return;
@@ -1002,6 +1004,37 @@ void ComposerSessionService::afterDecision() {
     emit updated();
 }
 
+// MG-4735 (ruling 282): the roles of this run that a limit stopped and that went on offline, each once with its last reason.
+std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const {
+    std::vector<ws::SessionOfflineRole> out;
+    if (!coordinator_ || isRunning()) return out;
+    for (const auto& o : coordinator_->roleOutcomes()) {
+        if (o.limitText.empty()) continue;
+        const auto at = std::find_if(out.begin(), out.end(), [&o](const ws::SessionOfflineRole& x) { return x.role == o.role; });
+        if (at != out.end()) at->reason = o.limitText;
+        else out.push_back({o.role, o.limitText});
+    }
+    return out;
+}
+
+// Said before the person approves, after a restart too; nothing is asked again.
+QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles) {
+    if (roles.empty()) return {};
+    QStringList names;
+    for (const auto& r : roles) names << q(r.role);
+    const bool same = std::all_of(roles.begin(), roles.end(), [&roles](const ws::SessionOfflineRole& r) { return r.reason == roles.front().reason; });
+    return tr("%n role(s) were done offline (%1), because a request was not sent: %2.", nullptr, int(roles.size())).arg(names.join(QStringLiteral(", ")), q(roles.front().reason)) +
+           (same ? QString() : tr(" The log has the reason of each role.")) + tr(" It is not asked again.");
+}
+
+namespace {
+QString offlineMark() { return ComposerSessionService::tr(" | made offline: a limit stopped the request"); }
+bool stoppedByLimit(const orch::Coordinator& c, const orch::SessionProposal& p) {
+    return std::any_of(c.roleOutcomes().begin(), c.roleOutcomes().end(),
+                       [&p](const orch::RoleOutcome& o) { return !o.limitText.empty() && o.role == p.role && o.stage == orch::sessionStageName(p.stage); });
+}
+}  // namespace
+
 void ComposerSessionService::finishRefresh() {
     if (!coordinator_ || isRunning()) return;
     const auto& c = *coordinator_;
@@ -1027,18 +1060,7 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
-    // MG-4735: a role that a limit stopped went on offline. Said before the person approves; nothing is asked again.
-    QStringList offline;
-    std::string why;
-    for (const auto& o : c.roleOutcomes())
-        if (!o.limitText.empty()) {
-            if (!offline.contains(q(o.role))) offline << q(o.role);
-            why = o.limitText;
-        }
-    if (!offline.isEmpty())
-        setStatus(status_ + QLatin1Char(' ') +
-                  tr("%n role(s) were done offline (%1), because a request was not sent: %2. It is not asked again.", nullptr, int(offline.size()))
-                      .arg(offline.join(QStringLiteral(", ")), q(why)));
+    if (const QString said = offlineRolesText(offlineRoles()); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
         note_.clear();
@@ -1055,7 +1077,8 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
             ProposalRow r{q(p.id), q(p.role), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
                           q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
                           q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)) +
-                              (p.engineSwaps.empty() ? QString() : QStringLiteral(" | ") + q(gen::engineSwapNotice(p.engineSwaps))),  // MG-4278
+                              (p.engineSwaps.empty() ? QString() : QStringLiteral(" | ") + q(gen::engineSwapNotice(p.engineSwaps))) +  // MG-4278
+                              (stoppedByLimit(*coordinator_, p) ? offlineMark() : QString()),  // MG-4735
                           awaiting(p.status)};
             rows.push_back(std::move(r));
         }
@@ -1069,7 +1092,8 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
         for (const auto& p : restored_->proposals) {
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
             ProposalRow r{q(p.id), q(p.role), tr("saved"), QString(), q(p.status), QString(),
-                          p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary), open};
+                          p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"),
+                          q(p.summary) + (p.offlineByLimit ? offlineMark() : QString()), open};
             rows.push_back(std::move(r));
         }
     }
@@ -1088,6 +1112,7 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
     r.providerMode = providerMode_.toStdString();
     r.baseToken = docBase_.toStdString();
     r.modelChanges = modelChanges_;  // MG-4558
+    r.offlineRoles = offlineRoles();  // MG-4735
     if (!coordinator_) return r;
     const auto& c = *coordinator_;
     r.status = isRunning() ? std::string("running") : orch::sessionStatusName(c.status());
@@ -1106,6 +1131,7 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
         pr.summary = p.summary.substr(0, ws::kMaxSessionText);
         pr.status = orch::proposalStatusName(p.status);
         pr.baseToken = docBase_.toStdString();
+        pr.offlineByLimit = !isRunning() && stoppedByLimit(c, p);  // MG-4735; while it runs its thread owns the outcomes
         if (auto it = saved_.find(p.id); it != saved_.end()) {
             pr.candidateRevision = it->second.candidateRevision;
             pr.candidateHash = it->second.candidateHash;
@@ -1448,6 +1474,7 @@ bool ComposerSessionService::restoreFromWorkspace() {
     setStatus(tr("Restored the saved composer session (%1): %2 change(s) can still be approved or rejected; nothing was sent.")
                   .arg(q(restored_->status))
                   .arg(open));
+    if (const QString said = offlineRolesText(restored_->offlineRoles); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
     else if (restored_->status == "interrupted")  // MG-4103: a run stopped mid-way; its stored answers are listed
         setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));

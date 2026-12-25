@@ -20,6 +20,7 @@ std::string fmt(double v, const char* f = "%.6f") {
 }
 
 constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
+constexpr const char* kOpenBatchCostUnknown = "cost unknown: an open batch has no price";
 constexpr const char* kEarlierCostUnknown = "cost unknown: earlier attempts in this session have no price";
 
 std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) + " s"; }
@@ -134,11 +135,12 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
 }
 
 std::string limitsUnconfirmedText(const std::string& unconfirmed) {
+    if (unconfirmed == kParametersUnreadable) return unconfirmed + " cannot be read; connect the model again there; nothing was sent";
     return unconfirmed + " cannot be read from the settings; check the limits in the Provider studio (Cost and budget) and press "
                          "\"Use these limits\"; nothing was sent";  // short: the Composer session's log keeps 300 bytes a line
 }
 
-std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, bool withRequestOnItsWay, const std::string& currency) {
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, const std::string& including, const std::string& currency) {
     const bool cost = over.dimension == BudgetDimension::Cost;
     const std::string& place = cost ? limits.costPlace : over.dimension == BudgetDimension::Requests ? limits.requestsPlace
                              : over.dimension == BudgetDimension::TotalTokens ? limits.totalTokensPlace : std::string();
@@ -152,11 +154,13 @@ std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& o
     const std::string name = cost ? "cost" : over.dimension == BudgetDimension::Requests ? "request" : "token";
     const std::string limit = "your " + name + " limit of " + amount(over.limit) + (cost && !currency.empty() ? " " + currency : std::string());
     if (over.reason == kThisCostUnknown) return limit + " cannot be checked: this model has no price; nothing was sent. The limit is set in " + place;
+    if (over.reason == kOpenBatchCostUnknown)  // opening the studio again would not help: the open batch is counted there too
+        return limit + " cannot be checked: an open batch has no known price; nothing was sent. Get its results in the Provider studio, or remove the limit in " + place;
     if (over.reason == kEarlierCostUnknown)
         return limit + " cannot be checked: an earlier request has no known price; nothing was sent. Remove the limit in " + place +
                ", or open the studio again to start a new count";
-    return "it could go past " + limit + " (used " + amount(over.used) + ", this request up to " + amount(over.worstCase) +
-           (withRequestOnItsWay ? ", with a request that is still on its way" : "") + "); nothing was sent. The limit is set in " + place;
+    return "it could go past " + limit + " (used " + amount(over.used) + " since this window opened, this request up to " + amount(over.worstCase) +
+           (including.empty() ? including : ", with " + including) + "); nothing was sent. The limit is set in " + place;
 }
 
 Result<bool> validateLimits(const BudgetLimits& l) {
@@ -534,7 +538,10 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     std::unique_lock<std::mutex> lock;
     if (count_) lock = std::unique_lock(count_->m_);
     const BudgetTotals t = count_ ? count_->totalsLocked() : ledger_.totals();
-    const bool othersOnTheirWay = count_ && count_->reserved_.requestsSent > 0;  // MG-4735
+    std::string including;  // MG-4735
+    if (count_ && count_->reserved_.requestsSent > 0) including = "a request that is still on its way";
+    else if (count_ && count_->batchesOpen_.requestsSent > 0) including = "a batch that is still open";
+    const bool openUnpriced = count_ && count_->batchesOpen_.unknownCostAttempts > 0;
     const PreflightEstimate est = preflightEstimate(req, prices_, model);
     const std::int64_t in = est.inputTokens;
     const std::int64_t out = est.outputTokens;
@@ -546,11 +553,9 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson)
             return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
-                               "no price is configured for the billable model '" + (model.empty() ? std::string("(none)") : model) + "' (" +
-                                   est.cost.reason +
-                                   "): the preflight cost estimate cannot be made and the spend would be unknown. Enter the model's input and "
-                                   "output prices (Provider studio, Cost and budget), or explicitly approve sending without a price there; "
-                                   "nothing was sent");
+                               "no price is configured for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
+                                   "', so its cost is unknown; nothing was sent. Enter its prices in the Provider studio (Cost and budget), or allow "
+                                   "sending without a price there");  // short: the session's log keeps 300 bytes a line
         *approvedUnpriced = true;
     }
     // MG-2353: a cap that includes the output cannot bound a request without a positive output limit.
@@ -579,7 +584,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0,
                   limits_.costPlace.empty() ? "cost unknown: " + c.reason + "; the cost limit cannot be enforced" : std::string(kThisCostUnknown));
         else if (t.unknownCostAttempts > 0)
-            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, kEarlierCostUnknown);
+            cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, openUnpriced ? kOpenBatchCostUnknown : kEarlierCostUnknown);
         else if (t.knownCost + c.amount > limits_.maxCost)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, c.amount, "the worst-case cost of this request could exceed the cost limit");
     }
@@ -597,7 +602,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         if (!approver_ || !approver_(o)) {
             for (std::size_t j = i; j < crossed.size(); ++j) ledger_.recordCapHit(callClass, crossed[j].dimension, false);
             const std::string dim = budgetDimensionName(o.dimension);
-            if (const std::string said = limitReachedText(limits_, o, othersOnTheirWay, est.cost.currency); !said.empty())
+            if (const std::string said = limitReachedText(limits_, o, including, est.cost.currency); !said.empty())
                 return makeFailure(FailureKind::LimitExceeded, "budget." + dim, said);
             return makeFailure(FailureKind::LimitExceeded, "budget." + dim,
                                dim + " limit " + fmt(o.limit, "%g") + " (used " + fmt(o.used, "%g") + ", this attempt up to " + fmt(o.worstCase, "%g") +
@@ -633,7 +638,8 @@ BudgetTotals SpendCount::totals() const {
 BudgetTotals SpendCount::totalsLocked() const {
     BudgetTotals t = booked_.totals();
     addTotals(t, reserved_);
-    addTotals(t, batches_);
+    addTotals(t, batchesUsed_);
+    addTotals(t, batchesOpen_);
     return t;
 }
 
@@ -644,9 +650,15 @@ BudgetTotals SpendCount::totalsWithoutBatches() const {
     return t;
 }
 
-void SpendCount::setBatches(const BudgetTotals& usedAndOpen) {
+void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) {
     std::lock_guard lock(m_);
-    batches_ = usedAndOpen;
+    batchesUsed_ = used;
+    batchesOpen_ = open;
+}
+
+BudgetLedger SpendCount::booked() const {
+    std::lock_guard lock(m_);
+    return booked_;
 }
 
 std::optional<OverCapRequest> SpendCount::holdBatch(const BudgetLimits& l, const BudgetTotals& worst) {
@@ -658,10 +670,11 @@ std::optional<OverCapRequest> SpendCount::holdBatch(const BudgetLimits& l, const
     if (l.maxTotalTokens > 0 && used + more > l.maxTotalTokens)
         return OverCapRequest{BudgetDimension::TotalTokens, double(l.maxTotalTokens), double(used), double(more), 0, {}};
     if (l.maxCost > 0 && worst.unknownCostAttempts > 0) return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, kThisCostUnknown};
-    if (l.maxCost > 0 && t.unknownCostAttempts > 0) return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, kEarlierCostUnknown};
+    if (l.maxCost > 0 && t.unknownCostAttempts > 0)
+        return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, 0, 0, batchesOpen_.unknownCostAttempts > 0 ? kOpenBatchCostUnknown : kEarlierCostUnknown};
     if (l.maxCost > 0 && t.knownCost + worst.knownCost > l.maxCost)
         return OverCapRequest{BudgetDimension::Cost, l.maxCost, t.knownCost, worst.knownCost, 0, {}};
-    addTotals(batches_, worst);
+    addTotals(batchesOpen_, worst);
     return std::nullopt;
 }
 
