@@ -78,7 +78,7 @@ approximate. It leaves out the C04 works noted as "weaker or duplicative".
 | C02 | What constitutes a musical pattern? (A); Tomasevic 2023, musical pattern annotations (A); Kimura 2026, random search vs. refinement (A); skeleton-to-texture framework (C) | 3 | could narrow R2 and R4 |
 | C03 | Changing Musical Emotion (A); annotator subjectivity in harmony annotations (B); HARMONET (A) | 4 | could narrow R3 |
 | C04 | Palantir, early conflict detection (A); Informed but Still Colliding (A: only its data package is public) | 1 | could narrow R4 |
-| C05 | none recorded for access; the creative version-control and co-design papers named in finding i21601 are still unread | 0 | open |
+| C05 | the creative version-control and co-design papers named in finding i21601 were read on 2026-12-23/24 (Sterman et al. 2022; Krol, Llano and McCormack 2025) except Yang and Weinberg 2026, whose publisher refuses automated reading and which has no other copy (abstract only; named as unread evidence in manuscript Section 7) | 1 | closed, one stated unread |
 | C06 | Autoregressive Self-Evaluation: music generation with language models (A) | 0 | could narrow R1 |
 | C07 | Ad Hoc Transactions through the Looking Glass (A, B); Rollback Is Not Undo (A); Making snapshot isolation serializable (A) | 3 | could narrow R4 |
 | C08 | A Comparison of MIDI and ZIPI (A); Assessing Optical Music Recognition Tools (A) | 4 | unlikely |

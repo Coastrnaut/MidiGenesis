@@ -199,6 +199,7 @@ Text extracts made with pdftotext into this folder (`krol.txt`, `sterman.txt`); 
 | Sterman, Nicholas, Paulos 2022, *Towards Creative Version Control*, PACM HCI 6 CSCW2, Article 336, doi:10.1145/3555756 | `docs/lab/pdf/redteam-c09-sterman2022-creative-version-control.pdf`, sha256 a4a69194319b140a950a9feaf688a181be72d6c17d4c533a8491fb360a295b1d (same hash as C09.json records) | read today: sections 1-3, 4.2, 4.3, 5 (design implications), limitations |
 | Kery, Horvath, Myers 2017, Variolite, CHI | not in docs/lab/pdf; university copy read by R122 on 2026-12-23 | **not re-read**; bearing below is inferred from `dismissed-works-read-1223.md` |
 | Kery and others 2019, Verdant, CHI | as Variolite | **not re-read**; inferred from the same page |
+| Krol, Llano, McCormack 2025, *Supporting Creative Ownership through Deep Learning-Based Music Variation*, arXiv 2509.25834v2 (register S457) | fetched from arXiv by R202 into C:/GIT/MidiGenesis-tmp/research-r/R202/, sha256 aa209f7f3cbf67dda1cd25f9abbc44e3221abfd0c5afb0e76e1dca09c0970cfd | read in full on 2026-12-24 (R202): not about C04 to C06; moved here from the unread list (R210) |
 
 ## Proposed rows
 
@@ -216,8 +217,7 @@ Text extracts made with pdftotext into this folder (`krol.txt`, `sterman.txt`); 
 
 | Work | Why not read | Could it move a verdict on C04 to C06? |
 |---|---|---|
-| Yang and Weinberg 2026, *Music You Can Point At: Addressable Representations for Iterative Human-AI Music Co-Creation*, doi:10.1145/3806096.3844880 | the ACM site refuses automated reading (R122, 2026-12-23); no cached copy | Judged from its title and register note only: a 5-page position paper arguing for addressable, editable units. It could support the framing of C05-R2 and C06-R2 (edits at named places) but, as a position paper without a measurement, could not add a counted link. Unread evidence |
-| Krol, Llano, McCormack 2025, *Supporting Creative Ownership through Deep Learning-Based Music Variation*, arXiv 2509.25834 (register S457) | no copy in docs/lab/pdf; this brief allowed no download | From the title: the same group and variation tool; likely the same ownership point. Unread evidence; lawful open copy exists at arXiv and can be sought |
+| Yang and Weinberg 2026, *Music You Can Point At: Addressable Representations for Iterative Human-AI Music Co-Creation*, doi:10.1145/3806096.3844880 | the ACM site refuses automated reading (R122, 2026-12-23); no cached copy; on 2026-12-24 (R210) Crossref, OpenAlex and arXiv held no other copy (OpenAlex names only the ACM PDF; arXiv has no work of that title); the abstract was read from OpenAlex | Judged from its title and register note only: a 5-page position paper arguing for addressable, editable units. It could support the framing of C05-R2 and C06-R2 (edits at named places) but, as a position paper without a measurement, could not add a counted link. Unread evidence |
 
 No contradiction with the brief or the ledger row was found, with one note: the row calls the co-design text "Krol et al. co-design"; that is
 arXiv 2502.09055 (read). The register's other Krol work (S457) is a different paper and is unread.
@@ -243,3 +243,14 @@ about C05 (no inspection tools, diagnoses or validators) and not about C06 (no c
 critic, and quality was not measured, sec. 6). No paper sentence changes. With this, both Krol et al. 2025 texts are read;
 of the HCI and version-control texts named for C04-C06 only *Music You Can Point At* stays unread (publisher refuses
 automated reading). The list in literature-left-1223.md can move S457 from unread to read.
+
+2026-12-24 (20:05 EST, R210): The last unread work named for C04-C06, Yang and Weinberg 2026, *Music You Can Point At*
+(doi:10.1145/3806096.3844880, AI Summit '26, pp. 1-5, CC BY 4.0), was looked for once, by title and DOI, in Crossref,
+OpenAlex and arXiv. Crossref and OpenAlex name only the ACM copy (the OpenAlex oa_url is the ACM PDF, no repository copy),
+and arXiv holds no work of that title; the ACM site was not tried again. Only the abstract (from OpenAlex) was read. It is a
+position paper: music must be addressable (refer, manipulate, realize) for iterative co-creation, with a proposed model
+and platform and no measurement. Judged bearing: framing support for C05-R2 and C06-R2 at most, no counted link, no verdict
+moves. manuscript.md Section 7 now states it as unread evidence (name, reason, judged bearing) and points to the per-claim
+list in search-design.md; Section 6 carries the optional C06 scope line from Sterman et al. 2022, Section 4.2, and both
+works are in its references. S457 moved from the unread to the read table above. Work files:
+C:/GIT/MidiGenesis-tmp/research-r/R210/.

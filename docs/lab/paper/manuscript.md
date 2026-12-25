@@ -666,7 +666,10 @@ in the narrow material, which comes from the system itself. The arm comparisons 
 order of the runs, the wording of the instructions and the repair call. The gain from a repair loop may come from
 verification plus resampling rather than from located feedback (Stechly et al. 2025), although for two small models
 with six text constraints at once, repair with located tool feedback and past examples did better than resampling
-(Zhang et al. 2025b).
+(Zhang et al. 2025b). Such a loop also keeps only the latest version that passes. Practitioners interviewed by
+Sterman et al. (2022, Section 4.2) kept versions as a palette of alternatives, not as steps toward one best result, so
+the loop may drop alternatives that people value. This limits the scope of C06, which claims only that the constraints
+are met; none of the 18 practitioners named a music practice, so for music the point is indirect.
 
 **Conclusion.** Recorded plans can be replayed exactly on one machine, which was expected. A plan that passes the checks
 can still hold parts that are never played, and most refused plans broke rules that our language reference leaves out
@@ -711,6 +714,15 @@ limitations (Sections 9.8 and 9.9) and the earlier version of this section (Sect
     and no use inside a DAW was tested. Every review of this report was a simulated, AI-assisted pass, not peer review.
     Same-host recomputation is not reproduction: only the Linux step has been completed and reviewed (2026-12-15), on
     the same PC.
+
+**Unread evidence.** Some relevant works were found but not read; they are not evidence for any claim, and leaving
+them out may narrow the opposing case. `search-design.md` (section "Relevant works that were not read") lists them per
+claim with the reason and a judgement, made from titles and notes, of whether reading could move the verdict. Of the
+human-AI co-creation and version-control works named for C04 to C06, one stays unread: Yang and Weinberg (2026),
+*Music You Can Point At*. Its publisher's site refuses automated reading, and on 2026-12-24 Crossref, OpenAlex and arXiv
+held no other copy; only its abstract was read. Judged from the abstract, it is a five-page position paper that argues
+for music held in addressable, editable units. It could support the framing of C05-R2 and C06-R2 (edits at named
+places) but, with no measurement, it could not add a counted link to C04, C05 or C06.
 
 ---
 
@@ -862,6 +874,8 @@ identified and read are in technical report Section 12.2. This list holds only t
 - Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Expert and Learned Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
 - Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 9895-9901. doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
 - Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2025). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. In Proceedings of the International Conference on Learning Representations (ICLR 2025). arXiv:2402.08115.
+- Sarah Sterman, Molly Jane Nicholas and Eric Paulos (2022). Towards Creative Version Control. Proceedings of the ACM on Human-Computer Interaction 6(CSCW2):1-25. doi:10.1145/3555756.
 - Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. Neural Computing and Applications 32(9):4773-4784 (online 2018). doi:10.1007/s00521-018-3849-7.
+- Qiaoyu Yang and Gil Weinberg (2026). Music You Can Point At: Addressable Representations for Iterative Human-AI Music Co-Creation. ACM AI Leadership Summit 2026 (AI Summit '26), pp. 1-5. doi:10.1145/3806096.3844880. **Not read:** only the abstract (named as unread evidence in Section 7).
 - Ruibin Yuan, Hanfeng Lin, Yi Wang, Zeyue Tian, Shangda Wu, Tianhao Shen, et al. (2024). ChatMusician: Understanding and Generating Music Intrinsically with LLM. Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand). doi:10.18653/v1/2024.findings-acl.373; arXiv:2402.16153.
 - Xianren Zhang, Xianfeng Tang, Hui Liu, Zongyu Wu, Qi He, Dongwon Lee, et al. (2025b). Divide-Verify-Refine: Can LLMs Self-Align with Complex Instructions? Findings of ACL 2025. doi:10.18653/v1/2025.findings-acl.709; arXiv:2410.12207.
