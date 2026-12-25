@@ -252,3 +252,45 @@ to none.
 counted claim, no paper sentence must change; HAL hal-05883447v1 is a later version of counted arXiv 2609.34994 (to
 appear ICAART 2027, short paper; not a paired base/adapted comparison, Sec 3.3), to be noted in the C01/C07 link
 entries; R193's C08 and C14 'supports' corrected to none."
+
+# R213: proposed dated paragraph for RP-285 (for the end of `research-review-audit/literature-leftovers-1222.md`, after the 2026-12-24 R195 paragraph)
+
+Nothing below was written into the repository. Work files: `C:/GIT/MidiGenesis-tmp/research-r/R213/`
+(`r213-raw*.json` with every request and answer, `r213_lookup.py`, `r213_lookup2.py`).
+
+## Last citation-health rest, 2026-12-24 (R213)
+
+One metadata look-up per item: Crossref, OpenAlex without a key, the arXiv abstract pages (the arXiv API answered 429
+every time) and the venues' own programme pages. Only titles, author surnames and identifiers were sent; no full text
+was read and no PDF was fetched. No counted claim changes and no text contradicts one.
+
+- **Venues, 3 of 6 resolved.** Guo et al. 2020 (arXiv 2010.06230) and Dai, Zhang and Dannenberg 2020 (arXiv 2010.07518)
+  are on the CSMC-MuMe 2020 programme (2020 Joint Conference on AI Music Creativity, KTH) with their own paper files,
+  `boblsturm.github.io/aimusic2020/papers/CSMC__MuMe_2020_paper_47.pdf` and `..._paper_32.pdf`. The titles there differ
+  from the arXiv titles ("Symbolic music generation with tension control"; "Automatic Detection of Hierarchical Structure
+  and Influence of Structure on Melody, Harmony and Rhythm in Popular Music"); the authors match, and Dai's arXiv comment
+  names the same proceedings. There is no DOI or index record. Peeperkorn, Kouwenhoven, Brown and Jordanous 2024 (arXiv
+  2405.00492) is on the ICCC 2024 programme, Paper Presentations 5, 21 June 2024,
+  `computationalcreativity.net/iccc24/papers/ICCC24_paper_70.pdf`. **Not possible:** Bouthillier et al. 2021 (arXiv
+  2103.03098). The three MLSys 2021 paper-list addresses return the same script page with no list, OpenAlex holds arXiv and
+  HAL only, and the arXiv comment still says "Submitted to MLSys2021". Ebrahimzadeh, Bernardes and Stober 2025 (arXiv
+  2511.19342) is also not possible. The arXiv comment says the paper was accepted at the 17th CMMR, 2025. Crossref has no
+  record by title or author, OpenAlex has arXiv and a ResearchGate DOI only, and no venue site was found (one guessed
+  address did not resolve). IteraSong (arXiv 2611.29225) is not possible yet: arXiv says "AAAI 2027 Demonstration
+  Program (accepted)", and those proceedings are not out.
+- **Works with no index record, 0 of 3 resolved.** The Bernstein, Hadzilacos and Goodman book (ISBN 0-201-10715-5),
+  Metastable Failures in the Wild (OSDI 2022) and the MEC 2019 translation abstract: an OpenAlex exact-title search returns
+  0 works for each. Crossref's nearest hits are other works (Bernstein and Goodman's articles and their 1980 report; the
+  HotOS 2021 metastable paper). So no index can give a retraction answer. The book's author page, the USENIX page and the
+  MEC page stay the identifiers, as on 2026-12-22.
+- **SCORE, abstract resolved.** Crossref holds the abstract on the SSRN preprint record, 10.2139/ssrn.7506741 (posted
+  content, same title and five authors as Expert Systems with Applications 10.1016/j.eswa.2026.135576). The paper reduces
+  overthinking in large reasoning models by step-level reinforcement learning, with judge-model step rewards and length
+  penalties. It bears on no counted claim, so R193's title-only "none" stands and the lead is closed. OpenAlex marks the
+  SSRN copy as open, but it was not read; the abstract is enough for this screen.
+- **Optional C13 citation.** arXiv 2612.35195, "Program Search Optimizes the Evaluator: Benchmark Scores Must Be Proper
+  Before They Serve as Rewards", has one author, **Xuanrui Huang**. The arXiv abstract page gives `citation_author`
+  "Huang, Xuanrui" and OpenAlex W7253993553 agrees. The entry would read: Huang, X. (2026), arXiv:2612.35195, beside Gao et
+  al. 2023a at manuscript line 410. It is still optional and was not added.
+
+**Proposed outcome for RP-285:** done, with the rest listed. See the ledger line.
