@@ -43,7 +43,7 @@ then one shared build (lead) with the regex of T021.
 - [X] T018 [P] honesty-reasons.json entry for factory_marks.cmake (tests/r6/end_user_paths/honesty-reasons.json) and sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv for tests the core filter drops (reader tick01, 2026-12-24: honesty-reasons.json:99-101, core-step-dropped-tests.tsv:996-997; governance.r6_test_honesty Passed)
 - [x] T019 [P] Docs: the remarks list in the factory record contract readers (docs/cli/README.md factory section)
 - [x] T020 Regenerate the interface index if a CLI output schema changed
-- [ ] T021 Ask the lead for the one shared build; targeted regex `^(core\.factory_marks_|cli\.factory_marks|core\.factory_|cli\.factory_|core\.chart_marks_|cli\.chart_marks|governance\.(interface_index|r6_test_honesty))`
+- [x] T021 Ask the lead for the one shared build; targeted regex `^(core\.factory_marks_|cli\.factory_marks|core\.factory_|cli\.factory_|core\.chart_marks_|cli\.chart_marks|governance\.(interface_index|r6_test_honesty))` (reader judge B, 2026-12-24: right; gate 3 20261224T145510Z)
 - [X] T022 Converge: table of each FR/SC/AC with file:line or test (reader tick01, 2026-12-24: specs/4188-mg-4188-ignored-marks-in-the-summary/converge.md tables)
 
 ## Phase 7: Reader V repairs (2026-12-23)
