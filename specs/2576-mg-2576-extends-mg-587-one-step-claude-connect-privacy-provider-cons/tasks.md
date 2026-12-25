@@ -41,7 +41,7 @@ MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 s
 
 ## Phase 6: Convergence
 
-- [ ] T010 Call checkSavedModelOnReopen at studio reopen, show the announcement and the offer, and apply the answer with applyReopenAnswer, per FR-001/FR-002/SC-001 (missing)
-- [ ] T011 Route the real next AI step's model through nextStepModel so a kept retired model is held with `connect.saved_model_retired`, per FR-003/SC-002 (missing)
-- [ ] T012 Build File > Connect AI and the settings AI section from connectFlowSteps (consent first, loopback-only local offer) and write the kept model list into the saved settings at connect, per FR-004/FR-005/SC-003 (missing)
-- [ ] T013 Add a registered gate test that drives these from the studio or CLI entry point, not only the decision functions, per FR-001..FR-005 (missing)
+- [X] T010 Call checkSavedModelOnReopen at studio reopen, show the announcement and the offer, and apply the answer with applyReopenAnswer, per FR-001/FR-002/SC-001 (done: test_mg2576_retired_model_studio reopenAnnounces, C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/studio-direct-1.log)
+- [X] T011 Route the real next AI step's model through nextStepModel so a kept retired model is held with `connect.saved_model_retired`, per FR-003/SC-002 (done: test_mg2576_retired_model_studio reopenAnnounces, C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/studio-direct-1.log)
+- [X] T012 Build File > Connect AI and the settings AI section from connectFlowSteps (consent first, loopback-only local offer) and write the kept model list into the saved settings at connect, per FR-004/FR-005/SC-003 (done: test_mg2576_retired_model_studio keptAtConnect, entries, C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/studio-direct-1.log)
+- [X] T013 Add a registered gate test that drives these from the studio or CLI entry point, not only the decision functions, per FR-001..FR-005 (done: test_mg2576_retired_model_studio all four slots, 6 passed, C:/GIT/MidiGenesis-tmp/spec-handover/mg-2576/logs/studio-direct-1.log)
