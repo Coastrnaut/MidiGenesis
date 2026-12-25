@@ -12,32 +12,32 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `std::optional<qint64> connectMs, firstByteMs` to `GuardedHttpResult` in include/midigenesis/qt/llm.h with the comment "ms from transport start; unset when not reached; 0 <= connectMs <= firstByteMs <= elapsedMs"
-- [ ] T003 Add `std::optional<std::int64_t> transportConnectMs, transportFirstByteMs` to `StructuredResponse` in include/midigenesis/ai/provider.h (comment: copied from the transport of the attempt whose answer is returned; never serialised to a provider, hashed or shown as model text)
-- [ ] T004 Add `std::optional<std::int64_t> connectMs, firstByteMs` to `AuditRecord` and `"connect_ms", "first_byte_ms"` to `kAuditRecordOptionalFields` in include/midigenesis/ai/audit.h (format version stays 2)
-- [ ] T005 Add `int firstByteDelayMs = 0;` to `MockHttpServer` in tests/support/mock_http_server.h: after a complete request, wait that long (QTimer, single shot) before writing any byte of the reply; 0 keeps every existing test unchanged
+- [X] T002 Add `std::optional<qint64> connectMs, firstByteMs` to `GuardedHttpResult` in include/midigenesis/qt/llm.h with the comment "ms from transport start; unset when not reached; 0 <= connectMs <= firstByteMs <= elapsedMs"
+- [X] T003 Add `std::optional<std::int64_t> transportConnectMs, transportFirstByteMs` to `StructuredResponse` in include/midigenesis/ai/provider.h (comment: copied from the transport of the attempt whose answer is returned; never serialised to a provider, hashed or shown as model text)
+- [X] T004 Add `std::optional<std::int64_t> connectMs, firstByteMs` to `AuditRecord` and `"connect_ms", "first_byte_ms"` to `kAuditRecordOptionalFields` in include/midigenesis/ai/audit.h (format version stays 2)
+- [X] T005 Add `int firstByteDelayMs = 0;` to `MockHttpServer` in tests/support/mock_http_server.h: after a complete request, wait that long (QTimer, single shot) before writing any byte of the reply; 0 keeps every existing test unchanged
 
 ## Phase 3: User Story 1 - a slow first byte is told apart from a slow connection (P1)
 
 **Independent test**: cases `slowFirstByteClaude`, `slowFirstByteCompatible`, `slowStreamClaude`, `plantTotalOnlyFails`
 
-- [ ] T006 [US1] In src/qt/llm.cpp `guardedPostJson` (QNetworkAccessManager path): set `out.connectMs = timer.elapsed()` on the first of `QNetworkReply::encrypted` or `uploadProgress` with sent > 0, `out.firstByteMs = timer.elapsed()` on the first `metaDataChanged`; after the loop clamp `firstByteMs <= elapsedMs` and `connectMs <= firstByteMs`
-- [ ] T007 [US1] In src/qt/llm.cpp `plainHttpGet`: `connectMs` on `QTcpSocket::connected`, `firstByteMs` on the first `readyRead`; same clamping
-- [ ] T008 [US1] In src/qt/claude.cpp, inside `scrub` when `handedOver` is true, copy `res.connectMs`/`res.firstByteMs` into `transportConnectMs`/`transportFirstByteMs` (capture the transport result after `guardedPostJson`); same in the compatible adapter in src/qt/llm.cpp next to `last_.elapsedMs = res.elapsedMs`
-- [ ] T009 [US1] In src/ai/consent/audit.cpp `RecordingProvider::send`: `rec.connectMs = r.transportConnectMs; rec.firstByteMs = r.transportFirstByteMs;`; `auditToJson` writes `connect_ms`/`first_byte_ms` only when set; `auditFromJson` reads them only when they are numbers; `requestHash`, `responseHash`, `requestSchemaHash` untouched
-- [ ] T010 [US1] Create tests/qt/test_provider_transport_timing.cpp (QtTest; fake keys; chains from the provider factory, as tests/qt/test_provider_latency.cpp): `slowFirstByteClaude` and `slowFirstByteCompatible` (firstByteDelayMs 400 → connect_ms < 400, first_byte_ms >= 400, latency_ms >= first_byte_ms in the audit JSON); `slowStreamClaude` (chunks with chunkIntervalMs so the stream lasts >= 400 ms → first_byte_ms < 400, latency_ms >= 400); `plantTotalOnlyFails` (a test decorator that clears both response fields before the audit wrapper; the helper that checks a record must report "connect_ms missing" for it)
+- [X] T006 [US1] In src/qt/llm.cpp `guardedPostJson` (QNetworkAccessManager path): set `out.connectMs = timer.elapsed()` on the first of `QNetworkReply::encrypted` or `uploadProgress` with sent > 0, `out.firstByteMs = timer.elapsed()` on the first `metaDataChanged`; after the loop clamp `firstByteMs <= elapsedMs` and `connectMs <= firstByteMs`
+- [X] T007 [US1] In src/qt/llm.cpp `plainHttpGet`: `connectMs` on `QTcpSocket::connected`, `firstByteMs` on the first `readyRead`; same clamping
+- [X] T008 [US1] In src/qt/claude.cpp, inside `scrub` when `handedOver` is true, copy `res.connectMs`/`res.firstByteMs` into `transportConnectMs`/`transportFirstByteMs` (capture the transport result after `guardedPostJson`); same in the compatible adapter in src/qt/llm.cpp next to `last_.elapsedMs = res.elapsedMs`
+- [X] T009 [US1] In src/ai/consent/audit.cpp `RecordingProvider::send`: `rec.connectMs = r.transportConnectMs; rec.firstByteMs = r.transportFirstByteMs;`; `auditToJson` writes `connect_ms`/`first_byte_ms` only when set; `auditFromJson` reads them only when they are numbers; `requestHash`, `responseHash`, `requestSchemaHash` untouched
+- [X] T010 [US1] Create tests/qt/test_provider_transport_timing.cpp (QtTest; fake keys; chains from the provider factory, as tests/qt/test_provider_latency.cpp): `slowFirstByteClaude` and `slowFirstByteCompatible` (firstByteDelayMs 400 → connect_ms < 400, first_byte_ms >= 400, latency_ms >= first_byte_ms in the audit JSON); `slowStreamClaude` (chunks with chunkIntervalMs so the stream lasts >= 400 ms → first_byte_ms < 400, latency_ms >= 400); `plantTotalOnlyFails` (a test decorator that clears both response fields before the audit wrapper; the helper that checks a record must report "connect_ms missing" for it)
 
 ## Phase 4: User Story 2 - records without a network call stay as they were (P2)
 
 **Independent test**: cases `refusedHasNone`, `mockHasNone`, `olderAuditRoundTrip`, `timeoutBeforeFirstByte`
 
-- [ ] T011 [US2] In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, and a policy refusal of https://203.0.113.1, both refused before any connection → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent); `hashesUnchanged` (the same planted call with and without the two fields stripped gives equal `request_hash`, `response_hash` and `schema_hash`, FR-009)
+- [X] T011 [US2] In tests/qt/test_provider_transport_timing.cpp: `refusedHasNone` (no consent, and a policy refusal of https://203.0.113.1, both refused before any connection → neither field); `mockHasNone` (mock provider → neither field); `olderAuditRoundTrip` (tests/fixtures/r6/e13/mock-session-audit.json read and written again → identical bytes); `timeoutBeforeFirstByte` (`silent` mock server with a short timeout → connect_ms present, first_byte_ms absent); `hashesUnchanged` (the same planted call with and without the two fields stripped gives equal `request_hash`, `response_hash` and `schema_hash`, FR-009)
 
 ## Phase 5: Polish & Cross-Cutting
 
-- [ ] T012 Add `connect_ms`, `first_byte_ms` with one sentence each to the `kAuditRecordOptionalFields` row of docs/guides/privacy-security.md; run `docs.audit_fields` and `docs.guide_audit_facts*`
-- [ ] T013 Register in tests/qt/CMakeLists.txt beside `backlog.cap_0070.ac01_*`: `add_test(NAME backlog.cap_0071.ac01_record_time_first_byte_separately COMMAND mg_qt_tests test_provider_transport_timing)` with `TIMEOUT 300` and the neighbours' ENVIRONMENT line plus `;MG_NO_LIVE_CALLS=1`; re-run `cmake --preset windows-msvc-ninja`
-- [ ] T014 Update tests/core_standalone/provider_ops_check.cpp only if it lists optional fields by hand (it reads `kAuditRecordOptionalFields`); run `core.provider_ops`
+- [X] T012 Add `connect_ms`, `first_byte_ms` with one sentence each to the `kAuditRecordOptionalFields` row of docs/guides/privacy-security.md; run `docs.audit_fields` and `docs.guide_audit_facts*`
+- [X] T013 Register in tests/qt/CMakeLists.txt beside `backlog.cap_0070.ac01_*`: `add_test(NAME backlog.cap_0071.ac01_record_time_first_byte_separately COMMAND mg_qt_tests test_provider_transport_timing)` with `TIMEOUT 300` and the neighbours' ENVIRONMENT line plus `;MG_NO_LIVE_CALLS=1`; re-run `cmake --preset windows-msvc-ninja`
+- [X] T014 Update tests/core_standalone/provider_ops_check.cpp only if it lists optional fields by hand (it reads `kAuditRecordOptionalFields`); run `core.provider_ops`
 - [ ] T015 Confirm no interface-index change (no CLI, MCP, schema literal or studio action) with the interface index in `-DMODE=check` ("0 defects"); if the new QtTest is not covered by the existing honesty rules, add a reviewed entry to tests/r6/end_user_paths/honesty-reasons.json
 - [ ] T016 Build through the build token and run the regex above through the test token; record results in RESUME.md
 
