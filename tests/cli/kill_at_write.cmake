@@ -1,12 +1,15 @@
 # Kill a program at a stored write, not after a fixed time (the macOS run of 2026-12-24 finished its whole run before
-# the shortest time limit, so a time limit killed nothing there). Hosts with a POSIX shell only (/bin/sh): Windows tests
-# keep their time limits, because a cmake -P script there has no way to learn the process id of a program it starts.
+# the shortest time limit, so a time limit killed nothing there; on Windows the gate-4b time points missed the stored
+# write too). A cmake -P script can't learn the id of a program it starts, so a small launcher starts it and writes
+# the id: /bin/sh off Windows, Windows PowerShell (a script written at run time, as tests/evidence/record_scan does) on
+# Windows. The kill is kill -9 off Windows; on Windows the watcher asks the launcher, which holds the program, to end it
+# at once (taskkill takes longer to start than the stored writes of a run last).
 #
 # Use from a test script:
 #   include(kill_at_write.cmake)
 #   kill_at_write(<result var> WATCH <file or folder>... AT <n> WORK <scratch folder> [CWD <folder>] COMMAND <program> <args>...)
 # The program starts only once the watcher has taken its first look. The watcher then compares, in a tight loop, the
-# names, sizes and modification times (microseconds) of the watched files and of everything below the watched folders;
+# names, sizes, modification times (microseconds) and, up to 256 KiB, contents of the watched files and of everything below the watched folders;
 # at the <n>-th change it kills the program (kill -9); AT 0 kills it as soon as it has started. <result var> is "killed at change <n>" or "ended by itself
 # (<changes> changes seen)"; <result var>_EXIT is the program's exit code when it ended by itself (empty when killed)
 # and <result var>_OUT its standard output. A wrong call or a watcher that never sees the program start stops the test
@@ -14,6 +17,29 @@
 #
 # Watcher mode (internal): cmake -DMG_KAW_WATCH=<list> -DMG_KAW_AT=<n> -DMG_KAW_DIR=<folder> -P kill_at_write.cmake
 cmake_minimum_required(VERSION 3.25)
+
+# Ends the program with id <pid>; <rc> is 0 when it was still running and is now killed.
+function(_kaw_kill pid rc)
+    if(CMAKE_HOST_WIN32)
+        file(WRITE "${MG_KAW_DIR}/kill" "")
+        set(krc 1)
+        foreach(i RANGE 1 6000)
+            if(EXISTS "${MG_KAW_DIR}/done")
+                break()
+            endif()
+            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.005)
+        endforeach()
+        if(EXISTS "${MG_KAW_DIR}/killed")
+            file(STRINGS "${MG_KAW_DIR}/killed" k LIMIT_COUNT 1)
+            if(k STREQUAL "yes")
+                set(krc 0)
+            endif()
+        endif()
+    else()
+        execute_process(COMMAND kill -9 ${pid} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+    endif()
+    set(${rc} "${krc}" PARENT_SCOPE)
+endfunction()
 
 # What a person would see changing: every entry below the watched paths with its size and time.
 function(_kaw_look out)
@@ -28,11 +54,17 @@ function(_kaw_look out)
         foreach(e IN LISTS entries)
             if(EXISTS "${e}")
                 set(size "-")
+                set(hash "-")
                 if(NOT IS_DIRECTORY "${e}")
                     file(SIZE "${e}" size)
+                    # Small files by content too: Windows updates the time of a file that is still open only later, and
+                    # SQLite's shared-memory index (workspace.sqlite-shm, 32 KiB) changes with every stored transaction.
+                    if(size LESS_EQUAL 262144)
+                        file(SHA1 "${e}" hash)
+                    endif()
                 endif()
                 file(TIMESTAMP "${e}" when "%s%f" UTC)
-                string(APPEND sig "${e}|${size}|${when}\n")
+                string(APPEND sig "${e}|${size}|${when}|${hash}\n")
             else()
                 string(APPEND sig "${e}|absent\n")
             endif()
@@ -45,7 +77,7 @@ if(DEFINED MG_KAW_DIR)
     string(REPLACE "|" ";" MG_KAW_WATCH "${MG_KAW_WATCH}")
     _kaw_look(last)
     file(WRITE "${MG_KAW_DIR}/ready" "")
-    # The shell writes the program's id once it has started it, and "done" once it has ended.
+    # The launcher writes the program's id once it has started it, and "done" once it has ended.
     set(waited 0)
     while(NOT EXISTS "${MG_KAW_DIR}/pid")
         execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.005)
@@ -58,7 +90,7 @@ if(DEFINED MG_KAW_DIR)
     file(STRINGS "${MG_KAW_DIR}/pid" pid LIMIT_COUNT 1)
     set(changes 0)
     if(MG_KAW_AT EQUAL 0)
-        execute_process(COMMAND kill -9 ${pid} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+        _kaw_kill(${pid} krc)
         if(krc EQUAL 0)
             file(WRITE "${MG_KAW_DIR}/result" "killed at start")
         else()
@@ -72,7 +104,7 @@ if(DEFINED MG_KAW_DIR)
             set(last "${now}")
             math(EXPR changes "${changes} + 1")
             if(changes GREATER_EQUAL MG_KAW_AT)
-                execute_process(COMMAND kill -9 ${pid} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+                _kaw_kill(${pid} krc)
                 if(krc EQUAL 0)
                     file(WRITE "${MG_KAW_DIR}/result" "killed at change ${changes}")
                 else()
@@ -89,8 +121,8 @@ endif()
 set(_MG_KAW_SELF "${CMAKE_CURRENT_LIST_FILE}")
 function(kill_at_write out)
     cmake_parse_arguments(PARSE_ARGV 1 K "" "AT;WORK;CWD" "WATCH;COMMAND")
-    if(NOT K_WATCH OR K_AT STREQUAL "" OR NOT K_WORK OR NOT K_COMMAND OR CMAKE_HOST_WIN32)
-        message(FATAL_ERROR "kill_at_write: needs WATCH, AT, WORK and COMMAND, and a host with /bin/sh")
+    if(NOT K_WATCH OR K_AT STREQUAL "" OR NOT K_WORK OR NOT K_COMMAND)
+        message(FATAL_ERROR "kill_at_write: needs WATCH, AT, WORK and COMMAND")
     endif()
     file(REMOVE_RECURSE "${K_WORK}")
     file(MAKE_DIRECTORY "${K_WORK}")
@@ -98,11 +130,55 @@ function(kill_at_write out)
         set(K_CWD "${K_WORK}")
     endif()
     list(JOIN K_WATCH "|" watch)
-    # The shell waits for the watcher's first look, starts the program in the background, writes its id, waits for it
-    # and then writes "done" (also when it was killed).
-    set(script [=[d="$1"; cd "$2" || exit 4; shift 2; n=0; while [ ! -e "$d/ready" ]; do sleep 0.005; n=$((n+1)); [ $n -gt 6000 ] && exit 3; done
+    # The launcher waits for the watcher's first look, starts the program, writes its id, waits for it and then writes
+    # its exit code and "done" (also when it was killed).
+    if(CMAKE_HOST_WIN32)
+        # The program and its command line go through files, so no quoting rule of PowerShell touches them. Each argument
+        # is quoted as the C runtime reads a command line (the arguments here hold no backslash before a quote).
+        list(GET K_COMMAND 0 exe)
+        list(SUBLIST K_COMMAND 1 -1 args)
+        set(line "")
+        foreach(a IN LISTS args)
+            string(REPLACE "\"" "\\\"" a "${a}")
+            string(APPEND line " \"${a}\"")
+        endforeach()
+        file(TO_NATIVE_PATH "${exe}" exe)
+        file(TO_NATIVE_PATH "${K_CWD}" cwd)
+        file(WRITE "${K_WORK}/exe.txt" "${exe}")
+        file(WRITE "${K_WORK}/cwd.txt" "${cwd}")
+        file(WRITE "${K_WORK}/args.txt" "${line}")
+        file(WRITE "${K_WORK}/launch.ps1" [==[
+param($d)
+$ErrorActionPreference = 'Stop'
+$n = 0
+while (-not (Test-Path "$d/ready")) { Start-Sleep -Milliseconds 5; $n++; if ($n -gt 6000) { exit 3 } }
+$exe = [IO.File]::ReadAllText("$d/exe.txt"); $cwd = [IO.File]::ReadAllText("$d/cwd.txt"); $line = [IO.File]::ReadAllText("$d/args.txt")
+$p = Start-Process -FilePath $exe -ArgumentList $line -WorkingDirectory $cwd -NoNewWindow -PassThru `
+     -RedirectStandardOutput "$d/out" -RedirectStandardError "$d/err"
+$null = $p.Handle  # keeps the exit code readable after the end
+Set-Content -Path "$d/pid.tmp" -Value $p.Id -Encoding ascii
+Move-Item "$d/pid.tmp" "$d/pid"
+while (-not $p.HasExited) {
+    if ([IO.File]::Exists("$d/kill")) {
+        $k = 'yes'
+        try { $p.Kill() } catch { $k = 'no' }
+        Set-Content -Path "$d/killed" -Value $k -Encoding ascii
+        break
+    }
+    Start-Sleep -Milliseconds 1
+}
+$p.WaitForExit()
+Set-Content -Path "$d/exit" -Value $p.ExitCode -Encoding ascii
+Set-Content -Path "$d/done" -Value '' -Encoding ascii
+]==])
+        find_program(MG_KAW_POWERSHELL NAMES powershell HINTS "$ENV{SystemRoot}/System32/WindowsPowerShell/v1.0" REQUIRED)
+        set(launcher "${MG_KAW_POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${K_WORK}/launch.ps1" "${K_WORK}")
+    else()
+        set(script [=[d="$1"; cd "$2" || exit 4; shift 2; n=0; while [ ! -e "$d/ready" ]; do sleep 0.005; n=$((n+1)); [ $n -gt 6000 ] && exit 3; done
 "$@" >"$d/out" 2>"$d/err" & p=$!; echo $p > "$d/pid.tmp"; mv "$d/pid.tmp" "$d/pid"; wait $p; echo $? > "$d/exit"; : > "$d/done"]=])
-    execute_process(COMMAND /bin/sh -c "${script}" sh "${K_WORK}" "${K_CWD}" ${K_COMMAND}
+        set(launcher /bin/sh -c "${script}" sh "${K_WORK}" "${K_CWD}" ${K_COMMAND})
+    endif()
+    execute_process(COMMAND ${launcher}
                     COMMAND "${CMAKE_COMMAND}" "-DMG_KAW_WATCH=${watch}" -DMG_KAW_AT=${K_AT} "-DMG_KAW_DIR=${K_WORK}" -P "${_MG_KAW_SELF}"
                     TIMEOUT 600 RESULTS_VARIABLE rcs)
     if(NOT EXISTS "${K_WORK}/result")
