@@ -219,18 +219,27 @@ void notWritable(const fs::path& dir) {
     const auto import = b.run({"import", "--file", mg::pathToUtf8(dir / "two.txt")});
     check(import.exit == 3 && has(import.text, "nothing was changed"), "import: " + import.text);
     b.paired("add and import that could not be written");
-    b.vault->failRemove = true;
-    const auto left = b.run({"add", "k9", "--key-from", "stdin"}, key('9'));
-    check(left.exit == 3 && has(left.text, "k9") && has(left.text, "is stored but has no entry") && !has(left.text, "nothing was changed"), "left behind: " + left.text);
-    check(!has(left.text, key('9')), "left behind: no key is shown");
-    b.vault->failRemove = false;
-    check(b.vault->remove("k9").ok(), "clean up");
-    const auto half = b.run({"remove", "k2"});
-    check(half.exit == 3 && has(half.text, "is already deleted") && has(half.text, "is still listed") && !has(half.text, "nothing was changed"), "half removed: " + half.text);
-    check(!b.vault->has("k2") && !b.now().find("k2")->removed, "half removed: as the message says");
+    const auto unsaved = b.run({"remove", "k2"});
+    check(unsaved.exit == 3 && has(unsaved.text, "nothing was changed") && b.vault->has("k2") && !b.now().find("k2")->removed, "remove: " + unsaved.text);
     fs::remove_all(blocker, ec);
-    check(b.run({"remove", "k2"}).exit == 0, "removing it again finishes the job");
+    // The store takes the first key, refuses the second and does not give the first one back.
+    b.vault->putsLeft = 1;
+    const auto half = b.run({"import", "--file", mg::pathToUtf8(dir / "two.txt")});
+    check(half.exit != 0 && has(half.text, "nothing was changed") && !b.now().find("key-1"), "half import: " + half.text);
+    b.paired("half import");
+    b.vault->putsLeft = 1;
+    b.vault->failRemove = true;
+    const auto left = b.run({"import", "--file", mg::pathToUtf8(dir / "two.txt")});
+    check(left.exit != 0 && has(left.text, "key-1") && has(left.text, "is stored but has no entry") && !has(left.text, "nothing was changed"), "left behind: " + left.text);
+    check(!has(left.text, key('6')) && !has(left.text, key('7')), "left behind: no key is shown");
+    b.vault->putsLeft = 1000;
+    const auto kept = b.run({"remove", "k2"});
+    check(kept.exit != 0 && has(kept.text, "nothing was changed") && b.vault->has("k2") && !b.now().find("k2")->removed, "not deleted: " + kept.text);
+    b.vault->failRemove = false;
+    check(b.vault->remove("key-1").ok() && b.run({"remove", "k2"}).exit == 0, "removing it again finishes the job");
     b.paired("removed at the second try");
+    // A key still stored under a removed entry is named by the list.
+    check(!has(b.run({"list"}).text, "is still stored") && b.vault->put("k2", key('2')).ok() && has(b.run({"list"}).text, "is still stored under \\\"k2\\\""), "the list names a leftover key");
 }
 }  // namespace
 

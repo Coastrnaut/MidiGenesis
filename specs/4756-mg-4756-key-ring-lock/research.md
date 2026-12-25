@@ -16,10 +16,11 @@
 
 ## Credential step under the lock
 
-- **Decision**: store or delete the credential while the lock is held, after the change was accepted.
+- **Decision**: store or delete the credential while the lock is held, after the changed record was saved; put the record back on a fault.
 - **Rationale**: outside the lock, two adds of one label could overwrite each other's credential, and the refused one's roll-back would
-  delete the winner's.
-- **Alternatives considered**: store first, then lock (today's order); a pending mark in the record (format change).
+  delete the winner's. Record first, because a program that dies in between then leaves something the list shows, for an add as well as
+  for a removal, and because a save that fails has touched no credential.
+- **Alternatives considered**: credential first, then the record (a killed add leaves a credential nobody sees); store first, then lock (today's order); a pending mark in the record (format change).
 
 ## Windows mutex and the same thread
 

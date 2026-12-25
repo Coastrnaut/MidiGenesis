@@ -127,6 +127,7 @@ void KeysPanel::refresh() {
         const bool active = !k.removed && k.label == led.active;
         QString state = k.removed ? tr("removed") : k.exhausted ? tr("credit exhausted") : tr("usable");
         if (!k.removed && vault_ && !vault_->has(k.label)) state += tr(", credential missing");
+        if (k.removed && vault_ && vault_->has(k.label)) state += tr(", key still stored");
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
         for (int c = 0; c < cells.size(); ++c) {
