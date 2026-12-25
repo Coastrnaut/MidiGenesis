@@ -36,3 +36,14 @@ T001-T002 first; red tests T003-T004 before T005-T006; US2 after T005.
 ## Implementation strategy
 
 MVP: US1 on the command line. US2 brings the studio onto the same reader. Lands with part F on one gate; MG-4321 can reuse T002.
+
+## Phase 6: Convergence
+
+- [ ] T012 Ask the login usage hold for every song right before Claude Code starts, after its program check, with --auto-usage and typed figures alike (factory_run.cpp:1100 asks it only for typed figures today), keeping the earlier check and its stop/pause mapping, per FR-001, FR-002, FR-003, FR-007 (missing)
+- [ ] T013 Install one shared hold function in factory run, rerun and interleave on the command line (factory_host.cpp, factory_batch_cli.cpp) and in the studio Run page route facts (studio_shell.cpp), per FR-004, SC-003 (missing)
+- [ ] T014 Register cli.factory_hold_before_start (mark after cell 1, mark during the program check, unreadable state) and gui.factory_run_page_hold, per SC-001, SC-002, SC-003 (missing)
+- [ ] T015 Update the sentence at docs/cli/README.md:1016 and add docs.factory_hold_before_start_text, per FR-008 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T011 stay open: not implemented; converge (2026-12-25) appended T012-T015.

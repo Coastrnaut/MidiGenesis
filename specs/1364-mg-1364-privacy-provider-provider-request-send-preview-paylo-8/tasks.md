@@ -69,3 +69,7 @@ MVP: US1 (MG-1364a). 15 tasks: US1 4, US2 3, US3 4, shared 4.
 - [ ] T017 Register backlog.cap_0078.ac02_check_provider_payload_against_paylo with a planted undeclared field that must be caught, per FR-002/SC-002 (missing)
 - [ ] T018 Add the `loopback` mode to tests/ai/privacy/payload_guard_check.cpp (scan src/ for listen( on a non-loopback address, planted fixture flagged) and register it, per FR-003 (partial)
 - [ ] T019 Give the person a way to resend an uncertain call through ApiVerbRoute::resend from the studio (or CLI), with a gate test from that entry point, per FR-001/SC-001 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001, T002, T007-T009, T012, T014-T019 stay open: converge.md lists 5 gaps (no payload declaration or auditPayload, no loopback guard, ac02 not registered, resend not reachable from the product).

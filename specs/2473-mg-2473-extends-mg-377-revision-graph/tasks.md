@@ -47,3 +47,7 @@ MVP = US1 (pure graph). About 2.5 h; split if over 3 h: ac01 alone, then ac02 + 
 ## Phase 6: Convergence
 
 - [ ] T010 Reach TakeComp::start/accept (src/workspace/take_comp.cpp:13, :75) from a product entry point (a studio window take-comp action or a studio command) with a registered tier_gate test through it, or record that MG-1611 has no product caller yet and that FR-003 is core-proven only, per FR-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T010 stays open: TakeComp::start/accept has no product entry point; the alternative (record that MG-1611 has no product caller and FR-003 is core-proven only) is a lead record.

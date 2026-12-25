@@ -46,3 +46,7 @@ T001 → T002 → T003 → T004 → T005/T006 → T007..T009; T010 any time.
 ## Phase 7: Convergence
 
 - [ ] T019 Call `ConsentStore::songGrant(song, scope, songFolder)` (src/qt/consent.cpp:160) from the studio window wherever it checks a song consent, or record that the window checks no song consent and the facade is for tests and later callers only, per FR-008 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T018 open: the product code returns ws.consent.place, but consent_single_store.cpp has no 'place' mode and no plant log exists in MidiGenesis-tmp/spec6-logs; T019 open: no window caller of songGrant(song, scope, songFolder) and no record that none is needed.

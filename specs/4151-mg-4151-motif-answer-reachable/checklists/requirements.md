@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — No markers.
-- [ ] Requirements are testable and unambiguous — FR-001..FR-005 checkable. (reader acac, 2026-12-23: wrong, FR-003 said "the same answer" but the window has semitones only; FR-003 repaired, awaits a new reading)
+- [X] Requirements are testable and unambiguous — FR-001..FR-005 checkable. (reader acac, 2026-12-23: wrong, FR-003 said "the same answer" but the window has semitones only; FR-003 repaired, awaits a new reading) (gate 4c review 2026-12-25: met on second look: FR-003 now says the window offers semitones only and scale steps are a command-line option)
 - [x] Success criteria are measurable — SC-001..SC-003 are counts.
 - [x] Success criteria are technology-agnostic (no implementation details) — SC name outcomes, not code.
 - [x] All acceptance scenarios are defined — Stories 1-3 have Given/When/Then.

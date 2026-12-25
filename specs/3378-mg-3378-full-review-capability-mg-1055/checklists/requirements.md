@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, US1 against Q1 and FR-001 on pedal before the first note; repaired 2026-12-23, open for the next reader)
+- [X] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, US1 against Q1 and FR-001 on pedal before the first note; repaired 2026-12-23, open for the next reader) (gate 4c review 2026-12-25: outside second look: US1, Clarifications Q1/Q5 and FR-001 all count pedal_held with the gap before the first note)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined

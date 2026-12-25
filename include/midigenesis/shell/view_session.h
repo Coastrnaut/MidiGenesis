@@ -46,5 +46,8 @@ std::string viewScopeForBranch(std::string_view branchId);
 // The view adapted to the current song: hidden and active tracks that no longer exist are dropped (restore never
 // invents tracks); returns the number of dropped references.
 std::size_t reconcileViewSession(ViewSession& v, const std::vector<StableId>& trackIds);
+// MG-1620: the message for a view that was not saved (shell.view.too_large at encoding, ws.service.view_value at the
+// store): "The view of this song was not saved (<code>); the song itself is not affected." One text for both paths.
+std::string viewNotSavedMessage(std::string_view code);
 
 }  // namespace mg::shell

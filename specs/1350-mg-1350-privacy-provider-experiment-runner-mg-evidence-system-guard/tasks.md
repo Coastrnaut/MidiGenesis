@@ -53,3 +53,7 @@ T003 and T004 touch different files and can run together; T008 (test script) can
 ## Implementation strategy
 
 MVP is US1 (the AC-1 proof). US2 makes it safe against wrong inputs and is required before merge.
+
+## Gate 4c review (2026-12-25)
+
+- T001 stays open: RESUME.md was never written (T014 notes none exists). A work-in-progress aid; only the lead can waive it.

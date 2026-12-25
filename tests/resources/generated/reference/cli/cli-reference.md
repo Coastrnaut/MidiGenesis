@@ -1080,7 +1080,7 @@ literal repeats found on the notes alone, ostinatos listed apart (MG-1648)
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `figure_notes`, `motifs`, `note`, `ostinato_min_run`, `ostinatos`, `outcome`, `schema`, `shared`, `shared_truncated`, `tracks`
+- Answer fields: `chosen`, `figure_notes`, `motifs`, `note`, `ostinato_min_run`, `ostinatos`, `outcome`, `schema`, `shared`, `shared_truncated`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio melody recurrence

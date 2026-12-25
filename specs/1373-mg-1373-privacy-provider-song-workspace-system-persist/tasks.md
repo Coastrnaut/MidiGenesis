@@ -30,8 +30,8 @@ Rule 2c also applies (tests/privacy_provider.cmake changes): `ctest --preset age
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge main into the build slot branch and re-read src/ai/factory/factory_run.cpp (reply save ~741, joined ~753, record rewrite ~794, `writeRecord` seam ~593), src/ai/factory/factory_watch.cpp (`recoverSending` ~184) and include/midigenesis/ai/factory.h (`kRecoverySchema`, `RunOptions`); if MG-1333, MG-1376, MG-1377 or MG-1378 landed first, keep their changes and adjust line references only
-- [ ] T002 Search tests/ (file names first, dropping every path containing "holdout") for exact dumps of `recovery.json`; if one compares the whole note, update it in T016 rather than dropping the new `spend` key
+- [x] T001 Merge main into the build slot branch and re-read src/ai/factory/factory_run.cpp (reply save ~741, joined ~753, record rewrite ~794, `writeRecord` seam ~593), src/ai/factory/factory_watch.cpp (`recoverSending` ~184) and include/midigenesis/ai/factory.h (`kRecoverySchema`, `RunOptions`); if MG-1333, MG-1376, MG-1377 or MG-1378 landed first, keep their changes and adjust line references only (gate 4c review 2026-12-25: the work is merged on main; the re-reading is carried out by T003-T016, done at the lines named)
+- [x] T002 Search tests/ (file names first, dropping every path containing "holdout") for exact dumps of `recovery.json`; if one compares the whole note, update it in T016 rather than dropping the new `spend` key (gate 4c review 2026-12-25: tests/core_standalone/factory_watch_check.cpp and factory_drills_check.cpp read single fields of recovery.json, none compares the whole note; core.factory_watch and core.factory_drills passed in gate 4c with the spend key present)
 
 ## Phase 2: Foundational
 
@@ -65,10 +65,10 @@ Rule 2c also applies (tests/privacy_provider.cmake changes): `ctest --preset age
 ## Phase 6: Polish & Cross-Cutting
 
 - [x] T014 Register the test in tests/privacy_provider.cmake: `mg_test_program(mg_core_tests factory_reply_recovery_check core_standalone/factory_reply_recovery_check.cpp)`, `target_link_libraries(factory_reply_recovery_check PRIVATE mg_core)`, `mg_apply_flags(factory_reply_recovery_check)`, `add_test(NAME backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r COMMAND mg_core_tests factory_reply_recovery_check)` with `PASS_REGULAR_EXPRESSION "factory_reply_recovery_check: OK"` and `TIMEOUT 300` (slot-6 145e9d7be1, 2026-12-24: registered and run, backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r passed)
-- [ ] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json with `mg_repo_check interface-index --write` (new schema row `mg.factory.reply_receipt/1`, owner MG-1373; add the owner mapping to tests/governance/interface_index/map.json if the generator asks for it)
+- [x] T015 Regenerate tests/resources/generated/reference/interfaces/interface-index.json with `mg_repo_check interface-index --write` (new schema row `mg.factory.reply_receipt/1`, owner MG-1373; add the owner mapping to tests/governance/interface_index/map.json if the generator asks for it) (gate 4c review 2026-12-25: interface-index.json carries mg.factory.reply_receipt/1 and governance.interface_index passed in gate 4c)
 - [x] T016 In tests/core_standalone/factory_drills_check.cpp kill-reply drill (~line 371), change the message "the restart: cell 1 uncertain and not resent, cell 2 sent" to "the restart: cell 1 recovered from disk and not resent, cell 2 sent" and add a check that `cellStates` reads cell 1 `replied`; leave the kill-send drill unchanged (slot-6 145e9d7be1, 2026-12-24: core.factory_drills passed, features-final.log)
-- [ ] T017 If the gate's core filter drops the new test, add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv, kept sorted
-- [ ] T018 Build (`agent-ninja-release`, through the build token, `-j 5`), run the targeted regex and `ctest --preset agent-ninja-product`, and report per story
+- [x] T017 If the gate's core filter drops the new test, add its row to tests/governance/gate_core_step/core-step-dropped-tests.tsv, kept sorted (gate 4c review 2026-12-25: the gate's steps are configure, build-release and test-product (decision 96); backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r ran and passed in that product run, so no core-filter row is needed)
+- [x] T018 Build (`agent-ninja-release`, through the build token, `-j 5`), run the targeted regex and `ctest --preset agent-ninja-product`, and report per story (gate 4c review 2026-12-25: gate 4c build-release passed; backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r, core.factory_drills, core.factory_run and core.factory_watch passed in its product run; per-story table in converge.md)
 
 ## Dependencies & Execution Order
 

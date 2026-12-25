@@ -100,8 +100,13 @@ set(_pin_legacy_jazz_v3 "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6b
 # Version 4: MG-3378 adds arrangement_beats and arrangement_seconds to the playing report, note_beats, note_seconds,
 # pedal_sustained_beats and pedal_sustained_seconds to each track, and one sentence to its "about" text; everything else is
 # unchanged (checked: removing those six keys and that sentence gives version 3 exactly, with and without --weights jazz).
-set(_pin_legacy "8c661f2c2add3665d5d41776e3636b7e48d8b2d200f8d6dd3375ca1d223c1d8f")
-set(_pin_legacy_jazz "6894a9a7c34880c6293d80f48d0059b9cba3a5bd84c5d1d74f0d00711f1ef679")
+set(_pin_legacy_v4 "8c661f2c2add3665d5d41776e3636b7e48d8b2d200f8d6dd3375ca1d223c1d8f")
+set(_pin_legacy_jazz_v4 "6894a9a7c34880c6293d80f48d0059b9cba3a5bd84c5d1d74f0d00711f1ef679")
+# Version 5: group 15 adds six reports to `midigenesis analyze` without --all: context (MG-3000), coverage (MG-3043),
+# density (MG-3045), dynamics (MG-3042), motifReference (MG-3003) and phrases (MG-3027); everything else is unchanged
+# (checked: removing those six top-level keys gives version 4 exactly, with and without --weights jazz).
+set(_pin_legacy "acc882c3f75473b6429683fc84bd8fbc1f0510e04658aea7ae22ae1d564fa258")
+set(_pin_legacy_jazz "8120b8d672866365d8c8f1db896bd911bcf8f24b52118d202d21797b00978714")
 
 # ---- fixtures ----
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")

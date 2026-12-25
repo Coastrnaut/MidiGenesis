@@ -11,18 +11,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `src/gui/brief_panel.cpp:262-284`, `src/gui/prompt_history_panel.h:30-35`, `src/workspace_qt/sqlite_store.cpp:1631-1643,2004-2007`, `tests/workspace_qt/test_prompt_history_sqlite.cpp:36-106`, `tests/gui/test_prompt_history_panel.cpp:23-82` and the MG-2300 block of `tests/privacy_provider_r7.cmake`.
+- [x] T001 Re-read `src/gui/brief_panel.cpp:262-284`, `src/gui/prompt_history_panel.h:30-35`, `src/workspace_qt/sqlite_store.cpp:1631-1643,2004-2007`, `tests/workspace_qt/test_prompt_history_sqlite.cpp:36-106`, `tests/gui/test_prompt_history_panel.cpp:23-82` and the MG-2300 block of `tests/privacy_provider_r7.cmake`.
 
 ## Phase 2: Foundational
 
-- [ ] T002 In `tests/gui/mg1310_erase_bytes_test.cpp` write the helpers from `contracts/byte-scan.md`:
+- [x] T002 In `tests/gui/mg1310_erase_bytes_test.cpp` write the helpers from `contracts/byte-scan.md`:
   - `count(bytes, word)`: non-overlapping exact byte matches.
   - `files(dir)`: `workspace.sqlite` plus `workspace.sqlite-wal` when present.
   - `expected(dir, word)`: summed over `SELECT data FROM blobs WHERE kind = 'draft'` through a read-only `QSqlDatabase` connection, opened only after close.
 
 ## Phase 3: User Story 1 - deleting a request's words removes them from the files (P1) MVP
 
-- [ ] T003 [US1] Delete case:
+- [x] T003 [US1] Delete case:
   1. In a `QTemporaryDir`, use a scoped `StudioDocument` with `attachWorkspace` and a `BriefPanel`.
   2. `setBrief` A = "Quokka theremin nocturne 7741 over glass", then `planSong`.
   3. `setBrief` B = "Second idea with bright brass and strings", then `planSong`.
@@ -32,12 +32,12 @@
      A has no character JSON escapes, Clarifications Q3). Assert `count(files, B) >= 1`, and that B's raw history row
      has `prompt_text` containing B (FR-003), not only its draft.
   7. The raw row of A has `prompt_text = ''`, `brief_json = ''` and `erased_at` set.
-- [ ] T004 [US1] Keep and cancel cases:
+- [x] T004 [US1] Keep and cancel cases:
   - Reopen the song; `composer::reusePrompt` of B succeeds.
   - With a fresh song and `setConfirmHook` returning false, A's history entry keeps its words: the raw row's `prompt_text` contains A after close.
-- [ ] T005 [US1] No-draft case: record A with `composer::recordPrompt` only (as `test_prompt_history_sqlite`), delete it through the panel, close. Assert `expected(A) == 0` and `count(files, A) == 0`.
-- [ ] T006 [US1] PF-1 and PF-2 as above. The test prints "mg1310_erase_bytes: OK" only when PF-1 is caught and every case holds.
-- [ ] T007 [US1] Register in the Qt guard of `tests/privacy_provider_r7.cmake`:
+- [x] T005 [US1] No-draft case: record A with `composer::recordPrompt` only (as `test_prompt_history_sqlite`), delete it through the panel, close. Assert `expected(A) == 0` and `count(files, A) == 0`.
+- [x] T006 [US1] PF-1 and PF-2 as above. The test prints "mg1310_erase_bytes: OK" only when PF-1 is caught and every case holds.
+- [x] T007 [US1] Register in the Qt guard of `tests/privacy_provider_r7.cmake`:
   - `mg_test_program(mg_studio_tests mg1310_erase_bytes "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg1310_erase_bytes_test.cpp")`.
   - Link `mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Sql`; AUTOMOC ON; `mg_apply_flags`.
   - Test `backlog.cap_0024.ac01_erased_words_absent_db_wal`, PASS "mg1310_erase_bytes: OK", TIMEOUT 300, with the offscreen environment of the MG-2300 block.

@@ -72,3 +72,7 @@ MVP: US1 (family recorded + gate-evidence acceptance) lets the lead record a Nin
 - [ ] T021 Put governance.gate_preset_family_manifest and governance.gate_family_parity in the gate's product scope (drop the full label, or add them to the gate scope by name in tests/gate_scope.cmake), so FR-001..FR-009 are proven by the gate and not only by CI, per FR-012 (partial)
 - [ ] T022 Register a CTest that runs `mg_repo_check gate-evidence selftest` (the Ninja-family positive and the two planted refusals of T015) at 8d6b3e0d23 no test named governance.gate_evidence is registered, per FR-013, SC-006 (missing)
 - [ ] T023 Restore the FR-011 text (Ninja gate run from a checkout at the candidate commit, the exact parity command, the G-R8-10 precondition) in a live reader: docs/lab/engineering/process/regression-and-ci.md no longer exists and docs/guides/build.md:591-598 gives only the gate command, per FR-011 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T018, T019, T021-T023 stay open: lead Ninja-gate and parity runs not recorded, two governance tests outside the gate scope, no registered gate-evidence self-test, FR-011 text has no live reader. Checklist second looks not done while these tasks are open.

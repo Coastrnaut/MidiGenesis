@@ -38,7 +38,7 @@ logs, because a content refusal ends a song and a second dispatch after it is re
 ## Phase 5: Polish
 
 - [ ] T009 Build `--target mg_evidence` through the build token; run the targeted regex through the test token; interface-index check mode (0 defects), `mg_repo_check test-honesty` (OK), `mg_repo_check cmake-script-policy` (OK)
-- [ ] T010 Run `/speckit-converge`, tick finished tasks, commit
+- [x] T010 Run `/speckit-converge`, tick finished tasks, commit (gate 4c review 2026-12-25: converge.md exists, committed in 285fba173e (Converge MG-1352 on 8d6b3e0d23))
 
 ## Dependencies
 
@@ -55,3 +55,8 @@ MVP is US1 (the class rule, AC-1). US2 gives the song outcome and the halt check
 ## Phase 6: Convergence
 
 - [ ] T011 Plant a prompt, a response text, a request id and a key label in the test records and check that none reaches the report per FR-006 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T009 open: backlog.cap_0066.ac01_classify_content_refusal_api_stop_re passed in gate 4c, but evidence.r7_skeleton, governance.cmake_script_policy and r7_evidence_no_qt are not in the gate's product run.
+- T011 open: the planted prompt/response/request-id/key-label case (FR-006) is not written.

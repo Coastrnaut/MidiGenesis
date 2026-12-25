@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader acac, 2026-12-23: wrong, FR-004's acceptance US1 AS4 could be impossible; AS4 repaired, awaits a new reading)
+- [X] All functional requirements have clear acceptance criteria (reader acac, 2026-12-23: wrong, FR-004's acceptance US1 AS4 could be impossible; AS4 repaired, awaits a new reading) (gate 4c review 2026-12-25: met on second look: US1 AS4 now allows the no-rhythm-only case (existing note on the command line, new text proved at the function), matching plan.md Design 4 and Clarifications)
 - [x] User scenarios cover primary flows (reader acac, 2026-12-23: right)
 - [x] Feature meets measurable outcomes defined in Success Criteria (reader acac, 2026-12-23: right)
 - [x] No implementation details leak into specification (reader acac, 2026-12-23: right)

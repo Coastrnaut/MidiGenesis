@@ -68,7 +68,7 @@ run (resume-2100.md).
 - [X] T020 [P] docs/cli/README.md: one sentence each for `studio export`, `studio snapshot`, `midigenesis_ws export`, `mgl compile` (reader tick02, 2026-12-24: docs/cli/README.md:2797, :3267-3268, :4823)
 - [X] T021 [P] docs/mcp/README.md: `muted_parts` for export.midi, export.musicxml (:871-872) and song.export (:1017) (reader tick02, 2026-12-24: docs/mcp/README.md:1014-1016, :1167)
 - [X] T022 [P] docs/guides/professional.md: one sentence at File > Export production MIDI (:217) and the bundle (:365) (reader tick02, 2026-12-24: docs/guides/professional.md:271-274)
-- [ ] T023 Send a77082abc298e8674 the branch, tip, regex and "new configure needed" (new test files); tick tasks only from its build log
+- [x] T023 Send a77082abc298e8674 the branch, tip, regex and "new configure needed" (new test files); tick tasks only from its build log (gate 4c review 2026-12-25: superseded by the joint build: gate 4c built the branch's code on 0851a01dcd and ran its tests (build-release.log, test-product.log); no separate hand-off to a77 is recorded)
 
 ## Dependencies
 
@@ -97,3 +97,7 @@ MVP: T001-T006 (the window, most used). Then US2, US3, US4 in order, each a red 
 - [X] T029 docs/cli/README.md: one sentence for these commands and one for `midigenesis_ws album export` (reader tick02, 2026-12-24: docs/cli/README.md:2798-2799, :4976)
 - [X] T030 Patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-song-commands-silent.patch and planted-4292-ws-album-silent.patch, checked with `git apply --check`, per SC-004 (reader PL, 2026-12-24: plant log spec-handover/MG-4292-plants-run-2026-12-24/planted-4292-song-commands-silent.log (cli.mg4292.muted_part fails) and planted-4292-ws-album-silent.log (backlog.mg_4292.ws_album_export fails), both applied; baseline-ee3613dc.log 5 of 5 passed)
 - [X] T031 tests/cmake/mg4292_muted_part_cli.cmake: the plan of the mgl part names an engine that exists (`pad_voice_led`) (reader tick02, 2026-12-24: tests/cmake/mg4292_muted_part_cli.cmake:84; cli.mg4292.muted_part Passed)
+
+## Gate 4c review (2026-12-25)
+
+- T006, T013 open: the named plant files planted-4292-window-silent.patch and planted-4292-commands-silent.patch differ from the dated copies that were run (spec-handover/MG-4292-plants-run-2026-12-24); the named files still need their own run, or the tasks must name the copies.

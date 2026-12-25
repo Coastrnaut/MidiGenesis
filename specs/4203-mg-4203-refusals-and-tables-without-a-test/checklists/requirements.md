@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): FR-001 to 004 by SC-001 and SC-002, FR-005 by SC-003, FR-006 by SC-004.
 - [x] User scenarios cover primary flows -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): Locked, out of date, read-only, writable again, reading the table.
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-004's list is not in the evidence: the table's note (dispositions.json:3) points to evidence/dispositions-comparison.md, which main does not have; SC-001 proven (backlog.r8_225.ac01), SC-002's plants in no log. The missing list is not written by the records builder (spec folders hold no evidence files by rule): open (evidence missing)
+- [ ] Feature meets measurable outcomes defined in Success Criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-004's list is not in the evidence: the table's note (dispositions.json:3) points to evidence/dispositions-comparison.md, which main does not have; SC-001 proven (backlog.r8_225.ac01), SC-002's plants in no log. The missing list is not written by the records builder (spec folders hold no evidence files by rule): open (evidence missing) (gate 4c review 2026-12-25: open, evidence/dispositions-comparison.md (SC-004) is still not on main and SC-002's plants are in no log)
 - [x] No implementation details leak into specification -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): As the first box.
 
 ## Notes

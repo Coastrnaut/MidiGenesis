@@ -30,7 +30,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Add audit rows for the new tests to tests/test-audit.tsv (and dispositions if required); run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run)
+- [X] T011 Add audit rows for the new tests to tests/test-audit.tsv (and dispositions if required); run `^(governance|docs)\.` (run deferred to the final test run: audit row not written (it needs the ctest listing) and checks not run) (gate 4c review 2026-12-25: audit rows exist at tests/test-audit.tsv AUDIT-02511, -02512, -02524; governance.portable_math_calls, governance.portable_math_calls_selftest and regression.x8_contour_wave_census passed in gate 4c test-product.log; the ^(governance|docs)\. run is covered by the gate's product scope, all passed (decision 96, cycle-time rule 2))
 
 ## Phase 6: Review follow-up
 

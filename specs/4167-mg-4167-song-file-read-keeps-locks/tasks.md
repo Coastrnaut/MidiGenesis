@@ -46,3 +46,7 @@
 
 T001 -> T002 -> T003 -> (T004, T005) -> T007; T006 parallel with T004/T005; T008 after T005; T009 after T003; T010 after T009; T011 after T006-T010; T012 -> T013 -> T014.
 MVP: Phase 3 (US1) on top of Phase 2.
+
+## Gate 4c review (2026-12-25)
+
+- T013 open: no linux-ci run id of the planted check is recorded in plan.md Results (Windows results only).

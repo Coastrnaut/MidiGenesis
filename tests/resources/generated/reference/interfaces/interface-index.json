@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 445,
+    "schema": 446,
     "sidecar": 1,
     "studio": 217,
     "trace": 2
@@ -5102,6 +5102,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.coverage_report/1",
+      "owner": "MG-3043",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3043-mg-3043-cap-evaluation-metrics-role-coverage-metric-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.critic.findings/1",
       "owner": "MG-472",
       "owner_source": "source-header",
@@ -5228,11 +5237,29 @@
     },
     {
       "kind": "schema",
+      "name": "mg.density_report/1",
+      "owner": "MG-3045",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3045-mg-3045-cap-evaluation-metrics-density-metric-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.development.checks/1",
       "owner": "MG-2651",
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2651-mg-2651-extends-mg-680-development-detector",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.dynamics_report/1",
+      "owner": "MG-3042",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3042-mg-3042-cap-evaluation-metrics-dynamics-metric-eng",
       "support": "supported"
     },
     {
@@ -5449,15 +5476,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3657-mg-3657-factory-post",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.factory.endcheck/1",
-      "owner": "MG-3656",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3656-mg-3656-factory-batch",
       "support": "supported"
     },
     {
@@ -5701,15 +5719,6 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3659-mg-3659-factory-record",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.factory.song_usage/1",
-      "owner": "MG-3656",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/3656-mg-3656-factory-batch",
       "support": "supported"
     },
     {
@@ -6056,6 +6065,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.local_share/1",
+      "owner": "MG-3602",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3602-mg-3602-proof-e-sentence-to-song-core",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.lock_cases/1",
       "owner": "MG-922",
       "owner_source": "source-header",
@@ -6296,6 +6314,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/370-mg-370-pause-and-resume",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.phrase_boundaries/1",
+      "owner": "MG-3027",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3027-mg-3027-cap-evaluation-metrics-phrase-boundary-screen-eng",
       "support": "supported"
     },
     {
@@ -7065,29 +7092,11 @@
     },
     {
       "kind": "schema",
-      "name": "mg.spend_record/1",
-      "owner": "MG-1337",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
-      "name": "mg.spend_summary/1",
-      "owner": "MG-1337",
-      "owner_source": "source-header",
-      "registry": "source",
-      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
-      "support": "supported"
-    },
-    {
-      "kind": "schema",
       "name": "mg.spend_tariff/1",
-      "owner": "MG-1337",
+      "owner": "MG-1336",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist",
+      "spec_path": "specs/1336-mg-1336-privacy-provider-spend-ledger-operator-interact",
       "support": "supported"
     },
     {

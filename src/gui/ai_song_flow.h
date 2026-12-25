@@ -94,6 +94,8 @@ public:
     // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
     std::optional<orch::PlanAttemptView> refusedAttempt() const;
     bool hasRefusedPlan() const { return refused_; }
+    // MG-1316: a song is open, nothing is in flight and the newest plan attempt ended rate limited (read from the song).
+    bool retryAvailable() const;
     // MG-1592: the status line of the last step, worded by how the generation really ended.
     struct GenerationEnd {
         orch::SessionStatus status = orch::SessionStatus::Completed;
@@ -136,6 +138,9 @@ public slots:
     bool askForPlan();
     // Only after an announced, shown fallback: the built-in plan.
     bool continueOffline();
+    // MG-1316: the person's retry of the rate-limited plan request: the same request once, recorded first. Never saves the
+    // brief or reads the Brief tab.
+    bool retryPlanStep();
     // The person's approval of the reviewed plan; starts the generation through the roles.
     bool approvePlan();
     void cancel();
@@ -208,6 +213,7 @@ public:
     QLabel* stepsLabel() const { return steps_; }
     QLabel* statusLabel() const { return status_; }
     QPushButton* refusedButton() const { return refused_; }
+    QPushButton* retryButton() const { return retry_; }  // MG-1316: shown only when the plan request was rate limited
     QPushButton* newPlanButton() const { return newPlan_; }  // MG-1982: shown at plan review when the plan has no notes or the like
     // MG-1280: one checkbox per plan-versus-brief conflict at plan review (object name planValueChoice_<field>).
     std::vector<QCheckBox*> planValueChoices() const { return choiceBoxes_; }
@@ -246,6 +252,7 @@ private:
     QPushButton* offline_;
     QPushButton* refused_;
     QPushButton* newPlan_;
+    QPushButton* retry_;
     RefusedPlanDialog* dialog_ = nullptr;
 };
 
