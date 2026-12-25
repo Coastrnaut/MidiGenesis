@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-4757: two programs that add an entry to the same song record or run decision log at once both succeed and the log stays valid; a failed append leaves the log as it was; a lock that can't be had within a short time is refused clearly; a crashed holder never blocks; normal bytes identical; a broken record is never repaired." Source: finding 6 of the research sweep of 2026-12-25, confirmed by the lead in the code.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: reversible defaults recorded by the build agent, not owner approvals.
+
+- Q: Does a second program wait for the first, or is it refused at once? → A: It waits, at most 5 seconds, then it is refused with nothing written (FR-002). An entry takes far less than that.
+- Q: Are two programs of different users, sessions or computers kept apart? → A: Not by the lock. The length check (FR-004) refuses when the other line was already written; a remaining gap of an instant is accepted and named under Assumptions.
+- Q: What happens to a log that was broken before this feature? → A: Nothing in the program (FR-008). The options for a person go to the owner as a proposal.
+- Q: May the clean-up after a failed write remove text of another program? → A: Never. It cuts only when the end of the file is the beginning of the own line; otherwise it leaves the file and says so (FR-005, FR-006).
+- Q: Does the header of a new song follow the same rule? → A: Yes, it gets its name only when nothing has that name (FR-009), because the entries hang on it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 A song record holds one line per event (a send, a reply, a listening note and so on). A run folder holds a decision log of the same form. Each line carries a number and
