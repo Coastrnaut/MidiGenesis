@@ -9,6 +9,7 @@
 // MG-3953: the server also has sessions in memory (no folder, no file): the song is listed there, can be refined with the
 // session tools and is proposed by its candidate id.
 #include <algorithm>
+#include <csignal>
 #include <cstdint>
 #include <cstdio>
 #include <ctime>
@@ -383,6 +384,10 @@ int main(int argc, char** cargv) {
 #ifdef _WIN32
     (void)_setmode(_fileno(stdin), _O_BINARY);
     (void)_setmode(_fileno(stdout), _O_BINARY);
+#else
+    // As midigenesis_mcp (MG-1953): a client that closed our output ends the server through the failed write, so that the song is
+    // closed as always, and not by SIGPIPE.
+    (void)std::signal(SIGPIPE, SIG_IGN);
 #endif
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);

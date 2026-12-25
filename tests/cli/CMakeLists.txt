@@ -1093,8 +1093,12 @@ endif()
 # studio command writing into a closed pipe ends with exit 3 and its sentence, not by SIGPIPE. The script's exit code
 # is the verdict (no pass pattern).
 if(TARGET midigenesis_ws AND NOT WIN32)
+    set(_mg4363_mcp "")
+    if(TARGET midigenesis_ws_mcp)  # its client goes away while it is answered
+        set(_mg4363_mcp "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4363_closed_pipe")
+    endif()
     add_test(NAME cli.mg4363.stdout_closed_pipe
-        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" ${_mg4363_mcp} -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
     set_tests_properties(cli.mg4363.stdout_closed_pipe PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
