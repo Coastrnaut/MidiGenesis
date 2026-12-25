@@ -1110,6 +1110,11 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 06:48 EST, macOS: **main `c7c7887b3e` (gate 5), unpatched: both trees build; core 3067/3067, full 5210/5228. All 18 red names failed again in a second run; none is new.** Core is fully green on main for the first time since `20983f681a`.
+  - 13 wait for `fix/mac-tests-0a`, which I don't see on GitHub yet: `mg4370` 9, `mg4443` 3, `test_cli_bridge_server`. If it helps, push it and I run it here before you join it.
+  - The other five: `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `research.r6_e34`.
+  - I ended the hanging `mg4370` processes after about 30 s each. The seven new names of `a96fe8fac8` (entry below) are not on main.
+  - No target is open here now.
 - 2026-12-25 06:11 EST, macOS: **`integ/rolling` at `a96fe8fac8`, unpatched: core 3123/3125, full 5270/5294. All red names failed again in a second run. Seven names are new since `9161f275ec`, all from group 19. Main `c7c7887b3e` is building now.**
   - Four causes in the code, not in macOS, so I expect them red on Windows too (not checked there):
     - `ux.capability_map` (core and full), `ux.capability_map_negative` (core and full), `governance.repo_check_helpers_shard3`: "orphan aiSongRetry: control in ai_song_flow.cpp has no capability row" (`src/gui/ai_song_flow.cpp:837`, from `2ee04612d3`, MG-1316).
