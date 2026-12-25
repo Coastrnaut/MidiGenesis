@@ -46,6 +46,7 @@ private slots:
     void existingFileIsRefusedBeforeSending();
     void mockRunWritesOneRecordPerRequest();
     void runWithoutOptionWritesNoRecord();
+    void twoLanesWriteOneReadableFile();
 
 private:
     QTemporaryDir dir_;
@@ -126,6 +127,22 @@ void TestRealValidationSpendRecords::runWithoutOptionWritesNoRecord() {
     QVERIFY(QFileInfo::exists(QDir(out).filePath("wire.jsonl")));
     QVERIFY(!QFileInfo::exists(QDir(out).filePath("cost.jsonl")));
     QVERIFY(QDir(out).entryList({"*.summary.json"}, QDir::Files).isEmpty());
+}
+
+void TestRealValidationSpendRecords::twoLanesWriteOneReadableFile() {
+    // production builds one chain per lane; both write to the same file and the product's reader accepts it.
+    const QString out = path("lanes"), file = QDir(out).filePath("cost.jsonl");
+    const int rc = run({"production", "--out", out, "--work", path("lanes-work"), "--key-file", keyFile_, "--spend-file", path("lanes-spend.jsonl"), "--mock",
+                        "yes", "--spend-records", file});
+    QVERIFY2(rc == 0 || rc == 3, qPrintable(QString::number(rc)));
+    const int claude = countEvents(QDir(out).filePath("wire-claude.jsonl"), "dispatch"), local = countEvents(QDir(out).filePath("wire-qwen.jsonl"), "dispatch");
+    QVERIFY2(claude > 0 && local > 0, qPrintable(QStringLiteral("claude %1, local %2").arg(claude).arg(local)));
+    auto set = ai::readSpendRecords(fsPath(file));
+    QVERIFY2(set.ok(), set.ok() ? "" : set.error().message.c_str());
+    int sent = 0;
+    for (const auto& r : set.value().records)
+        if (r.outcome != ai::SpendOutcome::RefusedUnsent) ++sent;
+    QCOMPARE(sent, claude + local);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_spend_records, TestRealValidationSpendRecords)

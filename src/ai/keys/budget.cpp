@@ -473,6 +473,8 @@ bool failedBeforeSending(const ProviderFailure& f) {
             return f.httpStatus == 0;
         case FailureKind::Cancelled:
             return f.httpStatus == 0 && (f.code == "budget.cancelled" || f.message.find("before request") != std::string::npos);
+        case FailureKind::SpendLimit:  // MG-1337: the key ring's own refusals come before its one send; a provider's has a status
+            return f.httpStatus == 0 && f.code.rfind("keyring.", 0) == 0;
         default:
             return false;
     }
@@ -696,6 +698,10 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
             return r;
         };
         if (cancelled_) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
+        // MG-1337 FR-016: with cost records on, a price that whole micro-USD cannot hold is refused before the send.
+        if (spendRecorder_)
+            if (const auto t = spendTariffFromPrices(prices_, model); !t.ok() && t.error().code == kSpendTariffNotExactCode)
+                return refuse(makeFailure(FailureKind::InvalidRequest, t.error().code, t.error().message + "; nothing was sent"));
         bool approved = false;
         bool approvedUnpriced = false;
         if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);

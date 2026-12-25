@@ -3467,6 +3467,11 @@ int openSpendRecords(const Args& a, const std::string& command) {
     g_spendRecords.reset();
     g_spendCommand = command;
     if (!a.v.count("spend-records")) return 0;
+    if (g_cli) {  // the CLI chain has no prices and books nothing, so its file would stay empty
+        std::fprintf(stderr, "%s: cost records are not written for --backend cli (it books no cost); leave out --spend-records; nothing was sent\n",
+                     ai::kSpendRecordsCliBackendCode);
+        return 2;
+    }
     const QString file = QDir::cleanPath(QFileInfo(a.get("spend-records")).absoluteFilePath());
     const QString out = a.get("out").isEmpty() ? QString() : QDir::cleanPath(QFileInfo(a.get("out")).absoluteFilePath());
 #if defined(_WIN32)

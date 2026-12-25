@@ -533,10 +533,9 @@ Status SpendRecordFile::writeSummary() const {
 }
 
 SpendRecorder fileSpendRecorder(std::shared_ptr<SpendRecordFile> file, std::string run, std::function<SpendContext(const SpendObservation&)> context) {
-    auto counter = std::make_shared<std::atomic<I64>>(0);
-    return [file = std::move(file), run = std::move(run), context = std::move(context), counter](const SpendObservation& obs) -> Status {
+    return [file = std::move(file), run = std::move(run), context = std::move(context)](const SpendObservation& obs) -> Status {
         SpendContext ctx = context ? context(obs) : SpendContext{};
-        ctx.request = run + "-" + std::to_string(++*counter);
+        ctx.request = run + "-" + std::to_string(file->nextRequestNumber());
         auto record = makeSpendRecord(obs, ctx);
         if (!record) return Status::fail(record.error().code, record.error().message);
         return file->append(record.value());

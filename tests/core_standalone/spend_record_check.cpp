@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/spend_record.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
@@ -457,6 +458,26 @@ int ac01() {
                   j.value()["keys"].isNull() && j.value()["records_sha256"].asString().size() == 64,
               "ac01: the summary file holds the per-task summary and the records' hash");
     }
+    // Two chains on one file (a run with a Claude lane and a local lane builds one recorder each): no id repeats and the
+    // file reads back.
+    {
+        auto shared = SpendRecordFile::open(dir.path / "two-lanes.jsonl", SpendOpening{"research", "", {}});
+        check(shared.ok(), "ac01: the two-lane record file opens");
+        if (!shared.ok()) return 1;
+        const auto lane = [](const char* task) {
+            return [task](const SpendObservation&) { return SpendContext{"", task, "", "research"}; };
+        };
+        ScriptedMock mockA, mockB;
+        BudgetedProvider a(mockA, {}, pricesOf(3.0, 15.0, 3.75, 0.3)), b(mockB, {}, pricesOf(3.0, 15.0, 3.75, 0.3));
+        a.setSpendRecorder(fileSpendRecorder(shared.value(), "run", lane("lane-a/composer")));
+        b.setSpendRecorder(fileSpendRecorder(shared.value(), "run", lane("lane-b/composer")));
+        (void)a.send(req);
+        (void)b.send(req);
+        (void)a.send(req);
+        const auto two = readSpendRecords(shared.value()->path());
+        check(two.ok(), "ac01: a file written by two lanes reads back" + (two.ok() ? std::string() : " (" + two.error().message + ")"));
+        if (two.ok()) check(two.value().records.size() == 3, "ac01: both lanes' records are in the file");
+    }
     // A record that cannot be written stops the next send: nothing is sent without its record.
     {
         ScriptedMock inner2;
@@ -472,6 +493,72 @@ int ac01() {
               "ac01: after a failed record write the next send is refused (spend_records.write_failed), nothing sent");
     }
     return failures == 0 ? 0 : 1;
+}
+
+// A priced adapter that is not a mock (still no network): the amounts of its records are real figures.
+class PlainAdapter : public ScriptedMock {
+public:
+    bool isMock() const override { return false; }
+    StructuredResponse send(const StructuredRequest& req) override {
+        StructuredResponse r = ScriptedMock::send(req);
+        r.isMock = false;
+        return r;
+    }
+};
+
+// A request the key ring refuses before its one send is refused_unsent with 0, in the budget and in the record; a
+// provider's own credit refusal still counts as sent. Part of ac08 (the outcomes a record may carry).
+void ringRefusals() {
+    TempDir dir("ring");
+    auto file = SpendRecordFile::open(dir.path / "records.jsonl", SpendOpening{"research", "", {}});
+    check(file.ok(), "ring: the record file opens");
+    if (!file.ok()) return;
+    KeyRingLedger keys;
+    (void)addKey(keys, "k1");
+    keys.find("k1")->terms = KeyTerms{"2026-11-01", "test fixture terms", "2026-12-18T00:00:00.000Z"};
+    bool saves = true;
+    KeyRingSession session(keys, [&saves](const KeyRingLedger&) { return saves ? okStatus() : Status::fail("io.write", "planted write failure"); }, {}, {},
+                           [] { return std::string("2026-12-06T00:00:00.000Z"); });
+    session.setCredentialCheck([](const std::string&) { return true; });
+    PlainAdapter adapter;
+    const PriceTable prices = pricesOf(3.0, 15.0, 3.75, 0.3);
+    KeyRolloverProvider ring(adapter, session, prices);
+    BudgetedProvider budget(ring, {}, prices);
+    budget.setSpendRecorder(fileSpendRecorder(file.value(), "r", [](const SpendObservation&) { return SpendContext{"", "cell/composer", "", "research"}; }));
+    check(budget.send(makeRequest()).ok && adapter.sent == 1, "ring: the first request is sent");
+    saves = false;  // the ring cannot write its reservation, so it refuses before sending
+    const auto refused = budget.send(makeRequest());
+    check(!refused.ok && refused.failure.kind == FailureKind::SpendLimit && refused.failure.code.rfind("keyring.", 0) == 0 && adapter.sent == 1,
+          "ring: the second request is refused by the key ring, nothing sent (" + refused.failure.code + ")");
+    const auto records = file.value()->records();
+    check(records.size() == 2, "ring: one record per request");
+    if (records.size() == 2) {
+        check(records[0].outcome == SpendOutcome::ChargedReported && records[0].bookedMicros && *records[0].bookedMicros > 0, "ring: the sent request books its usage");
+        check(records[1].outcome == SpendOutcome::RefusedUnsent && records[1].bookedMicros == I64{0} && records[1].worstMicros == I64{0},
+              "ring: the refused request is refused_unsent with 0 booked");
+    }
+    const auto& attempts = budget.ledger().attempts();
+    check(attempts.size() == 2 && !attempts[1].sent && attempts[1].cost.known && attempts[1].cost.amount == 0, "ring: the budget books the refused request as not sent");
+    check(!failedBeforeSending(makeFailure(FailureKind::SpendLimit, "http.400", "planted", 400)) &&
+              !failedBeforeSending(makeFailure(FailureKind::SpendLimit, "provider.credit", "planted")),
+          "ring: a provider's credit refusal still counts as sent");
+}
+
+// With cost records on, a price that whole micro-USD cannot hold is refused before the send (FR-016); without them the
+// budget behaves as before.
+void notExactPrice() {
+    const PriceTable odd = pricesOf(3.0000005, 15.0, 3.75, 0.3);
+    ScriptedMock recorded, plain;
+    BudgetedProvider with(recorded, {}, odd), without(plain, {}, odd);
+    int records = 0;
+    with.setSpendRecorder([&records](const SpendObservation& o) {
+        ++records;
+        return o.sent ? Status::fail("test.sent", "recorded as sent") : okStatus();
+    });
+    const auto r = with.send(makeRequest());
+    check(!r.ok && r.failure.code == kSpendTariffNotExactCode && recorded.sent == 0 && records == 1,
+          "ac03: a price with more than six fraction digits stops the request before it is sent, with its record");
+    check(without.send(makeRequest()).ok && plain.sent == 1, "ac03: without cost records the request is sent as before");
 }
 
 // ---------------- ac07: the per-task figure changes with its denominator ----------------
@@ -524,11 +611,17 @@ MG_TEST_MAIN_ARGS(spend_record_check, int argc, char** argv) {
     int rc = 2;
     try {
         if (part == "ac01") rc = ac01();
-        else if (part == "ac03") rc = ac03();
+        else if (part == "ac03") {
+            notExactPrice();
+            rc = ac03();
+        }
         else if (part == "ac04") rc = ac04();
         else if (part == "ac06") rc = ac06();
         else if (part == "ac07") rc = ac07();
-        else if (part == "ac08") rc = ac08();
+        else if (part == "ac08") {
+            ringRefusals();
+            rc = ac08();
+        }
         else {
             std::fprintf(stderr, "usage: spend_record_check ac01|ac03|ac04|ac06|ac07|ac08\n");
             return 2;

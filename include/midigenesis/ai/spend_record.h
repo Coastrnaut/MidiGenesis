@@ -34,6 +34,7 @@ inline constexpr const char* kSpendSummarySchema = "mg.spend_summary/1";
 // Refusal codes (contract "Refusal codes").
 inline constexpr const char* kSpendRecordsPathOutsideRunCode = "spend_records.path_outside_run";
 inline constexpr const char* kSpendRecordsExistsCode = "spend_records.exists";
+inline constexpr const char* kSpendRecordsCliBackendCode = "spend_records.cli_backend";
 inline constexpr const char* kSpendRecordsWriteFailedCode = "spend_records.write_failed";
 inline constexpr const char* kSpendRecordOverflowCode = "spend_record.overflow";
 inline constexpr const char* kSpendRecordNegativeCountCode = "spend_record.negative_count";
@@ -176,6 +177,8 @@ public:
     Status append(const SpendRecord& r);
     const std::filesystem::path& path() const { return path_; }
     std::vector<SpendRecord> records() const;
+    // The next request number of this file, from 1. Every recorder on the file shares it, so no request id repeats.
+    std::int64_t nextRequestNumber() { return ++lastRequestNumber_; }
     // Writes `<path>.summary.json` (mg.spend_summary/1: spendByTask of the records written, the records file's sha256 and
     // `keys` null until the per-key reconciliation exists). Errors: spend_records.summary_failed.
     Status writeSummary() const;
@@ -185,11 +188,12 @@ private:
     std::filesystem::path path_;
     mutable std::mutex m_;
     std::vector<SpendRecord> records_;
+    std::atomic<std::int64_t> lastRequestNumber_{0};
 };
 
 // The sink BudgetedProvider calls once per attempt. An error stops the budget's next send (spend_records.write_failed).
 using SpendRecorder = std::function<Status(const SpendObservation&)>;
-// A recorder that numbers requests `<run>-<n>`, asks `context` for the labels, makes the record and appends it to `file`.
+// A recorder that numbers requests `<run>-<n>` (n counts over the whole file, whatever recorder writes), asks `context` for the labels, makes the record and appends it to `file`.
 SpendRecorder fileSpendRecorder(std::shared_ptr<SpendRecordFile> file, std::string run,
                                 std::function<SpendContext(const SpendObservation&)> context);
 
