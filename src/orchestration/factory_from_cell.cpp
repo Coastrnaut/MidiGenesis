@@ -75,7 +75,8 @@ int latestAttempt(const fs::path& run, int cell) {
 
 Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     const fs::path run = pathFromUtf8(in.runDir);
-    const fs::path song = pathFromUtf8(in.songDir);
+    fs::path song = pathFromUtf8(in.songDir);
+    if (!song.has_filename()) song = song.parent_path();  // "songs/001/" names the folder songs/001
     FromCellResult res;
     auto fallback = [&](const std::string& field, const std::string& source) { res.fallbacks.emplace_back(field, source); };
     const std::string now = in.nowUtc ? *in.nowUtc : utcNow();
@@ -362,22 +363,67 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         return R::fail("factory.record_exists", pathToUtf8(song) + " holds files; a record is written once; nothing was written");
 
     // ---- write (FR-001, FR-011) ----
+    // MG-4758: after a failure only the files that this call created, and that still have its bytes, are removed; the folder
+    // goes only when this call made it and nothing is in it.
+    const auto step = [&in](const char* name) {
+        if (in.stepForTest) in.stepForTest(name);
+    };
+    step("folder_checked");
+    const std::string songDir = pathToUtf8(song);
+    if (song.has_parent_path()) fs::create_directories(song.parent_path(), ec);
+    const bool madeFolder = fs::create_directory(song, ec);
+    std::vector<OwnRecordFile> own;
+    std::string ownLog;
     auto undo = [&](const Error& e) -> R {
-        std::error_code ec2;
-        if (existed) {
-            for (const auto& entry : fs::directory_iterator(song, ec2)) fs::remove_all(entry.path(), ec2);
-        } else {
-            fs::remove_all(song, ec2);
+        std::string message = e.message;
+        if (!own.empty()) {
+            const OwnFilesRemoved gone = removeOwnRecordFiles(songDir, own);
+            if (gone.kept) {
+                message += "; another program added to this record or is writing it, so nothing was removed from " + songDir;
+            } else if (!gone.left.empty()) {
+                std::string names;
+                for (const auto& n : gone.left) names += (names.empty() ? "" : ", ") + n;
+                message += "; these files of the unfinished record are still in " + songDir + ": " + names;
+            }
         }
-        return R(e);
+        std::error_code ec2;
+        if (madeFolder) fs::remove(song, ec2);  // fails, as wanted, when anything is in it
+        return R::fail(e.code, message);
+    };
+    auto create = [&](const char* name, const std::string& text) -> Status {
+        if (auto st = platform::saveNew(song / name, text); !st.ok()) {
+            if (st.error().code != "io.exists") return st;
+            return Status::fail("factory.record_exists",
+                                std::string(name) + " appeared in the song folder in the meantime and was not changed; the record was not made");
+        }
+        own.push_back({name, sha256Hex(text)});
+        return okStatus();
     };
     auto copy = [&](const fs::path& from, const char* name) -> Status {
         auto t = readText(from);
         if (!t.ok()) return Status(t.error());
-        return platform::saveAtomic(song / name, t.value());
+        return create(name, t.value());
     };
-    auto hs = writeHeader(pathToUtf8(song), h);
+    auto append = [&](const EventInput& event) -> Status {
+        auto e = appendEvent(songDir, event);
+        if (!e.ok()) return Status(e.error());
+        if (ownLog.empty()) own.push_back({kEventsFile, ""});
+        ownLog += e.value().dump() + "\n";
+        for (auto& f : own)
+            if (f.name == kEventsFile) f.sha256 = sha256Hex(ownLog);
+        return okStatus();
+    };
+    auto hs = writeHeader(songDir, h);
     if (!hs.ok()) return undo(hs.error());
+    // The hash in the result covers the header without its own hash; the clean-up needs the hash of the file as written.
+    auto headerText = readText(song / kRecordFile);
+    if (!headerText.ok()) return undo(headerText.error());
+    auto headerJson = Json::parse(headerText.value());
+    if (!headerJson || headerJson.value()["sha256"].asString() != hs.value())
+        return undo(Error{"factory.record_exists", "record.json was changed by another program in the meantime; the record was not made"});
+    const Json headerOnDisk = headerJson.value();
+    own.push_back({kRecordFile, sha256Hex(headerText.value())});
+    step("header_written");
     if (auto st = copy(cellDir / "request.txt", "request.txt"); !st.ok()) return undo(st.error());
     std::vector<std::string> sendFiles{"request.txt"};
     if (hasSystem) {
@@ -385,7 +431,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         sendFiles.push_back("system.txt");
     }
     if (stored) {
-        if (auto st = platform::saveAtomic(song / "brief.txt", stored->text); !st.ok()) return undo(st.error());
+        if (auto st = create("brief.txt", stored->text); !st.ok()) return undo(st.error());
         sendFiles.push_back("brief.txt");
     }
     EventInput send;
@@ -400,17 +446,15 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     send.data["user_sha256"] = (*row)["request_sha256"].asString();
     send.data["system_sha256"] = planSystem;
     send.utc = sendUtc;
-    if (auto e = appendEvent(pathToUtf8(song), send); !e.ok()) return undo(e.error());
-    if (auto st = platform::saveAtomic(song / "reply.txt", chosen.text); !st.ok()) return undo(st.error());
+    if (auto st = append(send); !st.ok()) return undo(st.error());
+    step("send_recorded");
+    if (auto st = create("reply.txt", chosen.text); !st.ok()) return undo(st.error());
     std::vector<std::string> replyFiles{"reply.txt"};
     if (chosen.sha256 != chosen.lastReplySha256) {  // the raw last reply, kept beside the whole song when it is readable
-        if (copy(attDir / "reply.txt", "reply-last.txt").ok()) replyFiles.push_back("reply-last.txt");
-    }
-    Json headerOnDisk = h;
-    {
-        auto hd = readJsonFile(song / kRecordFile);
-        if (!hd.ok()) return undo(hd.error());
-        headerOnDisk = hd.value();
+        if (auto last = readText(attDir / "reply.txt"); last.ok()) {
+            if (auto st = create("reply-last.txt", last.value()); !st.ok()) return undo(st.error());
+            replyFiles.push_back("reply-last.txt");
+        }
     }
     auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", chosen.sha256}}, sha256Hex(attBytes.value()));
     if (!d.ok()) return undo(d.error());
@@ -420,7 +464,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     result.files = replyFiles;
     result.data = d.value();
     result.utc = replyUtc;
-    if (auto e = appendEvent(pathToUtf8(song), result); !e.ok()) return undo(e.error());
+    if (auto st = append(result); !st.ok()) return undo(st.error());
     res.header = headerOnDisk;
     res.headerSha256 = hs.value();
     return res;

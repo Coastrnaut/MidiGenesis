@@ -5,6 +5,7 @@
 // write, re-assembles the prompt, then writes the record through factory_record (header, send and result events with
 // the attempt's original times). Fields an older run folder lacks come from documented fallbacks listed in the
 // header's from_cell block. Contract: specs/3771-mg-3771-factory-record-from-cell/contracts/cli.md and data-model.md.
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -24,6 +25,9 @@ struct FromCellInput {
     std::string poolPath;  // "" = RUN/../pool.json
     std::string sentBriefsPath;  // MG-4228: the plan's list of stored briefs; "" = RUN/../sent-briefs.json; read only when the plan names one
     std::string gateRef;   // "" = none; used only when the attempt records no gated build
+    // MG-4758, tests only: called at "folder_checked" (the song folder was found missing or empty, nothing is written yet),
+    // "header_written" and "send_recorded".
+    std::function<void(const std::string& step)> stepForTest;
     std::optional<std::string> nowUtc;  // test seam for the "now" fallback, "YYYY-MM-DDTHH:MM:SSZ"
 };
 
@@ -37,8 +41,9 @@ struct FromCellResult {
 
 // Errors: factory.from_cell_refused, factory.from_cell_route, factory.from_cell_prompt, factory.from_cell_pool,
 // factory.from_cell_build, factory.from_cell_brief (MG-4228: the plan's stored brief is missing or not the plan's), factory.record_exists, factory.record_* (the record's own checks), cli.io / io.* (a read or
-// write failure), cli.parse (a JSON file that is not JSON). Nothing is written on any refusal; a write failure removes
-// the song folder this call created.
+// write failure), cli.parse (a JSON file that is not JSON). Nothing is written on any refusal. MG-4758: after a failed
+// write only the files that this call created, and that nobody changed, are removed, and the folder only when this call made
+// it and it is empty; a record or file that another program put there meanwhile is refused (factory.record_exists) and kept.
 Result<FromCellResult> recordFromCell(const FromCellInput& in);
 
 }  // namespace mg::factory
