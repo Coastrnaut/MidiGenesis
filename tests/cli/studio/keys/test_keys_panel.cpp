@@ -221,6 +221,13 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     QVERIFY2(panel.statusText().startsWith("The key was not added: "), qPrintable(panel.statusText()));
     QCOMPARE(vault->text("k5"), std::string("sk-ant-api03-pretend-key-k5-000000"));
     QVERIFY(rowOf(t, "k5") >= 0);
+    // Taken before the click: refused at the first look, and the table is fresh too.
+    meanwhile = nullptr;
+    QVERIFY(ai::addKeyToRing(record, *vault, "k6", "sk-ant-api03-pretend-key-k6-000000").ok());
+    QVERIFY(rowOf(t, "k6") < 0);
+    label->setText("k6");
+    panel.addFromClipboard();
+    QVERIFY(rowOf(t, "k6") >= 0);
     QVERIFY(vault->labels() == mgtest::liveLabels(record));
 }
 

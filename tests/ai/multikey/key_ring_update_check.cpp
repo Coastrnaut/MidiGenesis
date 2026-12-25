@@ -2,6 +2,7 @@
 //   key_ring_update_check update|session|processes <own folder>
 //   key_ring_update_check child-spend <record> <changes>   (started by `processes`)
 //   key_ring_update_check child-dies <record> <mark file>  (started by `processes`)
+//   key_ring_update_check child-dies-adding|child-dies-removing <record>  (the same)
 // Pretend keys and a vault in memory; no network and no key store of the machine.
 #include "mg_test_main.h"
 
@@ -16,10 +17,12 @@
 
 #include "../../support/key_ring_writer.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 
 namespace fs = std::filesystem;
 namespace ai = mg::ai;
+using mg::Json;
 using std::chrono::milliseconds;
 using std::chrono::steady_clock;
 
@@ -144,18 +147,55 @@ void updateCases(const fs::path& dir) {
         auto write = ai::addKeyToRing(file, vault, "k2", kOther, 20 * kUsd, false, notSaved);
         CHECK(!write.ok() && write.error().code == "keyring.ledger_write" && has(write.error().message, "nothing was changed") && !vault.has("k2"));
         CHECK(bytesOf(file) == before && vault.labels() == mgtest::liveLabels(file));
-        // The credential cannot be taken back: the person is told which label and what to do, never the key.
-        vault.failRemove = true;
-        auto left = ai::addKeyToRing(file, vault, "k2", kOther, 20 * kUsd, false, notSaved);
-        CHECK(!left.ok() && has(left.error().message, "\"k2\" is stored but has no entry") && !has(left.error().message, "nothing was changed"));
-        CHECK(!has(left.error().message, kOther.substr(0, 12)));
-        vault.failRemove = false;
-        // Replaced but not confirmed: the entry is there, so its credential stays.
+        // Neither the key nor the old record: the person is told which label and what to do, never the key.
+        vault.failPut = true;
+        ai::KeyRingUpdateOptions notBack;
+        notBack.putBack.failAt = mg::platform::SaveStep::Replace;
+        auto left = ai::addKeyToRing(file, vault, "k2", kOther, 20 * kUsd, false, notBack);
+        CHECK(!left.ok() && has(left.error().message, "\"k2\" is listed in the ring without its key") && !has(left.error().message, "nothing was changed"));
+        CHECK(!has(left.error().message, kOther.substr(0, 12)) && read(file).find("k2") && !vault.has("k2"));
+        vault.failPut = false;
+        // Replaced but not confirmed: the whole change is made, also when the record cannot be read right after.
         ai::KeyRingUpdateOptions unconfirmed;
         unconfirmed.save.failAt = mg::platform::SaveStep::FolderFlush;
-        auto in = ai::addKeyToRing(file, vault, "k2", kOther, 20 * kUsd, false, unconfirmed);
-        CHECK(!in.ok() && in.error().code == "keyring.ledger_unconfirmed" && has(in.error().message, "is in place"));
-        CHECK(vault.text("k2") == kOther && vault.labels() == mgtest::liveLabels(file));
+        auto in = ai::addKeyToRing(file, vault, "k3", kOther, 20 * kUsd, false, unconfirmed);
+        CHECK(!in.ok() && in.error().code == "keyring.ledger_unconfirmed" && has(in.error().message, "is in place") && !has(in.error().message, "nothing was changed"));
+        CHECK(vault.text("k3") == kOther && read(file).find("k3"));
+        ai::KeyRingChange c;
+        c.apply = [](ai::KeyRingLedger& l) { return ai::addKey(l, "k4"); };
+        c.credential = [&] {
+            CHECK(read(file).find("k4"));  // the entry comes first: a program that ends here leaves something the list shows
+            std::ofstream(mg::pathFromUtf8(file), std::ios::binary | std::ios::trunc) << "{";
+            return vault.put("k4", kSecret);
+        };
+        c.takeBack = [&] { return ai::takeBackCredentials(vault, {"k4"}); };
+        auto blind = ai::updateKeyRingLedger(file, c, unconfirmed);
+        CHECK(!blind.ok() && blind.error().code == "keyring.ledger_unconfirmed" && !has(blind.error().message, "nothing was changed") && vault.has("k4"));
+    }
+    // A removal: the record first, then the key; each failure is named and nothing is lost.
+    {
+        const std::string file = newRecord(dir, "removal", {"k1", "k2"});
+        const std::string before = bytesOf(file);
+        mgtest::MemoryVault vault;
+        for (const char* l : {"k1", "k2"}) CHECK(vault.put(l, kSecret).ok());
+        const auto removeWith = [&](mg::platform::SaveStep save, mg::platform::SaveStep putBack) {
+            ai::KeyRingUpdateOptions o;
+            o.save.failAt = save;
+            o.putBack.failAt = putBack;
+            ai::KeyRingSession s(read(file), ai::KeyRingStore{[&, o](const ai::KeyRingChange& c) { return ai::updateKeyRingLedger(file, c, o); }});
+            return s.removeKey("k1", vault);
+        };
+        using Step = mg::platform::SaveStep;
+        auto unsaved = removeWith(Step::Replace, Step::None);
+        CHECK(!unsaved.ok() && unsaved.error().code == "keyring.ledger_write" && has(unsaved.error().message, "nothing was changed") && vault.has("k1") && bytesOf(file) == before);
+        vault.failRemove = true;
+        auto kept = removeWith(Step::None, Step::None);
+        CHECK(!kept.ok() && kept.error().code == "cred.delete_failed" && has(kept.error().message, "nothing was changed") && vault.has("k1") && bytesOf(file) == before);
+        auto left = removeWith(Step::None, Step::Replace);
+        CHECK(!left.ok() && has(left.error().message, "\"k1\" is removed from the ring, but its key is still stored") && !has(left.error().message, "nothing was changed"));
+        CHECK(vault.has("k1") && read(file).find("k1")->removed);
+        const auto notices = ai::leftoverKeyNotices(read(file), [&](const std::string& l) { return vault.has(l); });
+        CHECK(notices.size() == 1 && has(notices.front(), "\"k1\""));
     }
     // A lock that does not come free: refused in time, nothing touched. A change inside a change is refused at once.
     {
@@ -247,6 +287,27 @@ void sessionCases(const fs::path& dir) {
         CHECK(s.preflight(1).error().code == "keyring.ledger_unsaved");
         CHECK(s.notices().size() == 1 && s.notices().front().kind == "ledger_unsaved");
     }
+    // Booked, but the disk did not confirm it: said as it is, and the session stops.
+    for (const bool reserving : {true, false}) {
+        const std::string file = newRecord(dir, reserving ? "reserved" : "booked", {"k1"});
+        ai::KeyRingUpdateOptions o;
+        ai::KeyRingSession s(read(file), ai::KeyRingStore{[&](const ai::KeyRingChange& c) { return ai::updateKeyRingLedger(file, c, o); }});
+        if (!reserving) CHECK(s.preflight(2 * kUsd).ok());
+        o.save.failAt = mg::platform::SaveStep::FolderFlush;
+        if (reserving) {
+            const auto r = s.preflight(2 * kUsd);
+            CHECK(!r.ok() && r.error().code == "keyring.ledger_unconfirmed" && has(r.error().message, "nothing was sent"));
+            CHECK(has(r.error().message, ai::formatMicrosUsd(2 * kUsd) + " stay reserved on \"k1\"") && read(file).find("k1")->reservedMicros == 2 * kUsd);
+        } else {
+            CHECK(s.settle("k1", 2 * kUsd, kUsd, false, false).error().code == "keyring.ledger_unconfirmed");
+            CHECK(read(file).find("k1")->spentMicros == kUsd && read(file).find("k1")->reservedMicros == 0);
+            CHECK(s.notices().size() == 1 && has(s.notices().front().text, "is booked") && !has(s.notices().front().text, "stays reserved"));
+        }
+        CHECK(s.snapshot().find("k1")->spentMicros == read(file).find("k1")->spentMicros && s.snapshot().find("k1")->reservedMicros == read(file).find("k1")->reservedMicros);
+        o.save.failAt = mg::platform::SaveStep::None;
+        const auto next = s.preflight(1);
+        CHECK(!next.ok() && next.error().code == "keyring.ledger_unsaved" && !has(next.error().message, "could not be recorded"));
+    }
 }
 
 // A program that books `changes` costs of 7 micros on the shared key and gives its own key new terms each time.
@@ -284,7 +345,23 @@ void processCases(const std::string& self, const fs::path& dir) {
         CHECK(steady_clock::now() - start < std::chrono::seconds(2));
         CHECK(read(file).find("k1")->capMicros == 50 * kUsd && read(file).find("k1")->spentMicros == 0);
     }
+    // Ended between the record and the key: the entry shows it, for an add and for a removal.
+    {
+        const std::string file = newRecord(dir, "between", {"k1"});
+        CHECK(mg::platform::runBounded(self, {program, "child-dies-adding", file}, bounded).exitCode == 9);
+        const Json view = ai::keyRingView(read(file), [](const std::string& l) { return l == "k1"; });
+        CHECK(view["keys"].size() == 2 && !view["keys"].asArray()[1]["removed"].asBool() && !view["keys"].asArray()[1]["credential_present"].asBool());
+        CHECK(mg::platform::runBounded(self, {program, "child-dies-removing", file}, bounded).exitCode == 9);
+        CHECK(read(file).find("k1")->removed && ai::leftoverKeyNotices(read(file), [](const std::string& l) { return l == "k1"; }).size() == 1);
+    }
 }
+// A key store in which the program ends when it is asked to store or to delete.
+class EndingVault : public ai::KeyVault {
+public:
+    mg::Status put(const std::string&, const std::string&) override { mg::platform::terminateNow(9); }
+    mg::Result<bool> remove(const std::string&) override { mg::platform::terminateNow(9); }
+    bool has(const std::string&) const override { return true; }
+};
 }  // namespace
 
 MG_TEST_MAIN_ARGS(key_ring_update_check, int argc, char** argv) {
@@ -298,6 +375,12 @@ MG_TEST_MAIN_ARGS(key_ring_update_check, int argc, char** argv) {
             mg::platform::terminateNow(9);
         }));
         return 1;
+    }
+    if (mode == "child-dies-adding" || mode == "child-dies-removing") {
+        EndingVault vault;
+        if (mode == "child-dies-adding") return ai::addKeyToRing(argv[2], vault, "k2", kSecret).ok() ? 0 : 1;
+        ai::KeyRingSession s(read(argv[2]), ai::keyRingStore(argv[2]));
+        return s.removeKey("k1", vault).ok() ? 0 : 1;
     }
     const fs::path dir = mg::pathFromUtf8(argv[2]);
     std::error_code ec;

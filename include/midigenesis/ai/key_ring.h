@@ -188,27 +188,34 @@ public:
 // Contract: specs/4756-mg-4756-key-ring-lock/contracts/key-ring-update.md.
 struct KeyRingChange {
     std::function<Status(KeyRingLedger&)> apply;  // the change, on the fresh ledger; a refusal leaves everything as it was
-    std::function<Status()> credential;           // optional: stores or deletes in the vault, after `apply` was accepted
-    // Optional: runs when `credential` ran and the ledger was not saved. Returns what the person must know, or "".
+    // Optional: stores or deletes in the vault, after the changed ledger was saved. A program that ends in between leaves
+    // something `studio keys list` shows: an entry without its key, or a removed entry whose key is still stored.
+    std::function<Status()> credential;
+    // Optional: runs when `credential` failed, before the ledger is put back. Returns what the person must know, or "".
     std::function<std::string()> takeBack;
+    std::function<std::string()> notPutBack;  // optional: what the person must know when the ledger could not be put back
     bool settles = false;  // the change books a cost: only then may a reservation go down
 };
 inline constexpr std::chrono::milliseconds kKeyRingLockWait{5000};
 struct KeyRingUpdateOptions {
     std::chrono::milliseconds lockWait = kKeyRingLockWait;
-    platform::SaveOptions save;  // test switches only
+    platform::SaveOptions save, putBack;  // test switches only
 };
-// Lock, fresh read, apply, checks, credential, save, unlock. Returns the ledger as saved. Never call it while a person is
+// Lock, fresh read, apply, checks, save, credential, unlock. When `credential` fails, the ledger is put back as it was
+// read. Returns the ledger as saved. Never call it while a person is
 // asked for something: the lock is for one short change. Errors besides those of `apply`, `credential` and
 // loadKeyRingLedger: keyring.ledger_busy, keyring.spend_lowered, keyring.change_invalid, keyring.ledger_write,
-// keyring.ledger_unconfirmed (the new ledger is in place, but the disk did not confirm it; the credential is kept).
+// keyring.ledger_unconfirmed (the whole change is in place, but the disk did not confirm the ledger).
 Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const KeyRingChange& change, const KeyRingUpdateOptions& options = {});
 // Adds a key: its credential and its entry, or neither. The caller wipes `secret`.
 Result<KeyRingLedger> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
                                    std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false,
                                    const KeyRingUpdateOptions& options = {});
-// Deletes the credentials of `labels`, whose entries were not saved; names those that could not be deleted.
+// Deletes the credentials of `labels`, whose entries are not kept; names those that could not be deleted.
 std::string takeBackCredentials(KeyVault& vault, const std::vector<std::string>& labels);
+std::string listedWithoutKey(const std::vector<std::string>& labels);  // the notPutBack text of an add or import
+// Removed entries under whose label a key is still stored: one sentence each, for `studio keys list`.
+std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const HasCredential& has);
 
 // Where a session keeps its ledger when other programs can change it too.
 struct KeyRingStore {
@@ -282,7 +289,7 @@ private:
     std::string hardStopText_ = kKeyRingHardStopText;
     std::vector<KeyRingNotice> notices_;
     std::vector<RolloverRecord> journal_;
-    std::string unsaved_;  // the write error of a settlement; not empty: no further request is sent
+    std::string unsaved_;  // why no further request is sent: a change to the ledger that failed or is not confirmed
 
     bool usable(const RingKey& k) const;
     Status changeLocked(const KeyRingChange& change);

@@ -7,7 +7,7 @@
 ## Summary
 
 One function, `ai::updateKeyRingLedger`, takes the lock of the record file, reads the record, applies one change, checks it, does
-the credential step, saves, and takes the credential step back when the save failed. All nine writers call it: five `studio keys`
+the save, then the credential step, and puts the record back when that step failed. All nine writers call it: five `studio keys`
 commands, three Keys panel actions and the paid session (through `KeyRingStore`). The contract is in
 [contracts/key-ring-update.md](contracts/key-ring-update.md).
 
@@ -55,17 +55,17 @@ Re-checked after the design below: no change, no violation to justify.
 4. `apply` on a copy. A refusal is returned as it is; the vault is untouched.
 5. Guard: spend not lower, no key or rollover entry gone, no removed key live, reservation not lower unless the change settles a cost
    (`keyring.spend_lowered`). Then the record's own reader must accept the new content (`keyring.change_invalid`).
-6. `credential`: store or delete. On a fault: `takeBack`, return the fault.
-7. Save. On a fault read the file again: when it holds the new content, keep the credential and say that the change is in place;
-   otherwise `takeBack` and say what is left, or that nothing was changed.
+6. Save. A fault before the file was replaced is returned: nothing was changed. "Replaced, but not confirmed" goes on and is reported at the end.
+7. `credential`: store or delete. On a fault: `takeBack`, save the record as it was read, and return the fault with what is left, or that
+   nothing was changed.
 8. Release the lock and return the saved record.
 
 ### Writers
 
 | Writer | Change |
 |---|---|
-| `keys add`, panel add | `ai::addKeyToRing` (shared): `addKey`, `vault.put`, take back by `vault.remove` |
-| `keys remove`, panel remove, session `removeKey` | session change: mark removed and move the active key, `vault.remove`, no way back, text 7 |
+| `keys add`, panel add | `ai::addKeyToRing` (shared): `addKey`, save, `vault.put`; put the record back when it is refused |
+| `keys remove`, panel remove, session `removeKey` | session change: mark removed and move the active key, save, `vault.remove`; put the record back when it is refused |
 | `keys caps`, panel set cap | `setCap` and `clearExhausted` on the fresh copy |
 | `keys terms` | session `recordTerms` |
 | `keys import` | labels, duplicates and ring limit computed inside `apply`; all credentials put, or all taken back |

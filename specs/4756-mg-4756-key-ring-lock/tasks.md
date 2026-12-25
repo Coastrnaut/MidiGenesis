@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement `updateKeyRingLedger` in src/ai/keys/key_ring.cpp in the order of plan.md: thread flag, lock, fresh read, apply, guard, credential, save, take back
+- [ ] T002 Implement `updateKeyRingLedger` in src/ai/keys/key_ring.cpp in the order of plan.md: thread flag, lock, fresh read, apply, guard, save, credential, put back
 - [ ] T003 Implement the guard of data-model.md in src/ai/keys/key_ring.cpp: spent "same or higher", reserved "lower only when `settles`", removed "false to true only", labels "never gone", rollover log "same or longer"
 - [ ] T004 [P] Map `keyring.ledger_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
 
@@ -36,7 +36,7 @@
 
 - [ ] T010 [P] [US2] Write the `session` part of tests/ai/multikey/key_ring_update_check.cpp: two sessions booking on one key, a cap lowered and a key removed under an open session, a busy lock while booking, a stale copy refused
 - [ ] T011 [US2] Run every `KeyRingSession` change through `KeyRingStore` in src/ai/keys/key_ring.cpp, with the decision of `preflight` on the fresh record
-- [ ] T012 [US2] Open the paid session of tests/tools/real_validation.cpp with a `KeyRingStore`, keeping its record-failure note
+- [ ] T012 [US2] Open the paid session of tests/tools/real_validation.cpp with a `KeyRingStore`, keeping its record-failure note; the slot `otherProgram` of tests/qt/fs/fsa_route.cpp (`fullsong.fsa_other_program`) lowers a cap during a mock run
 
 ## Phase 5: User Story 3 - A refused change is said and leaves the two halves together (P1)
 
@@ -44,7 +44,7 @@
 
 **Independent test**: the refusal cases of `backlog.mg_4756.update` and `backlog.mg_4756.commands`
 
-- [ ] T013 [P] [US3] Add refusal cases to tests/cli/studio/keys/keys_race_check.cpp and tests/ai/multikey/key_ring_update_check.cpp: label taken, key removed, record not writable, take back failing, removal half done, lock busy, record replaced but not confirmed (FR-007, by the save fault switch), and the bytes and texts of FR-010
+- [ ] T013 [P] [US3] Add refusal cases to tests/cli/studio/keys/keys_race_check.cpp and tests/ai/multikey/key_ring_update_check.cpp: label taken, key removed, record not writable, take back failing, a deletion refused, a program that ends between record and credential, lock busy, record replaced but not confirmed for an add, a reservation and a cost (FR-007, by the save fault switch), and the bytes and texts of FR-010
 - [ ] T014 [US3] Implement the texts of the spec's "Owner texts" 1 to 7 in src/ai/keys/key_ring.cpp and src/cli/studio/studio_keys.cpp
 
 ## Phase 6: User Story 4 - The Keys panel shows what is there now (P2)
@@ -60,7 +60,7 @@
 
 - [ ] T017 Register the tests in tests/ai/multikey/multikey.cmake and tests/cli/studio/keys/keys.cmake
 - [ ] T018 Build the touched targets and run the tests of quickstart.md, with the existing key-ring and real-validation ring tests that use no real store
-- [ ] T019 Plant the old way of saving per writer (add, caps, terms, remove, import, three panel actions, session), no lock, no take back, no guard; record that each plant turns its test red
+- [ ] T019 Plant the old way of saving per writer (add, caps, terms, remove, import, three panel actions, session, real-validation tool), no lock, no take back, no guard; record that each plant turns its test red
 - [ ] T020 Renew the generated lists in a separate last commit
 
 ## Dependencies

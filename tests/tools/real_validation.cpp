@@ -711,7 +711,8 @@ bool ensureRing(std::string& error) {
         // MG-4756: every reservation and cost is booked on the ledger as it is on disk, never on this run's old copy.
         ai::KeyRingStore{[path](const ai::KeyRingChange& change) {
             auto saved = ai::updateKeyRingLedger(path, change);
-            if (!saved.ok() && saved.error().code.starts_with("keyring.ledger_"))
+            if (!saved.ok() && saved.error().code.starts_with("keyring.ledger_") &&
+                (change.settles || saved.error().code != "keyring.ledger_busy"))  // a busy lock before a send loses nothing
                 noteRecordFailure(QString::fromStdString(path), "the key ring could not be written (" + saved.error().code + ")");
             return saved;
         }},

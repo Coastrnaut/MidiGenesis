@@ -94,6 +94,7 @@ void wipe(std::string& s) {
 R cmdKeysList(Invocation& inv) {
     auto ring = openRing(inv, true);
     if (!ring.ok()) return ring.error();
+    for (auto& notice : ai::leftoverKeyNotices(ring->ledger, hasOf(ring.value()))) inv.warnings.push_back(std::move(notice));
     return ai::keyRingView(ring->ledger, hasOf(ring.value()));
 }
 
@@ -400,6 +401,11 @@ R cmdKeysImport(Invocation& inv) {
         return okStatus();
     };
     change.takeBack = [&] { return ai::takeBackCredentials(*ring->access.vault, stored); };  // nothing half imported
+    change.notPutBack = [&] {
+        std::vector<std::string> labels;
+        for (const auto& [label, key] : toStore) labels.push_back(label);
+        return ai::listedWithoutKey(labels);
+    };
     auto wipeAll = [&]() {
         for (auto& l : lines) ai::wipeString(l.key);
         for (auto& [label, key] : toStore) ai::wipeString(key);

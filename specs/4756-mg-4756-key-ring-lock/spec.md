@@ -35,9 +35,10 @@ changed", which is not true.
 
 Autonomous run: each question is answered with a documented default (reversible).
 
-- Q: In which order does a removal touch the two halves? → A: The change is checked on the fresh record first, then the credential is deleted, then the record is saved. If a program dies in between, the key is still listed as "credential missing", which a person sees and can repeat. The other order could leave a credential nobody sees.
+- Q: In which order does a removal touch the two halves? → A: As every change: check, save the record, then store or delete the credential, all under the lock; when the credential step fails, the record is put back. A program that dies in between leaves something `keys list` and the panel show: after an add an entry "credential missing", after a removal the notice that a key is still stored under a removed entry. (Changed after the outside reading; before, the credential came first.)
 - Q: Is a change refused when the record changed at all meanwhile, or only when the change no longer applies? → A: Only when it no longer applies. Refusing on any difference would make people type the key again for nothing.
-- Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more.
+- Q: What happens when a cost cannot be booked because the lock is busy? → A: As for any booking that cannot be written today: the worst case stays reserved in the record, the session says so and sends nothing more. A busy lock before a request only refuses that request: nothing was sent and nothing is lost.
+- Q: What does a paid session do when a booking is in place but the disk did not confirm it? → A: It says that the cost is booked and stops, because the next change could be lost the same way. A reservation that is not confirmed sends nothing; it stays reserved, and the message names the amount and the key.
 - Q: Is the real-validation tool, which keeps a paid session on the ring, in scope? → A: Yes. It is the only program that opens such a session today, so without it the largest gap would stay.
 - Q: How long is a short wait? → A: 5 seconds for every writer. A change holds the lock for milliseconds; the time covers a slow disk or a virus scanner.
 
@@ -97,15 +98,20 @@ A paid session reserves and books cost on the ring while a person changes the ri
 1. **Given** `keys add k2` is waiting for the key, **When** another command adds `k2` first, **Then** the waiting command is refused
    with the reason, and the first command's credential for `k2` is untouched.
 2. **Given** a cap or terms change for `k1`, **When** `k1` was removed meanwhile, **Then** the change is refused with the reason.
-3. **Given** a key was put in the secure store, **When** the record cannot be written, **Then** the credential is taken back and the
-   command fails; if it cannot be taken back, the message names the label and says what to do.
-4. **Given** a removal whose credential is already deleted, **When** the record cannot be written, **Then** the message says that the
-   key is still listed without its credential and that removing it again finishes the job.
-5. **Given** the record was replaced but the disk did not confirm it, **When** the change ends, **Then** the credential is kept and
-   the message says that the change is in place.
+3. **Given** an add, import or removal, **When** the record cannot be written, **Then** the secure store is not touched and the message
+   says that nothing was changed.
+4. **Given** the record is saved, **When** the secure store refuses to store or delete the credential, **Then** the record is put back as
+   it was and credentials this command stored are taken back; what could not be put or taken back is named with its label.
+5. **Given** the record was replaced but the disk did not confirm it, **When** the change ends, **Then** the credential step is done
+   all the same and the message says that the change is in place, also when the record cannot be read at that moment.
 6. **Given** another program holds the lock and does not finish, **When** a change waits 5 seconds, **Then** it is refused, says so,
    and has changed nothing in the record or the secure store.
 7. **Given** a program was killed while it held the lock, **When** another program makes a change, **Then** it is not blocked.
+8. **Given** a program was killed between saving the record and storing or deleting the credential, **When** the keys are listed by
+   command or panel, **Then** the entry is shown as "credential missing" (add, import), or the list says that a key is still stored
+   under the removed entry (removal).
+9. **Given** a paid session, **When** the disk does not confirm a booked cost, **Then** the session says that the cost is booked and
+   stops; **When** it does not confirm a reservation, **Then** nothing is sent and the message names the amount that stays reserved.
 
 ---
 
@@ -126,10 +132,12 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - `import` picks its free labels and looks for duplicates on the record as it is when it saves, not as it was when it started.
 - `--dry-run` changes nothing and takes no lock.
 - A missing record is an empty ring. A damaged record is refused and never reset, also when it became damaged during the wait.
-- Two ways to write the path of one file use the same lock.
+- Two ways to write the folder of one record use the same lock. A link that is the record file itself is not resolved.
+- A record that is deleted from outside while a person types is an empty ring, as at any other time; the add then starts a new record.
 - A change started from inside another change of the same program is refused at once as busy, never nested.
 - A cost that cannot be booked keeps its worst case reserved and stops further paid requests of that session, as today.
-- A program that dies between deleting a credential and saving leaves the key listed as "credential missing"; removing it again works.
+- A program that dies between saving and storing leaves the key listed as "credential missing"; removing the entry works. One that dies
+  between saving and deleting leaves a stored key, which `keys list` and the panel name under the removed entry.
 
 ## Requirements *(mandatory)*
 
@@ -143,13 +151,18 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
   rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.
 - **FR-004**: A paid session MUST decide on the fresh record which key a request uses and whether it fits the caps.
+  In memory it may keep only the record as it was at its last change, for the label of the request now being sent and for display, and
+  the fact that it has stopped.
 - **FR-005**: When the change no longer applies (label taken, key removed, ring full), it MUST be refused with the reason before the
   secure store is touched. `keys add` and the panel's add MUST then also say that the given key was not stored.
-- **FR-006**: The credential MUST be stored or deleted while the lock is held, after the change was accepted. When the record is then
-  not saved, a stored credential MUST be taken back. When it cannot be taken back, or was already deleted, the message MUST name
-  the label and say what to do. A failed change MUST NOT say "nothing was changed" when something was.
-- **FR-007**: When the new record is in place although saving reported a fault, the credential MUST be kept and the message MUST say
-  that the change is in place (code `keyring.ledger_unconfirmed`).
+- **FR-006**: The credential MUST be stored or deleted while the lock is held, after the changed record was saved. When that fails, the
+  record MUST be put back as it was and credentials stored by this change MUST be taken back. What cannot be put or taken back MUST be
+  named with its label and what to do. A failed change MUST NOT say "nothing was changed" when something was. A stored credential
+  without an entry, or an entry without its credential, that a killed program leaves MUST be shown by `keys list` and the panel.
+- **FR-007**: When the new record is in place although saving reported a fault, the change MUST be completed, a stored credential MUST
+  NOT be deleted, and the message MUST say that the change is in place (code `keyring.ledger_unconfirmed`). A paid session MUST then
+  say that a cost is booked, never that it could not be recorded, and stop; an unconfirmed reservation MUST stay reserved, MUST send
+  nothing, and its amount and key MUST be named.
 - **FR-008**: A lock that is not free within 5 seconds MUST lead to a refusal with the code `keyring.ledger_busy` (exit code of an
   input/output failure) that says nothing was changed. A lock whose holder ended or was killed MUST NOT block.
 - **FR-009**: The Keys panel MUST show the record as it is on disk after every action, refused actions included.
@@ -165,8 +178,13 @@ A paid session reserves and books cost on the ring while a person changes the ri
 4. `the change would leave the key ring invalid; nothing was changed`
 5. `...; the new key-ring record is in place. Check it with studio keys list`
 6. `the credential of "k1" is stored but has no entry in the ring, because it could not be deleted again; add "k1" again and then remove it`
-7. `the credential of "k1" is already deleted, but "k1" is still listed; remove "k1" again`
-8. Keys panel: `The key was not added: <reason>`, `The key was not removed: <reason>`, `The cap was not changed: <reason>`; text 5 stands without such a start
+7. When the record could not be put back: `"k1" is listed in the ring without its key; remove "k1" and add the key under another label` (add, import);
+   `"k1" is removed from the ring, but its key is still stored on this computer; delete it in the system's key store` (removal)
+8. Keys panel: `The key was not added: <reason>`, `The key was not removed: <reason>`, `The cap was not changed: <reason>`; text 5 stands without such a start; state of a removed key: `removed, key still stored`
+9. `keys list`: `a key is still stored under "k1", which is removed from this ring; if no other ring uses it, delete it in the system's key store`
+10. Paid session: `Paid Claude work stopped: the cost of a request is booked in the key ring, but the disk did not confirm it. Check the disk and start again to continue.`
+11. Refused request: `...; nothing was sent`, `...; nothing was changed or sent`, and for an unconfirmed reservation `...; nothing was sent. 2.000000 USD stay reserved on "k1"`;
+    after that `an earlier change to the key ring is in place, but the disk did not confirm it; nothing was sent. Start again, so that the ledger is read again`
 
 ### Key Entities
 
@@ -190,7 +208,11 @@ A paid session reserves and books cost on the ring while a person changes the ri
 ## Assumptions
 
 - Every program that writes the record on this computer is of this version. An older program does not take the lock.
-- All programs run as the same signed-in user on one computer; a record on a network share used from two computers is out of scope.
+- All programs run as the same user in one sign-in session on one computer, with the same temporary folder on Linux and macOS. A second
+  session of that user (remote desktop, a background task) and a record on a network share used from two computers have another lock and
+  are out of scope.
+- A paid session sends one request at a time, so the request uses the key it was reserved on. Requests in parallel through one session
+  are not covered.
 - When two people set the cap of one key, the later one holds. This is a change on the fresh record, not a lost change.
 - Only this record is in scope: not the Claude account key, the budget journal or the spend file.
 - Tests use a pretend secure store in memory or in their own temporary folder, and a record in that folder.

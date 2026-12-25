@@ -17,10 +17,11 @@ namespace mgtest {
 class MemoryVault : public mg::ai::KeyVault {
 public:
     std::atomic<bool> failPut{false}, failRemove{false};
+    std::atomic<int> putsLeft{1000};  // the store refuses after this many
     mg::Status put(const std::string& label, const std::string& secret) override {
         auto v = mg::ai::validateKeySecret(secret);
         if (!v.ok()) return v.error();
-        if (failPut) return mg::Status::fail("cred.write_failed", "planted: the store refused");
+        if (failPut || putsLeft-- <= 0) return mg::Status::fail("cred.write_failed", "planted: the store refused");
         std::lock_guard<std::mutex> g(m_);
         keys_[label] = v.value();
         return mg::okStatus();

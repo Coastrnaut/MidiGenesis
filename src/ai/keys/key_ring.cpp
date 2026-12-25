@@ -401,8 +401,8 @@ Status saveKeyRingLedger(const std::string& pathUtf8, const KeyRingLedger& l, co
     if (const Status s = platform::replaceFile(tmp, p, options); !s.ok()) {
         const bool replaced = s.error().code == "io.folder_flush";
         fs::remove(tmp, ec);
-        return bad("keyring.ledger_write", "the key-ring ledger " + name +
-                                               (replaced ? " was replaced, but the disk did not confirm it" : " could not be replaced"));
+        return replaced ? bad("keyring.ledger_unconfirmed", "the key-ring ledger " + name + " was replaced, but the disk did not confirm it")
+                        : bad("keyring.ledger_write", "the key-ring ledger " + name + " could not be replaced");
     }
     return okStatus();
 }
@@ -474,20 +474,20 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
     const Json written = ledgerToJson(next);
     if (!ledgerFromJson(written).ok()) return R::fail("keyring.change_invalid", "the change would leave the key ring invalid; nothing was changed");
 
-    const auto takeBack = [&] { return change.credential && change.takeBack ? change.takeBack() : std::string(); };
+    // The save says itself whether the new ledger is in place; the file is not read again to find out.
+    const Status saved = saveKeyRingLedger(pathUtf8, next, options.save);
+    const bool unconfirmed = !saved.ok() && saved.error().code == "keyring.ledger_unconfirmed";
+    if (!saved.ok() && !unconfirmed) return R::fail(saved.error().code, saved.error().message + "; nothing was changed");
     if (change.credential) {
         if (auto s = change.credential(); !s.ok()) {
-            const std::string left = takeBack();
-            return R::fail(s.error().code, s.error().message + (left.empty() ? "" : "; " + left));
+            std::string left = change.takeBack ? change.takeBack() : std::string();
+            const Status back = saveKeyRingLedger(pathUtf8, fresh.value(), options.putBack);
+            if (!back.ok() && back.error().code != "keyring.ledger_unconfirmed" && change.notPutBack)
+                left += (left.empty() ? "" : "; ") + change.notPutBack();
+            return R::fail(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
-    if (auto s = saveKeyRingLedger(pathUtf8, next, options.save); !s.ok()) {
-        const auto now = loadKeyRingLedger(pathUtf8);
-        if (now.ok() && ledgerToJson(now.value()).dump() == written.dump())
-            return R::fail("keyring.ledger_unconfirmed", s.error().message + "; the new key-ring record is in place. Check it with studio keys list");
-        const std::string left = takeBack();
-        return R::fail(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
-    }
+    if (unconfirmed) return R::fail(saved.error().code, saved.error().message + "; the new key-ring record is in place. Check it with studio keys list");
     return next;
 }
 
@@ -497,6 +497,21 @@ std::string takeBackCredentials(KeyVault& vault, const std::vector<std::string>&
         if (!vault.remove(label).ok())
             text += (text.empty() ? "" : "; ") + ("the credential of \"" + label + "\" is stored but has no entry in the ring, because it could not be deleted again; add \"" +
                                                   label + "\" again and then remove it");
+    return text;
+}
+
+std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const HasCredential& has) {
+    std::vector<std::string> notices;
+    for (const auto& k : l.keys)
+        if (k.removed && has && has(k.label))
+            notices.push_back("a key is still stored under \"" + k.label + "\", which is removed from this ring; if no other ring uses it, delete it in the system's key store");
+    return notices;
+}
+
+std::string listedWithoutKey(const std::vector<std::string>& labels) {
+    std::string text;
+    for (const auto& label : labels)
+        text += (text.empty() ? "" : "; ") + ("\"" + label + "\" is listed in the ring without its key; remove \"" + label + "\" and add the key under another label");
     return text;
 }
 
@@ -512,6 +527,7 @@ Result<KeyRingLedger> addKeyToRing(const std::string& pathUtf8, KeyVault& vault,
         return s;
     };
     c.takeBack = [&] { return stored ? takeBackCredentials(vault, {label}) : std::string(); };
+    c.notPutBack = [&] { return listedWithoutKey({label}); };
     auto r = updateKeyRingLedger(pathUtf8, c, options);
     if (!r.ok() && !asked) return Result<KeyRingLedger>::fail(r.error().code, r.error().message + "; the key you gave was not stored");
     return r;
@@ -681,22 +697,33 @@ Status KeyRingSession::recordLocked(RolloverRecord r, const std::string& noticeK
     return okStatus();
 }
 
-// The one way this session changes the ledger. `ledger_` is what was saved last; a failed change leaves it as it was.
+// The one way this session changes the ledger. `ledger_` is what is in place; a failed change leaves it as it was.
 Status KeyRingSession::changeLocked(const KeyRingChange& change) {
     if (store_.update) {
-        auto saved = store_.update(change);
-        if (!saved.ok()) return saved.error();
+        KeyRingLedger inPlace;
+        KeyRingChange seen = change;
+        seen.apply = [&](KeyRingLedger& l) {
+            const Status s = change.apply(l);
+            inPlace = l;
+            return s;
+        };
+        auto saved = store_.update(seen);
+        if (!saved.ok()) {
+            if (saved.error().code == "keyring.ledger_unconfirmed") ledger_ = std::move(inPlace);
+            return saved.error();
+        }
         ledger_ = std::move(saved).take();
         return okStatus();
     }
     KeyRingLedger next = ledger_;
     if (auto s = change.apply(next); !s.ok()) return s;
-    if (change.credential)
-        if (auto s = change.credential(); !s.ok()) return s;
-    if (persist_) {
-        if (auto s = persist_(next); !s.ok()) {
-            const std::string left = change.credential && change.takeBack ? change.takeBack() : std::string();
-            return bad("keyring.ledger_write", s.error().message + " (" + s.error().code + "); " + (left.empty() ? "nothing was changed" : left));
+    if (persist_)
+        if (auto s = persist_(next); !s.ok()) return bad("keyring.ledger_write", s.error().message + " (" + s.error().code + "); nothing was changed");
+    if (change.credential) {
+        if (auto s = change.credential(); !s.ok()) {
+            std::string left = change.takeBack ? change.takeBack() : std::string();
+            if (persist_ && !persist_(ledger_).ok() && change.notPutBack) left += (left.empty() ? "" : "; ") + change.notPutBack();
+            return bad(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
     ledger_ = std::move(next);
@@ -704,12 +731,18 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
 }
 
 // An answer's cost, or a key's credit mark, that is not on disk: the ledger still holds the reservation, but this session
-// no longer knows what the keys have left, so it sends nothing more.
+// no longer knows what the keys have left, so it sends nothing more. A cost that is booked but not confirmed by the disk
+// stops it too: the next change could be lost the same way.
 Status KeyRingSession::blockWhenUnsavedLocked(Status s) {
     if (!s.ok() && unsaved_.empty()) {
-        unsaved_ = s.error().message;
-        noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request could not be recorded: " + unsaved_ +
-                                                         ". Its worst case stays reserved. Start again to continue."});
+        const bool booked = s.error().code == "keyring.ledger_unconfirmed";
+        unsaved_ = booked ? "the cost of an earlier request is booked, but the disk did not confirm it"
+                          : "the cost of an earlier request could not be recorded: " + s.error().message;
+        noticeLocked(KeyRingNotice{"ledger_unsaved",
+                                   booked ? std::string("Paid Claude work stopped: the cost of a request is booked in the key ring, but the disk did not "
+                                                        "confirm it. Check the disk and start again to continue.")
+                                          : "Paid Claude work stopped: the cost of a request could not be recorded: " + s.error().message +
+                                                ". Its worst case stays reserved. Start again to continue."});
     }
     return s;
 }
@@ -744,7 +777,6 @@ Status KeyRingSession::recordTerms(const std::string& label, const std::string& 
 Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     std::lock_guard<std::mutex> g(m_);
     std::optional<RolloverRecord> rec;
-    bool deleted = false;
     KeyRingChange c;
     c.apply = [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
@@ -767,13 +799,9 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
     };
     c.credential = [&]() -> Status {
         auto r = vault.remove(label);
-        if (!r.ok()) return r.error();
-        deleted = true;
-        return okStatus();
+        return r.ok() ? okStatus() : Status(r.error());
     };
-    c.takeBack = [&] {
-        return deleted ? "the credential of \"" + label + "\" is already deleted, but \"" + label + "\" is still listed; remove \"" + label + "\" again" : std::string();
-    };
+    c.notPutBack = [&] { return "\"" + label + "\" is removed from the ring, but its key is still stored on this computer; delete it in the system's key store"; };
     if (auto s = changeLocked(c); !s.ok()) return s;
     if (rec) recordLocked(*rec, "key_removed");
     return okStatus();
@@ -797,8 +825,7 @@ void KeyRingSession::setHardStop(std::string utc, std::string personText) {
 Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     std::lock_guard<std::mutex> g(m_);
     if (!unsaved_.empty())
-        return Result<std::string>::fail("keyring.ledger_unsaved", "the cost of an earlier request could not be recorded: " + unsaved_ +
-                                                                       "; nothing was sent. Start again, so that the ledger is read again");
+        return Result<std::string>::fail("keyring.ledger_unsaved", unsaved_ + "; nothing was sent. Start again, so that the ledger is read again");
     RolloverDecision d;
     std::optional<RolloverRecord> rec;
     std::vector<KeyRingNotice> skipped;
@@ -841,7 +868,12 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
     };
     if (auto s = changeLocked(c); !s.ok()) {
         std::string text = s.error().message;
-        if (s.error().code.starts_with("keyring.ledger_")) text += text.ends_with("nothing was changed") ? " or sent" : "; nothing was sent";
+        if (s.error().code == "keyring.ledger_unconfirmed") {  // the reservation is in the ledger, and nothing will settle it
+            text += "; nothing was sent";
+            if (d.action != RolloverDecision::Action::Stop)
+                text += ". " + formatMicrosUsd(worst) + " stay reserved on \"" + ledger_.active + "\"";
+            unsaved_ = "an earlier change to the key ring is in place, but the disk did not confirm it";
+        } else if (s.error().code.starts_with("keyring.ledger_")) text += text.ends_with("nothing was changed") ? " or sent" : "; nothing was sent";
         return Result<std::string>::fail(s.error().code, text);
     }
     for (auto& n : skipped) noticeLocked(std::move(n));
