@@ -785,6 +785,35 @@ read beyond their ids. Attempt 2 lock, pilot and corrected-gate rerun: research-
 ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range breakdown s9-range-c0.md d356c6f6… ruled in §18;
 decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1… when written, a8502697… since 2026-12-19 20:44 EST, the ten listed files unchanged). -->
 
+**Unmeasured terms and other scorer faults found on second reading.** A second reading of the scorer code
+(2026-12-25) found the following. None changes a recorded CHART result except the two songs named in the second item.
+- *Two rules for unmeasured terms.* The range scores score an unmeasured term as 0 and keep it in the divisor; this is
+  by design, so that making a metric unmeasurable can never raise the score. The graded CHART (corpus-graded v2 above)
+  instead drops unmeasured terms and averages only the families it could score. Every recorded graded value uses the
+  drop rule: we recomputed 1,013 locked rows and the 165 original funk titles, and all matched.
+- *A wholly unmeasured family.* Under the drop rule, a song whose whole family is unmeasured is scored without it, so
+  making a family unmeasurable removes its penalty. Two original titles (042 and 105) score 1.000 with the whole hook
+  family unmeasured. Research ruling 275 closes this before any optimisation against the score: such a song is reported
+  "incomplete" and never counts as a pass at 0.90 (engineering item MG-4718). Partly unmeasured families keep the drop
+  rule, so no other recorded result moves; 042 and 105 become incomplete.
+- *Form balance.* `longform.form_balance` reads a measured 0, not "unmeasured", on songs with fewer than two sections,
+  so both rules score it as a real 0 (MG-4711 makes it unmeasured, as a new metric version).
+- *Originality screen.* The screen keeps only the longest exact shared run by note count, so a shorter run that spans
+  more beats is not tested (MG-4712). No recorded pass is known to flip: the six stored passes are reference-only lines
+  that keep too little data to tell, and combined-mode results cannot flip.
+- *Parallel perfects, version 2.* `voice.parallel_perfect_rate_v2` depends on track order: when the earlier track is the
+  upper part, fifths are missed and fourths count as fifths (MG-4178). Version 1, which CHART, the composite, the locks
+  and the style bands read, is not affected. Two exploratory numbers that use version 2 should be rerun after the fix:
+  row MB of the RP-604 parts test and the version-2 row of the RP-785 set D per-metric median; neither backs a claim.
+- *Explanation text.* Three metric explanations omit facts they should state (score and coverage, the shared beat count
+  and the right overlap metric, and the number of contributing tracks; MG-1250, MG-1251, MG-1252); they change no value.
+<!-- src (outside the repository, MidiGenesis-tmp/research-r): R257/report.md (two rules: analysis.cpp:915-927,
+range_profile.cpp, v4_target.cpp:468-517, MG-3706 spec 127-129; recomputation of lock/v1-check-songs.json and
+remedy-caa5967027 rows-locked-c0.tsv, 1013 rows and 165 songs; ruling 275 on 042 and 105); R255/report.md (MG-4712,
+6 stored passes unknown, 0 could flip); R254/report.md (MG-4178, metric_versioned.cpp:117; v1 unaffected; RP-604 row MB
+and RP-785 set D; R254 judges neither needs a rerun for the paper); metric-audit-additions-1225.md items 2, 5-7
+(form_balance analysis.cpp:585, MG-4711; MG-1250..1252 to MG-4680). Code read at main-8d6b3e0d23, not run. -->
+
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
 normal practice, and a gate that damage could exploit. No edit study had targeted any of them when that first failure was
 found. Until a score passes its check and its agreement with the owner's blind picks beats the baselines, any edit study
