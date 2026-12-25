@@ -78,3 +78,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 ## Implementation Strategy
 
 US1 is the MVP (the fault); US2 and US3 land in the same change.
+
+## Gate 4c review (2026-12-25)
+
+- T023 stays open: the plant log group-logs/g1/plant-4170-tool-blamed-after-redaction.log ran only core.mg4170_replay_tool_results (red), not test_audit.
