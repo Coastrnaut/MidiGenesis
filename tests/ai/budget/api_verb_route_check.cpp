@@ -11,9 +11,11 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <chrono>
 #include <functional>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
@@ -711,6 +713,23 @@ void limitOverAllJournalsCase() {
     EXPECT(!journalPathFor(d, line).has_value());
 }
 
+// MG-4716: the child of the studio's reopen test (tests/gui/test_api_verb_route.cpp): it books one send and writes its open
+// line, then waits inside the scripted provider until the test kills the process (a studio stopped while a paid request was on
+// its way). Nothing reaches a model; the provider is the scripted mock.
+int holdOpenChild(const fs::path& folder, const std::string& projectId) {
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("never answered")};
+    p->during = [] {
+        std::printf("holding\n");
+        std::fflush(stdout);
+        std::this_thread::sleep_for(std::chrono::minutes(10));
+    };
+    auto r = make(p, options(folder));
+    if (!r || !r->grantConsent(projectId).ok()) return 3;
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    return 4;  // only when nobody killed it
+}
+
 void mg4716Cases() {
     openCallsOfCase();
     reopenNoticeTextCase();
@@ -736,6 +755,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         mg4716Cases();
     } else if (which == "keyed_resend") {
         keyedResendCase();
+    } else if (which == "hold_open" && argc > 3) {
+        return holdOpenChild(fs::path(argv[2]), argv[3]);
     } else if (which == "mg4716") {
         mg4716Cases();
     } else if (which == "open_calls_of") {

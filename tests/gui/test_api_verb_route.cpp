@@ -12,6 +12,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QMessageBox>
+#include <QProcess>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSignalSpy>
@@ -412,8 +413,8 @@ private slots:
         }
     }
 
-    // MG-4716 US1: the studio is stopped between the open line and the close line of a paid call (the route's own open line, its
-    // close line not written), then started again: the song's opening shows the call once, every time, sends nothing and
+    // MG-4716 US1: a studio process is killed between the open line and the close line of a paid call (a real kill of a child
+    // process holding the send), then the studio starts again: the song's opening shows the call once, every time, sends nothing and
     // writes nothing; another song's open call is not shown; a read-only opening shows it; a song file without a workspace
     // shows the calls of the "studio-song" key.
     void openCallsShownAtReopen() {
@@ -438,18 +439,26 @@ private slots:
         QCOMPARE(int(shown.size()), 0);              // SC-002: no API calls, no box
         QVERIFY(!QDir(apiFolder).exists());          // and no folder made
         QCOMPARE(std::filesystem::path(verbApiFolder(d.filePath("settings.ini"))), std::filesystem::path(apiFolder.toStdWString()));
-        // The crash: the route writes its open line, the close line is not written (the process stopped there).
-        auto p = provider("CHART v1");
-        auto r = route(p, apiFolder);
-        QVERIFY(r->grantConsent(id).ok());
-        r->failNextCloseForTest();
-        const auto sent = r->send(id, "Create a song", ai::SongContent::noSong());
-        QVERIFY(sent.providerCalled);
-        QCOMPARE(p->calls(), 1);
+        // The crash: a studio process books a send of this song, writes its open line and is killed while the request is on its
+        // way (the child waits inside the scripted provider; nothing reaches a model). Its close line is never written.
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_CORE_TESTS_EXE), {QStringLiteral("api_verb_route_check"), QStringLiteral("hold_open"), apiFolder, QString::fromStdString(id)});
+        QVERIFY(child.waitForStarted(30000));
+        QByteArray said;
+        QVERIFY(QTest::qWaitFor([&] { said += child.readAll(); return said.contains("holding"); }, 60000));
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        const QString calls = QDir(apiFolder).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey(id))));
+        QFile record(calls);
+        QVERIFY(record.open(QIODevice::ReadOnly));
+        const QByteArray lines = record.readAll();
+        record.close();
+        QVERIFY(lines.contains("\"event\":\"open\"") && !lines.contains("\"event\":\"close\""));
+        auto p = provider("CHART v1");  // the restarted studio's scripted route: it must never be called at reopen
         // Another song's open call (a planted line of a crash there).
         appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("another-song") / "calls.jsonl",
                    R"({"schema":"mg.studio_api_call/1","event":"open","call":50,"id":"api-call-50","model":"claude-other-model","key_label":"studio","project":"x","worst_micros":7,"at":1})");
-        r.reset();  // the stopped studio's route is gone; the restarted studio has none until a verb is used
         installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
         const auto before = filesUnder(apiFolder);
         // Restart: open the song again.
@@ -478,7 +487,7 @@ private slots:
             ro.close();
             w.close();
         }
-        QCOMPARE(p->calls(), 1);  // SC-001: nothing sent at any opening
+        QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
         // A plain song file (no workspace): the calls of the "studio-song" key.
         appendLine(std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey("studio-song") / "calls.jsonl",
@@ -497,9 +506,9 @@ private slots:
             w.close();
         }
         QVERIFY(filesUnder(apiFolder) == beforeFile);
-        QCOMPARE(p->calls(), 1);
+        QCOMPARE(p->calls(), 0);
         clearVerbRoute("api");
-        qInfo("mg4716 reopen: shown %d times (3 song openings, one read-only, and 1 song file), provider calls 1 (the crashed send only), files unchanged",
+        qInfo("mg4716 reopen: shown %d times (3 song openings, one read-only, and 1 song file), provider calls after the restart 0, files unchanged",
               int(shown.size()));
     }
 
