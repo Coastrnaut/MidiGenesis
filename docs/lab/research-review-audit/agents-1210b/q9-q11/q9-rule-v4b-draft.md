@@ -318,3 +318,17 @@ is a sketch: its builder check (no other run >= 8; every 8-event window filtered
 harmony threshold of three pitches and the chord match "differ in at most one voice, share at least two" are my choices
 under the ruling; research may prefer another precise form (for example equal size only, no voice added or dropped),
 which changes none of the 75 values above (every chord pair used here has equal size).
+
+## Second reading (R225, 2026-12-24 20:54 EST) and research-lead ruling
+
+A second reader worked all 75 rows (C01-C52, V01-V23) by hand from this draft: 75 of 75 agree with section 16 (not fully blind
+for C21, C30, V15, V19 and V21-V23, whose values the draft states in sections 13-15). Two breaks were built:
+- N1, RC copied whole one octave up: v3 fails it, this draft passes it (no chord matches by pitch).
+- N3, (Am Dm Em Am)x6 against (C F G C)x6, voice-led triads with the same rhythm: each pair shares two notes, so this draft fails
+  it at near 24 although no chord or root is equal; v3 passes it.
+The open item on a run that changes key at its one mismatch is closed: on harmony tracks the run stops at the key change and only
+the same-key part counts (new case N2), which agrees with section 14.
+
+Ruling for v4c: chords are compared by pitch class (octave-equivalent), so N1 fails as in v3; a near chord match needs the same
+bass pitch class and at most one other voice different, so N3 passes and the R220 counterexample (inner voice changed) still
+fails. N1-N3 join the cases. Every row is worked again under v4c by a reader, then blind-checked by a second reader.
