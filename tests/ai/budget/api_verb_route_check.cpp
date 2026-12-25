@@ -8,7 +8,9 @@
 // provider 0 times.
 #include "mg_test_main.h"
 
+#include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <chrono>
@@ -20,6 +22,7 @@
 
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
@@ -298,6 +301,8 @@ void uncertainCases() {
     EXPECT(c.ok && p->seen.size() == 3);
     auto open = openCalls(d);
     EXPECT(open.size() == 1 && open[0].id == c.callRecordId && open[0].keyLabel == "studio");
+    // MG-4716 T027: openCalls reads the same fields as openCallsOf.
+    EXPECT(open.size() == 1 && open[0].worstMicros > 0 && open[0].mock && open[0].journal == "project");
     // A planted open record from a crash in another project is reported too, and a new route sends nothing by itself.
     const fs::path other = d / "projects" / projectKey("project-B");
     fs::create_directories(other);
@@ -730,11 +735,80 @@ int holdOpenChild(const fs::path& folder, const std::string& projectId) {
     return 4;  // only when nobody killed it
 }
 
+// MG-4716 T025: a projects folder that cannot be listed never counts the other journals as zero. Windows: a deny-list ACE for
+// Everyone; elsewhere: no permissions. Skipped (said so) where the folder can still be listed (for example as root).
+bool denyListing(const fs::path& dir, bool deny) {
+#ifdef _WIN32
+    const std::string cmd = "icacls \"" + dir.string() + "\" " + (deny ? "/deny *S-1-1-0:(RD)" : "/remove:d *S-1-1-0") + " >NUL 2>&1";
+    return std::system(cmd.c_str()) == 0;
+#else
+    std::error_code ec;
+    fs::permissions(dir, deny ? fs::perms::owner_exec : fs::perms::owner_all, ec);
+    return !ec;
+#endif
+}
+
+void limitFolderUnlistableCase() {
+    std::printf("case limit_folder_unlistable\n");
+    const fs::path d = freshDir("limit_unlistable");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("never")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    writeLines(d / "projects" / projectKey("project-B") / "budget-journal.jsonl", {"{}"});
+    if (!denyListing(d / "projects", true)) {
+        std::printf("limit_folder_unlistable: SKIPPED (could not deny listing)\n");
+        return;
+    }
+    std::error_code ec;
+    fs::directory_iterator probe(d / "projects", ec);
+    if (!ec) {
+        (void)denyListing(d / "projects", false);
+        std::printf("limit_folder_unlistable: SKIPPED (the folder can still be listed here)\n");
+        return;
+    }
+    const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    (void)denyListing(d / "projects", false);
+    EXPECT(!o.ok && o.failureCode == "route.api.limit_unreadable" && !o.providerCalled && p->seen.empty());
+    EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+}
+
+// MG-4716 T026: another studio holds the cost limit lock: the send waits limitLockWait, then refuses journal.lock_timeout.
+void limitLockTimeoutCase() {
+    std::printf("case limit_lock_timeout\n");
+    const fs::path d = freshDir("limit_lock");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("never")};
+    auto o = options(d);
+    o.limitLockWait = std::chrono::milliseconds(300);
+    auto r = make(p, o);
+    EXPECT(r->grantConsent(kProject).ok());
+    EXPECT(limitLockName(d).rfind("mg-claude-api-limit-", 0) == 0 && limitLockName(d).size() == 36);
+    std::atomic<int> stage{0};
+    std::thread holder([&] {
+        platform::NamedProcessLock other(limitLockName(d));
+        stage = other.acquire(true) ? 1 : 3;
+        while (stage == 1) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    });
+    while (stage == 0) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    EXPECT(stage == 1);
+    const SendOutcome s = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    stage = 2;
+    holder.join();
+    EXPECT(!s.ok && s.failureCode == "journal.lock_timeout" && !s.providerCalled && p->seen.empty());
+    EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    // Free again: the send goes.
+    p->script = {okReply("now")};
+    EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 1);
+}
+
 void mg4716Cases() {
     openCallsOfCase();
     reopenNoticeTextCase();
     projectJournalCase();
     limitOverAllJournalsCase();
+    limitFolderUnlistableCase();
+    limitLockTimeoutCase();
 }
 
 }  // namespace
@@ -767,8 +841,12 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         projectJournalCase();
     } else if (which == "limit_over_all_journals") {
         limitOverAllJournalsCase();
+    } else if (which == "limit_folder_unlistable") {
+        limitFolderUnlistableCase();
+    } else if (which == "limit_lock_timeout") {
+        limitLockTimeoutCase();
     } else {
-        std::printf("usage: api_verb_route_check all|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals\n");
+        std::printf("usage: api_verb_route_check all|keyed_resend|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;

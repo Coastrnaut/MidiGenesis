@@ -9,6 +9,7 @@
 #pragma once
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -39,7 +40,13 @@ struct Options {
     std::filesystem::path folder;       // the `claude-api` data folder
     std::string sheet = kDefaultSheet;  // prompt sheet id
     std::vector<std::string> chainLayers;  // the provider chain's layer names; a `key_ring` layer is refused
+    // MG-4716: how long a send waits for the studio-wide cost limit lock (another studio window may hold it); then
+    // journal.lock_timeout, nothing sent.
+    std::chrono::milliseconds limitLockWait{30000};
 };
+
+// MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
+std::string limitLockName(const std::filesystem::path& folder);
 
 // `<route>/<sheet>/<model>`, e.g. api/create-v1/<model id>.
 std::string armLabel(const std::string& route, const std::string& sheet, const std::string& model);

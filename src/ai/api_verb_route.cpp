@@ -116,6 +116,11 @@ std::string consentText(const Preview& p, const std::string& song) {
 
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
 
+std::string limitLockName(const fs::path& folder) {
+    (void)folder;
+    return "mg-4716-stub";  // MG-4716 stub (test-first, T026)
+}
+
 std::vector<OpenCall> openCalls(const fs::path& folder) {
     std::vector<OpenCall> out;
     std::error_code ec;
