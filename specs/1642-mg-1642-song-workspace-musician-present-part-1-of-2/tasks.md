@@ -93,3 +93,7 @@ follows; then the GUI split.
 ## Phase 7: Convergence
 
 - [ ] T010 Reach songLabel and compareHistories (include/midigenesis/workspace/song_origin.h:28, :35) and mergeBaseReport (include/midigenesis/workspace/merge_bases.h:28) from a product entry point (a studio command line command, as spec.md:22-23 reads "the studio", or the window commands of MG-1642-gui) with a registered tier_gate test through that entry point, per FR-002, FR-003, FR-004, SC-002, SC-003 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T010 open: songLabel, compareHistories and mergeBaseReport have no product entry point with a tier_gate test yet (unbuilt work).

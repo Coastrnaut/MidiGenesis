@@ -61,3 +61,7 @@ T001 → T002 → T003 → T004 → T005 (one test file).
 ## Implementation strategy
 
 Both stories in one pass; test-only unless a fault appears.
+
+## Gate 4c review (2026-12-25)
+
+- T005 open: the tests passed in gate 4c, but planted fault (d) (zero accepted) was never shown red (masked by archive.cpp:308), so 'confirm each fails' is not met; the reader must judge whether (d) is waived.
