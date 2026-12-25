@@ -198,6 +198,8 @@ public:
     // waits before the next role or request until resumePaused() (or ends with cancel()). False: no run is going.
     bool pause();
     bool resumePaused();
+    // Why the paused run may not go on: the song changed, so Approve would refuse what it makes. Changed locks are no reason.
+    QString resumeRefusal() const;
     bool isPaused() const;
     bool requestInFlight() const;  // a request to an AI is under way
     bool runGoing() const;         // running, paused, or waiting for the decision about its plan
@@ -338,6 +340,7 @@ private:
     std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
+    bool songChangedSinceStart() const;  // MG-327, MG-4044: other music than the run was made from; locks don't count
     std::optional<ws::SessionId> durableSession_;
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)

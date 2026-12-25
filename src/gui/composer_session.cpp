@@ -780,6 +780,10 @@ bool ComposerSessionService::runGoing() const {
 }
 
 bool ComposerSessionService::isPaused() const { return sendGate_ && runGoing() && sendGate_->paused(); }
+bool ComposerSessionService::songChangedSinceStart() const {
+    return doc_->revisionToken() != docBase_ && (docBase_.isEmpty() || !orch::onlyLocksDiffer(docBaseScore_, doc_->comp()));
+}
+
 bool ComposerSessionService::requestInFlight() const { return sendGate_ && sendGate_->inFlight(); }
 
 QString ComposerSessionService::runName() const {
@@ -795,7 +799,7 @@ void ComposerSessionService::showRunning() {
 void ComposerSessionService::showPause() {
     showsPause_ = true;
     setStatus(requestInFlight() ? tr("Pausing: the request already sent finishes and its answer is kept; no new request starts.")
-                                : tr("Paused: nothing more is sent until you choose Resume in Run controls."));
+                                : tr("Paused: nothing more is sent until you choose Resume in Run controls. The run then goes on with %1.").arg(providerModeText()));
 }
 
 bool ComposerSessionService::pause() {
@@ -806,8 +810,19 @@ bool ComposerSessionService::pause() {
     return true;
 }
 
+QString ComposerSessionService::resumeRefusal() const {
+    if (!songChangedSinceStart()) return {};
+    return tr("Still paused: the song changed since this run started, so its changes could not be applied. Undo that change to go on, "
+              "or cancel the run. Nothing was sent.");
+}
+
 bool ComposerSessionService::resumePaused() {
     if (!isPaused() || sendGate_->stopped()) return false;
+    if (const QString why = resumeRefusal(); !why.isEmpty()) {
+        setStatus(why);
+        emit updated();
+        return false;
+    }
     sendGate_->resume();
     showRunning();
     if (!isRunning()) setStatus(tr("The lead composer's plan is staged: approve or reject it to continue."));
@@ -890,7 +905,7 @@ bool ComposerSessionService::approveRow(int row) {
     // session records an approval, so the panel and the document never disagree; nothing is overwritten. MG-3947, MG-4044: locks that
     // the person set or took away meanwhile change no music. The change takes them over, and the song refuses only what they protect.
     const QString songNow = doc_->revisionToken();
-    if (songNow != docBase_ && !(!docBase_.isEmpty() && orch::onlyLocksDiffer(docBaseScore_, doc_->comp()))) {
+    if (songChangedSinceStart()) {
         note_ = tr("Not applied: ws.service.stale the song changed since this session was prepared; start a new session or review again.") +
                 harmonyNote(p.pendingId);
         refusedAi(QStringLiteral("ws.service.stale"), tr("the song changed since this session was prepared"));

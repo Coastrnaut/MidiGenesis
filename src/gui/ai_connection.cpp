@@ -563,9 +563,13 @@ private:
 };
 }  // namespace
 
+std::shared_ptr<mg::ai::ModelProvider> StudioAiConnection::oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const {
+    return std::make_shared<OneAtATime>(std::move(chain), chainTurn_);
+}
+
 AiSongFlow::Connection StudioAiConnection::songConnection() {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"));
-    AiSongFlow::Connection c{r.provider ? std::make_shared<OneAtATime>(r.provider, chainTurn_) : nullptr, r.unavailable, r.model};
+    AiSongFlow::Connection c{r.provider ? oneAtATime(r.provider) : nullptr, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
@@ -629,7 +633,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
-    const auto model = std::make_shared<OneAtATime>(r.provider, chainTurn_);  // MG-4443
+    const auto model = oneAtATime(r.provider);
     orch::ContextProviderReply reply;
     reply.requests = 0;
     std::int64_t tokens = 0;

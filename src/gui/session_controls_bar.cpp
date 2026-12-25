@@ -234,6 +234,11 @@ bool SessionControlsBar::pauseRun() {
 
 bool SessionControlsBar::resumeRun() {
     storeNote_.clear();
+    if (const QString why = run_->resumeRefusal(); !why.isEmpty()) {
+        refresh();
+        setStatus(why);
+        return false;
+    }
     if (runSession_) {  // the stored pause first: while it stands the run may send nothing
         auto s = controls_.state(*runSession_);
         if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user());

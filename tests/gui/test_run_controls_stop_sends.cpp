@@ -8,6 +8,7 @@
 #include <QDockWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTabWidget>
@@ -22,6 +23,7 @@
 #include <thread>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "ai_connection.h"
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "composer_session.h"
@@ -175,7 +177,7 @@ struct Studio {
         return sid.value();
     }
     // The generation of the AI song flow; waits until the mock holds a request.
-    bool start(std::shared_ptr<CountingMock> m, std::optional<ws::SessionId> sid, bool tools = false) {
+    bool start(std::shared_ptr<CountingMock> m, std::optional<ws::SessionId> sid, bool tools = false, std::shared_ptr<ai::ModelProvider> through = nullptr) {
         mock = std::move(m);
         ComposerSessionService::StartParams p;
         p.useProvider = true;
@@ -184,7 +186,7 @@ struct Studio {
         p.roles = orch::aiSongSessionRoles();
         if (sid && tools) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
-        return run()->startFromPlanText(QString::fromUtf8(kPlan), p, mock);
+        return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
     }
     bool holding() const { return QTest::qWaitFor([&] { return mock->held.load(); }, 60000); }
     // Every role's tool loop is recorded on the same task of the session.
@@ -234,6 +236,9 @@ private slots:
     void storedStatusAlone();
     void unreadableSession();
     void pauseAndResume();
+    void pauseWhileAnotherRequestRuns();
+    void resumeAfterAnEdit_data();
+    void resumeAfterAnEdit();
     void saveAndClose();
     void pausedRunAfterARestart();
     void tabBuiltBefore_data();
@@ -395,6 +400,78 @@ void TestRunControlsStopSends::pauseAndResume() {
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), whole);  // went on once, nothing twice
     QVERIFY(s.run()->coordinator()->status() != orch::SessionStatus::Cancelled);
+}
+
+// Another AI action has the one connection of the studio. The run waits for its turn, is paused, and the turn comes.
+void TestRunControlsStopSends::pauseWhileAnotherRequestRuns() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid);
+    auto chain = std::make_shared<CountingMock>(1);
+    auto* connection = s.w->studioShell()->aiConnection();
+    QVERIFY(connection);
+    std::thread other([one = connection->oneAtATime(chain)] {
+        ai::StructuredRequest r;
+        r.turns = {{"user", "another action", {}, {}}};
+        (void)one->send(r);
+    });
+    const auto end = qScopeGuard([&] {
+        chain->released = true;
+        other.join();
+    });
+    QTRY_VERIFY_WITH_TIMEOUT(chain->held.load(), 20000);
+    QVERIFY(s.start(chain, sid, false, connection->oneAtATime(chain)));
+    QTest::qWait(500);  // the run waits for its turn
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    button(bar, "sessionPause")->click();
+    SAYS(bar, "Paused: nothing more is sent");  // no request of this run is under way
+    chain->released = true;
+    QTest::qWait(1500);
+    QCOMPARE(chain->requests.load(), 1);  // only the other action's
+    QVERIFY(s.run()->isRunning());
+    button(bar, "sessionResume")->click();
+    QTRY_VERIFY_WITH_TIMEOUT(chain->requests.load() > 1, 30000);
+    ENDS(s);
+}
+
+void TestRunControlsStopSends::resumeAfterAnEdit_data() {
+    QTest::addColumn<bool>("lockOnly");
+    QTest::newRow("the music changed") << false;
+    QTest::newRow("only a lock changed") << true;
+}
+
+void TestRunControlsStopSends::resumeAfterAnEdit() {
+    QFETCH(bool, lockOnly);
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    button(bar, "sessionPause")->click();
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+    QVERIFY(s.w->document()->apply("edit", [&](Composition& c) {
+        if (lockOnly) c.tracks[0].locked = true;
+        else c.tracks[0].notes[0].pitch += 1;
+        return okStatus();
+    }));
+    button(bar, "sessionResume")->click();
+    if (lockOnly) {
+        ENDS(s);
+        QVERIFY(s.mock->requests.load() > 1);
+        return;
+    }
+    SAYS(bar, "Still paused: the song changed since this run started");
+    QTest::qWait(1500);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY(s.run()->isPaused() && s.stored(*sid) == ws::SessionStatus::Paused);
+    s.w->document()->undo();  // the same music again
+    button(bar, "sessionResume")->click();
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 1);
 }
 
 void TestRunControlsStopSends::saveAndClose() {
