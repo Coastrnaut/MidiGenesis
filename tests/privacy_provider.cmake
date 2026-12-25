@@ -352,3 +352,11 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1372 (cap_0086 AC-1): a sent call without reported usage counts at its sent output limit in a bound; the observed
+# count is stored as unknown; an independent figure is compared; a bound reported as the actual count is caught.
+mg_test_program(mg_core_tests unreported_usage_check core_standalone/unreported_usage_check.cpp)
+target_link_libraries(unreported_usage_check PRIVATE mg_core)
+mg_apply_flags(unreported_usage_check)
+add_test(NAME backlog.cap_0086.ac01_measure_unreported_token_usage_limit COMMAND mg_core_tests unreported_usage_check)
+set_tests_properties(backlog.cap_0086.ac01_measure_unreported_token_usage_limit PROPERTIES PASS_REGULAR_EXPRESSION "unreported_usage_check: OK" TIMEOUT 300)

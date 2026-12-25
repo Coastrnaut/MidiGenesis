@@ -82,7 +82,12 @@ public:
         const std::int64_t t0 = clockMs(budget_);
         ai::StructuredResponse resp = inner_.send(r);
         const std::int64_t ms = clockMs(budget_) - t0;
-        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
+        const bool wasSent = !(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure));
+        if (wasSent) ++sent_;
+        if (wasSent && !resp.usage.reported) {  // MG-1372: a sent turn without usage counts at its sent limit
+            ++unreportedCalls_;
+            unreportedBound_ += r.maxTokens;
+        }
         if (resp.usage.reported) {
             usage_.reported = true;
             usage_.inputTokens += resp.usage.inputTokens;
@@ -108,6 +113,8 @@ public:
     bool mockSeen() const { return mockSeen_; }
     std::int64_t lateMillis() const { return lateMillis_; }
     int truncated() const { return truncated_; }
+    int unreportedCalls() const { return unreportedCalls_; }          // MG-1372
+    std::int64_t unreportedBound() const { return unreportedBound_; }  // MG-1372
     ai::StopReason lastStop() const { return lastStop_; }
     const std::string& lastStopRaw() const { return lastStopRaw_; }
     std::optional<std::int64_t> lastExchange() const { return lastExchange_; }
@@ -125,6 +132,8 @@ private:
     bool mockSeen_ = false;
     std::int64_t lateMillis_ = 0;
     int truncated_ = 0;
+    int unreportedCalls_ = 0;
+    std::int64_t unreportedBound_ = 0;
     ai::StopReason lastStop_ = ai::StopReason::None;
     std::string lastStopRaw_;
 };
@@ -347,6 +356,10 @@ Json provenanceToJson(const Provenance& p) {
     u["reported"] = p.usage.reported;
     u["input_tokens"] = p.usage.inputTokens;
     u["output_tokens"] = p.usage.outputTokens;
+    if (p.unreportedCalls > 0) {  // MG-1372 (absent when every sent call reported usage, so earlier records are unchanged)
+        u["unreported_calls"] = p.unreportedCalls;
+        u["output_tokens_bound"] = p.usage.outputTokens + p.unreportedOutputBound;
+    }
     j["usage"] = u;
     return j;
 }
@@ -499,6 +512,13 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 prov.usage.cacheCreationInputTokens += u.cacheCreationInputTokens;
                 prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
             }
+            // MG-1372: sent turns without usage count at their sent limit; replayed turns without usage at the request's.
+            prov.unreportedCalls += guard.unreportedCalls();
+            prov.unreportedOutputBound += guard.unreportedBound();
+            if (r.replayedTurns > 0 && !r.usage.reported) {
+                prov.unreportedCalls += r.replayedTurns;
+                prov.unreportedOutputBound += static_cast<std::int64_t>(r.replayedTurns) * req.maxTokens;
+            }
             prov.toolCalls += r.toolCallsExecuted;
             prov.exchange = guard.lastExchange();  // MG-4207
             tools->addToolCalls(r.toolCallsExecuted);
@@ -544,6 +564,10 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;
         prov.stopReasonRaw = stopRawOf(resp);
+        if (!resp.usage.reported && (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong)) {  // MG-1372
+            ++prov.unreportedCalls;
+            prov.unreportedOutputBound += req.maxTokens;
+        }
     }
     if (resp.usage.reported) {
         prov.usage.reported = true;
