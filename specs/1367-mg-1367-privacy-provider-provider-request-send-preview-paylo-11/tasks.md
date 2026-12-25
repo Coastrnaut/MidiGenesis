@@ -8,7 +8,7 @@
 **Planted faults**:
 - PF-1 capturing only during generation: the offline walk with one test-only guarded request in the "save" state; ac01 must fail naming "save".
 - PF-2 remaining budget appended to system prompt: a planted builder appends "remaining budget: 900 tokens"; ac02 must report it at `system`.
-- PF-3 record step skipped: `AiAccountService` built with the test switch `skipKeyCheckRecordForTest`; ac03 must fail (0 entries after a refused key).
+- PF-3 record step skipped: the `recordKeyCheck` call taken out of `AiAccountService::testKey` (a patch, no test switch in the product); ac03 must fail (0 entries after a refused key).
 - PF-4 polling-based check with gaps: a test-only recorder that samples the counter every 50 ms instead of recording at open; the 5 ms connection is missed and ac04 must fail.
 - PF-5 (AC-5, existing): MG-1228's planted checks in `call_identity_check`.
 
@@ -23,21 +23,24 @@
 
 ## Phase 3: User Story 1 - offline silence in every state (P1, split 1367a)
 
-- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()` and `egressEvents()`; walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. The same test then repeats the walk with PF-1 (one test-only guarded request in "save") and passes only when that walk fails naming "save".
-- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` in the Qt guard of `tests/privacy_provider_r7.cmake` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300, as its entries at :55-62 do.
+- [ ] T004 [US1] Write `tests/gui/test_mg1367_offline_states.cpp` (QtTest, offscreen, `opts()` as in `tests/gui/test_provider_studio.cpp:62`): before the window, read `transportCounters()` (`egressEvents()` joins with US4); walk start screen, decline the AI offer, offline generation, a note edit, save, reopen, MIDI export, close; after each state compare; fail naming the state; assert no `QNetworkAccessManager` child. The same test then repeats the walk with PF-1 (one test-only guarded request in "save") and passes only when that walk fails naming "save".
+- [ ] T005 [US1] Register `backlog.cap_0081.ac01_capture_network_traffic_during_offli` in `tests/qt/CMakeLists.txt` with `QT_QPA_PLATFORM=offscreen` and TIMEOUT 300.
 
 ## Phase 4: User Story 2 - no timing text (P1, split 1367b)
 
 - [ ] T006 [US2] Write `tests/ai/privacy/mg1367_timing_terms_check.cpp` (Qt-free): record the requests of `llmPlanRequest` (`src/orchestration/llm_song_plan.cpp`), the long plan outline (`src/orchestration/long_plan.cpp:100`) and `prepareBrief`/`sendBrief` (`src/orchestration/sentence_song.cpp:155-185`) through an `ai::ScriptedModelProvider`; 0 matches; PF-2 reported at `system`; whole-word rule (an identifier-like "remainingMicros" in a tool name is not matched).
 - [x] T007 [US2] Register `backlog.cap_0081.ac02_keep_timing_allowance_out_request` in `tests/privacy_provider_r7.cmake` (mg_core_tests, PASS "mg1367_timing_terms_check: OK", TIMEOUT 300).
 
+- [ ] T021 [US2] Scan the offered tools too (`findTimingTerms`), the prompt catalogue, the other request builders and every request of a tool loop; a planted tool description is caught; `core.mg1367_role_tools_timing` scans the tools of every role
+
 ## Phase 5: User Story 3 - key-check audit (P2, split 1367c)
 
-- [ ] T008 [US3] Add `int httpStatus = 0;` ("0 = unknown") to `KeyTestResult` and `KeyCheckEntry{utc, providerKind, code, httpStatus, saved}`, `keyCheckEntries()` (bounded 100), `setKeyCheckAudit(std::shared_ptr<AuditStore>, bool encrypt)` and the test switch to `include/midigenesis/qt/ai_account.h`.
+- [ ] T008 [US3] Add `int httpStatus = 0;` ("0 = unknown") to `KeyTestResult` and `KeyCheckEntry{utc, providerKind, code, httpStatus, saved}`, `keyCheckEntries()` (bounded 100), `setKeyCheckAudit(std::shared_ptr<AuditStore>, bool encrypt)` to `include/midigenesis/qt/ai_account.h`.
 - [ ] T009 [US3] In `src/qt/ai_account.cpp` record one entry on every return of `testKey` (key.missing, key.invalid_format, key.no_tester, the tester's result); with a store and retention > 0 save `SessionAudit` "key-check-<yyyymmddThhmmssZ>" with one `AuditRecord` (provider "claude", providerKind "claude", failureCode, failureStatus); never the key.
 - [ ] T010 [US3] Write `tests/qt/test_mg1367_key_check_audit.cpp`: scripted tester returning key.invalid/401, key.valid, and a missing key; one entry each; retention 0 gives saved=false and no file; the key's text appears 0 times in the saved file bytes and entries; PF-3.
-- [ ] T011 [US3] GUI split: in `src/gui/ai_settings_page.cpp:225-249` append "(not saved: audit retention is off)" when the entry's `saved` is false; in `src/gui/ai_connection.cpp:489-509` set `httpStatus` from the connect error when it carries one.
-- [ ] T012 [US3] Register `backlog.cap_0081.ac03_record_consent_entry_failed_key_chec` in the Qt guard of `tests/privacy_provider_r7.cmake`.
+- [ ] T011 [US3] In `src/gui/ai_connection.cpp` (`keyTester`) set `httpStatus` from the connect error
+- [ ] T011b [US3] Waits for the owner: save the entries in the studio (an audit store and its retention) and the page's sentence that an entry was not saved
+- [ ] T012 [US3] Register `backlog.cap_0081.ac03_record_consent_entry_failed_key_chec` in `tests/qt/CMakeLists.txt`.
 
 ## Phase 6: User Story 4 - egress events (P2, split 1367a)
 

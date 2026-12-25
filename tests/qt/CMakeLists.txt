@@ -54,6 +54,10 @@ if(MIDIGENESIS_BUILD_QT)
              lanServerNeverUsesAProxy loopbackPostNeverUsesAProxy proxyVariablesAreIgnoredForThisComputer)
     set_tests_properties(backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1367 (CAP-0081 AC-3): every key check leaves one entry, never the key (tests/qt/test_mg1367_key_check_audit.cpp).
+    add_test(NAME backlog.cap_0081.ac03_record_consent_entry_failed_key_chec COMMAND mg_qt_tests test_mg1367_key_check_audit)
+    set_tests_properties(backlog.cap_0081.ac03_record_consent_entry_failed_key_chec PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2321 (R8-048, extends MG-105): batch takes keep their index and origin; their MIDI equals a single export.
     add_test(NAME backlog.r8_048.ac01 COMMAND mg_qt_tests test_mg2321_batch_take_origin)
     set_tests_properties(backlog.r8_048.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
@@ -685,6 +689,10 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-1367 (CAP-0081 AC-1): eight offline states without a connection or a name lookup (tests/gui/test_mg1367_offline_states.cpp).
+    add_test(NAME backlog.cap_0081.ac01_capture_network_traffic_during_offli COMMAND mg_studio_tests test_mg1367_offline_states)
+    set_tests_properties(backlog.cap_0081.ac01_capture_network_traffic_during_offli PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1522 (CAP-0173 AC-1): the ledger name of the keyboard-only guided export test (tests/gui/test_export_dialog_keyboard.cpp, offscreen).
     add_test(NAME backlog.cap_0173.ac01_export_dialog_keyboard_only COMMAND mg_studio_tests test_export_dialog_keyboard)
     set_tests_properties(backlog.cap_0173.ac01_export_dialog_keyboard_only PROPERTIES TIMEOUT 300 ENVIRONMENT

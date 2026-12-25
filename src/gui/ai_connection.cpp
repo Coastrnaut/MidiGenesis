@@ -754,6 +754,7 @@ qt::KeyTester StudioAiConnection::keyTester() const {
         r.code = (v.error.kind == K::InvalidKey || v.error.kind == K::NoAccess || v.error.kind == K::KeyFormat) ? QStringLiteral("key.invalid")
                                                                                                                  : QStringLiteral("key.unreachable");
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
+        r.httpStatus = v.error.httpStatus;  // MG-1367: for the record of the key check
         return r;
     };
 }

@@ -34,6 +34,20 @@ Tests are `backlog.cap_0081.ac01..ac05`.
 - Q: Where do the egress events live? → A: in a bounded in-process list (1000 events) that the studio's network status and the tests read; writing them to a file is a follow-up split, not in this feature.
 - Q: Where is the key-check audit entry saved? → A: as its own session audit file ("key-check") through the existing audit store and its retention; with retention 0 it is kept in memory for the session only.
 
+### Session 2026-12-25 (outside converge)
+
+Lead decisions recorded as reversible defaults.
+
+- Q: Does the studio save key checks to disk today? → A: No. The studio has no audit store and no retention setting, so each entry
+  is kept in memory for the session (`saved` is false). The service can save entries when it is given a store. Turning that on,
+  and the page's sentence that an entry was not saved (User Story 3, scenario 2), are new privacy behaviour and wording: they
+  wait for the owner's yes.
+- Q: What does the AC-2 scan cover? → A: Every catalogued prompt text, the plan, plan repair, long plan, brief, create, judge,
+  critic, album and role comment requests, every request of a tool loop, and the tools each role offers. The quota tool for
+  outside MCP clients says "calls remaining"; no role offers it, so the studio never sends it to a model.
+- Q: Is AC-4 part of this delivery? → A: No. It stays open and is proposed as a split, because it changes the transport and must
+  fit the per-call record that MG-1228 is adding.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline really means silent, in every state (Priority: P1)
