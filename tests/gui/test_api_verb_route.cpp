@@ -499,7 +499,7 @@ private slots:
         QVERIFY(filesUnder(apiFolder) == beforeFile);
         QCOMPARE(p->calls(), 1);
         clearVerbRoute("api");
-        qInfo("mg4716 reopen: shown %d times over 4 openings and 1 song file, provider calls 1 (the crashed send only), files unchanged",
+        qInfo("mg4716 reopen: shown %d times (3 song openings, one read-only, and 1 song file), provider calls 1 (the crashed send only), files unchanged",
               int(shown.size()));
     }
 
