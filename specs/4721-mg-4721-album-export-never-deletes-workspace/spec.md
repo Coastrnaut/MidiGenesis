@@ -1,0 +1,197 @@
+# Feature Specification: Album export never deletes the workspace or a folder it did not create
+
+**Feature Branch**: `spec/high-4720-4721` (ledger id MG-4721, spec folder `specs/4721-mg-4721-album-export-never-deletes-workspace`)
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4721 (severity HIGH, lost work). `midigenesis_ws album export DIR --out FOLDER --overwrite` can delete the
+workspace DIR and any folder named `FOLDER.mgold`. Audit every other folder replace and recursive removal in the CLI
+programs and fix the unsafe ones.
+
+## Background (facts at main b75329331c)
+
+- `album export` checks its target once, before anything is opened: `insideDir(target, DIR)`
+  (`src/cli_ws/ws_cli.cpp:2003-2004`). `insideDir` (`src/cli_ws/ws_cli.cpp:681-695`) walks the parts of DIR and returns
+  true only when the target is DIR or lies under it. When the target is shorter than DIR (the target holds DIR, for example
+  the parent folder of DIR), it returns false at `:688`, so the target passes.
+- With `--overwrite` and an existing target folder, the export writes the album into a temporary sibling folder
+  `<target>.mgtmpN` (`:2259-2271`). It then removes any `<target>.mgold` (`:2274-2275`), renames the target to
+  `<target>.mgold` (`:2276`), renames the temporary folder to the target (`:2282`) and finally removes `<target>.mgold` with
+  `removeTree` (`:2288`; `removeTree` is `fs::remove_all`, `:1973-1976`). When the target holds DIR, the workspace goes with
+  `<target>.mgold`. Whether the rename is stopped by the open workspace store depends on the platform (Windows may refuse to
+  rename a folder that holds an open file; Linux and macOS do not), so the fix must not depend on it.
+- `<target>.mgold` is removed at `:2275` without checking that this run made it, and before the rename at `:2276` can fail.
+  When that rename fails the command says "nothing was changed" (`:2278-2279`), but the person's `<target>.mgold` is already
+  gone.
+- The temporary name loop (`:2261-2264`) picks the first `<target>.mgtmpN` that does not exist (N below 100) and then creates
+  it with `fs::create_directory`, which returns false when the folder appeared in between, so the command refuses rather than
+  writing into someone else's folder (`:2265`). It is not exclusive in name only after 100 taken names.
+- `insideDir` lowers the case of every part on every platform (`:689-691`). A shared helper with the same containment rule and
+  an explicit case rule exists: `mg::isInsideDir` and `mg::caseRuleAt` (`include/midigenesis/core/paths.h:64-77, 94-131`).
+
+### Audit of other folder replaces and recursive removals in src/cli_ws and src/cli
+
+| # | Place | What it removes | Verdict |
+|---|-------|-----------------|---------|
+| 1 | `midigenesis_ws export` (song file and `.mgarchive`), `candidate export` (`ws_cli.cpp:754-761, 785, 1402-1418, 901-909`) | Writes one file through the atomic writer (`src/core/project.cpp:116-133` -> `src/platform/platform.cpp:281-295`) or the archive writer, which refuses a target that is not a file (`src/workspace/archive.cpp:328-330`). No folder is ever removed or renamed. | Safe |
+| 2 | `midigenesis_ws import` undo (`ws_cli.cpp:1220-1227, 1257-1258, 1286, 1310`) | The target folder only when this run created it; otherwise the entries of a target that had to be empty. | Safe |
+| 3 | `midigenesis_ws restore` (`ws_cli.cpp:933-960`) | Nothing removed here; restore writes into a new workspace through the workspace library. | Safe |
+| 4 | Studio dry-run scratch (`src/cli_ws/studio_host.cpp:87-93, 132-139`) | A folder with a fresh random name in the temporary folder; `create_directories` returning false (already there) refuses. | Safe |
+| 5 | `studio reproduce` archive unpack (`src/cli/studio/studio_reproduce.cpp:141-159`) | `temp/mg-reproduce-<new revision id>` on every way out; the id is new in this process. | Low risk, kept as is |
+| 6 | `studio album export` and the other studio outputs (`src/cli/studio/studio_album_export.cpp:113-132, 373-410, 1300-1311`) | Write files into an existing folder; remove only files they wrote in this run. No folder is removed. | Safe (see the note under Assumptions on its case rule) |
+| 7 | **`studio listen packet`** (`src/cli/studio/studio_listen.cpp:586-587, 669`) | `<key-dir>/staging` with `fs::remove_all`. The staging folder is made with `create_directories`, which accepts one that already exists; the key folder is only checked for `key.json` and `provenance.json` (`:335-336`). A person's own `staging` folder in the key folder is deleted. | **Unsafe: in scope** |
+| 8 | **`album export`** (`ws_cli.cpp:2003-2004, 2273-2288`) | The target's old copy and any `<target>.mgold`. | **Unsafe: in scope** |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - An album export never deletes the workspace (Priority: P1)
+
+A person exports the album of workspace DIR and, by mistake, names as `--out` a folder that holds DIR (its parent folder, a
+link to it, or DIR spelled with other letter case), and passes `--overwrite`. The export refuses before it touches anything,
+says why, and every file of the workspace is unchanged.
+
+**Why this priority**: this deletes the whole song workspace with its history; nothing can bring it back.
+
+**Independent Test**: through the real `midigenesis_ws`, export with `--out` set to the parent of DIR and `--overwrite`;
+hash every file under DIR and under the parent before and after; the command refuses with `ws.cli.inside_workspace` and all
+hashes and the list of files are the same.
+
+**Acceptance Scenarios**:
+
+1. **Given** a workspace DIR with an album and its parent folder P, **When** the person runs `album export DIR --out P
+   --overwrite`, **Then** the command refuses with `ws.cli.inside_workspace`, a non-zero exit status and a message that says
+   the target holds the workspace and nothing was changed, and every file under P (DIR included) has the same bytes and no
+   file or folder was added or removed.
+2. **Given** the same workspace, **When** `--out` is DIR itself or a folder inside DIR, **Then** the command refuses as today
+   and nothing changes.
+3. **Given** a Windows drive, **When** `--out` names DIR or its parent with other letter case, **Then** the command refuses
+   in the same way and nothing changes.
+4. **Given** a link (or junction) that points at a folder holding DIR, **When** `--out` names the link, **Then** the command
+   refuses and nothing changes.
+
+---
+
+### User Story 2 - An album export never deletes a folder it did not make (Priority: P1)
+
+A person already has a folder named `<target>.mgold` (or `<target>.mgtmp0`) next to the target, perhaps from an older export
+or for their own use. They export over the target with `--overwrite`. The new album replaces the old target, and their
+`<target>.mgold` folder and its files are still there, byte for byte.
+
+**Why this priority**: today that folder is removed even when the export then fails and says nothing was changed.
+
+**Independent Test**: plant `<target>.mgold/marker.txt` and `<target>.mgtmp0/marker.txt`, export with `--overwrite`; the
+target holds exactly the new album files and both markers are unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** an existing target folder and a folder `<target>.mgold` holding `marker.txt`, **When** the person exports with
+   `--overwrite`, **Then** the export succeeds, the target holds exactly the album files, and `<target>.mgold/marker.txt`
+   has the same bytes.
+2. **Given** the same folders, **When** the export fails while setting the old target aside or while moving the new album
+   into place, **Then** the old target is back under its own name with the same files, `<target>.mgold` is unchanged, and
+   only folders this run created are gone.
+3. **Given** a successful overwrite, **When** it ends, **Then** no folder made by this run is left next to the target, and
+   no folder that existed before is missing.
+
+---
+
+### User Story 3 - A listening key build keeps a person's staging folder (Priority: P2)
+
+A person builds a listening packet into a key folder that already holds a folder named `staging` of their own. The build
+renders into a staging folder it makes for itself and removes only that one; their `staging` folder stays.
+
+**Why this priority**: the same class of loss (a folder the command did not make is removed), in a less common place.
+
+**Independent Test**: through the listen packet test, plant `<key-dir>/staging/marker.txt`, build a packet; the packet and
+key are as before and the marker is unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** a key folder holding `staging/marker.txt` and no key, **When** the person runs `studio listen packet` with that
+   key folder, **Then** the packet and key are written as before and `staging/marker.txt` has the same bytes.
+2. **Given** a build that fails while rendering, **When** it stops, **Then** the person's `staging` folder is unchanged.
+
+### Edge Cases
+
+- The target is DIR with a trailing separator, or DIR written with `..` parts: refused as today (same folder).
+- The target is a link to DIR or to a folder inside DIR: refused (links are resolved before comparing).
+- The target does not exist yet and its name would lie inside DIR or hold DIR: refused before any folder is created.
+- The parent of the target does not exist: refused as today (`ws.cli.io`), nothing created.
+- A set-aside or temporary name is taken between choosing and creating it: the command picks another fresh name, or refuses
+  with nothing changed; it never writes into or removes a folder it did not create.
+- Over 100 old `<target>.mgtmpN` folders exist: the command still finds a fresh name (the names are not limited to 0..99),
+  or refuses with nothing changed.
+- The final removal of the set-aside old target fails (a file in it is open): the new album is in place, the old copy stays
+  under its set-aside name, and the command says where it is (no silent leftover).
+- A case-sensitive drive where DIR and a differently cased target are two folders: the target is not refused for case alone;
+  the test states which rule it checked.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `midigenesis_ws album export DIR --out T` MUST refuse when T is DIR, lies inside DIR, or holds DIR (DIR lies
+  inside T), before any workspace is opened and before any folder is created, renamed or removed. The refusal changes
+  nothing on disk.
+- **FR-002**: The comparison in FR-001 MUST resolve existing links in both paths before comparing, and MUST ignore letter
+  case on Windows and wherever the drive treats two spellings as one folder. When the case rule cannot be read it MUST
+  ignore case (refuse more, never less).
+- **FR-003**: The album export MUST never remove or rename a folder it did not create in the same run. A folder named
+  `<target>.mgold`, `<target>.mgtmpN` or anything else that existed before the run MUST be left with the same files and
+  bytes, whether the run succeeds or fails.
+- **FR-004**: The folder that receives the new album and the name the old target is set aside under MUST be fresh names that
+  did not exist before and that this run claims exclusively; if no fresh name can be claimed, the command MUST refuse with
+  nothing changed.
+- **FR-005**: When setting the old target aside or moving the new album into place fails, the command MUST put the old target
+  back under its own name, remove only the folders this run created, and say that nothing was changed. When only the final
+  removal of the set-aside old copy fails, it MUST say the export is complete and name the folder that still holds the old
+  copy.
+- **FR-006**: The same containment check (FR-001, FR-002) MUST be used by `midigenesis_ws export` and `candidate export` for
+  their file targets, so a file target that holds the workspace is refused with the same code before anything is written.
+  (Today these write files only and cannot remove a folder; this keeps one rule across the commands.)
+- **FR-007**: `studio listen packet` MUST render into a staging folder it creates exclusively under a fresh name and MUST
+  remove only that folder; a pre-existing `staging` folder (or any other folder) in the key folder MUST be left unchanged.
+  The packet, the key and their hashes MUST be the same as before for the same inputs.
+- **FR-008**: New or changed refusal and notice texts of this feature MUST be marked owner wording in the plan and contracts
+  (the owner may reword them without a new id). The code `ws.cli.inside_workspace` and its exit status are kept for the
+  album export refusal.
+- **FR-009**: Planted tests through the real `midigenesis_ws` (extending `workspace.album_cli`) MUST cover: (a) `--out` the
+  parent of DIR with `--overwrite`, (b) a pre-existing `<target>.mgold` (and `<target>.mgtmp0`) holding a marker that
+  survives an overwrite export, (c) `--out` DIR and its parent spelled with other letter case. Each MUST hash every file under
+  the workspace folder before and after and require the same bytes and the same list of files, and a refusal MUST also leave
+  the target unchanged.
+- **FR-010**: A planted test through the real `studio listen packet` (the `listen.cli_packet` test) MUST show that a
+  pre-existing `<key-dir>/staging/marker.txt` survives a successful build.
+- **FR-011**: The core library MUST stay free of Qt and network code; no new scripting language or script is added.
+
+### Key Entities
+
+- **Workspace folder (DIR)**: the song's folder with its store and history; never written, renamed or removed by an export.
+- **Export target (T)**: the folder named by `--out`; replaced only by an album this run wrote, only with `--overwrite`.
+- **Run-owned folder**: a temporary or set-aside folder this run created under a fresh name; the only kind of folder the
+  command may remove.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In all planted cases (parent of DIR, DIR, inside DIR, other case, link), 0 files of the workspace change, appear
+  or disappear, and the command reports the refusal.
+- **SC-002**: In the planted overwrite with pre-existing `<target>.mgold` and `<target>.mgtmp0`, 100% of their files keep
+  their bytes, and the target holds exactly the album files.
+- **SC-003**: In the planted listen build, the pre-existing staging marker keeps its bytes, and the packet's file list and
+  WAV hashes equal those of the same build without the marker.
+- **SC-004**: Existing album export tests (ALB-021..ALB-029 in `workspace.album_cli`) and the listen tests pass unchanged.
+
+## Assumptions
+
+- The studio's own inside-project check compares case exactly (`studio_album_export.cpp:111`, `studio_core.cpp:387`). It
+  guards file writes only and removes no folder, so it is left as is here; changing it is an open owner decision (suggested
+  follow-up id).
+- `studio reproduce` (unique folder per new revision id) and the studio dry-run scratch (random name, refuses an existing
+  one) are left as they are.
+- No change to the album bundle's files, `manifest.json` or their hashes.
+- Windows is the platform of record; the tests also run on Linux and macOS, where the case-folding case states what it
+  checked.
