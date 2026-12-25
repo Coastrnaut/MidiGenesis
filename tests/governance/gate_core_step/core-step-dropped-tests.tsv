@@ -171,6 +171,7 @@ backlog.cap_0014.ac02_wrong_value_zero_calls	same test, same sources, runs in te
 backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-release	yes
 backlog.cap_0020.ac01_private_harmony_said_unknown	same test, same sources, runs in test-release	yes
 backlog.cap_0020.ac02_local_marker_never_on_wire	same test, same sources, runs in test-release	yes
+backlog.cap_0025.ac01_mark_retained_new_part_offline_conti	same test, same sources, runs in test-release	yes
 backlog.cap_0029.ac01_warn_project_synced_cloud_folder	same test, same sources, runs in test-release	yes
 backlog.cap_0030.ac01_retry_rate_limited_stage_only_reques	same test, same sources, runs in test-release	yes
 backlog.cap_0033.ac01_price_dry_run_role_call_real_limit	same test, same sources, runs in test-release	yes
@@ -219,7 +220,10 @@ backlog.cap_0079.ac03_set_role_call_token_limit_budget	same test, same sources, 
 backlog.cap_0081.ac02_keep_timing_allowance_out_request	same test, same sources, runs in test-release	yes
 backlog.cap_0081.ac05_record_sampling_parameter_local_runt	same test, same sources, runs in test-release	yes
 backlog.cap_0084.ac01_full_song	same test, same sources, runs in test-release	yes
+backlog.cap_0086.ac01_measure_unreported_token_usage_limit	same test, same sources, runs in test-release	yes
 backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r	same test, same sources, runs in test-release	yes
+backlog.cap_0088.ac01_partial_tool_call_never_applied	same test, same sources, runs in test-release	yes
+backlog.cap_0088.ac02_configured_role_limit_sent	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac02_show_raw_aligned_render_comparison	same test, same sources, runs in test-release	yes
@@ -551,6 +555,8 @@ backlog.mg3482.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3482.ac02	same test, same sources, runs in test-release	yes
 backlog.mg3485.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3485.ac02	same test, same sources, runs in test-release	yes
+backlog.mg3493.ac01	same test, same sources, runs in test-release	yes
+backlog.mg3493.ac02	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac02	same test, same sources, runs in test-release	yes
 backlog.mg4048.ac01_answers_kept_core	same test, same sources, runs in test-release	yes
@@ -586,6 +592,8 @@ backlog.mg_2961.ac01_shipped_registries_clean	same test, same sources, runs in t
 backlog.mg_2975.ac01_proposal_windows	same test, same sources, runs in test-release	yes
 backlog.mg_2975.ac02_invalid_proposals	same test, same sources, runs in test-release	yes
 backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-release	yes
+backlog.mg_2990.ac01_anchor_fix_removed	same test, same sources, runs in test-release	yes
+backlog.mg_2990.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
 backlog.mg_2996.ac01_planted	same test, same sources, runs in test-release	yes
@@ -598,6 +606,9 @@ backlog.mg_3023.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3023.ac01_preview_layers_controllers	same test, same sources, runs in test-release	yes
 backlog.mg_3024.ac01_flat_response_flagged	same test, same sources, runs in test-release	yes
 backlog.mg_3024.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_3034.ac01_earliest_cascading_failure	same test, same sources, runs in test-release	yes
+backlog.mg_3034.ac01_planted_timeline_rejected	same test, same sources, runs in test-release	yes
+backlog.mg_3034.ac01_rejected_and_stopped_listed	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_other_album_id_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_same_album_id	same test, same sources, runs in test-release	yes
 backlog.mg_3039.ac01_every_planned_place	same test, same sources, runs in test-release	yes
@@ -614,6 +625,9 @@ backlog.mg_3050.ac03_merge_flags_dependent_parts	same test, same sources, runs i
 backlog.mg_3051.ac01_explicit_reseed_changes_notes	same test, same sources, runs in test-release	yes
 backlog.mg_3051.ac01_planted_name_keyed_stream_rejected	same test, same sources, runs in test-release	yes
 backlog.mg_3051.ac01_renamed_track_same_notes	same test, same sources, runs in test-release	yes
+backlog.mg_3060.ac01_channel_entering_locked_bars_flagged	same test, same sources, runs in test-release	yes
+backlog.mg_3060.ac01_locked_track_channel_flagged	same test, same sources, runs in test-release	yes
+backlog.mg_3060.ac01_planted_channel_blind_check_rejected	same test, same sources, runs in test-release	yes
 backlog.mg_3110.ac01_unused_words	same test, same sources, runs in test-release	yes
 backlog.mg_3359.ac01_verse_and_chorus_together	same test, same sources, runs in test-release	yes
 backlog.mg_3378.ac01_hanging	same test, same sources, runs in test-release	yes
@@ -777,6 +791,8 @@ backlog.r8_178.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_181.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_181.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_181.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_191.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_191.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_195.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_195.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_195.ac04	same test, same sources, runs in test-release	yes
@@ -1831,6 +1847,7 @@ mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes
 mcp.propose_candidate	same test, same sources, runs in test-release	yes
+mcp.protected_track_mix	same test, same sources, runs in test-release	yes
 mcp.r6_critique_check	same test, same sources, runs in test-release	yes
 mcp.r6_evaluate_adherence	same test, same sources, runs in test-release	yes
 mcp.r6_metrics_catalog_validity	same test, same sources, runs in test-release	yes
@@ -1969,6 +1986,7 @@ oracle.theory_parity	same test, same sources, runs in test-release	yes
 oracle.validity_statistics	same test, same sources, runs in test-release	yes
 oracle.visual_feed_alignment	same test, same sources, runs in test-release	yes
 oracle.visual_fixture	same test, same sources, runs in test-release	yes
+orchestration.candidate_rebase_unrelated	same test, same sources, runs in test-release	yes
 orchestration.orchestrator_texture	same test, same sources, runs in test-release	yes
 orchestration.register_blend	same test, same sources, runs in test-release	yes
 orchestration.role_change_report	same test, same sources, runs in test-release	yes
