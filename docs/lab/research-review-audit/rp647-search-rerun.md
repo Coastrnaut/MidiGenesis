@@ -97,3 +97,70 @@ are in brackets.
 - The 202 open OpenAlex lines, and so their first pages.
 - Whether a lead was on the first page when the search was logged, and was passed over then.
 - Whether any claim changes. No register, ledger, manuscript or log file was edited.
+
+## The 202 open OpenAlex lines, rerun with the key (2026-12-24, 20:15 to 20:45 EST)
+
+All 202 lines left open for the keyless OpenAlex budget were rerun with the project's OpenAlex key, using the same
+translated requests as before (`plan.py` of the first run). 231 searches answered, all with HTTP 200. A second query per
+drifted line counted the works published after the log date. Call count: 363, about 0.36 USD of the 1 USD daily budget.
+One row per line is in `MidiGenesis-tmp/research-r/R215/drift.tsv`. No register, ledger, manuscript or log file was edited.
+
+| Kind of line | Lines | Outcome |
+|---|---:|---|
+| Search with a logged total | 126 | 125 higher, 0 the same, 1 lower |
+| Search where the log holds only the page size | 75 | no drift can be computed; today's total is in the note |
+| Logged title searches that the translation does not repeat (line 627) | 1 | not drift |
+
+- **Size of the rise.** For the 117 lines with a logged total of 20 or more, the median rise is +10.9% (+5.0% to +30.8%).
+  This fits the first run (+13%) and the 1.4% a day that the log itself shows for lines 689-724.
+- **Cause, as far as it could be tested.** Works published after the log date explain all of the rise on 1 line, part of
+  it on 116 lines (median 16%, 5% to 59%) and none of it on 8 lines; pooled over all rising lines, 15%. The rest is older
+  work that OpenAlex indexed or linked later, or changes in how its search matches. That could not be tested record by
+  record: the filter on the date a record entered OpenAlex (`from_created_date`) is refused with "Plan upgrade required" on
+  this key. Of the 1521 first-page works, only 40 entered OpenAlex after the log date, so the first pages that were
+  screened then have barely changed.
+- **The one fall.** Line 651 (works citing Pillai et al. 2014 that match "music") fell from 3 to 1. That is an index
+  change (records merged or citation links dropped), not new work.
+- **Lines read differently from the first run.** Line 1259 logs shown counts ("3+3+8 shown"), not totals, so it is a
+  page-size line. Line 627 logged 1+1+2 for three title searches; today a plain title search for "Decibel" finds 626, so
+  the logged request must have been narrower. Four page-size lines (591, 604, 1105, 1316) also show page counts that differ
+  from the log for the same reason: the multi-part requests cannot be rebuilt exactly from the prose.
+
+**Acceptance.** With this part, every logged OpenAlex search that has a written query has been rerun. Still not rerun:
+13 OpenAlex lines whose exact query is not in the log, and 23 whose original request had failed. These have nothing to
+compare against.
+
+**New works, title only.** 760 first-page works published after the log date are in none of our registers or screening
+tables. Most are off topic. A keyword pass over the titles, then reading those titles, gave the shortlist below. **Nothing
+was opened or screened.** The log lines are in brackets.
+
+- C09 [689-697]: Promptly Crashed: Systematic Crash Consistency Testing for LLM Agents (arXiv 2612.18011); Beyond Recall
+  Accuracy: Evaluating Integrity and Crash Continuity in Persistent Memory for Tool-Using Language Agents
+  (10.83249/j3ar-ej62); Governed Recovery: Dependency-Validated State Restoration for Multi-Agent LLM Systems
+  (10.5281/zenodo.25129913).
+- C09 [659]: Generative AI in collaborative music composition: product quality, self-reported ideational behavior, and
+  cultural engagement in a quasi-experimental study (10.3389/fpsyg.2026.2052895).
+- C06 [474]: The Reliability of Test-Execution Feedback from LLM-Generated Tests in Code Refinement (arXiv 2612.33596);
+  Constrained Collaboration: Role Specialization, Semantic Routing, and Verification Loops in Multi-Agent LLMs (W7253798928).
+- C01, C05 [40, 189, 417, 425]: Programmatic Inference: Compiling Language-Model Requests into Self-Verifying Programs
+  (arXiv 2612.08326).
+- C04, C17 [349]: Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation
+  (arXiv 2612.32652).
+- C05 [409, 418, 424]: Hearing Notes, Missing Melodies: Why Frontier Audio Models Need Relational Pitch Geometry (arXiv
+  2612.25128); Can Text-LLMs Directly Read and Write Audio? (arXiv 2612.22854); Digital Percipient Listener
+  (10.14746/ism.2026.26.1); Keep the Receipts: A Justification Ledger Helps Open LLMs Approach Frontier Performance on
+  Dialogue Revision (arXiv 2612.18963).
+- C11 [777, 800, 802]: Canonifier: Byzantine Fault-Tolerant, Deterministic LLM Inference Across Heterogeneous GPUs (arXiv
+  2612.08359); Who Answered? A Record-Level Audit of LLM Evaluation Across API Routes (10.5281/zenodo.25404039).
+- C03 [315]: Tonal Parsimony in Chord-Sequence Analysis (10.5334/tismir.419).
+- C02 [189]: Homogenization Without Repetition in Verifiable LLM Post-Training (arXiv 2612.34832).
+- C19 [1259]: Making Co-Creativity Observable: Mapping Claims to Evidence in Evaluations of Generative AI Creativity
+  Support Tools at CHI (10.1145/3856830.3876640).
+
+Older works on the first pages of page-size lines, also in no register (whether they were on the first page in December
+was not checked): Beyond Single-Use Tokens: Durable Authorization State for Replay-Resistant LLM Agent Actions (arXiv
+2608.01710) [C12, 865]; Markov Constraint as Large Language Model Surrogate (10.24963/ijcai.2024/204) and Exact
+Regular-Constrained Variable-Order Markov Generation via Sparse Context-State Belief Propagation (arXiv 2605.07839) [C03, 221].
+
+**Not checked.** Whether any shortlisted work changes a claim; the titles left out by the keyword pass; whether a work is a
+retitled version of one we hold.
