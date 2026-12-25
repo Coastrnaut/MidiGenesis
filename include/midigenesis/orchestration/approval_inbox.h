@@ -146,8 +146,15 @@ public:
     // the candidate (still undecided) are unchanged. Errors: orch.inbox.not_permitted (not the person),
     // orch.inbox.not_recovered, orch.inbox.gone (no longer recovered), cand.*, ws.*.
     Result<RecoveredPromotion> promoteRecovered(const InboxItem& item, const TaskActor& actor);
+    // MG-2013: the system rebase of waiting candidates. For every waiting, undecided Patch item whose base is no longer
+    // the head and that has no replacement yet, the same re-check as previewReplacement runs: an unrelated head gives an
+    // Offered replacement that waits for the person; a related one records its reasons and the item stays stale. Repeat
+    // runs find the recorded outcomes and store nothing twice. Decides nothing, approves nothing, calls no provider.
+    // Contract: specs/2013-*/contracts/rebase-waiting.md. Errors: ws.*, cand.*.
+    Result<std::vector<ReplacementPreview>> rebaseWaiting();
 
 private:
+    Result<ReplacementPreview> recheckOnHead(const InboxItem& item);
     ws::UtcTime now() const;
     ws::WorkspaceService* song_;
     SessionService* sessions_;
