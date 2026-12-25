@@ -65,7 +65,7 @@ StructuredRequest request(bool cache) {
 
 std::vector<ClientTool> tools() {
     ClientTool t;
-    t.definition = {"song_summary", "Summary of the song", Json(JsonObject{{"type", Json("object")}}), true};
+    t.definition = {"song_summary", "Summary of the song", Json(JsonObject{{"type", Json("object")}}), false};  // not strict: the record is under test
     t.handler = [](const Json&) { return ToolOutcome{true, "4 bars"}; };
     return {t};
 }
@@ -100,7 +100,7 @@ MG_TEST_MAIN(mg1368_cache_record_check) {
     const Json onJson = auditToJson(on);
     auto back = auditFromJson(onJson);
     check(back.ok() && auditToJson(back.value()) == onJson, "caching-on audit round trip identical");
-    check(onJson["records"].asArray()[0].contains("cache"), "cache written to JSON");
+    check(!onJson["records"].asArray().empty() && onJson["records"].asArray()[0].contains("cache"), "cache written to JSON");
 
     // 0 records with caching off carry the field; the request hash ignores the declared turn when caching is off.
     const SessionAudit off = run(false, claudeCapabilities());

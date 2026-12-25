@@ -54,7 +54,7 @@ std::vector<mg::ai::StructuredRequest> conversation(bool cache) {
     std::vector<mg::ai::StructuredRequest> got;
     Kept p(&got);
     mg::ai::ClientTool t;
-    t.definition = {"song_summary", "Summary of the song", mg::Json(mg::JsonObject{{"type", mg::Json("object")}}), true};
+    t.definition = {"song_summary", "Summary of the song", mg::Json(mg::JsonObject{{"type", mg::Json("object")}}), false};  // not strict: the markers are under test, not the schema
     t.handler = [](const mg::Json&) { return mg::ai::ToolOutcome{true, "8 bars"}; };
     const auto res = mg::ai::runToolLoop(p, request(cache), {t}, mg::ai::ToolLoopOptions{});
     if (!res.ok) qWarning("tool loop failed: %s", res.failure.code.c_str());
