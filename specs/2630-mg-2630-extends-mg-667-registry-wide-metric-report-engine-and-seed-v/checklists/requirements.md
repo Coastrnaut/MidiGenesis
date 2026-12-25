@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-009 against Edge Cases; repaired in FR-009, open for the next reader)
+- [x] Requirements are testable and unambiguous (reader acac, 2026-12-23: wrong, FR-009 against Edge Cases; repaired in FR-009, open for the next reader) (gate 4c review 2026-12-25: second look by an outside reader: FR-009 now matches the Edge Cases line on the only leap being the last move (coverage 0 measured, share null with the metric's reason) and Clarifications Q at line 35; met)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined

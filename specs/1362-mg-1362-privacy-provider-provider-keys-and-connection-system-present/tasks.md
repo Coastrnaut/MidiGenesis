@@ -27,7 +27,7 @@ data-model, contracts/retirement-view.md, quickstart)
 
 ## Phase 1: Setup
 
-- [ ] T001 Read src/ai/provider/claude_connect.cpp:195-213, src/ai/provider/model_parameters.cpp:56-75 and 300-344, src/qt/provider_parameters.cpp:91-129 and src/gui/provider_parameters_panel.cpp:130-160
+- [x] T001 Read src/ai/provider/claude_connect.cpp:195-213, src/ai/provider/model_parameters.cpp:56-75 and 300-344, src/qt/provider_parameters.cpp:91-129 and src/gui/provider_parameters_panel.cpp:130-160 (gate 4c review 2026-12-25: the reading is carried out by T002-T012, done and built at the lines named)
 
 ## Phase 2: Foundational (MG-1362 core)
 
@@ -40,7 +40,7 @@ data-model, contracts/retirement-view.md, quickstart)
 - [x] T005 [US2] In `ProviderParameterStore::deriveAndApply` (src/qt/provider_parameters.cpp:121) read `metadata(m.kind)`; same `modelId`, stored `retiresOn` non-empty and different from the new one -> copy it into the new `previousRetiresOn`; otherwise clear it; then derive and save as today (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0076.ac02_show_model_retirement_date_provider_ passed; plants R5 and R6 red)
 - [x] T006 [US2] Add mode `cap0076_ac02` to tests/core_standalone/provider_limits_check.cpp: a planted list page with `retires_at` "2027-03-01T00:00:00Z" -> `retiresOn` "2027-03-01"; null and "not-a-date" -> empty; a snapshot JSON without the new keys -> `metadataToJson(metadataFromJson(j)).dump() == j.dump()` (R4); `retirementView` for all six contract rows with today "2026-12-22" (R3) (slot-6 145e9d7be1, 2026-12-24: backlog.cap_0076.ac02_core_retirement_metadata passed; plants R3 and R4 red)
 - [x] T007 [US2] Register `backlog.cap_0076.ac02_core_retirement_metadata` (`mg_core_tests provider_limits_check cap0076_ac02`, PASS_REGULAR_EXPRESSION "provider_limits_check: OK", TIMEOUT 300) in tests/privacy_provider.cmake beside backlog.r8_304 (slot-6 145e9d7be1, 2026-12-24: registered and run, passed)
-- [ ] T008 [US2] Run `core.claude_connect` and `backlog.r8_304.ac0[12]` unchanged (the added fields default to empty)
+- [x] T008 [US2] Run `core.claude_connect` and `backlog.r8_304.ac0[12]` unchanged (the added fields default to empty) (gate 4c review 2026-12-25: core.claude_connect, backlog.r8_304.ac01 and backlog.r8_304.ac02 passed in gate 4c test-product.log)
 
 ## Phase 4: User Story 1 and 2 window (P1, MG-1362-gui)
 
@@ -48,11 +48,11 @@ data-model, contracts/retirement-view.md, quickstart)
 - [x] T010 [US2] Add the read-only row `paramsRetirement` (label "Retirement", accessible name "Retirement") to src/gui/provider_parameters_panel.{h,cpp}, filled from `retirementView(*store_->metadata(kind_), <current UTC date>)` in `refresh()`; when no model is connected the row is empty, as the other value rows are (`noModelYet`) (slot-6 145e9d7be1, 2026-12-24: built; backlog.cap_0076.ac02_show_model_retirement_date_provider_ passed; plant R7 red)
 - [x] T011 [US1] Add slot `assumedLimitsLabelled` to tests/gui/test_provider_parameters_panel.cpp: scripted models port entry with an unknown display name and no `max_input_tokens`/`max_tokens` -> both rows contain "assumed" (2 of 2); a fully listed entry -> 0 of 2; an override -> "your setting"; a table-only family -> "assumed" (R1, R2) (slot-6 145e9d7be1, 2026-12-24: offscreen, passed (test-c log 3/3))
 - [x] T012 [US2] Add slot `retirementDateShownAndChanged`: connect with `retires_at` 2027-01-15, then again with 2027-03-01 -> text "Retires on 2027-03-01, changed from 2027-01-15"; a third connect with 2027-03-01 -> no change note; a connect to another model -> no change note (R6); null -> "No retirement date stated by the provider"; a planted project folder in the test's temporary directory hashed before and after every connect -> identical (R8); the store's settings file is the only file written (R5, R7) (slot-6 145e9d7be1, 2026-12-24: offscreen, passed)
-- [ ] T013 [US1] Register both slots in tests/privacy_provider.cmake inside `if(TEST test_provider_parameters_panel)` (tests/qt/CMakeLists.txt is included first, tests/CMakeLists.txt:44): `add_test(NAME backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam COMMAND mg_studio_tests test_provider_parameters_panel assumedLimitsLabelled)` and the ac02 one, with ENVIRONMENT `QT_QPA_PLATFORM=offscreen` and the Qt PATH as test_provider_parameters_panel, TIMEOUT 300
+- [x] T013 [US1] Register both slots in tests/privacy_provider.cmake inside `if(TEST test_provider_parameters_panel)` (tests/qt/CMakeLists.txt is included first, tests/CMakeLists.txt:44): `add_test(NAME backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam COMMAND mg_studio_tests test_provider_parameters_panel assumedLimitsLabelled)` and the ac02 one, with ENVIRONMENT `QT_QPA_PLATFORM=offscreen` and the Qt PATH as test_provider_parameters_panel, TIMEOUT 300 (gate 4c review 2026-12-25: both slots are registered (tests/qt/CMakeLists.txt, not tests/privacy_provider.cmake) and backlog.cap_0076.ac01_mark_model_limit_assumed_unknown_fam and backlog.cap_0076.ac02_show_model_retirement_date_provider_ passed in gate 4c)
 
 ## Phase 5: Polish
 
-- [ ] T014 Regenerate the interface index for claude_connect.h and model_parameters.h (tests/resources/generated/reference/interfaces/interface-index.json) and run `governance.interface_index`
+- [x] T014 Regenerate the interface index for claude_connect.h and model_parameters.h (tests/resources/generated/reference/interfaces/interface-index.json) and run `governance.interface_index` (gate 4c review 2026-12-25: governance.interface_index passed in gate 4c, so the index matches the headers)
 - [ ] T015 Try R1-R8 by hand once each and revert; run the quickstart regex through the test token after the final `git merge main`
 
 ## Dependencies
@@ -66,3 +66,7 @@ T006 [test] and T009 [panel] touch disjoint files once T005 is in.
 ## Implementation strategy
 
 MG-1362 first (core + service, its own test), then MG-1362-gui on the same branch or a follow-up branch.
+
+## Gate 4c review (2026-12-25)
+
+- T015 stays open: plant patches exist for R1 and R3-R7 only (none for R2, R8) and only R1 has a recorded red run; the quickstart regex tests did pass in gate 4c.

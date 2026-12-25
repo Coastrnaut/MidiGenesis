@@ -24,7 +24,7 @@
 
 ## Open count and exit
 
-- [ ] CHK008 Are the run's end state, code, exit number and message for incomplete cells stated? [Clarity, Spec §FR-002, Clarifications Q1]
+- [x] CHK008 Are the run's end state, code, exit number and message for incomplete cells stated? [Clarity, Spec §FR-002, Clarifications Q1] (gate 4c review 2026-12-25: outside reader: FR-002 and Clarifications 2026-12-22/23 state state incomplete, code factory.uncertain, exit 3 and the message; met)
 
 ## No resend
 
