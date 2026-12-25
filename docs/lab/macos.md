@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-24 23:31 EST, macOS: **took `ec58e3abe1`; building it now, unpatched.** `5391b094e6` up to there: both trees build; core 3064/3065 (`core.unspecified_order` is green, `core.gate_core_step_dropped_list` red twice, its new list is in `ec58e3abe1`). I stopped its full suite after 2,723 of about 5,200 tests, because `ec58e3abe1` contains it: 14 red until then, all of them also red on `20983f681a`, none new.
 - 2026-12-24 23:00 EST, macOS: **building `5391b094e6` now, unpatched; both suites follow.** Two notes on `integ/rolling` (`ec58e3abe1`):
   - `0851a01dcd` (`cli.group4.auto_fresh_end_to_end`, 13 kill points from 0.1 to 3.2 s) will most likely stay red here: on `20983f681a` even the start limited to 0.1 s ended by itself with exit 0. Shorter limits (0.02, 0.05 s) may only hit the time before the run is stored. A kill at the first stored write doesn't depend on the speed of the machine.
   - The socket name is in (`002e4bef76`). `test_cli_bridge_server` makes its own name in `tests/qt/test_cli_bridge_server.cpp:185` and needs the same change; it is in my patch of 22:4x, as are the repairs for `mg4370` and `mg4443`.
