@@ -5,6 +5,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/listening_draw.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -1142,15 +1143,10 @@ int suggestBatch(const Options& o) {
     check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const double goal=numeric(o,"require-above",.90,0,1);
     const auto items=readBatch(get(o,"batch"));
-    std::error_code ec;
-    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
-    check(!ec,"Invalid --out");
+    const auto out=pathFromUtf8(get(o,"out"));
     std::vector<std::string> inputs{get(o,"batch")};
     for (const auto& item:items) for (const auto* p:{&item.source,&item.midi}) if (!p->empty()) inputs.push_back(*p);
-    for (const auto& p:inputs) {
-        std::error_code e;
-        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
-    }
+    for (const auto& p:inputs) check(!isSameFile(pathFromUtf8(p),out),"--out would overwrite an input");  // MG-4755
     const auto reader=reviewReader(chart::ChartDocument{})["executable_sha256"].asString();
     Json rows=Json::array();
     int conditional=0,strict=0;
@@ -1300,15 +1296,16 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     check(!holdoutPath(get(o,"out")),"Refused: a holdout path");
     const auto b=readScoreBatch(get(o,"score-batch"));
     const auto d=chart::dialectFromName(b.dialect);
-    std::error_code ec;
-    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
-    check(!ec,"Invalid --out");
+    const auto out=pathFromUtf8(get(o,"out"));
     std::vector<std::string> inputs{get(o,"score-batch"),b.original.source,b.original.midi};
     for (const auto& c:b.candidates) { inputs.push_back(c.source); inputs.push_back(c.midi); }
     for (const auto& p:inputs) {
         if (p.empty()) continue;
-        std::error_code e;
-        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
+        check(!isSameFile(pathFromUtf8(p),out),"--out would overwrite an input");  // MG-4755
+        if (!o.contains("midi-dir")) continue;
+        for (const auto& c:b.candidates)
+            check(!c.midi.empty() || !isSameFile(pathFromUtf8(p),pathFromUtf8(get(o,"midi-dir"))/pathFromUtf8(c.id+".mid")),
+                  "a candidate MIDI in --midi-dir would overwrite an input");
     }
     const auto originalBytes=midi::readFileBytes(b.original.source,262144);
     check(originalBytes.ok(),"Unreadable or oversized original source");

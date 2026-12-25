@@ -124,7 +124,9 @@ for byte.
 ### Commands
 
 The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
-file without asking.
+file without asking. A command refuses an output that is a file it reads, and two outputs that are one file (exit 2, nothing
+written; MG-4755). Only `patch` and `fill` may write over the plan and the project they read. They replace both files
+together: if one cannot be written, both stay as they were (MG-4759).
 
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]

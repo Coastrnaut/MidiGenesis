@@ -6,6 +6,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/arm_envelope.h"
 
@@ -87,15 +88,18 @@ int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, 
     if (sub == "pool") {
         std::vector<Json> envelopes;
         std::string outFile;
+        std::vector<NamedFile> inputs;
         for (std::size_t i = 1; i < args.size(); ++i) {
             if (args[i] == "--out" && i + 1 < args.size()) {
                 outFile = args[++i];
                 continue;
             }
+            inputs.push_back({"an envelope it reads", args[i]});
             auto e = env::readEnvelope(pathFromUtf8(args[i]));
             if (!e.ok()) return refuse(err, e.error().code, args[i] + ": " + e.error().message);
             envelopes.push_back(e.value());
         }
+        if (const auto clash = outputClash({{"--out", outFile}}, inputs); !clash.empty()) return refuse(err, "cli.usage", clash);  // MG-4755
         auto p = env::pool(envelopes);
         if (!p.ok()) return refuse(err, p.error().code, p.error().message);
         const std::string text = p.value().dump(1) + "\n";
