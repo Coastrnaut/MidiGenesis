@@ -2,15 +2,14 @@
 # the shortest time limit, so a time limit killed nothing there; on Windows the gate-4b time points missed the stored
 # write too). A cmake -P script can't learn the id of a program it starts, so a small launcher starts it and writes
 # the id: /bin/sh off Windows, Windows PowerShell (a script written at run time, as tests/evidence/record_scan does) on
-# Windows. The kill is kill -9 off Windows; on Windows the watcher asks the launcher, which holds the program, to end it
-# at once (taskkill takes longer to start than the stored writes of a run last).
+# Windows. The watcher asks the launcher to end the program (kill -9 from the shell, Process.Kill in PowerShell).
 #
 # Use from a test script:
 #   include(kill_at_write.cmake)
 #   kill_at_write(<result var> WATCH <file or folder>... AT <n> WORK <scratch folder> [CWD <folder>] COMMAND <program> <args>...)
 # The program starts only once the watcher has taken its first look. The watcher then compares, in a tight loop, the
-# names, sizes, modification times (microseconds) and, up to 256 KiB, contents of the watched files and of everything below the watched folders;
-# at the <n>-th change it kills the program (kill -9); AT 0 kills it as soon as it has started. <result var> is "killed at change <n>" or "ended by itself
+# names, sizes, modification times (microseconds) and, up to 4 MiB, contents of the watched files and of everything below the watched folders;
+# at the <n>-th change it has the launcher kill the program; AT 0 kills it as soon as it has started. <result var> is "killed at change <n>" or "ended by itself
 # (<changes> changes seen)"; <result var>_EXIT is the program's exit code when it ended by itself (empty when killed)
 # and <result var>_OUT its standard output. A wrong call or a watcher that never sees the program start stops the test
 # (FATAL_ERROR).
@@ -18,25 +17,22 @@
 # Watcher mode (internal): cmake -DMG_KAW_WATCH=<list> -DMG_KAW_AT=<n> -DMG_KAW_DIR=<folder> -P kill_at_write.cmake
 cmake_minimum_required(VERSION 3.25)
 
-# Ends the program with id <pid>; <rc> is 0 when it was still running and is now killed.
-function(_kaw_kill pid rc)
-    if(CMAKE_HOST_WIN32)
-        file(WRITE "${MG_KAW_DIR}/kill" "")
-        set(krc 1)
-        foreach(i RANGE 1 6000)
-            if(EXISTS "${MG_KAW_DIR}/done")
-                break()
-            endif()
-            execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.005)
-        endforeach()
-        if(EXISTS "${MG_KAW_DIR}/killed")
-            file(STRINGS "${MG_KAW_DIR}/killed" k LIMIT_COUNT 1)
-            if(k STREQUAL "yes")
-                set(krc 0)
-            endif()
+# Asks the launcher, which holds the program, to end it at once (a kill program started from here takes longer to start
+# than the stored writes of a run last); <rc> is 0 when the program was still running and is now killed.
+function(_kaw_kill rc)
+    file(WRITE "${MG_KAW_DIR}/kill" "")
+    set(krc 1)
+    foreach(i RANGE 1 6000)
+        if(EXISTS "${MG_KAW_DIR}/done")
+            break()
         endif()
-    else()
-        execute_process(COMMAND kill -9 ${pid} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 0.005)
+    endforeach()
+    if(EXISTS "${MG_KAW_DIR}/killed")
+        file(STRINGS "${MG_KAW_DIR}/killed" k LIMIT_COUNT 1)
+        if(k STREQUAL "yes")
+            set(krc 0)
+        endif()
     endif()
     set(${rc} "${krc}" PARENT_SCOPE)
 endfunction()
@@ -52,22 +48,27 @@ function(_kaw_look out)
             set(entries "${p}")
         endif()
         foreach(e IN LISTS entries)
-            if(EXISTS "${e}")
-                set(size "-")
-                set(hash "-")
-                if(NOT IS_DIRECTORY "${e}")
-                    file(SIZE "${e}" size)
-                    # Small files by content too: Windows updates the time of a file that is still open only later, and
-                    # SQLite's shared-memory index (workspace.sqlite-shm, 32 KiB) changes with every stored transaction.
-                    if(size LESS_EQUAL 262144)
-                        file(SHA1 "${e}" hash)
-                    endif()
-                endif()
-                file(TIMESTAMP "${e}" when "%s%f" UTC)
-                string(APPEND sig "${e}|${size}|${when}|${hash}\n")
-            else()
-                string(APPEND sig "${e}|absent\n")
+            # A file may go away between two steps (SQLite removes its -wal and -shm files when the last connection
+            # closes), and file(SIZE) on a missing file stops the script, so each file is first copied (a failed copy
+            # is not fatal) and the copy is measured. Small files count by content too: Windows updates the time of a
+            # file that is still open only later, and SQLite's shared-memory index changes with every stored transaction.
+            file(TIMESTAMP "${e}" when "%s%f" UTC)
+            if(IS_DIRECTORY "${e}")
+                string(APPEND sig "${e}|dir|${when}\n")
+                continue()
             endif()
+            file(REMOVE "${MG_KAW_DIR}/look.copy")
+            file(COPY_FILE "${e}" "${MG_KAW_DIR}/look.copy" RESULT copied)
+            if(NOT copied EQUAL 0 OR NOT EXISTS "${MG_KAW_DIR}/look.copy")
+                string(APPEND sig "${e}|absent\n")
+                continue()
+            endif()
+            file(SIZE "${MG_KAW_DIR}/look.copy" size)
+            set(hash "-")
+            if(size LESS_EQUAL 4194304)
+                file(SHA1 "${MG_KAW_DIR}/look.copy" hash)
+            endif()
+            string(APPEND sig "${e}|${size}|${when}|${hash}\n")
         endforeach()
     endforeach()
     set(${out} "${sig}" PARENT_SCOPE)
@@ -90,7 +91,7 @@ if(DEFINED MG_KAW_DIR)
     file(STRINGS "${MG_KAW_DIR}/pid" pid LIMIT_COUNT 1)
     set(changes 0)
     if(MG_KAW_AT EQUAL 0)
-        _kaw_kill(${pid} krc)
+        _kaw_kill(krc)
         if(krc EQUAL 0)
             file(WRITE "${MG_KAW_DIR}/result" "killed at start")
         else()
@@ -104,7 +105,7 @@ if(DEFINED MG_KAW_DIR)
             set(last "${now}")
             math(EXPR changes "${changes} + 1")
             if(changes GREATER_EQUAL MG_KAW_AT)
-                _kaw_kill(${pid} krc)
+                _kaw_kill(krc)
                 if(krc EQUAL 0)
                     file(WRITE "${MG_KAW_DIR}/result" "killed at change ${changes}")
                 else()
@@ -192,6 +193,19 @@ done
 p=$!
 echo $p > "$d/pid.tmp"
 mv "$d/pid.tmp" "$d/pid"
+while kill -0 $p 2>/dev/null
+do
+  if [ -e "$d/kill" ]
+  then
+    if kill -9 $p 2>/dev/null
+    then
+      echo yes > "$d/killed"
+    else
+      echo no > "$d/killed"
+    fi
+    break
+  fi
+done
 wait $p
 echo $? > "$d/exit"
 : > "$d/done"]=])
