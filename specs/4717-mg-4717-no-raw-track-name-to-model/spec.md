@@ -68,7 +68,8 @@ privacy.
   carries it, so runs with the old and new text are told apart and never pooled. Research is told before the change lands.
 - Q: Where is the person's policy applied before the cut, given that the request builders and the answer reader do not know
   it? (added by the lead) → A: In the privacy layer, which holds the policy: when names are shared, it recomputes each song
-  track's sent name with the person's policy applied before the cut (and a word-boundary cut), replaces the default-policy sent
+  track's sent name with the person's policy applied before today's cut (only for names that are cut; no word-boundary cut, see
+  FR-011's reviewer note), replaces the default-policy sent
   name with it in the request, as it does for aliases, and maps it back in the answer. The request builders and
   `SentTrackNames` stay policy-free, so the way back from an answer is the same on both sides.
 

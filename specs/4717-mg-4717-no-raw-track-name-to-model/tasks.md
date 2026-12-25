@@ -51,7 +51,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 **Goal**: FR-011, SC-005 (plan Design 7: policy-first safe form, only for cut names; no word-boundary cut).
 **Independent test**: planted 70-byte names through `SongScopedProvider` + `PrivacyFilteredProvider`, outbound bytes captured.
 
-- [ ] T020 [US4] Test first: in tests/core (privacy area, beside the existing sanitizeRequest tests), sharing on: (a) a 70-byte
+- [ ] T020 [US4] Test first: in tests/core/ai/privacy/shared_name_cut_check.cpp (privacy area, beside payload_guard_check; CTest `core.mg4717_shared_name_cut`), sharing on: (a) a 70-byte
   track name with "Rosalind" starting at byte 60, personal terms {"Rosalind"}; (b) a listed secret across byte 64; send a request
   naming the default sent name through `SongScopedProvider` + `PrivacyFilteredProvider` with a capturing provider; assert 0
   fragments (whole words, case-insensitive, that are prefixes of 3+ characters of the term or secret) in the outbound bytes, raw
@@ -75,7 +75,7 @@ Format: `- [ ] Txxx [P?] [Story?] description with file path`
 - [ ] T015 Review every item of checklists/requirements.md and checklists/privacy.md against spec, plan and contract; tick only items met, fix the spec or plan for the rest; report 100% ticked (before /speckit-analyze is re-run)
 - [ ] T016 Tell research (message through the lead) that `repairIssueTextSha256` changes, with the old and new values, before the part joins (FR-008, research.md R4)
 - [ ] T017 Confirm no new person-visible text; if one was added, mark it owner wording in the test and the report (FR-009)
-- [ ] T018 Targeted tests (cycle-time rule 2) through the build and test tokens, per quickstart.md: build `fsd_same_call` and the touched targets; `ctest -R "fsd_same_call"` plus the orchestration and fullsong area tests; and `ctest --preset agent-ninja-product` because tests/ changes
+- [ ] T018 Targeted tests (cycle-time rule 2) through the build and test tokens, per quickstart.md: build `fsd_same_call`, the US4 core test program (T020) and the touched targets; `ctest -R` for the `fsd_same_call` slots (`fullsong.fsd_*`, `fullsong.issue_text_*`, `fullsong.repair_turn_location`, new `fullsong.raw_name_*`) and the US4 core privacy test (`core.mg4717_shared_name_cut`), plus the orchestration, fullsong, ai and privacy area tests; and `ctest --preset agent-ninja-product` because tests/ changes
 - [ ] T019 Write converge.md (/speckit-converge) and commit
 
 ## Dependencies
