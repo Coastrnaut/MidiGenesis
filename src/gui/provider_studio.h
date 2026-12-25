@@ -72,6 +72,8 @@ public:
     // MG-482: the shared provider factory (the main window passes its own; otherwise a default one is used).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
     // MG-4287: adds the open song's cost record to a request (the main window's; a standalone panel has none).
+    // MG-4735: what the window's pages used on a way; the check follows the limits with it and is booked into it.
+    void setSpendCount(std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> f) { spendCount_ = std::move(f); }
     void setSongRecord(std::function<void(qt::ProviderChainOptions&, const std::string& role)> r) { songRecord_ = std::move(r); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
@@ -184,6 +186,10 @@ private:
     qint64 usedTokens_ = 0;
     double usedCost_ = 0;
     int unknownCostAttempts_ = 0;
+    mg::ai::BudgetTotals batchUsed_;  // MG-4735: the part of these that batches used; the window's count does not have it
+    mg::ai::BudgetTotals usedOutsideCount() const;               // what this page booked and the window's count does not have
+    mg::ai::BudgetTotals usedInAll(mg::ai::ProviderKind way) const;  // with the window's count
+    std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> spendCount_;
     mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;

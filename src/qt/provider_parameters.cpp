@@ -188,4 +188,9 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
 
 Result<mg::ai::DerivedParameters> ProviderParameterStore::reset(ProviderKind k) { return applyOverrides(k, {}); }
 
+std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k) {
+    const auto p = ProviderParameterStore(settingsFile).current(k);
+    return p ? std::optional(mg::ai::budgetLimitsFrom(*p)) : std::nullopt;
+}
+
 }  // namespace mg::qt

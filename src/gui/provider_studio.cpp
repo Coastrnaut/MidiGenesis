@@ -556,10 +556,7 @@ ProviderStudio::Batch& ProviderStudio::batch() {
                 const auto consent = currentConsentRequest();
                 c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
                 c.limits = qt::budgetLimitsFor(prefs_);
-                c.spent.requestsSent = usedRequests_;
-                c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
-                c.spent.knownCost = usedCost_;
-                c.spent.unknownCostAttempts = unknownCostAttempts_;
+                c.spent = usedInAll(mg::ai::ProviderKind::Claude);  // MG-4735
                 c.uncached = uncached_;
                 return c;
             },
@@ -594,6 +591,27 @@ QString ProviderStudio::batchStateText() const {
             said << tr("These batch records in the song's folder \"batches\" cannot be read: %1. No batch is offered while they are there.").arg(batch_->damaged.join(", "));
     }
     return said.isEmpty() ? tr("Nothing is sent until you have seen the offer and sent it.") : said.join(QLatin1Char(' '));
+}
+
+mg::ai::BudgetTotals ProviderStudio::usedOutsideCount() const {
+    if (spendCount_) return batchUsed_;
+    mg::ai::BudgetTotals t;
+    t.requestsSent = usedRequests_;
+    t.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
+    t.knownCost = usedCost_;
+    t.unknownCostAttempts = unknownCostAttempts_;
+    return t;
+}
+mg::ai::BudgetTotals ProviderStudio::usedInAll(mg::ai::ProviderKind way) const {
+    mg::ai::BudgetTotals t = usedOutsideCount();
+    if (!spendCount_) return t;
+    const mg::ai::BudgetTotals w = spendCount_(way)->totals();
+    t.requestsSent += w.requestsSent;
+    t.inputTokens += w.inputTokens;
+    t.outputTokens += w.outputTokens;
+    t.knownCost += w.knownCost;
+    t.unknownCostAttempts += w.unknownCostAttempts;
+    return t;
 }
 
 mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->openWorst : mg::ai::BudgetTotals{}; }
@@ -655,6 +673,11 @@ void ProviderStudio::bookBatches() {
     usedTokens_ += t.inputTokens + t.outputTokens;
     usedCost_ += t.knownCost;
     unknownCostAttempts_ += t.unknownCostAttempts;
+    batchUsed_.requestsSent += t.requestsSent;
+    batchUsed_.inputTokens += t.inputTokens;
+    batchUsed_.outputTokens += t.outputTokens;
+    batchUsed_.knownCost += t.knownCost;
+    batchUsed_.unknownCostAttempts += t.unknownCostAttempts;
     const auto uncached = mg::ai::uncachedEquivalentOf(added, qt::priceTableFor(prefs_));
     uncached_.amount += uncached.amount;
     uncached_.notCounted += uncached.notCounted;
@@ -1252,10 +1275,13 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
     // MG-3801: a batch that is not booked yet counts at its worst case.
     const mg::ai::BudgetTotals waiting = openBatchWorst();
-    const int spentRequests = usedRequests_ + waiting.requestsSent;
-    const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
-    const double spentCost = usedCost_ + waiting.knownCost;
-    const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    // MG-4735: with what the window's other pages used; the chain below holds the check in the same count before it is sent.
+    const auto way = m == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const mg::ai::BudgetTotals all = usedInAll(way), outside = usedOutsideCount();
+    const int spentRequests = all.requestsSent + waiting.requestsSent;
+    const qint64 spentTokens = all.inputTokens + all.outputTokens + waiting.inputTokens + waiting.outputTokens;
+    const double spentCost = all.knownCost + waiting.knownCost;
+    const mg::ai::BudgetLimits lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));
     // MG-4379: a lost limit stops a paid check before anything is shown or built. The budget layer refuses it once more.
     if (!lim.unconfirmed.empty() && !qt::endpointIsLoopback(m == Mode::Claude ? ps.claudeEndpoint : ps.localEndpoint)) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitsUnconfirmedText(lim.unconfirmed))));
@@ -1279,9 +1305,10 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
     call.unconfirmed = lim.unconfirmed;  // MG-4379
     if (!approvedOver) {
-        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
-        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;
-        call.maxCost = lim.maxCost > 0 ? lim.maxCost - spentCost : 0;
+        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - outside.requestsSent - waiting.requestsSent : 0;
+        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - outside.inputTokens - outside.outputTokens - waiting.inputTokens -
+                                                           waiting.outputTokens : 0;
+        call.maxCost = lim.maxCost > 0 ? lim.maxCost - outside.knownCost - waiting.knownCost : 0;
     }
 
     auto policy = qt::defaultPrivacyPolicy();
@@ -1334,6 +1361,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         o.payloadApproval = approval;
     }
     if (songRecord_) songRecord_(o, "status_check");  // MG-4287: entered before it is sent
+    if (spendCount_) o.spendCount = spendCount_(way);
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));

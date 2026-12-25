@@ -239,14 +239,15 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     // MG-4735: read here for every caller, so that none can leave the limits of the parameters page (MG-588) out.
-    const auto params = qt::ProviderParameterStore(settingsPath()).current(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
-    o.budget = qt::studioChainLimits(prefs, params ? std::optional(mg::ai::budgetLimitsFrom(*params)) : std::nullopt);
+    o.budget = qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible));
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);
 }
 
 void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
+    // MG-4735: the song's record cannot hold the limits: there may be no song, and another song has another record.
+    o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
     if (auto open = doc_->workerStoreFactory()) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
@@ -652,8 +653,6 @@ void MainWindow::build() {
             o.consentRequest = a.request;
         }
         applySpendSafety(o, "composer_session");  // MG-833: the person's limits and prices; spend recorded in the song
-        // MG-4287, MG-4735: the limits count every run since the window opened, resumed ones too, and the AI song flow with them.
-        o.spendCount = spendCount(o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible);
         auto chain = providerFactory_->build(std::move(o));
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);
@@ -672,6 +671,7 @@ void MainWindow::build() {
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
+    providerStudio_->setSpendCount([this](ai::ProviderKind way) { return spendCount(way); });  // MG-4735
     providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
@@ -2161,13 +2161,13 @@ namespace {
 // What applySpendSafety prepared on the window's thread, for the chain that the job builds.
 void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions& prepared) {
     o.budget = prepared.budget;
-    o.budgetSession = prepared.budgetSession;
+    o.spendCount = prepared.spendCount;
     o.persistentBudget = prepared.persistentBudget;
     o.prices = prepared.prices;
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
 }
 
-// One plan at a time per way, so that two jobs never pass on the same rest of a limit. False: cancelled while waiting.
+// One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.
 bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
     while (!turn.try_lock_for(std::chrono::milliseconds(50)))
         if (ctx.cancel->load()) return false;
@@ -2175,17 +2175,17 @@ bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx
 }
 
 // A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
-// `before` is the number of attempts of earlier plans in `used`. Every other note stays as it is.
-void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before, const std::string& lostLimits) {
+// Every other note stays as it is.
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const std::string& lostLimits) {
     const auto& all = used.attempts();
-    if (rep.usedProvider || all.size() <= before) return;
+    if (rep.usedProvider || all.empty()) return;
     const std::string code = all.back().failureCode;
     if (code == ai::kLimitsUnconfirmedCode) {  // MG-4379: names the lost limits and the way to confirm them
         rep.note = "provider request stopped (" + code + "): " + ai::limitsUnconfirmedText(lostLimits) + "; algorithmic fallback";
         return;
     }
     if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
-    const auto sent = std::count_if(all.begin() + static_cast<std::ptrdiff_t>(before), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
+    const auto sent = std::count_if(all.begin(), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
     std::string why;
     if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
     else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
@@ -2249,14 +2249,13 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     qt::ProviderChainOptions pricing;
     pricing.claude = *cfg;
     applySpendSafety(pricing, "generate_compose");  // MG-4280
-    pricing.budgetSession = composeClaudeSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
-        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
@@ -2272,13 +2271,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
-        const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         ai::StructuredOptions planOptions;
         planOptions.content = content;
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
-        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
-        pricing.budgetSession->used = provider.budgetLedger();
+        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);
@@ -2339,27 +2336,24 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
     applySpendSafety(pricing, "generate_compose");  // MG-4280
-    pricing.budgetSession = composeLocalSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
         takeSpendSafety(o, pricing);
-        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
-        const std::size_t before = provider.budgetLedger().attempts().size();
         provider.stateContent(content);
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
-        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
-        pricing.budgetSession->used = provider.budgetLedger();
+        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);

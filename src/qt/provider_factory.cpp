@@ -437,7 +437,6 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
-        if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
         if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).

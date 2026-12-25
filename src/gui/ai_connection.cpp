@@ -340,9 +340,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         }
     }
     // MG-833 (RP-178 F5-04/F5-05): the person's limits and prices, and every request recorded in the song's provider ledger
-    // before it is sent. MG-4735: the song pages count together with the Composer session; the AI verbs keep a count of their own.
+    // before it is sent.
     w->applySpendSafety(o, "ai_song_flow");
-    if (!verb) o.spendCount = w->spendCount(r.kind);
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);

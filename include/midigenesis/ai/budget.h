@@ -293,13 +293,6 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
 // The first failing code in order share (kPlanOverShareCode), steps, wait; the message names every failing check.
 Status planPrecheckGate(const PlanPrecheck& p);
 
-// MG-4280: what a run of providers used so far, so that limits hold over all of them. The holder of `turn` starts its
-// provider from `used`, sends, and stores the provider's ledger back; nobody reads or writes `used` without `turn`.
-struct BudgetSession {
-    std::timed_mutex turn;
-    BudgetLedger used;
-};
-
 // MG-4354, MG-4735: what was used on one way since the window opened. Several providers may book into it, also at the same time:
 // each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
 class SpendCount {

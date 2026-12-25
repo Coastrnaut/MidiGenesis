@@ -158,7 +158,8 @@ public:
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
-    // MG-4735: what the AI song flow and the Composer session used together since this window opened, per way. Never reset.
+    // MG-4735: what all pages of this window used together since it opened, per way. Every request is held in it before it is
+    // sent. Never reset.
     const std::shared_ptr<mg::ai::SpendCount>& spendCount(mg::ai::ProviderKind way) const {
         return way == mg::ai::ProviderKind::Claude ? claudeSpend_ : localSpend_;
     }
@@ -588,14 +589,13 @@ private:
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> providerRequests_ = std::make_shared<std::atomic<int>>(0);
-    // MG-4280: what Generate > Compose used since this window opened, per way. The limits count it; it is never reset.
-    std::shared_ptr<mg::ai::BudgetSession> composeClaudeSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    std::shared_ptr<mg::ai::BudgetSession> composeLocalSpend_ = std::make_shared<mg::ai::BudgetSession>();
-    // MG-4287, MG-4735: the same for the Composer session, over all its runs, together with the AI song flow (spendCount()).
+    // MG-4280: Generate > Compose asks for one plan at a time per way; a second job waits for its turn.
+    std::shared_ptr<std::timed_mutex> composeClaudeTurn_ = std::make_shared<std::timed_mutex>();
+    std::shared_ptr<std::timed_mutex> composeLocalTurn_ = std::make_shared<std::timed_mutex>();
     std::shared_ptr<mg::ai::SpendCount> claudeSpend_ = std::make_shared<mg::ai::SpendCount>();
     std::shared_ptr<mg::ai::SpendCount> localSpend_ = std::make_shared<mg::ai::SpendCount>();
-    // MG-4287: the part of applySpendSafety that enters a request in the open song's cost record (nothing without a song
-    // workspace); alone for the panels that count their limits themselves.
+    // MG-4287: the part of applySpendSafety that books a request: in the window's count (MG-4735) and in the open song's cost
+    // record (nothing without a song workspace). Alone for the panels that read the limits themselves.
     void enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     void indexInLibrary(const QString& path, const QString& status);
     // MG-397: startComposeJob for a provider-backed job; the id is tracked for the header's provider job count.
