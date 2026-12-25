@@ -155,6 +155,60 @@ inline bool overlapsDir(const std::filesystem::path& a, const std::filesystem::p
     return isInsideDir(a, b, rule) || isInsideDir(b, a, rule);
 }
 
+// MG-4721 (FR-002, J4721b N1): folder identity as the file system reports it (fs::equivalent), so another path to the
+// same folder (a UNC or admin-share path, a mapped or subst drive, a bind mount) counts as the same folder. A pair the
+// file system gives no answer for is skipped (the path-part check of overlapsDir still applies). Never throws.
+namespace detail {
+inline bool sameFolderId(const std::filesystem::path& a, const std::filesystem::path& b) {
+    std::error_code ec;
+    const bool same = std::filesystem::equivalent(a, b, ec);
+    return !ec && same;
+}
+
+inline std::filesystem::path absoluteNormal(const std::filesystem::path& p) {
+    std::error_code ec;
+    const std::filesystem::path abs = std::filesystem::absolute(p, ec);
+    return ec ? std::filesystem::path{} : abs.lexically_normal();
+}
+
+// `t` exists and is `dir` or a folder above it.
+inline bool identityHolds(const std::filesystem::path& t, const std::filesystem::path& dir) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path x = absoluteNormal(t);
+    fs::path d = absoluteNormal(dir);
+    if (x.empty() || d.empty() || !fs::exists(x, ec) || !fs::exists(d, ec)) return false;
+    while (true) {
+        if (sameFolderId(x, d)) return true;
+        const fs::path up = d.parent_path();
+        if (up.empty() || up == d) return false;
+        d = up;
+    }
+}
+
+// `t` (or, when it does not exist, its nearest existing folder) or a folder above it is `dir`: `t` lies inside `dir`.
+inline bool identityInside(const std::filesystem::path& t, const std::filesystem::path& dir) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path x = absoluteNormal(t);
+    const fs::path d = absoluteNormal(dir);
+    if (x.empty() || d.empty() || !fs::exists(d, ec)) return false;
+    while (true) {
+        if (fs::exists(x, ec) && sameFolderId(x, d)) return true;
+        const fs::path up = x.parent_path();
+        if (up.empty() || up == x) return false;
+        x = up;
+    }
+}
+}  // namespace detail
+
+// True when `t` and `dir` are one folder, `t` holds `dir`, or `t` lies inside `dir`, by folder identity: `t` (when it
+// exists) is compared with `dir` and every folder above it, and `t` (or its nearest existing folder) and every folder
+// above it with `dir`. A missing `t` beside `dir` holds nothing.
+inline bool holdsByIdentity(const std::filesystem::path& t, const std::filesystem::path& dir) {
+    return detail::identityHolds(t, dir) || detail::identityInside(t, dir);
+}
+
 // MG-1387: true when both names mean one file; every check that an output is not its own input uses this. Two existing
 // files: the file system's identity decides (hard and symbolic links are followed). Exactly one exists: only the same
 // full name counts, because another spelling of it would exist too. Neither exists: the full names are compared by

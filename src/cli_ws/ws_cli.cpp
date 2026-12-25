@@ -688,6 +688,22 @@ bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsid
 // MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
 bool holdsDir(const fs::path& target, const fs::path& dir) { return mg::overlapsDir(target, dir) && !insideDir(target, dir); }
 
+// MG-4721 (FR-002, J4721b N1): the same two relations by folder identity, so a second path to the workspace, to a folder
+// above it or to a folder inside it (a UNC or admin-share path, a mapped drive, a bind mount) is refused too.
+bool insideById(const fs::path& target, const fs::path& dir) { return mg::detail::identityInside(target, dir); }
+bool holdsById(const fs::path& target, const fs::path& dir) { return mg::detail::identityHolds(target, dir); }
+
+// MG-4721 (FR-002, R7): the album target made absolute and normal, without a trailing separator, so every name derived
+// from it sits beside it. Empty for the root of a drive (it names no folder).
+fs::path albumTarget(const std::string& out) {
+    std::error_code ec;
+    fs::path p = fs::absolute(pathFromUtf8(out), ec);
+    if (ec) p = pathFromUtf8(out);
+    p = p.lexically_normal();
+    while (p.has_relative_path() && p.filename().empty()) p = p.parent_path();
+    return p.has_relative_path() ? p : fs::path{};
+}
+
 // MG-4721 FR-012: a symbolic link or (Windows) a junction, never followed (the platform seam decides).
 bool isLinkOrJunction(const fs::path& p) {
     std::error_code ec;
@@ -778,7 +794,10 @@ int cmdExport(Ctx& c, const Args& a) {
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
-    if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+    if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
+        return refuse(c, {"ws.cli.inside_workspace",
+                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
         return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
@@ -1427,7 +1446,10 @@ int cmdCandidateExport(Ctx& c, const Args& a) {
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
-    if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+    if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
+        return refuse(c, {"ws.cli.inside_workspace",
+                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
         return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
@@ -2026,11 +2048,13 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         return albumUsage(c.err);
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
-        const fs::path target = pathFromUtf8(a.get("out"));
+        const fs::path target = albumTarget(a.get("out"));
         std::error_code ec;
-        if (insideDir(target, pathFromUtf8(dir)))
+        if (target.empty())  // MG-4721 FR-002 (owner wording)
+            return refuse(c, {"ws.cli.usage", "the target must name a folder, not the root of a drive; nothing was changed"}, kExitUsage);
+        if (insideDir(target, pathFromUtf8(dir)) || insideById(target, pathFromUtf8(dir)))
             return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
-        if (holdsDir(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
+        if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
             return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
                                                          "exports, so choose a folder outside it. Nothing was changed"});
         if (fs::exists(target, ec) && !a.has("overwrite"))
@@ -2288,7 +2312,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (!inputs.ok()) return refuse(c, inputs.error());
     auto bundle = album::exportBundle(al, current->token(), inputs.value(), report);
     if (!bundle.ok()) return refuse(c, bundle.error());
-    const fs::path target = fs::absolute(pathFromUtf8(a.get("out")));
+    const fs::path target = albumTarget(a.get("out"));  // MG-4721: normalized and checked above
     // Write a temporary sibling folder, then move it into place: the target never holds a partial album. MG-4721: only
     // folders this run created under fresh names (<T>.mgtmp-<16 hex>, <T>.mgold-<16 hex>) are ever removed; a folder that
     // existed before the run (an older .mgold or .mgtmpN included) is never removed or renamed, and the old target is put
@@ -2341,7 +2365,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     std::string oldKept;  // MG-4721 FR-005: a set-aside copy that could not be removed is named, never hidden
     if (!old.empty()) {
-        if (looksRemovable(old)) removeTree(old);  // else kept whole (SC-005): a partial removal would lose part of it
+        // FR-003 re-check (both ways, folder identity) and the best-effort pre-check: otherwise kept whole and named.
+        if (!mg::holdsByIdentity(old, pathFromUtf8(dir)) && looksRemovable(old)) removeTree(old);
         std::error_code probe;
         if (fs::symlink_status(old, probe).type() != fs::file_type::not_found) oldKept = pathToUtf8(old);
     }
