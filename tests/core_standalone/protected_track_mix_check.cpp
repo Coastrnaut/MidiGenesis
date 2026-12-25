@@ -4,9 +4,13 @@
 // on an unlocked track are stored. A step that unlocks and mutes at once, and an agent's mute, are refused too.
 // What this check does NOT claim: the person's own interactive studio step (ListeningAids::Allowed, MG-3938) may mute,
 // solo or group a locked track; that passed rule is shown once below, so the boundary is visible.
+// Planted faults (MG-3351 T005, test-only, read from the MG_PLANT environment variable; each must make this check exit
+// non-zero): mute_on_unlocked, program_on_unlocked, volume_on_unlocked (the change meant for the locked Lead is made on
+// the unlocked Bass, as if the lock were not checked) and nothing_stored_skipped (a version is stored after the refusal).
 // Links only mg_core; the store is in memory.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <optional>
 #include <string>
@@ -125,12 +129,23 @@ MG_TEST_MAIN(protected_track_mix_check) {
         Edit (*edit)(int);
     } changes[] = {{"mute", mute}, {"solo", solo}, {"program", program}, {"volume_added", volumeAdded}, {"volume_changed", volumeChanged}};
     // ---- US1: the five changes on the locked Lead are refused; on the unlocked Bass they are stored (SC-001) ----
+    const char* plantEnv = std::getenv("MG_PLANT");
+    const std::string plant = plantEnv ? plantEnv : "";
+    if (!plant.empty() && plant != "mute_on_unlocked" && plant != "program_on_unlocked" && plant != "volume_on_unlocked" &&
+        plant != "nothing_stored_skipped")
+        check(false, "unknown MG_PLANT mode " + plant);
+    if (!plant.empty()) std::printf("planted fault: %s\n", plant.c_str());
     int refusedCount = 0, storedCount = 0;
     for (const auto& ch : changes) {
         World w;
         check(w.ok, std::string(ch.name) + ": song with a locked Lead");
         const std::string before = w.stored();
-        if (refused(w, before, w.request(ch.edit(0), ws::ChangeKind::ManualEdit, person), "ws.service.locked", "Lead")) ++refusedCount;
+        const std::string name = ch.name;
+        const bool onUnlocked = (plant == "mute_on_unlocked" && name == "mute") || (plant == "program_on_unlocked" && name == "program") ||
+                                (plant == "volume_on_unlocked" && name.rfind("volume", 0) == 0);
+        const auto asked = w.request(ch.edit(onUnlocked ? 1 : 0), ws::ChangeKind::ManualEdit, person);
+        if (plant == "nothing_stored_skipped") (void)w.request(mute(1), ws::ChangeKind::ManualEdit, person);
+        if (refused(w, before, asked, "ws.service.locked", "Lead")) ++refusedCount;
         else std::printf("FAIL %s on the locked Lead was not refused\n", ch.name);
         const std::size_t n = w.versions();
         const auto okBass = w.request(ch.edit(1), ws::ChangeKind::ManualEdit, person);
