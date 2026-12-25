@@ -6,9 +6,10 @@
 |---|---|
 | booked | the ledger of ended attempts: requests sent, tokens, known cost, attempts of unknown cost |
 | reserved | the sum of what is held for requests on their way: requests, tokens, worst-case cost, unknown costs |
-| batches | what the Provider studio's batches used, and the estimate of those that are open |
+| batches used | what the Provider studio's batches used |
+| batches open | the estimate of the batches that are held or still open |
 
-`totals()` is the sum of the three.
+`totals()` is the sum of the four.
 
 ## States of one attempt
 
@@ -26,7 +27,17 @@ Rules: never negative; a lock is not held while a request is on its way or a per
 ## Limits
 
 `BudgetLimits` also carries, for requests, tokens and cost, the page where the holding limit is set. Empty for limits that come from no page.
+`unconfirmed` names limits that are stored and cannot be read; every paid request is then refused.
 
 ## A role's outcome
 
-`limitText`: the sentence of the limit that stopped the role's request; empty otherwise. Not written to a record.
+`limitText`: the sentence of the limit that stopped the role's request; empty otherwise.
+
+## The stored composer session (additions)
+
+| Field | Meaning | When absent |
+|---|---|---|
+| `offline_roles` | a list of `role` and `reason` (the limit's sentence), at most as many as a session has tasks | no role went offline because of a limit |
+| `offline_by_limit` in a proposal | true: a role made this change offline because of a limit | false |
+
+A record written before this feature reads as before, and one without offline roles is written byte for byte as before.

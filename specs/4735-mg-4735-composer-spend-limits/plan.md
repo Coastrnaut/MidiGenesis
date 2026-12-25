@@ -12,6 +12,7 @@ it sends, hands the window's count to the provider chain (FR-002, FR-008). `Main
 The budget layer looks at the count and holds the request's estimate in one locked step, and books the real use after the answer
 (FR-003..FR-005). Batches are not sent through that layer: the Provider studio holds a batch in the same count before it sends it.
 `ai::limitReachedText` makes the one sentence of a refusal (FR-006), and the composer session's text names the roles that went on offline (FR-011).
+The session's record keeps those roles and marks the changes they made, so that a restart does not lose it.
 `SpendCount` is the class of the unmerged MG-4354 branch, taken with the same names.
 
 ## Technical Context
@@ -21,7 +22,7 @@ The budget layer looks at the count and holds the request's estimate in one lock
 **Primary Dependencies**: the budget layer (MG-176, `src/ai/keys/budget.cpp`), the provider factory (MG-482), the studio's spend safety (MG-833),
 the parameter store (MG-588)
 
-**Storage**: none new. The count lives in the window; the song's cost record is unchanged
+**Storage**: two optional fields in the stored composer session (data-model.md); a session without them reads as before. The count lives in the window; the song's cost record is unchanged
 
 **Testing**: CTest; a Qt-free check of the count with threads; Qt Test offscreen in the studio window with a stand-in for Claude
 
@@ -69,9 +70,12 @@ src/qt/studioprefs.cpp           studioChainLimits also says which page set the 
 src/orchestration/roles/role.cpp, src/orchestration/coordinator.cpp   the limit's text in the role's reason and outcome
 src/gui/mainwindow.h, .cpp       spendCount(kind), enterInSongRecord, applySpendSafety, Generate > Compose
 src/gui/ai_connection.cpp, src/gui/ai_song_flow.cpp   the flow, the AI actions and the AI verbs
-src/gui/composer_session.cpp     the sentence about roles that went on offline
+src/gui/composer_session.h, .cpp   the sentence about roles that went on offline, also after a restart and Cancel; the mark in a change's row
+include/midigenesis/workspace/session_record.h, src/workspace/session_record.cpp   the offline roles and the mark
+src/qt/consent.cpp               the same sentence for the Models panel's request limit
+src/gui/provider_parameters_panel.cpp   what the limits count, beside them
 src/gui/panels.h, .cpp           Test connection
-src/gui/provider_studio.h, .cpp  status check and batches
+src/gui/provider_studio.h, .cpp  status check and batches; what all pages used; what the limits count
 src/ai/provider/batch_route.cpp    the refusal of a batch offer
 tests/core_standalone/shared_spend_count_check.cpp, tests/privacy_provider.cmake
 tests/gui/test_mg4735_one_count.cpp, tests/qt/CMakeLists.txt

@@ -772,7 +772,7 @@ void TestMg4735OneCount::modelsPanelLimitTold() {
 
 // The parameters page is stored and cannot be read: that is not "no limit".
 void TestMg4735OneCount::parametersPageUnreadable() {
-    for (const char* line : {"providerParameters/claude/metadata", "providerParameters/claude/overrides"}) {
+    for (const char* line : {"providers/parameters/claude/metadata", "providers/parameters/claude/overrides"}) {
         StudioWindow s;
         Start how;
         how.paidAddress = true;  // the MOCK answers; no request goes out

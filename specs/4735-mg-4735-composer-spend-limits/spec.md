@@ -24,7 +24,8 @@ only, and nearly every page has a count of its own.
 | Status check and batches of the Provider studio | Provider studio | one of their own |
 
 With a limit of N requests, a person who uses all of them can be charged for N on each page. With no limit in the Provider studio and N on
-the parameters page, four of these pages do not stop at N at all.
+the parameters page, four of these pages do not stop at a token limit N at all. A request limit typed there is also copied to the Models panel,
+which stops each connection at N, so it holds for each connection but not for all of them together.
 
 ## Clarifications
 
@@ -36,13 +37,19 @@ the parameters page, four of these pages do not stop at N at all.
   which starts when it opens (MG-4354, lead, 2026-12-23: "the count stays per window"). A count that outlives the program would need a word
   and a reset for the person, and is a new feature. Reversible; reported to the lead.
 - Q: What happens when a request on its way holds the rest of the limit while another page wants to send? → A: The second request is
-  refused and nothing is sent; it does not wait, and the message says that a request on its way is counted (FR-006). One exception stays as
-  it was: a second plan of Generate > Compose waits for the first plan of the same way.
+  refused and nothing is sent; it does not wait, and the message says that a request on its way is counted (FR-006). Two pieces of work of the
+  same page still take turns, as before: two plans of Generate > Compose, and the flow with its own AI actions.
 - Q: What does a local model do? → A: The same rule with its own count. The parameters page sets no request or token limit for it by itself,
   so nothing changes until the person sets one (FR-001, FR-002).
 - Q: What becomes of the work whose request a limit refuses? → A: Ruling 282 (lead, reversible): a role of a composer run may go on offline, but
   this is announced: the log names the role and the limit, and before the person approves anything the result says how many roles were done offline and
   why. Nothing is asked again by itself (FR-011).
+- Q: Does that announcement last until the person approves? → A: Yes. It is stored with the session, each change made offline is marked in its
+  own row, and it is shown after a restart and after Cancel (outside judgement J4735b, FR-011).
+- Q: How does the person know that the count starts with the window? → A: Both pages that hold a limit say "since this window opened", and so does the
+  refusal. They also say that Claude Code is not counted (J4735b, FR-012).
+- Q: What holds when the parameters page is stored but cannot be read? → A: Paid requests are refused with the reason. It is never taken for "no
+  limit" (J4735b, FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -131,27 +138,40 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 1. **Given** a limit that refuses requests of a run, **When** the run ends, **Then** the session's text says how many roles were done offline,
    which ones and why, and that nothing is asked again; the log names each role with its limit.
 2. **Given** the same run without a limit, **When** it ends, **Then** no such sentence appears.
+3. **Given** a run that a limit stopped and changes that wait for approval, **When** the program is closed and opened again, **Then** the session's text
+   still says it, and the same changes are marked as made offline in their rows.
+4. **Given** the same run, **When** the person presses Cancel while nothing runs, **Then** the sentence and the marks are still there.
+5. **Given** the request limit of the Models panel stops the run, **When** it ends, **Then** the same sentence appears and names the Models panel.
 
 ### Edge Cases
 
-- The program is closed and opened again: a new window starts a new count. The song's cost record still shows both periods.
+- The program is closed and opened again: a new window starts a new count. The song's cost record still shows both periods, and the "Cost and tokens" panel
+  shows it. A batch that is still open is kept with the song: when the song opens, the batch counts at its estimate in the new window too, because
+  its results are booked there.
+- The Provider studio's settings or the parameters page cannot be read: paid requests are refused with the reason until the person confirms the limits or connects again.
+- A key file holds several accounts and the first key is rejected (HTTP status 401 or 403): the same request goes out with the next key, as
+  before. It counts once. A rejected key is normally not billed.
+- A model on this computer fails and the person accepts the offer to send the one request to Claude: it counts for Claude.
 - Two windows: each has its own count and its own N. This is as before and is told in the guide.
 - The person changes a limit, a price, the account, the model or the song between two requests, or a connection is built anew: the count goes on.
 - The person changes from Claude to a model on this computer, or back: each way keeps its own count. With a paid local-compatible server, a
   person can therefore use the limit once on each way; as before, and told in the guide.
-- A composer run that is going keeps the limits it started with, from both pages. A changed limit holds from the next run.
+- A composer run that is going keeps the limits it started with, from both pages. A changed limit holds from the next run; both pages say so.
 - A run is cancelled while its request is on its way: the request counts.
 - A request does not leave the computer (refused, or it failed before sending): it does not count, and what was held for it is free again.
 - A request was sent and the connection broke, so that nobody knows what became of it: it counts at the estimate made before sending.
 - The provider answers with an error (HTTP status 400 or higher) and reports no use: it counts as one request without tokens and cost.
 - The answer is good but reports no use: it counts at the estimate made before sending.
-- A cost limit is set and the model has no price: the request is refused; the message says that the limit cannot be checked.
+- A billable model has no price: the request is refused with or without a cost limit, unless the person allowed sending without a price; the message asks
+  for the price. When it is allowed and a cost limit is set, the message says that the limit cannot be checked. A stand-in and a local model are not billable.
 - A cost limit is set and an earlier request had no price: every later request is refused until the window is closed, also when the person
   entered a price since. Before this feature, entering a price started the flow's count anew. The message names the way out: remove the cost
-  limit, or open the studio again.
+  limit, or open the studio again. When the request without a price is an open batch, opening again does not help; the message then says to get its results.
 - The currency of the prices is changed: amounts before and after are added as numbers; nothing is converted. As before within one page.
 - No limit is set anywhere: every page sends as before.
-- A batch is open: it counts at its estimate until its results are booked, for every page of the window.
+- A batch is open: it counts once, at its estimate, until its results are booked, for every page of the window. A refusal then says "with a batch that is
+  still open". A batch with exactly enough room is sent.
+- Several roles went offline for different reasons: the session's text gives the first reason and points to the log, which has each.
 - An open answer to a request that was sent before the interruption: the person decides about it as before; nothing is sent again by itself.
 - Claude Code (the subscription way) has its own usage guard, is not paid per request, and stays outside the count.
 
@@ -166,22 +186,28 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
   the batches. Only Claude Code is left out, because it has its own usage guard and no price per request.
 - **FR-003**: Before a request is sent, one request, the upper estimate of its input, its maximum output and the cost of both at the
   person's prices MUST be held in that count, in one step with the look at the limit; after the answer the real use MUST replace it. For a
-  batch the same holds for all its requests together.
+  batch the same holds for all its requests together, and one place decides whether it fits.
 - **FR-004**: The count MUST go on when a run ends, is cancelled or is resumed, and when a limit, a price, the account, the model or the song
-  changes. It MUST start anew only with a new window.
+  changes. It MUST start anew only with a new window. The one
+  exception is a batch that is still open: it counts in each window that opens its song, until its results are booked.
 - **FR-005**: A request that did not leave the computer MUST NOT be counted, and what was held for it MUST be free again. A request whose
   fate is unknown MUST keep what was held.
 - **FR-006**: A refused request MUST send nothing. Every page MUST show the same sentence, with the kind of limit, its value, what is used, that
   nothing was sent and where the limit is set. When a request on its way is part of what is used, the sentence MUST say so. It MUST
   fit in one line of the session's log (300 bytes) together with the role's code.
-- **FR-007**: No request is sent again by itself, no other provider takes over, and an unknown limit stays a refusal (MG-4379).
+- **FR-007**: No request is sent again by itself, no other provider takes over, and a limit that is stored but cannot be read is a refusal with its
+  reason, on both pages (MG-4379). The one exception is the next key of the person's key file after HTTP status 401 or 403.
 - **FR-008**: A page MUST get both pages' limits and the window's count from one place, without asking for them, so that no page that enters its
   requests in the song's cost record can leave them out.
 - **FR-009**: Every request MUST still be entered in the open song's cost record before it is sent (MG-833, MG-4287).
 - **FR-010**: The acceptance tests MUST use the studio's own connections with a stand-in provider and MUST fail when the pages
   take their limits and their counts as they do today (planted fault). At least one goes through the window's button and reads the text shown.
 - **FR-011**: When a limit refuses a role's request in a composer run, the role MAY go on offline. The log MUST name the role and the limit, and
-  the session's text MUST say before any approval how many roles were done offline, which and why. Nothing is asked again by itself.
+  the session's text MUST say before any approval how many roles were done offline, which and why. This MUST be stored with the session and be
+  shown after a restart and after Cancel, and each change made offline MUST be marked in its row. The request limit of the Models panel is
+  included. Nothing is asked again by itself.
+- **FR-012**: Both pages that hold a limit MUST say that it counts what all pages used since this window opened, and that Claude Code is not counted. The Provider
+  studio MUST show what all pages used, and the batch offer MUST take it off what is left.
 
 ### Key Entities
 
@@ -194,21 +220,23 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 
 ### Measurable Outcomes
 
-- **SC-001**: With a limit of N, all pages of a window send N requests in all: 0 more, in each order and after a resume.
+- **SC-001**: With a limit of N, all pages of a window send N requests in all: 0 more, in each order and after a resume. The next key of a key file (FR-007) is not
+  a second request.
 - **SC-002**: With simultaneous sends from the flow and the composer session, 0 requests beyond N in 20 repetitions; and 0 for each other
   page held on its way together with one of the two.
 - **SC-003**: With a cost limit, no request is sent when what is booked and held plus the estimate made before sending is above the limit. The
   real cost can be higher only by what the provider charges above that estimate.
 - **SC-004**: With the fault planted, each of the acceptance groups fails: resume, parameters-page limit, ordinary run, at the same
-  time, cost, and each other page.
+  time, cost, and each other page, the sentence, and the offline roles.
 - **SC-005**: On every page the refusal shows the kind of limit, its value, what is used, "nothing was sent" and the place of the limit.
+- **SC-006**: A batch with exactly enough room is sent and one with one unit too little is not, also while another batch is open.
 
 ## Assumptions
 
 - "Session" in "Requests per session" means the time since the window was opened, as MG-4280, MG-4287 and MG-4354 decided.
 - People who never set a limit notice this: for a connected Claude model the parameters page sets 50 requests and 2,000,000 tokens by itself.
   These now hold for all pages together, the composer session included. The guide says so.
-- The request limit of the Models panel is checked by the consent for each connection, as before; MG-4354 changes that.
+- The request limit of the Models panel is checked for each connection, as before, and its refusal has the same sentence; MG-4354 makes it a limit of the window.
 - The cost journal of the AI verbs, which never starts anew, stays as an additional limit of that page.
 - Existing tests with a stand-in provider and no real one are the evidence; no real request is made.
 
@@ -217,7 +245,11 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 | MG-4354 has | Decision |
 |---|---|
 | a count for each song page (`counts_` of the AI connection) | goes; the window's count stays the only one |
-| a session budget of its own for composer runs | goes, for the same reason |
+| the line that gives each song page its count right after `applySpendSafety` in the AI connection | goes; if it survives the merge, the separate counts are back, and the tests `backlog.mg_4735.*` turn red |
+| budget sessions of its own for composer runs, Generate > Compose and Test connection | go, for the same reason |
+| a total of its own in the Provider studio | goes; the studio reads the window's count |
+| the Models panel's request limit as part of the limits that are read again | comes in; the sentence must then name the Models panel as the place when that limit is the smallest |
+| the status check's own reduced limits beside the limits that are read again | the limits that are read again hold; the status check passes none of its own |
 | limits that are read again while work runs | stay, and then also stop a composer run that is going; the edge case about a going run changes with it |
 | its own codes for a cost that cannot be checked, and its own sentences | the codes come in; the sentence of FR-006 stays the one shown on every page |
 | tests of a count per page | are changed to the window's count; the tests of this feature stay in the gate tier unchanged |

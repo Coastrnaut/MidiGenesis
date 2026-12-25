@@ -15,7 +15,9 @@ cmake -DPOOL=test -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_to
 | both at the same time | N requests in all; the sentence says that a request is still on its way |
 | any other page after N requests, or while one is on its way | nothing is sent; the page shows the sentence |
 | a run that a limit stops | before the approval: how many roles were done offline, which and why |
-| a new window | a new count |
+| the same after closing and opening, and after Cancel | the same text, and the changes are marked in their rows |
+| a batch with exactly enough room; one unit too little | sent; not sent |
+| a new window | a new count (a batch still open counts there too) |
 
 By hand: set "Requests per session" to 2, ask for a plan in "Compose with AI", then start the composer session with the provider: one
 request, then the log names the limit, 2, and the page where it is set.

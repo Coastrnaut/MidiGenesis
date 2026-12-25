@@ -48,12 +48,20 @@ outlives runs and connections and ends with the window (spec, Clarifications).
 would not see an open batch, and two sends could pass on the same rest. An offer that a limit refuses
 uses the same sentence: `decideBatchRoute` takes it from `limitReachedText` when the limits name their page, and keeps its own words otherwise.
 
+**One place decides**: `holdBatch`. `BatchSender::send` looks at the limit again, because it needs the person's opt-in, consent and allowance at that moment. It gets what all
+pages used without any batch that is held or open, and adds the open batches itself, so each batch is in its sum once. It can therefore never refuse what `holdBatch` let
+through, apart from those other reasons.
+
 ## R6. The sentence and the offline roles
 
 The run's log had only the code ("provider failed: limit_exceeded (budget.requests)"), the flow did not pass budget messages on, and Generate > Compose always
 named the Provider studio. **Decision**: `limitReachedText` in the budget layer; `studioChainLimits` fills in the page that set each limit. Limits without a page (command line)
 keep their old text. The role's text also goes into its outcome, from which the session's text counts the offline roles (ruling 282). **Alternative**: a text per page;
 six places would drift apart.
+
+The offline roles are kept in the composer session's record, and the changes they made carry a mark (outside judgement J4735b). A sentence in the status line alone is lost with the next
+status. The Models panel's limit is checked by the consent gate (`consent.max_requests`), so the role runner takes that code too.
+The text for a billable model without a price is shortened, because the session's log keeps 300 bytes of a line and cut off "nothing was sent".
 
 ## R7. Overlap
 
@@ -68,3 +76,9 @@ It lets a person open a new budget period in a song's record, with limits of its
 nothing that stops a request. What a person could want is a button "start a new count" for the window. That is a new word and a new way past a limit, so it is a feature
 of its own and the owner's to ask for; it would replace the window's count and not use this function. **Alternative**: remove the function. It is the contract of a passed
 feature with its own tests, so that needs a feature too. It stays, is named in the report as not used by the studio, and the guide no longer promises an "explicit renewal".
+
+## R9. A parameters page that cannot be read
+
+`parameterLimits` returned "no limit" when the stored values could not be read. **Decision**: if anything is stored for the way and cannot be read, the limits carry the
+reason and every paid request is refused, as MG-4379 does for the Provider studio's limits. Nothing stored still means no limit from this page. **Alternative**: take the
+automatic limits of the model; the person's own smaller limit would then be passed without a word.
