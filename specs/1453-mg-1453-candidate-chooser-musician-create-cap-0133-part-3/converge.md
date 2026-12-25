@@ -25,4 +25,4 @@ KILL   not applicable (no paid step; one commit per call, staged first)
 NOT    identity, repeated or missing index, locked section: refused, no branch created
 TEST   core.candidate.section_reorder_inverse
 ```
-Plant: planted-1453-reorder-on-main.patch.
+Plant: planted-1453-reorder-on-main.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

@@ -18,4 +18,4 @@ KILL   not applicable
 NOT    a task never continued offline: no marks
 TEST   backlog.cap_0025.ac01_mark_retained_new_part_offline_conti
 ```
-Plant: planted-1311-marks-without-switch.patch.
+Plant: planted-1311-marks-without-switch.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

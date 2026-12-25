@@ -20,4 +20,4 @@ NOT    the same change on an unlocked track that is silent in locked bars is acc
 TEST   backlog.mg_3060.ac01_* (library calls of the lock check the commit uses)
 ```
 Visible text: the added ": channel 2 to 5" detail is new refusal text; built behind the existing words, waits for owner.
-Plant: planted-3060-channel-blind.patch.
+Plant: planted-3060-channel-blind.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

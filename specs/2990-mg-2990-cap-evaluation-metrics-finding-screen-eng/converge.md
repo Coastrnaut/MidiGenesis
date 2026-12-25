@@ -20,4 +20,4 @@ NOT    an edit to another track: "fact present", anchor unchanged
 TEST   backlog.mg_2990.ac01_anchor_fix_removed (library call)
 ```
 Visible text: the four status sentences are new text; they wait for owner before a screen shows them.
-Plant: planted-2990-head-blind.patch.
+Plant: planted-2990-head-blind.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

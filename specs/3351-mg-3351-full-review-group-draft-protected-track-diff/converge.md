@@ -19,4 +19,4 @@ KILL   not applicable (nothing paid)
 NOT    the same call on BASS succeeds (control)
 TEST   mcp.protected_track_mix (calls the MCP tool itself); core.protected_track_mix (workspace commit)
 ```
-Plants: the tests carry their own swapped expectations; no product plant (tests only).
+Plants: the tests carry their own swapped expectations; no product plant (tests only). No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

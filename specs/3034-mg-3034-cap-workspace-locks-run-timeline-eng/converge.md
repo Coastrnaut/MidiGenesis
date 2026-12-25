@@ -25,4 +25,4 @@ NOT    a run with a rejected part and six stopped by a spend refusal: "timeline:
 TEST   backlog.mg_3034.ac01_all_accepted_output_unchanged (real binary); the other three call the library
 ```
 Visible text: the "timeline: ..." line is new output text; it waits for owner.
-Plant: planted-3034-no-cascade.patch.
+Plant: planted-3034-no-cascade.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

@@ -24,4 +24,4 @@ NOT    a propose on A with A's token stages one candidate whose lineage names ex
 TEST   backlog.r8_191.ac02 (calls the role tools built by buildRoleClientTools, not the CLI)
 ```
 Text sent to an AI: the song_mismatch tool error is new text a model receives; it waits for owner.
-Plant: planted-2464-no-song-binding.patch.
+Plant: planted-2464-no-song-binding.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

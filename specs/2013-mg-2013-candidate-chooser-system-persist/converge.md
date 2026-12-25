@@ -18,4 +18,4 @@ KILL   repeat run after the first: nothing stored twice (checked by event count)
 NOT    a read-only store: nothing recorded
 TEST   orchestration.candidate_rebase_unrelated
 ```
-Plant: planted-2013-no-rebase.patch.
+Plant: planted-2013-no-rebase.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

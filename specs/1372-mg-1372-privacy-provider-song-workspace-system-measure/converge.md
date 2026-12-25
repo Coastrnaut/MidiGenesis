@@ -26,4 +26,4 @@ KILL   not applicable (nothing paid; scripted)
 NOT    an all-reported run: no unreported keys, output_tokens 500 as reported
 TEST   backlog.cap_0086.ac01_measure_unreported_token_usage_limit (calls the role path and the coordinator, not the CLI)
 ```
-Plant: C:/GIT/MidiGenesis-tmp/spec-handover/planted-1372-unreported-not-counted.patch.
+Plant: C:/GIT/MidiGenesis-tmp/spec-handover/planted-1372-unreported-not-counted.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.

@@ -18,4 +18,4 @@ KILL   the failure itself is the cut: the kept drafts are the ones stored before
 NOT    salvage off: the same run returns the same error code as before
 TEST   core.candidate.salvage_plan_on_arrangement_failure
 ```
-Plant: planted-1457-salvage-ignored.patch.
+Plant: planted-1457-salvage-ignored.patch. No red log yet: the planted build waited out the 30-minute token bound on 12-25 (slot8-g21/bp.log); the plant tasks stay open.
