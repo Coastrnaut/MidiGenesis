@@ -50,13 +50,21 @@ mg::ai::StructuredRequest request(bool cache) {
     return r;
 }
 
-std::vector<mg::ai::StructuredRequest> conversation(bool cache) {
+// `songContext` false: the options every product caller uses today. `declared`: the caller's own declaration.
+std::vector<mg::ai::StructuredRequest> conversation(bool cache, bool songContext = true, std::optional<std::size_t> declared = {}) {
     std::vector<mg::ai::StructuredRequest> got;
     Kept p(&got);
     mg::ai::ClientTool t;
     t.definition = {"song_summary", "Summary of the song", mg::Json(mg::JsonObject{{"type", mg::Json("object")}}), false};  // not strict: the markers are under test, not the schema
     t.handler = [](const mg::Json&) { return mg::ai::ToolOutcome{true, "8 bars"}; };
-    const auto res = mg::ai::runToolLoop(p, request(cache), {t}, mg::ai::ToolLoopOptions{});
+    mg::ai::ToolLoopOptions options;
+    if (songContext) options.cacheSongContext = true;
+    auto first = request(cache);
+    if (declared) {  // two turns given; the caller names one of them
+        first.turns.insert(first.turns.begin(), {{"user", "Song facts.", {}, {}}, {"assistant", "Noted.", {}, {}}});
+        first.stableContextTurn = declared;
+    }
+    const auto res = mg::ai::runToolLoop(p, first, {t}, options);
     if (!res.ok) qWarning("tool loop failed: %s", res.failure.code.c_str());
     return got;
 }
@@ -96,6 +104,38 @@ private slots:
             const auto tools = body["tools"].toArray();
             QVERIFY(marked(tools[tools.size() - 1]));
             QCOMPARE(raw.count("cache_control"), qsizetype(3));
+        }
+    }
+    // The product's options mark no turn: the Models panel and the privacy guide say only instructions and tools are kept.
+    void productOptionsKeepTheSongContextUnmarked() {
+        const auto got = conversation(true, false);
+        QCOMPARE(got.size(), std::size_t(3));
+        for (const auto& r : got) {
+            QVERIFY(!r.stableContextTurn.has_value());
+            const QByteArray raw = mg::qt::buildMessagesBody(r, "claude-test-model");
+            QCOMPARE(markedMessages(QJsonDocument::fromJson(raw).object()), QStringList{});
+            QCOMPARE(raw.count("cache_control"), qsizetype(2));
+        }
+    }
+    // FR-003: a caller's own declaration is kept, with the option on.
+    void callersOwnDeclarationIsKept() {
+        const auto got = conversation(true, true, 0);
+        QCOMPARE(got.size(), std::size_t(3));
+        for (const auto& r : got) {
+            QCOMPARE(r.stableContextTurn.value_or(99), std::size_t(0));
+            const auto body = QJsonDocument::fromJson(mg::qt::buildMessagesBody(r, "claude-test-model")).object();
+            QCOMPARE(markedMessages(body), QStringList{"message 0 block 0"});
+        }
+    }
+    // PF-1 (plant): a marker that moves to the newest turn is seen by the same check that passes above.
+    void markerOnTheNewestTurnIsCaught() {
+        const auto got = conversation(true);
+        QCOMPARE(got.size(), std::size_t(3));
+        for (std::size_t k = 1; k < got.size(); ++k) {
+            auto planted = got[k];
+            planted.stableContextTurn = planted.turns.size() - 1;
+            const auto body = QJsonDocument::fromJson(mg::qt::buildMessagesBody(planted, "claude-test-model")).object();
+            QVERIFY(markedMessages(body) != QStringList{"message 0 block 0"});
         }
     }
     // AS-2: caching off gives no marker and the bytes of a request with nothing declared (MG-1330's off body).

@@ -70,32 +70,56 @@ std::vector<ClientTool> tools() {
     return {t};
 }
 
-SessionAudit run(bool cache, ProviderCapabilities caps) {
+SessionAudit run(bool cache, ProviderCapabilities caps, bool songContext = true) {
     Scripted inner(std::move(caps));
     SessionAudit audit;
     RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
-    const auto res = runToolLoop(rec, request(cache), tools(), ToolLoopOptions{});
+    ToolLoopOptions options;
+    if (songContext) options.cacheSongContext = true;  // else the options every product caller uses today
+    const auto res = runToolLoop(rec, request(cache), tools(), options);
     check(res.ok, "the scripted tool conversation ends");
     check(res.providerCalls == 3, "three calls");
     return audit;
 }
 }  // namespace
 
+// The records that do not name exactly the cache settings and the places given.
+std::vector<std::string> wrongRecords(const SessionAudit& a, const std::vector<std::string>& places) {
+    std::vector<std::string> out;
+    for (const auto& r : a.records) {
+        const std::string at = "record " + std::to_string(r.seq);
+        if (!r.cache) {
+            out.push_back(at + " has no cache settings");
+            continue;
+        }
+        const Json& c = *r.cache;
+        std::vector<std::string> marked;
+        for (const auto& m : c["marked"].asArray()) marked.push_back(m.asString());
+        if (!c["prefix"].asBool(false) || c["kind"].asString() != "ephemeral" || marked != places) out.push_back(at + " says " + c.dump());
+    }
+    return out;
+}
+
 MG_TEST_MAIN(mg1368_cache_record_check) {
     // SC-002: 3 of 3 records with caching on name the marked places.
     const SessionAudit on = run(true, claudeCapabilities());
     check(on.records.size() == 3, "three records with caching on");
-    for (const auto& r : on.records) {
-        const std::string at = "record " + std::to_string(r.seq);
-        check(r.cache.has_value(), at + " has cache");
-        if (!r.cache) continue;
-        const Json& c = *r.cache;
-        check(c["prefix"].asBool(false), at + " prefix true");
-        check(c["kind"].asString() == "ephemeral", at + " kind ephemeral");
-        const auto& m = c["marked"].asArray();
-        check(m.size() == 3 && m[0].asString() == "system" && m[1].asString() == "tools" && m[2].asString() == "turn:0",
-              at + " marked system, tools, turn:0 (got " + c["marked"].dump() + ")");
+    for (const auto& w : wrongRecords(on, {"system", "tools", "turn:0"})) check(false, w);
+    // PF-2 (plant): a record without its settings, and one that names another place, are both caught.
+    {
+        SessionAudit planted = on;
+        if (planted.records.size() == 3) {
+            planted.records[1].cache.reset();
+            (*planted.records[2].cache)["marked"] = Json(JsonArray{Json("system"), Json("tools"), Json("turn:4")});
+        }
+        const auto caught = wrongRecords(planted, {"system", "tools", "turn:0"});
+        check(caught.size() == 2 && caught.front() == "record " + std::to_string(planted.records[1].seq) + " has no cache settings",
+              "PF-2: the planted records are caught");
     }
+    // As the product runs it: instructions and tools are marked, the song context is not (the privacy text says so).
+    const SessionAudit product = run(true, claudeCapabilities(), false);
+    check(product.records.size() == 3, "three records with the product's options");
+    for (const auto& w : wrongRecords(product, {"system", "tools"})) check(false, "product options: " + w);
     // The record is written and read back unchanged.
     const Json onJson = auditToJson(on);
     auto back = auditFromJson(onJson);

@@ -106,6 +106,10 @@ struct ToolLoopOptions {
     // Unset (the default, and every product caller today): requests are byte-identical. The wording sent to the model is
     // the caller's; the product has none yet (it waits for the owner).
     std::function<std::string(const BudgetNoticeCounts&)> budgetNotice;
+    // MG-1368: with prompt caching on, also mark the song context (the last turn the loop was given), so the provider
+    // keeps it for a few minutes. Off by default, and no product caller sets it: the Models panel and the privacy guide
+    // say that only the instructions and the tools are kept. Turn it on only together with wording the owner approved.
+    bool cacheSongContext = false;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
