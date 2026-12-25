@@ -108,3 +108,17 @@ Any count needs the normal independent link review first.
 - A defence report (DTIC ADA496817) on false alarms and misses looked related to lead 6. Access was refused (403) and it was not
   confirmed to be the same work, so it is not used.
 - The other half of RP-542 (log every first-search hit) was outside this task.
+
+## Second look for the six unread leads (2026-12-24, 20:01-20:12 EST, R212)
+
+On 2026-12-24 we looked once more for a lawful open copy of leads 4, 6, 8, 9, 10 and 11. We searched by title and DOI only, in four places: Crossref (links and licence), OpenAlex (`oa_url` and locations, no key), the arXiv API (title, and author where useful) and the authors' own pages (ORCID records, Francesco Branda's personal site, the Embry-Riddle portfolio page for lead 6) plus one general web search per title. **No copy was found, so nothing was read and nothing new is judged.**
+
+- **Leads 4, 8, 9 and 10 (SSRN).** OpenAlex marks them "green". Its `oa_url` is only the SSRN DOI, and both the SSRN page and SSRN's PDF link refused access (403). Crossref lists no full-text link. arXiv and the web search found no copy. Shubham Soni's ORCID (lead 8) points only to SSRN. The other authors have no ORCID or ORCID-listed page.
+- **Lead 6 (Rice, Clayton, McCarley, CRC chapter).** OpenAlex lists it as closed and Taylor & Francis shows only the record. The Embry-Riddle portfolio page refused access (403), and so did the DTIC report ADA496817 (403). That report is still not confirmed to be the same work. The Embry-Riddle listing gives Ashgate 2010 as the first edition (pp. 265-276), while our row uses the 2017 Crossref date.
+- **Lead 11 (Branda and Ciccozzi, NEJM AI letter).** OpenAlex lists it as closed and the publisher refused access (403). Branda's ORCID and personal site have no copy. Their other 2026 article (doi:10.1016/j.ailsci.2026.100158) was again not used.
+
+**Stated unread.** Leads 4, 6, 8, 9, 10 and 11 are still unread after two looks (2026-12-12 and 2026-12-24). Nothing they contain counts for or against C12, and the screening labels based on their titles give no bearing. No counter-evidence was found. RP-542's condition "the deferred budget-claim leads read" stays met for 5 of 11. Only a library copy or a request to the authors could change this, and we did neither.
+
+**Limit.** The early screening logs cannot be rebuilt. The first searches that turned up these leads cannot be re-run to the same results, so we cannot show that the list of 11 leads was complete or that no other lead was dropped at that stage. RP-542's other half (log every first-search hit) can therefore be closed only for searches run from now on.
+
+Lookup notes: `C:/GIT/MidiGenesis-tmp/research-r/R212/` (no source files saved, because none could be obtained).
