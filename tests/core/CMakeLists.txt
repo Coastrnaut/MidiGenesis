@@ -2646,6 +2646,9 @@ target_link_libraries(final_turn_check PRIVATE mg_core)
 mg_apply_flags(final_turn_check)
 add_test(NAME core.final_turn COMMAND mg_core_tests final_turn_check all)
 set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK")
+# MG-1363 (CAP-0077) ac01: the ceiling verdict on a tool loop under the budget layer, counted at the transport.
+add_test(NAME backlog.cap_0077.ac01_ceiling_verdict COMMAND mg_core_tests final_turn_check ceiling)
+set_tests_properties(backlog.cap_0077.ac01_ceiling_verdict PROPERTIES PASS_REGULAR_EXPRESSION "final_turn_check: OK" TIMEOUT 300)
 # MG-2769: every use of an ordering function or container whose order the standard leaves open, in the mg_core folders of
 # the two portable-source parts, is listed with a reviewed reason in core_standalone/order_sites.tsv (planted cases first);
 # and the comparison of note-identity receipts of two or more platforms on planted receipts. Every preset.

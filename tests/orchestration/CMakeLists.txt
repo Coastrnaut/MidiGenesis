@@ -170,6 +170,9 @@ add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_che
 # MG-1079b: the budget profile reader (17 malformed classes) and owner-only share openings, key-ring hard stop override.
 add_test(NAME core.budget_profile_parse COMMAND mg_core_tests budget_limits_check profile_parse)
 add_test(NAME core.budget_share_open COMMAND mg_core_tests budget_limits_check share_open)
+# MG-1363 (CAP-0077) ac02: a 429 under the no-resend arm policy with the hold option: kept, waited out, never resent or rolled.
+add_test(NAME backlog.cap_0077.ac02_rate_limit_arm_wait COMMAND mg_core_tests budget_limits_check rate_limit_arm_wait)
+set_tests_properties(backlog.cap_0077.ac02_rate_limit_arm_wait PROPERTIES PASS_REGULAR_EXPRESSION "budget_limits_check: OK" TIMEOUT 300)
 set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash
                      core.budget_profile_parse core.budget_share_open PROPERTIES
                      PASS_REGULAR_EXPRESSION "budget_limits_check: OK")
