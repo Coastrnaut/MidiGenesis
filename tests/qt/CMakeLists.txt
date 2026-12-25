@@ -711,6 +711,10 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_experiment_monitor PROPERTIES TIMEOUT 180)
     # MG-3603: the proof E window over captured replies (offscreen, bounded).
     set_tests_properties(test_proof_e_gui PROPERTIES TIMEOUT 300)
+    # MG-1365 (CAP-0079 AC-2): the local-share line of a brief sent from the studio window; the Qt-free half is ac02.
+    add_test(NAME backlog.cap_0079.ac02_window COMMAND mg_studio_tests test_proof_e_gui localReadingIsLoggedBeforeTheBriefSend)
+    set_tests_properties(backlog.cap_0079.ac02_window PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1316: the studio window's Retry this step after a rate-limited plan request (offscreen, scripted mock, no provider).
     add_test(NAME test_ai_song_flow_retry_rate_limited COMMAND mg_studio_tests test_ai_song_flow retryRateLimitedPlanStep)
     set_tests_properties(test_ai_song_flow_retry_rate_limited PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT
