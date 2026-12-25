@@ -40,7 +40,7 @@
 ## Phase 5: Polish
 
 - [X] T008 [P] The guide says that the consent names the place and what removing a song does, docs/guides/privacy-security.md (reader tick00, 2026-12-24: docs/guides/privacy-security.md:169, :231, :286, :297, :589; docs.guide_privacy_security Passed)
-- [ ] T009 Planted fault `planted-4398-sentence-missing.patch`: exactly T003 and T004 fail, src/qt/cli_studio_route.cpp
+- [X] T009 Planted fault `planted-4398-sentence-missing.patch`: exactly T003 and T004 fail, src/qt/cli_studio_route.cpp (reader PL, 2026-12-24: plant log spec-handover/MG-4398-plants-run-2026-12-24/planted-4398-sentence-missing.log: only questionSaysWhereAnswersAre and consentWordingIsTheApprovedText fail; baseline-6366e27a.log 2 of 2 passed)
 - [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch` (Apply writes the whole answer into the song, as the model's name): exactly the rows of T006 and T007 fail, src/gui/ai_verb_panel.cpp
 - [ ] T015 Planted faults `planted-4398-chart-not-word-for-word.patch` and `planted-4398-chart-loses-its-end.patch` (exactly the tests of T013 that find the chart), `planted-4398-brief-not-stored.patch` (the two stored rows of T014) and `planted-4398-long-brief-stored.patch` (its row of 12 KB), src/workspace/chart_project.cpp, src/orchestration/sentence_song.cpp
 - [X] T011 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt (reader tick00, 2026-12-24: gate 2, .autonomy/evidence/MG-1807/20261224T082002Z/test-product.log, 100% passed)

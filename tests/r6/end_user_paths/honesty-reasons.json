@@ -3,6 +3,62 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "dispositions-note-mg4203",
+      "programs": [
+        "dispositions_note.cmake"
+      ],
+      "reason": "MG-4203 note and two rows of tests/governance/dispositions.json. A missing input, a note or row that lacks a required phrase, or a planted copy that is not refused ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after both planted copies were refused."
+    },
+    {
+      "id": "docs-spec-absence-mg1053",
+      "programs": [
+        "docs_spec_absence.cmake"
+      ],
+      "reason": "MG-1053 docs-count --require-no-specs in a disposable git repository. A git step that fails, a present spec that is not refused, a cited commit without the retired spec, a made-up commit that resolves, or a clean tree that fails ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); without git it prints SKIPPED: and is reported as skipped, never as passed."
+    },
+    {
+      "id": "group5-midi-export-e2e",
+      "programs": [
+        "group5_midi_export_e2e.cmake"
+      ],
+      "reason": "Group 5 end-to-end through midigenesis and midigenesis_ws: an ABC import that does not name the left-out line or stores no plan, a compiled file without the five notes, a layer comparison that is not identical, a preview without the strategy response report, or a repeated import that changes or doubles the stored plan ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
+      "id": "group6-evaluation-e2e",
+      "programs": [
+        "group6_evaluation_e2e.cmake"
+      ],
+      "reason": "Group 6 end-to-end through midigenesis and midigenesis_ws: a failed compile ends the script at once with message(FATAL_ERROR); every other failed check (the playing report, theory check findings, melody recurrence recall, the metrics batch table and coverage file, the refused rerun, and the kill-and-restart files) is counted, and any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when no check failed."
+    },
+    {
+      "id": "studio-analyze-trace-mg2996",
+      "programs": [
+        "studio_analyze_trace.cmake"
+      ],
+      "reason": "MG-2996 studio analyze --all --trace through midigenesis and midigenesis_ws. Missing inputs, an unknown MODE or a failed midi-export end the script at once with message(FATAL_ERROR); every other failed check (marked copies and melody.looping findings with and without the trace, the three refusals, the loop_filled and not-loop_filled cases) is counted, and any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); 'studio_analyze_trace: OK <mode>' is printed only when no check failed."
+    },
+    {
+      "id": "theory-report-cli-mg2994",
+      "programs": [
+        "theory_report_cli.cmake"
+      ],
+      "reason": "MG-2994 studio theory check --report through midigenesis_ws. A studio call that fails, a real report with any defect in planted mode, or an unknown MODE ends the script at once with message(FATAL_ERROR); in report mode every defect of each report (rule id, convention, scope, definitions version and hash, located notes, rule lines, the result without --report, the timing) is counted, and in planted mode each planted report that is accepted is counted; any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only when the count is zero."
+    },
+    {
+      "id": "part-clip-mg3482",
+      "programs": [
+        "part_clip.cmake"
+      ],
+      "reason": "MG-3482 midigenesis part-clip. A wrong exit code, a missing clip or audition file, a changed song file, an audition length that does not follow the lead-in and tail to the frame, a refusal that writes a file, or a repeated export that changes or doubles the clip ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
+      "id": "preview-response-mg3024",
+      "programs": [
+        "preview_response.cmake"
+      ],
+      "reason": "MG-3024 strategy response through midigenesis preview --response and --response-role. A wrong exit code, a report without its schema, verdict or seed line, a role list out of id order or whose verdict differs from a single report, a refusal that writes a file, a lead list over 10 s, or a preview without the options whose bytes differ from the earlier build ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
+    },
+    {
       "id": "group1-reply-e2e",
       "programs": [
         "group1_reply_e2e.cmake"
@@ -15,6 +71,20 @@
         "group7_song_commands_e2e.cmake"
       ],
       "reason": "Group 7 end-to-end run of the real midigenesis binary (import, branch, commit, note diff, merge dry run and merge, history search, backup, restore and the restore refusal). Each step checks its exit code, its visible answer and what a new process reads back; any difference, or a dry run that changed the song folder, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group4-auto-fresh-e2e",
+      "programs": [
+        "auto_fresh_end_to_end.cmake"
+      ],
+      "reason": "Group 4 end-to-end run of the real midigenesis_ws binary on an offline autonomous run (studio auto run with fixed_point, revision_cap and fresh_samples, auto log, auto status, a restart, six kills of a run in progress of which at least one must come after the run was stored, then a full run that must give the reference answer while every stored log stays unchanged, and a refused setting that stores nothing). Each step checks its exit code and what a new process reads back; any difference counts a failure and ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after the last step."
+    },
+    {
+      "id": "group4-plan-and-critique-texts-docs",
+      "programs": [
+        "plan_and_critique_texts.cmake"
+      ],
+      "reason": "Reads docs/guides/ai-composer.md and docs/cli/README.md and checks that each promised sentence (the key texts, the eight rows of the section table, the place rules of a critique sentence) appears exactly once; a missing or doubled sentence ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every sentence was found."
     },
     {
       "id": "lab-propose-fuzz-cli-mg1355",
@@ -48,6 +118,20 @@
         "analyze_expression.cmake"
       ],
       "reason": "MG-4125 the pressure and MPE counts of the guide's example through midigenesis mgl compile and analyze, and a plain song without the expression key. A wrong exit code, a missing or wrong count, an expression key for the plain song, or a planted fault the check accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
+      "id": "group2-song-folder-e2e",
+      "programs": [
+        "group2_song_folder_e2e.cmake"
+      ],
+      "reason": "Group 2 end-to-end run through midigenesis_ws (MG-1630, MG-1787, MG-1832, MG-4054, a stopped compose). Every wrong exit code, missing word, file left or written by a refusal, changed archive, differing restored head, lost version or failed compose after the restart ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
+      "id": "compose-empty-folder-mg1630",
+      "programs": [
+        "compose_empty_folder.cmake"
+      ],
+      "reason": "MG-1630 failed compose and album set through midigenesis_ws on a missing, an empty and an unrelated folder. A wrong exit code or message, a changed folder listing, a song database or lock file left behind, a create that fails afterwards, or a compose that fails on a created song ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
     },
     {
       "id": "ws-export-extension-guard-mg1787",

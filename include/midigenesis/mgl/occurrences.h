@@ -3,6 +3,7 @@
 // (mg.occurrences.join/1). See specs/3677-mg-3677-export-occurrence-sidecar/contracts/occurrences.md. Qt-free, offline,
 // deterministic: the same inputs give the same bytes.
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -54,6 +55,10 @@ struct PositionMatch {
 };
 // The notes of an exported SMF and its ticks per quarter. Refusal occurrences.midi.
 Result<std::pair<std::vector<PositionNote>, int>> positionNotes(const std::vector<std::uint8_t>& smf);
+
+// MG-2996: per midi_id of an mg.export.occurrences/1 sidecar, the written event the note comes from: the occurrence key's
+// text before '@' ("" for an untraced row). Refusal occurrences.schema (another schema or no rows array).
+Result<std::map<std::string, std::string>> rootEventsByMidiId(const Json& sidecar);
 // Per lane, a before note and an after note are the same position when their onsets and their durations each differ by
 // at most `tolerance` ticks, whatever their pitch. Same pitch is paired first, then any pitch; among candidates the
 // nearer onset, then the nearer duration, then the nearer pitch, then the earlier note wins. Deterministic.

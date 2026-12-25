@@ -720,6 +720,8 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             at = ref.pos + ref.len;
         }
         html += q(c.text.substr(std::min(at, c.text.size()))).toHtmlEscaped();
+        // MG-4619 FR-009: Claude Code sent no stop reason, so it cannot be told whether the answer is whole
+        // (r.stopReasonInferred). MG-4619 T5 waits for the owner's yes: until then no notice is shown.
         // FR-011 (MG-3592): the song changed while the AI answered: the answer is about the older version.
         const bool older = headToken() != preparedToken_;
         if (older) html = tr("Based on an older version of the song (it changed after the preview).") + QStringLiteral("<br>") + html;

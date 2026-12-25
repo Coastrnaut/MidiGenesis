@@ -38,3 +38,10 @@ T001 → T002 → US1 (T003-T005) and US2 (T006-T007) → T008 → T009. US1 and
 ## Implementation strategy
 
 MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 split named in plan.md.
+
+## Phase 6: Convergence
+
+- [ ] T010 Call checkSavedModelOnReopen at studio reopen, show the announcement and the offer, and apply the answer with applyReopenAnswer, per FR-001/FR-002/SC-001 (missing)
+- [ ] T011 Route the real next AI step's model through nextStepModel so a kept retired model is held with `connect.saved_model_retired`, per FR-003/SC-002 (missing)
+- [ ] T012 Build File > Connect AI and the settings AI section from connectFlowSteps (consent first, loopback-only local offer) and write the kept model list into the saved settings at connect, per FR-004/FR-005/SC-003 (missing)
+- [ ] T013 Add a registered gate test that drives these from the studio or CLI entry point, not only the decision functions, per FR-001..FR-005 (missing)

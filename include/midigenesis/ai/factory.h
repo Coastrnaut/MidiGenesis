@@ -243,6 +243,7 @@ struct StreamFacts {
     bool refusalEvent = false;  // the system event model_refusal_no_fallback
     bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
     std::vector<CliRepeatLine> repeatLines;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
+    bool stopReasonInferred = false;  // MG-4619: a result line came, and no stop reason on it or on the last reply
 };
 // MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
 // retries); null when the stream shows no stop and no retry line.
@@ -472,7 +473,8 @@ struct Outcome {
 bool networkHolds(const std::string& code);
 // heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912). reachedModel: the request had
 // been given to the model's program, so a call that the network mode ended may be charged (MG-4227).
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false);
+// MG-4619 FR-010: `stopNotReported`, Claude Code reported no stop reason (StreamFacts::stopReasonInferred).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false, bool stopNotReported = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
 // An attempt on another login than this process's (MG-3911) does not count.

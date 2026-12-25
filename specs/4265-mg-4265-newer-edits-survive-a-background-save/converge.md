@@ -29,3 +29,29 @@ Added on 2026-12-23 after reader Y: FR-006, edits left after a save that arrived
 test arrivedRestStaysKept, not built or run yet. Known limit in spec.md: the end of the Windows session (MG-4370).
 
 Open: the planted faults (T015, T021), the refused edit's name (T017), the merge (T018), the kept rest (T019, T020).
+
+## 2026-12-24, first look by the group-2 builder (the converge that counts is the lead's named reader, 5b)
+
+Commit: the group-2 branch after 79590acdb1. Every row above marked "not run yet" was built and run: core.mg4265_newer_edits,
+test_studio_autosave, core.workspace_autosave_standalone and core.fault_autosave_uncertain_standalone passed
+(C:/GIT/MidiGenesis-tmp/group-logs/g2/test-3.log); the planted faults P1-P7 and P26 each turned their cases red (research.md R7).
+
+Entry point: the studio window, any note edit in the piano roll while the background save runs (offscreen in
+test_studio_autosave) -> src/gui/document.cpp:415 storePendingEdits, :267 flushPending, :252 flushKeeping, :323 settleStore,
+:340 armSaveTimer -> src/workspace/autosave.cpp:256 flush, :342 finishAsync, :197 arrivedSteps, :238 confirmArrived.
+Current lines (the table above names those of 7b9bff2475). Labels of every test named: tier_gate.
+
+Acceptance (research template):
+
+```
+PATH   window: piano roll > two note edits within one autosave interval, while the first save is refused by the song folder
+INPUT  edit A stored in the background and refused; edit B made meanwhile
+SEES   the save status names the unsaved edits after the attempt (never "saved" while one is unsaved)
+STORED edit B in the song's newest version after the next timer save; no second copy of an edit that arrived
+KILL   covered as "a save that arrived but was reported failed" (arrived cases): nothing stored twice, the rest kept
+NOT    planted P1/P2: B is thrown away (red); P26: the rest loses its kept mark (red)
+TEST   test_studio_autosave newerEditSurvivesRefusal and messageNamesUnsavedOnly (gate tier, the window's document offscreen,
+       not the menu or keyboard path); core.mg4265_newer_edits (gate tier, the library)
+```
+
+Open: T014 (the touched-folder regex and the product run) stays with the group's final run.

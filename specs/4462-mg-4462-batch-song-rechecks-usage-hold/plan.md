@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Each song of a batch asks the usage hold again right before its start (MG-4462)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-parts` (part F) | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The factory's Claude Code route gets the login's usage hold as a fact (`FactoryCliRouteFacts::usageHold`) and asks it in its last check before the start
+(`beforeStart`, after the program check). The command-line host installs it from the same reader the studio uses; the studio's Run page passes its existing hold.
+The gate's own check runs also with `--auto-usage`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20. Route and host in Qt (src/qt/factory_cli_route.cpp, src/cli_ws/factory_host.cpp); gate in mg_core (src/ai/factory/factory_run.cpp).
+**Primary Dependencies**: none new.
+**Storage**: none new; the hold reads the login's usage state and notes as `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092).
+**Testing**: `cli.factory_hold_before_start` (new, mg_qt_tests over `midigenesis_ws` with the fake program and a test-written extra-usage mark);
+`gui.factory_run_page_hold` (new, offscreen).
+**Constraints**: never read Claude Code's credentials; never the real `claude`; unknown state is a hold.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Money: refuses sends only. No resend, no switch. Credentials untouched (CLAUDE.md, CLI amendment 2026-12-13). PASS.
+- Qt-free core: the gate change is in mg_core and uses the existing `opt.usageHold` callback. PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `FactoryCliRouteFacts` (include/midigenesis/qt/factory_cli_route.h) gains `std::function<std::optional<Error>()> usageHold` (unset: no hold, the mock and tests).
+2. `CliSender::send`: `cfg.run.beforeStart` asks Offline (today), then `usageHold`; a hold gives `makeFailure(PolicyRefused, code, message)`; the runner maps
+   the route's hold refusal with the gate's own rule (:1064: `cli.usage.extra_usage` stopped, every other hold code paused), one shared mapping function, so the
+   unreadable code pauses at both looks. The gate's mapping is not changed (spec FR-007).
+3. `factoryHostRoutes` (src/cli_ws/factory_host.cpp:46): for a real `cli` arm installs a hold reading the login's usage state through the same function the studio
+   route uses (a shared free function made from `storedUsageHold`'s body, so both read one way); with `--fake-claude` the folder comes from the test's environment.
+4. RunOptions: the factory host also sets `ro.usageHold` to the same function (factory_batch_cli.cpp); the gate condition `!opt.usage && opt.usageHold` becomes
+   `opt.usageHold`.
+5. Studio: `studio_shell.cpp:1539-1542` passes the same function into the route facts it builds for the Run page.
+
+6. Public page: docs/cli/README.md:1016 gains the sentence of spec FR-008; `docs.factory_hold_before_start_text` (new, CI docs) checks it.
+
+## Code places (from the spec's gap)
+
+The stored hold: `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092); unreadable code `ai::kUsageStateUnreadableCode`
+(include/midigenesis/ai/cli_usage_reader.h:91). The gate asks it only with typed figures: `if (!opt.usage && opt.usageHold)` (src/ai/factory/factory_run.cpp:1061-1065),
+mapping at :1064. Only the studio installs it (src/gui/factory_run_page.cpp:307, studio_shell.cpp:1539-1542); src/cli_ws/factory_host.cpp:46-89 does not. The program
+check: factory_cli_route.cpp:31-34 (MG-4116); `beforeStart` (:50-54) checks Offline only.
+
+## Same place, other ids
+
+MG-4321 (studio route's AC-3; the shared free function serves it too), MG-4573, MG-4562, MG-4574, MG-4227, MG-4198, MG-3929 amendment 001.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/qt/factory_cli_route.h, src/qt/factory_cli_route.cpp   the fact and the check
+src/qt/cli_studio_route.cpp (+ .h)                                       the shared hold reader
+src/cli_ws/factory_host.cpp, src/cli/factory_batch_cli.cpp                command-line wiring
+src/gui/studio_shell.cpp                                                  studio wiring
+src/ai/factory/factory_run.cpp                                            gate condition
+tests/cli/factory/test_factory_hold_before_start.cpp, tests/gui/test_factory_run_page_hold.cpp (new)
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

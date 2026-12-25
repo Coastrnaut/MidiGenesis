@@ -28,6 +28,7 @@
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/theory/voice_details.h"
 #include "midigenesis/theory/checkers.h"
+#include "midigenesis/theory/check_report.h"
 #include "midigenesis/theory/checkers_harmony.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -341,6 +342,8 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
         const auto report = theory::voiceDetails(c, *details.value());
         j["details"] = report.ok() ? theory::voiceDetailsJson(report.value()) : errorJson(report.error());
     }
+    // MG-2994: the readable report, read from the result above (nothing re-measured); only when asked.
+    if (inv.params["report"].asBool()) j["report"] = theory::checkReport(j, fromNotes ? nullptr : &c);
     return j;
 }
 
@@ -731,6 +734,7 @@ CatalogInfo checkCatalog() {
                   "description": "check a mg.theory.notes/1 note list file instead of a song (declared voices, ranges, key, chords, phrase ends); the vl.* rules run, metric.voice.* and cad.type are not_applicable"},
         "humanize": {"type": "string", "enum": ["off"], "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused"},
         "details": {"type": "boolean", "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key"},
+        "report": {"type": "boolean", "description": "adds the readable report: per finding its convention, scope, definitions version and hash, and located notes; one line per selected rule with its outcome and not-applicable reasons (MG-2994)"},
         "style": {"type": "string", "enum": ["none", "power_chords"], "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "families", "family_outcomes", "rule_outcomes", "outcome", "input"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_check/1"]},
@@ -743,6 +747,7 @@ CatalogInfo checkCatalog() {
         "notes_sha256": {"type": "string", "description": "sha256 of the song's notes (the same value theory export-notes reports); with --notes the note list's own notes_sha256 when it has one (else omitted)"},
         "note_list_sha256": {"type": "string", "description": "only with --notes: sha256 of the parsed note list (canonical JSON)"},
         "realisation": {"type": "object", "description": "song input only: source (mgl_plan | recorded | workspace), seed, humanize (off | unknown), groove"},
+        "report": {"type": "object", "description": "only with --report: mg.theory.check_report/1 (entries, rules, refusals); every other field is unchanged (MG-2994)"},
         "details": {"type": "object", "description": "only with --details: mg.theory.voice_details/1 (split_parts, voice, intended, pairs, leading_tone), or {error} when the song cannot be read as voices; the outcome does not depend on it"}}})json");
     c.outcomes = {"findings", "refused", "classified", "clean", "not_applicable"};
     c.sideEffect = "read";
@@ -844,7 +849,7 @@ void addTheoryCommands(Registry& r) {
                      {0, 1, 2, 3, 4, 5, 7}, cmdTheoryCheck};
     check.catalog = checkCatalog();
     check.songOptional = true;  // --notes FILE needs no song (red-team B3)
-    check.flags = {"details"};
+    check.flags = {"details", "report"};  // MG-2994: --report
     check.valueOptions = {"style"};
     r.add(std::move(check));
     CommandRow key{"theory key", "key estimate with a chosen mode, profile and bass weight (MG-736 key module)", nullptr, false,

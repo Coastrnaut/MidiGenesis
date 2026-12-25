@@ -96,3 +96,27 @@ Planted faults (T015): filled in from the log of the joint run. Expected:
 
 P26 was found by reader Y on 2026-12-23 (way 5): `confirmArrived` cleared the mark for all edits, also for those that weren't stored
 yet. The patch for all faults is now planted-4132-4265-2.patch.
+
+Planted faults, run on 2026-12-24 (group 2, slot-2b at the group branch). planted-4132-4265-2.patch no longer applies to
+src/gui (MG-4132's parts moved), so the 4265 faults were taken into C:/GIT/MidiGenesis-tmp/spec-handover/planted-4265-g2.patch
+(the same autosave.cpp hunks, P6 and P7 in document.cpp written again at today's lines); one build, one run per MG_PLANT value,
+regex `mg4265|workspace_autosave|fault_autosave|studio_autosave`; logs in spec-handover/MG-4265-plants-run-2026-12-24/.
+
+| Plant | Red (case or slot) | As expected |
+|---|---|---|
+| P1 | refusedByLock, refusedAgain, changedElsewhere; newerEditSurvivesRefusal (refused by the folder; Undo waits; changed elsewhere); core.workspace_autosave_standalone | yes |
+| P2 | nothingToSave; newerEditSurvivesRefusal (nothing to save); core.workspace_autosave_standalone | yes |
+| P3 | arrived, arrivedPlanDetached, arrivedTwoSteps, arrivedThenOtherWithNewer, arrivedRestStaysKept | yes |
+| P4 | arrivedTwice, arrivedTwoSteps, arrivedThenOtherWithNewer, arrivedNamesOnlyUnsaved, arrivedRestStaysKept; messageNamesUnsavedOnly | yes |
+| P5 | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere); core.workspace_autosave_standalone | yes |
+| P6 | newerEditSurvivesRefusal (refused by the folder, Undo waits) | yes |
+| P7 | messageNamesUnsavedOnly | yes |
+| P26 | arrivedRestStaysKept | yes |
+
+The clean code passes the same regex (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-3.log); the slot was clean after each run.
+
+T014 run (2026-12-24, group 2, slot-2b at 9f94360627, main d253c9639f merged): `ctest --preset agent-ninja-product`
+4648 of 4659 passed (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-product.log); the 348 tests matching the touched-folder
+regex all passed. The 11 others are outside this feature: programs this slot didn't build (7, and governance.r6_test_honesty
+for the same reason), governance.interface_index (stale on main), governance.r7_skills_executables and
+backlog.cap_0272.ac03 (python and mg_evidence_poll not started in this slot).

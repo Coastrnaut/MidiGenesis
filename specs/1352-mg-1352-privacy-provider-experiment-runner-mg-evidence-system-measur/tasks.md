@@ -51,3 +51,7 @@ T005/T008 (test script) can be drafted beside T004/T007 (different files).
 ## Implementation strategy
 
 MVP is US1 (the class rule, AC-1). US2 gives the song outcome and the halt check; both are required before merge.
+
+## Phase 6: Convergence
+
+- [ ] T011 Plant a prompt, a response text, a request id and a key label in the test records and check that none reaches the report per FR-006 (partial)

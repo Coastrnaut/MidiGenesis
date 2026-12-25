@@ -128,12 +128,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         if (left <= 0) return false;
         send = base;
         if (send.maxTokens > left) send.maxTokens = static_cast<int>(left);
-        if (!send.tools.empty() && (!usageComplete || left < opts.minToolCallTokens)) {
+        const bool unreported = opts.withholdOnUnreportedUsage && !usageComplete;  // MG-4554: off on the role path
+        if (!send.tools.empty() && (unreported || left < opts.minToolCallTokens)) {
             send.tools.clear();
             offered = false;
             out.toolsWithheld = true;
             out.log.push_back({iteration, out.correlationId, "", "", false, false,
-                               usageComplete ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
+                               !unreported ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
                                              : "tools withheld: usage not reported (budget left " + std::to_string(left) + ")"});
         }
         return true;
@@ -160,6 +161,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
         switch (r.stopReason) {
             case StopReason::EndTurn:
+            case StopReason::None:  // MG-4619 FR-011: Claude Code reported no stop reason; read as an ended turn, never guessed as end_turn
             case StopReason::StopSequence:
                 if (!r.toolCalls.empty()) return fail(FailureKind::MalformedResponse, "tool.protocol", "tool calls without the tool_use stop reason");
                 out.transcript.push_back(assistant);
@@ -301,7 +303,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     if (!r.toolCalls.empty() || r.stopReason == StopReason::ToolUse) return invalid("tool_call", FailureKind::MalformedResponse);
     if (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded) return invalid("truncated", FailureKind::MalformedResponse);
     if (r.stopReason == StopReason::Refusal) return invalid("refusal", FailureKind::Refusal);
-    if (r.stopReason != StopReason::EndTurn && r.stopReason != StopReason::StopSequence) return invalid("malformed", FailureKind::MalformedResponse);
+    if (r.stopReason != StopReason::EndTurn && r.stopReason != StopReason::StopSequence && r.stopReason != StopReason::None) return invalid("malformed", FailureKind::MalformedResponse);
     if (req.outputSchema) {
         auto parsed = Json::parse(r.text);
         if (!parsed.ok() || validateJsonSchema(parsed.value(), *req.outputSchema)) return invalid("malformed", FailureKind::MalformedResponse);

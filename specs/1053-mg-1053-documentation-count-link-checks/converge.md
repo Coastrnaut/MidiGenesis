@@ -42,3 +42,28 @@ tests/governance/repo_structure/docs_spec_absence.cmake has no add_test. Amendme
 2. `governance.r8_docs_count_selftest` and `governance.r8_docs_spec_absence_fixture` (plan, T002, T015,
    dispositions.json, parity r8-g12.json) are not registered at fc642405e1; r8-g12.cmake registers nothing.
 3. SC-004 / AC05 is moved to MG-1099 by amendment 001 (not part of this pass); its disposable-repo test runs nowhere.
+
+## Group 9 build, 2026-12-24 (first look by the building agent, branch feat/group-9-build-tests-docs)
+
+Gaps 1 and 2 above: closed in the code. `governance.r8_docs_count_selftest` (`mg_repo_check docs-count --self-test`, 62
+planted cases) and `governance.r8_docs_spec_absence_fixture` (tests/governance/repo_structure/docs_spec_absence.cmake)
+are registered again in tests/repo_check/batches/r8-g12.cmake and listed in tests/gate_scope.cmake (labels
+`tier_fast,tier_gate`). Both passed on 2026-12-24 (1642e1bceb, run with the group's tip). They read only planted roots and
+a disposable repository. The live count `governance.r8_docs_count_live` (MG-1126) stays retired since cf1b87619f. Its
+table row and the parity record say so (T021).
+Gap 3 (SC-004, AC05) stays moved to MG-1099 by amendment 001. The spec-absence fixture runs again, but it is not counted
+for this pass.
+
+```
+PATH      command: mg_repo_check docs-count --self-test   (and docs-count --require-no-specs --citations FILE in a disposable repository)
+INPUT     planted roots: 39 and 40 documents, moved and disguised prose, config files, broken links, product reads
+SEES      exit 0 and "docs-count self-test: OK (62 cases)"; the fixture prints "r8_docs_spec_absence: OK commit=<id>"
+STORED    nothing outside the build folder
+KILL      n/a (nothing paid or stored)
+NOT       the 40th document (count-40-fails) and a present spec (exit 1, "active spec present")
+TEST      governance.r8_docs_count_selftest, governance.r8_docs_spec_absence_fixture (gate tier), both run the binary
+```
+
+Plants: spec-handover/planted-MG-1053-count-off-by-one.patch (the 40th document passes) and
+planted-MG-1053-spec-absence-ignored.patch (--require-no-specs does nothing; this one also turns the self-test red); red
+logs in spec-handover/MG-1053-plants-run-2026-12-24/.

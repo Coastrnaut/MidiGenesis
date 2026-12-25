@@ -122,11 +122,23 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     out.reply = r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
+    out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
+    out.stopReasonInferred = r.response.ok && r.response.stopReasonRaw.empty();
     out.modelServed = r.servedModel;
     if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;
+    }
+    // MG-4619 FR-004, FR-005: a reply cut at a limit is shown and never used (MG-4260); an empty reply is named as empty, not declined.
+    if (r.response.ok && (r.response.stopReason == ai::StopReason::MaxTokens || r.response.stopReason == ai::StopReason::ContextWindowExceeded)) {
+        out.ok = false;
+        out.failureCode = "route.cli.reply_cut_off";
+        // MG-4619 T1 waits for the owner's yes: until then the text is the raw stop reason, as the CLI reported it.
+        out.failureText = r.response.stopReasonRaw;
+    } else if (!r.response.ok && r.response.failure.code == "cli.empty_reply") {
+        // MG-4619 T2 waits for the owner's yes: until then the text stays the stream reader's failure message.
+        out.failureCode = "route.cli.reply_empty";
     }
     return out;
 }

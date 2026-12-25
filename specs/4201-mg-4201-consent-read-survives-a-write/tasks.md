@@ -32,9 +32,9 @@
 ## Phase 5: Polish & proof
 
 - [X] T006 If governance.r6_test_honesty asks for them, add test-honesty entries for the new tests, each with a true reason, in the reasons file it reads under tests/ (done: governance.r6_test_honesty passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
-- [ ] T007 Planted fault: build load() with a single attempt. `backlog.mg4201.ac02_held_open_read` must fail; record its failure line in plan.md. Then restore the retry
+- [X] T007 Planted fault: build load() with a single attempt. `backlog.mg4201.ac02_held_open_read` must fail; record its failure line in plan.md. Then restore the retry (2026-12-24, group 2: ac02 and ac03 failed, ac01 and ac04 passed; lines in plan.md "## Results"; log spec-handover/MG-4201-plants-run-2026-12-24/planted-4201-single-attempt.ctest.log)
 - [X] T008 Run `^backlog\.mg4201\.|^backlog\.r8_257\.|consent` through the test token. Then rerun the many-writers proof (C:/GIT/MidiGenesis-tmp/mg4201-proof/run.sh) against the new build. Record both results under "## Results" in plan.md, with the counts before and after (AC-1, SC-001) (done: plan.md "## Results": the regex at 04e0c32c4d, 14 of 14 passed, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log; the proof at fd41692173, 96 of 96 rc=0 against 93 and 3 before, batch-p-logs/mg4201-proof-A/result-fd41692173.txt)
-- [ ] T009 [US1] [US3] Test (small-tests list, group A, lead 2026-12-23): 8 programs at once, 12 rounds, all on ONE shared consent store path (a mode of `r6_consent_single_store concurrent` that does not empty the folder): no program is refused with `ws.consent.store_io`, and every consent each program recorded is in the store at the end (SC-001, SC-004). T008's 96 runs used a store of their own each (reader EE, rechecks/read-ee-gate1.md item 6)
+- [X] T009 (2026-12-24, group 2: backlog.mg4201.ac01_programs_share_one_store passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log and test-3.log; planted-4201-g2-no-lock.patch (writers take no lock) turned it and ac04 red, spec-handover/MG-4201-plants-run-2026-12-24/; the single-attempt plant of T007 leaves it green) [US1] [US3] Test (small-tests list, group A, lead 2026-12-23): 8 programs at once, 12 rounds, all on ONE shared consent store path (a mode of `r6_consent_single_store concurrent` that does not empty the folder): no program is refused with `ws.consent.store_io`, and every consent each program recorded is in the store at the end (SC-001, SC-004). T008's 96 runs used a store of their own each (reader EE, rechecks/read-ee-gate1.md item 6)
 
 ## Dependencies
 
@@ -46,3 +46,9 @@
 ## Implementation strategy
 
 US1 (T002 and T003) is the fix. US2 and US3 guard it. Everything is on one branch, with one commit per step.
+
+Note (2026-12-23, group 2): T007's plant is C:/GIT/MidiGenesis-tmp/spec-handover/planted-4201-single-attempt.patch (load()
+opens once); its failure line goes into plan.md after the joint build. T009: the `many` mode of
+tests/cli/studio/consent/consent_single_store.cpp already runs 8 programs on ONE store path and checks that none is refused
+and every recorded consent is in the store; its registration backlog.mg4201.ac01_programs_share_one_store now runs 12 rounds
+(TIMEOUT 900). Both boxes stay open until the run. MG-4365 (a withdrawal overwritten by an older write) is not this feature.

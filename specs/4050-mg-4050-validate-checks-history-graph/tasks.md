@@ -38,8 +38,8 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 
 ## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
-- [ ] T012 src/cli_ws/ws_cli.cpp cmdHealth: a failed WorkspaceService::open is a problem (`history: CODE: the history cannot be read (...)`), never ok; tests/cli/ws_provider/test_mg4050_history_damage.cpp slot healthHistoryUnreadable (backlog.mg_4050.fr002_health_history_unreadable): a song record with a creation time that is no time; planted-4050-health-unopened.patch makes it fail, per FR-002 and the edge case "the history cannot be read at all"
-- [ ] T013 spec FR-004 "the first problem"; Assumptions name MG-4384 (the MCP server writes into a damaged song); CHK017 public page (open)
+- [X] T012 src/cli_ws/ws_cli.cpp cmdHealth: a failed WorkspaceService::open is a problem (`history: CODE: the history cannot be read (...)`), never ok; tests/cli/ws_provider/test_mg4050_history_damage.cpp slot healthHistoryUnreadable (backlog.mg_4050.fr002_health_history_unreadable): a song record with a creation time that is no time; planted-4050-health-unopened.patch makes it fail, per FR-002 and the edge case "the history cannot be read at all" (2026-12-24, group 2: code at ws_cli.cpp:1157-1159; the four backlog.mg_4050.* tests passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log; the plant turned only fr002_health_history_unreadable red, spec-handover/MG-4050-plants-run-2026-12-24/)
+- [X] T013 spec FR-004 "the first problem"; Assumptions name MG-4384 (the MCP server writes into a damaged song); CHK017 public page (open) (2026-12-24, group 2, by reading: spec.md:87 FR-004 names the first problem, spec.md:120 names MG-4384; CHK017 is the reader's)
 
 ## Phase 8: Convergence
 

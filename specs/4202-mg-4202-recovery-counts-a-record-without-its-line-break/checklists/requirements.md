@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> wrong, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): FR-006's first half had no criterion though test_project.cpp:141-150 compares the bytes; SC-002 now says an autosave writes the same bytes; open for a second look -> right, second-look reader (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-second-look-verdicts.tsv): FR-001/003: US1 1-4; FR-002: US1 2 and edge :81-84; FR-004: US2 1; FR-005: SC-003; FR-006: SC-002 (:108, same bytes) and US2 2 (:71, nothing offered as before).
 - [x] User scenarios cover primary flows -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): Offer at the start, import, damaged files.
-- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-001..003 proven (test_project, test_ws_cli, test_recovery_journal_kept passed in gate 1); SC-004 (old rule put back) only as a note in tasks.md:40-41, no log (reader tick00, 2026-12-24: right)
+- [x] Feature meets measurable outcomes defined in Success Criteria (reader acac, 2026-12-23: right) -> undecidable, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): SC-001..003 proven (test_project, test_ws_cli, test_recovery_journal_kept passed in gate 1); SC-004 (old rule put back) only as a note in tasks.md:40-41, no log (reader tick00, 2026-12-24: right)
 - [x] No implementation details leak into specification -> right, reader WW (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ww-verdicts.tsv): As the first box.
 
 ## Notes

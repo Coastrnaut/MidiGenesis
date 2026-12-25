@@ -68,3 +68,9 @@ runall.cpp) once US1 is done.
 ## Implementation strategy
 
 MVP: US1 + US2 (streams exist and the shared-ledger planted failure is refused); then US3 (run lock).
+
+## Phase 7: Convergence
+
+- [ ] T021 Add a run-all case on a planted stream: the lock is held from before the first entry to the end, a second run on the stream is refused stream_busy meanwhile, per FR-007 (missing)
+- [ ] T022 Show over_stream_cap and stream_key_mismatch in a test that runs in the gate's product step (or record that evidence.run_preflight_selftest's registered_run scope is the accepted proof) per FR-006 (partial)
+- [ ] T023 Same for the old route note stream_unregistered per FR-008 and SC-005 (partial)

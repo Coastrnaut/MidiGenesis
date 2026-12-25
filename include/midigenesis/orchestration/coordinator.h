@@ -197,6 +197,7 @@ struct RoleOutcome {
     bool fallback = false;
     std::string fallbackReasonCode;
     std::string fallbackReason;
+    bool toolsWithheld = false;  // MG-4554: a tool-loop request went without tools (JSON "tools_withheld" only when true)
 };
 RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage);
 Json roleOutcomeToJson(const RoleOutcome& o);

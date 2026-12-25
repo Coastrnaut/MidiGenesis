@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: no marker; the reading section states the smallest testable reading)
-- [x] Requirements are testable and unambiguous (met: FR-002 defines exact (pitches, gaps, durations, speed); FR-003 lists the changes)
+- [ ] Requirements are testable and unambiguous (met: FR-002 defines exact (pitches, gaps, durations, speed); FR-003 lists the changes) (reader acac, 2026-12-23: wrong, the reading section and Key Entities said "first place" against the reference rule; repaired 2026-12-23, open for the next reader)
 - [x] Success criteria are measurable (met: SC-001 and SC-002 give exact labels, counts and the number of planted faults)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-003 describe outcomes, not code)
 - [x] All acceptance scenarios are defined (met: User Story 1 has five Given/Then scenarios)

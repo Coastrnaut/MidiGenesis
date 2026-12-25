@@ -197,6 +197,8 @@ public:
     void waitForRun();
 
     QString statusText() const { return status_; }
+    // MG-4558: the model change lines of the current run's Start (empty when no role changed or the run is offline).
+    const std::vector<std::string>& modelChangeLines() const { return modelChanges_; }
     // MG-4278: which engine played in the plan this session started from (or resumed) where the asked one could not; else empty.
     QString engineNotice() const { return engineNotice_; }
     QString providerModeText() const { return providerMode_; }
@@ -286,6 +288,10 @@ private:
     // MG-378: the session's provider labels; MG-834: a version records them only for a proposal the provider made
     // (orch::approvalProviderRef), the offline engines' proposals record "offline".
     QString providerProfile_ = QStringLiteral("offline"), providerModel_ = QStringLiteral("native-coordinator");
+    // MG-4558: the model change lines shown at this Start (one per provider role whose latest stored proposal was made by
+    // another profile or model), recorded with the session before the first request.
+    std::vector<std::string> modelChanges_;
+    std::vector<std::string> roleModelChanges() const;
     StartParams params_;
     QString origin_;   // brief | plan
     bool bringsOwnSong_ = false;  // MG-4457: started from a brief, so its first approved change replaces the song shown by another one

@@ -95,8 +95,13 @@ set(_pin_legacy_jazz_v1 "c3c6fe46b7158aacfb77c5410ea7081be1194f8e76efaadffdf8492
 set(_pin_legacy_v2 "0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3")
 set(_pin_legacy_jazz_v2 "0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e")
 # Version 3: MG-3844 changes fixture a (see the --all note above).
-set(_pin_legacy "883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb")
-set(_pin_legacy_jazz "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8")
+set(_pin_legacy_v3 "883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb")
+set(_pin_legacy_jazz_v3 "dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8")
+# Version 4: MG-3378 adds arrangement_beats and arrangement_seconds to the playing report, note_beats, note_seconds,
+# pedal_sustained_beats and pedal_sustained_seconds to each track, and one sentence to its "about" text; everything else is
+# unchanged (checked: removing those six keys and that sentence gives version 3 exactly, with and without --weights jazz).
+set(_pin_legacy "8c661f2c2add3665d5d41776e3636b7e48d8b2d200f8d6dd3375ca1d223c1d8f")
+set(_pin_legacy_jazz "6894a9a7c34880c6293d80f48d0059b9cba3a5bd84c5d1d74f0d00711f1ef679")
 
 # ---- fixtures ----
 run("${LEGACY}" o rc generate --preset techno --seed 7 --project "${WORK}/a.mgproj" --out "${WORK}/a.mid")

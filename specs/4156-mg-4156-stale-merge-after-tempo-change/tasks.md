@@ -78,8 +78,8 @@ US1 first (the fault), then US2 and US3 in the same new test, then US4. One buil
 
 ## Phase 9: Reader II (2026-12-23)
 
-- [ ] T021 src/workspace/stale_edit.cpp: the refusal writes every later tempo change with its place (eight, then the number of the rest and
+- [X] T021 src/workspace/stale_edit.cpp: the refusal writes every later tempo change with its place (eight, then the number of the rest and
   the first difference) and names a way to the proposal's tempo that works; a proposal that only declares its tempo is no clash.
   mg4156_stale_tempo_check (checkLaterTempos) and roles_check merge_stale follow both ways to the end per FR-003, US2 AC4, AC5, SC-002.
-  Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4156-later-tempos.patch
+  Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4156-later-tempos.patch (reader PL, 2026-12-24: plant log spec-handover/MG-4156-plants-run-2026-12-24/planted-4156-later-tempos.log: ws.mg4156_stale_tempo and backlog.cap_0534.ac02_stale_proposal_merged_when_asked fail; baseline-07363538.log 3 of 3 passed)
 - [X] T022 docs/cli/README.md, "What no longer fits": the tempo clash with its two ways, and `skipped` (reader tick02, 2026-12-24: docs/cli/README.md:88-91)

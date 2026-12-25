@@ -1,113 +1,55 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Undo back from a composer session's song never saves into the new song's file (MG-4465)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-parts` (part S) | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`StudioDocument::detachPath()` also remembers the file boundary: the classic undo history's position at that moment. `stepClassic` drops `path_` when
+an Undo or Redo step crosses that position (in either direction), and the file never comes back by itself. The composer session is unchanged except that it
+calls the new detach (it already calls `detachPath`, `src/gui/composer_session.cpp:826`).
+
+## Code places (from the spec's gap)
+
+The composer session's song is marked by `bringsOwnSong_` (src/gui/composer_session.cpp:654); its first approval calls `doc_->detachPath()` (:826). Save As sets
+`path_ = path` (src/gui/document.cpp:831). Undo and Redo go through `stepClassic` (:797-810), which keeps `path_` for the same song. In song-folder mode Save
+returns before `path_` is set (:825-827).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt Widgets (src/gui/document.cpp, its header).
+**Primary Dependencies**: none new. **Storage**: none (the boundary lives in the window).
+**Testing**: `mg_studio_tests test_composer_session` new slots `sessionSongUndoAsksForAPlace` (both modes) and `sessionSongEditsKeepTheFile`, registered as
+`backlog.mg_4465.ac01|ac02` beside `backlog.mg_4457.*` (tests/qt/CMakeLists.txt:1026), offscreen, offline engine.
+**Constraints**: no question added, no AI request, the session keeps running; song-folder mode unchanged.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Durable work (Round 3 rules: no lost musical output): a Save never writes another song's notes into a file without being asked. PASS.
+- Qt-free core: untouched (gui only). PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `UndoHistory` exposes its present position (index of the shown step) and a counter of dropped steps, so a position stays comparable after the byte cap
+   (`history_.setByteCap`) drops old steps; a dropped boundary is forgotten (clarification 2).
+2. `detachPath()` sets `fileBoundary_ = position()` before clearing `path_`.
+3. `stepClassic` (document.cpp:797): compute the new position; if the step went from `>= boundary` to `< boundary` or from `< boundary` to `>= boundary`,
+   clear `path_` (and keep it clear). Otherwise as today.
+4. `load`, `saveAs` reset nothing about the boundary except File > Open (new history) and File > New, which forget it.
+5. Song-folder mode (`ws_`): no change; `path_` is not used there for Save.
+
+## Same place, other ids
+
+MG-4457 (stepClassic other-song branch, loadSong), MG-4349, MG-4434, MG-4303, MG-4459.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/gui/document.cpp, src/gui/document.h (or its include/ header)   boundary and crossing check
+src/gui/undo_history.* (wherever UndoHistory lives)                 position and dropped-step counter
+tests/gui/test_composer_session.cpp, tests/qt/CMakeLists.txt        the two slots and backlog.mg_4465.*
+docs/guides/quickstart.md                                           "Compose and the file of your song" (:164, :517) gains the sentence of FR-008
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

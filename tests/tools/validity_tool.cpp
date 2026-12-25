@@ -2,6 +2,8 @@
 // through `human` (owner-run data) and never invents any.
 //   validity_tool run REPO [--out FILE]   run the no-human validity study (uses tests/regression/benchmarks/round2-comparative-tuning.json)
 //   validity_tool check REPO              regenerate and compare with tests/regression/benchmarks/validity-study.json
+//   validity_tool extended REPO [--out FILE]   MG-2420: the extension block (directions, stratified ranking, per-track
+//                                         rhythm readings); `run` and `check` are unchanged
 //   validity_tool human RATINGS.json METRICS.json [OUT]
 //                                         owner-run: metric-versus-human correlations and reliability
 //   validity_tool stats corr X1,X2,... Y1,Y2,...      Spearman rho and Kendall tau-b (oracle hook)
@@ -15,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_validity.h"
 
 namespace {
@@ -45,10 +48,10 @@ std::string num(std::optional<double> v) {
     return b;
 }
 int usage() {
-    std::fprintf(stderr, "usage: validity_tool run REPO [--out F] | check REPO | human RATINGS METRICS [OUT] | stats corr X Y | stats alpha LEVEL MATRIX\n");
+    std::fprintf(stderr, "usage: validity_tool run REPO [--out F] | check REPO | extended REPO [--out F] | human RATINGS METRICS [OUT] | stats corr X Y | stats alpha LEVEL MATRIX\n");
     return 2;
 }
-std::string generate(const fs::path& repo) {
+std::string generate(const fs::path& repo, bool extended = false) {
     std::string bench;
     mg::Json benchJson;
     const mg::Json* bp = nullptr;
@@ -58,6 +61,8 @@ std::string generate(const fs::path& repo) {
     }
     auto rep = mg::validity::runValidityStudy({}, bp);
     if (!rep) return {};
+    if (extended)  // MG-2420
+        return mg::validity::extensionToJson(mg::validity::validityExtension(rep.value(), bp, mg::analysis::syntheticCalibrationSet())).dump(1) + "\n";
     return mg::validity::reportToJson(rep.value()).dump(1) + "\n";
 }
 }  // namespace
@@ -88,6 +93,15 @@ MG_TEST_MAIN_ARGS(validity_tool, int argc, char** argv) {
         fs::path out;
         for (int i = 3; i + 1 < argc; i += 2) if (std::string(argv[i]) == "--out") out = argv[i + 1];
         const auto text = generate(argv[2]);
+        if (text.empty()) return 1;
+        if (!out.empty()) return writeFile(out, text) ? 0 : 2;
+        std::printf("%s", text.c_str());
+        return 0;
+    }
+    if (cmd == "extended" && argc >= 3) {  // MG-2420
+        fs::path out;
+        for (int i = 3; i + 1 < argc; i += 2) if (std::string(argv[i]) == "--out") out = argv[i + 1];
+        const auto text = generate(argv[2], true);
         if (text.empty()) return 1;
         if (!out.empty()) return writeFile(out, text) ? 0 : 2;
         std::printf("%s", text.c_str());

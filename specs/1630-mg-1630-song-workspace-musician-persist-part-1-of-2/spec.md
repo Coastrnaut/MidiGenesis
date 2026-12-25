@@ -27,6 +27,13 @@ Answered with documented, reversible defaults (no owner question needed).
 - Q: What counts as "no files behind"? → A: The full folder listing, hidden files included, is the same before and
   after, and the song database file name is absent
 
+### Session 2026-12-23
+
+Independent reader acc0 found the reason for the story's priority missing; answered with the reader's sentence.
+
+- Q: Why does this story have priority P1? → A: A refused compose that leaves a database behind blocks the create the
+  person runs next.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Start over after a compose in the wrong folder (Priority: P1)
@@ -34,6 +41,8 @@ Answered with documented, reversible defaults (no owner question needed).
 A musician runs compose on a folder by mistake (it does not exist yet, or it is empty, or it holds other files). The
 compose is refused with a message that says nothing was created and that create comes first. The folder is as it was:
 no song database, no lock file. Creating a song there afterwards works (for a missing or empty folder).
+
+**Why this priority**: a refused compose that leaves a database behind blocks the create the person runs next.
 
 **Independent Test**: compose on a missing, an empty and an unrelated folder: each refused (exit 3) with the reason;
 the folder listing is unchanged, including hidden files; no song database file exists; create then succeeds in the

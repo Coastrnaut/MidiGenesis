@@ -11,7 +11,8 @@ mode, and what is saved if the work is interrupted.
 The studio offers AI generation first and falls back to offline. AI is offered as the recommended way to compose, with
 offline right next to it. Nothing is contacted until you accept, consent for a cloud provider is recorded first, and
 the offline fallback is always announced with its reason. There is no automatic switch from one provider to another,
-and a request whose outcome is uncertain is never resent by itself.
+and a request whose outcome is uncertain is never resent by itself. The status bar counts such requests of the open song
+folder, and a role's model change is named before its send.
 
 **Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
 stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
@@ -970,7 +971,8 @@ project, so they survive closing the app and hold across every chain working on 
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
   never lifts the session limit. In the studio a limit you type counts when you finish typing it (Enter, Tab, or a click
-  on another field or button); until then the stored limit stays in force.
+  on another field or button); until then the stored limit stays in force. When a role's tokens left are below one turn,
+  its request is sent without tools, so no tool round is cut off and paid for.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,

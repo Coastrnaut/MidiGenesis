@@ -2128,6 +2128,26 @@ void rememberMerge(Composition& song, const StagedMerge& staged) {
     setMergeRecords(song, records);
 }
 
+namespace {
+// MG-1621: `prefix` followed by the findings' keys joined by ", ", at most `limit` bytes. When every key fits the text is
+// exactly prefix + all keys; otherwise only whole keys are kept and " +<m> more" names the number of keys left out.
+std::string joinKeysWithin(std::string prefix, const std::vector<SemanticFinding>& findings, std::size_t limit) {
+    std::string all = prefix;
+    for (std::size_t i = 0; i < findings.size(); ++i) all += (i ? ", " : "") + findings[i].key;
+    if (all.size() <= limit) return all;
+    const std::size_t reserve = (" +" + std::to_string(findings.size()) + " more").size();
+    std::string out = std::move(prefix);
+    std::size_t listed = 0;
+    for (const auto& f : findings) {
+        const std::size_t next = out.size() + (listed ? 2 : 0) + f.key.size();
+        if (next + reserve > limit) break;
+        out += (listed ? ", " : "") + f.key;
+        ++listed;
+    }
+    return out + " +" + std::to_string(findings.size() - listed) + " more";
+}
+}  // namespace
+
 Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label, const MergeCommitOptions& options) {
     if (!staged.clean())
         return Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) + " conflict(s) must be resolved before merging"};
@@ -2135,15 +2155,12 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
     const auto findings = semanticFindings(staged);
     std::string scope = "merge";
     if (!findings.empty()) {
-        std::string keys;
-        for (std::size_t i = 0; i < findings.size(); ++i) keys += (i ? ", " : "") + findings[i].key;
-        if (!options.acceptSemantic) {
-            std::string msg = std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): " + keys;
-            if (msg.size() > kMaxReasonBytes) msg.resize(kMaxReasonBytes);
-            return Error{"ws.merge.semantic", msg};
-        }
-        scope = "merge; accept_semantic=" + std::to_string(findings.size()) + ": " + keys;
-        if (scope.size() > kMaxScopeBytes) scope.resize(kMaxScopeBytes);
+        // MG-1621: whole keys only, then " +<m> more", so a long list is never cut in the middle of a key.
+        if (!options.acceptSemantic)
+            return Error{"ws.merge.semantic",
+                         joinKeysWithin(std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): ",
+                                        findings, kMaxReasonBytes)};
+        scope = joinKeysWithin("merge; accept_semantic=" + std::to_string(findings.size()) + ": ", findings, kMaxScopeBytes);
     }
     if (staged.partial()) {
         // MG-4263: one parent, and the song remembers what this merge settled, so the rest is known when it is merged later.

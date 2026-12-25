@@ -265,6 +265,15 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         endRun(service, run);
         return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
     }
+    // MG-4619 FR-007, FR-012: a song with no END OF SONG line, or whose reading stopped, is cut off: never on the draft, never repaired
+    // or resent, and no reply text is recorded (FR-013).
+    if (chk.value().cutOff) {
+        run.outcome = "cut_off";
+        run.code = "proof_e.reply_cut_off";
+        endRun(service, run);
+        // MG-4619 T3 waits for the owner's yes: until then the message is the existing no-whole-song sentence above.
+        return R::fail(run.code, "the reply holds no whole MG Chart song (a decline or a fragment); nothing is kept or resent");
+    }
     const std::string text = chk.value().resultChart;
     // AI-written notes on the draft branch: the writer is the backend; the main line is not touched.
     // An agent commits only agent_patch changes, and only off the main line (ws.service.not_permitted otherwise).

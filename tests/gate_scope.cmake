@@ -89,13 +89,13 @@ set(MG_GATE_FULL_TESTS
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites
+    daw_checklist_record frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites dispositions_note
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy
     offline_probe_negative song_backup_guard_selftest offline_probe_selftest oracle_independence owner_scripts panels_docked panels_docked_selftest
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
-    portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest qt_forward_decl
+    portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest size_report size_report_fixtures qt_forward_decl
     qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate
     quality_gate_negative r6_auto_dependency_direction r6_bench_report_schema r6_boundary_engine_heldout
     r6_boundary_transition_heldout r6_brief_robustness_selftest r6_cli_docs r6_cli_parity
@@ -109,7 +109,8 @@ set(MG_GATE_GOVERNANCE
     r7_no_duplicate_checks r7_skills_executables r7_source_bytes r7_source_bytes_selftest
     r7_test_oracle_allowlist r7_tests_no_holdout_names r7_windows_only_labels r8_baseline_fixture
     r8_baseline_repeatable r8_build_timing_fixture r8_capability_catalog r8_capability_catalog_selftest
-    r8_coverage_denominator_selftest r8_dep_graph_fixture r8_dep_graph_selftest r8_e07_mutation_groups
+    r8_coverage_denominator_selftest r8_dep_graph_fixture r8_dep_graph_selftest r8_docs_count_selftest r8_python_census_selftest test_audit_planted test_audit_selftest
+    r8_docs_spec_absence_fixture r8_e07_mutation_groups
     r8_extended_tier r8_fault_map r8_fault_map_planted r8_module_edges r8_module_edges_selftest
     r8_musical_baseline r8_musical_baseline_selftest r8_oracle_contamination r8_oracle_isolation
     r8_read_trace_fixture r8_read_trace_selftest r8_repo_check_subcommands
@@ -131,7 +132,8 @@ set(MG_GATE_GOVERNANCE
     r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
-    cli_runbook cli_runbook_selftest command_line_batches documented_commands_run guide_ai_composer guide_audit_facts
+    mg_4554_budget_text mg_4558_ai_guide_text
+    cli_runbook cli_runbook_selftest command_line_batches plan_and_critique_texts documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
     mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs

@@ -72,8 +72,14 @@ build/windows-msvc-ninja/Release).
   the new build (C:/GIT/MidiGenesis-tmp/batch-p-logs/mg4201-proof-A/run.sh) at fd41692173: 96 of 96 rc=0, no refusal
   (mg4201-proof-A/result-fd41692173.txt). Before, on the build of 8aff65a9b8 (C:/GIT/MidiGenesis-tmp/mg4201-proof/result.txt):
   93 rc=0 and 3 rc=1, each "song 2 call 1: ws.consent.store_io the consent store cannot be opened" (AC-1, SC-001).
-- The planted fault of T007 (load() with one attempt) has not been run yet.
-- The run the spec describes (8 programs on one shared store, US1, US3, SC-001, SC-004) is T009, not run yet.
+- The planted fault of T007 (load() with one attempt; C:/GIT/MidiGenesis-tmp/spec-handover/planted-4201-single-attempt.patch),
+  run 2026-12-24 on the group-2 branch (slot-2b): backlog.mg4201.ac02_held_open_read failed at
+  "CHECK failed: g.ok() && g.value().has_value() (tests/core_standalone/mg4201_consent_read_check.cpp:78)", and
+  backlog.mg4201.ac03_unreadable_refused at "CHECK failed: loadMs >= 200 (...mg4201_consent_read_check.cpp:123)" (the refusal
+  came before the wait); ac01 and ac04 passed. Log: spec-handover/MG-4201-plants-run-2026-12-24/planted-4201-single-attempt.ctest.log.
+  The retry was restored (slot clean after).
+- T009 (8 programs on one shared store, 12 rounds): backlog.mg4201.ac01_programs_share_one_store passed on 2026-12-24
+  (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log and test-3.log).
 
 ## Complexity Tracking
 

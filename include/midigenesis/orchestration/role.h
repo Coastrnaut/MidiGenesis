@@ -95,6 +95,9 @@ struct Provenance {
     int truncatedResponses = 0;
     std::string stopReasonRaw;
     std::string fallbackCode;
+    // MG-4554: a request of the role's tool loop went without tools because the loop's output tokens left were below one
+    // turn allowance (so no tool round was cut off and paid for). JSON "tools_withheld" only when true.
+    bool toolsWithheld = false;
     // MG-4207: the song record row of the exchange whose answer the role used (the last answer of a tool loop); nullopt
     // when none was recorded (offline, no song record, or turns replayed from an earlier run). Not in the JSON record.
     std::optional<std::int64_t> exchange;

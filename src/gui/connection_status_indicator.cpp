@@ -35,19 +35,30 @@ ConnectionStatusIndicator::ConnectionStatusIndicator(AlertPoster post, QWidget* 
 
 QString ConnectionStatusIndicator::text() const { return full_; }
 
-void ConnectionStatusIndicator::apply(const mg::ai::ConnectionTransition& t) {
-    if (!t.changed) return;
-    const QString text = QString::fromStdString(mg::ai::connectionStatusText(machine_.status()));
+void ConnectionStatusIndicator::setUncertainCount(std::size_t n) {
+    if (n == uncertain_) return;
+    uncertain_ = n;
+    refreshText();
+}
+
+void ConnectionStatusIndicator::refreshText() {
+    const QString state = QString::fromStdString(mg::ai::connectionStatusText(machine_.status()));
+    const QString text = QString::fromStdString(mg::ai::connectionStatusText(machine_.status(), uncertain_));  // MG-4558
     full_ = text;
     // MG-536 follow-up: while the status bar is crowded (large text) only the state is shown ("AI: connected"); the
     // whole text stays in the tooltip and the accessible description.
-    QString compact = text;
+    QString compact = state;
     const int cut = std::min(compact.indexOf(QLatin1Char(',')) < 0 ? int(compact.size()) : int(compact.indexOf(QLatin1Char(','))),
                              compact.indexOf(QStringLiteral(" (")) < 0 ? int(compact.size()) : int(compact.indexOf(QStringLiteral(" ("))));
     compact = compact.left(cut);
     setStatusBarTexts(label_, text, compact);
     setAccessibleDescription(text);
     setToolTip(text);
+}
+
+void ConnectionStatusIndicator::apply(const mg::ai::ConnectionTransition& t) {
+    if (!t.changed) return;
+    refreshText();
     retry_->setVisible(machine_.status().retryAvailable);
     retry_->setEnabled(machine_.status().retryAvailable);
     if (t.announcement && post_)

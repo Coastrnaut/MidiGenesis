@@ -159,6 +159,10 @@ if(MIDIGENESIS_BUILD_QT)
     # writer for the independent Python sqlite3 oracle (governance.workspace_sqlite_oracle).
     mg_add_qtest(mg_qt_tests test_workspace_sqlite workspace_qt/test_workspace_sqlite.cpp)
     target_link_libraries(test_workspace_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
+    # MG-2436 (R8-163 AC-1, residual after MG-323): Unicode titles byte-identical through a schema-4 downgrade, the upgrade on
+    # open and a second reopen; a planted lossy copy is rejected by the same comparison.
+    mg_add_backlog_qtest(backlog.r8_163.ac01_unicode_title_after_migration sqlite_unicode_migration_check qt/sqlite_unicode_migration_check.cpp)
+    target_link_libraries(sqlite_unicode_migration_check PRIVATE mg_workspace_qt Qt6::Sql)
     # MG-359: orchestration sessions on a real SQLite file across close/reopen and crash recovery (no provider calls).
     mg_add_qtest(mg_qt_tests test_session_sqlite workspace_qt/test_session_sqlite.cpp)
     target_link_libraries(test_session_sqlite PRIVATE mg_workspace_qt)
@@ -1037,6 +1041,19 @@ if(MIDIGENESIS_BUILD_QT)
         separate_arguments(_mg4457_slots)
         add_test(NAME backlog.mg_4457.${_mg4457_ac} COMMAND mg_studio_tests ${_mg4457_test} ${_mg4457_slots})
         set_tests_properties(backlog.mg_4457.${_mg4457_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4554: a role with less than one turn left answers without tools (offscreen, mock remote). MG-4558: the requests with
+    # no known outcome in the status (ac01) and a role's model change shown and recorded before the first send (ac02).
+    foreach(_mgpm IN ITEMS "mg_4554.ac01|test_composer_session|roleWithLittleBudgetAnswersWithoutTools"
+                           "mg_4558.ac01|test_connection_status_indicator|uncertainCountShown"
+                           "mg_4558.ac02|test_composer_session|modelChangeShownBeforeSend")
+        string(REPLACE "|" ";" _mgpm "${_mgpm}")
+        list(GET _mgpm 0 _mgpm_ac)
+        list(GET _mgpm 1 _mgpm_test)
+        list(GET _mgpm 2 _mgpm_slots)
+        add_test(NAME backlog.${_mgpm_ac} COMMAND mg_studio_tests ${_mgpm_test} ${_mgpm_slots})
+        set_tests_properties(backlog.${_mgpm_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).

@@ -33,7 +33,7 @@ the project rules ask, right after the list was written; the note after each ite
 
 ## Acceptance Criteria Quality
 
-- [x] CHK007 - Are the results counted over all operators? [Measurability, Spec §SC-003]
+- [ ] CHK007 - Are the results counted over all operators? [Measurability, Spec §SC-003] (reader acac, 2026-12-23: wrong, ten counted, all promised; US3 AS1 narrowed 2026-12-23, open for the next reader)
   - 66 of 66.
 
 ## Dependencies & Assumptions

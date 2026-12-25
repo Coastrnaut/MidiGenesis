@@ -215,15 +215,26 @@ Result<Budget> budgetFrom(const Json& b) {
 Result<orch::StopRules> stopFrom(const Json& s) {
     orch::StopRules r;
     for (const auto& [k, v] : s.asObject()) {
-        if (k != "patience" && k != "margin" && k != "max_iterations" && k != "repeat_fail")
-            return Result<orch::StopRules>::fail("studio.parse.stop", "unknown stop field '" + k + "' (patience, margin, max_iterations, repeat_fail)");
+        if (k == "fixed_point" || k == "fresh_samples") {  // MG-2715
+            if (!v.isBool()) return Result<orch::StopRules>::fail("studio.parse.stop", "stop field '" + k + "' must be true or false");
+            continue;
+        }
+        if (k != "patience" && k != "margin" && k != "max_iterations" && k != "repeat_fail" && k != "revision_cap")
+            return Result<orch::StopRules>::fail("studio.parse.stop", "unknown stop field '" + k +
+                                                                          "' (patience, margin, max_iterations, repeat_fail, fixed_point, revision_cap, fresh_samples)");
         if (!v.isNumber()) return Result<orch::StopRules>::fail("studio.parse.stop", "stop field '" + k + "' must be a number");
     }
     if (s.contains("patience")) r.patience = static_cast<int>(s["patience"].asInt());
     if (s.contains("margin")) r.margin = s["margin"].asDouble();
     if (s.contains("max_iterations")) r.maxIterations = static_cast<int>(s["max_iterations"].asInt());
     if (s.contains("repeat_fail")) r.repeatFail = static_cast<int>(s["repeat_fail"].asInt());  // MG-1958: off unless set
-    if (auto bad = orch::validateStopRules(r)) return Result<orch::StopRules>::fail("orch.auto.loop.options", "stop rules: " + *bad);
+    // MG-2715: off unless set; the evaluation budget that fresh samples need is the run's --budget evaluations.
+    if (s.contains("fixed_point")) r.fixedPoint = s["fixed_point"].asBool();
+    if (s.contains("revision_cap")) r.revisionCap = static_cast<int>(s["revision_cap"].asInt());
+    if (s.contains("fresh_samples")) r.freshSamples = s["fresh_samples"].asBool();
+    orch::StopRules checked = r;
+    if (checked.freshSamples) checked.evaluationBudget = 1;  // set from --budget before the run
+    if (auto bad = orch::validateStopRules(checked)) return Result<orch::StopRules>::fail("orch.auto.loop.options", "stop rules: " + *bad);
     return r;
 }
 
@@ -1034,7 +1045,7 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "mock_script": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "mg.auto.mock_script/1 file (provider mock)"},
     "brief": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "brief targets file; default the plan's own declarations"},
     "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros}; cost_micros must be 0"},
-    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set)}"},
+    "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations, repeat_fail (MG-1958: 2..64, off unless set), fixed_point, revision_cap (1..max_iterations), fresh_samples (MG-2715: off unless set; fresh samples spend the rest of the --budget evaluations)}"},
     "arm": {"type": "string", "enum": ["loop", "best-of-n", "single", "resample", "greedy"]},
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)"},
@@ -1089,7 +1100,13 @@ const char* kLogParams = R"js({"type": "object", "additionalProperties": false, 
 const std::vector<std::string>& runOutcomes() {
     static const std::vector<std::string> o = {"satisfied",       "patience",           "max_iterations",   "budget_requests", "budget_seconds",
                                                "budget_cost",     "budget_evaluations", "cancelled",        "plan_faults_only", "plan_refused",
-                                               "plan_malformed",  "no_candidate",       "not_admitted",     "repeat_fail"};
+                                               "plan_malformed",  "no_candidate",       "not_admitted",     "repeat_fail",
+                                               // MG-2715: the opt-in rules, and "<repair rule>+<fresh end>" after a fresh-samples phase
+                                               "fixed_point", "revision_cap", "fixed_point+budget_evaluations", "fixed_point+satisfied",
+                                               "revision_cap+budget_evaluations", "revision_cap+satisfied", "patience+budget_evaluations",
+                                               "patience+satisfied", "fixed_point+budget_seconds", "fixed_point+cancelled",
+                                               "revision_cap+budget_seconds", "revision_cap+cancelled", "patience+budget_seconds",
+                                               "patience+cancelled"};
     return o;
 }
 

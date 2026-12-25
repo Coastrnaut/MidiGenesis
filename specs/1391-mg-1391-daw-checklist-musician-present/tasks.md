@@ -29,7 +29,7 @@ build phase.
 - [X] T006 [P] Point `docs/lab/reference/production/daw-import-checklist.md` to the record summary and the paragraph
 - [X] T007 Add rows to `tests/test-audit.tsv` and `docs/lab/engineering/gates/core-step-dropped-tests.tsv`
 - [X] T008 Compile `midigenesis` and `mg_core_tests` without warnings
-- [ ] T009 Run `governance.daw_checklist_record` and `governance.r8_dispositions` (left to the final test run)
+- [ ] T009 Run `governance.daw_checklist_record` and `governance.r8_dispositions` (left to the final test run). Open: governance.daw_checklist_record Passed 2026-12-24 in slot-6 at c93af93fd8 (C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log), but no test named governance.r8_dispositions is registered in this tree (`ctest -N -R dispositions` lists only evidence.r8_sources_dispositions), so the second half cannot run
 
 ## Dependencies
 

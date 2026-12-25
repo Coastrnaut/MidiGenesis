@@ -8,6 +8,11 @@ set_tests_properties(analysis.playing_report PROPERTIES PASS_REGULAR_EXPRESSION 
 # MG-2999: pedal, gate and overlap are counted. Written and compiled, not run.
 add_test(NAME analysis.playing_articulation COMMAND mg_core_tests playing_report_check playing_articulation)
 set_tests_properties(analysis.playing_articulation PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check playing_articulation: OK" TIMEOUT 300)
+# MG-3378: note time, pedal-sustained time and the arrangement length apart (beats, seconds); three planted wrong reports.
+add_test(NAME backlog.mg_3378.ac01_playing COMMAND mg_core_tests playing_report_check durations)
+set_tests_properties(backlog.mg_3378.ac01_playing PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check durations: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_3378.ac01_planted COMMAND mg_core_tests playing_report_check planted)
+set_tests_properties(backlog.mg_3378.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "playing_report_check planted: OK" TIMEOUT 300)
 # MG-3608: audibility proof cells, verdicts and receipts (synthetic signals and recorded floor readings).
 mg_test_program(mg_core_tests audibility_check "${CMAKE_CURRENT_LIST_DIR}/audibility_check.cpp")
 target_link_libraries(audibility_check PRIVATE mg_core)

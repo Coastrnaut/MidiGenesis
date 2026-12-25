@@ -574,6 +574,10 @@ private slots:
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
+    void cliCutOffReplyNotUsed();     // MG-4619
+    void cliEmptyReplyNotDeclined();  // MG-4619
+    void askNoStopReasonMarked();     // MG-4619
+    void cutOffWriteNotResent();      // MG-4619
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
@@ -2122,6 +2126,128 @@ void TestVerbReplyKept::songChangedAfterThePreviewSendsNothing() {
     QVERIFY(sendAndWait(panel));
     QCOMPARE(api.provider->calls(), 1);
 }
+
+
+// MG-4619 FR-004: a Claude Code reply cut at the output limit is shown and never used, whole or half; one start, nothing resent.
+// Planted fault P4: the transport passes it as a reply (the whole one is then applicable).
+void TestVerbReplyKept::cliCutOffReplyNotUsed() {
+    for (const bool whole : {true, false}) {
+        QTemporaryDir tmp;
+        Song s;
+        const std::string valid = sectionReply(*s.svc, "section_valid.txt");
+        const std::string reply = whole ? valid : valid.substr(0, valid.size() / 2);
+        Cli code(tmp, *s.svc, reply, "max_tokens.jsonl");
+        QVERIFY(code.ok);
+        Person person;
+        AiVerbPanel panel(*s.svc, "main");
+        person.answers(panel);
+        panel.setTransport(code.transport);
+        const std::string before = dumpOf(*s.svc);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        const QString text = panel.statusText();
+        // T1 waits for the owner's yes: the text is the raw stop reason until then
+        QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_cut_off): max_tokens."),
+                 qPrintable(text));
+        QVERIFY(!panel.preview()->applyEnabled());
+        QCOMPARE(panel.keptReplyText().toStdString(), reply);  // shown, never applied (MG-4260)
+        QCOMPARE(dumpOf(*s.svc), before);
+        QCOMPARE(code.route->programStarts(), 1);
+    }
+}
+
+// MG-4619 FR-005: an empty Claude Code reply is named as empty, never as "The AI declined". Planted fault P5: it passes as "".
+void TestVerbReplyKept::cliEmptyReplyNotDeclined() {
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, "", "empty_result.jsonl");
+    QVERIFY(code.ok);
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(code.transport);
+    const std::string before = dumpOf(*s.svc);
+    QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    const QString text = panel.statusText();
+    // T2 waits for the owner's yes: the text is the stream reader's failure message until then
+    QVERIFY2(text.startsWith("The AI call did not complete (route.cli.reply_empty): the CLI result held no text."),
+             qPrintable(text));
+    QVERIFY2(!child<QLabel>(panel, "aiVerbAnswerText")->text().startsWith("The AI declined"), qPrintable(child<QLabel>(panel, "aiVerbAnswerText")->text()));
+    QVERIFY(!text.contains("declined"));
+    QCOMPARE(dumpOf(*s.svc), before);
+    QCOMPARE(code.route->programStarts(), 1);
+}
+
+// MG-4619 FR-009: Ask over Claude Code carries whether Claude Code reported how the answer ended; a reply cut at the limit is
+// not an answer. T5 (the notice) waits for the owner's yes, so the answer shows only the reply text and the test checks the
+// flag the panel gets. Planted fault P9: the transport drops the flag.
+struct SeenTransport : VerbTransport {
+    std::shared_ptr<VerbTransport> inner;
+    VerbSendResult last;
+    explicit SeenTransport(std::shared_ptr<VerbTransport> t) : inner(std::move(t)) {}
+    QString label() const override { return inner->label(); }
+    bool isMock() const override { return inner->isMock(); }
+    bool keptInSongRecord() const override { return inner->keptInSongRecord(); }
+    bool replaced() const override { return inner->replaced(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override { return last = inner->send(request); }
+    void cancel() override { inner->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& outcome) override { inner->recordOutcome(outcome); }
+    void setProject(const std::string& projectId, const QString& projectDir) override { inner->setProject(projectId, projectDir); }
+};
+
+void TestVerbReplyKept::askNoStopReasonMarked() {
+    for (const char* base : {"no_stop_success.jsonl", "success.jsonl", "max_tokens.jsonl"}) {
+        QTemporaryDir tmp;
+        Song s;
+        Cli code(tmp, *s.svc, "The bridge has drums and bass.", base);
+        QVERIFY(code.ok);
+        AiVerbPanel panel(*s.svc, "main");
+        auto seen = std::make_shared<SeenTransport>(code.transport);
+        panel.setTransport(seen);
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("which parts play in the bridge?");
+        QVERIFY(panel.prepare() && sendAndWait(panel));
+        const QString answer = child<QLabel>(panel, "aiVerbAnswerText")->text();
+        const QString b = QString::fromLatin1(base);
+        if (b == "max_tokens.jsonl") {
+            QVERIFY2(panel.statusText().startsWith("The AI call did not complete (route.cli.reply_cut_off)"), qPrintable(panel.statusText()));
+        } else {
+            QVERIFY2(panel.statusText().startsWith("Answered."), qPrintable(panel.statusText()));
+            QVERIFY2(answer.contains("The bridge has drums and bass."), qPrintable(answer));
+            QVERIFY2(!answer.contains("did not report"), qPrintable(answer));  // T5 not shown yet
+            QCOMPARE(seen->last.stopReasonInferred, b == "no_stop_success.jsonl");
+            QCOMPARE(seen->last.stopReasonRaw.empty(), b == "no_stop_success.jsonl");
+        }
+        QCOMPARE(code.route->programStarts(), 1);
+    }
+}
+
+// MG-4619 FR-012: Write over Claude Code with a reply cut at the output limit: no song on the draft, the reason said, and Claude
+// Code started once. Planted fault P12: the dispatcher sends again on route.cli.reply_cut_off.
+void TestVerbReplyKept::cutOffWriteNotResent() {
+    QTemporaryDir tmp;
+    Song s(false);
+    std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/write_funk_clean.txt", std::ios::binary);
+    std::ostringstream text;
+    text << f.rdbuf();
+    const std::string whole = text.str();
+    const std::string reply = whole.substr(0, whole.find("END OF SONG"));
+    Cli code(tmp, *s.svc, reply, "max_tokens.jsonl");
+    QVERIFY(code.ok);
+    const std::string before = dumpOf(*s.svc);
+    ProofEPanel panel(*s.svc);
+    panel.setTransport(code.transport);
+    panel.setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break"));
+    QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    panel.setRepairConfirm([](const QString&) { return true; });
+    QVERIFY(!panel.confirmSend());
+    const QString status = panel.statusText();
+    // the core names a failed write send (proof_e.send_failed); the cut reason of the transport is not shown there (open: T019 wants
+    // route.cli.reply_cut_off in the status, which needs a new sentence)
+    QVERIFY2(status.startsWith("Write did not complete (proof_e.send_failed)"), qPrintable(status));
+    QCOMPARE(code.route->programStarts(), 1);
+    QVERIFY(panel.run() && !panel.run()->songOnDraft);
+    QCOMPARE(dumpOf(*s.svc), before);
+}
+
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
 #include "test_verb_reply_kept.moc"

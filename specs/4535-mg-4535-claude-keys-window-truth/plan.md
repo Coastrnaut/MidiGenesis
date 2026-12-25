@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The Claude keys window truth and key-free import output (MG-4535)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `spec/t1-parts` (part M) | **Date**: 2026-12-24 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two word-and-output changes: `KeysPanel::refresh` (src/gui/keys_panel.cpp:130-135) builds its summary from a pure function in mg_core that takes the
+ledger, the stop text and now, and says what the ring governs; `studio keys import` drops the `masked` field (src/cli/studio/studio_keys.cpp:308, :390) and
+its schema.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20. **Dependencies**: none new. **Storage**: none changed.
+**Testing**: `backlog.mg_4535.ac01` (claude_key_routes_check, mg_studio_tests, offscreen), `backlog.mg_4535.ac02` (keys_cli_check over the binary with an
+isolated credential prefix).
+**Constraints**: no key characters in output; no change to caps, keys or sends; translatable strings.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Secrets: fewer key characters out, none in. PASS. Money: no spend path changes. PASS. Qt-free core: the summary function is plain C++ in mg_core. PASS.
 
-[Gates determined based on constitution file]
+## Design
+
+1. `mg::ai::keyRingGovernanceFacts(const KeyRingLedger&, const std::string& stopText, std::chrono::system_clock::time_point now)` in
+   include/midigenesis/ai/key_ring.h: returns the facts (combined cap line "for the lanes that use the key ring", "stopped since" or "stops at", empty ring)
+   as a small struct; the panel renders it with `tr()` and adds "The studio's own sends use the Claude account key and the budget in Provider studio > Cost
+   and budget."
+2. Clock seam (new; KeysPanel takes no clock today, src/gui/keys_panel.h:27): the constructor gains an optional `std::function<QDateTime()> now` (default
+   `QDateTime::currentDateTime`). The stop date is parsed from `kKeyRingHardStopText` (EST) once. `backlog.mg_4535.ac01` builds the panel with a time before the
+   stop ("stops at") and one after it ("stopped since"). `setHardStop` of a session (key_ring.h:211) is not used for the window.
+3. `studio keys import`: remove `r["masked"]` and `maskedLast4`; drop `masked` from the JSON schema near :505; the result's `imported` rows hold `line`,
+   `label`, `cap_usd`.
+4. The keys CLI check scans every `studio keys` command's output and the ledger for any 4-character window of each fixture key (extends :619).
+
+5. Public page: docs/cli/README.md:3889 (the `studio keys import` row) loses "masked last 4 at most"; the command catalog entry is regenerated from the
+   command's description; `docs.mg_4535_keys_text` (new, CI docs) checks both.
+
+## Code places (from the spec's gap)
+
+The window: src/gui/keys_panel.cpp:106-136 (summary :130-135), opened from src/gui/provider_studio.cpp:208-221; the date `kKeyRingHardStopText`
+(include/midigenesis/ai/key_ring.h:40). The ring's credential source `makeKeyRingCredentialSource` (src/qt/key_ring_vault.cpp:54), called only by tests and
+real_validation.cpp:3271 and :6980; `connectCredentialSource` (:63) has no caller. The masked field: src/cli/studio/studio_keys.cpp:308 and :390. Tests: the
+masked assertion at tests/cli/studio/keys/keys_cli_check.cpp:559 and the output scan at :619.
+
+## Same place, other ids
+
+MG-872, MG-4060, C32, C34, MG-4554, MG-4558.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/key_ring.h, src/ai/provider/key_ring.cpp     governance facts
+src/gui/keys_panel.cpp                                                summary sentence
+src/cli/studio/studio_keys.cpp                                        masked field removed, schema
+tests/gui/claude_key_routes_check.cpp, tests/qt/CMakeLists.txt        keysPanelSaysWhatGoverns, backlog.mg_4535.ac01
+tests/cli/studio/keys/keys_cli_check.cpp (+ its CMake)                masked inverted, backlog.mg_4535.ac02
+docs/cli/README.md:3889 and the command catalog entry                README row of spec FR-008
+src/gui/keys_panel.h                                                  clock seam
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

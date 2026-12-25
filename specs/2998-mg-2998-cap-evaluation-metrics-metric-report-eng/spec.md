@@ -18,6 +18,10 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: When is a song "not scored" for a metric? → A: When its row failed (unreadable, unparsable or a bad lead track), so every metric of that row counts it as not scored; missing counts only scored rows whose metric is unknown.
 - Q: How are drum-part window rows counted? → A: Each row of the table (a song or a window) counts once; the header names the unit (`songs` or `windows`).
 
+### Session 2026-12-23
+
+- Q: Is the sum rule a requirement? → A: Yes: for every metric, eligible + missing + not scored MUST equal the table's row count (FR-003); repair from the independent reader (reader acac, 2026-12-23, coverage.md CHK002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 When many songs are scored at once, the table shows a value or a reason per song and metric, but nobody can see per metric
@@ -54,7 +58,7 @@ unknown) and the most frequent reason seen with its count.
 
 - **FR-001**: The batch scoring MUST accept an opt-in coverage report output.
 - **FR-002**: The report MUST hold one line per registered metric in registry order: metric id, eligible, missing, not scored, failure condition (verbatim) and most frequent unknown reason with its count (ties broken by the reason text).
-- **FR-003**: Counts MUST be derived from the same rows as the table, so they agree with the table's status columns.
+- **FR-003**: Counts MUST be derived from the same rows as the table, so they agree with the table's status columns. For every metric, eligible + missing + not scored MUST equal the table's row count.
 - **FR-004**: The report MUST carry the table's scorer digest, the row count and the unit (songs or windows), so it pairs with its table.
 - **FR-005**: Without the request, every output stays byte-identical; no metric value, registry row, CHART input or stored song changes; offline.
 

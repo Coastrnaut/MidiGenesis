@@ -1,5 +1,36 @@
 # Outside converge: MG-4105
 
+- Date: 2026-12-24
+- Commit: 8d6b3e0d23
+- Batch: groups-1378-g3 (decision 446, dialogue A, A3; group-brief 5b)
+- Reader: outside converge sub-reader (built none of this group)
+- Outcome: **converged**
+
+Tests: names and labels from ctest-8d6b-names.tsv; results from join-r1-product.log (product guards, slot-5 at 8d6b3e0d23).
+
+Re-read at 8d6b3e0d23 (line references checked in this copy).
+
+| Item | (a) Product caller | (b) Gate test, labels, result | (c) Promise text checked |
+|---|---|---|---|
+| FR-001 changed settings end a running composer run | Models panel -> ModelManager::providerChanged -> src/gui/mainwindow.cpp:676 -> ComposerSessionService::networkSettingsChanged src/gui/composer_session.cpp:723-731 (cancel :727); key source mainwindow.cpp:673 | test_running_work_follows_offline (tier_gate) Passed (offlineEndsRun) | "Offline stopped the run; the results that arrived are kept." / "The network settings changed while the run was going." (composer_session.cpp:728-729), checked by offlineEndsRun |
+| FR-002 equal settings keep the run | composer_session.cpp:725 returns | same, Passed (equalSettingsKeepRun, noRunNothing) | absence of both texts checked |
+| FR-003 retired route refuses `route.api.retired` | Models panel -> src/gui/ai_connection.cpp:1191 -> StudioAiConnection::networkSettingsChanged :766 -> ApiVerbRoute::retire src/ai/api_verb_route.cpp:221-233 -> send refusal :293-294, re-check :309-310 | core.api_verb_route (tier_gate) Passed (retireCase); test_verb_api_route_follows_limits (tier_gate) Passed | refusal message checked in core.api_verb_route |
+| FR-004 retire during a send cancels it | api_verb_route.cpp:221-228 (retiredStop_ stops the running call; amendment 001 scope) | core.api_verb_route Passed (retire during send) | - |
+| FR-005 mocks only, planted faults | test-only by design | core.api_verb_route, test_running_work_follows_offline Passed | - |
+| SC-001 ends within 10 s, 0 further requests | as FR-001 | test_running_work_follows_offline Passed (QTRY 10 s, request count unchanged) | - |
+| SC-002 | as FR-002 | Passed | - |
+| SC-003 1/1 refused, 0 provider sends | as FR-003 | core.api_verb_route Passed (`!providerCalled`) | - |
+| SC-004 planted faults caught | process evidence (one-off patch, tasks.md T007); not part of the gate by design | - | - |
+
+Egress/money: a stale route refuses before any send; a retired in-flight call is cancelled and never resent.
+No gap.
+
+---
+
+## Earlier converge in this folder (kept as written; not relied on)
+
+# Outside converge: MG-4105
+
 - date 2026-12-24
 - commit fc642405e1
 - batch batch-00

@@ -29,8 +29,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the targeted regex through the test token after the one build of the branch, made once all five ids are implemented; record per test
-- [ ] T010 Converge table in converge.md: each FR, SC and AC with the code line and the assertion read
+- [X] T009 Run the targeted regex through the test token after the one build of the branch, made once all five ids are implemented; record per test (2026-12-24, group 2, slot-2b at the group branch: cli.replace_errors, cli.chart_replace, cli.exit_codes, cli.chart_legacy_reader passed, C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log; cli.cli_faults_bytes passed, test-3.log)
+- [X] T010 Converge table in converge.md: each FR, SC and AC with the code line and the assertion read (converge.md of 2026-12-22 holds it; its "open: T003, T009" are now run)
 
 ## Dependencies
 

@@ -25,6 +25,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf_doc.h"
+#include "midigenesis/midi/smf_layers.h"
 #include "midigenesis/midi/smf_located.h"
 #include "midigenesis/mgl/plan_rewrite.h"
 #include "midigenesis/generators/lab_controls.h"
@@ -124,8 +125,8 @@ R cmdSmfDump(Invocation& inv) {
 
 R cmdSmfDiff(Invocation& inv) {
     const std::string what = inv.params["what"].isString() ? str(inv, "what") : std::string("events");
-    if (what != "events" && what != "notes" && what != "maps")
-        return R::fail("studio.usage.what", "--what must be events, notes or maps");
+    if (what != "events" && what != "notes" && what != "maps" && what != "layers")  // MG-3335: layers
+        return R::fail("studio.usage.what", "--what must be events, notes, maps or layers");
     const bool events = inv.params["events"].isBool() && inv.params["events"].asBool();  // MG-3334
     if (events && what != "notes") return R::fail("studio.usage.events", "--events applies to --what notes only");
     std::string ba, bb;
@@ -151,6 +152,10 @@ R cmdSmfDiff(Invocation& inv) {
     if (what == "events") {
         j["first_difference"] = sd::firstDifference(a.value(), b.value());
         identical = j["first_difference"].isNull();
+    } else if (what == "layers") {  // MG-3335: seen (metadata, notation) and heard (notes, timing, programs, controllers)
+        const sd::LayerReport layers = sd::layers(a.value(), b.value(), ba == bb);
+        j["layers"] = sd::layersJson(layers);
+        identical = layers.layerOutcome == "identical";
     } else {
         Json c = sd::compareNotes(a.value(), b.value(), &items);
         if (what == "notes") {
@@ -588,10 +593,10 @@ void addMusicInputCommands(Registry& r) {
                  {{"studio", "smf", "dump", "--input", "{outdir}/missing.mid", "--json"}, 3, "a file that does not exist cannot be read"}}),
            {"notes", "maps"});
     addRow(r, "smf diff",
-           "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)",
+           "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), the tempo and metre maps (maps), or every change by layer, seen (metadata, notation) or heard (notes, timing, programs, controllers) (layers, MG-3335)",
            false, cmdSmfDiff,
            info("\"a\": " + file("first SMF") + ", \"b\": " + file("second SMF (its ticks are scaled to the first file's ppq for notes and maps)") +
-                    ", \"what\": " + choice("\"events\", \"notes\", \"maps\"", "what to compare (default events)") +
+                    ", \"what\": " + choice("\"events\", \"notes\", \"maps\", \"layers\"", "what to compare (default events)") +
                     ", \"drop_report\": " + file("export drop report (JSON with items) for --what notes: which differences it covers") +
                     ", \"events\": " + R"({"type": "boolean", "description": "MG-3334: with --what notes, list every differing note as events"})"
                     ", \"target\": " + file("TRACK:N or TRACK:N-M (MG-3436 cell scope): also count the note changes outside and inside those bars of that track"),
@@ -602,6 +607,7 @@ void addMusicInputCommands(Registry& r) {
                     "lost": {"type": "integer"}, "added": {"type": "integer"}, "diffs": {"type": "array", "items": {"type": "object"}}, "f1": {"type": "object"},
                     "tempo_identical": {"type": "boolean"}, "metre_identical": {"type": "boolean"}, "reported": {"type": "array", "items": {"type": "object"}}, "unreported": {"type": "array", "items": {"type": "object"}},
                     "drop_items": {"type": "integer"}, "target": {"type": "string"}, "out_of_scope_changes": {"type": "integer"}, "in_scope_changes": {"type": "integer"},
+                    "layers": {"type": "object", "description": "MG-3335, --what layers: mg.smf.layers/1 with layer_outcome (identical, metadata_only, structure_only, sounding), bytes_identical and per layer heard, count and changes"},
                     "events": {"type": "array", "description": "MG-3334, --events: id (smf.diff.note_lost, note_added, note_length, note_velocity), track, channel, pitch, tick, bar, beat, offset, exact, a, b", "items": {"type": "object"}}}})",
                 {"identical", "different"},
                 {{{"studio", "smf", "diff", "--a", "{outdir}/a.mid", "--json"}, 2, "--b is required"},

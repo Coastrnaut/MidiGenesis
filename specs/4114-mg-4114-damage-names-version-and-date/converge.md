@@ -20,3 +20,20 @@ Run 2026-12-23, second reading, on fix/history-damage at 139e58ac9d. Logs in C:/
 | SC-002 newest and count 3 in 3 places | | as SC-001 (words with "3 versions use it") | none |
 | SC-003 0 codes or exits changed | | ac03_codes_and_exits | none |
 | SC-004 each scenario fails on hash only | | planted-4114-hash-only (hd-plantE.log, every 4114 test), planted-4114-mcp-hash-only and planted-4114-command-hash-only (hd-plantC.log), planted-4114-missing-version-skipped (hd-plantF.log) | none |
+
+## 2026-12-24, first look by the group-2 builder (the converge that counts is the lead's named reader, 5b)
+
+Commit: the group-2 branch after 79590acdb1. Current lines (the table above names older ones): withDamageContext
+src/workspace/damage_context.cpp:112 and :119, nameDamageLines :124; command line src/cli_ws/ws_cli.cpp:178 (the helper that
+calls withDamageContext), :630 (validate), :1118 (the write guard), :1169 (health), :2713 (studio command); studio window
+src/gui/document.cpp:1163 and :1773; MCP tools src/mcp/tools/song_workspace_tools.cpp:47; the MCP server's own refusals
+(T019) src/cli_ws/mcp_main.cpp:288-291 damageText, used at the start (:301-304) and before each request (refusalNow).
+
+Run: the eight backlog.mg_4114.* tests passed (C:/GIT/MidiGenesis-tmp/group-logs/g2/test-1.log).
+Plants (spec-handover/MG-4114-plants-run-2026-12-24/):
+- planted-4114-mcp-hash-only.patch (the tool reply keeps only the hash): NOT red any more. Since the merge with MG-4036/MG-4303
+  the server refuses a damaged song before any tool runs, and with --send-rights-confirmed the client is told nothing about the
+  damaged version, so song_workspace_tools.cpp:47 is not reached by any 4114 test on the MCP path. A gap to judge: the line
+  is either dead on this path or needs a test that reaches it.
+- planted-4114-g2-server-hash-only.patch (the server's damageText keeps only the hash): backlog.mg_4114.ac01_mcp red, the
+  other seven green.

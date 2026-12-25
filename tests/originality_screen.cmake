@@ -13,3 +13,17 @@ target_link_libraries(r6_mcp_screen_check PRIVATE mg_mcp)
 mg_apply_flags(r6_mcp_screen_check)
 add_test(NAME mcp.r6_screen COMMAND mg_core_tests r6_mcp_screen_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_screen PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_screen_check: OK" TIMEOUT 300)
+# MG-2634 (backlog.r8_361): the screen of a chosen part (--tracks with --bars) and the error-rate intervals (--uncertainty),
+# through `studio screen` in process (mg_studio_cli), the detector comparison (--compare-detectors), the surface wording and
+# the planted faults of the comparison and the wording.
+mg_test_program(mg_core_tests screen_part2_check core_standalone/screen_part2_check.cpp)
+target_link_libraries(screen_part2_check PRIVATE mg_studio_cli)
+mg_apply_flags(screen_part2_check)
+foreach(_mg2634 "ac01_conflict_observable;conflict" "ac02_selected_scope;scope" "ac03_surface_terminology;terms" "ac05_error_uncertainty;uncertainty"
+                 "ac01_planted;planted")
+    list(GET _mg2634 0 _mg2634_name)
+    list(GET _mg2634 1 _mg2634_mode)
+    add_test(NAME backlog.r8_361.${_mg2634_name} COMMAND mg_core_tests screen_part2_check ${_mg2634_mode} "${CMAKE_CURRENT_BINARY_DIR}/screen_part2_${_mg2634_mode}"
+             "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(backlog.r8_361.${_mg2634_name} PROPERTIES PASS_REGULAR_EXPRESSION "screen_part2_check ${_mg2634_mode}: OK" TIMEOUT 300)
+endforeach()

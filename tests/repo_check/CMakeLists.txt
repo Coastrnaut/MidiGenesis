@@ -26,6 +26,8 @@ endforeach()
 include("${PROJECT_SOURCE_DIR}/tests/docs/jargon/jargon.cmake")
 # MG-1909: the benchmark document says what its two "accepted" values mean (docs.bench_field_name).
 include("${PROJECT_SOURCE_DIR}/tests/docs/bench_field_name/bench_field_name.cmake")
+# MG-4554, MG-4558: the AI guide's sentences on withheld tools and on requests and model changes shown before a send.
+include("${PROJECT_SOURCE_DIR}/tests/docs/ai_guide_promises/ai_guide_promises.cmake")
 # MG-3530: the SoundFont limits in the professional guide equal the code's (docs.soundfont_limits).
 include("${PROJECT_SOURCE_DIR}/tests/docs/soundfont_limits/soundfont_limits.cmake")
 # MG-3532: each failure, cancel and recovery path names its test and guide section (docs.failure_paths).

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "midigenesis/ai/record_text.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -55,6 +56,7 @@ struct Stored {
     std::optional<NativeCorrection> typedEdit;
     std::optional<NotePatch> exactEdit;
     std::string openDispatch;  // last dispatch without a result
+    std::string lastResult;    // MG-1299: the latest result record (a retry links to it)
     bool includeAnnotation = false, includePreferenceReasons = false;
     RevisionRequestSpec spec;  // region and inclusion as saved
 };
@@ -123,6 +125,7 @@ Result<std::vector<Stored>> readAll(ws::StoreReader& rd, const std::optional<std
         if (st == out.end()) return fail("orch.revision.record", "a revision record names an unknown request");
         if (dis) {
             ++st->view.dispatches;
+            if (!j["retryOf"].asString().empty()) ++st->view.retries;  // MG-1299
             st->openDispatch = it->id.str();
             st->view.state = RevisionState::Uncertain;
         } else {
@@ -133,7 +136,17 @@ Result<std::vector<Stored>> readAll(ws::StoreReader& rd, const std::optional<std
             st->view.reason = j["reason"].asString();  // MG-4131; "" and false in older records
             st->view.kept = j["kept"].asBool();
             st->view.keptNotes = j["keptNotes"].asBool();
+            st->view.stopReason.clear();  // MG-1299: the stop facts of this result, absent in older records
+            st->view.outputTokens.reset();
+            st->view.reasoningTokens.reset();
+            if (j["stop"].isObject()) {
+                const Json& stop = j["stop"];
+                st->view.stopReason = stop["stop_reason"].asString();
+                if (stop["output_tokens"].isInt()) st->view.outputTokens = stop["output_tokens"].asInt();
+                if (stop["reasoning_tokens"].isInt()) st->view.reasoningTokens = stop["reasoning_tokens"].asInt();
+            }
             st->openDispatch.clear();
+            st->lastResult = it->id.str();
         }
     }
     return out;
@@ -168,7 +181,7 @@ struct Refusal {  // MG-4131: why, in words, and whether the received answer (wi
 
 Result<RevisionRequestView> recordResult(ws::WorkspaceService& song, ws::IdGenerator& ids, const Stored& s, const std::string& outcome,
                                          const std::string& child, const std::string& code, ws::UtcTime at, const std::string& dispatch = {},
-                                         const Refusal& refusal = {}) {
+                                         const Refusal& refusal = {}, const Json& stop = Json()) {
     Json p = Json::object();
     p["schema"] = Json(kRevisionResultSchema);
     p["request"] = Json(s.view.id);
@@ -181,6 +194,7 @@ Result<RevisionRequestView> recordResult(ws::WorkspaceService& song, ws::IdGener
         p["kept"] = Json(true);
         p["keptNotes"] = Json(refusal.keptNotes);
     }
+    if (stop.isObject()) p["stop"] = stop;  // MG-1299: only failures recorded by finishRevisionDispatchFailed
     if (auto st = append(song, ids, kRevisionResultEvent, s.view.task, p, at); !st.ok()) return st.error();
     RevisionRequestView v = s.view;
     v.state = outcome == "stored" ? RevisionState::Stored : outcome == "refused" ? RevisionState::Refused : RevisionState::Failed;
@@ -189,6 +203,14 @@ Result<RevisionRequestView> recordResult(ws::WorkspaceService& song, ws::IdGener
     v.reason = refusal.reason;
     v.kept = refusal.kept;
     v.keptNotes = refusal.keptNotes;
+    v.stopReason.clear();
+    v.outputTokens.reset();
+    v.reasoningTokens.reset();
+    if (stop.isObject()) {
+        v.stopReason = stop["stop_reason"].asString();
+        if (stop["output_tokens"].isInt()) v.outputTokens = stop["output_tokens"].asInt();
+        if (stop["reasoning_tokens"].isInt()) v.reasoningTokens = stop["reasoning_tokens"].asInt();
+    }
     return v;
 }
 
@@ -253,9 +275,16 @@ std::string RevisionRequestView::stateText() const {
         case RevisionState::Refused:
             return "The revision was refused (" + code + "); no candidate was stored." + (reason.empty() ? std::string() : " " + reason + ".") +
                    (kept ? " " + refusedAnswerPlace(1, keptNotes ? 1 : 0) : std::string());
-        case RevisionState::Failed: return "The request failed (" + code + "); no candidate was stored.";
+        case RevisionState::Failed:
+            if (!reason.empty())  // MG-1299
+                return "The request failed (" + code + "): " + reason + ". Retry sends it again only when you choose.";
+            return "The request failed (" + code + "); no candidate was stored.";
     }
     return {};
+}
+
+bool RevisionRequestView::retryAvailable() const {
+    return state == RevisionState::Failed && route == RevisionRoute::Provider && retries < kMaxRevisionRetries;
 }
 
 Result<RevisionPayload> previewRevisionPayload(ws::WorkspaceService& song, const RevisionRequestSpec& spec) {
@@ -459,6 +488,67 @@ Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, w
                                    child.error().code, reply.value().servedModel, at, dispatch.dispatch);
     }
     return recordResult(song, ids, st, "stored", child.value().stored.recordHash, "", at, dispatch.dispatch);
+}
+
+Result<RevisionRequestView> finishRevisionDispatchFailed(ws::WorkspaceService& song, ws::IdGenerator& ids, const RevisionDispatch& dispatch,
+                                                         const ai::StructuredResponse& normalized, ws::UtcTime at) {
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; the outcome is not stored");
+    auto s = findRequest(song, dispatch.request);
+    if (!s.ok()) return s.error();
+    const Stored& st = s.value();
+    if (st.openDispatch != dispatch.dispatch) return fail("orch.revision.dispatch", "this is not the open send of the request");
+    if (normalized.ok) return fail("orch.revision.reply", "the reply holds an answer; store it with finishRevisionDispatch");
+    // The failure message never holds a prompt, an answer or a key (ProviderFailure); it is redacted again and bounded.
+    const std::string reason = ai::boundedRedacted(normalized.failure.message, kMaxRevisionReasonBytes);
+    Json stop = Json::object();
+    stop["stop_reason"] = Json(ai::stopReasonName(normalized.stopReason));
+    if (normalized.usage.reported) stop["output_tokens"] = Json(normalized.usage.outputTokens);
+    if (normalized.usage.reported && normalized.usage.reasoningReported) stop["reasoning_tokens"] = Json(normalized.usage.reasoningTokens);
+    const std::string code = normalized.failure.code.empty() ? ai::failureKindName(normalized.failure.kind) : normalized.failure.code;
+    return recordResult(song, ids, st, "failed", "", code, at, dispatch.dispatch, Refusal{reason}, stop);
+}
+
+Result<RevisionDispatch> beginRevisionRetry(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId, bool consentConfirmed,
+                                            const TaskActor& actor, ws::UtcTime at) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.revision.not_permitted", "only the person retries a request");
+    if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; nothing is sent");
+    auto s = findRequest(song, requestId);
+    if (!s.ok()) return s.error();
+    const Stored& st = s.value();
+    if (st.view.route != RevisionRoute::Provider) return fail("orch.revision.route", "this request is an offline edit");
+    if (st.view.state != RevisionState::Failed)
+        return fail("orch.revision.not_failed", "only a failed request can be retried; this one is " + std::string(revisionStateName(st.view.state)));
+    if (st.view.retries >= kMaxRevisionRetries)
+        return fail("orch.revision.retry_limit", "this request was retried " + std::to_string(kMaxRevisionRetries) + " times; revise it instead");
+    if (!consentConfirmed) return fail("orch.revision.consent", "sending needs your consent for this provider; nothing was sent");
+    if (auto g = sessionAllows(song, st.view.task); !g.ok()) return g.error();
+    auto payload = previewRevisionPayload(song, st.spec);
+    if (!payload.ok()) return payload.error();
+    if (payload.value().hash != st.view.payloadHash)
+        return fail("orch.revision.payload", "what would be sent differs from the saved request; save the request again");
+    auto parent = loadCandidate(song, st.view.parent);
+    if (!parent.ok()) return parent.error();
+    Json p = Json::object();
+    p["schema"] = Json(kRevisionDispatchSchema);
+    p["request"] = Json(st.view.id);
+    p["payloadHash"] = Json(payload.value().hash);
+    p["providerProfile"] = Json(st.view.providerProfile);
+    p["rerun"] = Json(false);
+    p["retryOf"] = Json(st.lastResult);
+    p["consent"] = Json(true);
+    p["actor"] = Json("user");
+    std::string dispatchId;
+    if (auto a = append(song, ids, kRevisionDispatchEvent, st.view.task, p, at, &dispatchId); !a.ok()) return a.error();
+    RevisionDispatch d;
+    d.request = st.view.id;
+    d.dispatch = dispatchId;
+    d.payload = std::move(payload).take();
+    d.role = parent.value().record.provenance.role;
+    d.providerProfile = st.view.providerProfile;
+    d.model = st.view.model;
+    d.mock = st.view.mock;
+    d.rerun = false;
+    return d;
 }
 
 Result<RevisionRequestView> reviseFailedRevision(ws::WorkspaceService& song, ws::IdGenerator& ids, std::string_view requestId,

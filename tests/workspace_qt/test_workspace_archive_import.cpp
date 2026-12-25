@@ -12,7 +12,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -251,6 +254,107 @@ private slots:
         QVERIFY(!r.ok());
         QCOMPARE(QString::fromStdString(r.error().code), QStringLiteral("ws.restore.schema"));
         QCOMPARE(entriesOf(dir_.filePath(QStringLiteral("in"))), before);
+    }
+
+    // MG-1832 (workspace.archive_cross_machine_roundtrip): the archive alone, copied to a second "machine" (a new folder;
+    // the source song folder is deleted first), restores every branch head with the source head's score hash, and the
+    // restored song has the manifest's schema version. Only the archive and SQLite modules run: no network object.
+    void crossMachineRoundtrip() {
+        QTemporaryDir machineA, machineB;
+        QVERIFY(machineA.isValid() && machineB.isValid());
+        const QString songDir = machineA.filePath(QStringLiteral("song"));
+        QVERIFY(QDir().mkpath(songDir));
+        const QString archiveA = machineA.filePath(QStringLiteral("song.mgarchive"));
+        std::map<std::string, std::string> headHash;  // branch name -> score hash of its head
+        {
+            auto store = SqliteWorkspaceStore::open(u8(songDir + QStringLiteral("/song.db")));
+            QVERIFY(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "Second machine");
+            QVERIFY(svc.ok());
+            QVERIFY(commitVersions(svc.value(), "main", 3, 0));
+            auto head = svc->snapshot("main");
+            QVERIFY(head.ok());
+            QVERIFY(svc->createBranch("alternative", BranchKind::Draft, head->revision.id.str(), Actor::user()).ok());
+            QVERIFY(commitVersions(svc.value(), "alternative", 1, 70));
+            for (const char* b : {"main", "alternative"}) {
+                auto h = svc->snapshot(b);
+                QVERIFY(h.ok());
+                QVERIFY(!h->revision.scoreHash.empty());
+                headHash[b] = h->revision.scoreHash;
+            }
+            QVERIFY(headHash["main"] != headHash["alternative"]);
+            ArchiveRequest req;  // no assets: assets are MG-1639's check
+            req.target = u8(archiveA);
+            auto r = exportArchive(*store.value(), req, sqliteStoreOpener());
+            QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+            QVERIFY(store.value()->checkpointJournal(JournalCheckpointMode::Truncate).ok());
+        }
+        const QString archiveB = machineB.filePath(QStringLiteral("received.mgarchive"));
+        QVERIFY(QFile::copy(archiveA, archiveB));
+        QVERIFY(QDir(songDir).removeRecursively());  // the second machine has no access to the source song
+        QVERIFY(!QFileInfo::exists(songDir));
+        const QByteArray archiveBefore = fileHash(archiveB);
+        const QString target = machineB.filePath(QStringLiteral("song"));
+        auto r = importArchiveAsNewWorkspace(u8(archiveB), u8(target), "song.db", sqliteStoreOpener());
+        QVERIFY2(r.ok(), r.ok() ? "" : (r.error().code + ": " + r.error().message).c_str());
+        QCOMPARE(fileHash(archiveB), archiveBefore);  // SC-003
+        auto copy = SqliteWorkspaceStore::open(u8(target + QStringLiteral("/song.db")));
+        QVERIFY(copy.ok());
+        QCOMPARE(summaryOf(*copy.value()).schemaVersion, r.value().manifest.schemaVersion);  // FR-003
+        QVERIFY(r.value().manifest.schemaVersion >= 1);
+        auto svc = WorkspaceService::open(*copy.value());
+        QVERIFY(svc.ok());
+        int equal = 0;
+        for (const auto& [branch, hash] : headHash) {
+            auto h = svc->snapshot(branch);
+            QVERIFY2(h.ok(), branch.c_str());
+            QCOMPARE(QString::fromStdString(h->revision.scoreHash), QString::fromStdString(hash));
+            ++equal;
+        }
+        QCOMPARE(equal, 2);  // SC-001
+    }
+
+    // MG-1832: a top manifest without schemaVersion, or with 0, is refused as ws.archive.manifest and creates nothing.
+    void missingSchemaVersionRefused() {
+        auto d = readContainerDirectory(u8(archive_));
+        QVERIFY(d.ok());
+        const auto& e = d.value();
+        auto top = readContainerEntry(u8(archive_), e[0], kMaxArchiveManifestBytes);
+        QVERIFY(top.ok());
+        const std::string text = top.value();
+        const auto at = text.find("\"schemaVersion\"");
+        QVERIFY(at != std::string::npos);
+        const auto lineStart = text.rfind('\n', at) + 1;
+        const auto lineEnd = text.find('\n', at) + 1;
+        const auto valueStart = text.find(':', at) + 1;
+        const auto valueEnd = text.find(',', valueStart);
+        QVERIFY(valueEnd != std::string::npos && valueEnd < lineEnd);
+        const std::string missing = text.substr(0, lineStart) + text.substr(lineEnd);
+        const std::string zero = text.substr(0, valueStart) + " 0" + text.substr(valueEnd);
+        QVERIFY(missing.find("schemaVersion") == std::string::npos);
+        QVERIFY(zero.find("\"schemaVersion\": 0,") != std::string::npos);
+        int refused = 0;
+        for (const auto& [name, manifestText] : std::vector<std::pair<QString, std::string>>{{QStringLiteral("missing"), missing},
+                                                                                             {QStringLiteral("zero"), zero}}) {
+            QTemporaryDir x;
+            std::vector<ContainerSource> src = {{kArchiveManifestEntry, {}, manifestText}};
+            for (std::size_t i = 1; i < e.size(); ++i) {
+                const QString out = x.filePath(QString::number(i));
+                QVERIFY(extractContainerEntry(u8(archive_), e[i], u8(out)).ok());
+                src.push_back({e[i].name, u8(out), {}});
+            }
+            const QString path = dir_.filePath(name + QStringLiteral("-schema.mgarchive"));
+            QVERIFY(writeContainer(u8(path), src).ok());
+            const QStringList before = entriesOf(dir_.filePath(QStringLiteral("in")));
+            const QString target = dir_.filePath(QStringLiteral("in/") + name + QStringLiteral("-schema"));
+            auto r = importArchiveAsNewWorkspace(u8(path), u8(target), "song.db", sqliteStoreOpener());
+            QVERIFY2(!r.ok(), qPrintable(name));
+            QCOMPARE(QString::fromStdString(r.error().code), QStringLiteral("ws.archive.manifest"));
+            QVERIFY(!QFileInfo::exists(target));
+            QCOMPARE(entriesOf(dir_.filePath(QStringLiteral("in"))), before);
+            ++refused;
+        }
+        QCOMPARE(refused, 2);  // SC-002
     }
 };
 

@@ -140,6 +140,7 @@ backlog.cap_0010.ac01_whole_song_zoom_hits	same test, same sources, runs in test
 backlog.cap_0010.ac02_stress_scene_p95	same test, same sources, runs in test-release	yes
 backlog.cap_0010.ac03_forced_raster_click_identity	same test, same sources, runs in test-release	yes
 backlog.cap_0011.ac01_revise_failed_proposal_no_dispatch	same test, same sources, runs in test-release	yes
+backlog.cap_0013.ac01_length_stop_retry_on_click	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac02_wrong_value_zero_calls	same test, same sources, runs in test-release	yes
 backlog.cap_0014.ac03_statuses_apart	same test, same sources, runs in test-release	yes
 backlog.cap_0020.ac01_private_harmony_said_unknown	same test, same sources, runs in test-release	yes
@@ -171,6 +172,7 @@ backlog.cap_0050.ac04_per_lane_sets_subtotals	same test, same sources, runs in t
 backlog.cap_0054.ac01_check_paid_arm_d_registration	same test, same sources, runs in test-release	yes
 backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch	same test, same sources, runs in test-release	yes
 backlog.cap_0062.ac01_price_role_call_real_limit_dry_run	same test, same sources, runs in test-release	yes
+backlog.cap_0063.ac01_keep_critic_schema_within_provider_l	same test, same sources, runs in test-release	yes
 backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref	same test, same sources, runs in test-release	yes
 backlog.cap_0066.ac01_classify_content_refusal_api_stop_re	same test, same sources, runs in test-release	yes
 backlog.cap_0068.ac01_mark_compatible_endpoint_model_unver	same test, same sources, runs in test-release	yes
@@ -292,6 +294,7 @@ backlog.cap_0223.ac02_clips_arranged_into_form	same test, same sources, runs in 
 backlog.cap_0223.ac04_comp_takes_then_accept	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac05_branch_create_keeps_playing_take	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac06_lyric_prosody_from_brief	same test, same sources, runs in test-release	yes
+backlog.cap_0225.ac03_merge_waits_for_finding_approval	same test, same sources, runs in test-release	yes
 backlog.cap_0225.ac05_stale_harmony_warning	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac02_time_stop_keeps_last_section	same test, same sources, runs in test-release	yes
 backlog.cap_0228.ac04_disjoint_stale_edit_rebased	same test, same sources, runs in test-release	yes
@@ -458,6 +461,18 @@ backlog.mg3329.ac04_equivalent_phrasings	same test, same sources, runs in test-r
 backlog.mg3329.ac05_no_send	same test, same sources, runs in test-release	yes
 backlog.mg3329.planted_edit_caught	same test, same sources, runs in test-release	yes
 backlog.mg3329.planted_span_caught	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac01_rename	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac02_key_metre	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac02_pitch	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac03_markers_lost	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac03_program	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac04_heard_seen	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac05_reencoded	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac07_metadata_hash	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac08_pedal	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac08_transpose	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac09_reencoded_program	same test, same sources, runs in test-release	yes
+backlog.mg3335.ac10_separate	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac01_pitch_request_met	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac02_tempo_only_met	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac03_other_notes_not_met	same test, same sources, runs in test-release	yes
@@ -521,6 +536,8 @@ backlog.mg_2975.ac02_invalid_proposals	same test, same sources, runs in test-rel
 backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
+backlog.mg_3024.ac01_flat_response_flagged	same test, same sources, runs in test-release	yes
+backlog.mg_3024.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_other_album_id_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3038.ac01_same_album_id	same test, same sources, runs in test-release	yes
 backlog.mg_3039.ac01_every_planned_place	same test, same sources, runs in test-release	yes
@@ -532,6 +549,9 @@ backlog.mg_3048.ac02_history_closed	same test, same sources, runs in test-releas
 backlog.mg_3050.ac01_proposal_states	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac02_conflicting_stale_refused	same test, same sources, runs in test-release	yes
 backlog.mg_3050.ac03_merge_flags_dependent_parts	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_explicit_reseed_changes_notes	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_planted_name_keyed_stream_rejected	same test, same sources, runs in test-release	yes
+backlog.mg_3051.ac01_renamed_track_same_notes	same test, same sources, runs in test-release	yes
 backlog.mg_3110.ac01_unused_words	same test, same sources, runs in test-release	yes
 backlog.mg_3487.ac01_arpeggio_minor_third	same test, same sources, runs in test-release	yes
 backlog.mg_3525.ac01_reader_refuses_each_limit	same test, same sources, runs in test-release	yes
@@ -818,6 +838,9 @@ backlog.r8_433.ac04	same test, same sources, runs in test-release	yes
 backlog.r8_434.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_442.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_446.ac03	same test, same sources, runs in test-release	yes
@@ -1046,6 +1069,7 @@ cli.generate_strategy_strings_ii_string_divisi	same test, same sources, runs in 
 cli.generate_strategy_two	same test, same sources, runs in test-release	yes
 cli.generate_strategy_unknown_id	same test, same sources, runs in test-release	yes
 cli.generate_strategy_unknown_role	same test, same sources, runs in test-release	yes
+cli.group5_midi_export_e2e	same test, same sources, runs in test-release	yes
 cli.harmonize	same test, same sources, runs in test-release	yes
 cli.help_output	same test, same sources, runs in test-release	yes
 cli.industrial_keymap	same test, same sources, runs in test-release	yes
@@ -1248,6 +1272,7 @@ cli.preview_fit	same test, same sources, runs in test-release	yes
 cli.preview_pins	same test, same sources, runs in test-release	yes
 cli.preview_pins_bad	same test, same sources, runs in test-release	yes
 cli.preview_reject	same test, same sources, runs in test-release	yes
+cli.preview_response	same test, same sources, runs in test-release	yes
 cli.prompt	same test, same sources, runs in test-release	yes
 cli.prompt_fields.all_fields	same test, same sources, runs in test-release	yes
 cli.prompt_fields.defaults_announced	same test, same sources, runs in test-release	yes

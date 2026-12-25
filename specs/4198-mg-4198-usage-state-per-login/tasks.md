@@ -58,3 +58,7 @@ The code and the tests are written (reader's check of the joint branch); no buil
 
 - [X] T016 Run test_claude_cli_usage_reader with a saved log: typedFiguresMeetThePreviousProgramsExtraUsage, typedFiguresMeetALockedStateFile per FR-011, SC-007 (partial)
 - [X] T017 Show that planted-usage-guard-previous-file-not-seen turns typedFiguresMeetThePreviousProgramsExtraUsage red, with a saved log per FR-011 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T018 Run the five planted reverts named in T015 against test_claude_cli_usage_reader and keep one red log per plant, per FR-010/FR-007 (partial)

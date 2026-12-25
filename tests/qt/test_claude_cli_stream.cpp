@@ -76,12 +76,36 @@ private slots:
     void inferredStopReason() {
         const CliStreamRecord r = parseFixture("no_stop_reason.jsonl");
         QVERIFY(r.response.ok);
-        QCOMPARE(r.response.stopReason, StopReason::EndTurn);
+        // MG-4619 FR-001: no stop reported stays "not reported", never a guessed end_turn
+        QCOMPARE(r.response.stopReason, StopReason::None);
+        QCOMPARE(QString::fromStdString(r.response.stopReasonRaw), QString());
         QVERIFY(r.stopReasonInferred);
         // usage falls back to the assistant sum when the result has none
         QVERIFY(r.response.usage.reported);
         QCOMPARE(r.response.usage.inputTokens, std::int64_t(50));
         QVERIFY(!r.costEstimateUsd);
+    }
+    // MG-4619 FR-002: a success with no text, no tool call and a complete stop is an empty reply, not an answer
+    void emptyResult() {
+        const CliStreamRecord r = parseFixture("empty_result.jsonl");
+        QVERIFY(!r.response.ok);
+        QCOMPARE(code(r), QString("cli.empty_reply"));
+        QCOMPARE(r.response.failure.kind, FailureKind::MalformedResponse);
+        QVERIFY(!r.response.failure.retryable);
+        QVERIFY(r.response.usage.reported);
+        QCOMPARE(r.response.usage.inputTokens, std::int64_t(120));
+        // an empty reply cut at the limit is a cut reply, not an empty one
+        const CliStreamRecord cut = parseFixture("factory_truncated_empty.jsonl");
+        QVERIFY2(cut.response.ok, cut.response.failure.code.c_str());
+        QCOMPARE(cut.response.stopReason, StopReason::MaxTokens);
+    }
+    // MG-4619 FR-003: a reply cut at the limit stays an ok reply that says so; the caller decides
+    void maxTokensKept() {
+        const CliStreamRecord r = parseFixture("max_tokens.jsonl");
+        QVERIFY2(r.response.ok, r.response.failure.code.c_str());
+        QCOMPARE(r.response.stopReason, StopReason::MaxTokens);
+        QCOMPARE(QString::fromStdString(r.response.stopReasonRaw), QString("max_tokens"));
+        QVERIFY(!r.stopReasonInferred);
     }
     void auxModelsAndUnknownEvents() {
         const CliStreamRecord r = parseFixture("aux_models.jsonl");

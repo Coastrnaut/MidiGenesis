@@ -1,56 +1,31 @@
-# Converge: MG-1336 (feat/group-8-evidence-tools)
+# Converge: MG-1336 (outside reader)
 
-Result on 24 December 2026: converged. No task was appended to tasks.md. These tasks are still open, and none of them is a
-code gap:
-- T001 and T027: RESUME.md
-- T024: the honesty run. The run reports defects only for programs not built in the slot.
-- T025: regenerating the interface index. It is a generated list; the lead renews it for `mg.spend_tariff/1`.
+Date: 2026-12-24. Commit: 8d6b3e0d23. Batch: groups-1378-g8. Outcome: **gaps** (2; money/privacy refusals only in a `full` test, medium).
 
-The spend-reconcile code path is: tools/evidence/main.cpp:21 `main` -> tools/evidence/cli.cpp:116 `runCli` ->
-tools/evidence/commands.cpp:21 `builtinCommands` -> tools/evidence/spend_reconcile.cpp:620 `spendReconcileCommand` ->
-`reconcileSpend` (:242).
+Entry point: `mg_evidence spend-reconcile`: tools/evidence/cli.cpp:117 -> tools/evidence/commands.cpp:77
+`spendReconcileCommand()` -> tools/evidence/spend_reconcile.cpp:622 (R); journal reader `journalRequestDetails()` (core,
+src/ai/budget_journal.cpp, write- and lock-free).
+Tests in the gate (Passed): backlog.cap_0050.ac01_cache_batch_billing_vs_tariff, .ac02_reconcile_billed_booked_held,
+.ac03_unanswered_apart_replay_neutral, .ac04_per_lane_sets_subtotals (evidence;tier_gate), all through
+mg_evidence_spend_reconcile_test (tests/evidence/spend_reconcile/test_spend_reconcile.cpp, U), which runs the real command
+in process (`runCli`, U:373-390) against a hand-written answer key (U:399-402).
+Not in the gate: evidence.spend_reconcile_cli (tests/evidence/spend_reconcile/cli.cmake, C; labels evidence;**full**;tier_gate).
 
-That code also uses three core pieces:
-- src/ai/budget_journal.cpp `replayText` (the split)
-- include/midigenesis/ai/spend_tariff.h
-- `uncachedEquivalentMicros`
+| Item | Caller | Registered gate test | Gap |
+|------|--------|----------------------|-----|
+| FR-001, FR-002, FR-003 | R:622 | cap_0050.ac01 (tariff, cache, batch) | none |
+| FR-004, FR-005, FR-017 | R states and policy booking | cap_0050.ac01/ac02 | none |
+| FR-006, FR-009 | R | cap_0050.ac03 (absent-as-zero caught, replay neutral, U:496-531) | none |
+| FR-007 | R provider difference | cap_0050.ac02 (U:482-491) | none |
+| FR-008 | R set compare | cap_0050.ac04 (U:547-552) | none |
+| FR-010 | canonical report | cap_0050.ac03 (byte-identical reruns, U:496) | none |
+| FR-011 | exits 0/5 | ac01-ac04; exit 7 and usage only in C:82-95 (`full`) | (FR-016 gap) |
+| FR-012 | input hashes, tariff date, policy hash | read in R; process-level check only in C (`full`) | low |
+| FR-013 | report holds ids, lanes, amounts, codes only | only C:56 (`full`): no input path in the report | **gap (privacy, low-medium): not in the gate** |
+| FR-016 | refuse a policy whose hash differs (exit 7, no report) | only C:82 (`full`); the gate tests see policy *mismatch findings* (U:469), not the refusal | **gap (money, medium): not in the gate** |
+| FR-014 | old journals read unchanged | ac02/ac03 planted journals | none |
+| FR-015 | read only; never reserves or sends | by construction | none |
+| SC-001..SC-004 | | ac01-ac04 (Passed) | none |
 
-Tests (all with LABELS evidence):
-- `backlog.cap_0050.ac01_cache_batch_billing_vs_tariff`
-- `backlog.cap_0050.ac02_reconcile_billed_booked_held`
-- `backlog.cap_0050.ac03_unanswered_apart_replay_neutral`
-- `backlog.cap_0050.ac04_per_lane_sets_subtotals`
-- `evidence.spend_reconcile_cli` (cmake -P cli.cmake, real binary)
-- `core.budget_journal_faults`, unchanged, for the split
-
-Abbreviations in the table:
-- R = tools/evidence/spend_reconcile.cpp
-- P = tests/evidence/spend_reconcile/test_spend_reconcile.cpp
-- L = cli.cmake
-
-| Item | Where | Test | Gap |
-|------|-------|------|-----|
-| FR-001 | R:620 command, offline and read-only | L | none |
-| FR-002 | R:300-314 billed with per-class ceil (spend_tariff) | P ac01; plant ac01 red 1 of 5 | none |
-| FR-003 | R:300, R:383 uncached-equivalent | P ac01 | none |
-| FR-004 | R:314 policy booking | P ac01 | none |
-| FR-005, FR-017 | state mapping in `reconcileSpend` | P ac02; plant ac02 red 4 of 5 | none |
-| FR-006 | absent billed amount is JSON null (R:458 `opt`) | P ac03; plant ac03 red 3 of 5 | none |
-| FR-007 | per-lane totals and signed difference | P ac02, ac04 | none |
-| FR-008 | R:405-416 set comparison | P ac04; plant ac04 red 4 of 5 | none |
-| FR-009 | R:356 replay_dispatched; replays add nothing | P ac03 | none |
-| FR-010 | canonical report | P ac03 (byte-identical) | none |
-| FR-011 | exit table 0/5/7/2/3 | L | none |
-| FR-012 | input SHA-256 values, tariff date, R:522 policy hash | P, L | none |
-| FR-013 | ids, lanes, counts, amounts, codes only | P | none |
-| FR-014 | journal format unchanged; `replay()` keeps its results | core.budget_journal_faults | none |
-| FR-015 | no reserve, send or switch | L (stand-in-free, offline) | none |
-| FR-016 | R:550-571 policy SHA-256 check; R:559 forbidden_path | L | none |
-| SC-001..004 | as above | cap_0050 4/4, spend_reconcile_cli and budget_journal_faults Passed (testA2) | none |
-
-End-to-end check (brief rule 3b): L runs the real binary on the fixtures. A rerun and a replayed manifest give identical
-totals (P ac03), so nothing is counted twice. Nothing is sent or paid.
-
-Constitution:
-- The core change (the budget_journal split, spend_tariff) is Qt-free. The configure-time guard passed in the slot build.
-- No network, key or spend.
+All 28 task boxes are unticked although the code is on main. Money: refusing an unregistered accounting policy and sealed
+paths before any file is opened is proven only by the `full` CLI test.

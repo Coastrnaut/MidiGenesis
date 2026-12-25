@@ -67,3 +67,9 @@ docs/cli/README.md, docs/guides/professional.md                                 
 ## Complexity Tracking
 
 None.
+
+## Fault in the code (moved from spec.md, reader ae11, 2026-12-23)
+
+Both ways keep the child without the model's name: (src/gui/candidate_edit_window.cpp:73-80, src/cli_ws/ws_cli.cpp:1422-1428). When it is applied,
+`candidateModel` (src/orchestration/candidates/candidate_flow.cpp:95-101) therefore finds no model, and the version is stored as the
+person's work alone.

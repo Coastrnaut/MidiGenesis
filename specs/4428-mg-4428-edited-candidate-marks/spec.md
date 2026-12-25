@@ -15,10 +15,8 @@ piano roll), MG-1225 (AI mark in exports).
 ## Background: the fault (read in the code at 98f07900c8, not yet run)
 
 A person takes a kept candidate that a model wrote, changes some of its notes, keeps the result as a child and applies the child. This can
-be started in two ways: "Edit as child" in the Kept candidates tab, or `midigenesis_ws candidate export` and `candidate edit`. Both keep the
-child without the model's name (src/gui/candidate_edit_window.cpp:73-80, src/cli_ws/ws_cli.cpp:1422-1428). When it is applied,
-`candidateModel` (src/orchestration/candidates/candidate_flow.cpp:95-101) therefore finds no model, and the version is stored as the
-person's work alone. Two things that people see are then wrong:
+be started in two ways: "Edit as child" in the Kept candidates tab, or `midigenesis_ws candidate export` and `candidate edit`. Both ways keep the child without the model's name, so the applied version is stored as the person's
+work alone. Two things that people see are then wrong:
 
 - The piano roll marks every changed note as the person's, also the ones that the model wrote and nobody touched.
 - An export with the AI mark switched on leaves the mark out, although a model wrote part of the song.
@@ -48,6 +46,8 @@ Documented reversible defaults of the autonomous run, not owner approvals.
 - Q: What about children that were kept by a build without this feature? → A: They are applied and shown as before. No released build and no
   build of main can keep one: MG-4145 comes with the same gate as this feature's base.
 - Q: Does a candidate from an offline engine change? → A: No. An edited variant or tool candidate is the person's work, as before.
+
+- Q: Where are the source files, lines and function of the fault kept? → A: In plan.md; the spec says: both ways keep the child without the model's name, so the applied version is stored as the person's work alone.
 
 ## User Scenarios & Testing *(mandatory)*
 

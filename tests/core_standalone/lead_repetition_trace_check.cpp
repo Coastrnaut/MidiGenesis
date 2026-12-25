@@ -1,0 +1,88 @@
+// MG-2996 Qt-free check: lead repetition with the written event of every note (marked repeats, loop-filled leads).
+// Songs are built here (4/4, PPQ 480, one Lead track of 8 eighth-or-longer notes per bar). Mode planted: three wrong
+// reports are rejected by the checkers (marked copies counted as looping; a developed lead flagged; a loop-filled lead
+// not flagged). Usage: lead_repetition_trace_check planted ; prints "lead_repetition_trace_check: OK planted (3 rejected)".
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "../support/metric_reference_fixtures.h"
+#include "midigenesis/analysis/lead_repetition.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+using namespace mg::analysis;
+using namespace mg::testfx;
+
+namespace {
+struct Song {
+    Composition c;
+    std::map<StableId, std::string> roots;
+};
+// bars[i] = {semitone shift of bar i, written event name of bar i}
+Song song(const std::vector<std::pair<int, std::string>>& bars) {
+    Song s;
+    s.c.key = {0, "major"};
+    s.c.timeMap.setTempo(0, 120);
+    Track t = fxTrack(s.c, TrackRole::Lead, 0);
+    const int shape[8] = {0, 2, 4, 7, 5, 4, 2, 0};
+    for (std::size_t b = 0; b < bars.size(); ++b)
+        for (int k = 0; k < 8; ++k) {
+            fxNote(s.c, t, static_cast<Tick>(b) * 1920 + k * 240, 200, 48 + shape[k] + bars[b].first);
+            s.roots[t.notes.back().id] = bars[b].second + "#" + std::to_string(k);
+        }
+    s.c.tracks.push_back(t);
+    return s;
+}
+int countCode(const LeadRepetitionReport& r, const std::string& code) {
+    int n = 0;
+    for (const auto& f : r.findings) n += f.code == code ? 1 : 0;
+    return n;
+}
+// Checkers: what each song must show.
+bool markedOk(const LeadRepetitionReport& r) { return countCode(r, "melody.looping") == 0 && r.leads.size() == 1 && r.leads[0].markedBarCopies == 7; }
+bool developedOk(const LeadRepetitionReport& r) { return countCode(r, "melody.loop_filled") == 0 && !r.leads[0].loopFilled && r.leads[0].distinctBars == 64; }
+bool loopFilledOk(const LeadRepetitionReport& r) {
+    return countCode(r, "melody.loop_filled") == 1 && r.leads[0].loopFilled && r.leads[0].distinctBars == 8 && r.leads[0].bars == 64;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(lead_repetition_trace_check, int argc, char** argv) {
+    const std::string mode = argc > 1 ? argv[1] : "";
+    if (mode != "planted") {
+        std::fprintf(stderr, "usage: lead_repetition_trace_check planted\n");
+        return 2;
+    }
+    std::vector<std::pair<int, std::string>> marked(8, {0, "leadV"}), loop, developed;
+    for (int pass = 0; pass < 8; ++pass)
+        for (int bar = 0; bar < 8; ++bar) {
+            loop.push_back({bar, "p" + std::to_string(pass) + "b" + std::to_string(bar)});
+            developed.push_back({bar + 8 * pass, "p" + std::to_string(pass) + "b" + std::to_string(bar)});
+        }
+    const Song m = song(marked), l = song(loop), d = song(developed);
+    const LeadRepetitionReport rm = leadRepetition(m.c, m.roots), rl = leadRepetition(l.c, l.roots), rd = leadRepetition(d.c, d.roots);
+    CHECK(markedOk(rm) && loopFilledOk(rl) && developedOk(rd));
+    // Without the trace the marked song keeps its MG-1264 finding and output.
+    const LeadRepetitionReport plain = leadRepetition(m.c);
+    CHECK(countCode(plain, "melody.looping") == 1 && !plain.leads[0].traced);
+    CHECK(leadRepetitionJson(plain).dump().find("traced") == std::string::npos);
+    // Planted reports.
+    int rejected = 0;
+    LeadRepetitionReport p1 = rm;
+    p1.findings = plain.findings;  // marked copies counted as looping
+    rejected += markedOk(p1) ? 0 : 1;
+    LeadRepetitionReport p2 = rd;
+    p2.leads[0].loopFilled = true;  // a developed lead flagged
+    rejected += developedOk(p2) ? 0 : 1;
+    LeadRepetitionReport p3 = rl;
+    p3.leads[0].loopFilled = false;  // a loop-filled lead not flagged
+    p3.findings.clear();
+    rejected += loopFilledOk(p3) ? 0 : 1;
+    CHECK(rejected == 3);
+    std::printf("lead_repetition_trace_check: OK planted (3 rejected)\n");
+    return 0;
+}

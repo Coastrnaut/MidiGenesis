@@ -856,7 +856,7 @@ class api:
     @staticmethod
     def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
                 groove: str = None, humanize: str = None, mgl: str = None, revision: str = None, seeds: str = None,
-                weights: str = None, **host) -> Result:
+                trace: str = None, weights: str = None, **host) -> Result:
         return client.call("analyze", *words, **given(locals()))
 
     @staticmethod
@@ -1342,16 +1342,17 @@ class api:
         return client.call("melody motifs", *words, **given(locals()))
 
     @staticmethod
-    def melody_recurrence(client, *words, branch: str = None, **host) -> Result:
+    def melody_recurrence(client, *words, branch: str = None, recall: bool = None, **host) -> Result:
         return client.call("melody recurrence", *words, **given(locals()))
 
     @staticmethod
     def metrics(client, *words, branch: str = None, composite: bool = None, mgl: str = None, revision: str = None,
-                seeds: str = None, smf_roundtrip: bool = None, weights: str = None, **host) -> Result:
+                seeds: str = None, smf_roundtrip: bool = None, trace: str = None, weights: str = None,
+                **host) -> Result:
         return client.call("metrics", *words, **given(locals()))
 
     @staticmethod
-    def metrics_batch(client, *words, all: bool = None, drum_map: str = None, jobs: str = None,
+    def metrics_batch(client, *words, all: bool = None, coverage: str = None, drum_map: str = None, jobs: str = None,
                       lead_lane_from: str = None, list: str = None, out: str = None, overwrite: bool = None,
                       part: str = None, window_bars: str = None, **host) -> Result:
         return client.call("metrics batch", *words, **given(locals()))
@@ -1557,9 +1558,10 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, alerts: bool = None, branch: str = None, features: str = None, mode: str = None,
+    def screen(client, *words, alerts: bool = None, bars: str = None, branch: str = None,
+               compare_detectors: bool = None, features: str = None, mode: str = None,
                record_reference_set: bool = None, references: str = None, threshold: str = None, tracks: str = None,
-               **host) -> Result:
+               uncertainty: bool = None, **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
@@ -1691,7 +1693,7 @@ class api:
 
     @staticmethod
     def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
-                     rules: str = None, style: str = None, **host) -> Result:
+                     report: bool = None, rules: str = None, style: str = None, **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod

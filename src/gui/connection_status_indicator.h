@@ -7,6 +7,7 @@
 // a connection check; nothing is resent and no other provider is used. The state lives in mg::ai::ConnectionStatusMachine.
 // Contract: specs/590-mg-590-connection-status-and-fallback/contracts/connection-status.md.
 #include <QWidget>
+#include <cstddef>
 #include <functional>
 
 #include "midigenesis/ai/connection_status.h"
@@ -27,6 +28,10 @@ public:
     QString text() const;
     QToolButton* retryButton() const { return retry_; }
     QLabel* label() const { return label_; }
+    // MG-4558: requests of the open song folder with no known outcome (never resent). The full text, tooltip and
+    // accessible description end with "; N requests with no known outcome, not resent"; the compact text stays the state.
+    void setUncertainCount(std::size_t n);
+    std::size_t uncertainCount() const { return uncertain_; }
 
 public slots:
     void onConnectRequested(int providerKind, const QString& providerLabel, const QString& model);
@@ -50,6 +55,8 @@ private:
     QLabel* label_ = nullptr;
     QToolButton* retry_ = nullptr;
     QString full_;  // the whole status text (the label may show the compact form)
+    std::size_t uncertain_ = 0;  // MG-4558
+    void refreshText();  // MG-4558: the texts from the state and the count
 };
 
 }  // namespace mg::gui
