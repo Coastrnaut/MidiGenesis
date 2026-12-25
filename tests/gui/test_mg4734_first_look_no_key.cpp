@@ -1,0 +1,259 @@
+// MG-4734: the first look for a model server on this computer carries no key; the stored key goes only to the server the
+// person picked. The real studio window against recording listeners on 127.0.0.1 (never port 1234), invented keys in memory.
+//   connectAiSendsNoKey   - File > Connect AI (FR-001).
+//   settingsSendNoKey     - opening the AI settings page and its Detect button (FR-001).
+//   startAndReopenAskNobody - a start and a reopen of the studio make no request (FR-008).
+//   pickedServerGetsItsKey - a server that needs its key is named; one press asks it, and only it, with its key (FR-002..FR-004).
+//   withoutStoredKeyNoPick - no key stored for the address: the sentence is shown, the button stays disabled (FR-003).
+//   onlyThePickedOfTwo    - two servers need a key: only the picked one gets one, and it is its own (SC-003).
+#include "mg_test_main.h"
+#include <QAction>
+#include <QPushButton>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <map>
+#include <memory>
+
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "ai_settings_page.h"
+#include "connect_claude_dialog.h"
+#include "mainwindow.h"
+#include "midigenesis/qt/local_detect.h"
+#include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/providersettings.h"
+#include "../support/mock_http_server.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::MockHttpServer;
+
+namespace {
+
+const QByteArray kModels = R"({"models":[{"type":"llm","key":"test/mock-local","display_name":"Mock Local",
+ "loaded_instances":[{"id":"test/mock-local","config":{"context_length":32768}}],"max_context_length":32768}]})";
+
+class MemoryStore : public qt::CredentialStore {  // never the machine's key store
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+int portOf(const MockHttpServer& s) { return static_cast<int>(s.server.serverPort()); }
+QString baseOf(const MockHttpServer& s) { return qt::detectBaseUrl(portOf(s)); }
+bool hasAuthorization(const QByteArray& raw) { return raw.toLower().contains("\r\nauthorization:"); }
+MockHttpServer::Reply answer(int status, const QByteArray& body) {
+    MockHttpServer::Reply r;
+    r.status = status;
+    r.reason = status == 200 ? "OK" : "Unauthorized";
+    r.body = body;
+    return r;
+}
+
+struct Studio {
+    QTemporaryDir dir;
+    std::shared_ptr<MemoryStore> store = std::make_shared<MemoryStore>();
+    std::vector<int> ports;  // where every look goes instead of 1234 (a real LM Studio may listen there)
+    std::unique_ptr<MainWindow> w;
+
+    QString keyFor(const MockHttpServer& s) const { return QStringLiteral("invented-local-key-%1").arg(portOf(s)); }
+    void listenTo(const MockHttpServer& s, bool keyStored = true) {
+        ports.push_back(portOf(s));
+        if (keyStored) store->items[qt::compatibleTokenTarget(baseOf(s))] = keyFor(s);
+    }
+    bool open() {
+        w.reset();
+        MainWindow::Options o;
+        o.settingsFile = dir.filePath("settings.ini");
+        o.journalPath = dir.filePath("recovery.mgj");
+        o.libraryPath = dir.filePath("library.sqlite");
+        o.extensionDir = dir.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.credentialStore = store;
+        w = std::make_unique<MainWindow>(o);
+        // The real detection, with this test's ports.
+        const auto runner = [p = ports](qt::LocalDetectOptions opt, const std::atomic<bool>& cancel) {
+            opt.ports = p;
+            return qt::detectLocalModels(opt, cancel);
+        };
+        StudioAiConnection* conn = findStudioAiConnection(w.get());
+        AiConnectionWiring* wire = wiring();
+        if (!conn || !wire) return false;
+        conn->setDetectRunner(runner);
+        wire->setDetectRunner(runner);
+        w->show();
+        return QTest::qWaitForWindowExposed(w.get());
+    }
+    AiConnectionWiring* wiring() const { return w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring")); }
+};
+
+// What the listener saw, with every authorization value replaced: safe to print.
+void printRequests(const char* what, const MockHttpServer& s) {
+    for (const QByteArray& raw : s.requests) {
+        std::printf("%s:", what);
+        for (QByteArray line : raw.split('\n')) {
+            line = line.trimmed();
+            if (line.isEmpty()) break;
+            if (line.toLower().startsWith("authorization:")) line = "Authorization: Bearer <the stored key, not printed>";
+            std::printf(" | %s", line.constData());
+        }
+        std::printf("\n");
+    }
+    std::fflush(stdout);
+}
+
+int withKey(const MockHttpServer& s) {
+    int n = 0;
+    for (const QByteArray& raw : s.requests) n += hasAuthorization(raw) || raw.contains("invented-local-key") ? 1 : 0;
+    return n;
+}
+
+}  // namespace
+
+class TestMg4734FirstLookNoKey : public QObject {
+    Q_OBJECT
+private slots:
+    void connectAiSendsNoKey() {
+        MockHttpServer srv;
+        srv.body = kModels;
+        Studio s;
+        s.listenTo(srv);
+        QVERIFY(s.open());
+        auto* action = s.w->findChild<QAction*>(QStringLiteral("actionConnectAi"));
+        QVERIFY(action);
+        action->trigger();
+        QTRY_VERIFY(!srv.requests.isEmpty());
+        QTRY_VERIFY(s.w->findChild<LocalModelOfferDialog*>());  // the look has ended
+        printRequests("Connect AI", srv);
+        QCOMPARE(withKey(srv), 0);
+        s.w->findChild<LocalModelOfferDialog*>()->cancelButton()->click();
+    }
+
+    void settingsSendNoKey() {
+        MockHttpServer srv;
+        srv.body = kModels;
+        Studio s;
+        s.listenTo(srv);
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(srv.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        printRequests("AI settings opened", srv);
+        QCOMPARE(withKey(srv), 0);
+        QVERIFY(page->detectLocalModel());
+        QTRY_COMPARE(srv.requests.size(), 2);
+        QTRY_VERIFY(!page->detector()->running());
+        QCOMPARE(withKey(srv), 0);
+        QVERIFY(page->useDetectedButton()->isEnabled());  // offered without a key, as before
+    }
+
+    void startAndReopenAskNobody() {
+        MockHttpServer srv;
+        srv.body = kModels;
+        Studio s;
+        s.listenTo(srv);
+        for (int i = 0; i < 2; ++i) {
+            {
+                // The saved connection is this server, so that a look at start would have a reason to go there.
+                QSettings st(s.dir.filePath("settings.ini"), QSettings::IniFormat);
+                auto ps = qt::loadProviderSettings(st);
+                ps.provider = qt::ProviderChoice::LocalCompatible;
+                ps.localEndpoint = baseOf(srv);
+                ps.localModel = QStringLiteral("test/mock-local");
+                qt::saveProviderSettings(st, ps);
+            }
+            QVERIFY(s.open());
+            QTest::qWait(700);
+            QCOMPARE(srv.connections, 0);
+            QVERIFY(s.w->close());
+        }
+    }
+
+    void pickedServerGetsItsKey() {
+        MockHttpServer srv;
+        srv.script = {answer(401, R"({"error":"key needed"})"), answer(200, kModels)};
+        Studio s;
+        s.listenTo(srv);
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(srv.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        QCOMPARE(withKey(srv), 0);
+        QVERIFY2(page->localStatus().contains(qt::detectStateText(qt::DetectState::TokenRequired)), qPrintable(page->localStatus()));
+        QVERIFY2(page->localStatus().contains(QStringLiteral("127.0.0.1:%1").arg(portOf(srv))), qPrintable(page->localStatus()));
+        QVERIFY2(page->useDetectedButton()->isEnabled(), "the server that needs its key cannot be picked");
+        QTest::qWait(300);
+        QCOMPARE(srv.requests.size(), 1);  // nothing goes out before the press
+        page->useDetectedButton()->click();
+        QTRY_COMPARE(srv.requests.size(), 2);
+        QTRY_VERIFY(!page->detector()->running());
+        printRequests("picked", srv);
+        QVERIFY(srv.requests.at(1).contains("Bearer " + s.keyFor(srv).toUtf8()));
+        QCOMPARE(withKey(srv), 1);
+        QVERIFY(page->useDetectedButton()->isEnabled());
+        QCOMPARE(page->useDetectedButton()->text(), QStringLiteral("Use local model Mock Local"));
+        QVERIFY(!page->localStatus().contains("invented-local-key"));
+        page->useDetectedButton()->click();  // uses the offer: nothing more is sent
+        QCOMPARE(page->settings().localModel, QStringLiteral("test/mock-local"));
+        QTest::qWait(200);
+        QCOMPARE(srv.requests.size(), 2);
+    }
+
+    void withoutStoredKeyNoPick() {
+        MockHttpServer srv;
+        srv.script = {answer(401, "{}")};
+        Studio s;
+        s.listenTo(srv, false);
+        s.store->items[qt::compatibleTokenTarget(QStringLiteral("http://localhost:%1/v1").arg(portOf(srv)))] = "invented-local-key-elsewhere";
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(srv.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        QVERIFY(page->localStatus().contains(qt::detectStateText(qt::DetectState::TokenRequired)));
+        QVERIFY(!page->useDetectedButton()->isEnabled());
+        QCOMPARE(withKey(srv), 0);
+    }
+
+    void onlyThePickedOfTwo() {
+        MockHttpServer first, second;
+        for (auto* srv : {&first, &second}) srv->script = {answer(401, "{}"), answer(401, "{}")};
+        Studio s;
+        s.listenTo(first);
+        s.listenTo(second);
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_VERIFY(first.requests.size() == 1 && second.requests.size() == 1);
+        QTRY_VERIFY(!page->detector()->running());
+        QCOMPARE(withKey(first) + withKey(second), 0);
+        QVERIFY(page->localStatus().contains(QStringLiteral("127.0.0.1:%1").arg(portOf(first))));
+        page->useDetectedButton()->click();
+        QTRY_COMPARE(first.requests.size(), 2);
+        QTRY_VERIFY(!page->detector()->running());
+        QTest::qWait(200);
+        QVERIFY(first.requests.at(1).contains("Bearer " + s.keyFor(first).toUtf8()));
+        QVERIFY(!first.requests.at(1).contains(s.keyFor(second).toUtf8()));
+        QCOMPARE(second.requests.size(), 1);  // the other server is not asked again
+        QCOMPARE(withKey(second), 0);
+        QVERIFY2(page->localStatus().contains(qt::detectStateText(qt::DetectState::TokenRequired)), "a refused key is not said");
+    }
+};
+
+MG_QTEST_MAIN(test_mg4734_first_look_no_key, TestMg4734FirstLookNoKey)
+#include "test_mg4734_first_look_no_key.moc"

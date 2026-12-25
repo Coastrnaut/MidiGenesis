@@ -1,0 +1,41 @@
+# Tasks: MG-4734 The first look for a local model server carries no key
+
+**Input**: Design documents from `specs/4734-mg-4734-no-key-in-first-look/`
+**Tests**: requested (FR-009)
+
+## Phase 1: Setup
+
+- [ ] T001 Write the window test against recording listeners in tests/gui/test_mg4734_first_look_no_key.cpp and run it on the unchanged code: red, with the request lines of today (key replaced)
+
+## Phase 2: Foundational
+
+- [ ] T002 Add the picked server to the options and the "key needed" addresses to the result in include/midigenesis/qt/local_detect.h ("empty: first look, no key read; set: only this address is asked; any other form is refused with nothing sent")
+- [ ] T003 Read and send the key only for the picked server, refuse a picked address that is not `http://127.0.0.1:<port>/v1`, and report 401/403 addresses in src/qt/local_detect.cpp (FR-001, FR-002, FR-004, FR-005, FR-006)
+
+## Phase 3: User Story 1 - No program gets my key because it listens on the port (P1)
+
+**Goal**: no first look carries a key. **Independent test**: connectAiSendsNoKey, settingsSendNoKey, startAndReopenAskNobody.
+
+- [ ] T004 [US1] Drop the key source from the Connect AI options in src/gui/ai_connection.cpp (FR-001)
+- [ ] T005 [P] [US1] Detection tests in tests/qt/test_local_detect.cpp: the first look never asks for the key; the gates hold for a picked look (FR-001, FR-008)
+
+## Phase 4: User Story 2 - My own server that asks for its key still works (P1)
+
+**Goal**: one press asks the named server with its key. **Independent test**: pickedServerGetsItsKey, withoutStoredKeyNoPick, onlyThePickedOfTwo.
+
+- [ ] T006 [US2] Name the server, enable the button when its key is stored, and start one look there on the press, in src/gui/ai_settings_page.h and src/gui/ai_settings_page.cpp (FR-002, FR-003, FR-004)
+- [ ] T007 [P] [US2] Detection tests in tests/qt/test_local_detect.cpp: only the picked address is asked, a foreign address is refused, a wrong key is not repeated or printed (FR-004, FR-005, FR-006)
+
+## Phase 5: Polish
+
+- [ ] T008 Note in specs/589-mg-589-local-model-auto-detect/amendments/001.md that FR-011 is replaced
+- [ ] T009 Plants: the old behaviour in the detection, and a pick that asks every port; each red, then green again; logs in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
+- [ ] T010 Existing local server tests (Check status, Retry, requests) pass unchanged (FR-007)
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 and T006 -> T009 -> T010. T005 and T007 share one file and follow T003. T008 is independent.
+
+## Implementation strategy
+
+US1 is the smallest safe step, but it joins together with US2: alone it would lock out protected servers.
