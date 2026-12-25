@@ -24,6 +24,13 @@
       "reason": "Group 5 end-to-end through midigenesis and midigenesis_ws: an ABC import that does not name the left-out line or stores no plan, a compiled file without the five notes, a layer comparison that is not identical, a preview without the strategy response report, or a repeated import that changes or doubles the stored plan ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed."
     },
     {
+      "id": "group6-evaluation-e2e",
+      "programs": [
+        "group6_evaluation_e2e.cmake"
+      ],
+      "reason": "Group 6 end-to-end through midigenesis and midigenesis_ws: a failed compile ends the script at once with message(FATAL_ERROR); every other failed check (the playing report, theory check findings, melody recurrence recall, the metrics batch table and coverage file, the refused rerun, and the kill-and-restart files) is counted, and any count above zero ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when no check failed."
+    },
+    {
       "id": "part-clip-mg3482",
       "programs": [
         "part_clip.cmake"
