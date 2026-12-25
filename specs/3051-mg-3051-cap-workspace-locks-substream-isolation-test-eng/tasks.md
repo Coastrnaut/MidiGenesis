@@ -34,7 +34,7 @@
 ## Phase 6: Findings and polish
 
 - [X] T007 If a case of T003 or T004 fails because a name enters the notes, fix src/generators/edit.cpp so the stream and strategy inputs use the track id only, keep stored projects unchanged, and record the finding in the commit message; otherwise change no product code
-- [ ] T008 Add an honesty-reasons entry for the new driver program and core-step-dropped rows if the core filter drops the tests
+- [X] T008 Add an honesty-reasons entry for the new driver program and core-step-dropped rows if the core filter drops the tests (2026-12-25: the three rows are in tests/governance/gate_core_step/core-step-dropped-tests.tsv:625-627; no honesty entry is needed: governance.r6_test_honesty Passed without one in gate 4c, run 20261225T034316Z, as the outside converge T011 allows)
 - [X] T009 Re-configure, build `mg_core_tests` through the build token; run `ctest -R "^backlog\.mg_3051\.|^core\.regen_scope"` (2026-12-24, slot-6 at c93af93fd8: the three backlog.mg_3051.ac01_* cases, core.regen_scope_oracle and core.regen_scope_standalone Passed, C:/GIT/MidiGenesis-tmp/group-logs/g5/t2.log; T007: no case failed, no product code changed)
 
 ## Dependencies
@@ -51,4 +51,9 @@ MVP: the three modes in one program; product code only on a finding (T007).
 
 ## Gate 4c review (2026-12-25)
 
-- T008 open: tests/r6/end_user_paths/honesty-reasons.json has no entry for regen_isolation_check. governance.r6_test_honesty passed in gate 4c without one, so a reader may judge the entry unneeded, but the task as written is not done.
+- T008 open: tests/r6/end_user_paths/honesty-reasons.json has no entry for regen_isolation_check. governance.r6_test_honesty passed in gate 4c without one, so a reader may judge the entry unneeded, but the task as written is not done. Settled later the same day: see T008.
+
+## Phase 7: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
+
+- [ ] T010 In regen_isolation_check.cpp, make `regen()` fail the case when regenerateRegion refuses (today it prints and returns the unregenerated copy). Then show that case (c) (context arm) and the drums half of the two-track case really regenerate: their fresh notes differ from the original notes, or seed 8 differs (FR-001, SC-001)
+- [ ] T012 Add a user-path test through MCP `generator.apply` (context on), with the track and the section renamed between two calls, comparing the candidates' fresh notes

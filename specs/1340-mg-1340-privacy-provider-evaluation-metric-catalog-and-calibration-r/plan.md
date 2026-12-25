@@ -76,6 +76,13 @@ tests/evidence/CMakeLists.txt, core-step-dropped-tests.tsv and honesty-reasons.j
 
 None (no GUI part; the paid run itself is operator-run, not a feature).
 
+## Results
+
+Gate 4c (0851a01dcd, .autonomy/evidence/MG-1807/20261225T034316Z/test-product.log, Windows Release):
+backlog.cap_0054.ac01_check_paid_arm_d_registration, governance.interface_index and governance.r6_test_honesty Passed.
+governance.cmake_script_policy is outside the gate tier; it Passed in windows-ci run 51726190600 on main 462811aa3e (same code).
+Open: T013 and T014 of tasks.md (the effort-only and the two-fault plants).
+
 ## Complexity Tracking
 
 None.
