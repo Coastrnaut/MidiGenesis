@@ -76,8 +76,8 @@ Autonomous run, each answer the documented conservative default (lead decision, 
   the `.mgproj` open (`openProject`: File > Open and the library); never at MIDI import, which opens no song. The key is derived
   exactly as the AI panel derives it when it sends: the document's workspace service id, and "studio-song" only when that id is
   empty (J4716 B1).
-- Q: What does a window that asks no questions (no recovery prompt, smoke test, the `--workspace` launch before the shell
-  restores) show instead of the message box? → A: The status line with the count, as the kept-edits rule of that window does;
+- Q: What does a window that asks no questions (no recovery prompt, for example the smoke test) show instead of the message
+  box? → A: The status line with the count, as the kept-edits rule of that window does;
   it never opens a modal box (J4716 H4).
 - Q: How are open lines described whose reservation is already settled (a failed close, or a stop between settling and
   closing) and open lines the person already sent again? → A: The reader looks up each open line's reservation in the journal
@@ -93,6 +93,32 @@ Autonomous run, each answer the documented conservative default (lead decision, 
   exists, so an approved factory plan's caps are unaffected; any later factory caller of this route shares the studio-wide
   limit of FR-008. (d) An older studio binary running at the same time books in the shared journal without the limit lock;
   accepted and named, not prevented (J4716 H6, H10, H11, decision 201).
+
+### Session 2026-12-25 (second revision, after research's re-check J4716b)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/J4716/report-b.md` (B1, B2 closed; N1 blocking). Autonomous defaults, reversible
+lead decisions; they replace the third and fourth answers of the session above where they differ.
+
+- Q: Which journal state decides how an open line is worded? → A: The state of the line's `reservation` read from its journal
+  by the journal's own per-reservation reader (no lock, no write): reserved or dispatched → **held** ("the studio closed while
+  ... being sent"); uncertain → **no known outcome** ("ended with no known outcome, record not closed"), amount still counted;
+  charged → **answered and booked**, no amount held; rate limited, spend refused or not sent → **ended without a charge**, no
+  amount held; not found, or the journal can't be read → held. A settle line alone never means "booked" (J4716b N1).
+- Q: How is a call the person already sent again shown? → A: It stays in the group its own state gives and keeps its reserved
+  amount and the "still counts" sentence when held or of no known outcome; its line adds "sent again by you <time>". Group
+  sentences say "The studio did not send them again", which stays true for it (J4716b H5).
+- Q: Does a normal `--workspace` start ask questions? → A: Yes; it is not a no-question window and shows the message box like
+  every other door. Only a window built without the recovery prompt (the smoke test) asks no questions (J4716b H4).
+- Q: What does the no-question window's status line show and count? → A: It counts only calls with an unknown outcome (held
+  plus no known outcome; booked and no-charge calls excluded): "%n Claude API request(s) with no known outcome for this song;
+  see the record before sending again." With 0 such calls it shows "The record of earlier Claude API requests can't be read."
+  or "Some lines of the Claude API record could not be read." when that applies, and nothing otherwise. It is added after the
+  status message already shown (kept edits, MG-4667's messages), never in place of it. The count given to MG-4666's indicator
+  is the same number (J4716b N3).
+- Q: How long is the studio-wide cost limit lock held, and in which order are the notice's lines listed? → A: The lock is held
+  from the sum until the reservation line is written and released before the provider send. The notice lists the groups in the
+  order held, no known outcome, answered and booked, ended without a charge, oldest first within each; at most 20 lines in all,
+  taken in that order, then "and N more" (J4716b N2, N5).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -171,17 +197,22 @@ check counted the held amount.
 - A torn last line in `calls.jsonl` is skipped, never repaired (as `readLines`, `api_verb_route.cpp:35-46`); the notice
   counts only readable open lines and, when any line could not be read, adds the one sentence "Some lines could not be read."
   with no time (an unreadable line has no readable time or model). The notice is shown for that sentence alone too.
-- More than 20 open calls: the notice lists the 20 oldest and says how many more.
+- More than 20 open calls: the notice lists 20 lines in group order (held, no known outcome, answered and booked, ended
+  without a charge; oldest first within each) and says how many more.
 - The claude-api folder can't be read: the notice says that the record of earlier Claude API requests can't be read; nothing
   is sent.
 - A song whose workspace id is empty ("studio-song" key): its open calls are shown when such a song opens; every such song
   shares that one project folder and journal.
 - Mock calls (`mock: true` on the open line) are named "mock, never charged"; the charge sentence is said only of real calls.
-- An open line whose reservation is already settled (a failed close, or a stop between settling and closing) is listed as
-  answered and booked with its record not closed, not as held.
-- An open call the person already sent again (a `resend` line names it) is listed as sent again by them, with that time.
-- A window that asks no questions (no recovery prompt, the smoke test, the `--workspace` launch) shows the count in the status
-  line, never a modal box.
+- An open line whose reservation is already settled (a failed close, or a stop between settling and closing) is worded by
+  its final state: charged → answered and booked; rate limited, spend refused or not sent → ended without a charge; uncertain
+  (a cancel, an answer with no known cost, HTTP 500) → no known outcome, amount still counted. None of these is called held
+  because of the settle line alone.
+- An open call the person already sent again (a `resend` line names it) keeps its group, amount and "still counts" sentence and
+  is marked "sent again by you" with that time.
+- A window that asks no questions (no recovery prompt, for example the smoke test) shows the count of calls with an unknown
+  outcome in the status line, after the message already there, never a modal box; a normal `--workspace` start asks questions.
+- A workspace whose id is empty uses the "studio-song" key, the same as the AI panel.
 - Closed calls with an unknown outcome (cancelled, HTTP 500) are not listed here; MG-4666's indicator owns them.
 - An older studio binary running at the same time books in the shared journal without the limit lock (accepted, named).
 - The person never used the API route: no folder, no notice, no file created.
@@ -195,15 +226,19 @@ check counted the held amount.
   before the AI panels take input. It is shown at every song-opening step: the shared after-open step of every workspace door
   (including New Song) and the `.mgproj` open; MIDI import opens no song and shows nothing. The project key is the one the AI
   panel sends with: the document's workspace service id, or "studio-song" only when that id is empty. The notice is a message
-  box with one OK button; in a window that asks no questions it is a status line with the count instead, never a modal box.
+  box with one OK button; in a window that asks no questions it is a status line with the count of calls with an unknown
+  outcome instead, added after the message already shown, never a modal box.
 - **FR-002**: The notice MUST name, per open call, the open time (UTC, to the minute), the model, the key label and the
   reserved amount (the open line's worst case, in USD with 4 decimals; "reserved amount unknown" when the line has none, never
-  0), and "mock, never charged" for mock calls. It MUST tell three groups apart and word each truthfully: (a) calls still held
-  (reservation not settled, no resend): the studio closed while they were being sent, their outcome is unknown, they may have
-  been charged (said only when at least one of them is not a mock), the amount stays counted against the cost limit and they
-  were not and will not be sent again by themselves; (b) calls already answered and booked whose record was not closed: no
-  amount held, nothing sent again; (c) calls the person sent again: named with the resend's time, the original's outcome still
-  unknown. The words are owner wording (OD-2); the group (b) and (c) sentences are lead wording for the owner to confirm.
+  0), and "mock, never charged" for mock calls. It MUST group the calls by the journal state of each line's reservation and
+  word each group truthfully: (a) held (reserved or dispatched, or the state can't be read): the studio closed while they were
+  being sent, they may have been charged (said only when one of them is not a mock), the amount stays counted against the cost
+  limit, the studio did not and will not send them again by itself; (b) no known outcome (settled uncertain): they ended with
+  no known outcome and their record was not closed, may have been charged (as in a), the amount stays counted, not sent again
+  by the studio; (c) answered and booked (charged): record not closed, no amount held; (d) ended without a charge (rate
+  limited, spend refused, not sent): record not closed, no amount held. Groups (a) and (b) show the reserved amount. A call the
+  person sent again stays in its group and is marked "sent again by you" with the resend's time. The group (a) sentences are
+  owner wording (OD-2); the others are lead wording for the owner to confirm.
 - **FR-003**: Opening a song, showing the notice and dismissing it MUST send nothing, book nothing and write nothing to the
   call records or journals.
 - **FR-004**: The notice MUST appear at every opening while the record stays open; only a closing line written by the
@@ -227,15 +262,16 @@ check counted the held amount.
   when any journal in the sum, or the folder that lists the project journals, cannot be read (`route.api.limit_unreadable`; an
   unreadable journal never counts as zero) or when the lock cannot be taken in time (`journal.lock_timeout`). A journal that
   does not exist yet counts as zero. An amount held or spent in another project's journal counts exactly as one in the shared
-  journal.
+  journal. The lock is held from the sum until the reservation line is written and is released before the provider send, so a
+  long send in one window never makes another window's send wait.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
 ### Key Entities
 
 - **Open call**: an `open` line with no `close` line: id, call number, project key, model, key label, open time, reserved
-  amount, mock flag, and its state: held, answered and booked (reservation settled, record not closed), or sent again by the
-  person (a `resend` line names it, with its time).
+  amount, mock flag, its group from the journal state of its reservation (held, no known outcome, answered and booked, ended
+  without a charge) and, when a `resend` line names it, the resend's time.
 - **Project journal**: the budget journal of one project's folder.
 - **Shared journal**: the earlier `claude-api/budget-journal.jsonl`, kept unchanged.
 - **Notice**: the reopen message listing the open calls of the song being opened.

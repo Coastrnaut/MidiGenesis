@@ -24,8 +24,8 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
@@ -42,3 +42,6 @@
   (C:/GIT/MidiGenesis-tmp/research-r/J4716/report.md): testable (FR-001 doors and key, FR-004 late answer), edge cases
   (settled-but-open, resent, no-question window), FR acceptance (FR-008 cross-project sum) and primary flows (`.mgproj` and New
   Song doors). The spec now addresses each; research ticks them after its re-check.
+- 2026-12-25 second revision (research's re-check J4716b, C:/GIT/MidiGenesis-tmp/research-r/J4716/report-b.md): FR
+  acceptance and primary flows ticked as research judged (14 of 16); "testable" and "edge cases" stay open for research's
+  judgement of N1 and H5 on the built result.
