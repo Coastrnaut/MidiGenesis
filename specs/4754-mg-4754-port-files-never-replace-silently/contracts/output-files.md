@@ -19,7 +19,7 @@ Files with an empty path are skipped. It writes nothing.
   content, `; the earlier content of X is kept in Y`.
 - A file with `keepBackup` that exists gets its `.bak` as one more member of the set, before the file itself.
 - `io.folder_flush` (in place, not confirmed by the disk) does not undo the set; it is returned after every file is in place.
-- One file without a backup behaves as `writeTextAtomic` does.
+- One file is prepared and replaced in the same way.
 
 `midigenesis export FILE --out OUT.mid --ports N`: exit 2 for a clash; exit 3 when the set cannot be written; `replaced: NAME (it
 existed before this export)` on standard error for each port file that existed.

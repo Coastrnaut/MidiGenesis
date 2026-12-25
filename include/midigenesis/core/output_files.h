@@ -1,0 +1,46 @@
+#pragma once
+// MG-4754, MG-4755, MG-4759: the output files of one command. Compares their names with what the command reads, and
+// writes several of them so that either all are new or all are as before. Pure C++20, no Qt.
+#include <cstddef>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/result.h"
+
+namespace mg {
+
+// A file as a message names it: "--out" / "song.mid", "the plan" / "song.mgl". Paths are UTF-8 as typed.
+struct NamedFile {
+    std::string what;
+    std::string path;
+};
+
+// Empty when every output is a file of its own. Otherwise the reason to refuse, for the first output that is an input
+// ("--out names the plan: song.mgl; nothing was written") or another output. One file under another spelling, a hard
+// link or a symbolic link counts as the same (isSameFile). An empty path is skipped. Writes nothing.
+std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);
+
+// Those of `paths` that exist, in the given order.
+std::vector<std::string> existingFiles(const std::vector<std::string>& paths);
+
+struct FileToWrite {
+    std::string path;
+    std::string bytes;
+    bool keepBackup = false;  // an existing file is copied to "<path>.bak" as part of the set
+};
+
+// Test switch only (no product caller sets it): the step at which replacing `path` (or, with `puttingBack`, giving it its
+// earlier content again) fails as if the system call had failed.
+using ReplaceFault = std::function<platform::SaveStep(const std::string& path, bool puttingBack)>;
+
+// Writes the files as one set. All are prepared in full beside their targets first, then the targets are replaced in the
+// given order. When one fails, those already replaced get their earlier content back and new ones are removed.
+// The message names the file that failed and ends with "; no file was changed", or, when putting back failed too, with
+// "; new: ...; as before: ..." and where the earlier content of each new file is kept.
+// Codes: gen.not_read_only, io.same_file (two of the files, a backup included, are one), io.open, io.write, io.backup,
+// io.flush, io.rename; io.folder_flush: every file is in place, but the disk did not confirm it.
+Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFault& fault = {});
+
+}  // namespace mg
