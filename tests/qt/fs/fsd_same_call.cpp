@@ -57,7 +57,7 @@ namespace {
 // Frozen copies (spec Assumptions: any change is a new MG id).
 const char* kFrozenIssueTextSha256 = "f3e8ba12483a6b170b75f6e3168dacf2eac455d62be4ab7e68e24bb287aee37b";
 const char* kFrozenPositionsSha256 = "b0053d7eac830b6c59b158b35e689a64165ad6426d155cf914097f0d6ab9b396";  // MG-3820
-const char* kFrozenRepairTextSha256 = "22d11c57c4ee51eb2459a3bc8266d43927d6ee70a53cbe21d6a33c7687660284";  // MG-3817
+const char* kFrozenRepairTextSha256 = "01a51322219d2bf3992fd2f9ed14e02ecb96682ea4240fcd1a54f9af6cb197d2";  // MG-4717 (MG-3817 was 22d11c57...0284)
 const char* kFrozenFeedbackSentence = "The draft was checked and has these issues: <issue lines>. Fix them and answer again.";
 const char* kFeedbackHead = "The draft was checked and has these issues: ";
 
@@ -1325,7 +1325,7 @@ void TestFsdSameCall::rawNameFormatter() {
     const auto joLines = orch::formatRepairIssueLines(jo, draft, {{"ingest.range", "/patch/add/0/pitch", "m"}}, {0, "Jo", 1, 4, 31});
     QCOMPARE(joLines.size(), std::size_t(1));
     QCOMPARE(QString::fromStdString(joLines[0]),
-             QString("ingest.range [path] m (counted from 0: added note 0, section 0; counted from 1: bar 1, beat 1; the window: counted from 0: "
+             QString("ingest.range /patch/add/0/pitch: m (counted from 0: added note 0, section 0; counted from 1: bar 1, beat 1; the window: counted from 0: "
                      "section 0; track track at position 0 (counted from 0); counted from 1: bar 1, beat 1 to the end of bar 4)"));
     QCOMPARE(wholeWordCount(joLines[0], "Jo"), 0);
     QCOMPARE(QString::fromStdString(orch::issuePosition(jo, draft, {"ingest.range", "/patch/add/0/pitch", "m"})),
@@ -1342,9 +1342,9 @@ void TestFsdSameCall::rawNameFormatter() {
                                                     {0, "Piano", 1, 4, 1});
     QCOMPARE(lines.size(), std::size_t(2));
     QCOMPARE(QString::fromStdString(lines[0]),
-             QString::fromStdString("ingest.range [path] m (counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 1; " + place + ")"));
+             QString::fromStdString("ingest.range /patch/add/0/pitch: m (counted from 0: added note 0, section 0; track Piano; counted from 1: bar 1, beat 1; " + place + ")"));
     QCOMPARE(QString::fromStdString(lines[1]),
-             QString::fromStdString("ingest.track [path] m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
+             QString::fromStdString("ingest.track /patch/add/1/track: m (counted from 0: added note 1, section 0; counted from 1: bar 1, beat 1; " + place + ")"));
     QCOMPARE(QString::fromStdString(orch::formatRepairIssueLines(plain, Json(), {}, {0, "Piano", 1, 4, 1}).front()),
              QString::fromStdString("ingest.json: the draft is not valid JSON (" + place + ")"));
     // the request turn: the bytes of the text before MG-4717 (task from the window's key, track the song's own name)
@@ -1422,7 +1422,8 @@ void TestFsdSameCall::rawNamePrivate() {
         lines.push_back(orch::windowRequestText(*s, plantedWindow(s->tracks[0]), 1, {"ingest.range"}, lines));
         for (const auto& l : lines) {
             QVERIFY2(wholeWordCount(l, "Secret Choir") == 0, qPrintable(QString::fromStdString(l)));
-            QVERIFY2(l.find("track at position 0 (counted from 0)") != std::string::npos, qPrintable(QString::fromStdString(l)));
+            if (l.find("the window:") != std::string::npos)
+                QVERIFY2(l.find("track track at position 0 (counted from 0);") != std::string::npos, qPrintable(QString::fromStdString(l)));
         }
     }
     // marks that can't be read count as private
