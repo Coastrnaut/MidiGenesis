@@ -15743,3 +15743,47 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5075 — Readers of spec folders are moved
 
 **Dependency:** none. **Spec slug:** mg-5075-spec-folder-readers-moved. **Scope:** Readers of spec folders are moved (research RP-327). **Acceptance:** AC-1: as research item RP-327 states.
+
+#### MG-5076 — cli.execution_error on every song in a row stops a batch
+
+**Dependency:** none. **Spec slug:** mg-5076-execution-error-stops-batch. **Scope:** cli.execution_error on every song in a row doesn't stop a batch like the other repeated errors. **Acceptance:** AC-1: planted cli.execution_error on songs in a row stops the batch like the other repeated errors | AC-2: cli.model_swap and unknown codes stop it too.
+
+#### MG-5077 — The album boundary excerpt keeps or names held notes, pedal, bend and program
+
+**Dependency:** none. **Spec slug:** mg-5077-album-boundary-keeps-events. **Scope:** The album boundary excerpt silently drops held notes, pedal, bend and program (YXX; passed MG-1422, MG-3946). cutBars itself is not changed, because the metric windows use it. **Acceptance:** AC-1: The album boundary excerpt keeps or names held notes, pedal, bend and program; cutBars itself is not changed because metric windows use it.
+
+#### MG-5078 — Two trials of one brief under two labels are two fresh draws
+
+**Dependency:** none. **Spec slug:** mg-5078-trial-labels-fresh-draws. **Scope:** MG-3361 AC-3's trial labels have no id (research YXX). **Acceptance:** AC-1: Two trials of one brief under two labels are two fresh draws.
+
+#### MG-5079 — A preview for several parts or free bars is stored under its own hash
+
+**Dependency:** none. **Spec slug:** mg-5079-multi-part-preview-stored. **Scope:** There is no preview artifact for several parts or free bars; part_clip.h covers one part of one section (research YXX). **Acceptance:** AC-1: The preview is stored under the hash of song version, selection and renderer; an older one is shown as old; nothing is overwritten; a full disk leaves what was there (research YXX's full sentence).
+
+#### MG-5080 — A selection in plain words is resolved without a send
+
+**Dependency:** none. **Spec slug:** mg-5080-plain-words-selection. **Scope:** There is no selection in plain words (research YXX: no such code found in src). **Acceptance:** AC-1: Words are resolved without a send to exact tracks and bars, shown before use; no match or several matches are refused with the candidates (research YXX's full sentence).
+
+#### MG-5081 — The comparer writes lengths through the whole tempo map and reads gradual markers
+
+**Dependency:** none. **Spec slug:** mg-5081-comparer-tempo-map-lengths. **Scope:** ms durations and a gradual tempo marker that is never read (daw_reports.cpp:49-51, 356-359, 453-456; research YXX). **Acceptance:** AC-1: The comparer writes length_ms of the file through the whole tempo map and of the host from host seconds, and differs above 0.2 ms (research YXX's full sentence).
+
+#### MG-5082 — Authorship and ownership
+
+**Dependency:** none. **Spec slug:** mg-5082-authorship-ownership-split. **Scope:** Authorship and ownership, split from MG-3339 (its AC-4; research ZAA). **Acceptance:** AC-1: as MG-3339's AC-4 and research group ZAA state.
+
+#### MG-5083 — The own bands part of MG-3343
+
+**Dependency:** none. **Spec slug:** mg-5083-mg3343-own-bands. **Scope:** A further part of MG-3343 (research YZZ): new metric ids beside the old ones. **Acceptance:** AC-1: new metric ids stand beside the old ones, which keep their values.
+
+#### MG-5084 — The playable pairings part of MG-3343
+
+**Dependency:** none. **Spec slug:** mg-5084-mg3343-playable-pairings. **Scope:** A further part of MG-3343 (research YZZ): swing is declared, never guessed. Ruling 378 unblocks its pairings. **Acceptance:** AC-1: swing is declared, never guessed, as research group YZZ states.
+
+#### MG-5085 — Chords per section
+
+**Dependency:** none. **Spec slug:** mg-5085-chords-per-section-split. **Scope:** Chords per section, split from MG-3319 (research ZCC). **Acceptance:** AC-1: as research group ZCC states.
+
+#### MG-5086 — Role differences
+
+**Dependency:** none. **Spec slug:** mg-5086-role-differences-split. **Scope:** Role differences, split from MG-3319 (research ZCC). **Acceptance:** AC-1: as research group ZCC states.

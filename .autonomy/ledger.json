@@ -102343,7 +102343,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:54:41+00:00",
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "",
@@ -102355,7 +102355,8 @@
         "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
         "Note 2026-12-25: studio part alternatives has no option for the motif, though the comparison window has one.",
-        "Order 2026-12-26 (research): MG-1062 before MG-3495"
+        "Order 2026-12-26 (research): MG-1062 before MG-3495",
+        "Order 2026-12-26 (research): MG-3344 after MG-1062"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116036,7 +116037,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-12T17:34:26+00:00",
-      "updated_utc": "2026-12-26T03:55:45+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -116045,7 +116046,8 @@
         "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-60 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-355 (pass); MG-662 envelope codes.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
-        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it."
+        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
+        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117656,7 +117658,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117671,7 +117673,8 @@
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): FR-005, add: \"Full stops and hyphens at the end of the domain are not part of the address: `jane@example.org.` and `jane@example.org- x` are hits.\" Test: add the lines \"Write to <address>.\" and \"<address>... thanks\" to mail.txt of backlog.cap_0038.ac01; planted fault: the domain keeps its last full stop.",
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): No spec change. Order: join d324ffbc19, add the e-mail fix, run T032 with the new planted fault, one gate, T036 on the quiet machine, then tick and record.",
         "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): T033, add: \"The recorded gate run shows evidence.record_scan_unreadable as Passed, not Skipped.\"",
-        "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): New id if wanted. AC-1 of the ledger, replace \"request ids\" by \"request ids in the forms listed in FR-003\"."
+        "Research 2026-12-25 (outside read, group MM, READY AFTER THESE SENTENCES): New id if wanted. AC-1 of the ledger, replace \"request ids\" by \"request ids in the forms listed in FR-003\".",
+        "Order 2026-12-26 (research): MG-1324 before MG-3305"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -146336,7 +146339,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:07:13+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -146344,7 +146347,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0474 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-788; MG-1107. Full review: fix_ac (full-review-cap2:159; research-rulings-R5b:46)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G085 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Research 2026-12-22, for AC-4: the chance baseline of kick and bass also turns each bar by sixteenths (groove_baseline.cpp:50, 56), so 18 of 19 songs beat it; without the turn 5 of 19, against basses of other songs 0 of 18. Swap whole parts from other songs and leave the turn out; until then the note says that the figure mostly shows a shared grid."
+        "Research 2026-12-22, for AC-4: the chance baseline of kick and bass also turns each bar by sixteenths (groove_baseline.cpp:50, 56), so 18 of 19 songs beat it; without the turn 5 of 19, against basses of other songs 0 of 18. Swap whole parts from other songs and leave the turn out; until then the note says that the figure mostly shows a shared grid.",
+        "Ruling 378 (research 2026-12-26, reversible), AC-4: a new version of the chance comparison swaps whole bars of the same metre, no turn by sixteenths; the old version keeps its id and numbers with the note \"mostly shows a shared grid\"; a result names version, seed and draws; never mixed. It unblocks MG-3343's pairings."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -167435,7 +167439,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:41+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -167444,7 +167448,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-343 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-653 (pass). Full review: AC-1 partial; AC-2 not_covered; AC-3 covered by MG-894 \"tests/core_standalone/r6_energy_response_check.cpp:129 [check(fps[1] != fps[4], id + \"\" energy 0.1 and 0.4 identical\"\");]; caller src/mgl/compiler.cpp:306 [if (doc.sections.empty()) note(ds, \"\"mgl.compile.no_sections\"\", \"\"the plan has no sections, so no notes are generated\"\", \"\"/sections\"\", doc.loc,]; src/generators/song.cpp:418-422; tests/core_standalone/r6_energy_response_check.cpp:176-190 (assertion at 189); src/generators/rhythm_arrangement.cpp:108\"; AC-4 partial; AC-5 partial; AC-6 partial; AC-7 partial; AC-8 not_covered. Full review adds AC-9 from covered RR10-0004. Full review adds AC-10 from covered codex-wave-019:9. Full review adds AC-11 from covered codex-wave-027:21. Full review adds AC-12 from r8_covered R-IDEA-31230. Full review adds AC-13 from r8_covered R-IDEA-6431. Full review adds AC-14 from r8_covered R-IDEA-7468. Full review adds AC-15 from research_a R-IDEA-30573",
         "[on MG-653] full review 2026-12-12: full review covered RR10-0004 (codex-handoff-2-review:160): partial; residual allocated as a new id: Existing assertions compare .1 and .4; narrower pair can still collapse. || full review covered codex-wave-019:9 (codex-handoff-2-review:482): partial; residual allocated as a new id: Realized-note response covered in target; no-effect and pin-announcement controls have different owners/callers.; unpinned model announcement (owned by MG-657) || full review covered codex-wave-027:21 (codex-handoff-2-review:501): partial; residual allocated as a new id: MG-653 parameter response does not certify unrelated metric/report controls in source bundle. || full review r8_covered R-IDEA-30346 (r8-full-review-1:312): covered; covered by MG-653 tests/core_standalone/r6_energy_response_check.cpp:124-130; tests/cli/r6_param_integrity.cmake:58-60,124-126 (cli.r6_param_integrity) || full review r8_covered R-IDEA-30901 (r8-full-review-1:316): covered; covered by MG-653 tests/core_standalone/r6_energy_response_check.cpp:124-130; tests/cli/r6_param_integrity.cmake:58-70 || full review r8_covered R-IDEA-31230 (r8-full-review-1:319): partial; residual allocated as a new id: MGL out-of-range and unknown engine parameters: no specified or tested outcome in MG-653 || full review r8_covered R-IDEA-6431 (r8-full-review-2:325): partial; residual allocated as a new id: chord_snap, span, density_mode (MG-621 area); CLI rounds fractional integers with warning rather than refusing || full review r8_covered R-IDEA-7468 (codex-handoff-2-review:81): partial; residual allocated as a new id: Drum dead-zone and CLI warning witnesses do not on their own establish every claimed output distinction. || full review research_a R-IDEA-1014 (research-a-review-01:23): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:59 cli.r6_param_integrity; tests/core_standalone/r6_energy_response_check.cpp:126,160 core.r6_energy_response || full review research_a R-IDEA-3014 (research-a-review-03:112): delivered; covered by MG-653 tests/core_standalone/r6_energy_response_check.cpp:1 core.r6_energy_response; tests/cli/r6_param_integrity.cmake cli.r6_param_integrity (tests/cli/CMakeLists.txt:660) || full review research_a R-IDEA-4121 (research-a-review-04:94): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:59-94 (cli.r6_param_integrity); tests/core_standalone/r6_energy_response_check.cpp:1-4 (core.r6_energy_response, 0.1 vs 0.4 differ) || full review research_a R-IDEA-5009 (research-a-review-05:125): delivered; covered by MG-653 tests/cli/CMakeLists.txt:658-660 (cli.r6_param_integrity, tests/cli/r6_param_integrity.cmake:14 expected exit per case); tests/core/CMakeLists.txt:380 (drum energy response) || full review research_a R-IDEA-30506 (research-a-review-07:96): delivered; covered by MG-653 tests/core_standalone/r6_energy_response_check.cpp:126-130 core.r6_energy_response (no dead zone, 0.1 vs 0.4 differ); tests/cli/r6_param_integrity.cmake cli.r6_param_integrity (rounded warns, --strict refuses) || full review research_a R-IDEA-30573 (research-a-review-07:110): partial; residual allocated as a new id: velocity parameter added only to the six catalogue drum engines; other strategies have none || full review research_a R-IDEA-32233 (research-a-review-09:96): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:1-3,58-69 (cli.r6_param_integrity); tests/core_standalone/r6_energy_response_check.cpp:1-4 (core.r6_energy_response) || full review research_a R-IDEA-6192 (research-a-review-10:13): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:60-180 (cli.r6_param_integrity) || full review research_a R-IDEA-7376:res1 (research-a-review-11:115): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:1-3,57-59 cli.r6_param_integrity (cli.param_rounded warning, --strict refusal); tests/core_standalone/r6_energy_response_check.cpp:1-4 core.r6_energy_response (no dead zone on 0.0..1.0 grid) || full review research_a R-IDEA-20105:child (research-a-review-12:118): delivered; covered by MG-653 tests/cli/r6_param_integrity.cmake:121 (cli.r6_param_integrity, mgl.sem.param_truncated); tests/core_standalone/chord_aware_engines_check.cpp:479-487",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G055 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: Proposed by research for AC-5 (lost-tasks-1223.md row 12, low priority): the report names what set a drum velocity: accent, energy, scale or performance. Planted: an accent reported as energy."
+        "Lead note 2026-12-23: Proposed by research for AC-5 (lost-tasks-1223.md row 12, low priority): the report names what set a drum velocity: accent, energy, scale or performance. Planted: an accent reported as energy.",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -167466,14 +167471,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-344 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-653 (pass). Full review: AC-1 partial; AC-2 not_covered; AC-3 partial; AC-4 partial; AC-5 partial; AC-6 partial; AC-7 partial; AC-8 not_covered",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G055 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G055 (MGL) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -170901,7 +170907,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -170913,7 +170919,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 04, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "Order 2026-12-26 (research): MG-3338 after MG-2704 and MG-4196"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183213,7 +183220,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T03:55:45+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -183222,7 +183229,8 @@
         "full review bundle: pending_amend CX012-0175",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G066 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it."
+        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
+        "Order 2026-12-26 (research): MG-3328 after MG-3045"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189234,13 +189242,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-7746 (research-a-review-11:134); backlog only, owner-start"
+        "full review research_a R-IDEA-7746 (research-a-review-11:134); backlog only, owner-start",
+        "Research 2026-12-25 (outside read, group ZJJ, READY AFTER THESE SENTENCES): AC-1: A lookup that fails (network, HTTP or unreadable reply) is not stored as an answer: the row says \"lookup failed\", and the next run asks again. This holds for the batch, the single lookup and the version-of-record search. [planted: store None or an empty list after an error] | AC-2: A found work whose reply has no retraction field is counted and listed as \"retraction unknown\", never as not retracted; the single lookup asks for the same health fields as the batch. [planted: leave the health fields out of the single lookup] | AC-3: A second run over a complete cache makes 0 lookup calls and gives the same rows (only the generated time may differ). | AC-4: With --no-network and a missing or unreadable cache the tool stops, names the cache and leaves the old report files unchanged. The cache and both reports are written to a temporary file and then renamed. | AC-5: A version-of-record search starts only if spend + 0.001 USD is at most the limit: with limit 0.200, spend 0.199 sends one and 0.1995 sends none. | AC-6: All cases use a made-up lookup function and temporary files; no key is read and nothing is sent. They live in the tool's own selftest, run by one CTest entry labelled full, not in the product gate.",
+        "Research 2026-12-25 (outside read, group ZJJ): as AC-2 above",
+        "Research 2026-12-25 (outside read, group ZJJ): as AC-4 above",
+        "Research 2026-12-25 (outside read, group ZJJ): Build MG-3235 first; MG-3217 adds its fields after it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189287,13 +189299,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-7830 (research-a-review-12:5); backlog only, owner-start"
+        "full review research_a R-IDEA-7830 (research-a-review-12:5); backlog only, owner-start",
+        "Research 2026-12-25 (outside read, group ZJJ, READY AFTER THESE SENTENCES): AC-1: One CTest entry labelled full (not in the product gate) runs `python -I tools/oa.py selftest`; the test uses an empty key path and temporary logs and sends nothing. | AC-2: The selftest calls the command line itself for `cites W1`: exactly one request, filter `cites:W1`, newest first, expected cost 0.0001 USD, one log row. [planted: `cited_by:W1`] | AC-3: Before a request goes out, a \"started\" row with the expected cost is written and flushed; if that write fails, nothing is sent and the exit code is 2. The reply completes the row under the same call id. A started row without a reply counts at its expected cost, and nothing is asked again by itself. [planted: log only after the reply] | AC-4: Reading the totals and writing the started row happen under one lock, so two callers cannot both pass the same last 0.001 USD. | Already met and to be kept, not rebuilt: exit code 2 for each refusal, and one log row per reply (selftest_calls).",
+        "Research 2026-12-25 (outside read, group ZJJ): as AC-3 above"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189313,13 +189327,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-8001 (research-a-review-12:14); backlog only, owner-start"
+        "full review research_a R-IDEA-8001 (research-a-review-12:14); backlog only, owner-start",
+        "Research 2026-12-25 (outside read, group ZJJ, NOT NEEDED): Close MG-3238 and MG-3261 together as: \"Done as paper work (RP-188). No product check.\"",
+        "Research 2026-12-26: not needed as product work. A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189366,13 +189382,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-8050 (research-a-review-12:18); backlog only, owner-start"
+        "full review research_a R-IDEA-8050 (research-a-review-12:18); backlog only, owner-start",
+        "Research 2026-12-25 (outside read, group ZJJ, NOT NEEDED): Close as: \"Done as a research record (RP-192, RP-300). No product check.\"",
+        "Research 2026-12-26: not needed as product work. A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189419,13 +189437,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-10104 (research-a-review-12:28); backlog only, owner-start"
+        "full review research_a R-IDEA-10104 (research-a-review-12:28); backlog only, owner-start",
+        "Research 2026-12-25 (outside read, group ZJJ, NOT NEEDED): If it is kept, as a research run and not a product feature: \"The census follows RP-217's protocol with deviation notes 001 to 003. Register collisions fire above 0.20 (0.20 itself does not). Cadence fires when under half of at least 2 known boundaries are cadences. An unknown value is counted as unknown, neither defect nor clean. The report gives, per stratum, songs with a defect / songs where that measure is known, and calls register collisions a descriptor, not a fault.\"",
+        "Research 2026-12-26: not needed as product work. A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189928,13 +189948,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:08:55+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review research_a R-IDEA-8001:copy2 (research-a-review-12:81); backlog only, owner-start"
+        "full review research_a R-IDEA-8001:copy2 (research-a-review-12:81); backlog only, owner-start",
+        "Research 2026-12-26: not needed as product work. A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191104,13 +191125,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: b_id R-IDEA-8069"
+        "full review traces: b_id R-IDEA-8069",
+        "Research 2026-12-25 (outside read, group ZEE, READY AFTER THESE SENTENCES): AC-1: The order seed is sha256 of the ASCII text mg.study400.order/1 followed directly by the sha256 of the frozen main list as 64 lower-case hex characters, with no separator. The master seed is its first 8 bytes read big-endian with the top bit cleared. AC-3: kit fidelity gets the frozen hash from the pins file, never from the plan, and fails with seed_mismatch. AC-2 and AC-4 in ZEE.md. Start when the owner restarts the study.",
+        "Research 2026-12-26: wait (the owner's parked study)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191132,13 +191155,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: covered eng-e1-remainder-receipts:59"
+        "full review traces: covered eng-e1-remainder-receipts:59",
+        "Research 2026-12-25 (outside read, group ZEE, NOT NEEDED): To MG-4069 as AC-3: The view and the record show limit hits and the form of the finished song as two facts; neither is worked out from the other. As AC-4: A rate is attempts with at least one refused limit / all attempts asked for, and a dash when there were none; hits per kind are counts, never divided by attempts. Order: MG-2648, MG-3958, MG-3959, MG-4069.",
+        "Research 2026-12-26: not needed (its sentences go to MG-4069 and MG-2648). A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191284,14 +191309,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: covered eng-e1-remainder-receipts:172",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZEE, READY AFTER THESE SENTENCES): AC-1: op verify and op report give two separate results, integrity and privacy (clean, findings, not_checked), and no field or line that joins them. AC-2: the privacy check reads every line also after the chain is broken and reports record number and kind only. AC-3 to AC-5 in ZEE.md. Order: MG-1324 first.",
+        "Order 2026-12-26 (research): MG-1324 before MG-3305"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191341,14 +191368,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: covered codex-wave-009:221",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G101 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G101 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZEE, READY AFTER THESE SENTENCES): AC-1: score.notes with a first bar, and the scoped context, name every note of the asked track that starts before the first bar and ends after its bar line, in a separate list held_in; never in the ordinary list or its total; a note ending exactly on the bar line is not held in; absent when there is none. Full text and AC-3 to AC-5 in ZEE.md",
+        "Research 2026-12-25 (outside read, group ZEE, READY AFTER THESE SENTENCES): AC-2: A note whose sounding time overlaps a private region of its track, or a region for all tracks, is not shared, neither as a note nor as held in, and counts once in the withheld notes; the pitch range and count of the wider summary leave it out too.",
+        "Order 2026-12-26 (research): MG-3307 before anything connects context_scope"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191496,14 +191526,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX011-0049",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G104 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G104 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZEE, NOT NEEDED): MG-3310 is met by the code of MG-493, MG-3655, MG-3660 and MG-4165 (tests named in ZEE.md). Owner decision 297 kept it as its own feature; it is closed as already met, not dropped.",
+        "Research 2026-12-26: met; close it with the note naming decision 297."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191841,14 +191873,20 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX016-0289; pending_amend CX017-0030; pending_amend CX016-0102; pending_amend CX016-0106; pending_amend CX016-0107; pending_amend CX016-0109; pending_amend CX016-0074",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): A role sounds in a section when a note of any unmuted track of that role, with velocity above 0, overlaps the section for at least one tick; a note that ends on the section's first tick does not. arrangement.role_missing, form.required_role_missing and the roles per section all use this one rule.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): A listed role whose source rests in the copied bars is shown as a rest of the source, not as a hard finding. arrangement.protected_changed is unchanged.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): Findings written before this change stay as they were written; a new report carries the rule's version 2, and results of the two versions are not compared or pooled.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): The final chord is the last declared chord whose span reaches the section's end, also when it starts inside the last bar. Without a plan the unreached bars are 'unknown', never 0.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): When two songs' fingerprints are equal, the report also names, per matched figure, the role in each song, and the roles only one of them has. The similarity value does not change.",
+        "Research 2026-12-26: first (wrong findings on main today): arrangement.role_missing and form.required_role_missing count only notes that start in a section; a held pad is \"missing\", and a resting second Lead makes Lead \"missing\". Split: chords per section is MG-5085, role differences MG-5086."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192078,13 +192116,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: pending_amend CX014-0229; pending_amend RR15-0007; pending_amend CX016-0299; pending_amend CX015-0320; pending_amend CX016-0189; pending_amend CX016-0300; pending_amend CX017-0043"
+        "full review traces: pending_amend CX014-0229; pending_amend RR15-0007; pending_amend CX016-0299; pending_amend CX015-0320; pending_amend CX016-0189; pending_amend CX016-0300; pending_amend CX017-0043",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): AC-2 is met by MG-2246 and is taken out.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): A note's stage is stored when the note is written: draft, suggestion, expansion, fill or fallback. If two fit, the order is fallback, fill, expansion, suggestion, draft. Songs stored before this say 'unknown'; no stage is guessed.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): For each song: every palette entry as used (with the parts) or missing, matched by program number; a song without a version is 'not measured', one without pitched parts 'no pitched parts'.",
+        "Research 2026-12-25 (outside read, group ZCC, SPLIT): Pads, drums and engines declared sustained are never called stuck; a long note is 'long', and only a note without an end in the file is 'hanging'.",
+        "Research 2026-12-26: split."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192106,14 +192149,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX014-0063",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G104 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G104 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): Combining parts of two candidates is MG-3359; MG-3325 only opens it with the chosen candidates.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): The two sides are called 1 and 2, in an order drawn for each pair and stored before the first Play. Until the choice is stored no text, tooltip, accessible name, colour, order or length says which is which, and Accept is off.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): The result is the counts 1, 2, no difference and not answered, without a percentage or a claim of quality."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192133,14 +192179,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg CX008-0025; pg CX008-0043; pg CX015-0255",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): 'Over the current song' replaces, in a copy, the draft's tracks and bars with the draft's notes on the current head and names the version heard. It stores nothing.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): After a restart every such draft is listed with its state. Each one whose notes can be read can be heard alone and over the current song; one that can't be read is listed with the reason and has no Play.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): A draft here is a stored task candidate (mg.candidate/1) or kept candidate (mg.candidate/2) of the open song; unsaved editor text and draft branches are not part of this feature.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): Reuse makes a new proposal on the current head with the same notes; the old draft stays. It is stored before the window says so, names the first draft, its version, its maker and model, and is accepted only by the person's own press.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): A key flag names both keys and how many of the notes are outside the key at the new place; an undeclared key is 'unknown', not equal. A metre flag names both metres and the notes that cross a bar line. Flags change no note and block nothing."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192160,7 +192211,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192168,7 +192219,12 @@
       "notes": [
         "full review traces: pg CX007-0098; pg CX007-0144; pg CX015-0123; pg CX016-0012",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G097 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): `identical`: the same notes and no heard difference. `changed`: anything heard differs; `changed_in` lists notes, tempo, programs or controllers.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): Notes are compared as a multiset of (channel, start, length, pitch, velocity), whatever track holds them, with starts and lengths as exact fractions of a quarter note. Muted tracks and notes of velocity 0 are left out.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): The played engine comes from the compiler's list of engine swaps, with its bars; a part that no engine could write is shown as silent.",
+        "Research 2026-12-25 (outside read, group ZCC, READY AFTER THESE SENTENCES): `insufficient` is true when fewer than two previews are neither unavailable nor silent; the reference is then the only such preview, or null.",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192190,14 +192246,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX013-0202; pending_amend CX012-0232; pending_amend CX016-0173; pending_amend CX016-0187; pending_amend CX012-0067; pending_amend CX012-0048; pending_amend CX013-0302; pending_amend CX015-0039; pending_amend CX015-0465; pending_amend CX016-0307; pending_amend CX017-0028",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZBB, SPLIT): For each part and each span the report gives attacks, carried, sounding time and silent time in quarter notes. Overlapping notes count once in time; sounding plus silent is the length of the span.",
+        "Research 2026-12-26: split.",
+        "Order 2026-12-26 (research): MG-3328 after MG-3045"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192281,13 +192340,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: pending_amend CX015-0160; pending_amend CX016-0050; pending_amend CX016-0119"
+        "full review traces: pending_amend CX015-0160; pending_amend CX016-0050; pending_amend CX016-0119",
+        "Research 2026-12-25 (outside read, group ZBB, NOT NEEDED): Superseded: covered by MG-3335 (layers), MG-3334 (located events) and MG-1073 (same notes among candidates).",
+        "Research 2026-12-26: not needed once MG-3335 is recorded. A note only; it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192307,7 +192368,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192315,7 +192376,13 @@
       "notes": [
         "full review traces: pg CX002-0003; pg CX007-0232; pg CX007-0238; pg CX012-0008; pg CX012-0064; pg CX014-0179; pg CX014-0208; pg CX015-0023; pg CX015-0169; pg CX016-0056; pg CX016-0105; pg CX017-0039",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G097 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Plan DENSITY (0 to 1, share of notes kept) is never matched with the engine parameter `density` (1 to 4 notes per beat).",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Each track has a result (`changed` or `same`) and, apart from it, its causes. A cause is never given instead of a change; `overridden` may stand beside `changed`.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): If setting the control changes no line of the plan at A or at B, or the named section doesn't exist, the command is refused with a usage error that says so. It never reports `same`.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Each bar gives added, removed, length_changed and velocity_changed as separate counts of notes, and the mean velocity change of the paired notes only (null when there are none).",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Density is the number of notes starting in the bar per quarter note, and the field name says so.",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192337,14 +192404,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX012-0013; pending_amend CX013-0029",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G072 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G072 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZBB, SPLIT): AC-1: moved to MG-3331.",
+        "Research 2026-12-25 (outside read, group ZBB, SPLIT): For rhythm.accent_alignment the metrics output gives beside the value: on-beat and off-beat note counts, both mean velocities, their difference, the value before it is cut to 0..1, and `saturated` low, high or no.",
+        "Research 2026-12-26: split.",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192482,7 +192553,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192491,7 +192562,14 @@
         "full review traces: pg CX007-0023; pg CX007-0221; pg CX008-0107; pg CX011-0006; pg CX015-0046; pg CX015-0134; pg CX015-0155; pg CX015-0417; pg CX016-0039; pg CX016-0082",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G097 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Within one track, channel and tick, the order of bank, program, controller, bend, pressure and note-on events is compared. If it differs so that a value in force at a note, or after the tick, differs, it is one change in the programs or controllers layer.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): A note-on without a note-off is listed in the notes layer with length null and is heard.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Ticks of files with different resolutions are compared as exact fractions, so swapping A and B gives the same outcome with lost and added exchanged.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): notation: every text that begins with `mg:`.",
+        "Research 2026-12-25 (outside read, group ZBB, READY AFTER THESE SENTENCES): Record only after both are green in a gate.",
+        "Research 2026-12-26: do not record it from gate 7 (identical can be false; T011 and T012 are open).",
+        "Order 2026-12-26 (research): MG-3335, MG-3327, MG-3331, then MG-3332, MG-2616, MG-2617"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192511,14 +192589,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg G-R8-10:shard2-a",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10) as changed by owner decision 299 (via PM: \"just keep all the features no merges, its only 17\"): KEEP as its own feature (no merge); scheduled in the same group as MG-1282, its former merge parent."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10) as changed by owner decision 299 (via PM: \"just keep all the features no merges, its only 17\"): KEEP as its own feature (no merge); scheduled in the same group as MG-1282, its former merge parent.",
+        "Research 2026-12-25 (outside read, group ZAA, NOT NEEDED): AC-1: the behaviour of MG-1282, shown by cli.archive_deep_path on the gate that records this id. An archive from a deep folder holds the same entries (name, SHA-256, size) as one from a short folder; archive id, creation time and the backup manifest's time differ. Nothing is built.",
+        "Research 2026-12-26: done by MG-1282; record it with cli.archive_deep_path."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192538,7 +192618,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192546,7 +192626,15 @@
       "notes": [
         "full review traces: pg CX014-0183; pg CX014-0216; pg CX016-0252; pg CX016-0259",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G097 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): A velocities item is listed only when at least one note is read back with another velocity, and gives that number.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Each item keeps the id of the song note it is about, taken from the writer's record (earlierId, laterId). Voice, bar, beat and length come from that note in the song, not from the writer's changed copy. ExportRisk gains the id; the output of studio smf risks stays byte-identical. A note without a unique id has voice 0 and the detail says so.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Two C4 at the start of bar 3, 480 and 960 ticks, give two MIDI items: the note first in the writer's order is shortened to 1 tick, the other starts 2 ticks late. Both orders are tested: with the short note first the losses are 479 (voice 2) and 2 (voice 1); with the long note first 959 (voice 1) and 2 (voice 2). The MusicXML preview of the same song has no item for these notes.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Each loss appears once. velocities, controllers and tempo_change come from the writer's list, and the read-back kinds dynamics, controllers and tempo are not added. broken_tie comes from the notation list only. Controllers written as marks are not a loss.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): overlap_truncated gives one item per note that is shortened, with its pitch and voice; note_length for the same note is then not added.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Layers count on from the longer lengths: the first layer of a length follows the last layer of the next longer one.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Counts cover all items. The text shows the first 200 lines and then how many more there are; the JSON holds all.",
+        "Order 2026-12-26 (research): MG-4219 before MG-3337"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192566,7 +192654,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192574,7 +192662,17 @@
       "notes": [
         "full review traces: pg codex-wave-010:200; pg CX016-0037; pg CX016-0097",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G098 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): A mark covers a flag when that flag (same kind, representation and spans) is no longer raised after the notes starting inside the two marked passages are taken out of the marked parts. The flagged spans may be longer than the passages. A flag that is gone only because fewer than 8 groups are left counts as covered, and the mark says so.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): All fixture songs declare 4-bar sections; one copy has none. located names the guard's own span, which may be longer than the passage: 21-24 with 4-bar sections, 17-24 without.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): The two passages, compared alone, reach the span limit of each representation whose flag is lifted; for onset, which has no span limit, the whole-song limit 0.65 is used.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): Status too_short: a passage has fewer than 8 groups in the representation needed; no flag is lifted. Status not_covering: the passages share the material but no flag goes away. Neither changes a verdict.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): --mark and --unmark need --base; without it they are refused and nothing changes.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): The automatic album loop reads the marks of its album and does not repair an honoured pair. album findings still lists the pair and says that a mark exists. A build without this feature refuses an album with marks; removing the last mark makes it readable again.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): A part is named by its track name; a name that is empty or used twice in the song is refused with ws.album.reprise.field. The order of the two songs in the album doesn't matter.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): The level worth_a_look is worked out from the flags that are left.",
+        "Research 2026-12-25 (outside read, group ZAA, READY AFTER THESE SENTENCES): -",
+        "Order 2026-12-26 (research): MG-3338 after MG-2704 and MG-4196"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192596,14 +192694,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX015-0002; pending_amend CX015-0166; pending_amend CX016-0169; pending_amend CX012-0127",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZAA, SPLIT): Up to three relaxations are offered. Each changes one stated limit by the smallest step that makes the whole request possible: range in semitones, largest step in semitones, last note by name, chord tones on strong beats off. If no single change is enough, the answer says so and offers none. Each offered relaxation is run through the real melody search and gives a melody before it is shown. It is never applied by itself, never touches a lock, and sends nothing.",
+        "Research 2026-12-25 (outside read, group ZAA, SPLIT): For a melody request that can't be met, the listed set can't hold together, and leaving out any one of its members makes the rest possible, each checked by the exact search. If the search gives up on any member, the answer says not proven minimal.",
+        "Research 2026-12-25 (outside read, group ZAA, SPLIT): The MCP refusal names one set, once, with the names of the request's own fields.",
+        "Research 2026-12-25 (outside read, group ZAA, SPLIT): Who wrote a note (person, model, unknown) and what rights the person stated for the material (own, allowed to use, not stated) are two fields. Neither is worked out from the other, and not stated is shown as such.",
+        "Research 2026-12-26: split (authorship and ownership is MG-5082)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192625,14 +192728,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend P-E-0207; pending_amend CX007-0262; pending_amend CX008-0160; pending_amend CX015-0034; pending_amend CX015-0036; pending_amend CX015-0152; pending_amend CX015-0188; pending_amend CX015-0202; pending_amend CX016-0015; pending_amend CX016-0026; pending_amend CX012-0034",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G072 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G072 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group ZAA, NOT NEEDED): AC-1: a test song with G4-A4 over C4-D4 gives one finding, bar 1 beat 2, both voices named; the song C4-A4 against G4-D4 gives none under vl.parallel_fifths; the project's bytes are the same after the check. AC-2 to 11: for a song that declares D minor and holds C, Eb, F#, A in equal lengths, theory key --bars 1-1 shows the declared key D minor apart, four tied keys, margin 0, profile kk, match pearson, mode notes_only.",
+        "Research 2026-12-25 (outside read, group ZAA, NOT NEEDED): -",
+        "Research 2026-12-26: one test and a record."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192654,14 +192760,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX008-0086; pending_amend CX016-0081; pending_amend CX012-0235",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-2: When an answer is accepted, the song keeps its source bars, its relation (real or diatonic, by how much) and its offset. A later check names each answer as holds, displaced by <ticks and beats>, reversed, or changed at <bar and beat>. A displacement or reversal the person asked for is not a fault. A motif that reads the same backwards is never called reversed. An answer without a stored relation is \"not declared\", never broken.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-1a: A reharmonisation of an ending marked open is refused, or offered with a warning, when the new last two chords close it (V-I or viio-I in the key sounding there), even if the melody note is unchanged. AC-1b: The last occurrence of a repeated phrase can be edited alone; every note and chord of the earlier occurrences stays byte-identical, and the preview names the bars that change.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-3: A local fix makes a new version; the approved one stays in the history unchanged. If a later section repeats the fixed bars, the preview lists each bar and beat where the two now differ, and offers the same fix there as a separate choice that is off by default. A fix against an older version is refused as stale. Without a repeat it says \"no later repeat found\"."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192683,14 +192792,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX015-0128; pending_amend CX015-0424; pending_amend CX016-0098; pending_amend CX016-0116; pending_amend CX016-0162; pending_amend CX016-0218; pending_amend CX016-0220; pending_amend CX016-0234; pending_amend CX016-0282; pending_amend CX008-0200",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-10: A saved ranking also keeps its objectives with weights, the version of each metric used, the rule for unknown values and the list of songs. On --resolve a rank is stale with the reason pool_changed when a song was added or removed, metric_changed when a metric version differs, and not_recorded when an older file lacks these. Nothing is ranked again by itself.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-2 (replaces AC-2 to AC-9): In the session record each role that ran names one of: provider and model; offline engine id and version; or the provider that was asked, the reason its answer was not used, and the offline engine that did the work. A role that did not run says so. Order: MG-4735, then MG-4002 (closing message), then this.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-1: Met by MG-647 and MG-720: an unknown value is left out and counted, never read as 0, and the song is listed under missing_objectives. No new code; the evidence is these two tests.",
+        "Order 2026-12-26 (research): MG-3342 after MG-4735 and MG-4002"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192712,14 +192825,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX011-0010; pending_amend CX012-0245; pending_amend RR11-0009",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YZZ, SPLIT): AC-3: For a straight copy and a copy whose off-beat eighths were moved to the declared swing point (offset and length both), the six rhythm.ext metrics give the same value to 1e-9 when the swing is declared. rhythm.duration_entropy is de-swung at both ends of a note and rhythm.syncopation gets a de-swung form; each is a new metric id beside the old one, whose formula, version and values stay. expression.microtiming and rhythm.measured_swing_ratio must differ and are listed as such.",
+        "Research 2026-12-25 (outside read, group YZZ, SPLIT): Without a declared swing the report says \"swing not declared; off-beats are counted where they are written\" and no value is corrected. A command that swings the whole song by one ratio stores that ratio as the declared swing; one that swings a track or a region does not, and says so. A bar with an onset on each third of a beat is counted as triplets and is not de-swung.",
+        "Research 2026-12-25 (outside read, group YZZ, SPLIT): New id: the pairing of two parts can be heard in three forms, each labelled: as written; one shuffled draw, with its seed and draw number and the words \"one of 200 draws\"; quantised to the nearest sixteenth. Each shows its own value of the same metric. Nothing is stored in the song. It is built after the ruling on turning bars in MG-2068 AC-4 and uses that shuffle.",
+        "Research 2026-12-25 (outside read, group YZZ, SPLIT): New id: a person can set an own band (low, high, both 0..1, low <= high) for one metric of one song. It is kept with the song, shown as \"your own band\" beside the style band, and can be removed. It changes only the words below, within or above. No ranking, CHART value or stored score reads it. An unknown value stays unknown under every band.",
+        "Research 2026-12-26: split (MG-5083 and MG-5084; ruling 378 unblocks its pairings)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192741,14 +192859,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX014-0212; pending_amend CX014-0170; pending_amend CX012-0060",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G073 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-1: The candidate states, for each rule that acted (lock, same-pitch collision, end of the region, register, motif, chord at the end), how many new notes it left out, moved or shortened, with bar numbers. Each proposed note is counted under the first rule that left it out, so notes proposed = notes written + notes left out. A rule that did nothing is not shown. The candidate is kept, also when a rule limited it. With no note written it says which rule caused it.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-2: For an edited region the person can play the join before it, the join after it, and the matching bars, one after the other: the same bars counted from the start of the next section with the same label, else the previous one. At the start or end of the song the missing join is named as missing. Without such a section it says \"no matching phrase\". Playing changes and stores nothing.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): AC-3: Each candidate records: planner (provider and model, or offline engine id and version), representation (notes, MGL or plan), context read (bars and tracks), and rules in force with what each did. It is written in the same step as the candidate. If that fails, a paid answer is still stored and the fields read \"not recorded\". Older candidates read \"not recorded\"; no value is filled in from today's defaults.",
+        "Research 2026-12-25 (outside read, group YZZ, READY AFTER THESE SENTENCES): Order: MG-1062 (dc0cdc549f) joins first. MG-3344 AC-1 adds only the display of the counts MG-1062 and MG-1059 make; it adds no new count of its own except the bar numbers.",
+        "Order 2026-12-26 (research): MG-3344 after MG-1062"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192768,14 +192891,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg G-R8-10:shard2-b",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10) as changed by owner decision 299 (via PM: \"just keep all the features no merges, its only 17\"): KEEP as its own feature (no merge); scheduled in the same group as MG-1283, its former merge parent."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10) as changed by owner decision 299 (via PM: \"just keep all the features no merges, its only 17\"): KEEP as its own feature (no merge); scheduled in the same group as MG-1283, its former merge parent.",
+        "Research 2026-12-25 (outside read, group YZZ, NOT NEEDED): AC-1: Met by MG-1283. This id is recorded on the gate that records MG-1283, with cli.studio_client_archive_deep_path as its evidence, and adds no code.",
+        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192797,14 +192922,19 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend CX012-0138; pending_amend CX012-0080; pending_amend CX012-0010; pending_amend CX013-0264; pending_amend R-IDEA-30373; pending_amend R-IDEA-30424; pending_amend R-IDEA-30756; pending_amend R-IDEA-30957; pending_amend R-IDEA-31010",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G102 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G102 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YYY, SPLIT): Record AC-1 and AC-3..9 as met by the tests of MG-1567, MG-2802 and song lineage for person and model. Predecessors: MG-1567, MG-2802, MG-3999 in place of MG-1044.",
+        "Research 2026-12-25 (outside read, group YYY, SPLIT): AC-1: a note that an engine wrote is shown as 'by an engine (NAME)', not as the person's, in the roll, the track line and `song lineage --notes`. After a hand edit its writer is the person and its history still names the engine. An older version without a stored author stays 'author unknown'. [planted: engine notes counted as the person's]",
+        "Research 2026-12-25 (outside read, group YYY, SPLIT): AC-2: `studio branch diff --notes` names for each added, changed or removed note the author and version of that change. When a version on the way cannot be read, or its author was not stored, the note says 'author unknown' with the version and reason, and the summary counts these notes. [planted: a damaged version in between]",
+        "Research 2026-12-26: split.",
+        "Order 2026-12-26 (research): MG-3346 after MG-3999"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192824,13 +192954,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: pg codex-wave-027:53"
+        "full review traces: pg codex-wave-027:53",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): AC-1: `studio export --format package --originality-screen --references FILE` reads the same references file as `studio screen` with the same reader and limits. With the same song and references, originality_screen.json is byte-equal to the window's. [planted: the list not passed on]",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): AC-2: `--references` without `--originality-screen`, a file that cannot be read, or an unknown field is refused before anything is written; an existing bundle stays as it was. A references file with `background` pieces is refused with a plain sentence."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -192911,7 +193043,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -192919,7 +193051,10 @@
       "notes": [
         "full review traces: pending_amend CX012-0242",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G118 (studio window and piano roll) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch spec/mg-3349-difference-apart (7fdf43000a), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch spec/mg-3349-difference-apart (7fdf43000a), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): The split compares the melody as it sounds in the touched bars, not by note number. Per variant it says for the melody: timing changed or same, pitch changed or same, contour changed, same or not known (fewer than two notes).",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): Contour is the direction (up, same, down) between neighbouring melody notes; of notes that start together the highest counts. The melody a tone higher reads pitch changed, contour same.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): The cell adds '; melody: timing changed, pitch changed, contour same; accompaniment: N notes'. N counts added, removed and changed notes of the other tracks, so a replaced note counts twice."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193027,7 +193162,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -193035,7 +193170,13 @@
       "notes": [
         "full review traces: pg CX007-0226; pg CX008-0169; pg CX012-0029; pg CX015-0385; pg CX015-0463; pg CX017-0032",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G098 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): FR-005: `recover` says: the stored plan gives no notes (or was refused: CODE); write it out, change it, then compile it. Compiling it unchanged gives the same result.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): Render failed and the plan file written: export is `done`, files mid false, mgl true. The assertion in stage_status_check.cpp is corrected.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): FR-002: A render is also `failed` when the compile refuses the plan (its code and message) and when every one of `--attempts N` fails (`studio.song.attempts_failed`, exit 5). `--plan-out` is written in all three cases. When that write fails too, the command returns the render error and export is `failed`.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): FR-004: Before an export write the record holds export `started`; `song status` shows a stored `started` as 'the export was not finished or not confirmed; check the file'.",
+        "Research 2026-12-25 (outside read, group YYY, READY AFTER THESE SENTENCES): CX012-0029, CX015-0463 and CX017-0032 ask for the same three separate statuses and are covered by US1-US3 (or name what they add).",
+        "Research 2026-12-26: do not record it (four faults, group YYY). It belongs in the same join as MG-3361."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193055,14 +193196,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg CX007-0203; pg CX016-0088",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YYY, NOT NEEDED): MG-3353 cannot be built as written. CX007-0203 asks for nothing in the product (audit row M32). Whoever may read CX016-0088 writes its ask here in one testable sentence, or the id is parked with this reason. Until then no builder takes it.",
+        "Research 2026-12-26: park it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193082,14 +193225,16 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg CX011-0004; pg CX012-0006; pg CX012-0059; pg CX014-0117; pg CX015-0124; pg CX015-0374; pg CX015-0446; pg CX016-0044; pg CX016-0121; pg CX016-0186; pg CX016-0258; pg CX016-0273; pg CX017-0014",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YXX, SPLIT): STARTS IN: start <= onset < end. SUSTAINED IN: onset < start and end of note > start. One core function gives both lists; each command states and lists what it does with sustained-in notes; existing files keep their bytes.",
+        "Research 2026-12-26: split."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193109,14 +193254,17 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:21:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pg CX007-0032; pg CX011-0005; pg CX012-0024; pg CX013-0303; pg CX015-0369; pg CX015-0375; b_id CX007-0065 (fits); b_id CX012-0103 (fits)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G100 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): seam-preview also writes an excerpt that starts at tick 0 at the window's first bar with tempo, metre, key, program, bend and pedal in force; existing files keep their bytes.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Every changed note is one row: track, bar, beat, pitch, length before and after in ticks and quarter notes; added has no before, removed no after.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Each take gives the six MG-756 values of this join before and after, from the whole take; unknown is null with its reason; the difference is null when either side is unknown."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193227,14 +193375,18 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review traces: pending_amend RR15-0016",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G103 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): The song stores recipe id and version and is made again from its stored request with the same notes.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Recipe, seed, tempo and guard give the same MIDI hash as midigenesis recipes compose, for all five recipes at seeds 1 and 7; guard on by default.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): A tempo outside the range is refused with the range; an unknown recipe is refused; one undoable version; no provider; Esc changes nothing; a kill or full disk leaves the earlier song.",
+        "Order 2026-12-26 (research): MG-3358 after MG-3856"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193288,13 +193440,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "full review traces: pending_amend CX007-0031; pending_amend CX017-0024"
+        "full review traces: pending_amend CX007-0031; pending_amend CX017-0024",
+        "Research 2026-12-25 (outside read, group YXX, SPLIT): Each take lists every control asked to be kept, the value asked, the value found and kept, changed or not checked; read from the result, never copied from the request; older takes show 'not recorded'.",
+        "Research 2026-12-26: split."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -193314,7 +193468,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -193323,7 +193477,15 @@
         "full review traces: pg CX005-0009; pg CX007-0227; pg CX015-0358; pg CX015-0388; pg CX016-0238",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G099 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
-        "Join rule 2026-12-26: (feat/group-13-song-folder) never without MG-3372, in the same gate; the four points of research group YUU first."
+        "Join rule 2026-12-26: (feat/group-13-song-folder) never without MG-3372, in the same gate; the four points of research group YUU first.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Each take records plan hash, seed, build and the pad and bass guard; a regenerate uses the newest take's settings unless others are given; replay only when all are equal AND the MIDI hash is the same.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): The cleared approval is stored before the new version is committed; status never shows approved for a version other than the approved take's.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Until MG-3372 is built, a regenerate over a head that is not the newest take's version is refused with studio.song.drift and writes nothing.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): A take is added to the record as last stored, under the same version check as the notes; two programs lose no take.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): A take whose MIDI hash equals an earlier take's names it in same_notes_as.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): Tests older and build_change exist; planted product faults: guard dropped, approval cleared after the commit.",
+        "Research 2026-12-25 (outside read, group YXX, READY AFTER THESE SENTENCES): build_from and build_to are written only when the build changed.",
+        "Hold widened 2026-12-26 (research): the guard is not stored in a take; two programs can lose a take; MG-3352 belongs in the same join."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -219131,7 +219293,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -219143,7 +219305,8 @@
         "Research 2026-12-25 (outside read, group YGG, READY AFTER THESE SENTENCES): Every entry of roleParams is stored with its type. The test uses a recipe role with at least one param that changes notes; the five built-in recipes have none and do not count as proof.",
         "Research 2026-12-25 (outside read, group YGG, READY AFTER THESE SENTENCES): A recipe role with an unknown name, or a value of the wrong type, makes the read fail with the field and the name in the message. It is never dropped: an emptied role list would take the preset's parts instead.",
         "Research 2026-12-25 (outside read, group YGG, READY AFTER THESE SENTENCES): A new field is written only when it differs from its default, so a request without these fields keeps its exact text. A file without the fields reads as lift 0, no recipe roles and no instrument choice. A file made before this change cannot recover a lost instrument; reproduce then says 'this file does not record the instrument choice' when the prompt named one, and does not call the song altered.",
-        "Research 2026-12-25 (outside read, group YGG, READY AFTER THESE SENTENCES): Correct spec, plan and tasks as above, tick the reviewed checklist, then merge the folder before implementing."
+        "Research 2026-12-25 (outside read, group YGG, READY AFTER THESE SENTENCES): Correct spec, plan and tasks as above, tick the reviewed checklist, then merge the folder before implementing.",
+        "Order 2026-12-26 (research): MG-3358 after MG-3856"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -220863,7 +221026,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:34:57+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -220874,7 +221037,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-01.tsv); records after its gaps are closed",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "Additions 2026-12-25: AC-3 gains sweep X-5; a waiting model change is dropped when model-resolved.json can't be read."
+        "Additions 2026-12-25: AC-3 gains sweep X-5; a waiting model change is dropped when model-resolved.json can't be read.",
+        "Lead decision 2026-12-26 (reversible): cli.model_swap stops a batch; MG-5006 changes this id's tested behaviour; unknown codes stop it too."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224652,7 +224816,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -224663,7 +224827,8 @@
         "Research 2026-12-25 (outside read, group XOO, READY AFTER THESE SENTENCES): AC-2: when older versions exist than were read, unchanged notes of the oldest version read are unknown",
         "Research 2026-12-25 (outside read, group XOO, READY AFTER THESE SENTENCES): AC-3: a song with a note marked AI gets a mark on export; the reverse is not required",
         "Research 2026-12-25: ready after sentences.",
-        "Order 2026-12-25 (research): MG-3997 with MG-4288, MG-4695, MG-4593, MG-3999, MG-4351, MG-4332, MG-4000 part 1, MG-4372, MG-4000 part 2"
+        "Order 2026-12-25 (research): MG-3997 with MG-4288, MG-4695, MG-4593, MG-3999, MG-4351, MG-4332, MG-4000 part 1, MG-4372, MG-4000 part 2",
+        "Order 2026-12-26 (research): MG-3346 after MG-3999"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224746,7 +224911,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -224755,7 +224920,8 @@
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md 'Also' items (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run",
         "Research 2026-12-25 (outside read, group XOO, READY AFTER THESE SENTENCES): AC-1: a role is the model's only if the notes it proposes are",
         "Research 2026-12-25 (outside read, group XOO, READY AFTER THESE SENTENCES): AC-4: a record without the lines says 'which roles fell back is not recorded'",
-        "Research 2026-12-25: ready after sentences."
+        "Research 2026-12-25: ready after sentences.",
+        "Order 2026-12-26 (research): MG-3342 after MG-4735 and MG-4002"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -232735,7 +232901,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T03:55:45+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -232747,7 +232913,8 @@
         "outside converge clean on fc642405e1 (batch 05, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it."
+        "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
+        "Order 2026-12-26 (research): MG-3338 after MG-2704 and MG-4196"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -233647,13 +233814,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T02:25:48+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-22"
+        "research, 2026-12-22",
+        "Order 2026-12-26 (research): MG-4219 before MG-3337"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -238132,7 +238300,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -238144,7 +238312,8 @@
         "Research 2026-12-25 (outside read, group TT, SPLIT): Each of the three places that remove a secret (the AI settings page, the Models panel, the local connection) uses the result of remove(): deleted = 'removed'; not found = 'there was no key'; failed = 'the key was NOT removed', with the reason and never the key. The text never comes from a read before it. For a local connection the token is deleted first; when that fails, the address stays and the person can try again.",
         "Research 2026-12-25 (outside read, group TT, SPLIT): All three places use one cause value (a lock the person can release / a lock record that cannot be read). The cause is carried with the refusal, not guessed from its words. 'Unlock' appears only for the first.",
         "Research 2026-12-25 (outside read, group TT, SPLIT): The replay recomputes the fingerprint of the new request with the recorded settings. Equal: 'the request differs only in <each setting, recorded and now>'. Not equal: the same list, and 'also in prompt, text, model or tools'. This holds for versions 1 and 2. A setting missing in an old record is 'not recorded', never 0.",
-        "Research 2026-12-25 (outside read, group TT, SPLIT): The record says which role was asked, whether an answer came back (`spoke`), whether it was used, and if not, why. A record without `spoke` shows 'not known', never 'no'."
+        "Research 2026-12-25 (outside read, group TT, SPLIT): The record says which role was asked, whether an answer came back (`spoke`), whether it was used, and if not, why. A record without `spoke` shows 'not known', never 'no'.",
+        "Join 2026-12-26: d38664755b: the panels.cpp resolution is agreed, CMakeLists from both sides."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -248212,7 +248381,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -248225,7 +248394,8 @@
         "Research 2026-12-25 (outside read, group DD, SPLIT): A damaged entry whose move fails is never served, isn't counted as quarantined, and is named once per run.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): A cache store that fails never fails the step: the result is kept, the exit code is unchanged, and the run ends with one line giving the number and the first reason. A conflict that kept the earlier entry is named the same way.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): `revisions STORE correct TITLE REVISION --verdict SHA256 --reason TEXT` records one correction; a repeat of the same one reports `already: true` and writes nothing. The original record, pointer and journal are never changed. Two programs at once give one record.",
-        "Research 2026-12-25 (outside read, group DD, SPLIT): Take out: 'factory events.jsonl appends are flushed to disk'"
+        "Research 2026-12-25 (outside read, group DD, SPLIT): Take out: 'factory events.jsonl appends are flushed to disk'",
+        "Bind at the join (2026-12-26)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249277,7 +249447,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -249292,7 +249462,8 @@
         "Order 2026-12-25 (research): MG-4735, MG-4749, MG-4589",
         "Order 2026-12-25 (research): MG-4387, MG-4735, MG-3994, MG-4491",
         "Order 2026-12-25 (research): MG-4735, MG-4069",
-        "Order 2026-12-26 (research): MG-3506 after MG-4735 and MG-4707"
+        "Order 2026-12-26 (research): MG-3506 after MG-4735 and MG-4707",
+        "Order 2026-12-26 (research): MG-3342 after MG-4735 and MG-4002"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252582,13 +252753,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "sweeps X and Z, reserved 2026-12-25"
+        "sweeps X and Z, reserved 2026-12-25",
+        "Join 2026-12-26: d38664755b: the panels.cpp resolution is agreed, CMakeLists from both sides."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255688,13 +255860,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T03:53:50+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from MG-4685, reserved 2026-12-25; money"
+        "from MG-4685, reserved 2026-12-25; money",
+        "Bind at the join (2026-12-26): specs/4973-mg-4973-runner-lock-claim."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -257491,13 +257664,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:51:03+00:00",
+      "updated_utc": "2026-12-26T06:24:20+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-26"
+        "reserved 2026-12-26",
+        "Join 2026-12-26: after MG-4855; it changes MG-4824's answer for a locked store. Bind at the join: specs/5041-mg-5041-token-removal-unknown."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258387,9 +258561,300 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5076",
+      "name": "cli.execution_error on every song in a row stops a batch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5076-execution-error-stops-batch",
+      "spec_path": "specs/5076-mg-5076-execution-error-stops-batch",
+      "scope": "cli.execution_error on every song in a row doesn't stop a batch like the other repeated errors",
+      "acceptance": "AC-1: planted cli.execution_error on songs in a row stops the batch like the other repeated errors | AC-2: cli.model_swap and unknown codes stop it too",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; money; lead decision (reversible) 2026-12-26: cli.model_swap stops a batch (MG-5006 changes MG-3909's tested behaviour) and unknown codes stop it too"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5077",
+      "name": "The album boundary excerpt keeps or names held notes, pedal, bend and program",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5077-album-boundary-keeps-events",
+      "spec_path": "specs/5077-mg-5077-album-boundary-keeps-events",
+      "scope": "The album boundary excerpt silently drops held notes, pedal, bend and program (YXX; passed MG-1422, MG-3946). cutBars itself is not changed, because the metric windows use it",
+      "acceptance": "AC-1: The album boundary excerpt keeps or names held notes, pedal, bend and program; cutBars itself is not changed because metric windows use it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:21:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research YXX, reserved 2026-12-26",
+        "Research 2026-12-25 (outside read, group YXX, NEW ID (gap in passed MG-1422, MG-3946)): The album boundary excerpt keeps or names held notes, pedal, bend and program; cutBars itself is not changed because metric windows use it."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5078",
+      "name": "Two trials of one brief under two labels are two fresh draws",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5078-trial-labels-fresh-draws",
+      "spec_path": "specs/5078-mg-5078-trial-labels-fresh-draws",
+      "scope": "MG-3361 AC-3's trial labels have no id (research YXX)",
+      "acceptance": "AC-1: Two trials of one brief under two labels are two fresh draws",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:21:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research YXX, reserved 2026-12-26",
+        "Research 2026-12-25 (outside read, group YXX, NEW ID): Two trials of one brief under two labels are two fresh draws."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5079",
+      "name": "A preview for several parts or free bars is stored under its own hash",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5079-multi-part-preview-stored",
+      "spec_path": "specs/5079-mg-5079-multi-part-preview-stored",
+      "scope": "There is no preview artifact for several parts or free bars; part_clip.h covers one part of one section (research YXX)",
+      "acceptance": "AC-1: The preview is stored under the hash of song version, selection and renderer; an older one is shown as old; nothing is overwritten; a full disk leaves what was there (research YXX's full sentence)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:21:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research YXX, reserved 2026-12-26",
+        "Research 2026-12-25 (outside read, group YXX, NEW ID (from MG-3354)): The preview is stored under the hash of song version, selection and renderer; an older one is shown as old; nothing is overwritten; a full disk leaves no partial file."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5080",
+      "name": "A selection in plain words is resolved without a send",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5080-plain-words-selection",
+      "spec_path": "specs/5080-mg-5080-plain-words-selection",
+      "scope": "There is no selection in plain words (research YXX: no such code found in src)",
+      "acceptance": "AC-1: Words are resolved without a send to exact tracks and bars, shown before use; no match or several matches are refused with the candidates (research YXX's full sentence)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:21:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research YXX, reserved 2026-12-26",
+        "Research 2026-12-25 (outside read, group YXX, NEW ID (from MG-3354)): Words are resolved without a send to exact tracks and bars, shown before use; no match or several matches are refused with the candidates; never the whole song."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5081",
+      "name": "The comparer writes lengths through the whole tempo map and reads gradual markers",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5081-comparer-tempo-map-lengths",
+      "spec_path": "specs/5081-mg-5081-comparer-tempo-map-lengths",
+      "scope": "ms durations and a gradual tempo marker that is never read (daw_reports.cpp:49-51, 356-359, 453-456; research YXX)",
+      "acceptance": "AC-1: The comparer writes length_ms of the file through the whole tempo map and of the host from host seconds, and differs above 0.2 ms (research YXX's full sentence)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:21:21+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research YXX, reserved 2026-12-26",
+        "Research 2026-12-25 (outside read, group YXX, NEW ID (MG-3360 AC-2)): The comparer writes length_ms of the file through the whole tempo map and of the host from host seconds, and differs above 0.2 ms; a gradual marker the file lacks is a difference; schema 1 and 2 results keep their bytes; host seconds need schema 3."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5082",
+      "name": "Authorship and ownership",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5082-authorship-ownership-split",
+      "spec_path": "specs/5082-mg-5082-authorship-ownership-split",
+      "scope": "Authorship and ownership, split from MG-3339 (its AC-4; research ZAA)",
+      "acceptance": "AC-1: as MG-3339's AC-4 and research group ZAA state",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3339, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5083",
+      "name": "The own bands part of MG-3343",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5083-mg3343-own-bands",
+      "spec_path": "specs/5083-mg-5083-mg3343-own-bands",
+      "scope": "A further part of MG-3343 (research YZZ): new metric ids beside the old ones",
+      "acceptance": "AC-1: new metric ids stand beside the old ones, which keep their values",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3343, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5084",
+      "name": "The playable pairings part of MG-3343",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5084-mg3343-playable-pairings",
+      "spec_path": "specs/5084-mg-5084-mg3343-playable-pairings",
+      "scope": "A further part of MG-3343 (research YZZ): swing is declared, never guessed. Ruling 378 unblocks its pairings",
+      "acceptance": "AC-1: swing is declared, never guessed, as research group YZZ states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3343, reserved 2026-12-26; after ruling 378"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5085",
+      "name": "Chords per section",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5085-chords-per-section-split",
+      "spec_path": "specs/5085-mg-5085-chords-per-section-split",
+      "scope": "Chords per section, split from MG-3319 (research ZCC)",
+      "acceptance": "AC-1: as research group ZCC states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3319, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5086",
+      "name": "Role differences",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5086-role-differences-split",
+      "spec_path": "specs/5086-mg-5086-role-differences-split",
+      "scope": "Role differences, split from MG-3319 (research ZCC)",
+      "acceptance": "AC-1: as research group ZCC states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:20:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-3319, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T06:01:10+00:00",
+  "updated_utc": "2026-12-26T06:24:27+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -258665,7 +259130,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3789,
+    "count": 3800,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
