@@ -2,7 +2,7 @@
 // with real key presses. For every window: the first focus, the Tab order and the shown wording are the recorded ones, and
 // neither Space nor Enter on the first focus, nor Enter on any other control, nor Escape gives a consent. A key that can
 // use no Opus model offers "Use <model>": that is a consent too, so the window does not put the focus on it.
-// Nothing is sent: the models port is a scripted mock, the Claude Code program does not exist and is never started.
+// Nothing is sent: the models port is a scripted mock, Claude Code is the fake one (the test runner), asked for its --help only.
 #include "mg_test_main.h"
 #include <QAbstractButton>
 #include <QApplication>
@@ -22,6 +22,7 @@
 #include <functional>
 
 #include "api_verb_transport.h"
+#include "claude_cli_test_util.h"
 #include "cli_send_preview.h"
 #include "connect_claude_dialog.h"
 #include "consentdialog.h"
@@ -273,9 +274,14 @@ private slots:
             QVERIFY(route.setSettings(s).ok());
         }
         qt::CliProgram program;
-        program.program = tmp.filePath("no-such-program");  // never started: the consent comes first
+        program.program = test::cli::fakeProgram();  // a marked stand-in, so MG_NO_LIVE_CALLS stays on; no send is started
+        program.prefixArgs = {test::cli::fakeName()};
         program.cliVersion = "<version>";
         program.fake = true;
+        program.environmentSource = test::cli::cleanEnvironment;
+        program.extraEnv = {{"FAKE_CLAUDE_RECORD", tmp.filePath("rec.json").toStdString()},
+                            {"FAKE_CLAUDE_FIXTURE", test::cli::fixture("success.jsonl").toStdString()},
+                            {"FAKE_CLAUDE_USAGE_FIXTURE", test::cli::fixture("usage_ok.txt").toStdString()}};
         route.setProgram(program);
         auto prepared = route.prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", ai::SongContent::noSong());
         QVERIFY2(prepared.ok(), prepared.ok() ? "" : prepared.error().message.c_str());

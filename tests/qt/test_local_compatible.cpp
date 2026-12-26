@@ -587,6 +587,7 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     const auto viaProxy = guardedPostJson(remote, cancel);
     QVERIFY2(viaProxy.decision.allowed, qPrintable("the approved remote host skipped this computer's proxy: " + viaProxy.decision.code));
     QVERIFY(viaProxy.networkError);
+    QVERIFY(!viaProxy.withoutProxy);
     QVERIFY(proxy.connections >= 1);
     QVERIFY(proxy.lastRequest.startsWith("CONNECT llm.invalid:443"));
 
@@ -607,9 +608,11 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     QCOMPARE(proxy.connections, before);
 }
 
-// MG-1365 SC-001: HTTPS_PROXY and HTTP_PROXY name a stand-in proxy on this computer. Qt reads them itself only on some
-// systems, so the test adds a factory that answers every proxy question from the two variables. A chat request and a model
-// list for a server on this computer still go to that server, and the proxy gets no connection.
+// MG-1365 SC-001: HTTPS_PROXY and HTTP_PROXY name a stand-in proxy on this computer. Qt on Windows does not read the two
+// variables, so the test adds a factory that answers every proxy question from them. Qt also never asks a proxy for a
+// loopback address, whatever our rule says; it does for an approved LAN server. So the control is a plain client's request
+// to a LAN address, which the stand-in proxy answers (nothing leaves this computer), and our own requests are judged by
+// what the transport says of its connection (withoutProxy) as well as by the proxy's count: dropping the rule shows there.
 void TestLocalCompatible::proxyVariablesAreIgnoredForThisComputer() {
     MockHttpServer srv;
     MockHttpServer proxy;
@@ -635,12 +638,17 @@ void TestLocalCompatible::proxyVariablesAreIgnoredForThisComputer() {
         }
     };
     QNetworkProxyFactory::setApplicationProxyFactory(new FromVariables);
-    {   // the control: a client without our rule really does ask that proxy
+    {   // the control: a client without our rule asks that proxy for an approved LAN server
+        const QUrl lan(QStringLiteral("http://192.168.1.20:1234/v1/models"));
+        const auto chosen = QNetworkProxyFactory::proxyForQuery(QNetworkProxyQuery(lan));
+        QCOMPARE(chosen.size(), 1);  // checked before the request, which would otherwise go to the network
+        QCOMPARE(chosen.front().hostName(), QString("127.0.0.1"));
+        QCOMPARE(chosen.front().port(), proxy.port());
         QNetworkAccessManager plain;
-        QScopedPointer<QNetworkReply> reply(plain.get(QNetworkRequest(QUrl(QStringLiteral("http://127.0.0.1:%1/v1/models").arg(srv.port())))));
+        QScopedPointer<QNetworkReply> reply(plain.get(QNetworkRequest(lan)));
         QTRY_VERIFY(reply->isFinished());
         QVERIFY(proxy.connections >= 1);
-        QCOMPARE(srv.connections, 0);
+        QVERIFY2(proxy.lastRequest.contains("192.168.1.20:1234"), proxy.lastRequest.constData());
     }
     const int before = proxy.connections;
     srv.body = kLocalOk;
@@ -650,6 +658,19 @@ void TestLocalCompatible::proxyVariablesAreIgnoredForThisComputer() {
     std::atomic<bool> cancel{false};
     (void)listCompatibleModels(localFor(srv, ""), cancel);
     QCOMPARE(srv.requests.size(), 2);
+    GuardedHttpRequest own;  // the transport's own word on its connection, for the chat request and for the model list
+    own.url = srv.url() + QStringLiteral("/chat/completions");
+    own.network.mode = NetworkMode::LocalOnly;
+    own.timeoutMs = 5000;
+    own.body = "{}";
+    const auto chat = guardedPostJson(own, cancel);
+    QCOMPARE(chat.status, 200);
+    QVERIFY2(chat.withoutProxy, "the request to this computer kept the proxy settings of this computer");
+    own.method = "GET";
+    own.url = srv.url() + QStringLiteral("/models");
+    const auto list = guardedPostJson(own, cancel);
+    QCOMPARE(list.status, 200);
+    QVERIFY(list.withoutProxy);
     QTest::qWait(50);
     QCOMPARE(proxy.connections, before);
 }

@@ -6,7 +6,7 @@
 **CTest regex**: `^backlog\.cap_0079\.|^core\.proof_e_flow$|^core\.final_turn$|^backlog\.cap_0072\.|^provider\.redirect_relay_all_paths$`
 
 **Planted faults**:
-- PF-1 honouring the proxy variable: the line that sets NoProxy for direct requests in `guardedPostJson` taken out; the stand-in proxy on 127.0.0.1 counts a connection and ac01 fails.
+- PF-1 honouring the proxy variable: the line that sets NoProxy for direct requests in `guardedPostJson` taken out; the transport then reports that its connection was not set to use no proxy, and ac01 fails. (The stand-in proxy cannot count a connection here: Qt itself never asks a proxy for a loopback address.)
 - PF-2 following redirects: existing fixture (`test_redirect_allowlist`); still refused.
 - PF-3 free text sent with no log entry: a `PreparedSend` built without `localShare`; `sendBrief` must refuse `proof_e.no_local_read` with 0 sends.
 - PF-3b the line not written: the `appendEvent` of the line in `sendBrief` taken out; `ac02_process_free_text_locally_before_clo` and `ac02_window` fail (0 lines).
@@ -23,7 +23,7 @@
 
 ## Phase 3: User Story 1 - no proxy bypass (P1)
 
-- [ ] T002 [US1] Add case `proxyVariablesAreIgnoredForThisComputer` to `tests/qt/test_local_compatible.cpp`: HTTPS_PROXY and HTTP_PROXY (upper and lower case) name a stand-in proxy on 127.0.0.1; a chat request and a model list for a server on 127.0.0.1 give the proxy 0 connections, while a plain client does reach it (SC-001). PF-1 makes it fail
+- [ ] T002 [US1] Add case `proxyVariablesAreIgnoredForThisComputer` to `tests/qt/test_local_compatible.cpp`: HTTPS_PROXY and HTTP_PROXY (upper and lower case) name a stand-in proxy on 127.0.0.1; a chat request and a model list for a server on 127.0.0.1 give the proxy 0 connections, and the transport reports a connection without a proxy (`GuardedHttpResult::withoutProxy`), while a plain client does reach the stand-in for a LAN address (SC-001). PF-1 makes it fail
 - T003, T004, T005: withdrawn 2026-12-24 (lead ruling for research R161). They described a per-provider proxy option that was never built; it is parked for the owner (FR-001)
 - [ ] T006 [US1] `backlog.cap_0079.ac01_close_redirect_proxy_allowlist_bypas` in `tests/qt/CMakeLists.txt` runs `lanServerNeverUsesAProxy`, `loopbackPostNeverUsesAProxy` and `proxyVariablesAreIgnoredForThisComputer`
 
