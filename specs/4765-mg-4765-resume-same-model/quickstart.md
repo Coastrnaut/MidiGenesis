@@ -25,7 +25,10 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `no_run_calls_left_is_not_resumed` | FR-018: a changed role has a call left, the run has none: no question, nothing sent | 412-run-spent-not-said |
 | `core.role_tool_loop_resume` (run ids da, db) | FR-016: limit 4; three answered and changed: 1 more; one lost and three answered: 0 more | 412-later-roles-not-counted |
 | `core.role_tool_loop_resume` (run id dc) | a replaced request of `genre_specialist` isn't asked about again | 412-role-name-cut |
-| `fewer_calls_than_roles_is_said` | FR-018: three roles, one call left: the question says so, one request is sent | 412-fewer-calls-not-said |
+| `core.role_tool_loop_resume` (run id dd) | FR-016: requests with tools and without tools count as one role's | 4765-tools-off-counted-apart |
+| `core.role_tool_loop_resume` (run id de) | FR-007: the first review gets no answer: the second isn't sent or asked about | 4765-second-review-asked |
+| `unusable_answer_asks` | US4.5: something came back, but the song holds no answer: the question names the charge | only-answered-counts |
+| `fewer_calls_than_roles_is_said` | FR-018: two roles, one call left: the question says so, one request is sent | 412-fewer-calls-not-said |
 | `lost_answer_without_calls_has_no_retry` | FR-017: no Retry, nothing sent; Abandon goes on and stops by name | 412-retry-without-calls |
 | `plan_not_asked_over_a_damaged_record` | MG-4783 FR-016: no plan is paid for first | plan-asked-first (MG-4783) |
 | `no_calls_left_is_not_resumed` | US4.6: no question, nothing sent | no-call-left-asked, limit-starts-afresh |

@@ -67,6 +67,13 @@ After research's fourth reading (ruling 412):
   counted before each role sends something new, so a run never sends more than its limit.
 - Q: What does "Answer lost" offer when the run has no calls left? → A: Abandon and Cancel. It says that the run has no calls left; Retry isn't offered.
 
+Found by this feature's own tests:
+
+- Q: Some roles make two reviews. What happens to the second when the first gets no answer in a resumed run? → A: Nothing. The run stops at that role, so the second
+  review isn't sent and the person isn't asked about it.
+- Q: The song names a role's requests with tools and without tools differently (MG-4749). Do they count apart? → A: No. They count together, for the role's limit, for
+  the run's limit and for the question about asking again.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -222,6 +229,7 @@ The run goes on, and the model turns out not to be usable.
   there is no connection), the run stops at that request. No role is made offline in its place, open roles stay open and the run
   stays resumable. The text names the role, the model and the reason; at a usage limit it says so and names Resume interrupted run.
   A stored failure without an answer counts as no answer: the person is asked, or the run stops at that role and names it.
+  When the role has a second review, that one is not sent and not asked about either.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, which says in the place of the first name that the record names none.
 - **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
 - **FR-010**: The question and its answers MUST speak only of this Resume ("This Resume has sent nothing yet"), since the run itself may have sent paid requests before. The question and the comparison MUST send nothing, contact nothing and grant no consent.
@@ -241,7 +249,7 @@ The run goes on, and the model turns out not to be usable.
   limit, also when the role's request has changed since. The role's limit is the one that its first request was started with. When none is left for a
   changed request, nothing is sent, the text says so without asking first, and the run is kept.
   This holds for every earlier request of the role, whichever settings it was sent with, also when the settings are again as they were. One Retry allows one request
-  in the whole run, and Abandon holds for all settings.
+  in the whole run, and Abandon holds for all settings. Requests with tools and without tools count together.
   The run's limit is counted from the records of the whole run, also of roles that come later, before a role sends something new. A run MUST NOT send more
   requests than its limit; when the records can't be read, nothing is sent.
 - **FR-017**: The question about a lost answer MUST have Cancel as default, and Enter, Escape and closing MUST choose it. When the run has no calls left, it MUST say so and
