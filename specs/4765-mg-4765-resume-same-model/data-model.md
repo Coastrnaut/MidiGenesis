@@ -33,5 +33,7 @@ The event of a failed request (`toolloop.turn_failed`) gets `http_status`; a ref
 | yes | no model | any | the question, which says that the record names none |
 
 After it, for each role with a stored answer: the same request now: the answer is used; another request: the question of FR-013.
+The same for a role whose request was sent without a stored answer (not refused by the provider). Calls left = the limit in the role's first `toolloop.started`
+minus the counted requests of all its generations; 0: no question, not resumed (FR-016).
 
 Names are compared without the spaces around them, otherwise byte for byte.

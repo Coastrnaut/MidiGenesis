@@ -48,6 +48,14 @@ Answered by research's second reading and the lead's rulings 343, 348 and 366.
 - Q: When does a decision about a lost answer count? → A: Once the run really goes on: after consent and after the run's record is
   saved. Until then it stays open.
 
+After research's third reading (rulings 377 and 392):
+
+- Q: Does the question of ruling 366 also cover a request that was sent and has no stored answer? → A: Yes. It may have been charged, so it counts like an
+  answered one. A request that the provider itself refused doesn't. A "Retry" that the person chose for it is the answer; there is no second question.
+- Q: Does a role get new calls when its request has changed? → A: No. One call limit holds per role and run, over all its requests (ruling 392). When none is
+  left, Resume says so and sends nothing.
+- Q: What do Enter and Escape choose in "Answer lost"? → A: Cancel. Nothing is decided and nothing is sent.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -128,6 +136,10 @@ the model that is chosen now can't do what the first one could.
    about them.
 4. **Given** a run whose requests are unchanged, with or without tools, **When** it goes on, also with a free model, **Then** every
    stored answer is used, there is no such question, and the run can be resumed again.
+5. **Given** a role whose request was sent and got no answer, and changed settings, **When** the person presses Resume, **Then** the question names the role as
+   one without a stored answer whose earlier request may have been charged, and nothing has been sent.
+6. **Given** a role that has used all its calls of this run, and changed settings, **When** the person presses Resume, **Then** there is no question, nothing
+   is sent, the text names the role and says that its calls are used up, and the run is kept.
 
 ---
 
@@ -191,14 +203,19 @@ The run goes on, and the model turns out not to be usable.
 - **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.
 - **FR-012**: A change made from an answer that was given before the resume MUST keep the name and the kind of the model that gave it,
   in the list of changes and in its approval. An answer stored without a name is that of the model that the run's record names.
-- **FR-013**: Before a resumed run sends anything or changes its record, Resume MUST find the roles whose stored answers can't be used
-  again (other tools, output limit, output schema or model abilities). If there are any, it MUST name them, say whether asking them
+- **FR-013**: Before a resumed run sends anything or changes its record, Resume MUST find the roles that were asked already and whose
+  request would be another one now (other tools, output limit, output schema or model abilities). A role counts when it answered, or when its request was sent,
+  has no stored answer and was not refused by the provider. If there are any, it MUST name them, those without an answer apart, say whether asking them
   again can cost money, and ask, with Cancel as default. After Cancel nothing is sent and the run stays resumable. This holds also
   when the model is the same.
 - **FR-014**: The person's decision about a lost answer, and the end of a stored pause, MUST be stored only after consent, after the
   question of FR-013 and after the run's record was saved, and before the first request.
 - **FR-015**: A request that the provider refused MUST NOT count as an answer: the next Resume may send it again. When it isn't known
   whether a request was charged, the person decides before it is sent again.
+- **FR-016**: The requests that a run made for a role (without those that the provider refused) MUST count towards the role's call limit and the run's call
+  limit, also when the role's request has changed since. The role's limit is the one that its first request was started with. When none is left for a
+  changed request, nothing is sent, the text says so without asking first, and the run is kept.
+- **FR-017**: The question about a lost answer MUST have Cancel as default, and Enter, Escape and closing MUST choose it.
 
 ### Key Entities
 
@@ -215,7 +232,7 @@ The run goes on, and the model turns out not to be usable.
   computer, the AI song flow).
 - **SC-003**: After Yes, 0 requests that had an answer are sent again, except for roles that the person agreed to ask again.
 - **SC-004**: After any resumed run, the record names every model that worked on it.
-- **SC-005**: In every case in which an answered role would be asked again, 0 requests are sent before the person has answered.
+- **SC-005**: In every case in which a role that was answered, or may have been charged for, would be asked again, 0 requests are sent before the person has answered.
 - **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer.
 
 ## Assumptions
@@ -225,9 +242,10 @@ The run goes on, and the model turns out not to be usable.
 - Two models with the same name and kind at two addresses on this network count as the same; the Models panel already asks when the
   address changes.
 - "Go on" after the person's decision on a change is the same run in the same window with the same connection, and asks nothing.
-- A role is still done offline when the person's own limits for one run (steps, requests, output) leave it no request, as in a first run.
+- A role is still done offline when the person's own limits for one run (steps, requests, output) leave it no request, as in a first run. That a resumed run
+  should stop there too is MG-5145's question.
   A first run that reaches a usage limit still finishes offline, as before.
-- The question about a lost answer itself ("Answer lost") belongs to MG-4864.
+- What the question about a lost answer ("Answer lost") says belongs to MG-4864; its default button is set here (FR-017).
 - It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.
 
 ## Outside this feature

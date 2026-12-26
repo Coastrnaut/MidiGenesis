@@ -77,6 +77,13 @@
 - [ ] T024 [US5] A resumed run stops at the first request without an answer, in include/midigenesis/orchestration/coordinator.h and src/orchestration/coordinator.cpp; the loop stays open, in src/workspace/durable_tool_loop.cpp
 - [ ] T025 [US5] The lines of contracts/resume-question.md for a stopped run and a usage limit; lost-answer decisions and the end of a stored pause stored after consent and the saved record (FR-014), in src/gui/composer_session.cpp
 
+## Phase 8b: Every sent request counts (rulings 377 and 392)
+
+- [ ] T031 [US4] Checks for a lost and a refused request, for "Retry" without a second question, for the calls that are left and for none left, in tests/core_standalone/role_loop_resume_check.cpp (FR-013, FR-016)
+- [ ] T032 [US4] Count the sent requests of every generation, one limit over all of them, in src/workspace/durable_tool_loop.cpp, src/orchestration/durable_role_loops.cpp and src/orchestration/roles/role.cpp (FR-013, FR-016)
+- [ ] T033 [US4] Name roles without an answer apart, and say when no call is left, in src/gui/composer_session.cpp, with `lostRequestAsksToo` and `noCallsLeftIsNotResumed` in tests/gui/test_mg4765_resume_model.cpp (FR-013, FR-016)
+- [ ] T034 [US5] Cancel as default and for Escape in "Answer lost", in src/gui/composer_session.cpp, with the real box in `decisionStoredAfterConsent` in tests/gui/test_mg4765_resume_model.cpp (FR-017)
+
 ## Phase 9: The author of a change, and the guide
 
 - [ ] T026 Checks that a change of an earlier answer keeps its model, also for an answer stored without a name, and that a change of this part isn't given to the earlier one (FR-012), in tests/core_standalone/role_loop_resume_check.cpp
@@ -87,7 +94,7 @@
 
 ## Dependencies
 
-- Phases 7 and 8 need US1 (T005) and US3 (T012). T019 before T020; T023 before T024, T024 before T025. T026 and T027 need T024 only for their
+- Phases 7 and 8 need US1 (T005) and US3 (T012). T019 before T020; T031 to T034 after T025; T023 before T024, T024 before T025. T026 and T027 need T024 only for their
   test's resumed run. T018 and T022 can be written beside the window tests.
 
 - Phase 2 before all stories. US1 (T005) before US3 (T012), which uses the same place. US2 needs only Phase 2.

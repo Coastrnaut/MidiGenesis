@@ -52,6 +52,9 @@
 - **Alternatives considered**: comparing the settings of the run with those of now: it can't say which roles are meant and would ask
   when nothing changes. Asking at each role while the run goes on, without a look: the person would be asked in pieces.
 
+- **Added after the third reading**: a request without a stored answer counts too, unless the provider refused it. The call limit was read from each generation
+  alone, so every change of settings gave a role new calls; the counted requests of the earlier generations are now taken off (ruling 392).
+
 ## R7. When does a model give no answer?
 
 - **Decision**: every failure except the person's stop, an answer that can't be used (malformed, refused by the model, cut off) and a
