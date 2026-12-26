@@ -241,3 +241,5 @@ None changes. The feature writes words, no notes.
 - For the word order: place first, as Music asked. MG-4024 puts it last, because MGL messages already begin with file and line.
 - Two more warnings that Music saw (a drum row shorter than its bar; a swell to a low level) aren't in the ledger's four. They're proposed as a
   follow-up with an id of their own.
+- The warning on a drum row that stops inside a bar (MG-4253) keeps its text without a place; it gets the same fields under an id of its own
+  (ruling 384).

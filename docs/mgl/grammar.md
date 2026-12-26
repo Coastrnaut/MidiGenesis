@@ -478,6 +478,9 @@ With `--json`, and in the answers of the MCP tools `mgl.validate`, `mgl.lint` an
 `section`, `section_bar`, `song_bar`, `tick`, `places`, `scope`, and `bar_reason` or `line_reason` when something is missing. `names` tells whose
 bars the message counts. Errors have the object too; their printed line shows a place only when the bar is known.
 
+The studio's windows and the `studio` commands of `midigenesis_ws` show the same messages without the place. To see the bar, run
+`midigenesis mgl validate` on the plan.
+
 ## Reference: MGL 1 text grammar
 
 This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer

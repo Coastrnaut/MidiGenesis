@@ -72,6 +72,15 @@ int silenceAsJudge() {
         named += static_cast<int>(warnings.size());
     }
     SC_CHECK(named == 12);
+    // A pickup, a change of metre and two sections of one name around two empty bars.
+    const std::string verse = "SECTION \"V\" bars=2\nMETRE 2 3/4\n1 a\n2 t\n";
+    const auto built = chart::compileChart("SONG \"made up\"\nTEMPO 120\nMETRE 4/4\nKEY C D E F G A B\nPAT a LEAD\nN 1:16:A4:90\nPAT q LEAD metre=1/4\nN 1:4:A4:90\n"
+                                           "PAT t LEAD metre=3/4\nN 1:12:A4:90\nSECTION \"P\" bars=1 metre=1/4\n1 q\n" + verse + "SECTION \"S\" bars=2\n" + verse + "END OF SONG\n",
+                                           chart::Dialect::Funk);
+    SC_CHECK(built.ok());
+    const auto warnings = analysis::songWarnings(built.value().song, built.value().doc);
+    for (const auto& w : warnings) std::printf("  %s\n", chart::warningLine(w).c_str());
+    SC_CHECK(warnings.size() == 1 && warnings[0].where == "song bars 4 to 5, section \"S\"" && warnings[0].place.bar == 1 && warnings[0].place.songBar == 4);
     return 0;
 }
 

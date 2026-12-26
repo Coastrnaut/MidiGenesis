@@ -98,6 +98,11 @@ int controlPlace() {
     // A copy plays the control of its base too.
     b = build(head() + late + "PAT c = a\nSECTION \"A\" bars=2\n2 c\n" + kEnd);
     PC_CHECK(b.ok && b.dead.size() == 1 && placeOf(b) == "LEAD, pattern used at section \"A\" bar 2 (song bar 2)");
+    // A pickup, a change of metre, empty bars and two sections of one name: the song bar counts them all.
+    const std::string verse = "SECTION \"V\" bars=2\nMETRE 2 3/4\n1 a\n2 t\n";
+    b = build(head() + late + "PAT q LEAD metre=1/4\nN 1:4:C5:90\nPAT t LEAD metre=3/4\nN 1:12:C5:90\nSECTION \"P\" bars=1 metre=1/4\n1 q\n" + verse +
+              "SECTION \"S\" bars=2\n" + verse + kEnd);
+    PC_CHECK(b.ok && b.dead.size() == 1 && placeOf(b) == "LEAD, pattern used at section \"V\" bar 1 (song bar 2), 2 places");
     // The other kinds: a ramp past the end, a loudness that is not carried, a loudness on a rest, a short mark without effect.
     b = build(head() + "PAT a LEAD\nBEND 13 0 > 1 8\nM A4 16\nSECTION \"A\" bars=2\n2 a\n" + kEnd);
     PC_CHECK(b.ok && b.dead.size() == 1 && b.dead[0].code == "chart.control.ramp_past_end");
@@ -108,7 +113,7 @@ int controlPlace() {
     for (const Kind& k : {Kind{"PAT a LEAD\nM @60 A4 8 C5 8\nM A4 8 C5 8\n", "chart.velocity.not_carried", "LEAD"},
                           Kind{"PAT a LEAD\nM @60 r 16\nM A4 8 C5 8\n", "chart.velocity.rest_only", "LEAD"},
                           Kind{"PAT a BASS\nG x...x...x...x... : E1 E1' E1 E1\n", "chart.mark.short_ignored", "BASS"}}) {
-        b = build(head() + k.pattern + "SECTION \"A\" bars=3\n2-3 a\n" + kEnd);
+        b = build(head() + k.pattern + "SECTION \"A\" bars=3\n2 a\n3 a\n" + kEnd);  // two uses, so 2 places for a pattern of one bar or of two
         PC_CHECK(b.ok);
         if (b.dead.size() != 1 || b.dead[0].code != k.code) std::printf("  wanted: %s\n%s", k.code.c_str(), b.dump().c_str());
         PC_CHECK(b.dead.size() == 1 && b.dead[0].code == k.code);
