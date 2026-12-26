@@ -139,7 +139,8 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
   offer MUST preset Cancel.
 - **FR-013**: No button that starts a request MUST be preset in the AI panel, the brief part, or Regenerate, Vary and Revise; Enter in a
-  field there MUST start nothing.
+  field there MUST start nothing. "Create candidate" MUST say, in its tooltip and for a screen reader, that Space or its letter starts it
+  and that Enter doesn't.
 
 ### Key Entities
 
@@ -174,5 +175,5 @@ A person who presses Enter or Escape at a question about a paid request, a conse
   mouse, its underlined letter or the space key.
 - Closing the studio while a batch of the factory's Ask window or Run page is made asks a question of its own: that is MG-4850.
 - Closing during a paid Claude Code send is MG-4936, the words about a stopped call are MG-4865; announcements and the meaning of Alt+R are MG-4866.
-- The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key"
-  and "Key %1 was not removed." are defaults for the owner to see.
+- The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key",
+  "Key %1 was not removed." and "Press Space or Alt+C to start it. Enter doesn't start it." are defaults for the owner to see.

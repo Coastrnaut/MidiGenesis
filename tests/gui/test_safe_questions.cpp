@@ -736,9 +736,14 @@ void TestSafeQuestions::enterInAFieldOfAnAiAction() {
             for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
         }
         QVERIFY(fields > 0);
+        // Enter does nothing on the button itself either, and the button says which keys work.
+        dlg.createButton()->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(dlg.createButton(), Qt::Key_Return);
         QCOMPARE(sends, 0);
         QVERIFY(dlg.isVisible());
-        dlg.createButton()->click();
+        for (const QString& told : {dlg.createButton()->toolTip(), dlg.createButton()->accessibleDescription()})
+            QVERIFY2(told.contains(QStringLiteral("Press Space or Alt+C to start it. Enter doesn't start it.")), qPrintable(told));
+        QTest::keyClick(dlg.createButton(), Qt::Key_Space);
         QVERIFY(sends > 0);
     }
 }

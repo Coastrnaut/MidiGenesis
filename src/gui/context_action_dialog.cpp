@@ -161,7 +161,9 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
     create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::ActionRole);  // MG-4864: a button box presets its accept button
     create_->setObjectName(QStringLiteral("contextActionCreate"));
-    create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change"));
+    const QString createKeys = tr("Press Space or Alt+C to start it. Enter doesn't start it.");  // ruling 345
+    create_->setToolTip(createKeys);
+    create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change") + QStringLiteral(". ") + createKeys);
     approvals_ = buttons->addButton(tr("Open a&pprovals"), QDialogButtonBox::ActionRole);
     approvals_->setObjectName(QStringLiteral("contextActionOpenApprovals"));
     approvals_->setEnabled(false);
