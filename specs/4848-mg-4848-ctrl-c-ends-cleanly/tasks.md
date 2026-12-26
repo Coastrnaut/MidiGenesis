@@ -39,7 +39,7 @@
 
 - [ ] T013 [US2] End the process tree at once with the code `cli.ended_now` in src/qt/claude_cli.cpp (FR-004, FR-005)
 - [ ] T014 [US2] Record `cli.ended_now` as uncertain, class `ended_now`, in src/ai/factory/factory_run.cpp (FR-005, FR-009)
-- [ ] T015 [US2] Test two presses, Ctrl+Break and the restart in tests/cli/factory/test_factory_stop_key.cpp (SC-002, SC-003)
+- [ ] T015 [US2] Test two presses, Ctrl+Break, a whole answer that had come (FR-005) and the restart (FR-007) in tests/cli/factory/test_factory_stop_key.cpp (SC-002, SC-003)
 - [ ] T016 [P] [US2] Test the class of an ended song in tests/core_standalone/factory_ended_now_check.cpp
 
 ## Phase 5: User Story 3 - The start says how to stop (P2)

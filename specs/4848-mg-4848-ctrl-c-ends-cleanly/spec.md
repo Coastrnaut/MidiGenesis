@@ -133,7 +133,7 @@ and the command says so.
 - **SC-003**: After two, no program started by the run is alive 10 seconds later.
 - **SC-004**: A waiting run ends within 5 seconds after one Ctrl+C, with 0 songs sent.
 - **SC-005**: The tests fail when each of these is put back, one at a time: no handling of the key, Claude Code reached by the key, an ended
-  song recorded as failed, and a wait that doesn't look at the stop.
+  song recorded as failed, a wait that doesn't look at the stop, a second press that isn't seen, and a start that says nothing.
 
 ## Assumptions
 

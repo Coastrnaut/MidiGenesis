@@ -62,6 +62,7 @@ tests/tools/fake_claude_cli.cpp          an answer that waits for a file
 tests/cli/factory/test_factory_stop_key.cpp   real process, real key
 tests/core_standalone/factory_ended_now_check.cpp   the class of an ended song, the waits
 docs/cli/README.md                       how to stop a run
+docs/architecture/threat-register.json   the new helper named in the list of places that touch process starts
 ```
 
 **Structure Decision**: the existing folders; no new library.

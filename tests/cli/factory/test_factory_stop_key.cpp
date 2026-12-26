@@ -71,6 +71,7 @@ void press(const QProcess& p, Key key) {
 struct Batch {
     QString dir, run;
     QString go;        // the fake answers once this file exists
+    QString mode;      // the fake's mode; empty: it replays its answer and ends
     QString childPid;  // set: until then the fake also keeps a program of its own, with its number in this file
 
     Batch(const QString& root, const QString& name, int songs) : dir(root + "/" + name) {
@@ -97,6 +98,7 @@ struct Batch {
         env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
         env.insert("FAKE_CLAUDE_USAGE_FIXTURE", dir + "/report.txt");
         env.insert("FAKE_CLAUDE_WAIT_FOR", go);
+        if (!mode.isEmpty()) env.insert("FAKE_CLAUDE_MODE", mode);
         if (!childPid.isEmpty()) env.insert("FAKE_CLAUDE_CHILD_PID", childPid);
         p.setProcessEnvironment(env);
 #ifdef _WIN32
@@ -216,6 +218,20 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         check(again.contains("(sends 1)") && b.sends() == 2 && b.record(2).value("state").toString() == "replied" &&
                   !QFile::exists(b.run + "/cells/001/attempt-2"),
               name + "the next start sends song 2 only: " + again.toStdString());
+    }
+    {  // the whole answer had come, and Claude Code did not end: it is the result, though the person ended the run
+        Batch b(tmp.path(), "whole", 2);
+        b.mode = "hang";
+        write(b.go, "x");
+        b.plan();
+        QProcess p;
+        b.start(p, b.runArgs());
+        const QString stream = b.run + "/cells/001/attempt-1/stream.jsonl";
+        check(until([&] { return read(stream).contains("\"type\":\"result\""); }, 60000), "whole: the answer has come");
+        press(p, Key::CtrlC);
+        press(p, Key::CtrlC);
+        check(finish(p, 10000) == 5 && b.sends() == 1, "whole: the command ends, one song sent");
+        check(b.record(1).value("state").toString() == "replied" && !read(b.run + "/cells/001/attempt-1/reply.txt").isEmpty(), "whole: the answer is kept");
     }
     {  // an interleave: no run of it starts another song
         Batch b(tmp.path(), "interleave", 1);
