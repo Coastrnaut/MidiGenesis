@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none; the ruling is a Notes item, not a marker)
-- [x] Requirements are testable and unambiguous (met: FR-001..FR-010 each name a checkable output)
+- [ ] Requirements are testable and unambiguous (open again 2026-12-26 for the outside reader's second look: US2 scenario 2 (line 58) now says the raw value equals the mean edit distance and the listed value is it divided by 4, as the closeout read of 2026-12-26 asked; was: met: FR-001..FR-010 each name a checkable output)
 - [x] Success criteria are measurable (met: SC-001..SC-003 give exact values and counts)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC names outcomes only)
 - [x] All acceptance scenarios are defined (met: US1 and US2 have Given/When/Then)

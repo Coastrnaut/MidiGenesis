@@ -22,7 +22,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 ## Requirement Consistency
 
 - [x] CHK008 Do the user-story numbers (theme at bar 5, 3 later cells, distance 0, 3 repeats) follow from FR-003 and the planted song described? [Consistency, Spec §US2] (met: US1/US2 now state 17 notes and four full cells from bar 5, giving 3 later cells (fixed in review))
-- [x] CHK009 Is "the metric is unchanged" stated the same way in Background, FR-007, US2 and SC-003? [Consistency] (met: Background, FR-007, US2 scenario 2 (reworded in review to a computable value) and SC-003 agree)
+- [ ] CHK009 Is "the metric is unchanged" stated the same way in Background, FR-007, US2 and SC-003? [Consistency] (open again 2026-12-26 for the outside reader's second look: US2 scenario 2 (line 58) now says the raw value equals the mean edit distance and the listed value is it divided by 4, as the closeout read of 2026-12-26 asked; was: met: Background, FR-007, US2 scenario 2 (reworded in review to a computable value) and SC-003 agree)
 
 ## Acceptance Criteria Quality
 
