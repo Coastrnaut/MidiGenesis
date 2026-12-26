@@ -9,6 +9,9 @@ replay settings (US6), an own message for unreadable locks (US7), and a window t
 
 ## Technical Context
 
+**Untested, never opened by a test**: the places that open the computer's real key store: `ConnectClaudeDialog::forStudio`, the "Claude keys..." button
+(`src/gui/provider_studio.cpp:219`) and the check of the local connection (`src/gui/ai_connection_wiring.cpp:134`)
+
 **Language/Version**: C++20; Qt-free core for US6 (`src/ai`); Qt for US3, US7, US8 (`src/qt`, `src/gui`); CLI for US2.
 **Dependencies**: none new. **Storage**: two fields and a reason in new critique records; audit records unchanged. **Testing**: offline; GUI tests with `QT_QPA_PLATFORM=offscreen`. **Platform**: all three.
 
