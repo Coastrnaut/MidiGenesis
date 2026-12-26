@@ -13,7 +13,8 @@ flow's connection.
 
 Second part (rulings 343, 348, 366): before a resumed run changes its record or sends anything, it is run once as a pure look: the
 same roles, the same requests, a stand-in for the model that sends nothing, and records that are only read. A role whose stored
-answer belongs to another request is named, and the person is asked. While the run goes on, a wrapper around the model notes the
+answer belongs to another request is named, and so is one whose request was sent and has no answer, unless the provider refused it; the
+person is asked. The requests of all generations of a role count towards one call limit (ruling 392). While the run goes on, a wrapper around the model notes the
 first request without an answer; the run then ends like one that the person stopped, and stays resumable. Each stored answer carries
 the name and the kind of the model that gave it.
 

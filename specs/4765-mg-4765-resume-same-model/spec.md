@@ -132,8 +132,8 @@ the model that is chosen now can't do what the first one could.
    presses Resume, **Then** a question names the role and says that asking it again can cost money, and nothing has been sent.
 2. **Given** that question, **When** the person answers No (or presses Enter or Escape, or closes it), **Then** nothing is sent, and the
    record and the stored answers are unchanged.
-3. **Given** that question, **When** the person answers Yes, **Then** the named roles are asked again, and there is no second question
-   about them.
+3. **Given** that question, **When** the person answers Yes, **Then** the named roles are asked again, each with only the calls
+   that its limit leaves after the earlier ones, and there is no second question about them.
 4. **Given** a run whose requests are unchanged, with or without tools, **When** it goes on, also with a free model, **Then** every
    stored answer is used, there is no such question, and the run can be resumed again.
 5. **Given** a role whose request was sent and got no answer, and changed settings, **When** the person presses Resume, **Then** the question names the role as
@@ -161,6 +161,9 @@ The run goes on, and the model turns out not to be usable.
    have been charged, and the next Resume asks the person about it before it is sent again.
 4. **Given** a resumed run and a request limit, **When** the limit is reached, **Then** the run stops, the text says that a usage limit
    was reached, that nothing was made offline and to choose Resume interrupted run, and a later Resume sends no answered request again.
+
+5. **Given** a request whose answer was lost, **When** the question about it opens and the person presses Enter or Escape or closes it, **Then** nothing is sent,
+   nothing is decided, and the next Resume asks again.
 
 ### Edge Cases
 

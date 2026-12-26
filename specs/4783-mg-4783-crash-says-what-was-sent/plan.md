@@ -8,6 +8,7 @@
 
 A Qt-free, read-only count adds up what one run sent, over all its recorded loops. The Session tab asks it once when a song is opened and builds one
 sentence from it, used both when no session was saved and behind a restored session. The run's resume record says whether its send records are complete.
+A run that can cost money doesn't start while that record can't be stored, or while it or a send record in the song can't be read.
 
 ## Technical Context
 

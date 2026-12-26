@@ -63,7 +63,7 @@ until that log exists.
 
 - [ ] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md
 - [ ] T014 Build mg_core_tests and mg_studio_tests from tests/qt/CMakeLists.txt and tests/CMakeLists.txt; run the tests of quickstart.md green (log)
-- [ ] T015 Apply each plant of C:/GIT/MidiGenesis-tmp/w-4783/plants/ (4783-*.patch) to src/gui/composer_session.cpp, src/orchestration/durable_role_loops.cpp or src/workspace/durable_tool_loop.cpp; the named test turns red, and green without it (log per plant)
+- [ ] T015 Apply each plant of C:/GIT/MidiGenesis-tmp/w-4783/plants/ and of plants-4765/ beside it (4783-*.patch) to src/gui/composer_session.cpp, src/orchestration/durable_role_loops.cpp or src/workspace/durable_tool_loop.cpp; the named test turns red, and green without it (log per plant)
 
 ## Dependencies & Execution Order
 

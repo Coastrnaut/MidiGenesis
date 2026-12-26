@@ -188,6 +188,8 @@ TEST      backlog.mg_4783.ac01 to ac22, gate tier, offscreen
 
 ## Assumptions
 
+- Outside this feature, in MG-5145: a run record that is missing although the song holds requests of a run, and a start with a model that does not charge while the
+  run record can't be read.
 - The records of MG-4749 are complete for runs it started; this feature is built on it and joins after it.
 - A run whose record doesn't say that every request is recorded counts as one of an earlier version. The record gets one optional field for this; older
   records stay readable.
