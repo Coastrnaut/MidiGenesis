@@ -25,7 +25,7 @@
 - [ ] T007 [US1] `composeWithProvider` probes the folder before the consent question and hands `ctx.received` to the plan request, src/gui/mainwindow.cpp
 - [ ] T008 [US1] End of a job: one notice, or the status line in the classic window, when the plan's song is not in place, src/gui/mainwindow.cpp
 - [ ] T009 [US1] At the start of a window: the notice for unused plans, src/gui/mainwindow.cpp
-- [ ] T010 [US1] Tests kept_before_the_check, late_cancel_keeps_the_plan, killed_studio_names_the_plan, failed_compose_keeps_the_plan, unwritable_folder_sends_nothing, denied_answer_not_on_disk in tests/gui/test_mg4802_paid_plan_kept.cpp; the hook alone in tests/unit/test_structured.cpp
+- [ ] T010 [US1] Tests kept_before_the_check, late_cancel_keeps_the_plan, killed_studio_names_the_plan, failed_compose_keeps_the_plan, unwritable_folder_sends_nothing, denied_answer_not_on_disk in tests/gui/test_mg4802_paid_plan_kept.cpp; the hook alone, and the same requests with and without it (FR-009), in tests/unit/test_structured.cpp
 
 ## Phase 4: User Story 2 - The person gets at the plan (P1)
 
