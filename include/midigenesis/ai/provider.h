@@ -244,7 +244,8 @@ bool mayCharge(const ModelProvider& p);
 // inside it is asked, so a refusal costs nothing.
 class PrivateGateProvider : public ModelProvider {
 public:
-    explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    // `last` (MG-4749): the gate next to the connection. It also asks lastCheck, after consent and every change of key or account.
+    explicit PrivateGateProvider(ModelProvider& inner, bool last = false) : inner_(inner), last_(last) {}
     ModelProvider& inner() const { return inner_; }  // for reading a provider's records; a request goes through send()
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
@@ -256,6 +257,7 @@ public:
 
 private:
     ModelProvider& inner_;
+    bool last_ = false;
 };
 // The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
 std::optional<ProviderFailure> privateFailure(const SongContent& content);

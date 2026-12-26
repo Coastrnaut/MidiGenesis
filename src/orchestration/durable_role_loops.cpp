@@ -30,7 +30,7 @@ bool hasTaskOf(const SessionView& view, std::string_view role) {
     return std::any_of(view.tasks.begin(), view.tasks.end(), [&](const auto& t) { return t.assignment.role == role || t.record.role == role; });
 }
 
-PlannedTask answersOf(const std::string& role) { return {"answers@" + role, TaskKind::Review, TaskRegion::wholeSong(), role, {}}; }
+PlannedTask answersOf(const std::string& role) { return {std::string(kAnswerTaskPrefix) + role, TaskKind::Review, TaskRegion::wholeSong(), role, {}}; }
 
 }  // namespace
 
@@ -42,6 +42,18 @@ LoopTaskResolver sessionRoleTask(ws::SessionId session) {
             if (t.assignment.role == role || t.record.role == role) return t.record.id;
         return std::nullopt;
     };
+}
+
+std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws::SessionId& session, std::string_view runId,
+                                            const std::vector<std::string>& roles) {
+    const auto taskFor = sessionRoleTask(session);
+    std::vector<std::string> out;
+    for (const auto& role : roles) {
+        const auto task = taskFor(store, role);
+        const auto first = task ? ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1)) : Result<ws::LoopInfo>(Error{"none", ""});
+        if (!first.ok() || first.value().status == ws::LoopStatus::NotStarted) out.push_back(role);
+    }
+    return out;
 }
 
 Status ensureRoleTasks(ws::WorkspaceStore& store, const ws::SessionId& session, const std::vector<std::string>& roles) {
@@ -58,11 +70,19 @@ Result<ws::SessionId> answerSession(ws::WorkspaceStore& store, std::string_view 
     SessionService sessions(store);
     auto all = sessions.list();
     if (!all.ok()) return all.error();
+    std::string id(branch);  // the caller gives a name or an id
+    {
+        auto r = store.read();
+        if (!r.ok()) return r.error();
+        auto known = r.value()->branches();
+        if (!known.ok()) return known.error();
+        for (const auto& b : known.value())
+            if (b.name == branch) id = b.id.str();
+    }
     for (auto rec = all.value().rbegin(); rec != all.value().rend(); ++rec) {  // the newest first
-        if (rec->status != ws::SessionStatus::Active || rec->branch.str() != branch) continue;
+        if (rec->status != ws::SessionStatus::Active || rec->branch.str() != id) continue;
         auto view = sessions.load(rec->id);
-        if (!view.ok()) return view.error();
-        if (view.value().brief != kAnswerSessionBrief) continue;
+        if (!view.ok() || view.value().brief != kAnswerSessionBrief) continue;
         if (auto s = ensureRoleTasks(store, rec->id, roles); !s.ok()) return s.error();
         return rec->id;
     }
