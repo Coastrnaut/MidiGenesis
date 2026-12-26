@@ -3968,6 +3968,8 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 28. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes
     the reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The
     build is not byte-reproducible, so the frozen binary bytes are the only exact identity of what ran.
+    A later commit (462811aa3e) did build byte for byte the same shipped programs twice, in two folders on one CI runner
+    (2026-12-25, GitHub Actions run 51726190600). This says nothing about the frozen build or about a second computer.
     **Only the Linux step has been completed and reviewed (2026-12-15), on the same PC;
     step W on Windows and the macOS leg have not started.**
 29. **Narrow material.** Thirty tuning prompts, twenty MIDI-lane briefs and the P-lane brief pools, written by agent sessions, in Western popular,
