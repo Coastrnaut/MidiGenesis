@@ -72,7 +72,20 @@
 - [ ] T031 [US2] A song opened again shows a started run without a running task as waiting for Resume (FR-019), and Pause records it as resumed (FR-018), in src/gui/session_controls_bar.cpp; test openedAgain in tests/gui/test_run_controls_stop_sends.cpp
 - [ ] T032 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: Pause without the run, Save & close without the run, no question after the turn, Resume without the comparison, a single answer not recorded (SC-006)
 
+## Phase 9: Repairs after J4749b and sweep U
+
+- [ ] T033 [US3] Stop the run when another song or branch is shown (FR-017): `followShownSong` in src/gui/composer_session.cpp, `StudioDocument::shownSong` in src/gui/document.cpp; test otherSong in tests/gui/test_run_controls_stop_sends.cpp, for Open project, New, Import MIDI and Undo, "with a song folder and without one", counting requests and stops
+- [ ] T034 [US3] Ask directly before each request whether the run's song, folder and branch are shown (FR-017): the status reader in `openSendGate`, src/gui/composer_session.cpp; test songAskedAlone in tests/gui/test_run_controls_stop_sends.cpp, with every signal of the document disconnected
+- [ ] T035 [US3] Store late answers and the resume record on the run's own branch (FR-020): `StudioDocument::saveDraftOn` in src/gui/document.cpp, `followRecord`, `saveResumeRecord` and `settleResumeRecord` in src/gui/composer_session.cpp; tests lateAnswerIsKept and anotherBranch in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T036 [US3] Name the run when its song is shown again, or say that its answers could not be stored (FR-020): `tellLeftSong` in src/gui/composer_session.cpp; tests lateAnswerIsKept and otherSong in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T037 [US4] Offer Resume interrupted run for "the same song with the same locks" on the run's own branch (FR-010): `resumeInfo` in src/gui/composer_session.cpp; test anotherBranch in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T038 [US2] Compare the branch at Resume (FR-005) and refuse Reject of the plan by the same comparison (FR-021) in src/gui/composer_session.cpp; tests resumeOnAnotherBranch and rejectThePlanInAnotherSong in tests/gui/test_run_controls_stop_sends.cpp
+- [ ] T039 [US3] Change on purpose the tests that expected the old behaviour: tests/gui/test_composer_session.cpp (anotherSongIsNotFollowed), tests/gui/test_mg4103_composer_keeps_each.cpp (branchChangeStops), tests/gui/test_unsaved_answer_kept.cpp (closingAsksWithoutAPlaceToSave)
+- [ ] T040 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a late answer that Resume does not find, the question about song and branch taken out, the resume record written on the branch shown, no stop when another song is shown, Reject without the comparison (SC-006)
+
 ## Dependencies
+
+Phase 9 after Phase 8; T034 before T035; T040 last.
 
 Phase 8 after Phase 6; T027 before T028; T032 last.
 

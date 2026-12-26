@@ -59,6 +59,15 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - Decision: such a request runs as a loop of one turn without tools, on the same task, with the same rules for a lost answer.
 - Alternatives: keeping proposals only (the request would still be sent again), or a second journal.
 
+## R11 Leaving the song (J4749b, sweep U)
+
+- Fact: with a song folder open, Open project, New and Import MIDI store the other song as a new version of the same branch and emit only
+  `songLoaded`. A branch switch emits only `changed`. A second folder cannot be attached to the same window.
+- Decision: the signals stop the run at once; the question before each request is the barrier that does not depend on them.
+- Fact: every save of the session wrote on the branch shown, or did nothing on another one. `saveResumeRecord` did not look at all.
+- Decision: write on the run's own branch, through a second checkpoint writer for that branch.
+- Alternatives: keeping late answers in memory until the person goes back (lost when the studio closes).
+
 ## R8 Same fault elsewhere
 
 - `AiSongFlow::cancel` during the plan request: an invalid answer that arrives all the same starts the paid repair. Fixed here (small).

@@ -1,6 +1,6 @@
 # Data model: MG-4749
 
-No stored format changes. A single request of a run that can be resumed is stored as a tool loop of one turn without tools.
+No stored format changes, except one optional field of the resume record (below). A single request of a run that can be resumed is stored as a tool loop of one turn without tools.
 
 ## Send gate (in memory, one per run)
 
@@ -25,4 +25,5 @@ Transitions: going -> paused -> going; going or paused -> stopped. Stopped never
 
 ## Resume record (existing draft `composer.resume`)
 
-Unchanged. Whether a run is offered again is read from the session status each time, so the record cannot disagree with it.
+One new optional field, `base_song`: the hash of the song with its locks when the run started. A record without it is offered only while the
+version is the same, as before. The record lives on the run's own branch. Whether a run is offered again is read from the session status each time, so the record cannot disagree with it.

@@ -11,4 +11,4 @@ Expected: every test passes. No real model, no network.
 By hand with a stand-in or local model: Create > Run controls, start a song in Compose with AI, press Pause, wait for "Paused", press Resume,
 press Cancel run. The Session tab lists what was answered and doesn't offer Resume interrupted run.
 
-Plants, each of which must turn a window test red: see T021 and T032 in [tasks.md](tasks.md).
+Plants, each of which must turn a window test red: see T021, T032 and T040 in [tasks.md](tasks.md).

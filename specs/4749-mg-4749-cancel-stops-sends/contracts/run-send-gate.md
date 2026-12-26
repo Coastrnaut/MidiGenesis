@@ -26,6 +26,11 @@ The questions, each a function that may wait and answers yes or no. No ends the 
 - `orch::SessionConfig::mayGoOn`: before each role (not before the review, which sends nothing).
 
 Composer session service: `pause()`, `resumePaused()`, `isPaused()`, `requestInFlight()`, `runGoing()`, `runSession()`, `runName()`, `resumeRefusal()`, `endsBeforeClose()`, `endForClose()`.
+Its status reader is the one place for conditions of the run: first the stored status, then the song, folder and branch shown, asked in the
+window's thread. A further condition (MG-4707) goes there. Code: `composer.other_song`.
+
+Document: `shownSong()` numbers the songs of this session by content; an edit keeps the number. `saveDraftOn(branch, key, text)` stores a
+draft on a branch that need not be shown.
 
 `orch::sendRecorded`: one request without tools through the run's durable loop runner. An answered request is not sent again; its recorded
 answer is returned.
