@@ -37,6 +37,16 @@ than one file or step.
 | `corrections/<title>.jsonl` | `workspace/revision_store.cpp` | none | no | shared step with check |
 | title memory journal | `workspace/title_memory.cpp` | own, over read, check, append, index | yes | unchanged |
 | `events.jsonl`, `decisions.jsonl` | `orchestration/factory_record.cpp` | none | refuses | MG-4757 |
+| `usage-log.jsonl`, `midigenesis-claude-usage-starts.jsonl` | `qt/cli_studio_route.cpp` (Qt file) | usage lock around some lines | no | unchanged: a second wait under the usage lock could break it |
+| `events.log` of the factory | `factory_watch.cpp` | inside one program only | no | later: a second program that marks a stopped run may write it too |
+| `progress.tsv` | `ai/factory/factory_interleave.cpp` | none | no | later: the run writes it; a second run on the same folder was not examined |
+| full-song records | `orchestration/fullsong_records.cpp` | none | no | later: a second writer was not examined |
+| recovery journal | `core/project.cpp` | none | no | later: a second writer was not examined |
+| old-style result folder | `workspace/experiment_monitor.cpp` | none | no | later, see R5 |
+| log of the paid test client | `tests/tools/real_validation.cpp` | none | no | not part of the product; not examined |
+| evidence tools | `tools/evidence` | none | no | not part of the product; not examined |
+
+Where a writer waits: confirmations and outcomes in the window's own thread (outcomes at most 2 s); calls and refusals in the thread that runs the send.
 
 ## R5. Listed, not done
 
@@ -47,5 +57,7 @@ than one file or step.
 
 ## R6. New wording for the owner
 
+- `The answer is here, but the record of this call couldn't be saved.` and, without an answer, `The record of this call couldn't be saved.` (after the result of a Claude Code send). MG-4610 replaces both.
+- `the lock of this log could not be made; nothing was written` (`io.lock_timeout`), in the place named below.
 - `another program is using this log; nothing was written` (`io.lock_timeout`). A person sees it inside today's sentence "the send confirmation could not be saved (...); nothing was sent".
 - `the end of the log could not be read; nothing was written` (`io.read`), in the same place.

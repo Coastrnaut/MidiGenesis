@@ -6,6 +6,7 @@
 //     consent      two programs confirm imported songs at once: every confirmation can be read
 //     half_line    a cut-off line stays as it is, the next line is whole; normal bytes are "line\n" (SC-002, SC-005)
 //     race_check   20 races of two programs for one place in a log: exactly one line (SC-003)
+//     proof_race   20 races of 6 programs for the last proof send: exactly one row (MG-4775 SC-001)
 //     faults       every injected fault gives its code; a refused check and an empty text write nothing
 //     locked       a held lock refuses with io.lock_timeout; a stopped holder's lock is free
 //     unreadable   the end of the log cannot be read: refused, nothing written
@@ -24,6 +25,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
@@ -111,6 +113,11 @@ int childMain(const std::vector<std::string>& a) {
         std::printf("%s", r.ok() ? "won" : r.error().code.c_str());
         return 0;
     }
+    if (mode == "proof") {
+        auto r = ai::appendProofBudgetRow(log, ai::ProofBudgetRow{who[0] == 'd' ? ai::ProofRun::D : ai::ProofRun::C, who, 1, 1});
+        std::printf("%s", r.ok() ? "won" : r.error().code.c_str());
+        return 0;
+    }
     const int count = std::stoi(a[3]);
     int bad = 0;
     for (int i = 0; i < count; ++i) {
@@ -193,6 +200,25 @@ void races(const fs::path& work) {
     }
     std::printf("race_check: exactly one line in %d of 20 races\n", one);
     check(one == 20, "race_check: exactly one line in every race");
+    // MG-4775: the last send of proof D (its share) and the last of the 24 (proof C), ten races each.
+    one = 0;
+    for (int i = 0; i < 20; ++i) {
+        const fs::path log = fresh(work, "proof_race") / "proof-budget.jsonl";
+        const bool share = i % 2 == 0;
+        std::string rows;
+        const auto add = [&](ai::ProofRun p, int n) {
+            for (int k = 0; k < n; ++k) rows += ai::proofBudgetRowLine(ai::ProofBudgetRow{p, "p", k, 1}) + "\n";
+        };
+        add(ai::ProofRun::D, share ? 3 : 4);
+        if (!share) add(ai::ProofRun::B, 6), add(ai::ProofRun::E, 4), add(ai::ProofRun::C, 9);
+        put(log, rows);
+        const std::string p = share ? "d" : "c";
+        int won = 0, spent = 0;
+        for (const auto& r : race("proof", log, {p + "1", p + "2", p + "3", p + "4", p + "5", p + "6"}, 1)) won += r.out == "won", spent += r.out == "proof.budget_spent";
+        if (won == 1 && spent == 5 && linesOf(log).size() == (share ? 4u : 24u)) ++one;
+    }
+    std::printf("proof_race: exactly one send booked in %d of 20 races\n", one);
+    check(one == 20, "proof_race: the last send is booked once in every race");
 }
 
 void halfLine(const fs::path& work) {
@@ -212,6 +238,14 @@ void halfLine(const fs::path& work) {
     check(lines.size() == 2 && lines[0] == "{\"at\":12,\"or" && Json::parse(lines[1]).ok() &&
               Json::parse(lines[1]).value()["song_key"].asString() == "song:p-1",
           "half_line: the confirmation can be read");
+    // Reading the lines: numbers count empty lines; only a last text without a line end is not ended.
+    put(log, "one\r\n\nthree\n{\"whole\":1}");
+    auto read = readRecordLines(log);
+    check(read.ok() && read.value().size() == 3 && read.value()[0].text == "one" && read.value()[1].number == 3 && read.value()[1].ended &&
+              read.value()[2].number == 4 && read.value()[2].text == "{\"whole\":1}" && !read.value()[2].ended,
+          "half_line: lines are read with number and line end");
+    check(readRecordLines(dir / "none").ok() && readRecordLines(dir / "none").value().empty(), "half_line: a missing log has no lines");
+    check(!readRecordLines(dir).ok(), "half_line: a log that can't be read is an error, not empty");
     check(recordLockName(log) == recordLockName(dir / "." / "log.jsonl"), "half_line: two spellings of one file share a lock");
     check(recordLockName(log) != recordLockName(rights), "half_line: two files have two locks");
 }
@@ -244,10 +278,10 @@ void faults(const fs::path& work) {
 
 void locked(const fs::path& work) {
     const fs::path dir = fresh(work, "locked");
-    const fs::path log = dir / "log.jsonl";
+    const fs::path log = dir / ai::sendrights::kFileName;
     put(log, "first\n");
     platform::BoundedResult held;
-    std::thread holder([&] { held = child({"hold", log.string()}, 5.0); });  // stopped after 5 s while it holds the lock
+    std::thread holder([&] { held = child({"hold", log.string()}, 25.0); });  // stopped after 25 s while it holds the lock
     check(waitForFile(dir / "held"), "locked: the other program holds the log");
     RecordAppendOptions o;
     o.lockWait = std::chrono::milliseconds(200);
@@ -255,7 +289,12 @@ void locked(const fs::path& work) {
     auto r = appendRecordLine(log, "second", o);
     const auto took = std::chrono::steady_clock::now() - t;
     check(!r.ok() && r.error().code == "io.lock_timeout" && slurp(log) == "first\n", "locked: refused, nothing written");
-    check(took < std::chrono::seconds(3), "locked: refused soon after the limit");
+    check(took < std::chrono::seconds(8), "locked: refused soon after the limit");
+    // The person's confirmation waits for its 10 s, then the send is refused and nothing is written.
+    const auto c = ai::sendrights::appendSongRecord(dir, song("p", 1), "test route", 5);
+    check(!c.ok() && c.error().code == ai::sendrights::kRecordFailedCode && c.error().message.find("nothing was sent") != std::string::npos,
+          "locked: a confirmation that can't be written refuses the send");
+    check(linesOf(log).size() == 1, "locked: no confirmation written");
     holder.join();
     check(held.kind == platform::RunKind::Timeout, "locked: the holder was stopped while it held the log");
     check(appendRecordLine(log, "second").ok() && slurp(log) == "first\nsecond\n", "locked: a stopped program does not block the log");

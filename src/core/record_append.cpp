@@ -34,7 +34,9 @@ std::string recordLockName(const std::filesystem::path& file) {
 Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const RecordCheck& check, const RecordAppendOptions& options) {
     using R = Result<std::uintmax_t>;
     platform::NamedProcessLock lock(options.lockName.empty() ? recordLockName(file) : options.lockName);
-    if (!waitFor(lock, options.lockWait)) return R::fail("io.lock_timeout", "another program is using this log; nothing was written");
+    if (!waitFor(lock, options.lockWait))
+        return R::fail("io.lock_timeout", lock.createFailed() ? "the lock of this log could not be made; nothing was written"
+                                                              : "another program is using this log; nothing was written");
     auto text = check();
     if (!text.ok()) return R(text.error());
 
@@ -60,6 +62,26 @@ Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const
 
 Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const std::string& line, const RecordAppendOptions& options) {
     return appendRecordLine(file, [&line]() -> Result<std::string> { return line; }, options);
+}
+
+Result<std::vector<RecordLine>> readRecordLines(const std::filesystem::path& file) {
+    std::vector<RecordLine> out;
+    std::error_code ec;
+    if (!std::filesystem::exists(file, ec) && !ec) return out;
+    auto read = platform::readLimited(file, std::size_t{64} << 20);
+    if (!read.ok()) return read.error();
+    const std::string& text = read.value();
+    std::size_t number = 0;
+    for (std::size_t pos = 0; pos < text.size();) {
+        const auto nl = text.find('\n', pos);
+        const bool ended = nl != std::string::npos;
+        std::string line = text.substr(pos, ended ? nl - pos : std::string::npos);
+        pos = ended ? nl + 1 : text.size();
+        ++number;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (!line.empty()) out.push_back({number, std::move(line), ended});
+    }
+    return out;
 }
 
 }  // namespace mg

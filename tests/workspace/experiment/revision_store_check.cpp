@@ -229,6 +229,24 @@ int recovery(const fs::path& base, const fs::path& installed) {
         CHECK(rec.ok() && rec.value()["state"].asString() == "rolled_back");
         CHECK(st.pointer("001").value()->revision == w.A && st.pointer("001").value()->verified);
     }
+    // MG-4774: a stored correction that lost its end at any byte: the title never gets two. A correction that lacks only
+    // its line end still counts.
+    {
+        World w = build(base / "correction-cut");
+        RevisionStore st(w.root);
+        const std::string verdict = sha256Hex("cut verdict");
+        CHECK(st.recordCorrection({"001", w.F, verdict, "first"}).ok());
+        const fs::path log = w.root / "corrections" / "001.jsonl";
+        const std::string line = bytes(log);
+        for (std::size_t n = 1; n <= line.size(); ++n) {
+            CHECK(platform::saveAtomic(log, line.substr(0, n)).ok());
+            auto other = st.recordCorrection({"001", w.C, verdict, "second"});
+            const bool whole = n + 1 >= line.size();
+            CHECK(whole ? !other.ok() && other.error().code == "revision.correction_held" : other.ok());
+            const auto held = st.corrections("001").value();
+            CHECK(held.size() == 1 && held.front()["revision"].asString() == (whole ? w.F : w.C));
+        }
+    }
     // MG-4774: two writers record different corrections for one title at the same moment: exactly one stays, 20 times.
     for (int i = 0; i < 20; ++i) {
         World w = build(base / "correction-race");

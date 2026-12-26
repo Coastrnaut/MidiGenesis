@@ -208,22 +208,14 @@ Result<std::optional<Pointer>> RevisionStore::pointer(const std::string& title) 
 }
 
 namespace {
-// Reads an append-only JSON Lines file; a torn last line is ignored.
+// Reads an append-only JSON Lines file; a line that was cut off is ignored. MG-4774: a last line that lacks only its line
+// end counts, because the next append ends it.
 Result<std::vector<Json>> readJsonLines(const fs::path& f) {
     std::vector<Json> out;
-    std::error_code ec;
-    if (!fs::exists(f, ec)) return out;
-    auto text = platform::readLimited(f, 64u << 20);
-    if (!text.ok()) return text.error();
-    std::size_t pos = 0;
-    const std::string& t = text.value();
-    while (pos < t.size()) {
-        const auto nl = t.find('\n', pos);
-        if (nl == std::string::npos) break;
-        auto j = Json::parse(std::string_view(t).substr(pos, nl - pos));
-        if (j.ok()) out.push_back(j.value());
-        pos = nl + 1;
-    }
+    auto lines = readRecordLines(f);
+    if (!lines.ok()) return lines.error();
+    for (const auto& line : lines.value())
+        if (auto j = Json::parse(line.text); j.ok() && j.value().isObject()) out.push_back(j.value());
     return out;
 }
 bool lowerHex64(const std::string& s) {

@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #include "midigenesis/ai/claude_cli.h"
@@ -294,6 +295,63 @@ MG_TEST_MAIN(cli_send_guard_check) {
         }
         auto bad = readProofBudget(file, false);
         check(!bad && bad.error().code == "proof.budget_unreadable", "a damaged line makes the record unreadable");
+        check(!bad && bad.error().message.find("line 3 of proof-budget.jsonl is damaged") == 0 &&
+                  bad.error().message.find("set the proof run to none") != std::string::npos, "the message names the line and the way out");
+        check(!appendProofBudgetRow(file, ProofBudgetRow{ProofRun::B, "p", 2, kNow}).ok(), "damage refuses the booking");
+
+        // MG-4775: a row cut off at every byte is one used send everywhere, never free, and the next row can be read.
+        const auto put = [&](const std::string& text) { std::ofstream(file, std::ios::binary | std::ios::trunc) << text; };
+        const auto get = [&] {
+            std::ifstream in(file, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string first = proofBudgetRowLine(ProofBudgetRow{ProofRun::D, "p1", 1, kNow}) + "\n";
+        const std::string row = proofBudgetRowLine(ProofBudgetRow{ProofRun::C, "s\\ong \"\xC3\xA9\"\n", 12, kNow});
+        const ProofBudgetRow next{ProofRun::D, "p3", 3, kNow + 3};
+        for (std::size_t n = 1; n <= row.size(); ++n) {
+            const bool whole = n == row.size();
+            const std::string cut = first + row.substr(0, n), at = " at byte " + std::to_string(n);
+            put(cut);
+            auto read = readProofBudget(file, false);
+            check(read.ok() && read.value().size() == 2 && read.value()[1].cutOff == !whole, "cut row counted" + at);
+            if (!read.ok()) continue;
+            check(proofUse(read.value(), ProofRun::D).share == (whole ? 1 : 2) && proofUse(read.value(), ProofRun::B).share == (whole ? 0 : 1) &&
+                      proofUse(read.value(), ProofRun::C).share == 1 && proofUse(read.value(), ProofRun::C).total == 2, "cut row in every share" + at);
+            check(appendProofBudgetRow(file, next).ok() && get() == cut + "\n" + proofBudgetRowLine(next) + "\n", "next row on its own line" + at);
+            read = readProofBudget(file, false);
+            check(read.ok() && read.value().size() == 3 && read.value()[1].cutOff == !whole && read.value()[2].projectId == "p3", "still counted later" + at);
+        }
+        // Empty bytes that a disk fault left: after a whole row, after a cut row, and alone.
+        put(first + row.substr(0, 20) + std::string(8, '\0'));
+        check(readProofBudget(file, false).ok() && readProofBudget(file, false).value()[1].cutOff, "cut row with empty bytes");
+        put(first + std::string(8, '\0'));
+        check(readProofBudget(file, false).ok() && readProofBudget(file, false).value().size() == 2, "only empty bytes count as one send");
+        // Damage: a row glued to a half row, a row of another kind, text after a whole row.
+        for (const std::string& text : {row.substr(0, 30) + row, std::string("{\"call_number\":x"), row + "x", std::string("[]"), std::string("{}")}) {
+            put(first + text + "\n" + first);
+            auto damaged = readProofBudget(file, false);
+            check(!damaged.ok() && damaged.error().message.rfind("line 2 of", 0) == 0, "damage refused: " + text);
+        }
+        // The booking checks again: the share, the total, a cut row as the last send, and a missing record.
+        put(first + first + first + first);
+        auto spent = appendProofBudgetRow(file, next);
+        check(!spent.ok() && spent.error().code == "proof.budget_spent" && get() == first + first + first + first, "share spent at the booking");
+        put(first + first + first + first.substr(0, 9));
+        check(!appendProofBudgetRow(file, next).ok(), "a cut row is never a free send");
+        std::string many;
+        for (int i = 0; i < 23; ++i) many += proofBudgetRowLine(ProofBudgetRow{i < 4 ? ProofRun::D : i < 10 ? ProofRun::B : i < 14 ? ProofRun::E : ProofRun::C, "p", i, kNow}) + "\n";
+        put(many + first.substr(0, 9));
+        check(appendProofBudgetRow(file, ProofBudgetRow{ProofRun::C, "p", 24, kNow}).error().code == "proof.budget_spent", "23 rows and a cut row are 24");
+        put(many);
+        check(appendProofBudgetRow(file, ProofBudgetRow{ProofRun::C, "p", 24, kNow}).ok(), "the 24th send");
+        fs::remove(file);
+        check(!appendProofBudgetRow(file, next).ok() && !fs::exists(file), "a missing record is not made anew");
+        SendFacts broken = allowed();
+        broken.settings.proofRun = ProofRun::D;
+        broken.proofRows.reset();
+        broken.proofRecordProblem = "line 2 of proof-budget.jsonl is damaged";
+        const auto refused = decideSend(broken);
+        check(refused.code == "cli.proof.budget_unknown" && refused.message == "line 2 of proof-budget.jsonl is damaged; nothing was started", "the refusal says what is wrong");
         fs::remove_all(dir);
     }
     if (failures == 0) std::printf("cli_send_guard_check: OK\n");

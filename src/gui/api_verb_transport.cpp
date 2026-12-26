@@ -168,7 +168,9 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump());  // MG-4774
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump(), wait);  // MG-4774
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,

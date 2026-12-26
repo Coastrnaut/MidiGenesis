@@ -211,9 +211,17 @@ int cmdDeliver(int argc, char** argv) {
         Json out = r.value().record;
         out["state"] = r.value().state;
         out["path"] = r.value().folder;
+        if (!r.value().putBack.empty()) {  // MG-4777
+            Json back = Json::array();
+            for (const auto& x : r.value().putBack) back.push(Json(x));
+            out["put_back"] = back;
+        }
         std::cout << out.dump(1) << "\n";
     } else {
         std::cout << "factory deliver " << r.value().state << " " << r.value().folder << "\n";
+        std::string back;
+        for (const auto& x : r.value().putBack) back += (back.empty() ? "" : ", ") + x;
+        if (!back.empty()) std::cout << "put back what was missing: " << back << "\n";
     }
     return 0;
 }
