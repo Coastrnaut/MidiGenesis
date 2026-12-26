@@ -81,7 +81,7 @@ bool song(const fs::path& d) {
 }
 
 bool clean(const RecordCheck& c) {
-    for (const auto& p : c.problems) std::printf("record_append_check: problem %s %s\n", p.code.c_str(), p.message.c_str());
+    for (const auto& p : c.problems) std::printf("record_append_check: problem %s %s\n", p.code.c_str(), p.detail.c_str());
     return c.problems.empty();
 }
 
@@ -272,6 +272,14 @@ int brokenLog(const fs::path& d) {
     CHECK(!r);
     CHECK(r.error().code == "factory.record_chain");
     CHECK(bytes(d / kEventsFile) == before);
+    // The last entry is whole except for its line end: refused as well, so that it never becomes valid by a later write.
+    const fs::path e = d.parent_path() / "no-line-end";
+    CHECK(song(e));
+    CHECK(ok("first", appendEvent(e.string(), entry("first"))));
+    fs::resize_file(e / kEventsFile, fs::file_size(e / kEventsFile) - 1);
+    const std::string whole = bytes(e / kEventsFile);
+    CHECK(!appendEvent(e.string(), entry("second")));
+    CHECK(bytes(e / kEventsFile) == whole);
     return 0;
 }
 
