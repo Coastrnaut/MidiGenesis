@@ -197,6 +197,7 @@ public:
         std::shared_ptr<ai::ModelProvider> provider;  // keeps any consent gate and its inner provider alive
         QString notice;
         QString profile, model;
+        QString networkKey;  // MG-4105: the network settings that the provider is built with
     };
     ProviderGrant grantProvider();
     void cancel();
@@ -276,7 +277,8 @@ private:
     ConsentPrompter consentPrompter_;
     RightsPrompter rightsPrompter_;  // MG-4036
     QString rightsDir_;
-    bool confirmSendRights(const ai::sendrights::Material& material, QString* why);  // MG-4036
+    bool confirmSendRights(const ai::sendrights::Material& material, const QString& model, QString* why);  // MG-4036
+    bool mayHandOver(const QString& model, ai::sendrights::Material* material, QString* why);  // asks once for an imported song
     ReplacePrompter replacePrompter_;
 
     std::unique_ptr<orch::CompositionState> state_;
@@ -365,6 +367,7 @@ private:
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     // MG-5022: the entries of runKept_ (by id) that come from before a resume and that the resumed run has not replaced yet.
     std::set<std::string> carried_;
+    void setAsideAnother(const orch::SessionProposal& p);  // an earlier change that only shares its id with `p` gets an id of its own
     void keepInRun(const ws::SessionProposalRecord& stored);  // into runKept_, in the place of the change it replaces
     int keptWaiting() const;                                  // the changes that only runKept_ lists, after such a resume
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
@@ -380,6 +383,7 @@ private:
     orch::ToolLoopRunner recordingRunner() const;
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
+    std::optional<ProviderGrant> nextGrant_;  // MG-5022: given before a resume touched anything; chooseProvider() takes it
     QString lockChangeText() const;
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {

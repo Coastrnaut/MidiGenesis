@@ -1151,6 +1151,16 @@ std::size_t Coordinator::refresh() {
     return restaged;
 }
 
+void Coordinator::withdrawWaiting(const std::string& reason) {
+    for (auto& p : proposals_) {
+        if (p.pendingId.empty() || (p.status != ProposalStatus::Staged && p.status != ProposalStatus::Restaged)) continue;
+        (void)state_.reject(p.pendingId);
+        p.status = ProposalStatus::Withdrawn;
+        p.reason = reason;
+        log_.add(p.role, sessionStageName(p.stage), "withdrawn", p.id + " (" + p.pendingId + ") withdrawn: " + reason);
+    }
+}
+
 std::map<std::string, int> Coordinator::stagedByRole() const {
     std::map<std::string, int> m;
     for (const auto& r : order_)

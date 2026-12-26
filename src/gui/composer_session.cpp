@@ -542,6 +542,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
 
 ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
     ProviderGrant g;
+    g.networkKey = networkKey_ ? networkKey_() : QString();
     if (!providerSupplier_) {
         g.notice = tr("Offline: no provider is configured.");
         return g;
@@ -603,8 +604,9 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         // MG-4227: a handed-in provider was built with the stored network settings of now; a change ends the run too.
         runNetworkKey_ = networkKey_ ? networkKey_() : QString();
     } else {
-        const QString netKey = networkKey_ ? networkKey_() : QString();  // MG-4105: the settings the provider is built with
-        auto g = grantProvider();
+        auto g = nextGrant_ ? std::move(*nextGrant_) : grantProvider();
+        nextGrant_.reset();
+        nextAccess_.reset();
         if (!g.provider) {
             setStatus(providerNotice_ = g.notice);
             return;
@@ -612,25 +614,19 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         innerProvider_ = g.provider;
         providerProfile_ = g.profile;
         providerModel_ = g.model;
-        runNetworkKey_ = netKey;
+        runNetworkKey_ = g.networkKey;
     }
     // MG-4036 send-rights: material: a session on an imported open song asks once per song and run before its first send,
     // and every request then carries the song's material (the provider chain refuses it otherwise).
-    if (doc_) {
-        const Composition& song = doc_->comp();
-        ws::WorkspaceService* svc = doc_->workspaceService();
-        const auto material = ai::sendrights::materialOf(&song, edit::canonicalEventHash(song), svc ? svc->info().id.str() : std::string());
-        if (material.imported()) {
-            if (QString why; !ai::sendrights::rightsBook().covers(material) && !confirmSendRights(material, &why)) {
-                innerProvider_.reset();
-                providerProfile_ = QStringLiteral("offline");
-                providerModel_ = QStringLiteral("native-coordinator");
-                setStatus(providerNotice_ = tr("Offline: %1; nothing is sent.").arg(why));
-                return;
-            }
-            innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
-        }
+    ai::sendrights::Material material;
+    if (QString why; !mayHandOver(providerModel_, &material, &why)) {
+        innerProvider_.reset();
+        providerProfile_ = QStringLiteral("offline");
+        providerModel_ = QStringLiteral("native-coordinator");
+        setStatus(providerNotice_ = tr("Offline: %1; nothing is sent.").arg(why));
+        return;
     }
+    if (material.imported()) innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this] { return lockBeforeSend(); });  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
@@ -639,8 +635,16 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
 }
 
-bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& material, QString* why) {
-    const std::string route = providerModel_.isEmpty() ? std::string("the AI") : providerModel_.toStdString();
+bool ComposerSessionService::mayHandOver(const QString& model, ai::sendrights::Material* material, QString* why) {
+    if (!doc_) return true;
+    const Composition& song = doc_->comp();
+    ws::WorkspaceService* svc = doc_->workspaceService();
+    *material = ai::sendrights::materialOf(&song, edit::canonicalEventHash(song), svc ? svc->info().id.str() : std::string());
+    return !material->imported() || ai::sendrights::rightsBook().covers(*material) || confirmSendRights(*material, model, why);
+}
+
+bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& material, const QString& model, QString* why) {
+    const std::string route = model.isEmpty() ? std::string("the AI") : model.toStdString();
     ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
     const std::string name = svc ? (svc->info().title.empty() ? svc->info().id.str() : svc->info().title) : std::string("the open song");
     const QString question = q(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
@@ -673,6 +677,7 @@ QString ComposerSessionService::toolCostNote() {
 }
 
 std::shared_ptr<ai::ModelProvider> ComposerSessionService::modelForRun() {
+    if (nextGrant_) return nextGrant_->provider;
     if (overrideProvider_ || !providerSupplier_) return overrideProvider_;
     nextAccess_ = providerSupplier_();  // grantProvider() takes it
     return nextAccess_->provider;
@@ -822,6 +827,11 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.budget.maxSteps = params_.maxSteps;
     cfg.budget.providerCallsPerSession = params_.providerCalls;
     cfg.roles = params_.roles;  // MG-614: empty = the default session
+    if (auto bad = orch::validateSessionConfig(cfg)) {  // MG-5022: before anything of the session changes
+        setStatus(tr("Cannot start: %1").arg(q(*bad)));
+        emit updated();
+        return false;
+    }
     if (params_.useProvider)
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
@@ -856,11 +866,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
-    if (auto bad = orch::validateSessionConfig(cfg)) {
-        setStatus(tr("Cannot start: %1").arg(q(*bad)));
-        emit updated();
-        return false;
-    }
     coordinator_.reset();
     state_ = std::move(created.state);
     engineNotice_ = q(gen::engineSwapNotice(swaps));  // MG-4278: from here the panel shows this session's song
@@ -1395,8 +1400,10 @@ void ComposerSessionService::finishRefresh() {
     switch (c.status()) {
         case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
         case orch::SessionStatus::Completed:  // MG-5022: every role was reached, so this run's changes replace the earlier ones
-            std::erase_if(runKept_, [this](const auto& k) { return carried_.count(k.id) > 0; });
-            carried_.clear();
+            if (provider_) {  // never by a run that asked no model
+                std::erase_if(runKept_, [this](const auto& k) { return carried_.count(k.id) > 0; });
+                carried_.clear();
+            }
             [[fallthrough]];
         case orch::SessionStatus::BudgetExhausted: {
             std::size_t waiting = static_cast<std::size_t>(keptWaiting());
@@ -1685,6 +1692,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     if (!scratch.ok()) return "orch.state: " + scratch.error.message;
     std::size_t storedNow = 0;
     for (const auto& p : answer) {
+        setAsideAnother(p);
         auto staged = scratch.state->stage(p.request);
         if (!staged.ok()) {
             notStored.push_back(p.id + " (" + staged.error.code + ")");
@@ -1699,6 +1707,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             it->second.baseToken == docBase_.toStdString())
             if (const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
                 stored.ok() && sameDraft(stored.value().envelope.score, result->project.score)) {  // MG-4749: stored before the interruption
+                it->second.status = "staged";  // MG-5022: given again, so a rejected one is open again
                 keepInRun(it->second);
                 addOfflineRole(runOffline_, p.role, p.limitText);
                 ++storedNow;
@@ -1743,6 +1752,19 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     }
     setStatus(status + QStringLiteral(")."));
     return std::nullopt;
+}
+
+// The ids count the changes in the order they come. After a request that differs from the recorded one, the same id can be another
+// role's change: then both stay.
+void ComposerSessionService::setAsideAnother(const orch::SessionProposal& p) {
+    const auto earlier = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == p.id; });
+    if (earlier == runKept_.end() || !carried_.count(p.id) || sameChange(*earlier, p)) return;
+    std::string id = p.id + "-earlier";
+    for (int n = 2; std::any_of(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == id; }); ++n)
+        id = p.id + "-earlier" + std::to_string(n);
+    carried_.erase(p.id);
+    carried_.insert(id);
+    earlier->id = id;
 }
 
 void ComposerSessionService::keepInRun(const ws::SessionProposalRecord& stored) {
@@ -1806,7 +1828,7 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     p.status = "applied";
     for (auto& other : runKept_)  // the other stored proposals were prepared against the replaced version
         if (&other != &p && (other.status == "staged" || other.status == "restaged")) other.status = "withdrawn";
-    // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
+    coordinator_->withdrawWaiting("made for the version before an approved change");  // MG-5022: also what a resumed run gave again
     setStatus(QString());
     const Status st = persist();
     setStatus(st.ok() ? tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id)
@@ -2002,8 +2024,12 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         i.reason = tr("the last AI run finished");
         return i;
     }
-    if (isRunning()) {
+    if (runGoing()) {
         i.reason = tr("a session is running");
+        return i;
+    }
+    if (std::count(resume_->params.roles.begin(), resume_->params.roles.end(), orch::kLeadComposerRole) > 0) {  // MG-5022: its brief isn't kept
+        i.reason = tr("the lead composer worked in this run, and such a run cannot be continued; its stored changes stay listed");
         return i;
     }
     if (auto* song = doc_->workspaceService()) {  // MG-4749: a run that the person cancelled is never offered again
@@ -2076,6 +2102,19 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
         return refuse(tr("Not resumed: this run was started by an older version of the studio, and the song holds no answer of %1. They may be "
                          "asked and paid for again. Nothing was sent.")
                           .arg(again.join(QStringLiteral(", "))));
+    // MG-5022: without its model the run would go on offline, end, and drop the paid changes. So the model is there before anything changes.
+    std::optional<ProviderGrant> grant;
+    if (resume_->params.useProvider) {
+        const auto keepAll = [&](const QString& notice) {
+            return refuse(tr("Not resumed. %1 The interrupted run and its changes are kept as they are. Nothing was sent.").arg(notice));
+        };
+        if (!provider) {
+            grant = grantProvider();
+            if (!grant->provider) return keepAll(grant->notice);
+        }
+        ai::sendrights::Material material;
+        if (QString why; !mayHandOver(grant ? grant->model : QString(), &material, &why)) return keepAll(tr("Offline: %1.").arg(why));
+    }
     auto* svc = doc_->workspaceService();
     for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend
         const LoopChoice choice = loopPrompter_(d);
@@ -2106,9 +2145,11 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     durableSession_ = ws::SessionId::parse(rec.session).value();
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
+    nextGrant_ = std::move(grant);
     resuming_ = true;
     const bool started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
+    nextGrant_.reset();
     overrideProvider_.reset();
     if (started) {
         setStatus(tr("Resuming run %1 from its saved records (%2)...").arg(q(rec.run), providerModeText()));

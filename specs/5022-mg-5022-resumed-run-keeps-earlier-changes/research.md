@@ -25,13 +25,20 @@ Read in the code of this branch; no outside source is needed.
 
 ## R4 Which change replaces which
 
-- **Decision**: by the short id.
-- **Rationale**: the ids are given in the order of the roles, and a role is reached only after the recorded answers of the roles before it are read
-  again.
-- **Alternatives considered**: role and summary; two changes of one role can have the same summary.
+- **Decision**: by the short id together with role and summary. An earlier change that only shares the id gets an id of its own ("s3-earlier").
+- **Rationale**: the ids count the changes in order. A request that differs from the recorded one is asked again, and its role may give more or
+  fewer changes, so the ids after it move.
+- **Alternatives considered**: the id alone (a paid change could vanish); role and summary alone (two changes of one role can share a summary).
 
 ## R5 When the run finishes
 
 - **Decision**: drop what was not replaced.
 - **Rationale**: every role was reached, so the run has given its complete result; older changes next to it would mislead. Their drafts stay in
   the song as branches.
+
+## R6 Resume without the run's model
+
+- **Finding** (outside reading of 2026-12-26): without consent the run started offline, had nowhere to record, marked the paid run as finished and
+  replaced its changes.
+- **Decision**: the consent and the question about an imported song come before anything of the session changes; without a model Resume refuses. A
+  run that asked no model never drops earlier changes.

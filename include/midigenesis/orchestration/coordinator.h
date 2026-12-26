@@ -245,6 +245,8 @@ public:
     // Re-stages stale session proposals not touched by changes since their base; withdraws the others. Returns the
     // number re-staged. Never approves.
     std::size_t refresh();
+    // MG-5022: withdraws every change that still waits, because a change from outside this run was approved.
+    void withdrawWaiting(const std::string& reason);
     // Adds a caller proposal (registered proposing role) that joins the next merge at the role's stage. MG-834: its
     // author is the person unless the caller names another.
     std::string submit(const std::string& role, ChangeRequest request, std::string summary = {},

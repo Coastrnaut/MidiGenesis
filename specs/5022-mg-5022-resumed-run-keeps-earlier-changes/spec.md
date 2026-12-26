@@ -28,8 +28,12 @@ are changes of this run, and offers no approve or reject for them. The approval 
 Decided by the author with the recommended answer; the owner was not asked.
 
 - Q: Does a change that was rejected before the resume come back? → A: It stays listed as rejected until the run gives it again.
-- Q: Can a resumed run wait for the decision on a plan? → A: No. Only a run from a brief has that step, and such a run can't be resumed.
-- Q: What happens to the rest when one change is approved? → A: It is withdrawn, as in a run without an interruption.
+- Q: Can a resumed run wait for the decision on a plan? → A: No. Only a run with the lead composer has that step: one from a brief,
+  or one from an approved AI plan with Lead composer ticked. Neither can be resumed, and Resume is not offered for them.
+- Q: What happens to the rest when one change is approved? → A: After an earlier change, every other undecided change is withdrawn. After a
+  change of the resumed run, the undecided earlier ones are withdrawn; its own others are handled as in a run without an interruption.
+- Q: What if the run's AI model can't be used at Resume? → A: Nothing starts and nothing changes. Going on offline would end the paid run and
+  put offline changes in the place of the paid ones.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,8 +50,22 @@ A person resumes an interrupted run, stops it early and wants to approve or reje
 1. **Given** a run with three stored changes was interrupted and resumed, **When** the person cancels after the first role, **Then** all three
    changes are listed, the status counts them, and no request was sent.
 2. **Given** scenario 1, **When** the person rejects one and approves another, **Then** the rejected one is marked rejected, the approved one is in
-   the song, and the rest is withdrawn because it was made for the version before.
+   the song, and the rest is withdrawn, also what the resumed run gave again, because it was made for the version before.
 3. **Given** scenario 1, **When** the studio is closed and opened again, **Then** the same three rows are listed and can be decided.
+
+### User Story 4 - Resume without the AI model changes nothing (Priority: P1)
+
+The person presses Resume and then Esc at the consent question, or is offline, or the key is gone.
+
+**Why this priority**: An offline run in its place would finish, and its changes would replace the paid ones for good.
+
+**Independent Test**: Press Resume, then Esc in the consent window; compare the rows and the song's record with those before.
+
+**Acceptance Scenarios**:
+
+1. **Given** an interrupted run that used an AI model, **When** the person presses Resume and gives no consent, **Then** no run starts, the rows and the
+   stored record are as before, Resume is still offered, the window says so, and nothing was sent.
+2. **Given** the same run and no model that can be reached, **When** the person presses Resume, **Then** the same holds.
 
 ### User Story 2 - The program stops during a resumed run (Priority: P1)
 
@@ -86,6 +104,9 @@ The person lets the resumed run go on to the end.
 - The run is resumed several times: each time what was not replaced stays.
 - A change that was never stored in the song isn't an earlier change in this sense; the window warns about it as today.
 - A new run (not a resume) replaces the list, as today.
+- A request differs from the recorded one, for instance after an update, so a role gives other changes and an id is used for another change:
+  both changes stay listed (FR-004).
+- The run had the lead composer: it can't go on, since its brief isn't kept. Resume isn't offered, and the reason says so.
 
 ## Requirements *(mandatory)*
 
@@ -96,13 +117,21 @@ The person lets the resumed run go on to the end.
 - **FR-002**: When a resumed run ends cancelled, failed or out of budget, the change list MUST show these changes, and each that was undecided
   MUST offer approve and reject.
 - **FR-003**: The same MUST hold after closing and opening the studio, and after the program ended during the run.
-- **FR-004**: A change that the resumed run gives again MUST take the place of the earlier one: one row for each change.
-- **FR-005**: When every role was reached, the list MUST hold only the changes of the resumed run.
-- **FR-006**: Approving one change MUST withdraw the undecided earlier ones, since they were made for the version before.
+- **FR-004**: A change that the resumed run gives again MUST take the place of the earlier one: one row for each change. A change with
+  the same short id but another role or summary is not the same change: both stay listed, each with its own id.
+- **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only the changes of the resumed run.
+- **FR-006**: Approving an earlier change MUST withdraw every other undecided change of the list, also those the resumed run gave again. Approving a
+  change of the resumed run MUST withdraw the undecided earlier ones; its own others are handled as in a run without an interruption.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
   this run stored.
 - **FR-008**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
-- **FR-009**: No new visible wording is added.
+- **FR-009**: Two new texts, for the owner: the refusal of FR-010 ("Not resumed. *reason* The interrupted run and its changes are kept as they are.
+  Nothing was sent.") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
+  stay listed").
+- **FR-010**: When an interrupted run used an AI model and no model can be used at Resume (consent not given, Offline, no key, an imported song that
+  the person doesn't confirm), the run MUST NOT start. The list, the stored changes and the offer to resume stay as they are, and nothing is sent.
+- **FR-011**: Resume MUST NOT be offered while a run goes on or waits for a decision, nor for a run with the lead composer. Nobody is asked about
+  such a run first.
 
 ### Key Entities
 
@@ -116,12 +145,16 @@ The person lets the resumed run go on to the end.
 - **SC-001**: In all tested early ends of a resumed run (cancelled, cancelled and reopened, closed during the run), 100% of the earlier changes are listed and can be decided.
 - **SC-002**: 0 requests are sent for changes that were already answered.
 - **SC-003**: A resumed run that finishes gives as many rows as a run without an interruption.
-- **SC-004**: The test fails when the earlier changes are left out of the record, and when a replaced change is added as a second row.
+- **SC-004**: The test fails when the earlier changes are left out of the record, when a replaced change is added as a second row, when
+  Resume goes on without its model, when only the earlier changes are withdrawn, when the id alone decides, and when a run with the lead
+  composer is offered.
 
 ## Assumptions
 
 - MG-4749 and MG-4319 are joined first: Resume is offered only for the same music, and a stored draft stands only for its own change.
 - The "session/" branches stay in the branch list as they are; naming them better there or adding them to the inbox is not part of this feature.
-- A run from a brief, the only one that waits for a decision on its plan, can't be resumed (MG-4749). So no resumed run waits.
-- One row for each change is told by the change's short id, which a resumed run gives in the same order: a role
-  is reached only when the roles before it were answered, and their recorded answers are read again (MG-4749).
+- A run with the lead composer is the only one that waits for a decision on its plan. It can't be resumed, so no resumed run waits. Its recorded
+  answers can't be used again; its stored changes stay listed.
+- The short id names the same change only while the earlier roles give the same changes again. After a changed request they may not, so role and
+  summary are compared too.
+- A request that differs from the recorded one is asked anew. Whether the person is asked before that is MG-4749's question.

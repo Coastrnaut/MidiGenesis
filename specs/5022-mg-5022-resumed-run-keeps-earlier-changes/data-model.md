@@ -13,6 +13,7 @@ No stored format changes.
 | resume | the earlier run's stored changes | all their ids |
 | answer gives a carried change again | replaced in place | id removed |
 | answer gives another change | added | unchanged |
-| run completed | carried ones removed | emptied |
+| answer has the id of another earlier change | that one gets an id of its own | the new id instead of the old |
+| run with a model completed | carried ones removed | emptied |
 | run cancelled, failed or out of budget | unchanged | unchanged |
 | a change is approved | undecided ones become withdrawn | unchanged |
