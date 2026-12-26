@@ -47,3 +47,7 @@ overlap [P] once T002 is done; T005..T007 are parts of one file and run in order
 
 MVP is US1 + US2 (the acceptance's check and its failure message); US3 adds the step-skipped proof the ledger plants.
 No splits.
+
+## Gate 4c review (2026-12-25)
+
+- T001 stays open: RESUME.md was never written (T010 notes none existed). A work-in-progress aid; only the lead can waive it.

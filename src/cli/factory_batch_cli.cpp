@@ -241,6 +241,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         l.arm = std::move(arm.value());
         auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
+        l.planVersion = mg::factory::poolPlanVersion(r.pool);  // MG-4574: a pool from before hashes as before
         l.cells = std::move(pool.value());
         if (io.dryRun && warned.insert(r.arm.generic_string()).second) warnContinuation(err, l.arm);
         return l;
@@ -280,7 +281,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
                                                  "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
@@ -478,7 +479,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 out << "\n";
                 if (!c["repeats_note"].asString().empty()) out << "  " << c["repeats_note"].asString() << "\n";  // MG-4369
             }
-            out << "run " << status["state"].asString("planned") << " " << status["code"].asString() << "\n";
+            out << "run " << status["state"].asString("planned") << " " << status["code"].asString();
+            // MG-4573 SC-003: a headroom refusal says the same line as the run did (the figure, the estimate, the limit, the cell)
+            if (status["code"].asString().rfind("factory.usage_headroom", 0) == 0 && !status["message"].asString().empty())
+                out << ": " << status["message"].asString();
+            out << "\n";
             if (status.contains("ignored_marks")) {  // MG-4188
                 for (const auto& m : status["ignored_marks"]["songs"].asArray())
                     out << "marks with no effect: " << m["song"].asString() << "  " << m["title"].asString() << "  " << m["remark"].asString() << "\n";
@@ -508,6 +513,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     fac::RunOptions ro;
     ro.runDir = run;
     ro.poolSchema = poolSchema;
+    ro.planVersion = mg::factory::poolPlanVersion(pathFromUtf8(opt["--pool"]));  // MG-4574: a pool from before hashes as before
     ro.dryRun = sub == "plan" || has("--dry-run");
     if (has("--jobs")) {
         auto j = number(opt["--jobs"]);
@@ -570,7 +576,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
-                                    Json(), ro.caps, false, false, ro.planDialect); !pin.ok())
+                                    Json(), ro.caps, false, false, ro.planDialect, ro.planVersion); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
@@ -610,8 +616,23 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     if (const int n = mg::factory::oldTempoTexts(doc.value()); n > 0)
                         out << "note: " << n << (n == 1 ? " brief" : " briefs") << " in 6/8, 9/8 or 12/8 " << (n == 1 ? "gives" : "give")
                             << " only the felt tempo; make or import the pool again for the text with the TEMPO number to write\n";
+        // MG-4574: each cell's planned command line hash beside its request hash, and cell 1's command line itself
+        std::map<int, std::string> argvSha;
+        JsonArray argv1;
+        if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
+            if (auto planned = Json::parse(text.value()); planned.ok())
+                for (const auto& row : planned.value()["cells"].asArray()) {
+                    argvSha[static_cast<int>(row["number"].asInt())] = row["argv_sha256"].asString("-");
+                    if (row.contains("argv") && argv1.empty()) argv1 = row["argv"].asArray();
+                }
         for (const auto& c : pool.value())
-            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
+            out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << " argv_sha256 "
+                << (argvSha.count(c.number) ? argvSha[c.number] : std::string("-")) << "  " << c.title << "\n";
+        if (!argv1.empty()) {
+            out << "cell " << pool.value().front().number << " command line (arguments after the program, between the lines):\n-----\n";
+            for (const auto& a : argv1) out << a.asString() << "\n";
+            out << "-----\n";
+        }
         if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request
             out << "cell " << pool.value().front().number << " system text (exact bytes, between the lines):\n-----\n" << r.cell1System
                 << "\n-----\n";

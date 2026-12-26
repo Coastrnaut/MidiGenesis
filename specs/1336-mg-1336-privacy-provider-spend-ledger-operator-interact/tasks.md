@@ -59,8 +59,8 @@ is never a task.
 
 - [X] T022 (2026-12-24: spend_reconcile_cli Passed, testA2) Implement `spendReconcileCommand()` (arguments, sealed-path refusal `spend_reconcile.forbidden_path` before any read, exit table 0/5/7/2/3, write only `--out`) in tools/evidence/spend_reconcile.cpp
 - [X] T023 (2026-12-24: spend_reconcile_cli Passed, testA2) [P] Write tests/evidence/spend_reconcile/cli.cmake (first line `cmake_minimum_required(VERSION 3.25)`): exit 0 on the reconciled fixture, 5 on a mismatch, 7 on a sealed path and an unregistered policy, byte-identical rerun, and the report holds none of the given input paths (FR-013); register `evidence.spend_reconcile_cli` in tests/evidence/CMakeLists.txt
-- [ ] T024 Add a reviewed entry for `mg_evidence_spend_reconcile_test` to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK")
-- [ ] T025 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command and the five schema literals (`tests/governance/interface_index/interface_index.cmake` MODE=write, then MODE=check prints "0 defects")
+- [x] T024 Add a reviewed entry for `mg_evidence_spend_reconcile_test` to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK") (gate 4c review 2026-12-25: tests/r6/end_user_paths/honesty-reasons.json:1637-1639 has the reviewed entry; governance.r6_test_honesty passed in gate 4c)
+- [x] T025 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command and the five schema literals (`tests/governance/interface_index/interface_index.cmake` MODE=write, then MODE=check prints "0 defects") (gate 4c review 2026-12-25: governance.interface_index passed in gate 4c, so the index matches the sources)
 - [X] T026 (2026-12-24: governance.cmake_script_policy Passed, testA2) Add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows; check `mg_repo_check cmake-script-policy` prints OK
 - [ ] T027 Run the targeted regex at the top of this file through the test token and record pass/fail per test in RESUME.md
 
@@ -84,3 +84,8 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
 
 - [ ] T028 Bring the refusal of an unregistered policy (exit 7, no report) and the sealed-path refusal of evidence.spend_reconcile_cli into the gate per FR-016 and FR-011 (partial)
 - [ ] T029 Bring the "no input path in the report" check into the gate per FR-013 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T001 and T027 stay open: no RESUME.md was written; the cap_0050 ac01-ac04 tests passed in gate 4c.
+- T028 and T029 stay open: the unregistered-policy refusal, the sealed-path refusal and the no-input-path check run only in the full-tier evidence.spend_reconcile_cli, not in the gate (converge.md money and privacy gaps). Checklist second look not done while these are open.

@@ -26,7 +26,7 @@
 ## User's way and coverage
 
 - [x] CHK009 (reader acac, 2026-12-23: right) Is the command-line description named as the user's way, with the line it prints? [Coverage, Spec §FR-004]
-- [ ] CHK010 (reader acac, 2026-12-23: wrong, US1 AS4 demanded a command-line line the plan may not deliver; AS4 repaired, awaits a new reading) Is the case "no built-in engine is rhythm-only" addressed for the command-line proof? [Gap, Plan §Design 4]
+- [X] CHK010 (reader acac, 2026-12-23: wrong, US1 AS4 demanded a command-line line the plan may not deliver; AS4 repaired, awaits a new reading) Is the case "no built-in engine is rhythm-only" addressed for the command-line proof? [Gap, Plan §Design 4] (gate 4c review 2026-12-25: met on second look: spec.md US1 AS4 and Clarifications and plan.md Design 4 cover the case where no built-in engine is rhythm-only)
 - [x] CHK011 (reader acac, 2026-12-23: right) Are multi-run or failing-run engines covered (a run that fails keeps "seed effect unknown")? [Edge Case, Spec §Clarifications]
 
 ## Assumptions

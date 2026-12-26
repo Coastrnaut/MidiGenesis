@@ -274,3 +274,7 @@ Approval: Owner in the research session, 2026-12-09 23:09 EST ('yes i approve th
    - *Numbering.* Items 67 to 73 are only in docs/lab/paper/deviations.md. This item is in both logs, as research asked.
    - *Approval.* Research rulings §229 (allowed), §235 and §237 (accepted), research/paper 8518991d6; lead record, append-only.
    - *Correction to "Numbering", 2026-12-12.* It was right on main when it was written. On the integration branch, items 67 to 69 are in this log too, so only items 70 to 73 are missing here.
+
+71. **2026-12-12, E44: correction to item 49.** Item 49 says 491 recorded calls. The run recorded 481 (attempts.jsonl, the recorded index and the manifest agree). 491 is the sequence number of the last call, which also counts ten check and analysis lines. The outcome is unchanged (research §187).
+   - *Approval.* Research rulings §187 (research/paper); lead record, append-only.
+   - *Copied, 2026-12-24.* Item 71 is copied here unchanged from docs/lab/paper/deviations.md (RP-423, research sweep R203). Items 67 and 69 were already in this log, equal to that file.

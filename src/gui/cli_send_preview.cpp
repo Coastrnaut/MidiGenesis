@@ -119,6 +119,9 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
         left += QLatin1Char(' ') + tr("Proof %1 sends left: %2.")
                                        .arg(QString::fromStdString(mg::ai::proofRunName(preview_.proofRun)))
                                        .arg(*preview_.callsLeft.proof);
+    else if (!preview_.proofRecordProblem.empty())  // MG-4775
+        left += QLatin1Char(' ') + tr("Proof %1 sends left: not known (%2).")
+                                       .arg(QString::fromStdString(mg::ai::proofRunName(preview_.proofRun)), QString::fromStdString(preview_.proofRecordProblem));
     calls_->setText(left);
     column->addWidget(calls_);
     status_ = new QLabel(this);

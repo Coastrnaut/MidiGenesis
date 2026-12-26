@@ -48,3 +48,7 @@ None: one test file.
 ## Implementation strategy
 
 MVP: the three modes in one program; product code only on a finding (T007).
+
+## Gate 4c review (2026-12-25)
+
+- T008 open: tests/r6/end_user_paths/honesty-reasons.json has no entry for regen_isolation_check. governance.r6_test_honesty passed in gate 4c without one, so a reader may judge the entry unneeded, but the task as written is not done.

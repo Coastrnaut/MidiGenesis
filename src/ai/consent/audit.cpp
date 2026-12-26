@@ -457,6 +457,12 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
 AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& r, const PrivacyPolicy& policy) {
     AuditTranscript t;
     t.request = redactedRequestText(req, policy);
+    // MG-4612: a denied answer keeps the request, stop reason and usage only; none of its words or tool calls are kept
+    if (r.isolationDenied) {
+        t.stopReason = stopReasonName(r.stopReason);
+        t.usage = r.usage;
+        return t;
+    }
     t.responseText = redactSurfaceText(r.text, policy);
     t.partText = redactSurfaceText(r.refusedText, policy);
     // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the text and

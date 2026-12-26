@@ -91,7 +91,15 @@ struct ProofBudgetRow {
     std::string projectId;
     std::int64_t callNumber = 0;
     std::int64_t startedAt = 0;
+    bool cutOff = false;  // MG-4775: a line whose writing was cut off: one used send in the total and in every proof's share
 };
+
+// MG-4775: the one rule for used proof sends (the guard, the preview, the booking and the proof D report).
+struct ProofUse {
+    int share = 0;  // sends counted for this proof
+    int total = 0;  // all sends
+};
+ProofUse proofUse(const std::vector<ProofBudgetRow>& rows, ProofRun run);
 
 struct SendFacts {
     CliConsentRecord consent;
@@ -103,6 +111,7 @@ struct SendFacts {
     std::optional<UsageReading> reading;
     std::optional<std::int64_t> lastSendStartedAt;
     std::optional<std::vector<ProofBudgetRow>> proofRows;  // nullopt: the record is missing or unreadable
+    std::string proofRecordProblem;             // MG-4775: then what is wrong and what the person can do
     std::int64_t personalCallsStarted = 0;
     std::int64_t now = 0;
     bool sessionStopped = false;                // set by an earlier weekly stop
@@ -117,6 +126,8 @@ struct GuardDecision {
     int proofSendsUsed = 0;    // rows of the chosen proof run
     int proofTotalUsed = 0;    // all rows
 };
+// MG-4775: cli.proof.budget_spent when the proof's share or the total is used up, else nothing.
+std::optional<GuardDecision> proofSpentRefusal(const std::vector<ProofBudgetRow>& rows, ProofRun run);
 
 // The contract's table order: consent.required, cli.api_key_source, cli.flag_forbidden, cli.request_too_large,
 // cli.proof.budget_unknown, cli.proof.budget_spent, cli.calls.cap, cli.usage.extra_usage (MG-3929, before the

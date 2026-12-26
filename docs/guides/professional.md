@@ -143,7 +143,7 @@ never change the song. The command line equivalents are `midigenesis strategies`
 
 ## Versions and branches
 
-In a song workspace every change is a version, and nothing is ever deleted from the history.
+In a song workspace every change is a version. Only **Tools > Storage and cleanup...** removes anything from the history, and only the assistant candidates you choose there.
 
 - **Edit > Undo** (<kbd>Ctrl+Z</kbd>) and **Edit > Redo** (<kbd>Ctrl+Y</kbd>) move through versions and keep working
   after you close and reopen the song.
@@ -161,7 +161,7 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
   branch, instrument, section, decision and time. Searching never changes anything.
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
-  removes exactly those. Versions are not removed.
+  removes exactly those. It removes each chosen candidate's version, its draft branch and the stored content only that candidate used. Your own versions are never removed. Neither is a candidate that something still uses: a named version, a checkpoint, the newest version, a decision, or a version that other work, another branch or another version with the same content builds on.
 
 Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
 is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
@@ -1034,7 +1034,7 @@ Tested by `test_harmony_lane_panel`, `test_motif_lane_panel`, `test_energy_curve
 
 ### Versions and branches
 
-These workflows need a song workspace: every change is a version, and nothing is ever deleted from the history.
+These workflows need a song workspace. In a song workspace every change is a version. Only **Tools > Storage and cleanup...** removes anything from the history, and only the assistant candidates you choose there.
 
 #### Undo across sessions
 
@@ -1114,7 +1114,7 @@ Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_ex
 #### Keep history storage in bounds
 
 **Tools > Storage and cleanup...** sets a storage budget and a warning level, previews which stored candidates would
-be removed and removes exactly the previewed ones, nothing else. Versions are not removed.
+be removed and removes exactly the previewed ones, nothing else. It removes each chosen candidate's version, its draft branch and the stored content only that candidate used. Your own versions are never removed. Neither is a candidate that something still uses: a named version, a checkpoint, the newest version, a decision, or a version that other work, another branch or another version with the same content builds on.
 
 A draft that was merged only in part is kept. The list names the changes that only this draft holds, by track and bar, and
 removing it asks a second question first, because those changes are lost for good.

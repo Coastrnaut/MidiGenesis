@@ -179,6 +179,15 @@ Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run,
     p.sha256 = sha256Hex(p.text);
     p.bytes = p.text.size();
     p.cost = costText(run, p.bytes, kMaxSends);
+    // MG-1365 FR-003: the sentence is read locally first; the interpreter text above is unchanged. A sentence the local
+    // reading cannot take (no profile, two genres) gives share 0, not a refusal.
+    PreparedSend::LocalShare share;
+    share.totalFields = static_cast<int>(br::briefFields().size());
+    share.sentenceChars = sentence.size();
+    if (auto local = br::localBrief(sentence); local.ok()) share.explicitFields = static_cast<int>(local.value().explicitFields.size());
+    if (share.totalFields > 0)
+        share.share = static_cast<double>(static_cast<long long>(1000.0 * share.explicitFields / share.totalFields + 0.5)) / 1000.0;
+    p.localShare = share;
     return p;
 }
 
@@ -189,6 +198,23 @@ Result<br::Brief> sendBrief(ws::WorkspaceService& service, Run& run, const Prepa
     const auto a = send.text.find("SENTENCE\n"), e = send.text.find("\nEND SENTENCE\n");
     if (a == std::string::npos || e == std::string::npos || e < a + 9) return R::fail("proof_e.step", "this is not a brief send");
     const std::string sentence = send.text.substr(a + 9, e - a - 9);
+    if (!send.localShare) return R::fail("proof_e.no_local_read", "the sentence was not read locally before this send; prepare it again (nothing was sent)");
+    // MG-1365 FR-003: one log line of the local reading beside the run's send records, before the send (counts only).
+    if (auto st = ai::personal::checkSend(send.personal, run.personalKept); !st.ok()) return st.error();
+    if (auto st = refuseBefore(service, run, send.step.c_str()); !st.ok()) return st.error();
+    if (backend != run.backend || sha256Hex(send.text) != send.sha256) return sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes).error();
+    {
+        auto bid = branchIdOf(service, run.branch);
+        if (!bid.ok()) return bid.error();
+        Json line = Json::object();
+        line["schema"] = Json(kLocalShareSchema);
+        line["run"] = Json(run.id);
+        line["explicit_fields"] = Json(send.localShare->explicitFields);
+        line["total_fields"] = Json(send.localShare->totalFields);
+        line["sentence_chars"] = Json(static_cast<std::int64_t>(send.localShare->sentenceChars));
+        line["share"] = Json(send.localShare->share);
+        if (auto st = appendEvent(service, bid.value(), kLocalShareEvent, line, false); !st.ok()) return st.error();
+    }
     auto reply = sendOnce(service, run, send, backend, transport, br::kMaxReplyBytes);
     if (!reply.ok()) {
         endRun(service, run);

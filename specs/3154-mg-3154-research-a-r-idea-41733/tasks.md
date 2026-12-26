@@ -54,3 +54,8 @@ Story 1, then story 2, then story 3.
 - [ ] T010 Register a test that runs the `runner` case of r6_runner_harness (tests/r6/runner/runner_harness.cpp:237, MG-3154 check at :312) per FR-002 (missing)
 - [ ] T011 Bring the kept-songs checks of evidence.r7_run_entry (run_harness.cpp:452) into the gate, or a gate-scoped test of their own, per FR-002, FR-003 and SC-002 (partial)
 - [ ] T012 Check the runner's arm, unit, seed and model columns in a gate test, for a song with and without a model, per FR-004 and SC-003 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T009 open: test_real_validation_connect passed in gate 4c, but the r6_runner_harness and r7_run_harness tests (evidence.r7_run_entry) are not in the gate's product run.
+- T010-T012 open: no registered runner case, the kept-songs checks are outside the gate, and the column check is not a gate test.

@@ -27,7 +27,7 @@
 
 - [x] All functional requirements have clear acceptance criteria -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): FR-002 US1, FR-003 US2 and US3, FR-004 US2/1, FR-005 US3/2, FR-006 US3/1, FR-007 US1/4 and US3/3, FR-008 US2/3.
 - [x] User scenarios cover primary flows -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): Window, commands, assistant, the rest (spec.md:41-118).
-- [ ] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): four of five tests passed in gate 1; backlog.mg_4292.ws_album_export (US2 AC4) not in the log, so 1 of the 22 paths of SC-001 has no run
+- [x] Feature meets measurable outcomes defined in Success Criteria -> undecidable, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): four of five tests passed in gate 1; backlog.mg_4292.ws_album_export (US2 AC4) not in the log, so 1 of the 22 paths of SC-001 has no run (gate 4c review 2026-12-25: second look: met, backlog.mg_4292.ws_album_export (US2 AC4) now passed in gate 4c with cli.mg4292.muted_part, core.mg4292.muted_part_studio, mcp.mg4292.muted_part and the mg4195 tests)
 - [x] No implementation details leak into specification -> right, reader SS (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-ss-verdicts.tsv): As the first box.
 
 ## Notes

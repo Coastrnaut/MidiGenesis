@@ -15,9 +15,9 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader acac, 2026-12-23: right)
 - [x] Requirements are testable and unambiguous (reader acac, 2026-12-23: right)
-- [ ] Success criteria are measurable
+- [x] Success criteria are measurable (gate 4c review 2026-12-25: outside reader: met, SC-001..SC-004 are counts (notes per job, 3 of 3 spellings, 10 pins, 2 of 2 faults))
 - [x] Success criteria are technology-agnostic (no implementation details) (reader acac, 2026-12-23: right)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined (gate 4c review 2026-12-25: outside reader: met, US1..US4 each have Given/When/Then scenarios (US4 at spec.md:95))
 - [x] Edge cases are identified (reader acac, 2026-12-23: right)
 - [x] Scope is clearly bounded (reader acac, 2026-12-23: right)
 - [x] Dependencies and assumptions identified (reader acac, 2026-12-23: right)
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (reader acac, 2026-12-23: right)
 - [x] User scenarios cover primary flows (reader acac, 2026-12-23: right)
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (gate 4c review 2026-12-25: outside reader: met, cli.campaign_seed (parts v1_note, v2_refuse, same_bytes, v2_resume, both, v1_resume with their plants) and core.r7_campaign_identity passed in gate 4c)
 - [x] No implementation details leak into specification (reader acac, 2026-12-23: right)
 
 ## Notes

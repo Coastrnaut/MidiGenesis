@@ -111,3 +111,7 @@ MVP = Phases 1-4 (the gate saving with the planted proof). US3 and US4 follow in
 - [ ] T020 Reconcile the default subject list (13 in tests/cmake/MidiGenesisParamTests.cmake:70) with FR-007/SC-004 (17) through an amendment naming the removed and added subjects per FR-007 (contradicts)
 - [ ] T021 Add a self-test case where a subject ran in this invocation and failed, asserting the "cannot judge" message per FR-006 (missing)
 - [ ] T022 Record the per-test root naming (test-temp/lNN instead of test-temp/<subject name>) and the AUDIT-02380 DISPOSITION in an amendment per FR-001, FR-008 (contradicts)
+
+## Gate 4c review (2026-12-25)
+
+- T017-T022 stay open: governance.temp_leak tests are not in the gate's product scope, the subject list and root naming contradict FR-007/FR-001 pending amendments, the FR-006 self-test case is missing; T018 needs two later gate manifests. Checklist second look not done while these tasks are open.

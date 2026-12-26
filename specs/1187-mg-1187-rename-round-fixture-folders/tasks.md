@@ -57,3 +57,14 @@ T010 and T011 touch different files and can run together; T013 can be written wh
 ## Implementation strategy
 
 MVP is US1 plus US2 (one gate covers both): the moves without the r6 pointer would leave the area's allow-list incomplete.
+
+## Phase 7: Convergence
+
+- [ ] T016 Move the r7, r8/mg1074, round5 and round-named sibling fixtures to their purpose names with git mv and repoint every live reader (tests/fixtures/r7 and the rest are still in place), per FR-002, FR-003, FR-011, SC-001 (missing)
+- [ ] T017 Capture evidence/ctest-before/after and hashes-before/after in the spec folder and show 0 changed names and 0 changed blob hashes, per FR-005, FR-006, FR-012, SC-002, SC-003 (missing)
+- [ ] T018 Append one MG-1187 row per moved folder and file to docs/lab/history-words/engineering-path-map.tsv, per FR-007, SC-004 (missing)
+- [ ] T019 Write tests/fixtures/README.md and the r6 allow-list row, and record mg_ledger registration-unchanged and the 0-row inventory, per FR-008, FR-009, SC-005 (missing)
+
+## Gate 4c review (2026-12-25)
+
+- T001-T015 stay open: not implemented (tests/fixtures/r7 etc. still in place); converge (2026-12-25) appended T016-T019.

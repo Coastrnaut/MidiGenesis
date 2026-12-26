@@ -878,7 +878,7 @@ RejectedTurnRecord rejectedTurnOf(int turn, const std::vector<PlanReason>& reaso
 Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const std::string& attempt, int turn,
                                   const std::string& digest, const std::string& briefHash, const PlanProviderLabel& who, bool continuation = false,
                                   bool defaultsMarked = false, const ai::StructuredRequest* request = nullptr,
-                                  const RejectedTurnRecord* rejected = nullptr) {
+                                  const RejectedTurnRecord* rejected = nullptr, const std::string& retryOf = {}) {
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -900,6 +900,10 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
         p["grammarDecoding"] = ai::grammarRecordToJson(g);
     }
     if (continuation) p["kind"] = Json("continuation");  // MG-1128 (absent on first and repair requests)
+    if (!retryOf.empty()) {  // MG-1316: the person's retry of a rate-limited attempt (absent on every other request)
+        p["kind"] = Json("retry");
+        p["retryOf"] = Json(clip(retryOf, 128));
+    }
     if (defaultsMarked) p["defaultsMarked"] = Json(true);  // MG-1965 (absent when the request carried no marks)
     if (rejected) {
         Json r = Json::object();
@@ -938,6 +942,40 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     if (auto no = ai::privateWords(ask.request)) return *no;  // before the request is recorded
     ask.digest = llmPlanRequestDigest(ask.request);
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request);
+    if (!id.ok()) return id.error();
+    ask.attempt = id.value();
+    ask.digests.push_back(ask.digest);
+    return ask;
+}
+
+Result<PlanAsk> SongSessionPlanner::retryRateLimited(std::string_view failedAttempt, const PlanDraft& base, const PlanProviderLabel& who,
+                                                     int maxTokens) {
+    auto h = history();
+    if (!h.ok()) return h.error();
+    if (h.value().empty() || h.value().back().attempt != failedAttempt)
+        return fail("orch.llmplan.not_rate_limited", "only the newest plan attempt can be retried; nothing was sent");
+    const PlanAttemptView failed = h.value().back();
+    if (failed.status != LlmPlanStatus::ProviderFailed || failed.failureKind != ai::failureKindName(ai::FailureKind::RateLimited))
+        return fail("orch.llmplan.not_rate_limited", "the newest plan attempt did not end rate limited; nothing was sent");
+    if (who.provider != failed.provenance.provider || who.model != failed.provenance.model)
+        return fail("orch.llmplan.retry_provider", "the rate-limited request went to " + failed.provenance.provider + " (" +
+                                                       failed.provenance.model + "); the current connection is " + who.provider + " (" + who.model +
+                                                       "); nothing was sent");
+    const ai::SongContent content = ai::SongContent::askedIn(song_->privateMarksSource());
+    if (auto no = ai::privateRefusal(content)) return *no;
+    PlanAsk ask;
+    ask.base = base;
+    ask.briefHash = failed.provenance.briefHash;
+    ask.who = who;
+    ask.options = options_;
+    ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
+    ask.request.content = content;
+    if (auto no = ai::privateWords(ask.request)) return *no;
+    ask.digest = llmPlanRequestDigest(ask.request);
+    if (failed.provenance.requestDigests.empty() || ask.digest != failed.provenance.requestDigests.front())
+        return fail("orch.llmplan.retry_changed", "the plan request would differ from the rate-limited one; nothing was sent");
+    auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request,
+                            nullptr, failed.attempt);
     if (!id.ok()) return id.error();
     ask.attempt = id.value();
     ask.digests.push_back(ask.digest);
@@ -1361,6 +1399,7 @@ Result<std::vector<PlanAttemptView>> SongSessionPlanner::history() {
                 v.provenance.briefHash = p["briefHash"].asString();
             }
             v.provenance.requestDigests.push_back(p["requestDigest"].asString());
+            if (p["kind"].asString() == "retry") v.retryOf = p["retryOf"].asString();  // MG-1316
             // MG-1980: the rejected turn this repair request answers (old events carry none).
             if (p["rejected"].isObject()) {
                 const Json& rj = p["rejected"];

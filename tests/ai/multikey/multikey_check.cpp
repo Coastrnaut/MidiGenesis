@@ -427,6 +427,20 @@ int hardStop(const fs::path& dir) {
     CHECK(ai::keyRingHardStopReached("2027-01-01T00:00:00.000Z"));
     for (const char* bad : {"", "garbage", "2026-12-07 10:00:00", "2026-12-07T10:00:00", "2026-12-07T10:00:00.Z", "2026-12-07T1a:00:00.000Z"})
         CHECK(ai::keyRingHardStopReached(bad));  // fails closed
+    // MG-4535: what the keys window says the ring governs: empty, a past stop, a coming stop (the panel's clock seam).
+    {
+        const auto empty = ai::keyRingGovernanceFacts(ai::KeyRingLedger{}, "2026-12-24T12:00:00.000Z");
+        CHECK(empty.empty && empty.stopped && empty.stopText == ai::kKeyRingHardStopText);
+        auto two = ring({{"k1", 0}, {"k2", 0}});
+        const auto past = ai::keyRingGovernanceFacts(two, "2026-12-24T12:00:00.000Z");
+        CHECK(!past.empty && past.stopped);
+        const auto coming = ai::keyRingGovernanceFacts(two, "2026-12-01T12:00:00.000Z");
+        CHECK(!coming.empty && !coming.stopped && coming.stopText == "2026-12-12 23:59 EST");
+        const auto later = ai::keyRingGovernanceFacts(two, "2026-12-24T12:00:00.000Z", "2027-01-01T05:00:00.000Z", "2027-01-01 00:00 EST");
+        CHECK(!later.stopped && later.stopText == "2027-01-01 00:00 EST");
+        for (auto& k : two.keys) k.removed = true;
+        CHECK(ai::keyRingGovernanceFacts(two, "2026-12-01T12:00:00.000Z").empty);  // only removed keys: nothing is governed
+    }
     // Just before: a real (non-mock) dispatch goes ahead.
     {
         Rig rig(dir, "before", ring({{"k1", 0}}));

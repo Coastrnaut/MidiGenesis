@@ -224,6 +224,7 @@ bool FactoryAskView::stop() {
 
 void FactoryAskView::runStep() {
     fac::RunOptions ro;
+    ro.planVersion = fac::kPlanVersionArgv;  // MG-4574: the Ask view plans its own new pool (a planned folder keeps its version)
     ro.runDir = run_;
     ro.programSha256 = thisProgramSha256();  // MG-4369: a consent of another program no longer covers the batch
     ro.attended = true;
@@ -439,6 +440,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
+        f.usageHold = [route]() { return route->storedUsageHold(); };  // MG-4462: the Ask view sends through Claude Code too
         return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: the version, the effort and the flags
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {

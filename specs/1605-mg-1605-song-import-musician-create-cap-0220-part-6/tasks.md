@@ -31,7 +31,7 @@ uncommitted; reverted before any commit.
 
 ## Phase 5: Polish
 
-- [ ] T008 Report to the lead: regex, coverage table, swing result, and that the product diff is empty (SC-003); the lead writes the ledger note
+- [X] T008 Report to the lead: regex, coverage table, swing result, and that the product diff is empty (SC-003); the lead writes the ledger note (gate 4c review 2026-12-25: reported to the lead in the gate-4 tail records report of 2026-12-25: regex ^backlog\.cap_0220\.ac03_import_sections_and_chord_map$ passed in gate 4c test-product.log, coverage table in converge.md, swing result in quickstart.md Result, and no commit for MG-1605 touches src/, tests/ or CMake files (SC-003))
 
 ## Dependencies
 

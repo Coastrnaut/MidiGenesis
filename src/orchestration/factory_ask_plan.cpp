@@ -39,7 +39,8 @@ Result<AskPlan> planAsk(const ai::BatchRequest& request, const ai::factory::Arm&
     const std::string cellsText = cellList.dump() + "\n";
     plan.poolSha256 = sha256Hex(cellsText);
     // Plan into the new, empty folder first (MG-3656 refuses a folder holding other files), then keep the request beside it.
-    auto pin = ai::factory::planRun(arm, plan.cells, plan.poolSha256, runDir, plan.releaseStep ? plan.pilot : 0, "dev", ai::factory::kCellsSchema);
+    auto pin = ai::factory::planRun(arm, plan.cells, plan.poolSha256, runDir, plan.releaseStep ? plan.pilot : 0, "dev", ai::factory::kCellsSchema,
+                                     "", "", Json(), Json(), false, false, "", ai::factory::kPlanVersionArgv);  // MG-4574: a new pool
     if (!pin.ok()) return R(pin.error());
     plan.planSha256 = ai::factory::planSha256(pin.value());
     const Json ask(JsonObject{{"schema", Json("mg.factory.ask/1")}, {"sentence", Json(request.sentence)}, {"count", Json(request.count)},

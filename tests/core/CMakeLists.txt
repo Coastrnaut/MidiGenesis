@@ -1269,6 +1269,26 @@ add_test(NAME core.r6_simrepr_deterministic COMMAND mg_core_tests simrepr_determ
 set_tests_properties(core.r6_simrepr_invariance PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_invariance_check: OK")
 set_tests_properties(core.r6_simrepr_containment PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_containment_check: OK")
 set_tests_properties(core.r6_simrepr_deterministic PROPERTIES PASS_REGULAR_EXPRESSION "simrepr_deterministic_check: OK")
+
+# MG-2701 (backlog.r8_428): identical candidates grouped, near duplicates dropped from a ranked shortlist, similar
+# section pairs (ac04 flag-rate table and ac07 per-representation goldens not built yet).
+mg_test_program(mg_core_tests mg2701_near_dup_check ${_simrepr_dir}/mg2701_near_dup_check.cpp)
+target_link_libraries(mg2701_near_dup_check PRIVATE mg_core)
+mg_apply_flags(mg2701_near_dup_check)
+foreach(_mg2701_case ac01 ac02 ac03 ac05 ac06)
+    add_test(NAME backlog.r8_428.${_mg2701_case} COMMAND mg_core_tests mg2701_near_dup_check ${_mg2701_case})
+    set_tests_properties(backlog.r8_428.${_mg2701_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2701 ${_mg2701_case}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2416 (backlog.r8_143): where a change between two versions lands (changed bars and notes, one metric per bar,
+# ranked passages, regions, finding statuses) and the opt-in motif search limits.
+mg_test_program(mg_core_tests mg2416_change_localization_check core_standalone/mg2416_change_localization_check.cpp)
+target_link_libraries(mg2416_change_localization_check PRIVATE mg_core)
+mg_apply_flags(mg2416_change_localization_check)
+foreach(_mg2416_case ac01 ac02 ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case})
+    set_tests_properties(backlog.r8_143.${_mg2416_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2416_change_localization_check ${_mg2416_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-695: album checks on the realised tracks: palette and harmonic signature, the arc baseline of a chosen
 # order profile against every (or 10,000 seeded) shuffled orders, and the cross-track duplication screen on the MG-743
 # interval representation. Fixtures: the frozen plan item 004 songs and hand-built readings; every preset incl. core-only.
@@ -2528,6 +2548,12 @@ add_test(NAME core.budget_journal_faults COMMAND mg_budget_journal_check --self 
 # from that journal path; the lock waits are 30 s (default) and a 5 s live holder against a 200 ms wait.
 set_tests_properties(core.budget_journal_faults PROPERTIES PASS_REGULAR_EXPRESSION "budget_journal_check: OK"
                      TIMEOUT 900)
+# MG-4774: two programs never lose a line in a shared log. Starts copies of itself; its own work folder, 0 sends.
+mg_test_program(mg_core_tests shared_log_check core_standalone/shared_log_check.cpp)
+target_link_libraries(shared_log_check PRIVATE mg_core)
+mg_apply_flags(shared_log_check)
+add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/shared_log")
+set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 mg_test_program(mg_core_tests api_verb_route_check ai/budget/api_verb_route_check.cpp)
@@ -2676,6 +2702,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-4573 core.factory_usage_estimate: the per-song usage estimate of a run folder and the headroom refusal (Qt-free).
+mg_test_program(mg_core_tests factory_usage_estimate_check core_standalone/factory_usage_estimate_check.cpp)
+target_link_libraries(factory_usage_estimate_check PRIVATE mg_core)
+mg_apply_flags(factory_usage_estimate_check)
+add_test(NAME core.factory_usage_estimate COMMAND mg_core_tests factory_usage_estimate_check)
+set_tests_properties(core.factory_usage_estimate PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_estimate_check: OK" TIMEOUT 120)
 # MG-3910: --wait-for-reset over a planted route, readings and clock (no program, no model, no connection).
 mg_test_program(mg_core_tests factory_reset_wait_check core_standalone/factory_reset_wait_check.cpp)
 target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
@@ -2836,6 +2868,14 @@ target_link_libraries(proof_e_flow_check PRIVATE mg_core)
 mg_apply_flags(proof_e_flow_check)
 add_test(NAME core.proof_e_flow COMMAND mg_core_tests proof_e_flow_check "${MG_FIXTURE_DIR}/proof_e")
 set_tests_properties(core.proof_e_flow PROPERTIES PASS_REGULAR_EXPRESSION "proof_e_flow_check: OK" TIMEOUT 300)
+# MG-1365 FR-003 (CAP-0079 AC-2): the sentence is read locally first; one mg.local_share/1 line (counts only) before the
+# brief send; a brief send without it is refused. Scripted transport only.
+mg_test_program(mg_core_tests local_share_check core_standalone/local_share_check.cpp)
+target_link_libraries(local_share_check PRIVATE mg_core)
+mg_apply_flags(local_share_check)
+add_test(NAME backlog.cap_0079.ac02_process_free_text_locally_before_clo COMMAND mg_core_tests local_share_check)
+set_tests_properties(backlog.cap_0079.ac02_process_free_text_locally_before_clo PROPERTIES PASS_REGULAR_EXPRESSION "local_share_check: OK"
+    TIMEOUT 300)
 
 # MG-3653: the song factory brief, pool and pool check (Qt-free): derivation, determinism, refusals and one planted
 # fault per check code. Synthetic data only.

@@ -192,6 +192,14 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
     return c;
 }
 
+std::optional<LocationRisk> locationRisk(std::string_view path) {
+    for (const auto& comp : components(path))
+        if (syncFolderName(comp)) return LocationRisk{LocationRiskKind::SyncFolder, comp, "composer.location.sync_folder"};
+    const bool unc = path.size() >= 2 && (path[0] == '\\' || path[0] == '/') && (path[1] == '\\' || path[1] == '/');
+    if (unc) return LocationRisk{LocationRiskKind::NetworkShare, {}, "composer.location.network_share"};
+    return std::nullopt;
+}
+
 std::vector<ProviderOption> providerOptions(const ai::ProviderProfileRegistry& reg) {
     std::vector<ProviderOption> out;
     const auto& off = ai::offlineProviderProfile();

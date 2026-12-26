@@ -58,3 +58,8 @@ records no tool calls and still finds `redactSurfaceText(` and no `std::regex` i
 - [ ] T014 Give the person a product control (studio setting or CLI flag) that sets ProviderOptions::auditTranscript, with consent, so the redacted transcript path is reachable, per FR-001/FR-002/FR-003 (missing)
 - [ ] T015 Add a registered gate test that turns the transcript on through that product entry point and finds no planted value in the saved audit, per SC-001/SC-002 (missing)
 - [ ] T016 Run the planted patch of T013 and keep its log, per T013 (partial)
+
+## Gate 4c review (2026-12-25)
+
+- T013, T016 open: planted-4171-names-not-checked.patch exists in spec-handover but no red log of it is saved.
+- T014, T015 open: no studio setting or CLI flag sets auditTranscript, and no gate test goes through one.

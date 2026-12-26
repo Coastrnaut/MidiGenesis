@@ -353,7 +353,8 @@ void resets(const fs::path& root) {
         Rig r(root, "cap", 6);
         std::atomic<bool> waited{false};
         r.figures = [&](int) -> std::optional<UsageReading> {
-            if (r.attempts() < 2 || waited) return r.reading(20);
+            // MG-4573: 99% before the limit, so one song uses about 1 point and the songs after the reset (20%) fit
+            if (r.attempts() < 2 || waited) return r.reading(waited ? 20 : 99);
             if (r.events().find("reset_wait") != std::string::npos) waited = true;  // the first poll is still at the limit
             return r.reading(100);
         };

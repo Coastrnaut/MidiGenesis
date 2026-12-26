@@ -10,7 +10,7 @@
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -36,6 +36,11 @@ void ApiRouteVerbTransport::setProject(const std::string& projectId, const QStri
     (void)projectDir;  // the route keeps its records in its own data folder, per project
     std::lock_guard<std::mutex> l(m_);
     projectId_ = projectId;
+}
+
+void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
+    std::lock_guard<std::mutex> l(m_);
+    songTitle_ = title;
 }
 
 std::string ApiRouteVerbTransport::projectId() const {
@@ -132,6 +137,14 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (!route_->stopped()) {  // MG-4776
+        std::string title;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            title = songTitle_;
+        }
+        ai::apiroute::noteSongTitle(route_->options().folder, project, title);
+    }
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.
         const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(project);
@@ -168,7 +181,9 @@ void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     const std::filesystem::path dir = route_->options().folder / "projects" / ai::apiroute::projectKey(projectId());
     std::error_code ec;
     std::filesystem::create_directories(dir, ec);
-    (void)platform::appendDurable(dir / "outcomes.jsonl", j.dump() + "\n");
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(dir / "outcomes.jsonl", j.dump(), wait);  // MG-4774
 }
 
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
