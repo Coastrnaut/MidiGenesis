@@ -246,7 +246,8 @@ The run goes on, and the model turns out not to be usable.
   address changes.
 - "Go on" after the person's decision on a change is the same run in the same window with the same connection, and asks nothing.
 - A role is still done offline when the person's own limits for one run (steps, requests, output) leave it no request, as in a first run. That a resumed run
-  should stop there too is MG-5145's question.
+  should stop there too is MG-5145's question. MG-4765 joins first. MG-5145 joins after it and replaces this rule and the last sentence of FR-016: it asks the person
+  about the part instead of making it offline or refusing the Resume.
   A first run that reaches a usage limit still finishes offline, as before.
 - What the question about a lost answer ("Answer lost") says belongs to MG-4864; its default button is set here (FR-017).
 - It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.
