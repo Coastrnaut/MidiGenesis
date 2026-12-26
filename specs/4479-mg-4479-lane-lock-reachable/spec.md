@@ -115,7 +115,7 @@ the name is refused with both ids and that `id:32` locks only 32.
   "name it as id:<n>". A name that no track has MUST change nothing and exit 5. Both refusals use `studio.validation.lock` with the lane rules'
   sentence followed by "; nothing was written".
 - **FR-004**: A lock or unlock by reference MUST go through the lane lock of MG-3583, so the lock follows the track's stable
-  id through edits, reordering, save and reopen; MG-4418's "wire or remove" note for MG-3583 MUST record "wired by MG-4479".
+  id through edits, reordering, save and reopen; the lead records in MG-4418's ledger notes that MG-3583's lane lock is wired by MG-4479 (this feature writes no ledger).
 - **FR-005**: Locking a locked track and unlocking an unlocked one MUST still be refused as "already locked" / "already
   unlocked", by name as by id; unlocking from the command line MUST still need `--allow-lock-override`.
 - **FR-006**: The length limit of `--track` MUST rise from 32 to 256 characters, so that a track name fits.
