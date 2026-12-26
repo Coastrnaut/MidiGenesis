@@ -592,7 +592,7 @@ private slots:
             const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. Requests may be missing here. "
                                                    "Check your Claude account before you send anything again.");
             std::filesystem::create_directories(projects / ar::projectKey("damaged-song"));
-            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", R"({"at":1798180800000,"call":80,"event":"op)");
+            appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", "{\"at\":1798180800000,\"call\":80,\"event\":\"op");  // a plain string: moc misreads a raw string with an unbalanced brace
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
             QCOMPARE(w.showOpenApiCalls("damaged-song"), std::size_t(0));
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  Line 1") + damaged);
