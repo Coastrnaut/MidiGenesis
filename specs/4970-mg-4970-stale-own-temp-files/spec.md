@@ -24,7 +24,7 @@ another program reading the folder (a DAW, a test that counts files) sees it.
 - Q: Which files may be removed? → A: Only names `.<that target's name>.<digits>-<digits>.tmp` in the target's folder,
   plain files, whose process id is not running and is not this program's own; nothing else (reversible lead decision).
 - Q: What if a process id is in use again by another program? → A: Then it counts as running and the file is left: a file
-  is never removed on a guess.
+  is never removed on a guess. Likewise a process the program may not inspect (another user's) counts as running.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,5 +76,7 @@ file is gone and the target holds the new bytes.
 
 ## Assumptions
 
-- The process liveness check that already exists for recorded processes (start time of a live process) is used.
+- "Not running" is decided by a check that says so only when the system reports that no process has that id (the existing
+  start-time reading also returns nothing for a process it may not read, so it cannot decide this; plan R1). On a system
+  with no such check nothing is removed.
 - Saves in very large folders pay one folder listing; a folder of 10,000 entries is assumed fine (to be measured in plan).
