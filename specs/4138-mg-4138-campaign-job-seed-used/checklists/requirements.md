@@ -6,10 +6,10 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (reader acac, 2026-12-23: right)
+- [ ] No implementation details (languages, frameworks, APIs) (reader acac, 2026-12-23: right)
 - [x] Focused on user value and business needs (reader acac, 2026-12-23: right)
 - [x] Written for non-technical stakeholders (reader acac, 2026-12-23: right)
-- [x] All mandatory sections completed (reader acac, 2026-12-23: right)
+- [ ] All mandatory sections completed (reader acac, 2026-12-23: right)
 
 ## Requirement Completeness
 
@@ -27,8 +27,8 @@
 - [x] All functional requirements have clear acceptance criteria (reader acac, 2026-12-23: right)
 - [x] User scenarios cover primary flows (reader acac, 2026-12-23: right)
 - [x] Feature meets measurable outcomes defined in Success Criteria (gate 4c review 2026-12-25: outside reader: met, cli.campaign_seed (parts v1_note, v2_refuse, same_bytes, v2_resume, both, v1_resume with their plants) and core.r7_campaign_identity passed in gate 4c)
-- [x] No implementation details leak into specification (reader acac, 2026-12-23: right)
+- [ ] No implementation details leak into specification (reader acac, 2026-12-23: right)
 
 ## Notes
 
-- Boxes stay open for a reader (lead rule, 2026-12-22).
+- Each box carries the reader who judged it. On 2026-12-25 the requirements review of gate 6 reopened three (code places in the Input and Assumptions, now in plan.md; User Stories 3 and 4 had no "Why this priority" and US3 no narrative, now written) for a new reader.
