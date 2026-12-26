@@ -2336,6 +2336,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg4749.${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
+    add_test(NAME backlog.mg5022.earlier_changes_stay COMMAND mg_studio_tests test_run_controls_stop_sends resumedRunKeepsEarlierChanges)
+    set_tests_properties(backlog.mg5022.earlier_changes_stay PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
     endif()

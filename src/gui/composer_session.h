@@ -363,6 +363,10 @@ private:
     std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
+    // MG-5022: the entries of runKept_ (by id) that come from before a resume and that the resumed run has not replaced yet.
+    std::set<std::string> carried_;
+    void keepInRun(const ws::SessionProposalRecord& stored);  // into runKept_, in the place of the change it replaces
+    int keptWaiting() const;                                  // the changes that only runKept_ lists, after such a resume
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up

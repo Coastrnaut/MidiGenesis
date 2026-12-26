@@ -155,6 +155,7 @@ struct Studio {
     std::shared_ptr<CountingMock> mock;
     bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
+    const char* plan = kPlan;
     bool lessWork = false;  // the person switched harmony and bass off in the plan
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
@@ -212,7 +213,7 @@ struct Studio {
         if (!allRoles) p.roles = orch::aiSongSessionRoles();
         if (sid && tools && !paid) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
-        return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
+        return run()->startFromPlanText(QString::fromUtf8(plan), p, through ? through : mock);
     }
     bool holding() const { return QTest::qWaitFor([&] { return mock->held.load(); }, 60000); }
     // Every role's tool loop is recorded on the same task of the session.
@@ -356,6 +357,8 @@ private slots:
     void versionFromBeforeTheRestart_data();
     void versionFromBeforeTheRestart();
     void songOpenedOverAnOlderVersion();
+    void resumedRunKeepsEarlierChanges_data();
+    void resumedRunKeepsEarlierChanges();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1573,6 +1576,132 @@ void TestRunControlsStopSends::unreadableLocksStopTheNextRequest() {
         qInfo("%d request(s): %s", s.mock->requests.load(), qPrintable(s.run()->statusText()));
         QCOMPARE(s.mock->requests.load() > 1, readable);
     }
+}
+
+void TestRunControlsStopSends::resumedRunKeepsEarlierChanges_data() {
+    QTest::addColumn<bool>("cancelled");
+    QTest::addColumn<bool>("openedAgain");
+    QTest::newRow("Cancel run") << true << false;
+    QTest::newRow("Cancel run, then the studio is opened again") << true << true;
+    QTest::newRow("the studio closes during the resumed run") << false << true;
+}
+
+// MG-5022: a run stored the changes of several roles and was interrupted. The resumed run ends after its first role. The other
+// changes are still listed, each can be approved or rejected, and nothing is sent.
+void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
+    QFETCH(bool, cancelled);
+    QFETCH(bool, openedAgain);
+    const char* plan =
+        "MGL 1\nCOMPOSITION \"Resume fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+        "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+        "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
+    int whole = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        s.paid = true;
+        s.plan = plan;
+        const auto sid = s.newSession();
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
+        ENDS(s);
+        whole = s.mock->requests.load();
+    }
+    const auto waiting = [](const Studio& s) {
+        QStringList ids;
+        for (const auto& r : s.run()->proposalRows())
+            if (r.approvable) ids << r.id;
+        return ids;
+    };
+    const auto inTheSong = [](const Studio& s) {  // what a reopened studio would list
+        QStringList ids;
+        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        const auto rec = text ? ws::parseSessionRecord(text->toStdString()) : Result<ws::SessionRecord>::fail("none", "no record");
+        if (rec.ok())
+            for (const auto& p : rec.value().proposals)
+                if (p.status == "staged" && p.candidateRevision) ids << QString::fromStdString(p.id);
+        return ids;
+    };
+    const auto rejectOneApproveOne = [&waiting](const Studio& s) {
+        const auto rowOf = [&s](const QString& id) {
+            const auto rows = s.run()->proposalRows();
+            return static_cast<int>(std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id == id; }) - rows.begin());
+        };
+        const QStringList ids = waiting(s);
+        const Composition song = s.w->document()->comp();
+        QVERIFY2(s.run()->rejectRow(rowOf(ids[1])), qPrintable(s.run()->statusText()));
+        QCOMPARE(waiting(s).size(), ids.size() - 1);
+        QVERIFY2(s.run()->approveRow(rowOf(ids[2])), qPrintable(s.run()->statusText()));
+        QVERIFY(toJson(s.w->document()->comp()).dump() != toJson(song).dump());
+        QVERIFY(waiting(s).isEmpty());  // the others were made for the version before
+    };
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    {
+        Studio s(d);
+        s.paid = true;
+        s.plan = plan;
+        sid = s.newSession();
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(whole), sid) && s.holding());  // the last request
+        button(s.controls(), "sessionPause")->click();
+        s.mock->released = true;
+        QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
+        QVERIFY2(s.run()->isRunning(), "the run ended instead of waiting");
+        button(s.controls(), "sessionSaveClose")->click();
+        QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
+    }
+    QStringList before;
+    std::atomic<bool> atSecond{false}, goOn{false};
+    {
+        Studio s(d);
+        s.paid = true;
+        before = waiting(s);
+        QVERIFY2(before.size() >= 3, qPrintable(before.join(QLatin1Char(' '))));
+        std::string second;  // the role of the first change that the first role didn't make
+        for (const auto& r : s.run()->proposalRows())
+            if (second.empty() && r.role != s.run()->proposalRows().front().role) second = r.role.toStdString();
+        QVERIFY(!second.empty());
+        // The resumed run waits before that role: its thread asks here for the place of the role's answer.
+        s.run()->setDurableLoopTaskResolver([&, second](ws::WorkspaceStore& store, std::string_view role) {
+            if (role == second) {
+                atSecond = true;
+                for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            return orch::sessionRoleTask(*sid)(store, role);
+        });
+        const auto release = qScopeGuard([&] { goOn = true; });
+        SessionControlsBar* bar = s.controls();
+        QVERIFY(bar);
+        s.mock = std::make_shared<CountingMock>();
+        s.mock->paid = true;
+        QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(atSecond.load(), 60000);
+        QCOMPARE(inTheSong(s), before);  // so a program that stops now loses none
+        if (cancelled) {
+            (void)pressCancel(bar);
+            goOn = true;
+            ENDS(s);
+            QVERIFY(!s.run()->resumeInfo().available);
+        } else {
+            Presser stop(QStringLiteral("Stop"));
+            auto later = std::async(std::launch::async, [&goOn] {  // the closing window has stopped the run by then
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+                goOn = true;
+            });
+            s.w->close();
+            QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 30000);
+        }
+        QCOMPARE(s.mock->requests.load(), 0);
+        if (!openedAgain) {
+            QCOMPARE(waiting(s), before);
+            QVERIFY2(s.run()->statusText().contains(QStringLiteral("%1 change(s) await your approval").arg(before.size())), qPrintable(s.run()->statusText()));
+            QCOMPARE(inTheSong(s), before);
+            rejectOneApproveOne(s);
+            return;
+        }
+    }
+    Studio s(d);
+    QCOMPARE(waiting(s), before);
+    rejectOneApproveOne(s);
 }
 
 MG_QTEST_MAIN(test_run_controls_stop_sends, TestRunControlsStopSends)

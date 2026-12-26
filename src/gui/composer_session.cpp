@@ -842,7 +842,13 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
             return keepAnswerFromRun(role, base, answer);
         };
-    runKept_.clear();
+    // MG-5022: the stored changes of the interrupted run, from the song or, in the same window, from the session itself.
+    std::vector<ws::SessionProposalRecord> earlier;
+    if (resuming_) earlier = restored_ ? restored_->proposals : buildRecord().proposals;
+    std::erase_if(earlier, [](const auto& p) { return !p.candidateRevision; });
+    runKept_ = earlier;
+    carried_.clear();
+    for (const auto& p : earlier) carried_.insert(p.id);
     runOffline_.clear();
     notKept_.clear();
     modelChanges_.clear();  // MG-4558: set again below, once the run's roles are known
@@ -863,10 +869,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     followsSong_ = true;                  // MG-4044: until another song is shown
     bringsOwnSong_ = origin_ == QStringLiteral("brief");
     saved_.clear();
-    if (resuming_ && restored_) {  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
-        for (const auto& p : restored_->proposals)
-            if (p.candidateRevision && p.baseToken == docBase_.toStdString()) saved_[p.id] = p;
-    }
+    for (const auto& p : earlier)  // MG-611 follow-up: candidates stored before the interruption are reused, not saved twice
+        if (p.baseToken == docBase_.toStdString()) saved_[p.id] = p;
     restored_.reset();
     // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
     followRecord();
@@ -1216,6 +1220,8 @@ bool ComposerSessionService::approveRow(int row) {
         aiText = q(shell::aiChangeAppliedText(
             shell::aiChangeFacts(docBaseScore_, doc_->comp(), aiRole, byWhom, token.ok() ? token.value().sequence : 0)));
     }
+    for (std::size_t i : keptOnly())  // MG-5022: prepared against the replaced version, as in decideKept()
+        if (runKept_[i].status == "staged" || runKept_[i].status == "restaged") runKept_[i].status = "withdrawn";
     docBase_ = doc_->revisionToken();
     docBaseScore_ = doc_->comp();
     if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();  // MG-4399
@@ -1387,15 +1393,18 @@ void ComposerSessionService::finishRefresh() {
     const auto& c = *coordinator_;
     switch (c.status()) {
         case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
-        case orch::SessionStatus::Completed:
+        case orch::SessionStatus::Completed:  // MG-5022: every role was reached, so this run's changes replace the earlier ones
+            std::erase_if(runKept_, [this](const auto& k) { return carried_.count(k.id) > 0; });
+            carried_.clear();
+            [[fallthrough]];
         case orch::SessionStatus::BudgetExhausted: {
-            std::size_t waiting = 0;
+            std::size_t waiting = static_cast<std::size_t>(keptWaiting());
             for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
             setStatus(tr("Session %1 (%2): %3 change(s) await your approval.").arg(q(orch::sessionStatusName(c.status())), providerMode_).arg(waiting));
             break;
         }
         case orch::SessionStatus::Cancelled: {
-            int waiting = 0;  // MG-4399: what arrived before the stop
+            int waiting = keptWaiting();  // MG-4399: what arrived before the stop
             for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
             QString cause;
             // MG-4749: the stored status ended the run
@@ -1594,7 +1603,8 @@ int ComposerSessionService::waitingUnstored() const {
     int n = 0;
     for (const auto& p : coordinator_->proposals()) n += awaiting(p.status) && !p.pendingId.empty() && (!recordSaved_ || !saved_.count(p.id)) ? 1 : 0;
     if (!recordSaved_)
-        for (std::size_t i : keptOnly()) n += runKept_[i].status == "staged" || runKept_[i].status == "restaged" ? 1 : 0;
+        for (std::size_t i : keptOnly())  // MG-5022: the song's older record still lists the carried ones
+            n += !carried_.count(runKept_[i].id) && (runKept_[i].status == "staged" || runKept_[i].status == "restaged") ? 1 : 0;
     return n;
 }
 
@@ -1688,7 +1698,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             it->second.baseToken == docBase_.toStdString())
             if (const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
                 stored.ok() && sameDraft(stored.value().envelope.score, result->project.score)) {  // MG-4749: stored before the interruption
-                runKept_.push_back(it->second);
+                keepInRun(it->second);
                 addOfflineRole(runOffline_, p.role, p.limitText);
                 ++storedNow;
                 continue;
@@ -1716,13 +1726,13 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         pr.offlineByLimit = !p.limitText.empty();  // MG-4735: known also when the program ends during the run
         addOfflineRole(runOffline_, p.role, p.limitText);
         saved_[p.id] = pr;
-        runKept_.push_back(pr);
+        keepInRun(pr);
         ++storedNow;
     }
     if (auto st = persistRunning(); !st.ok()) return st.error().code + ": " + st.error().message;
     notKept_.clear();
     arrivedUnsaved_ -= static_cast<int>(answer.size());
-    QString status = tr("Running (%1): %n proposal(s) stored so far (%2 answered last", nullptr, static_cast<int>(runKept_.size()))
+    QString status = tr("Running (%1): %n proposal(s) stored so far (%2 answered last", nullptr, static_cast<int>(runKept_.size() - carried_.size()))
                          .arg(providerMode_, q(role));
     status += tr(", %n stored from this answer", nullptr, static_cast<int>(storedNow));
     if (!notStored.empty()) {
@@ -1734,13 +1744,29 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     return std::nullopt;
 }
 
+void ComposerSessionService::keepInRun(const ws::SessionProposalRecord& stored) {
+    const auto same = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == stored.id; });
+    if (carried_.erase(stored.id) && same != runKept_.end()) *same = stored;
+    else runKept_.push_back(stored);
+}
+
+int ComposerSessionService::keptWaiting() const {
+    int n = 0;
+    if (!carried_.empty())
+        for (std::size_t i : keptOnly()) n += runKept_[i].status == "staged" || runKept_[i].status == "restaged" ? 1 : 0;
+    return n;
+}
+
 std::vector<std::size_t> ComposerSessionService::keptOnly() const {
     std::vector<std::size_t> out;
     if (!coordinator_ || isRunning()) return out;
     const auto& listed = coordinator_->proposals();
-    for (std::size_t i = 0; i < runKept_.size(); ++i)
+    const bool goesOn = coordinator_->status() == orch::SessionStatus::AwaitingApproval;  // the run waits only for the plan's decision
+    for (std::size_t i = 0; i < runKept_.size(); ++i) {
+        if (goesOn && carried_.count(runKept_[i].id)) continue;  // MG-5022: the run may still replace it
         if (std::none_of(listed.begin(), listed.end(), [&](const orch::SessionProposal& p) { return p.id == runKept_[i].id; }))
             out.push_back(i);
+    }
     return out;
 }
 
