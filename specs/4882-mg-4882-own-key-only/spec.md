@@ -66,7 +66,7 @@ The person runs the free check before a paid run (`--preflight yes`), or lists t
 - The entry is from before the check value (MG-4683): the program can't tell, and the run goes on as before.
 - No key, or no usable key, lies under the name: the answers from before stay.
 - The ring's own key was stored again: the run goes on.
-- The run uses made-up keys (practice run): there is no store to compare with, and nothing real is sent.
+- The run uses made-up keys (practice run) and names no test vault: there is no store to compare with, and nothing real is sent.
 
 ## Requirements *(mandatory)*
 
@@ -93,14 +93,13 @@ The person runs the free check before a paid run (`--preflight yes`), or lists t
 - **SC-001**: 0 requests go out with a key that differs from the check value of the entry that pays (entries that have one, FR-006).
 - **SC-002**: After a refusal, the ring's list is unchanged: 0 reserved, 0 records, the same key in use.
 - **SC-003**: The refusal and the free check show 0 characters of a key.
-- **SC-004**: Each of the three checks (before the reservation, at the send, in the free check) has a planted fault that turns a test red.
+- **SC-004**: Each of the four checks (before the reservation, at the send, in the free check, in the model list) has a planted fault that turns a test red.
 
 ## What this feature does not do
 
 - It can't tell for entries made before MG-4683. They get no check value later, because the key under the name could already be another's.
 - It names the other key only by its name. Whose it is can't be known: rings don't know each other.
 - When the key is replaced between check and send, the reason shown is that no key is available, not that it is another's.
-- The refusal in the model list has no test: that path reads the real key store, and a practice run has nothing to compare.
 - The studio's window does not send over a ring; it uses one key of its own. The connection by ring name (MG-1329) has no caller in the program and
   no ring's list to compare with.
 

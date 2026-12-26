@@ -78,6 +78,7 @@ private slots:
     void connectHonoursPinnedModel();
     void connectBlockedWithoutKeyFile();
     void connectUsesKeyRing();
+    void connectRefusesAnotherRingsKey();
     void connectWithoutUsableRingKeyRecordsTheReason();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
@@ -272,6 +273,39 @@ void TestRealValidationConnect::connectUsesKeyRing() {
                   "--local", "no", "--mock", "yes", "--now-utc", kMockNowUtc}),
              2);
     QVERIFY(!QFileInfo::exists(QDir(path("connect-ring-both")).filePath("result.json")));
+}
+
+// MG-4882: the model list with a key read from a planted practice vault: this ring's own key works, another key under the
+// same label is refused before any request. In memory only; the network part is the mock model list.
+void TestRealValidationConnect::connectRefusesAnotherRingsKey() {
+    const std::string own = "sk-ant-mock-c82-" + std::string(28, '7'), other = "sk-ant-mock-c82-" + std::string(28, '8');
+    const QString ledger = ringLedger("ring-connect-own", 200'000'000, 0);
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    l.value().keys[0].mark = ai::makeKeyMark(own);
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), l.value()).ok());
+    const QString prefix = QStringLiteral("MidiGenesis/test/c82-connect/ring/"), target = prefix + QStringLiteral("k1");
+    const auto store = mgrv::testing::practiceCredentialStore();
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });
+    const auto connect = [&](const std::string& key, const QString& name) {
+        if (!store->write(target, QString::fromStdString(key)).ok()) return std::pair<int, Json>{-1, Json()};
+        const int code = run({"connect", "--out", path(name), "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock",
+                              "yes", "--vault-prefix", prefix, "--now-utc", kMockNowUtc});
+        return std::pair<int, Json>{code, readJson(QDir(path(name)).filePath("result.json"))};
+    };
+    const auto good = connect(own, "connect-own-key");
+    QCOMPARE(good.first, 0);
+    QCOMPARE(good.second["claude"]["connected"].asBool(), true);
+    const auto bad = connect(other, "connect-other-key");
+    QVERIFY(bad.first != 0);
+    QCOMPARE(QString::fromStdString(bad.second["claude"]["error_code"].asString()), QString("keyring.other_key"));
+    QCOMPARE(bad.second["claude"]["requests"].asInt(), std::int64_t(0));
+    QCOMPARE(bad.second["claude"]["connected"].asBool(false), false);
+    QVERIFY(!bad.second.contains("key"));
+    // The option names a test vault only, and only for a practice run.
+    QCOMPARE(run({"connect", "--out", path("connect-bad-vault"), "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock",
+                  "yes", "--vault-prefix", "MidiGenesis/keyring/", "--now-utc", kMockNowUtc}),
+             2);
 }
 
 void TestRealValidationConnect::aisongClaudeMockEndToEnd() {
