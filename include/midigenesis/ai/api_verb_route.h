@@ -127,6 +127,7 @@ struct OpenCallsRead {
     std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     std::string missingRecord;              // MG-4776: the path of calls.jsonl when it is gone although the budget journal shows requests
     bool missingRecordCostUnreadable = false;  // RECHECK c 3: ... or the budget journal is damaged or can't be read
+    bool missingRecordEmpty = false;  // ruling 451: calls.jsonl is there but empty, and the budget journal is damaged or can't be read
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
     // T065 (RECHECK c 6): requests the song's budget journal holds as reserved, dispatched or uncertain that no open line of
     // calls.jsonl names (an older copy of the record, a damaged open line, a stop between reservation and open line).
@@ -144,7 +145,8 @@ std::string damagedLinesText(const std::vector<std::size_t>& lines);
 std::string newerLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the missing record and what the person can do. Empty for an empty path.
 // RECHECK c 3: costUnreadable when the cost record is damaged or can't be read (earlier requests can't be checked).
-std::string missingRecordText(const std::string& file, bool costUnreadable = false);
+// Ruling 451: recordEmpty when calls.jsonl is there but empty beside a damaged or unreadable cost record.
+std::string missingRecordText(const std::string& file, bool costUnreadable = false, bool recordEmpty = false);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, the newest; each group lists newest first and ends "and N older ones".
 std::string reopenNoticeText(const OpenCallsRead& read);

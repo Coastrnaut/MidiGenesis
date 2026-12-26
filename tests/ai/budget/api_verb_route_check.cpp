@@ -716,6 +716,28 @@ void damagedRecordCase() {
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
             EXPECT(no.failureText.find("if it can't be read, put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again") != std::string::npos);
         }
+        // Ruling 451 (MG-4776 FR-016): the record is emptied, not removed, and the cost record has a cut line: an empty file
+        // alone doesn't let the song send; the notice and the refusal say the cost record must be put back.
+        {
+            const fs::path d = start("record_empty_cut_line");
+            p->script = {okReply("a"), okReply("b")};
+            auto r = make(p, options(d));
+            EXPECT(r->grantConsent(kProject).ok() && r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+            const std::size_t sent = p->seen.size();
+            const fs::path journal = d / "projects" / projectKey(kProject) / "budget-journal.jsonl";
+            std::ofstream(file(d), std::ios::binary | std::ios::trunc).flush();
+            const std::string all = readAll(journal);
+            const std::size_t at = all.find("\n");
+            std::ofstream(journal, std::ios::binary | std::ios::trunc) << all.substr(0, at == std::string::npos ? all.size() / 2 : at + 1 + (all.size() - at - 1) / 2);
+            const OpenCallsRead er = openCallsOf(d, kProject);
+            std::printf("empty record, cut line: %s\n", reopenNoticeText(er).c_str());
+            EXPECT(er.missingRecordEmpty && er.missingRecordCostUnreadable);
+            EXPECT(reopenNoticeText(er).find("This song's record of Claude API requests is empty, and the record of its costs is damaged or can't be read") != std::string::npos);
+            const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
+            EXPECT(no.failureText.find("Once it can be read, the studio can send again.") != std::string::npos &&
+                   no.failureText.find("make an empty one") == std::string::npos);
+        }
         // A first send: the record is there before the reservation is made.
         const fs::path d = start("record_before_reservation");
         auto o = options(d);
