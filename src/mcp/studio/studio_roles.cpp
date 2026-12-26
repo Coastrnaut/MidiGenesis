@@ -23,6 +23,8 @@
 #include "studio_proposal_records.h"
 #include "studio_provider.h"
 
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/ceiling_verdict.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/role.h"
@@ -169,6 +171,31 @@ public:
 private:
     ai::ModelProvider& inner_;
 };
+
+// MG-4822: MG-1363's check of the call limit. `atProvider` was counted below every other layer. A last request that was refused on
+// this computer never left, so it is taken off the run's own count (the loop's own refusals, "tool.", end it without a request).
+Json callLimitBlock(ai::ToolLoopResult loop, const ai::ToolLoopOptions& opts, std::int64_t atProvider, int reserved) {
+    if (!loop.ok && loop.providerCalls > 0 && loop.failure.code.rfind("tool.", 0) != 0 && ai::failedBeforeSending(loop.failure)) --loop.providerCalls;
+    const ai::CeilingVerdict v = ai::verifyCeiling(loop, opts, static_cast<int>(atProvider), reserved);
+    Json out = Json::object();
+    out["ok"] = v.pass;
+    out["limit"] = Json(static_cast<std::int64_t>(opts.maxIterations));
+    out["at_provider"] = Json(static_cast<std::int64_t>(v.transportCalls));
+    out["counted"] = Json(static_cast<std::int64_t>(v.loopCalls));
+    out["reserved"] = Json(static_cast<std::int64_t>(v.reservedRequests));
+    Json reasons = Json::array();
+    for (const auto& r : v.reasons) reasons.push(Json(r));
+    out["reasons"] = reasons;
+    return out;
+}
+
+std::string callLimitWarning(const Json& check) {
+    std::string codes;
+    for (const auto& r : check["reasons"].asArray()) codes += (codes.empty() ? "" : ", ") + r.asString();
+    const auto n = [&check](const char* key) { return std::to_string(check[key].asInt()); };
+    return "the call-limit check failed (" + codes + "): " + n("at_provider") + " requests reached the provider, the run counted " + n("counted") + ", " +
+           n("reserved") + " were reserved, the limit is " + n("limit") + " plus one final request";
+}
 
 double usdOf(std::int64_t micros) { return static_cast<double>(micros) / 1e6; }
 
@@ -403,7 +430,7 @@ R cmdRoleRun(Invocation& inv) {
     if (session.empty()) {
         if (!inv.params["prices"].isNull())  // MG-1319
             inv.warnings.push_back("--prices changed nothing: without --session no provider call of this run is reserved or charged");
-        loop = ai::runToolLoop(*provider.provider, req, tools.value(), opts);  // one loop, never re-run
+        loop = ai::runToolLoop(counted, req, tools.value(), opts);  // one loop, never re-run
     } else {
         AttemptCollector collected(charged);
         loop = ai::runToolLoop(collected, req, tools.value(), opts);  // one loop, never re-run
@@ -465,6 +492,19 @@ R cmdRoleRun(Invocation& inv) {
         line["outcome"] = kFinal[static_cast<int>(loop.finalTurn)];
         line["reason"] = loop.finalTurnReason;
         *inv.err << line.dump() << "\n";
+    }
+
+    // MG-4822: shown only; the outcome, the proposals and the exit code do not depend on it, and nothing is sent.
+    const int reserved = session.empty() ? opts.maxIterations + 1 : static_cast<int>(attempts.size());
+    const Json callLimit = callLimitBlock(loop, opts, counted.sends, reserved);
+    out["call_limit"] = callLimit;
+    if (!callLimit["ok"].asBool()) {
+        inv.warnings.push_back(callLimitWarning(callLimit));
+        if (inv.params["events"].asBool(false) && inv.err) {
+            Json line = callLimit;
+            line["event"] = "call_limit";
+            *inv.err << line.dump() << "\n";
+        }
     }
 
     Json proposals = Json::array();
@@ -592,6 +632,9 @@ void addRoleCommands(Registry& r) {
             "read": {"type": "object", "required": ["branch", "revision"], "properties": {"branch": {"type": "string"}, "revision": {"type": "string"}}},
             "draft_note": {"type": "string"},
             "content_scope": {"type": "string", "enum": ["literal_notes", "statistics_only"]},
+            "call_limit": {"type": "object", "description": "not in a dry run: requests counted at the provider against the run's own count, the reserved requests and the limit (max turns plus one final request without tools); reasons holds a code for each mismatch, and a failed check changes nothing else",
+            "required": ["ok", "limit", "at_provider", "counted", "reserved", "reasons"], "properties": {"ok": {"type": "boolean"}, "limit": {"type": "integer"},
+            "at_provider": {"type": "integer"}, "counted": {"type": "integer"}, "reserved": {"type": "integer"}, "reasons": {"type": "array", "items": {"type": "string"}}}},
             "price": {"type": "object", "description": "dry run only: what the first provider call would reserve (cost_usd is null when unknown) and whether the session's or the role's budget admits it; session, limits, used, dimension, budget and reason are null when they do not apply",
             "required": ["input_tokens", "output_tokens", "estimate_label", "admission", "worst_case"], "properties": {"input_tokens": {"type": "integer"},
             "output_tokens": {"type": "integer"}, "estimate_label": {"type": "string"},

@@ -10,6 +10,11 @@
 //               accepting journal records the dispatch before the send
 //   resume      journal holding dispatch N+1 without an answer: 0 sends, stops with the journal's uncertain code; a
 //               journal holding answer N+1: replayed, 0 sends
+//   ceiling     MG-1363 (backlog.cap_0077.ac01_ceiling_verdict): the loop runs under the budget layer, with a call
+//               counter at the transport below every provider layer. Authorized final turn: limit + 1 calls by the
+//               counter, a text-only answer, within the role's reservation (MG-678 precheck); not authorized: limit
+//               calls and the declared stop; a tool asked on the final turn: invalid, no tool runs; a plan over the
+//               role's share: refused, 0 calls. The verdict names a hidden call and a reservation too small.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -18,6 +23,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/ceiling_verdict.h"
 #include "midigenesis/ai/toolloop.h"
 
 namespace {
@@ -283,6 +290,160 @@ void resumeCase() {
     expect(r2.ok && r2.finalTurn == FinalTurn::Answered && r2.text == "{\"answer\":\"saved final\"}", "replayed final answer accepted");
 }
 
+// MG-1363: counts every request that reaches the transport, below every provider layer.
+class CountingTransport : public ModelProvider {
+public:
+    explicit CountingTransport(ModelProvider& inner) : inner_(inner) {}
+    int calls = 0;
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return true; }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override {}
+    StructuredResponse send(const StructuredRequest& r) override {
+        ++calls;
+        return inner_.send(r);
+    }
+
+private:
+    ModelProvider& inner_;
+};
+
+// The role's reservation for a plan of `calls` requests under a request limit of `limit` (one role): the share, or -1
+// when the precheck refuses the plan.
+int reservedRequests(int calls, int limit) {
+    BudgetLimits l;
+    l.maxRequests = limit;
+    const std::vector<StructuredRequest> plan(static_cast<std::size_t>(calls), baseRequest());
+    auto pc = precheckPlanBudget(plan, 1, l, BudgetTotals{}, PriceTable{}, "mock-model");
+    if (!pc.ok() || !planPrecheckGate(pc.value()).ok()) return -1;
+    for (const auto& line : pc.value().lines)
+        if (line.dimension == BudgetDimension::Requests) return static_cast<int>(line.share);
+    return -1;
+}
+
+struct CeilingRun {
+    ToolLoopResult result;
+    int transport = 0;
+};
+// PF-1 (plant): a layer under the loop that really sends every answered request a second time.
+class DoublingLayer : public ModelProvider {
+public:
+    explicit DoublingLayer(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    void cancel() override {}
+    StructuredResponse send(const StructuredRequest& r) override {
+        const auto first = inner_.send(r);
+        if (first.ok) (void)inner_.send(r);
+        return first;
+    }
+
+private:
+    ModelProvider& inner_;
+};
+// `requests` 0: the budget covers the whole run.
+CeilingRun runAtCeiling(ScriptProvider& script, int limit, bool authorized, bool doubled = false, int requests = 0) {
+    CountingTransport counter(script);
+    DoublingLayer twice(counter);
+    BudgetLimits l;
+    l.maxRequests = requests > 0 ? requests : limit + (authorized ? 1 : 0);
+    BudgetedProvider budgeted(doubled ? static_cast<ModelProvider&>(twice) : counter, l, PriceTable{});
+    CeilingRun out;
+    out.result = runToolLoop(budgeted, baseRequest(), tools(), opts(limit, authorized));
+    out.transport = counter.calls;
+    return out;
+}
+
+bool hasReason(const CeilingVerdict& v, const std::string& code) {
+    for (const auto& r : v.reasons)
+        if (r == code) return true;
+    return false;
+}
+
+void ceilingCase() {
+    const int limit = 3;
+    // 1. Authorized final turn: limit + 1 calls at the transport, a text-only answer, within the reservation.
+    {
+        ScriptProvider p;
+        p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+        const auto run = runAtCeiling(p, limit, true);
+        const int reserved = reservedRequests(limit + 1, limit + 1);
+        expect(reserved == limit + 1, "ceiling: the role's reservation covers limit + 1 requests");
+        expect(run.transport == limit + 1, "ceiling authorized: transport count limit + 1 (got " + std::to_string(run.transport) + ")");
+        expect(run.result.finalTurn == FinalTurn::Answered && run.result.ok, "ceiling authorized: text-only answer ends the run");
+        const auto v = verifyCeiling(run.result, opts(limit, true), run.transport, reserved);
+        expect(v.pass, "ceiling authorized: verdict passes (reasons " + std::to_string(v.reasons.size()) + (v.reasons.empty() ? "" : ": " + v.reasons[0]) + ")");
+        expect(v.expectedCalls == limit + 1 && v.loopCalls == limit + 1, "ceiling authorized: expected and loop counts");
+        // A reservation of only `limit` requests does not cover the final turn.
+        expect(hasReason(verifyCeiling(run.result, opts(limit, true), run.transport, limit), "ceiling.over_reservation"),
+               "ceiling: a reservation of limit requests is named ceiling.over_reservation");
+        // A call the loop did not make (a hidden retry under the loop) is named.
+        expect(hasReason(verifyCeiling(run.result, opts(limit, true), run.transport + 1, reserved + 1), "ceiling.hidden_call"),
+               "ceiling: one more call at the transport than the loop made is named ceiling.hidden_call");
+    }
+    // PF-1: the hidden second send is seen at the transport although the loop's own count is right.
+    {
+        ScriptProvider p;
+        p.finalReply = [](const StructuredRequest&, int) { return textReply("{\"answer\":\"final\"}"); };
+        const auto run = runAtCeiling(p, limit, true, true);
+        expect(run.result.providerCalls == limit + 1 && run.transport == 2 * (limit + 1), "PF-1: the layer sent every request twice");
+        expect(hasReason(verifyCeiling(run.result, opts(limit, true), run.transport, 2 * (limit + 1)), "ceiling.hidden_call"),
+               "PF-1: a layer that sends twice is named ceiling.hidden_call");
+    }
+    // The authorized final turn is refused by the budget: the loop counts a call that never reached the transport.
+    {
+        ScriptProvider p;
+        const auto run = runAtCeiling(p, limit, true, false, limit);
+        const auto v = verifyCeiling(run.result, opts(limit, true), run.transport, limit);
+        expect(run.transport == limit && run.result.providerCalls == limit + 1, "ceiling: the budget refused the final turn before the transport");
+        expect(!v.pass && hasReason(v, "ceiling.missing_call"), "ceiling: the call that never arrived is named ceiling.missing_call");
+    }
+    // The output budget is used up before the authorized final turn: it is not sent, and the verdict says so.
+    {
+        ScriptProvider p;
+        CountingTransport counter(p);
+        ToolLoopOptions o = opts(limit, true);
+        o.outputBudgetTokens = 5 * limit;  // every scripted reply reports 5 output tokens
+        const auto r = runToolLoop(counter, baseRequest(), tools(), o);
+        expect(r.limitReached && r.finalTurn == FinalTurn::NotSent && counter.calls == limit, "ceiling: the final turn was not sent");
+        const auto v = verifyCeiling(r, o, counter.calls, limit + 1);
+        expect(v.reasons == std::vector<std::string>{"ceiling.final_not_answered"}, "ceiling: a final turn that was not sent is named ceiling.final_not_answered");
+        ToolLoopResult refused = r;
+        refused.finalTurn = FinalTurn::Refused;  // the journal's refusal (journalCase) ends the same way
+        expect(hasReason(verifyCeiling(refused, o, counter.calls, limit + 1), "ceiling.final_not_answered"), "ceiling: a refused final turn is named too");
+    }
+    // 2. Not authorized: exactly limit calls and the declared stop.
+    {
+        ScriptProvider p;
+        const auto run = runAtCeiling(p, limit, false);
+        expect(run.transport == limit, "ceiling not authorized: transport count limit (got " + std::to_string(run.transport) + ")");
+        expect(run.result.finalTurn == FinalTurn::NotSent && !run.result.ok && run.result.failure.code == "tool.loop_limit",
+               "ceiling not authorized: the declared stop");
+        const auto v = verifyCeiling(run.result, opts(limit, false), run.transport, reservedRequests(limit, limit));
+        expect(v.pass, "ceiling not authorized: verdict passes");
+    }
+    // 3. The final reply asks for a tool anyway: invalid, no tool runs, limit + 1 calls.
+    {
+        ScriptProvider p;
+        p.finalReply = [](const StructuredRequest&, int n) {
+            StructuredResponse out = textReply("");
+            out.stopReason = StopReason::ToolUse;
+            out.toolCalls = {ToolCall{"late-" + std::to_string(n), "probe_tool", Json::object()}};
+            return out;
+        };
+        const int toolRunsBefore = g_toolRuns;
+        const auto run = runAtCeiling(p, limit, true);
+        expect(run.transport == limit + 1, "ceiling tool on final turn: transport count limit + 1");
+        expect(run.result.finalTurn == FinalTurn::Invalid && run.result.finalTurnReason == "tool_call", "ceiling tool on final turn: invalid");
+        expect(g_toolRuns - toolRunsBefore == limit, "ceiling tool on final turn: the late tool call does not run");
+        const auto v = verifyCeiling(run.result, opts(limit, true), run.transport, limit + 1);
+        expect(!v.pass && hasReason(v, "ceiling.final_not_text"), "ceiling tool on final turn: verdict names ceiling.final_not_text");
+    }
+    // 4. A plan over the role's share is refused before anything is sent.
+    expect(reservedRequests(limit + 2, limit + 1) == -1, "ceiling: a plan over the role's share is refused by the precheck");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(final_turn_check, int argc, char** argv) {
@@ -296,8 +457,9 @@ MG_TEST_MAIN_ARGS(final_turn_check, int argc, char** argv) {
     else if (which == "invalid") invalidCase();
     else if (which == "journal") journalCase();
     else if (which == "resume") resumeCase();
+    else if (which == "ceiling") ceilingCase();  // MG-1363
     else {
-        std::printf("usage: final_turn_check all|answered|invalid|journal|resume\n");
+        std::printf("usage: final_turn_check all|answered|invalid|journal|resume|ceiling\n");
         return 2;
     }
     if (g_fail) return 1;

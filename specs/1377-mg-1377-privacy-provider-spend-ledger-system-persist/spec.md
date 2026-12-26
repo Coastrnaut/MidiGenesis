@@ -154,8 +154,8 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
   case, the time and its state (`open`). The refusal answer returned to the caller MUST keep the provider's failure
   kind and code and MUST name the carry-over's id in its message; the session MUST also return the open carry-over for
   a given request identity.
-- **FR-003**: The request identity MUST be the existing audit request hash (SHA-256 over model, maximum tokens, schema
-  hash, system text and turns), so a reworded or retuned request is a different request.
+- **FR-003**: The request identity MUST be version 2 of the audit request hash (ruling R168: SHA-256 over model, maximum
+  tokens, schema hash, system text and turns, with each turn's tool calls and tool results), so a reworded or retuned request is a different request.
 - **FR-004**: A carried-over attempt MUST be an explicit call by the caller naming the carry-over; the ring never resends
   by itself, and an ordinary send of the same request is an ordinary new request (outside this feature).
 - **FR-005**: Before the carried-over attempt is sent, the ring MUST check the identity (`keyring.carryover_mismatch`),

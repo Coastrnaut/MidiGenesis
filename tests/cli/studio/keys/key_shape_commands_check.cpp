@@ -110,6 +110,31 @@ MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
     const auto m = b.run({"studio", "keys", "import", "--file", (dir / "mixed.txt").string(), "--json"});
     check(m.env["result"]["imported"].size() == 1 && m.env["result"]["refused"].size() == 1 && b.vault->writes == 2,
           "the right line is taken, the wrong one is named: " + m.text);
+    // The two answers below need no key store either, so they are checked here with the vault in memory.
+    const auto terms = b.run({"studio", "keys", "terms", "k1", "--version", "2026-11-01", "--source", "terms-page", "--json"});
+    check(terms.exit == 0 && terms.env["result"]["terms"]["version"].asString() == "2026-11-01" &&
+              terms.env["result"]["terms"]["source"].asString() == "terms-page" && !terms.env["result"]["terms"]["recorded_at"].asString().empty(),
+          "keys terms answers with the terms it recorded: " + terms.text);
+    // MG-1377 FR-012: a request refused for credit is listed with its documented fields and without its hash.
+    auto saved = mg::ai::loadKeyRingLedger(b.ledger);
+    check(saved.ok() && saved.value().keys.size() == 2, "the ledger names two keys");
+    if (saved.ok()) {
+        mg::ai::KeyRingSession s(saved.value(), [&](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(b.ledger, x); }, {}, {},
+                                 [] { return std::string("2026-12-06T10:00:00.000Z"); });
+        s.setCredentialCheck([](const std::string&) { return true; });
+        check(s.creditExhausted("k1", std::string(64, 'c'), 3702, true).ok(), "the refusal is recorded");
+    }
+    const auto l = b.run({"studio", "keys", "list", "--json"});
+    const Json& refused = l.env["result"]["carryovers"];
+    check(refused.isArray() && refused.size() == 1, "one request refused for credit is listed: " + l.text);
+    if (refused.isArray() && refused.size() == 1) {
+        const Json& row = refused.asArray()[0];
+        const double released = row["released_usd"].asDouble();
+        check(row.asObject().size() == 10 && row["id"].asString() == "co-1" && row["from"].asString() == "k1" && row["state"].asString() == "open" &&
+                  released > 0.0037019 && released < 0.0037021,
+              "its keys, state and released amount");
+    }
+    check(l.text.find(std::string(64, 'c')) == std::string::npos, "no request hash in the list");
     if (failures) {
         std::printf("key_shape_commands_check: %d failure(s)\n", failures);
         return 1;

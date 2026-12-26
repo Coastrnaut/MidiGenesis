@@ -45,6 +45,7 @@
 namespace mg::gui {
 class RunProviderGate;  // MG-832, composer_session.cpp
 class OpenSong;         // MG-4044, composer_session.cpp
+class WaitNotice;       // MG-4822, wait_notice.h
 }
 
 class QCheckBox;
@@ -265,6 +266,7 @@ private:
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
     // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     std::shared_ptr<RunProviderGate> runGate_;
     std::unique_ptr<orch::CancellationSignal> runSignal_;
     std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;

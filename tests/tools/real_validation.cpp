@@ -2128,6 +2128,45 @@ Json dryAssumptions() {
     a.push(Json("the wire guard still checks every real request's own worst case against the caps before sending"));
     return a;
 }
+// MG-1378 (AC-2): the whole-number bounds of one dry-run cell, per request number n (from 0): input firstInput + n x
+// (maxTokens + kDryTurnReturnTokens), output maxTokens, and the request's reservation in whole micro-USD rounded up (the
+// input at the higher of the input and cache-write rates, the output at the output rate; rates in whole micro-USD per million
+// tokens). No price: every reservation is null and reservation_reason says why. A reservation is what a real run would hold
+// before sending, never a charge.
+Json dryRequestBounds(std::int64_t firstInput, int requests, int maxTokens, const std::optional<Price>& price, const std::string& noPriceReason) {
+    const auto perMillion = [](double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); };
+    Json list = Json::array();
+    std::int64_t inputSum = 0, outputSum = 0, reservationSum = 0;
+    for (int n = 0; n < requests; ++n) {
+        const std::int64_t input = firstInput + static_cast<std::int64_t>(n) * (maxTokens + kDryTurnReturnTokens);
+        const std::int64_t output = maxTokens;
+        Json r = Json::object();
+        r["n"] = n;
+        r["input_tokens"] = input;
+        r["output_tokens"] = output;
+        if (price) {
+            const std::int64_t units = input * perMillion(std::max(price->in, price->cacheWrite)) + output * perMillion(price->out);
+            const std::int64_t reservation = (units + 999999) / 1000000;
+            r["reservation_micros"] = reservation;
+            reservationSum += reservation;
+        } else {
+            r["reservation_micros"] = Json();
+        }
+        inputSum += input;
+        outputSum += output;
+        list.push(r);
+    }
+    Json total = Json::object();
+    total["input_tokens"] = inputSum;
+    total["output_tokens"] = outputSum;
+    total["reservation_micros"] = price ? Json(reservationSum) : Json();
+    Json b = Json::object();
+    b["requests"] = list;
+    b["total"] = total;
+    b["money_label"] = "reservation";
+    if (!price) b["reservation_reason"] = noPriceReason;
+    return b;
+}
 
 // MG-1079: deadline clock and campaign end. The campaign end is the key ring's hard stop on the key-ring route (the
 // legacy mock route has none); the clock is the authorization test clock, a mock run's --now-utc, or the system clock.
@@ -2165,7 +2204,7 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         return c;
     }
     if (provider != "claude") {
-        c["note"] = "local model, no price: nothing is charged";
+        c["note"] = "local model, no price: no cost is booked";
         return c;
     }
     // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
@@ -2175,9 +2214,9 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
-    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run charges a Round 6 share: give --share research|engineering (chore C15)"));
+    if (!g_share.ring && !mock) reasons.push(Json("a real Claude run needs a Round 6 share: give --share research|engineering (chore C15)"));
     if (committedMicros > capMicros)
-        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's spend " + usd6(committed) + " USD"));
+        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's booked total " + usd6(committed) + " USD"));
     else if (committedMicros + runMicros > capMicros)
         reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
                           " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
@@ -3212,6 +3251,54 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
 }
 
 // ---------------- provider chains ----------------
+// The prices of a chain: the confirmed Claude price, or 0 for the local model. A Claude model without a confirmed price
+// gives an empty table (ChainBuilder::init refuses it before any chain is built).
+ai::PriceTable driverPrices(const std::string& provider, const std::string& model) {
+    ai::PriceTable p;
+    ai::ModelPrice mp;
+    mp.model = model;
+    if (provider == "claude") {
+        const auto pr = claudePrice(model);
+        if (!pr) return p;
+        mp.inputPerMTok = pr->in;
+        mp.outputPerMTok = pr->out;
+        mp.cacheWritePerMTok = pr->cacheWrite;
+        mp.cacheReadPerMTok = pr->cacheRead;
+    } else {
+        mp.inputPerMTok = 0.0;
+        mp.outputPerMTok = 0.0;
+        mp.cacheWritePerMTok = 0.0;
+        mp.cacheReadPerMTok = 0.0;
+    }
+    (void)p.set(mp);
+    return p;
+}
+
+// ---------------- MG-1337 per-request cost records (--spend-records FILE) ----------------
+// The open record file of this run (null without the option) and the command name, the task label of a request sent
+// outside a checkpointed cell.
+std::shared_ptr<ai::SpendRecordFile> g_spendRecords;
+std::string g_spendCommand;
+// The record sink of every budget layer this run builds: task = the request's checkpoint key (its cell) or the command,
+// "/" and the role; lane = the share; key = the key-ring label the request was reserved on. A failed write names the
+// file and stops the run (no send without its record).
+ai::SpendRecorder spendRecorderFor(const std::shared_ptr<ai::SpendRecordFile>& file) {
+    auto record = ai::fileSpendRecorder(file, "run", [](const ai::SpendObservation& o) {
+        ai::SpendContext c;
+        const std::string role = o.request && !o.request->role.empty() ? o.request->role : std::string(ai::kUnlabelledCallClass);
+        c.task = (t_requestKey.empty() ? g_spendCommand : t_requestKey) + "/" + role;
+        c.lane = g_share.share;
+        c.key = o.sent ? ai::keyRingLastUsedLabel() : std::string();
+        return c;
+    });
+    const QString path = QString::fromStdWString(file->path().wstring());
+    return [record, path](const ai::SpendObservation& o) {
+        const Status s = record(o);
+        if (!s.ok()) noteRecordFailure(path, "a cost record could not be written (" + s.error().code + ")");
+        return s;
+    };
+}
+
 struct ChainBuilder {
     std::string provider;  // claude | local
     std::string model;
@@ -3314,25 +3401,7 @@ struct ChainBuilder {
         return true;
     }
 
-    ai::PriceTable prices() const {
-        ai::PriceTable p;
-        ai::ModelPrice mp;
-        mp.model = model;
-        if (provider == "claude") {
-            const auto pr = *claudePrice(model);
-            mp.inputPerMTok = pr.in;
-            mp.outputPerMTok = pr.out;
-            mp.cacheWritePerMTok = pr.cacheWrite;
-            mp.cacheReadPerMTok = pr.cacheRead;
-        } else {
-            mp.inputPerMTok = 0.0;
-            mp.outputPerMTok = 0.0;
-            mp.cacheWritePerMTok = 0.0;
-            mp.cacheReadPerMTok = 0.0;
-        }
-        (void)p.set(mp);
-        return p;
-    }
+    ai::PriceTable prices() const { return driverPrices(provider, model); }
 
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
     // MG-4338: every request of this tool is about a song that the tool makes itself.
@@ -3376,6 +3445,7 @@ struct ChainBuilder {
         if (provider == "claude") lim.maxCost = std::max(remainingUsd, 1e-9);
         o.budget = lim;
         o.prices = prices();
+        if (g_spendRecords) o.spendRecorder = spendRecorderFor(g_spendRecords);  // MG-1337
         o.privacy = qt::defaultPrivacyPolicy();
         if (provider == "claude" && g_share.ring) o.keyRing = g_ring;  // MG-871 layer: per-key caps and announced rollover
         auto w = wire;
@@ -3390,6 +3460,66 @@ struct ChainBuilder {
         return ofOwnSongs(factory.build(std::move(o)));
     }
 };
+
+// MG-1337: opens --spend-records FILE before the first send. FILE must lie inside the --out folder and must not exist yet;
+// its first line holds the lane, the tariff and the key ring's spent and reserved amounts. 0 = go on (or no option).
+int openSpendRecords(const Args& a, const std::string& command) {
+    g_spendRecords.reset();
+    g_spendCommand = command;
+    if (!a.v.count("spend-records")) return 0;
+    if (g_cli) {  // the CLI chain has no prices and books nothing, so its file would stay empty
+        std::fprintf(stderr, "%s: cost records are not written for --backend cli (it books no cost); leave out --spend-records; nothing was sent\n",
+                     ai::kSpendRecordsCliBackendCode);
+        return 2;
+    }
+    const QString file = QDir::cleanPath(QFileInfo(a.get("spend-records")).absoluteFilePath());
+    const QString out = a.get("out").isEmpty() ? QString() : QDir::cleanPath(QFileInfo(a.get("out")).absoluteFilePath());
+#if defined(_WIN32)
+    const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+    if (out.isEmpty() || !file.startsWith(out + "/", cs)) {
+        std::fprintf(stderr, "%s: the cost record file must lie inside the run's --out folder; nothing was sent\n", ai::kSpendRecordsPathOutsideRunCode);
+        return 2;
+    }
+    if (QFileInfo::exists(file)) {
+        std::fprintf(stderr, "%s: the cost record file already exists; records are never added to an earlier run's file; nothing was sent\n",
+                     ai::kSpendRecordsExistsCode);
+        return 2;
+    }
+    const std::string provider = a.get("provider", "local").toStdString();
+    const std::string model = a.get("model", provider == "local" ? kQwenModel : "claude-opus-5-5").toStdString();
+    const auto tariff = ai::spendTariffFromPrices(driverPrices(provider, model), model);
+    ai::KeyRingLedger ledger;
+    if (g_ring) ledger = g_ring->snapshot();
+    else if (g_share.ring) {
+        auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
+        if (!l.ok()) {
+            std::fprintf(stderr, "%s: the key ring could not be read for the opening line (%s); nothing was sent\n", ai::kSpendRecordsWriteFailedCode,
+                         l.error().code.c_str());
+            return 3;
+        }
+        ledger = l.value();
+    }
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    auto opened = ai::SpendRecordFile::open(std::filesystem::path(file.toStdWString()),
+                                            ai::spendOpeningFromLedger(ledger, g_share.share, tariff.ok() ? ai::spendTariffSha256(tariff.value()) : std::string()));
+    if (!opened.ok()) {
+        std::fprintf(stderr, "%s: %s; nothing was sent\n", opened.error().code.c_str(), opened.error().message.c_str());
+        return opened.error().code == ai::kSpendRecordsExistsCode ? 2 : 3;
+    }
+    g_spendRecords = opened.value();
+    return 0;
+}
+// MG-1337: at the end of a run (or its stop) FILE.summary.json; a failed summary is reported and the records stay as written.
+void closeSpendRecords() {
+    if (!g_spendRecords) return;
+    const auto file = std::move(g_spendRecords);
+    g_spendRecords.reset();
+    if (const Status s = file->writeSummary(); !s.ok())
+        std::fprintf(stderr, "%s: %s; the cost records are kept as written\n", s.error().code.c_str(), s.error().message.c_str());
+}
 
 [[noreturn]] void killSelf(const char* why) {
     std::fprintf(stdout, "real_validation: deliberate kill (%s)\n", why);
@@ -4739,6 +4869,193 @@ int cmdGenReplay(const Args& a) {
     std::printf("%s\n", text.c_str());
     for (const auto& [order, code] : rec.mismatches) std::fprintf(stderr, "%s: receipt %d\n", code.c_str(), order);
     return rec.ok() ? 0 : 5;
+}
+
+// MG-1378 (AC-2): `dry-compare --dry DIR --run DIR [--out FILE]` sets a mock aisong run's reported usage beside the
+// whole-number bounds of the dry run of the same brief (contract specs/1378-.../contracts/dry-compare.md). Reads
+// <dry>/dry-run.json, <run>/result.json and the result events of <run>/wire.jsonl; writes only --out (default: stdout).
+// No authorization, share, key, chain or provider. Exit 0 written, 2 usage, 3 real.compare_read, 7 real.compare_not_mock or
+// real.compare_mismatch (nothing written). Only reported token counts are copied: no charge of the wire log is read.
+std::optional<Json> readCompareJson(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j.ok() || !j.value().isObject()) return std::nullopt;
+    return j.value();
+}
+std::string folderName(const QString& dir) { return QFileInfo(QDir::cleanPath(dir)).fileName().toStdString(); }
+
+int cmdDryCompare(const Args& a) {
+    const QString dryDir = a.get("dry"), runDir = a.get("run"), outFile = a.get("out");
+    if (dryDir.isEmpty() || runDir.isEmpty()) {
+        std::fprintf(stderr, "real.usage: real_validation dry-compare --dry DIR --run DIR [--out FILE]\n");
+        return 2;
+    }
+    const auto dry = readCompareJson(QDir(dryDir).filePath("dry-run.json"));
+    const auto run = readCompareJson(QDir(runDir).filePath("result.json"));
+    QFile wire(QDir(runDir).filePath("wire.jsonl"));
+    if (!dry || !run || !wire.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        std::fprintf(stderr, "real.compare_read: %s cannot be read or parsed; nothing was written\n",
+                     !dry ? "dry-run.json" : !run ? "result.json" : "wire.jsonl");
+        return 3;
+    }
+    const Json& d = *dry;
+    const Json& r = *run;
+    const Json* planCell = nullptr;
+    const Json* roleCell = nullptr;
+    for (const auto& c : d["cells"].asArray()) {
+        const std::string name = c["cell"].asString();
+        if (name.size() >= 5 && name.compare(name.size() - 5, 5, "|plan") == 0) planCell = &c;
+        if (name.size() >= 6 && name.compare(name.size() - 6, 6, "|roles") == 0) roleCell = &c;
+    }
+    if (d["schema"].asString() != "mg.real.dry_run/1" || !planCell || !roleCell) {
+        std::fprintf(stderr, "real.compare_read: dry-run.json is not an aisong dry run (mg.real.dry_run/1 with a plan and a roles cell); nothing was written\n");
+        return 3;
+    }
+    if (!r["mock"].asBool(false) || !r.contains("mock_adapter_calls")) {
+        std::fprintf(stderr, "real.compare_not_mock: the run is not a mock run; only a mock run is compared; nothing was written\n");
+        return 7;
+    }
+    Json dryId = Json::object();
+    dryId["command"] = d["command"];
+    dryId["brief_hash"] = d["brief_hash"];
+    dryId["seed"] = d["seed"];
+    dryId["provider"] = d["provider"];
+    dryId["model"] = d["model"];
+    dryId["max_tokens"] = (*roleCell)["max_tokens"];
+    dryId["plan_max_tokens"] = (*planCell)["max_tokens"];
+    dryId["max_calls"] = (*roleCell)["requests"];
+    Json runId = Json::object();
+    runId["command"] = r["command"];
+    runId["brief_hash"] = r["brief"]["hash"];
+    runId["seed"] = r.contains("seed") ? r["seed"] : Json(std::int64_t(1));  // the aisong default seed is 1
+    runId["provider"] = r["provider"];
+    runId["model"] = r["model"];
+    runId["max_tokens"] = r["max_tokens"];
+    runId["plan_max_tokens"] = r["plan_max_tokens"];
+    runId["max_calls"] = r["generation"]["max_calls"];
+    std::string differ;
+    for (const auto& [k, v] : dryId.asObject())
+        if (!(v == runId[k]) || v.isNull()) differ += (differ.empty() ? "" : ", ") + k;
+    if (!differ.empty()) {
+        std::fprintf(stderr, "real.compare_mismatch: the dry run and the run differ in %s; nothing was written\n", differ.c_str());
+        return 7;
+    }
+    // The stages: request number n of a stage is bounded by its cell (input F + n x (M + kDryTurnReturnTokens), output M).
+    struct Stage {
+        const Json* cell;
+        std::string name;
+        std::int64_t first, maxTokens, requests;
+        std::int64_t count = 0, input = 0, output = 0, reported = 0, missing = 0;
+        bool within = true;
+    };
+    Stage stages[2] = {{planCell, "plan", (*planCell)["first_input_tokens"].asInt(), (*planCell)["max_tokens"].asInt(), (*planCell)["requests"].asInt()},
+                       {roleCell, "roles", (*roleCell)["first_input_tokens"].asInt(), (*roleCell)["max_tokens"].asInt(), (*roleCell)["requests"].asInt()}};
+    std::vector<std::string> roleOrder;
+    std::map<std::string, Json> byRole;
+    std::int64_t within = 0, over = 0, missing = 0, lineNumber = 0;
+    while (!wire.atEnd()) {
+        const QByteArray line = wire.readLine().trimmed();
+        ++lineNumber;
+        if (line.isEmpty()) continue;
+        auto p = Json::parse(line.toStdString());
+        if (!p.ok() || !p.value().isObject()) {  // a skipped line would move every later request number
+            std::fprintf(stderr, "real.compare_read: line %lld of wire.jsonl cannot be read or parsed; nothing was written\n",
+                         static_cast<long long>(lineNumber));
+            return 3;
+        }
+        if (p.value()["event"].asString() != "result") continue;
+        const Json& o = p.value();
+        const std::string role = o["role"].isString() && !o["role"].asString().empty() ? o["role"].asString() : std::string("unlabelled");
+        Stage& s = stages[role == "plan" ? 0 : 1];
+        const std::int64_t n = s.count++;
+        const std::int64_t boundIn = s.first + n * (s.maxTokens + kDryTurnReturnTokens), boundOut = s.maxTokens;
+        const bool reported = o["usage_reported"].asBool(false) && o["input_tokens"].isInt() && o["output_tokens"].isInt() &&
+                              o["input_tokens"].asInt() >= 0 && o["output_tokens"].asInt() >= 0;
+        Json q = Json::object();
+        q["stage"] = s.name;
+        q["n"] = n;
+        Json bound = Json::object();
+        bound["input_tokens"] = boundIn;
+        bound["output_tokens"] = boundOut;
+        q["bound"] = bound;
+        std::string mark = "missing";
+        if (reported) {
+            const std::int64_t in = o["input_tokens"].asInt(), out = o["output_tokens"].asInt();
+            q["input_tokens"] = in;
+            q["output_tokens"] = out;
+            s.input += in;
+            s.output += out;
+            ++s.reported;
+            mark = n < s.requests && in <= boundIn && out <= boundOut ? "within" : "over";
+        } else {
+            q["input_tokens"] = "missing";
+            q["output_tokens"] = "missing";
+            ++s.missing;
+            if (n >= s.requests) mark = "over";  // beyond the stage's request count, reported or not
+        }
+        q["mark"] = mark;
+        if (mark == "over") s.within = false;
+        (mark == "within" ? within : mark == "over" ? over : missing) += 1;
+        if (!byRole.count(role)) {
+            roleOrder.push_back(role);
+            byRole[role] = Json::array();
+        }
+        byRole[role].push(q);
+    }
+    Json stageList = Json::array();
+    for (const auto& s : stages) {
+        Json e = Json::object();
+        e["cell"] = (*s.cell)["cell"];
+        e["bound_total"] = (*s.cell)["bounds"].isObject() ? (*s.cell)["bounds"]["total"] : Json();
+        Json t = Json::object();
+        t["input_tokens"] = s.input;
+        t["output_tokens"] = s.output;
+        t["requests_reported"] = s.reported;
+        t["requests_missing"] = s.missing;
+        e["reported_total"] = t;
+        e["within"] = !s.within ? Json(false) : s.missing > 0 ? Json("missing") : Json(true);  // unknown while a request has no usage
+        stageList.push(e);
+    }
+    Json roles = Json::array();
+    for (const auto& name : roleOrder) {
+        Json e = Json::object();
+        e["role"] = name;
+        e["requests"] = byRole[name];
+        roles.push(e);
+    }
+    const Json& planRes = (*planCell)["bounds"]["total"]["reservation_micros"];
+    const Json& roleRes = (*roleCell)["bounds"]["total"]["reservation_micros"];
+    Json money = Json::object();
+    money["reservation_micros"] = planRes.isInt() && roleRes.isInt() ? Json(planRes.asInt() + roleRes.asInt()) : Json();
+    money["mock_micros"] = std::int64_t(0);
+    money["money_source"] = "mock";
+    Json side = Json::object();
+    side["path_name"] = folderName(dryDir);
+    side["identity"] = dryId;
+    Json runSide = Json::object();
+    runSide["path_name"] = folderName(runDir);
+    runSide["identity"] = runId;
+    Json out = Json::object();
+    out["schema"] = "mg.real.dry_compare/1";
+    out["dry"] = side;
+    out["run"] = runSide;
+    out["stages"] = stageList;
+    out["roles"] = roles;
+    out["money"] = money;
+    const std::string text = out.dump();
+    if (outFile.isEmpty()) {
+        std::printf("%s\n", text.c_str());
+    } else {
+        if (!writeFile(outFile, text)) {
+            std::fprintf(stderr, "real.compare_read: %s cannot be written\n", folderName(outFile).c_str());
+            return 3;
+        }
+        std::printf("dry-compare: %lld within, %lld over, %lld missing; nothing was sent\n", static_cast<long long>(within),
+                    static_cast<long long>(over), static_cast<long long>(missing));
+    }
+    std::fflush(stdout);
+    return 0;
 }
 
 // MG-1147 (G6): the scripted GEN mock F16 run of `fullsong --mock yes --variant tool_use --tool-subset gen-t
@@ -7350,6 +7667,10 @@ int cmdAiSong(const Args& a) {
         pc["first_input_tokens"] = planFirst;
         pc["max_tokens"] = planMax;
         pc["worst_usd"] = planWorst;
+        // MG-1378 (AC-2): whole-number bounds per request number beside the decimal worst case (additive; existing fields unchanged)
+        const std::optional<Price> boundPrice = provider == "claude" ? price : std::optional<Price>();
+        const std::string noPrice = provider == "claude" ? "no confirmed official price for " + model : std::string("local model, no price");
+        pc["bounds"] = dryRequestBounds(planFirst, planRequests, planMax, boundPrice, noPrice);
         cells.push(pc);
         Json rc = Json::object();
         rc["cell"] = unit + "|s" + std::to_string(opt.seed) + "|roles";
@@ -7357,6 +7678,7 @@ int cmdAiSong(const Args& a) {
         rc["first_input_tokens"] = kDryRoleFixedTokens + 400;
         rc["max_tokens"] = maxTokensOpt;
         rc["worst_usd"] = roleWorst;
+        rc["bounds"] = dryRequestBounds(kDryRoleFixedTokens + 400, calls, maxTokensOpt, boundPrice, noPrice);  // MG-1378 (AC-2)
         const int aiTimeout = a.num("timeout", provider == "local" ? 900 : 300);
         const int roleTurns = std::clamp(g_loopBudget.value_or(orch::RoleToolPolicy{}.turns()), 2, 8);
         if (g_cli) {  // MG-1216: the per-cell bounds of the CLI plan; role loops list each role's tools
@@ -9809,7 +10131,7 @@ bool allRolesModelWritten(const std::vector<mg::orch::RoleOutcome>& outcomes) {
 // rows covers every name the source reads.
 const std::set<std::string>& commonOptionNames() {
     static const std::set<std::string> k = {"allowance-usd", "authorization", "backend", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
-                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
+                                            "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file", "spend-records",
                                             "variant", "vault-prefix"};
     return k;
 }
@@ -9837,6 +10159,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         // MG-1145: the census's whole row (it takes none of the common names: no key, share, provider, mock or dry run).
         {"gen-census", {"guard-families", "guard-families-sha256", "model", "out", "request-bytes", "tool-result-bytes", "tool-subset", "tool-turns"}},
         {"gen-replay", {"out", "run"}},  // MG-1147: strict row like gen-census
+        {"dry-compare", {"dry", "out", "run"}},  // MG-1378: strict row, no common names (no authorization, share, key, chain or provider)
         {"fullsong-summary", {"cells", "out", "songs-root"}},  // MG-1134: strict row, no common names
     };
     const auto it = rows.find(cmd);
@@ -9845,7 +10168,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
 const std::set<std::string>& optionNames() {
     static const std::set<std::string> k = [] {
         std::set<std::string> all = commonOptionNames();
-        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary"})
+        for (const char* c : {"resume", "resolve", "fullsong", "bench", "connect", "aisong", "production", "spend-total", "gen-census", "gen-replay", "fullsong-summary",
+                              "dry-compare"})
             all.insert(commandRow(c)->begin(), commandRow(c)->end());
         return all;
     }();
@@ -9854,7 +10178,7 @@ const std::set<std::string>& optionNames() {
 std::set<std::string> optionNamesFor(const std::string& command) {
     const std::set<std::string>* row = commandRow(command);
     if (!row) return {};
-    if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary") return *row;  // strict rows, no common names
+    if (command == "gen-census" || command == "gen-replay" || command == "fullsong-summary" || command == "dry-compare") return *row;  // strict rows, no common names
     std::set<std::string> k = commonOptionNames();
     k.insert(row->begin(), row->end());
     return k;
@@ -9873,7 +10197,7 @@ int run(const QStringList& args) {
     // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
     if (command == "--help" && args.size() == 2) {
         static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
-                                          "gen-census", "gen-replay"};
+                                          "gen-census", "gen-replay", "dry-compare"};
         std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
         for (const char* c : kCommands) std::printf(" %s", c);
         std::printf(" tool-bridge\n");
@@ -9925,6 +10249,7 @@ int run(const QStringList& args) {
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (cmd == "gen-census") return cmdGenCensus(a);
+    if (cmd == "dry-compare") return cmdDryCompare(a);  // MG-1378: reads two run folders, writes only --out; nothing is sent
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
@@ -9942,6 +10267,7 @@ int run(const QStringList& args) {
     const bool paidRoute = (a.get("provider") == "claude" || cmd == "production") && !g_cli;
     if (paidRoute && a.get("dry-run") != "yes")  // MG-1134 FR-021
         if (const int code = spendRecordsGate(); code != 0) return code;
+    if (const int code = openSpendRecords(a, command); code != 0) return code;  // MG-1337: before the first send
     g_songs.begin(a, cmd);
     const QDateTime started = QDateTime::currentDateTimeUtc().addSecs(-1);
     int code = 2;
@@ -9953,6 +10279,7 @@ int run(const QStringList& args) {
     else if (cmd == "aisong") code = cmdAiSong(a);
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
+    closeSpendRecords();  // MG-1337
     stampRecords(a.get("out"), started);
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
         std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),

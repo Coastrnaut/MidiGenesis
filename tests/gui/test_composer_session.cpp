@@ -17,6 +17,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QThread>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -98,6 +99,23 @@ public:
         r.usage.outputTokens = 8;
         return r;
     }
+};
+// MG-4822: a mock remote that holds each request back, as the studio's chain does after a rate limit, until `heldMs` is 0 or cancel().
+class PausedRemote : public MockRemote {
+public:
+    std::atomic<std::int64_t> heldMs{0};
+    std::int64_t waitBeforeSendMs() const override { return heldMs; }
+    void cancel() override { cancelled_ = true; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        for (int i = 0; i < 6000 && heldMs > 0 && !cancelled_; ++i) QThread::msleep(10);
+        if (cancelled_) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled; nothing was sent"));
+        for (int i = 0; i < 6000 && holdAnswer && !cancelled_; ++i) QThread::msleep(10);
+        return MockRemote::send(req);
+    }
+    std::atomic<bool> holdAnswer{false};
+
+private:
+    std::atomic<bool> cancelled_{false};
 };
 // MG-4554: a mock remote whose first request with tools is answered by one tool round that reports most of the session's
 // output tokens; every later request gets the plain answer. Keeps every request (read them when the run has ended).
@@ -264,7 +282,45 @@ private slots:
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
     void modelChangeShownBeforeSend();               // MG-4558
+    void pauseAfterRateLimitShown();                 // MG-4822
 };
+
+// MG-4822: while a request of the session is held back, the status says for how long and that it has not been sent; when it leaves, the
+// session runs as before; Cancel during the wait sends nothing.
+void TestComposerSession::pauseAfterRateLimitShown() {
+    StudioDocument doc;
+    QTemporaryDir consent;
+    qt::ConsentStore store(consent.filePath("consent.ini"));
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<PausedRemote>();
+    mock->heldMs = 12000;
+    mock->holdAnswer = true;
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    p.providerCheck()->setChecked(true);
+    QVERIFY2(p.startFromPlan(), qPrintable(p.statusText()));
+    const auto waits = [&](int seconds) {
+        return p.statusText().startsWith(QStringLiteral("Waiting %1 s before the next request (").arg(seconds)) &&
+               p.statusText().endsWith("That request has not been sent yet; Cancel now adds no cost.");
+    };
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(12), qPrintable(p.statusText()), 20000);
+    mock->heldMs = 10500;
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(11), qPrintable(p.statusText()), 20000);
+    QCOMPARE(mock->requests->load(), 0);
+    mock->heldMs = 0;  // it leaves
+    QTRY_VERIFY2_WITH_TIMEOUT(p.statusText().startsWith("Running ("), qPrintable(p.statusText()), 20000);
+    QVERIFY(p.isRunning());
+    mock->heldMs = 5000;  // the next request is held back
+    mock->holdAnswer = false;
+    QTRY_VERIFY2_WITH_TIMEOUT(waits(5), qPrintable(p.statusText()), 20000);
+    QTRY_COMPARE_WITH_TIMEOUT(mock->requests->load(), 1, 20000);
+    p.cancel();
+    QCOMPARE(p.statusText(), QStringLiteral("Cancelling the wait; the request that was held back had not been sent when you cancelled."));
+    WAIT_IDLE(p);
+    QVERIFY2(p.statusText().startsWith("Cancelled: no further role runs.") && !p.statusText().contains("may be"), qPrintable(p.statusText()));
+    QCOMPARE(mock->requests->load(), 1);
+}
 
 // MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
 // nothing, the edit stays in the window and the words name it, whether an action was stopped before ("kept", then only

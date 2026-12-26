@@ -154,6 +154,11 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     tick_ = new QTimer(this);
     tick_->setInterval(1000);
     connect(tick_, &QTimer::timeout, this, &ContextActionDialog::showElapsed);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_->text(); }, [this](const QString& s) { status_->setText(s); }, [this](int seconds) {
+        return tr("Waiting %1 s before asking the model: its provider asked for this pause after too many requests. This request has not "
+                  "been sent yet; Cancel now adds no cost.")
+            .arg(seconds);
+    });
     connect(cancel_, &QPushButton::clicked, this, &ContextActionDialog::cancelRequest);
 
     auto* buttons = new QDialogButtonBox(this);
@@ -307,6 +312,8 @@ void ContextActionDialog::startAsking() {
 void ContextActionDialog::stopAsking() {
     asking_ = false;
     stopRequest_ = {};
+    waitNotice_->stop();
+    waitMs_ = {};
     askingWindow = nullptr;
     tick_->stop();
     progressRow_->hide();
@@ -325,6 +332,7 @@ void ContextActionDialog::cancelRequest() {
     if (!asking_ || stopped_) return;
     stopped_ = true;
     cancel_->setEnabled(false);
+    waitNotice_->stop();
     status_->setText(tr("Cancelling. An answer that still arrives is stored; nothing more is sent."));
     if (stopRequest_) stopRequest_();
 }
@@ -442,6 +450,7 @@ bool ContextActionDialog::createCandidates() {
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
         ContextProviderCall shown = call;
+        shown.waitSource = [this](std::function<std::int64_t()> ms) { waitMs_ = std::move(ms); };
         shown.onRequest = [this](int number, int of, std::function<void()> stop) {
             if (stopped_) return false;
             ++asked_;
@@ -450,6 +459,7 @@ bool ContextActionDialog::createCandidates() {
             progress_->setValue(number - 1);
             status_->setText(of == 1 ? tr("Asking the model. The answer is stored as soon as it arrives.")
                                      : tr("Asking the model for alternative %1 of %2. Each answer is stored as soon as it arrives.").arg(number).arg(of));
+            if (waitMs_) waitNotice_->follow(waitMs_);
             return true;
         };
         return provider_.seam(shown);

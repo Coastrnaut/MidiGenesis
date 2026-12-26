@@ -65,6 +65,9 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
     }
     req = toolLoopRequest(std::move(req), tools);
+    // MG-1368: the turns given are the song context; everything the conversation adds comes after it. A caller's own
+    // declaration is kept. Off unless the caller asks (see ToolLoopOptions::cacheSongContext).
+    if (opts.cacheSongContext && !req.stableContextTurn && !req.turns.empty()) req.stableContextTurn = req.turns.size() - 1;
     if (req.outputSchema) {
         const auto rep = checkProviderSchema(*req.outputSchema);
         optional += rep.optionalParameters;
@@ -250,6 +253,14 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             out.log.push_back(ev);
             if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
+        }
+        // MG-1371: the counts of the next request, on its newest user turn (only when the caller asked and a call is left).
+        if (opts.budgetNotice && !stopNow && maxIterations - iteration >= 1) {
+            BudgetNoticeCounts n;
+            n.callsLeft = maxIterations - iteration;
+            n.callLimit = maxIterations;
+            if (opts.outputBudgetTokens > 0) n.tokensLeft = usageComplete ? opts.outputBudgetTokens - out.usage.outputTokens : -1LL;
+            results.text = opts.budgetNotice(n);
         }
         req.turns.push_back(assistant);
         req.turns.push_back(results);

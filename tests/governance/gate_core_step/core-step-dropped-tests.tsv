@@ -188,6 +188,7 @@ backlog.cap_0039.ac04_capture_used_once	same test, same sources, runs in test-re
 backlog.cap_0040.ac01_job_interval_contains_provider	same test, same sources, runs in test-release	yes
 backlog.cap_0040.ac02_provider_source_distinct_when_unavailable	same test, same sources, runs in test-release	yes
 backlog.cap_0040.ac03_refuse_wall_time_copied_into_provider	same test, same sources, runs in test-release	yes
+backlog.cap_0041.ac01_whole_song_hatching_crossing_notes	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac03_run_final_secret_sweep_file_count	same test, same sources, runs in test-release	yes
 backlog.cap_0043.ac04_run_final_secret_sweep_one_command	same test, same sources, runs in test-release	yes
 backlog.cap_0043.us4_batch_answer_other_model	same test, same sources, runs in test-release	yes
@@ -220,6 +221,9 @@ backlog.cap_0081.ac02_keep_timing_allowance_out_request	same test, same sources,
 backlog.cap_0081.ac05_record_sampling_parameter_local_runt	same test, same sources, runs in test-release	yes
 backlog.cap_0084.ac01_full_song	same test, same sources, runs in test-release	yes
 backlog.cap_0087.ac01_reconcile_dispatched_request_crash_r	same test, same sources, runs in test-release	yes
+backlog.cap_0091.ac01_credit_refusal_one_subsequent_key	same test, same sources, runs in test-release	yes
+backlog.cap_0091.ac02_timeout_never_replays	same test, same sources, runs in test-release	yes
+backlog.cap_0091.ac03_integer_accounting_matches	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted	same test, same sources, runs in test-release	yes
 backlog.cap_0099.ac02_show_raw_aligned_render_comparison	same test, same sources, runs in test-release	yes

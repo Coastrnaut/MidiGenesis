@@ -25,6 +25,7 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+std::int64_t ApiRouteVerbTransport::waitBeforeSendMs() const { return route_->waitBeforeSendMs(); }
 bool ApiRouteVerbTransport::replaced() const { return route_->retired() && !route_->stopping(); }
 
 bool ApiRouteVerbTransport::keptInSongRecord() const {
