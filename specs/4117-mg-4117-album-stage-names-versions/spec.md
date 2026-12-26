@@ -43,12 +43,23 @@ Answers are the independent reader's repair sentences (reader ae11, 2026-12-23).
 - Q: Where are the source names of the fault re-read kept? → A: In plan.md; the spec says: all three faults are still present: every receipt names today's bible, no receipt names a song version, and no command checks a file.
 - Q: Are the old version 1 and 2 records kept as files? → A: No: given records of versions 1 and 2, written by the test with the unchanged version 1 and 2 writers, when they are checked, then both are accepted with their version (US4).
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; a reversible lead decision, no one asked.
+
+- Q: What do User Stories 2 to 4 say to a person, why their priority, and how is each tested on its own? → A: Each gets a
+  narrative, "Why this priority" and an Independent Test drawn from its own scenarios (User Story 1 gets its missing "Why
+  this priority" too). No requirement or scenario changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The receipt names the bible the song was made under (Priority: P1)
 
 A musician adds a song, then changes the album bible, then writes the album stage record. The song's receipt names the
 bible that was in force when its version was stored (or says unknown), not today's.
+
+**Why this priority**: today every receipt names today's bible, so the record says something false about every song made
+before a bible change.
 
 **Independent Test**: add-track, change the bible (`studio album create --file` of a new revision or the bible command),
 `studio album stage`.
@@ -65,6 +76,15 @@ bible that was in force when its version was stored (or says unknown), not today
 
 ### User Story 2 - The receipt names the song version (Priority: P1)
 
+A musician writes the album stage record and later wants to know which version of each song it measured. Each receipt
+names that song version, and a record written for an older album revision says plainly that it measured today's songs.
+
+**Why this priority**: without the version a record cannot be matched to the songs it judged, and an older revision
+silently shows today's songs.
+
+**Independent Test**: write the record, edit one song, write it again: the two records name different versions for that
+song only; write it with `--album OLDER` and read the note that the songs are today's newest versions.
+
 **Acceptance Scenarios**:
 
 1. **Given** an album with songs, **Then** every receipt with a realised song names the song version it measured.
@@ -76,6 +96,15 @@ bible that was in force when its version was stored (or says unknown), not today
 
 ### User Story 3 - A person can check a record (Priority: P2)
 
+A person who was sent an album stage record file checks it with one command and learns whether it is whole and unchanged,
+and if not, why.
+
+**Why this priority**: today only the tests can check a record; it matters once the record itself says the right things
+(P1).
+
+**Independent Test**: write a record to a file, check it (readable), cut one character (refused, `truncated`), change one
+value (refused, `digest_mismatch`).
+
 **Acceptance Scenarios**:
 
 1. **Given** a file written by `studio album stage --out FILE`, **When** `studio album stage --check FILE` runs, **Then**
@@ -85,6 +114,13 @@ bible that was in force when its version was stored (or says unknown), not today
 4. **Given** `--check` with a project, `--album` or `--out`, **Then** the usage is refused (check reads one file only).
 
 ### User Story 4 - Old records stay readable (Priority: P2)
+
+A person who kept records written before this change checks them and they are still accepted, each with its own version.
+
+**Why this priority**: it protects records already kept; nothing new is shown, so it follows the P1 stories.
+
+**Independent Test**: records of versions 1 and 2, written by the test with the unchanged version 1 and 2 writers, are
+checked and accepted with their version.
 
 **Acceptance Scenarios**:
 
