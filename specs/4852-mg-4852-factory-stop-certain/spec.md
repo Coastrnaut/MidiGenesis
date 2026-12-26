@@ -158,5 +158,6 @@ When a factory window goes away while its batch runs, the run ends after the son
 - A Pause between the record and the start of Claude Code lets this song go, so that a Pause leaves no song that needs a rerun.
 - The questions of the Run page and the batch window on closing, and a hidden, still running batch, belong to MG-4850, User Story 4, which
   joins together with this feature.
+- The other question boxes of the studio belong to MG-4864.
 - The command line's own batch, in another program, sees only the marks, as today.
 - Wording is a default for the owner to change.
