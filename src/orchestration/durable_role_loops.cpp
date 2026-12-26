@@ -252,10 +252,8 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const bool runSpent = opts.runCallLimit && free == 0;
         if (isNew && runSpent) return noneLeft();
         const int most = opts.runCallLimit && !had.empty() ? std::clamp(std::max(asksNow, had.front().maxIterations), 1, 32) : asksNow;
-        if (opts.runCallLimit) {  // every stored answer is used, however few requests the run has left; only new ones are limited
-            if (!isNew) o.loop.maxIterations = most;
-            o.maxSends = std::clamp(own + std::min(free, roleFree), 0, most);
-        }
+        // Every stored answer is used, however few requests the run has left (a stored loop keeps its own number of turns); only new ones are limited.
+        if (opts.runCallLimit) o.maxSends = std::clamp(own + std::min(free, roleFree), 0, most);
         o.beforeNewSend = [&noneLeft, &roleSpent, runSpent, roleFree]() -> std::optional<ai::ProviderFailure> {
             if (runSpent) return noneLeft().failure;
             if (roleFree == 0) return roleSpent("calls").failure;

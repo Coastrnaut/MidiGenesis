@@ -66,7 +66,6 @@ struct SessionBudget {
 
 struct SessionProposal;
 struct Snapshot;
-class StopsWithoutAnswer;
 // MG-4103: called on the run's thread after a role without tools has added proposals and before the next role runs, with
 // the role, the snapshot the run works on and the proposals of that answer. A returned reason ends the run as failed
 // (orch.coord.keep) before any further request; nullopt = kept, the run continues.
@@ -289,7 +288,6 @@ public:
 
 private:
     struct StepOutput;
-    std::unique_ptr<StopsWithoutAnswer> watch_;  // MG-4765: around the model of a resumed run
     std::string stoppedAt_;
     std::optional<ai::ProviderFailure> stopReason_;
     bool cancelled(const std::string& role, SessionStage stage);

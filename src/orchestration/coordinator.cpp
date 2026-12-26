@@ -470,39 +470,15 @@ struct Coordinator::StepOutput {
     std::optional<CriticReport> critic;
 };
 
-// MG-4765: passes each request on until the model gives no answer; from then on nothing is sent.
-class StopsWithoutAnswer final : public ai::ModelProvider {
-public:
-    explicit StopsWithoutAnswer(ai::ModelProvider& inner) : inner_(inner) {}
-    std::string name() const override { return inner_.name(); }
-    bool isMock() const override { return inner_.isMock(); }
-    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
-    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return inner_.refusalBeforeSend(r); }
-    void cancel() override { inner_.cancel(); }
-    void resetCancel() override { inner_.resetCancel(); }
-    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
-        if (failure)
-            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::PolicyRefused, "orch.run.no_answer", "the model gave no answer before; nothing was sent"));
-        auto r = inner_.send(req);
-        if (!r.ok && ai::noAnswerFromModel(r.failure)) failure = r.failure;
-        return r;
-    }
-    std::optional<ai::ProviderFailure> failure;
-
-private:
-    ai::ModelProvider& inner_;
-};
-
 Coordinator::~Coordinator() = default;
 
-std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return watch_ && watch_->failure ? watch_->failure : stopReason_; }
+std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return stopReason_; }
 
 Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
     if (auto bad = validateSessionConfig(config_)) {
         error_ = "orch.coord.bad_config: " + *bad;
         return;
     }
-    if (config_.resumed && config_.provider) config_.provider = (watch_ = std::make_unique<StopsWithoutAnswer>(*config_.provider)).get();
     order_ = sessionRoleOrder(config_);
     if (!config_.armNote.empty()) log_.add(kCoordinatorRole, "plan", "note", config_.armNote);  // MG-1593
     if (std::find(config_.roles.begin(), config_.roles.end(), kCoordinatorRole) != config_.roles.end()) {
@@ -1113,7 +1089,7 @@ SessionStatus Coordinator::run() {
         }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
-        bool stop = (watch_ && watch_->failure) || (config_.mustStop && config_.mustStop());
+        bool stop = config_.mustStop && config_.mustStop();
         if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
             for (auto& pv : out.provenance) {
                 if (!pv.failure) continue;
