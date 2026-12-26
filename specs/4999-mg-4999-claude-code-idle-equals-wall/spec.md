@@ -64,6 +64,10 @@ sentence once; the call goes on, and the window's final sentence is as today.
   holds.
 - The notice and the end come together: the window's last sentence is the end's, as today.
 - The record of the started command line keeps holding only the hash of the system prompt, never its text.
+- Worst case of the longer idle limit and the waiting sentence (lead, 2026-12-26): a call that never writes now holds the
+  window until the 600 s wall limit instead of 120 s, so the person waits up to 10 minutes. The sentence appears after
+  5 minutes; Stop works at any time before and after it, and nothing is sent again either way. The request was already
+  sent when the waiting begins, so waiting longer adds no request and no new charge.
 
 ## Requirements *(mandatory)*
 
