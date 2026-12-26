@@ -288,6 +288,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     int limitedPositions = 0;
     const std::int64_t startedAt = opt.base.clock ? opt.base.clock() : static_cast<std::int64_t>(std::time(nullptr));
     std::string lastErrorKey;
+    int songsSent = 0;  // MG-4810: since this start, across the runs
     std::int64_t holdUntil = 0;  // the runs share one login: a session limit that one of them met holds all
     for (const auto& r : plan.runs) holdUntil = std::max(holdUntil, sessionLimitUntil(r.run, startedAt));
     for (const auto& p : order) {
@@ -311,6 +312,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         ro.runDir = plan.runs[r].run;
         ro.jobs = 1;
         ro.capCells.reset();
+        ro.songsSentBefore = songsSent;
         ro.rerunCell.reset();
         ro.dryRun = false;
         ro.pilot = 0;
@@ -329,8 +331,9 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         appendLine(opt.outDir / "progress.tsv", line);
         if (!one.ok())
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
-                                                 std::to_string(p.cell) + "): " + one.error().message);
+                                                 std::to_string(p.cell) + "): " + withSongsSent(one.error().message, songsSent));
         res.sends += one.value().sends;
+        songsSent += one.value().songsSent;
         lastErrorKey = one.value().errorKey;
         if (one.value().code == "factory.model_limit") {
             limitedModels.insert(one.value().modelLimit);
