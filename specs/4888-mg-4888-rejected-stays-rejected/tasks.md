@@ -53,3 +53,8 @@ T004 and T006 touch different files and can be written side by side.
 ## Implementation strategy
 
 User Story 1 alone closes the loss of work; stories 2 and 3 follow in the same branch.
+
+## Phase 7: Convergence
+
+- [ ] T013 Count a rejection with a damaged record as a rejection, without a reason, in src/orchestration/candidates/candidate_rejection.cpp and in `loadProposals` in src/cli/studio/studio_proposals.cpp per FR-009 (missing)
+- [ ] T014 Test a damaged record of each kind at every door, in both lists and through the withdrawal in tests/core_standalone/rejected_proposal_records_check.cpp and tests/gui/test_mg4888_rejected_everywhere.cpp, with plant P4, per SC-005 (missing)

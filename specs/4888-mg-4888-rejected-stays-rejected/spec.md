@@ -28,6 +28,8 @@ Autonomous run: each answer is a documented, reversible default, not an owner ap
   be accepted; it was never put into the song.
 - Q: May a damaged rejection record let a version through? → A: No. For the promotion check the kind of the record decides, not
   its content.
+- Q: And how does the person get out of a rejection whose record is damaged? → A: As out of any other: the lists show the version as
+  rejected, without a reason, and Restore in the window withdraws it. The damaged record stays in the history.
 - Q: Does an ordinary merge of the rejected version's branch count as promotion? → A: No, as MG-2011 decided. It is named as an
   open point for the lead.
 
@@ -93,8 +95,8 @@ The person reinstates the version in the window. It can be promoted again, and t
 - A proposal that was accepted stays "accepted", whatever is recorded about the version later.
 - A version that is no staged proposal is judged as before.
 - A second rejection of a version that is already rejected is refused as before.
-- A record that cannot be read as a rejection of that version does not change the lists; for the promotion check the kind of
-  the record decides, so a damaged rejection still blocks.
+- A rejection whose record is damaged is still a rejection: the kind of the record decides, for the promotion check and for the
+  lists. No reason is shown, and the person can withdraw it in the window. A damaged withdrawal changes no list.
 
 ## Requirements *(mandatory)*
 
@@ -112,6 +114,8 @@ The person reinstates the version in the window. It can be promoted again, and t
   also with an older program's record alone.
 - **FR-006**: After the withdrawal of a rejection, promotion MUST work through every door, and a promotion in the window MUST
   record the proposal as accepted.
+- **FR-009**: A version whose only rejection record is damaged MUST be shown as rejected by the window and by the command line, without a
+  reason, and the person MUST be able to withdraw that rejection in the window; afterwards FR-006 holds.
 - **FR-007**: No approval, lock or private mark is weakened: nothing that is refused today is allowed by this feature.
 - **FR-008**: The feature runs offline: no provider or network call.
 
@@ -128,6 +132,8 @@ The person reinstates the version in the window. It can be promoted again, and t
   the head of main identical each time.
 - **SC-002**: After a withdrawal, the version is promoted on the first try.
 - **SC-003**: The lists of the command line and of the window agree on the state in every tested case.
+- **SC-005**: For a damaged record of each kind (window, command line): every door refuses, both lists say rejected, and one withdrawal in
+  the window opens the promotion: 2 of 2.
 - **SC-004**: The answers of `studio proposals reject` are the same as before.
 
 ## Assumptions

@@ -17,6 +17,6 @@
 
 ## A damaged record
 
-- Decision: the kind decides for the promotion check; the lists need a readable record.
-- Rationale: failing closed cannot put refused music into the song; a list must not show invented text.
+- Decision: the kind decides for the promotion check and for the lists; the reason of a damaged record stays empty.
+- Rationale: failing closed cannot put refused music into the song; the person sees the refusal's cause and can withdraw it; no text is invented.
 - Alternatives considered: ignoring damaged records everywhere (lets a rejected version through).

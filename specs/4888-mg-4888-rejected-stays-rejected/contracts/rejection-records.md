@@ -9,7 +9,8 @@
 Its answer, exit codes and refusals are unchanged. `--dry-run` appends nothing.
 
 Every promotion refuses a version whose newest decision is a rejection of either kind: `ws.promote.rejected`,
-"version ID was rejected; reinstate it before promoting it". The kind decides, not the content of the record.
+"version ID was rejected; reinstate it before promoting it". The kind decides, not the content of the record;
+the lists follow the same rule, and a damaged record gives no reason. Restore in the window withdraws it like any other.
 
 `studio proposals list|show|check|accept|reject`: a proposal rejected in the window has state `rejected` and `reason`, if
 one was given; after a withdrawal it has state `staged` and no reason.
