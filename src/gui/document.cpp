@@ -28,6 +28,7 @@
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -2066,11 +2067,16 @@ Status StudioDocument::mayUpgrade(const QString& dir) const {
 }
 
 Status StudioDocument::oldDamagedRefusal(const SongDamage& damage) {
+    std::vector<std::string> found;
+    for (const QString& p : damage.problems) found.push_back(p.toStdString());
+    const bool exportHelps = !ws::olderExportAdvice(found).empty();  // MG-4961
     return Status::fail("ws.health.corrupt", tr("The song file is damaged (%1) and was written by an older version, so it "
                                                 "cannot be shown read-only. It was neither upgraded nor changed; restore a "
                                                 "backup as a new workspace instead.")
                                                  .arg(damage.problems.front())
-                                                 .toStdString());
+                                                 .toStdString() +
+                                             (exportHelps ? tr(" Without a backup, midigenesis_ws export can take out what is readable.").toStdString()
+                                                          : std::string()));
 }
 
 namespace {

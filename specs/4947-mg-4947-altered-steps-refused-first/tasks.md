@@ -23,6 +23,8 @@ description: "Task list for MG-4947: a song with an altered upgrade record is re
 **Goal**: the refusal comes before any change. **Independent test**: `ctest -R mg_4947.ac01`
 
 - [ ] T003 [US1] Test `alteredStepsChangeNothing` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: oldest and newest older format, the refusal's words, the same bytes, no safety copy, and the upgrade works once the record is put right. Plant p1 turns it red
+- [ ] T010 [US1] Test `alteredKeepsJournal` in the same file: with the journal of a killed program beside the song, the refused command changes neither file. Plant `4961-p5` turns it red (FR-002)
+- [ ] T011 [US1] Compare on a read-only connection before the writing open in `src/workspace_qt/sqlite_store.cpp`, and keep the comparison of T004 as the second guard (FR-002)
 - [ ] T004 [US1] Refuse with `ws.schema.pin` before the safety copy and the first step in `src/workspace_qt/sqlite_store.cpp`, and keep the comparison after the upgrade (FR-001, FR-002, FR-003)
 
 ## Phase 4: User Story 2 - The studio refuses such a song in the same way (P1)

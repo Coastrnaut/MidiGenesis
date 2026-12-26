@@ -67,6 +67,8 @@ was neither upgraded nor changed.
 
 ### Edge Cases
 
+- The program that last wrote the song was killed and its journal (`-wal`) is still there: the refused command changes neither the song file
+  nor the journal.
 - A step is missing from the record, a step too many stands in it, or a fingerprint differs: each counts as altered.
 - A song of this program's format with an altered record: refused as today; nothing is upgraded there.
 - An intact older song: upgraded as today, after one safety copy.
@@ -79,7 +81,7 @@ was neither upgraded nor changed.
 
 - **FR-001**: Before the safety copy and the first upgrade step, the program MUST compare the record of earlier upgrades with its own
   steps up to the song's format, and MUST refuse the song when they differ. This holds for every way that opens a song for writing.
-- **FR-002**: The refusal MUST leave the song file's bytes unchanged and MUST NOT make a safety copy.
+- **FR-002**: The refusal MUST leave the bytes of the song file and of its journal (`-wal`) unchanged and MUST NOT make a safety copy.
 - **FR-003**: The refusal MUST use the code `ws.schema.pin` and say what was changed, that the song was not upgraded, and that a backup can
   be restored as a new song.
 - **FR-004**: The studio MUST make the whole check of an older song that `validate` makes (MG-4909) before the upgrade, and refuse the

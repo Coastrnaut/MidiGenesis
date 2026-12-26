@@ -37,7 +37,7 @@ the one of MG-4909. `export` reads an older song through the scratch copy that t
 | II Local-first, offline, deterministic core | no network; mg_core untouched | pass |
 | III Safe optional integrations | the tool server refuses in the same way | pass |
 | IV Verified MIDI correctness | the exported score's fingerprint is compared with the healthy song's | pass |
-| V Proportionate verification | two tests on real files, four plants | pass |
+| V Proportionate verification | five tests on real files, seven plants | pass |
 | VI Honest quality | the cost is measured, and what was not measured is named | pass |
 | VII Provenance and privacy | the scratch copy stays on the computer and is removed | pass |
 | Studio 2.0 | no write into a damaged song | pass |
@@ -49,8 +49,8 @@ Post-design re-check: unchanged, pass.
 | FR | Where | Change |
 |---|---|---|
 | FR-001, FR-002 | `src/workspace_qt/project_lock.cpp`, `include/midigenesis/workspace_qt/sqlite_store.h` | both writable opens ask for the check |
-| FR-001 to FR-003 | `src/workspace_qt/sqlite_store.cpp` | the check runs after the comparison of the steps and before the safety copy; the refusal's text |
-| FR-004, FR-005 | `src/cli_ws/studio_host.cpp`, `src/cli_ws/studio_host.h` | the dry run's scratch copy becomes a function that the export uses too |
+| FR-001 to FR-003 | `src/workspace_qt/sqlite_store.cpp` | a read-only connection compares the steps and runs the check before the song is opened for writing; the check on the writing connection stays for a song that only a writing open can read; the refusal's text |
+| FR-004, FR-005 | `src/cli_ws/studio_host.cpp`, `src/cli_ws/studio_host.h` | the dry run's scratch copy becomes a function that the export uses too; its upgrade makes no safety copy |
 | FR-004, FR-005 | `src/cli_ws/ws_cli.cpp` (export) | an older song is read from that copy |
 | FR-006 | `docs/cli/README.md`; also the restore procedure of `docs/architecture/README.md` | the refusal and the export |
 

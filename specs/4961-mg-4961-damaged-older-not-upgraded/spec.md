@@ -68,11 +68,18 @@ damaged.
    **Then** the file holds the same music as from the healthy song, and the song folder is unchanged.
 2. **Given** an older song whose wanted version is damaged itself, **When** the person exports it, **Then** the export fails with the damage
    named, and writes no file.
-3. **Given** an older song, **When** an export of it ends, well or not, **Then** its temporary copy is gone; without a usable temporary
+3. **Given** an older song with a destroyed page in an old stored object, or with a link to an object that is gone, **When** the person
+   exports the current version, **Then** the file holds the same music as from the healthy song.
+4. **Given** an older song, **When** an export of it ends, well or not, **Then** its temporary copy is gone; without a usable temporary
    folder the export fails and no copy is made beside the song.
 
 ### Edge Cases
 
+- The program that last wrote the song was killed and its journal (`-wal`) is still there: the refused command changes neither the song file
+  nor the journal.
+- A stop while the program wrote with a rollback journal (a few milliseconds at the first writing open): no reading open can read the song
+  then. A writing command heals it, as today, and makes the check on its writing connection.
+- The song file is write-protected: the export still works, because its temporary copy is not.
 - A damaged song of the current format: as today, each command checks it before it writes.
 - An older song whose upgrade record was changed: refused as in MG-4947, with `ws.schema.pin`; it can't be exported either, as today.
 - More than three findings: the first three and the number of the others; `validate` lists them all.
@@ -91,11 +98,11 @@ damaged.
 
 - **FR-001**: Before the safety copy and the first upgrade step, every command that opens an older song for writing MUST make the whole check
   that `validate` makes for an older song, and MUST refuse the song when it finds anything.
-- **FR-002**: The refusal MUST leave the song file's bytes unchanged and MUST NOT make a safety copy.
+- **FR-002**: The refusal MUST leave the bytes of the song file and of its journal (`-wal`) unchanged and MUST NOT make a safety copy.
 - **FR-003**: The refusal MUST name the code, up to three findings, the number of further ones, the format, both ways to restore a backup and
   the export.
 - **FR-004**: `export` to `.mid`, `.mgproj` and `.json` MUST read an older song through a temporary copy that is upgraded instead of the song,
-  also when the song is damaged, and MUST NOT change the song folder. The copy MUST lie in the person's temporary folder, never in the song's own, and MUST be removed afterwards, also when the
+  also when the song is damaged, and MUST NOT change the song folder. No safety copy of the temporary copy is made. The copy MUST lie in the person's temporary folder, never in the song's own, and MUST be removed afterwards, also when the
   export fails.
 - **FR-005**: An export of a version that is damaged itself MUST fail and write no file.
 - **FR-006**: The command line guide MUST describe the refusal and the export. Accepted when its section on `health` and `validate` does.
@@ -129,6 +136,7 @@ itself.
   backup into a new workspace: midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio File > Restore Backup as New Workspace.
   Without a backup, midigenesis_ws export DIR --out FILE.mid can still take out what is readable"
 - "; and N more, which midigenesis_ws validate lists"
+- Studio, added to the refusal: "Without a backup, midigenesis_ws export can take out what is readable."
 
 ## Success Criteria *(mandatory)*
 

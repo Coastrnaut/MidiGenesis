@@ -25,6 +25,10 @@ namespace mg::ws {
 inline constexpr std::uint64_t kDefaultMinFreeBytes = 64ull * 1024ull * 1024ull;
 
 enum class IntegrityState { Ok, Problems, Unknown };
+// MG-4909: the last sentence of the advice for a damaged song of an older format (". Without a backup, ..."): the export
+// through a temporary copy (MG-4961). Empty when the recorded upgrade steps were altered, because that export is refused.
+std::string olderExportAdvice(const std::vector<std::string>& problems);
+
 std::string_view integrityStateName(IntegrityState s);  // ok | problems | unknown
 enum class ReadOnlyCause { None, HeldByOtherSession, OpenedReadOnly, FileNotWritable };
 std::string_view readOnlyCauseName(ReadOnlyCause c);  // none | held_by_other_session | opened_read_only | file_not_writable

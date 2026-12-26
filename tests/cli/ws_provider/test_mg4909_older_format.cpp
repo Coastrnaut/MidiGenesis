@@ -188,6 +188,17 @@ struct TempFolder {
         }
     }
 };
+QByteArray bytesOf(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+// The song in `dir` as a killed program leaves it: `sql` stands only in the journal (-wal) beside the song file in `to`.
+bool leaveJournal(const QString& dir, const QString& to, const QString& sql) {
+    RawDb raw(songFile(dir));
+    const QString wal = QStringLiteral("-wal");
+    return raw.exec(sql) && QDir().mkpath(to) && QFile::copy(songFile(dir), songFile(to)) && QFile::copy(songFile(dir) + wal, songFile(to) + wal) &&
+           QFileInfo(songFile(to) + wal).size() > 0;
+}
 bool upgrade(const QString& dir) { return ws::SqliteWorkspaceStore::open(u8(songFile(dir))).ok(); }
 
 }  // namespace
@@ -358,8 +369,9 @@ private slots:
             std::string said;
             QVERIFY(allExit(date, wscli::kExitValidation, &said));
             QVERIFY2(has(said, "branches.created_at"), said.c_str());
-            // A damaged older song: no advice that would upgrade it.
+            // A damaged older song: the restore and the export are named (MG-4961), and nothing that would upgrade it.
             QVERIFY(has(said, "the song file is damaged") && has(said, "restore"));
+            QVERIFY(has(said, "midigenesis_ws export DIR --out FILE.mid") && !has(said, "do not open or change"));
             for (const char* never : {"No damage found", "export an intact", "could not be opened", "midigenesis_ws backup"})
                 QVERIFY2(!has(said, never), never);
             const QString record = tmp_.filePath(QStringLiteral("record-%1").arg(version));
@@ -472,6 +484,106 @@ private slots:
             }
     }
 
+    // MG-4961, MG-4947: the program that last wrote the song was killed, so its journal still lies beside the song file. A
+    // refused command changes neither. Without the damage the same song is upgraded, with what stands in the journal.
+    void refusedWithJournal(const QString& name, const QString& sql, const char* code) {
+        for (const int version : {1, ws::kSchemaVersion - 1}) {
+            const QString from = tmp_.filePath(QStringLiteral("%1-from-%2").arg(name).arg(version));
+            const QString dir = tmp_.filePath(QStringLiteral("%1-left-%2").arg(name).arg(version));
+            QVERIFY(makeOlder(from, source_, version) && leaveJournal(from, dir, sql));
+            const QString wal = songFile(dir) + QStringLiteral("-wal");
+            const QByteArray song = bytesOf(songFile(dir)), journal = bytesOf(wal);
+            QVERIFY(!song.isEmpty() && !journal.isEmpty());
+            for (const auto& args : std::vector<std::vector<std::string>>{{"backup", u8(dir)}, {"compose", u8(dir)}}) {
+                const Out r = runWs(args);
+                QVERIFY2(r.code != wscli::kExitOk && has(r.out + r.err, code), (r.out + r.err).c_str());
+                QVERIFY2(bytesOf(songFile(dir)) == song, "the song file changed");
+                QVERIFY2(bytesOf(wal) == journal, "the journal changed");
+                QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/migration-backups")));
+            }
+            const QString good = tmp_.filePath(QStringLiteral("%1-good-%2").arg(name).arg(version));
+            QVERIFY(makeOlder(from + QStringLiteral("-2"), source_, version) &&
+                    leaveJournal(from + QStringLiteral("-2"), good, QStringLiteral("UPDATE workspace SET title = 'From the journal'")));
+            const Out r = runWs({"backup", u8(good)});
+            QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
+            QCOMPARE(RawDb(songFile(good)).column(QStringLiteral("SELECT title FROM workspace")).value(0), QStringLiteral("From the journal"));
+        }
+    }
+    void damagedKeepsJournal() {
+        refusedWithJournal(QStringLiteral("damaged"), QStringLiteral("UPDATE branches SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx'"), "ws.health.corrupt");
+    }
+    void alteredKeepsJournal() {
+        refusedWithJournal(QStringLiteral("steps"), QStringLiteral("DELETE FROM schema_migrations WHERE version = 1"), "ws.schema.pin");
+    }
+
+    // MG-4961: a program stopped while it wrote with a rollback journal. No reading open can read the song then; a command
+    // that writes still heals it, checks it and upgrades it.
+    void leftRollbackJournalIsHealed() {
+        const QString from = tmp_.filePath(QStringLiteral("rollback-from")), dir = tmp_.filePath(QStringLiteral("rollback"));
+        QVERIFY(makeOlder(from, source_, 3) && QDir().mkpath(dir));
+        {
+            RawDb raw(songFile(from));
+            QVERIFY(raw.exec(QStringLiteral("PRAGMA journal_mode = DELETE")) && raw.exec(QStringLiteral("PRAGMA cache_size = 5")));
+            QVERIFY(raw.exec(QStringLiteral("BEGIN")) && raw.exec(QStringLiteral("CREATE TABLE filler (x BLOB)")));
+            QVERIFY(raw.exec(QStringLiteral("INSERT INTO filler WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 400) "
+                                            "SELECT randomblob(3000) FROM n")));
+            QVERIFY(QFile::copy(songFile(from), songFile(dir)));
+            QVERIFY(QFile::copy(songFile(from) + QStringLiteral("-journal"), songFile(dir) + QStringLiteral("-journal")));
+            QVERIFY(raw.exec(QStringLiteral("ROLLBACK")));
+        }
+        QVERIFY(QFileInfo(songFile(dir)).size() > QFileInfo(songFile(from)).size());  // the stopped change is half in the file
+        QVERIFY(!ws::SqliteWorkspaceStore::open(u8(songFile(dir)), [] { ws::SqliteOptions o; o.readOnly = o.integrityCheckOnly = true; return o; }()).ok());
+        const Out r = runWs({"backup", u8(dir)});
+        QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
+        QCOMPARE(runWs({"validate", u8(dir)}).code, wscli::kExitOk);
+    }
+
+    // MG-4961: a destroyed page in an old stored object, or a link to an object that is gone: the song is refused, and the
+    // export that the refusal names gives the current version, the same as from the healthy song.
+    void exportReadsAroundDamage() {
+        const QString headScore = RawDb(source_).column(QStringLiteral("SELECT score_hash FROM revisions ORDER BY sequence DESC LIMIT 1")).value(0);
+        QVERIFY(!headScore.isEmpty());
+        for (const int version : {1, ws::kSchemaVersion - 1})
+            for (const bool page : {true, false}) {
+                const QString name = QStringLiteral("%1-%2").arg(page ? QStringLiteral("page") : QStringLiteral("link")).arg(version);
+                const QString dir = tmp_.filePath(QStringLiteral("around-") + name);
+                QVERIFY(makeOlder(dir, source_, version));
+                {
+                    RawDb raw(songFile(dir));
+                    // An old object of 60,000 letters Q fills pages of its own; or the first version's score goes.
+                    QVERIFY(raw.exec(page ? QStringLiteral("INSERT INTO blobs (hash, kind, size, data, created_at) SELECT '%1', 'draft', 60000, "
+                                                           "CAST(replace(hex(zeroblob(30000)), '0', 'Q') AS BLOB), '2026-01-01T00:00:00.000Z'")
+                                                .arg(QString(64, QLatin1Char('a')))
+                                          : QStringLiteral("DELETE FROM blobs WHERE hash = (SELECT score_hash FROM revisions ORDER BY sequence LIMIT 1)")));
+                }
+                if (page) {
+                    QByteArray all = bytesOf(songFile(dir));
+                    const qsizetype size = 4096, at = all.indexOf(QByteArray(int(size) - 4, 'Q'));
+                    QVERIFY(at > size && all.size() % size == 0);
+                    // The first whole page of the letters: four bytes name the next page, the rest is content.
+                    qsizetype start = ((at + size - 1) / size) * size;
+                    while (start < all.size() && all.mid(start + 4, size - 4) != QByteArray(int(size) - 4, 'Q')) start += size;
+                    QVERIFY(start < all.size());
+                    QFile f(songFile(dir));
+                    QVERIFY(f.open(QIODevice::ReadWrite) && f.seek(start));
+                    QCOMPARE(f.write(QByteArray(size, '\0')), qint64(size));
+                }
+                const QStringList before = folderState(dir);
+                const Out refused = runWs({"backup", u8(dir)});
+                QVERIFY2(refused.code == wscli::kExitValidation && has(refused.out + refused.err, "midigenesis_ws export"), (refused.out + refused.err).c_str());
+                std::string said;
+                QVERIFY(allExit(dir, wscli::kExitValidation, &said));
+                QVERIFY2(has(said, "Without a backup, midigenesis_ws export DIR --out FILE.mid"), said.c_str());
+                const QString mid = tmp_.filePath(name + QStringLiteral(".mid"));
+                const Out e = runWs({"export", u8(dir), "--out", u8(mid), "--json"});
+                QVERIFY2(e.code == wscli::kExitOk, (e.out + e.err).c_str());
+                QCOMPARE(QString::fromStdString(e.json()["scoreHash"].asString()), headScore);
+                QVERIFY(QFileInfo(mid).size() > 0);
+                const auto songOnly = [](const QStringList& all) { return all.filter(QStringLiteral("workspace.sqlite ")); };
+                QCOMPARE(songOnly(folderState(dir)), songOnly(before));
+            }
+    }
+
     // MG-4961: the upgraded copy that an export of an older song reads lies in the temporary folder, never in the song's own,
     // and is gone afterwards, also when the export fails after the copy was made.
     void exportCopyIsRemoved() {
@@ -578,10 +690,10 @@ private slots:
             { RawDb raw(songFile(steps)); QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version = 1"))); }
             said.clear();
             QVERIFY(allExit(steps, wscli::kExitValidation, &said));
-            QVERIFY(has(said, "upgrade steps"));
+            QVERIFY(has(said, "upgrade steps") && !has(said, "midigenesis_ws export"));  // that export is refused
         }
         // An older file with a destroyed page: the check of the links stops at it. What was found is still named, with the
-        // older format, and no export is offered.
+        // older format.
         for (const int version : {1, ws::kSchemaVersion - 1}) {
             const QString page = tmp_.filePath(QStringLiteral("damaged-page-%1").arg(version));
             QVERIFY(makeOlder(page, source_, version));

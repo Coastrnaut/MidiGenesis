@@ -623,7 +623,8 @@ int cmdValidate(Ctx& c, const Args& a) {
                   << "nothing was changed. Keep it as it is and "
                      "recover into a new workspace: midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR, or in the "
                      "studio File > Restore Backup as New Workspace (backups are in this workspace's backups folder) or "
-                     "File > Import Portable Archive as New Workspace\n";
+                     "File > Import Portable Archive as New Workspace"
+                  << (older ? olderExportAdvice(found) : std::string()) << "\n";
         }
         if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;

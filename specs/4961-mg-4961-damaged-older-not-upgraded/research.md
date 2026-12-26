@@ -6,6 +6,12 @@
 - **Alternatives considered**: always, in the open of the file. Temporary copies would be checked twice, and a restore would name the wrong
   file.
 
+## R1b. Which connection checks
+- **Decision**: a read-only one, closed before the writing open.
+- **Rationale**: the last writing connection that closes folds a journal left by a killed program into the song file, even when it wrote
+  nothing. A read-only connection leaves both files as they are.
+- **Alternatives considered**: only the writing connection, as first built. The refused command then changed the file it called unchanged.
+
 ## R2. The whole check or a part
 - **Decision**: the whole one.
 - **Rationale**: about 0.3 s for 20 MB and 10 s for 1 GB, once at the upgrade. The safety copy that follows reads the whole file as well.

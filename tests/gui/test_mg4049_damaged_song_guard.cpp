@@ -365,7 +365,8 @@ private slots:
             settle();
             QVERIFY(!w.document()->attached());
             const QString status = w.statusBar()->currentMessage();
-            QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")),
+            QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")) &&
+                         status.contains(QStringLiteral("midigenesis_ws export")),
                      qPrintable(status));
             bool noticed = false;  // and one notice in the window's notice center says the same
             if (auto* hub = w.findChild<NotificationHub*>())
@@ -403,7 +404,8 @@ private slots:
             QVERIFY(!w.document()->attached());
             const QString status = w.statusBar()->currentMessage();
             QVERIFY2(status.contains(QStringLiteral("record of earlier upgrades was changed")), qPrintable(status));
-            QVERIFY2(status.contains(QStringLiteral("neither upgraded nor changed")), qPrintable(status));
+            QVERIFY2(status.contains(QStringLiteral("neither upgraded nor changed")) && !status.contains(QStringLiteral("midigenesis_ws export")),
+                     qPrintable(status));
         }
         QCOMPARE(songBytes(song), before);
         QCOMPARE(userVersion(song), 10);

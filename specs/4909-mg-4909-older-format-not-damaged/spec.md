@@ -33,8 +33,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: What do the commands say when the song is busy, cannot be read, or is upgraded by another window meanwhile? → A: Busy or
   unreadable: it could not be checked (exit 5), never "damaged". Upgraded meanwhile: the check reads one state of the file, and a
   command that finds the song upgraded between its steps starts once more.
-- Q: What does a person with a damaged older song do? → A: Restore a backup or import an archive as a new song. An export would first need the upgrade, which would
-  change the damaged song, so the answer does not offer it.
+- Q: What does a person with a damaged older song do? → A: Restore a backup or import an archive as a new song. Without a backup, an export reads a
+  temporary upgraded copy (MG-4961) and leaves the song as it is.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,13 +86,14 @@ A person checks a song that is really damaged, in the current or an older format
 1. **Given** a song of this format with a stored object that lost its bytes, **When** either command runs, **Then** it exits 5.
 2. **Given** a song of an older format with such an object, altered upgrade steps, a broken date, or a damaged page in a table,
    **When** either command runs, **Then** it exits 5, names what is damaged and does not say "No damage found".
-3. **Given** the same damaged older song, **When** either command names the way out, **Then** it names only the restore of a backup
-   or the import of an archive, both into a new song: no export and no command that would upgrade the song.
+3. **Given** the same damaged older song, **When** either command names the way out, **Then** it names the restore of a backup
+   or the import of an archive, both into a new song, and the export through a temporary copy (MG-4961), and no command that would upgrade
+   the song. When the recorded upgrade steps were altered it doesn't name the export, because that export is refused.
 4. **Given** a song of an older format in which only a version's record in the history is missing, **When** either command runs,
    **Then** the answer is that of user story 1, scenario 4; and after the upgrade `validate` exits 5.
 5. **Given** a song of an older format whose damage stops one of the checks before its end, **When** either command runs, **Then** it
    names what was found before, names the check that could not be finished, says that the format is older and exits 5; it does not
-   say that the song could not be opened, and offers no export.
+   say that the song could not be opened.
 
 ---
 
@@ -140,8 +141,9 @@ A person checks a song that is really damaged, in the current or an older format
   true in `validate`, `integrity` `unknown` in `health`), never as damaged. A song that another window upgrades during the command
   MUST be checked in one state, or once more from the start. The studio MUST refuse to open a song that is busy, unreadable or
   protected at that moment with the same reason, and MUST NOT call it damaged or offer a backup.
-- **FR-008**: For a damaged song of an older format both MUST name only the restore of a backup or the import of an archive, into a new
-  song, as the way out.
+- **FR-008**: For a damaged song of an older format both MUST name the restore of a backup (`validate` also the import of an archive) into a
+  new song and, unless the upgrade steps were altered, the export through a temporary copy (MG-4961), and MUST NOT name a command that
+  would upgrade the song.
 
 ### Key Entities
 
@@ -153,7 +155,9 @@ A person checks a song that is really damaged, in the current or an older format
 - "No damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade."
 - "the song could not be checked: REASON" and "nothing was changed. Close other programs that use the song, check that you may read its folder, and run validate again"
 - "the song file is damaged; nothing was changed. Keep it as it is and recover into a new workspace: ..."
-- "do not open or change this copy, because that would upgrade it - restore a backup into a new workspace with ..."
+- `health`: "nothing was changed; keep this copy as it is - restore a backup into a new workspace with midigenesis_ws restore BACKUP_FOLDER
+  --into NEWDIR, or in the studio with File > Restore Backup as New Workspace"; both commands, except after altered upgrade steps: ". Without
+  a backup, midigenesis_ws export DIR --out FILE.mid reads what it can from a temporary copy; the song stays as it is"
 - Studio: "The song could not be checked (REASON). Nothing was changed. Close other programs that use it and open it again."; after an
   upgrade: "The song was upgraded, but it could not be checked (REASON). Close other programs that use it and open it again."
 - Problem lines: "integrity_check: could not be finished (CODE)" and "foreign_key_check: could not be finished (CODE)"; "song record: the file holds N song records instead of one"; "upgrade steps: the recorded steps do not match format N; the record of earlier upgrades was changed"
@@ -173,11 +177,9 @@ The version history and the log of AI exchanges of an older song are checked onl
 current format. Damage that lies only there is therefore not found by `health` or `validate` before the upgrade. The person reads
 this limit in the answer itself (acceptance scenario 4 of user story 1), not only here.
 
-This feature changes only what is said. With it alone, a damaged song of an older format is still upgraded when a command that writes opens
-it, for example `midigenesis_ws backup DIR`, after one safety copy of the damaged song; only altered upgrade steps stop it (MG-4947).
-The studio refuses such a song before the upgrade. Stopping the writing commands too is MG-4961
-(`specs/4961-mg-4961-damaged-older-not-upgraded`); until it is in, the answer of `health` for a damaged older song says not to open or change
-this copy.
+This feature changes only what is said. That a writing command refuses a damaged song of an older format, and that `export` reads it through a
+temporary copy, is MG-4961 (`specs/4961-mg-4961-damaged-older-not-upgraded`); the two join together. A song whose upgrade steps were altered
+and that has no backup can't be exported yet (MG-5032).
 
 ## Assumptions
 

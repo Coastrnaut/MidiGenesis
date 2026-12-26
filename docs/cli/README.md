@@ -5176,7 +5176,7 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   entry in `issues`, and `validate` has `auditChain.status` `not_checked`. Damage in such a file is named and exits 5. A song of
   a newer format is refused with `ws.schema.newer` (exit 7); with `--json` the answer is then `{"ok": false, "error": ...}`.
 - A command that writes refuses a damaged song of an older format before the upgrade (MG-4961): exit 5 with `ws.health.corrupt`,
-  the damage and the restore are named, and neither the song nor a safety copy is written. `export` to `.mid`, `.mgproj` or
+  the damage, the restore and the export are named, and neither the song, its journal (`-wal`) nor a safety copy is written. `export` to `.mid`, `.mgproj` or
   `.json` reads a song of an older format through an upgraded temporary copy, also a damaged one as far as it can be read.
 - A song that is busy or cannot be read is not called damaged: `health` gives `integrity` `unknown`, `validate` says that it
   could not be checked (`couldNotCheck` with `--json`). Exit 5.

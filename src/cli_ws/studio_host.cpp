@@ -147,6 +147,7 @@ Result<std::shared_ptr<DryHold>> openScratchCopy(const std::string& dir, const s
     const fs::path copy = dry->scratch.path / kDatabaseFileName;
     fs::copy_file(db, copy, ec);
     if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace for the " + what + ": " + ec.message() + "; nothing was changed");
+    fs::permissions(copy, fs::perms::owner_read | fs::perms::owner_write, fs::perm_options::add, ec);  // a write-protected song stays readable
     fs::path wal = db;
     wal += "-wal";
     if (fs::exists(wal, ec)) {
@@ -156,7 +157,9 @@ Result<std::shared_ptr<DryHold>> openScratchCopy(const std::string& dir, const s
         if (ec) return R::fail("studio.io.scratch", "cannot copy the workspace journal for the " + what + "; nothing was changed");
     }
     if (auto held = refuseHeld()) return *held;
-    auto rw = SqliteWorkspaceStore::open(pathToUtf8(copy));
+    SqliteOptions options;
+    options.safetyCopy = false;  // MG-4961
+    auto rw = SqliteWorkspaceStore::open(pathToUtf8(copy), options);
     if (!rw.ok()) return rw.error();
     dry->store = std::move(rw).take();
     return dry;

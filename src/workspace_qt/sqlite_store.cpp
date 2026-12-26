@@ -1810,9 +1810,16 @@ Result<bool> recordedStepsMatch(const Impl& impl, int schema) {
     if (!q.ok()) return q.error();
     std::vector<std::pair<int, std::string>> recorded, expected;
     while (q.value().next()) recorded.emplace_back(q.value().value(0).toInt(), str(q.value().value(1)));
+    if (q.value().lastError().isValid()) return mapError(q.value().lastError(), "the record of earlier upgrades could not be read");
     for (const auto& m : migrations())
         if (m.version <= schema) expected.emplace_back(m.version, std::string(m.sha256));
     return recorded == expected;
+}
+
+// MG-4947: why a song whose recorded upgrade steps were altered is not upgraded.
+Error alteredStepsError(int schema) {
+    return {"ws.schema.pin", "the record of earlier upgrades in this song was changed: it does not match format " + std::to_string(schema) +
+                                 ". The song was not upgraded; nothing was changed. Restore a backup into a new workspace"};
 }
 
 // MG-4961: why a damaged song of an older format is not upgraded: what is damaged (the first three findings) and the way out.
@@ -2072,7 +2079,41 @@ std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
     return "not_applicable";
 }
 
+// Closing a writable connection folds a journal that a killed program left (-wal) into the song file, also when that
+// connection wrote nothing. So a song that may be refused is looked at through a read-only connection first.
+Result<bool> SqliteWorkspaceStore::lookBeforeUpgrade(const std::string& path, const SqliteOptions& options) {
+    SqliteOptions look;
+    look.readOnly = true;
+    look.integrityCheckOnly = true;
+    look.busyTimeoutMs = options.busyTimeoutMs;
+    look.duringOlderCheckForTest = options.duringOlderCheckForTest;
+    auto store = open(path, look);
+    if (!store.ok()) {
+        // No file yet, or a rollback journal left by a stop during the switch of the journal mode: only a writable open
+        // makes the one and heals the other, so it goes on and checks the song itself.
+        const std::string& code = store.error().code;
+        if (code == "ws.store.open" || code == "ws.store.permission" || code == "ws.store.io") return false;
+        return store.error();
+    }
+    auto version = pragmaInt(*store.value()->impl_, "PRAGMA user_version");
+    if (!version.ok()) return version.error();
+    if (!store.value()->schemaPending() || version.value() < 1) return true;
+    const int schema = static_cast<int>(version.value());
+    auto same = recordedStepsMatch(*store.value()->impl_, schema);
+    if (!same.ok()) return same.error();
+    if (!same.value()) return alteredStepsError(schema);
+    auto older = store.value()->olderFormat();
+    if (!older.ok()) return older.error();
+    if (!older->problems.empty()) return Error{"ws.health.corrupt", damagedOlderText(schema, older->problems)};
+    return true;
+}
+
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
+    if (options.checkBeforeUpgrade && !options.readOnly) {
+        auto looked = lookBeforeUpgrade(path, options);
+        if (!looked.ok()) return looked.error();
+        options.checkBeforeUpgrade = !looked.value();  // the full check is made once
+    }
     // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
     // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
     if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
@@ -2200,10 +2241,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
             // changed when the open was refused, and no program could open it again.
             auto same = recordedStepsMatch(im, userVersion.value());
             if (!same.ok()) return same.error();
-            if (!same.value())
-                return R::fail("ws.schema.pin", "the record of earlier upgrades in this song was changed: it does not match format " +
-                                                    std::to_string(userVersion.value()) + ". The song was not upgraded; nothing was changed. "
-                                                    "Restore a backup into a new workspace");
+            if (!same.value()) return alteredStepsError(static_cast<int>(userVersion.value()));
             if (options.checkBeforeUpgrade) {  // MG-4961: nothing is written into a damaged song, and its upgrade is a write
                 im.schemaPending = true;
                 auto older = store->olderFormat();
@@ -2211,9 +2249,11 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
                 if (!older.ok()) return older.error();
                 if (!older->problems.empty()) return R::fail("ws.health.corrupt", damagedOlderText(userVersion.value(), older->problems));
             }
-            auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
-            if (!copy.ok()) return copy.error();
-            im.migrationBackup = std::move(copy).take();
+            if (options.safetyCopy) {
+                auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
+                if (!copy.ok()) return copy.error();
+                im.migrationBackup = std::move(copy).take();
+            }
         }
     }
 

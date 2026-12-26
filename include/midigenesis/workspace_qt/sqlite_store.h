@@ -61,9 +61,13 @@ struct SqliteOptions {
     // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
     bool integrityCheckOnly = false;
     // MG-4961: a writable open checks a song of an older format in full (olderFormat()) before the safety copy and the
-    // first upgrade step, and refuses a damaged one unchanged (ws.health.corrupt). Off for temporary copies, which are
-    // checked after their upgrade, and for the studio's own open, which made this check before.
+    // first upgrade step, and refuses a damaged one unchanged (ws.health.corrupt). The check runs on a read-only
+    // connection of its own, so a refusal leaves the journal of a killed program (-wal) as it is too; the caller holds
+    // the project lock. Off for temporary copies, and for the studio's own open, which made this check before.
     bool checkBeforeUpgrade = false;
+    // MG-4961: false only for a temporary copy that is deleted afterwards. Its upgrade makes no safety copy, which a
+    // destroyed page or a broken link would make fail although the wanted version can be read.
+    bool safetyCopy = true;
     // MG-4909 test only: called by olderFormat() after its first read (a test upgrades the song here).
     std::function<void()> duringOlderCheckForTest;
 };
@@ -204,6 +208,8 @@ private:
     explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
     static Result<std::unique_ptr<SqliteWorkspaceStore>> openImpl(const std::string& path, SqliteOptions options,
                                                                   bool immutable, bool simulateFailure);
+    // MG-4961/MG-4947: true when the song may be opened for writing, false when only a writable open can tell.
+    static Result<bool> lookBeforeUpgrade(const std::string& path, const SqliteOptions& options);
     Result<OlderFormat> olderFormatInTransaction();  // the check itself; olderFormat() opens and ends the transaction
     std::unique_ptr<Impl> impl_;
 };

@@ -10,17 +10,23 @@
 
 namespace mg::ws {
 
+std::string olderExportAdvice(const std::vector<std::string>& problems) {
+    for (const auto& p : problems)
+        if (p.rfind("upgrade steps", 0) == 0) return {};  // the copy cannot be upgraded, so nothing could be exported
+    return ". Without a backup, midigenesis_ws export DIR --out FILE.mid reads what it can from a temporary copy; the song stays as it is";
+}
+
 namespace {
 
 std::string mib(std::uint64_t bytes) { return std::to_string(bytes / (1024ull * 1024ull)) + " MiB"; }
 
 HealthIssue corruptIssue(const std::vector<std::string>& problems, int olderSchema = 0) {
-    if (olderSchema > 0)  // MG-4909: exporting needs the upgrade, which would change the damaged song
+    if (olderSchema > 0)  // MG-4909, MG-4961: nothing upgrades a damaged song, and an export reads a temporary copy
         return {"ws.health.corrupt",
                 "the stored data failed its integrity check (" + std::to_string(problems.size()) + " problem(s)); the song has an older format (" +
                     std::to_string(olderSchema) + ")",
-                "nothing was changed; do not open or change this copy, because that would upgrade it - restore a backup into a new "
-                "workspace with midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio with File > Restore Backup as New Workspace"};
+                "nothing was changed; keep this copy as it is - restore a backup into a new workspace with midigenesis_ws restore "
+                "BACKUP_FOLDER --into NEWDIR, or in the studio with File > Restore Backup as New Workspace" + olderExportAdvice(problems)};
     return {"ws.health.corrupt",
             "the stored data failed its integrity check" + (problems.empty() ? std::string() : " (" + std::to_string(problems.size()) + " problem(s))") +
                 "; saving is stopped",  // the guard's recheck knows only the state; its caller counts the problems
