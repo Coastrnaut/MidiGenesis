@@ -7,7 +7,8 @@
 // Planted failures (specs/3831-mg-3831-theme-recurrence-from-notes/quickstart.md) put each old behaviour back.
 // MG-3047 (recall labels, opt-in):
 //   recall          six places of a theme: exact (reference), exact, transposed +7, half speed, transposed +7 and double
-//                   speed, timing shifted; counts exact 2, transformed 4; moved along the scale; default output unchanged
+//                   speed, timing shifted; counts exact 2, transformed 4; moved along the scale; default output unchanged;
+//                   a hook marked on a later place: the marked place is the reference, not the earliest
 //   recall_planted  the label check rejects four planted reports
 // Qt-free, offline. Prints "hook_recurrence_check <case>: OK".
 #include "mg_test_main.h"
@@ -357,6 +358,24 @@ int recallLabels() {
     const Json& sp = s["themes"].asArray().at(0)["places"];
     CHECK(sp.size() == 2 && sp.asArray()[1]["recall"].asString() == "transformed" && changesOf(sp.asArray()[1]) == V{"moved_in_scale"});
     CHECK(sp.asArray()[1]["semitones"].isNull());
+
+    // A hook marked by hand in bar 5, after a place a fourth higher in bar 1: the marked place is the reference and exact,
+    // the earlier one is transposed from it, and the return in bar 9 is exact without being the reference.
+    Composition later = emptySong();
+    play(later, 0, 0, moved(kTheme, 5));
+    play(later, 0, 4, kTheme);
+    play(later, 0, 8, kTheme);
+    CHECK(markHook(later, later.tracks[0].id, 4, 6).ok());
+    const Json m = hookRecurrenceJson(later, hookRecurrence(later), true);
+    const Json& hook = m["declared_hook"];
+    CHECK(hook["source"].asString() == "marked" && hook["places"].size() == 3);
+    const auto& mp = hook["places"].asArray();
+    CHECK(mp[0]["bar"].asInt() == 1 && !mp[0]["reference"].asBool() && mp[0]["recall"].asString() == "transformed");
+    CHECK(changesOf(mp[0]) == V{"transposed"} && mp[0]["semitones"].asInt() == 5);
+    CHECK(mp[1]["bar"].asInt() == 5 && mp[1]["reference"].asBool() && mp[1]["recall"].asString() == "exact" && changesOf(mp[1]).empty());
+    CHECK(mp[2]["bar"].asInt() == 9 && !mp[2]["reference"].asBool() && mp[2]["recall"].asString() == "exact");
+    CHECK(hook["recall_counts"]["exact"].asInt() == 2 && hook["recall_counts"]["transformed"].asInt() == 1);
+    CHECK(validateRecallLabels(later, m).ok());
 
     // A theme of one note is not checkable: no places, no counts. No hook declared: counts 0 and 0.
     Composition none = emptySong();
