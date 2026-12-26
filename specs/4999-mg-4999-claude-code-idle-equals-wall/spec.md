@@ -22,6 +22,19 @@ Autonomous run: each answer is the recommended option, a reversible default.
 - Q: Which windows show it? → A: The Claude Code send window, which every studio Claude Code send passes through
   (the AI panel's verbs use the same window).
 
+### Session 2026-12-26
+
+Outside judge's four points (judge-fourth/4999.md), recommended answers, reversible:
+
+- Q: What is the waiting sentence word for word? → A: "Claude Code has written nothing for N min since its start. The
+  request may have gone out; nothing is sent again by itself. It goes on; press Stop to stop it." (FR-003; owner wording
+  list.)
+- Q: How is the time written under a minute? → A: "N s" (for example "30 s"); a minute and more is "N min", whole
+  minutes. The shipped 300 s always gives "5 min"; "N s" appears only with a test's shorter limit.
+- Q: Does waiting longer cost anything? → A: It adds no request; the call that goes on may use more of the allowance, up
+  to its answer limit, than one stopped at 120 s would have.
+- Q: Which plants cover US2? → A: notice-not-passed, notice-after-end and notice-each-call (FR-008, T009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A long answer is not thrown away (Priority: P1)
@@ -67,7 +80,8 @@ sentence once; the call goes on, and the window's final sentence is as today.
 - Worst case of the longer idle limit and the waiting sentence (lead, 2026-12-26): a call that never writes now holds the
   window until the 600 s wall limit instead of 120 s, so the person waits up to 10 minutes. The sentence appears after
   5 minutes; Stop works at any time before and after it, and nothing is sent again either way. The request was already
-  sent when the waiting begins, so waiting longer adds no request and no new charge.
+  sent when the waiting begins, so waiting longer adds no request; the call that goes on may use more of the allowance,
+  up to its answer limit, than one stopped at 120 s would have.
 
 ## Requirements *(mandatory)*
 
@@ -76,16 +90,18 @@ sentence once; the call goes on, and the window's final sentence is as today.
 - **FR-001**: The studio's Claude Code route MUST use an idle limit equal to its wall limit (shipped: 600 s for both).
 - **FR-002**: A call that writes its whole reply before the wall limit MUST give that reply, whatever its silences.
 - **FR-003**: After 300 s with no output since the start, the send window MUST say so once, with the time since the
-  start, using the factory's existing sentence ("Claude Code has written nothing for N min since its start. The request
-  may have gone out; nothing is sent again by itself."), adding that the call goes on and Stop stops it. It stops
-  nothing and starts nothing.
+  start, in exactly this sentence: "Claude Code has written nothing for N min since its start. The request may have gone
+  out; nothing is sent again by itself. It goes on; press Stop to stop it." (the factory's existing two sentences plus
+  the third). N is whole minutes; under a minute (test limits only) the time reads "N s". It stops nothing and starts
+  nothing.
 - **FR-004**: A call stopped at the wall limit MUST be recorded as today, with its raw output kept, and MUST NOT be sent
   again by itself.
 - **FR-005**: Stop (cancel) MUST work as today.
 - **FR-006**: The recorded command line MUST keep the system prompt out (its hash only), as today.
 - **FR-007**: No route may send a request again by itself because of this change.
-- **FR-008**: Each acceptance scenario MUST have a test and a plant; the planted fault for US1 is an idle limit below the
-  wall limit.
+- **FR-008**: Each acceptance scenario MUST have a test and a plant. US1: an idle limit below the wall limit
+  (idle-below-wall). US2: the limit not passed to the call (notice-not-passed), the sentence shown after the send has
+  ended (notice-after-end), and the sentence shown more than once (notice-each-call).
 
 ### Key Entities
 

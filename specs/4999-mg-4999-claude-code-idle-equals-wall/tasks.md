@@ -27,7 +27,7 @@ cli_studio_route.cpp's askProgram, factoryProgramRefusal and usage lines; none o
 
 ## Phase 5: Polish
 
-- [ ] T009 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4999/: idle-below-wall (idleTimeoutMs back to 120000: ac01_limits_equal and ac01_silent_reply_kept red), notice-not-passed (send() leaves noOutputMs 0: ac02_waiting_notice_once red), notice-after-end (the end flag ignored: the notice sentence overwrites the final one in a test with noOutputMs equal to the stand-in's end, ac02 red), notice-each-poll (the once flag ignored, so a second notice call shows it again: ac02_waiting_notice_once counts the sentence's appearances and wants 1)
+- [ ] T009 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4999/: idle-below-wall (idleTimeoutMs back to 120000: ac01_limits_equal and ac01_silent_reply_kept red), notice-not-passed (send() leaves noOutputMs 0: ac02_waiting_notice_once red), notice-after-end (the end flag ignored: the notice sentence overwrites the final one in a test with noOutputMs equal to the stand-in's end, ac02 red), notice-each-call (the once flag ignored, so a second notice call shows it again: ac02_waiting_notice_once counts the sentence's appearances and wants 1)
 - [ ] T010 Shared build: mg_qt_tests, mg_studio_tests (test_cli_send_preview), mg_core_tests (fake_claude_cli); run `^(backlog\.mg4999\.|backlog\.mg4067\.|test_claude_cli_invoker)` (Stop as today, FR-005: backlog.mg4067.ac02 and cancelStopsChild) and the targeted Qt suites; each plant red
 - [ ] T011 Renew the generated lists (test-audit.tsv) in a separate last commit
 
