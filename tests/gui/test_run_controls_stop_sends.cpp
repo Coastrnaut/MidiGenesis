@@ -1760,7 +1760,7 @@ void TestRunControlsStopSends::resumedRunKeepsEarlierChanges() {
 void TestRunControlsStopSends::resumeWithoutItsModelChangesNothing() {
     QTemporaryDir d;
     std::optional<ws::SessionId> sid;
-    interruptAt(d, 3, &sid);
+    interruptAt(d, 6, &sid);
     if (QTest::currentTestFailed()) return;
     QStringList before;
     for (const bool reachable : {true, false}) {
@@ -1808,7 +1808,7 @@ void TestRunControlsStopSends::resumeWithoutItsModelChangesNothing() {
 void TestRunControlsStopSends::leadComposerRunIsNotOffered() {
     QTemporaryDir d;
     std::optional<ws::SessionId> sid;
-    interruptAt(d, 3, &sid);
+    interruptAt(d, 6, &sid);
     if (QTest::currentTestFailed()) return;
     const QString key = QStringLiteral("composer.resume");
     {
