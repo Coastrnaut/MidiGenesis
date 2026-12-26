@@ -17,6 +17,7 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: Does the number cover the whole batch or only this start? → A: Only this start, as the lead's text says "songs of this run"; the batch's own list names all songs.
 - Q: Does a second attempt of the same song count? → A: Yes, each request that left counts, because each one used something.
 - Q: Which messages change? → A: Only those about a halt between two songs. A refusal before the first song and a message about one song keep their words.
+- Q: What number is named when songs are still going at the halt? → A: The number is put in when the last of them has ended, because one of them may turn out not to have left (judge, 2026-12-26).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -64,6 +65,8 @@ Someone sends the songs of two batches in turn with one command. The first posit
 
 ### Edge Cases
 
+- A song was started and then refused before its request left, while others go on: it isn't counted.
+- The cost cap says "nothing more was sent" without a number, as before; it is true.
 - A song is still under way when the batch halts: it was sent, so it counts.
 - A song was refused before its request left: it doesn't count.
 - A halt text that says nothing about sending stays as it is.
@@ -74,7 +77,7 @@ Someone sends the songs of two batches in turn with one command. The first posit
 ### Functional Requirements
 
 - **FR-001**: When a start halts between two songs after it sent at least one, its message MUST say "no further song was sent; N were sent before" ("1 was sent before" for one) in the place of "nothing was sent".
-- **FR-002**: N MUST be the number of songs whose request left since this start, including songs still under way and repeated attempts, and excluding songs refused before their request left.
+- **FR-002**: N MUST be the number of songs whose request left since this start, including songs still under way and repeated attempts, and excluding songs refused before their request left. With several songs at once N MUST be counted after the last of them has ended.
 - **FR-003**: When one command sends the songs of several batches in turn, N MUST count across them.
 - **FR-004**: A start that sent no song MUST keep the words of before, also when earlier starts sent songs.
 - **FR-005**: The shown message and the stored state MUST hold the same words.
@@ -90,7 +93,7 @@ Someone sends the songs of two batches in turn with one command. The first posit
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the tested halts the number in the message equals the number of songs sent since the start.
-- **SC-002**: In 0 of the tested halts after a sent song does the message say "nothing was sent".
+- **SC-002**: In 0 of the tested halts between two songs after a sent song does the message say "nothing was sent". A halt because of one song ("cell 2: ... nothing was sent") is about that song and is not counted here.
 - **SC-003**: With each planted fault the test turns red.
 
 ## Assumptions

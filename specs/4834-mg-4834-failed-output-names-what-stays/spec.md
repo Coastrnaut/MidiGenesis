@@ -18,6 +18,7 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: What if a place can no longer be written after the song was made? → A: The song stays; the message names it and the command that writes the files from it.
 - Q: Are files that were already written taken back? → A: No. The message names them, because an older file under the same name is gone and can't be brought back.
 - Q: Does a continued flow write its files without making the song or asking a provider again? → A: Yes, that is today's behaviour, and the message points to it.
+- Q: May both output files have one name? → A: No. It is refused before the start, because the second file would replace the first (judge, 2026-12-26).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,7 +72,10 @@ Someone renews the three files of a calibration over older ones. The first is re
 
 - No file was written before the failure: the error says so.
 - A trial run that writes nothing makes no claim about written files.
-- Both files of a song are given the same name: the second is refused as already there, and the first is named as written.
+- Both files of a song are given the same name, however it is written: refused before the start with `studio.usage.same_output` (exit 2); nothing is stored or sent.
+- Another program makes one of the files while the song is being made: that file is refused as already there, and the others are named as written.
+- The files are written and the approval can't be stored: the error names the draft and the version, says that only the approval is missing and how to give it.
+- A choice for a plan value is refused after the plan was stored: the error says that the plan stays on the draft and no song was made.
 - A provider's answer that the song doesn't hold is still shown as today (MG-4205, MG-4363).
 
 ## Requirements *(mandatory)*
@@ -85,7 +89,8 @@ Someone renews the three files of a calibration over older ones. The first is re
 - **FR-005**: When one of several files can't be written, the error MUST name the files already written, those of them that replaced an older file, and the files not written.
 - **FR-006**: The calibration MUST check all three places before it replaces a file.
 - **FR-007**: No error of these two commands after a stored change may say that the song wasn't changed.
-- **FR-008**: Reason codes, exit codes, the files' bytes and what is sent MUST stay as they are.
+- **FR-010**: Two equal places for the files of a song MUST be refused before the start (`studio.usage.same_output`).
+- **FR-008**: Existing reason codes, exit codes, the files' bytes and what is sent MUST stay as they are.
 - **FR-009**: With machine-readable output, the error result of a finished song MUST hold the draft and the version.
 
 ### Key Entities

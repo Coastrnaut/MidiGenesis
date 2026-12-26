@@ -37,6 +37,7 @@
 - [ ] T008 Register the test in tests/cli/CMakeLists.txt
 - [ ] T009 Build; run the tests of quickstart.md
 - [ ] T010 The planted faults of quickstart.md, each red, then restored (SC-003)
+- [ ] T011 The number after the last song has ended, in src/ai/factory/factory_run.cpp; eight songs at once in tests/core_standalone/factory_reset_wait_check.cpp
 
 ## Dependencies & Execution Order
 

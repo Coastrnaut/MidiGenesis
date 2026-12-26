@@ -18,6 +18,7 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: What does a Cancel say when the kind of end is known only later? → A: Nothing about a charge until the call has ended; the words while it is stopping stay.
 - Q: Does a stop by a setting (Offline, Local only, a changed limit) get the sentence? → A: No. It has its own words and is not the person's Cancel.
 - Q: Does closing an earlier cancelled send say it too? → A: Yes, when it is recorded that its request had left. For a send without that record nothing is claimed.
+- Q: Does a request that the provider refused for a rate limit count when the person cancels during the wait for the next try? → A: No. The provider refused it, so it is not charged; the text of before stays (judge, 2026-12-26).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,6 +72,9 @@ Someone asks AI for a plan and cancels.
 
 ### Edge Cases
 
+- The contextual actions ("Vary with AI" and the like) have a Cancel with words of their own that name the possible charge: "Cancelled after N request(s) ... The request may be charged all the same". They stay as they are and are left out here.
+- A request was refused for a rate limit and the person cancels while the next try waits: it doesn't count as a request that had left, and nothing is said about a charge.
+- After a Cancel in the plan flow the answer that arrived can't be stored: the message says "The request keeps an unknown outcome", as before, without the sentence.
 - The answer arrived whole and valid just before the Cancel took effect in the plan flow: the plan is shown as today; nothing was lost, so there is no sentence.
 - The call ends with words of its own about a possible charge (the network mode stopped it): those words stay and the sentence isn't added.
 - Cancel while the music is being generated already names a request in flight; that text stays.

@@ -39,6 +39,7 @@
 - [ ] T010 Register the test in tests/core/CMakeLists.txt
 - [ ] T011 Build; run the tests of quickstart.md
 - [ ] T012 The planted faults of quickstart.md, each red, then restored (SC-004)
+- [ ] T013 Equal places refused, the lost approval and the refused plan value, in src/cli/studio/studio_song.cpp; tests/cli/studio/song/failed_output_check.cpp (the last two have no test yet)
 
 ## Dependencies & Execution Order
 

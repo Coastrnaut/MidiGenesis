@@ -19,6 +19,7 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: Which reason is shown when the answer is also cut or unreadable? → A: The other model. It explains why later requests stop, too.
 - Q: Are tool requests in such an answer kept? → A: No. They are not run either; the entry in AI activity is made all the same.
 - Q: Is the answer booked as paid? → A: As charged when its cost is known; otherwise its reserved amount stays reserved, because the request left the computer.
+- Q: At whose price is the answer booked? → A: At the price of the model that answered. When that model has no price here, or no name, the cost isn't known and the reserved amount stays reserved (judge, 2026-12-26).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,6 +72,11 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 
 ### Edge Cases
 
+- A plan is longer than 64 KiB: both models are named, its beginning is kept as the refused plan, and the message says so.
+- A plan's answer has no text: both models are named and nothing is kept.
+- The other model answered the request for a repair: the text of that answer is kept and the message says that the plan before it is not; when it has no text, the plan before it is kept.
+- An answer that the safety check refused is not compared with the pinned model, as before; so it does not stop later requests.
+- The connection tests of the Models page and Provider Studio send no request of the person and keep no answer: left out.
 - The answer was also cut at the output limit: the other model is named as the reason, and what arrived is kept.
 - The answer holds no readable notes: the entry says so and still names both models.
 - The answer asks for tools instead of giving text: the entry is made; the tool requests are neither run nor kept.
@@ -90,7 +96,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 - **FR-005**: The AI verb panel and the brief editor MUST show such an answer as not used. An AI session MUST list it under "Refused AI answers".
 - **FR-006**: No candidate, approval, change of the song or plan proposal may come from such an answer unless the person uses it.
 - **FR-007**: After such an answer, later requests of the pinned connection MUST be refused before they are sent, as today, and such a refusal MUST NOT be listed as an answer.
-- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged when its cost is known; otherwise the reserved amount MUST stay reserved.
+- **FR-008**: Such an answer MUST count as a request that was sent: in the number of requests, in the journal of a session (it must not be sent again as if it had never left), and as charged at the price of the model that answered. When that model has no price in the person's price table, or gave no name, the reserved amount MUST stay reserved; the price of the pinned model MUST NOT be used.
 - **FR-009**: The entries in the song MUST hold notes, codes and the program's own sentences only, never the words of the answer. A refused plan is kept by the rules for refused plans.
 - **FR-010**: What is sent to a provider MUST stay byte-identical.
 
@@ -105,7 +111,7 @@ The AI verb panel and the brief editor show the answer text that arrived, marked
 
 - **SC-001**: In all five ways (contextual action, plan request, Compose, verb panel or brief editor, session), 100% of the answers of another model can be found afterwards; today it is 0%.
 - **SC-002**: 0 candidates and 0 changes of the song come from such an answer without the person's action.
-- **SC-003**: After such an answer 0 further requests leave the computer until the person connects again.
+- **SC-003**: After such an answer 0 further requests leave the computer until the person connects again. Not covered: an answer that the safety check refused (see the edge cases).
 - **SC-004**: Each entry names both models, or says that no model was named.
 
 ## Assumptions

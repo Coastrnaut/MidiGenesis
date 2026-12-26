@@ -18,3 +18,13 @@ Parts with no file are left out. When none was written: "BASE; no file was writt
 ## Refused before the start
 
 Today's reasons and codes: `studio.output.exists` (7), `studio.output.inside_project` (7), `studio.io.output` (3).
+
+`studio.usage.same_output` (2): "--out and --plan-out name the same file; give each its own name; nothing was changed"
+
+## The approval could not be stored
+
+BASE; the song was made and is on draft DRAFT (version ID) and its files were written; only the approval was not recorded. Run the same command with --resume and --overwrite to approve it; no provider is asked again
+
+## A refused choice for a plan value
+
+REASON; the plan stays on draft DRAFT and no song was made. On a copy or in a trial run: REASON; nothing was changed

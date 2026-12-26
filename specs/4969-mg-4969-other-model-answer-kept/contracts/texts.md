@@ -13,3 +13,5 @@ All texts are defaults; the owner may change them.
 | AI session, not stored | the reason, then `The answer could not be kept in the song: <cause>` |
 
 Codes are unchanged: `connect.served_model_mismatch`, `connect.served_model_not_reported`.
+
+Added to the reason of a plan: `. The plan is larger than 64 KiB, so only its beginning is kept`; after a repair request `. The answer to the repair request is kept, not the plan before it` or, without a text, `. The plan before the repair is kept`.
