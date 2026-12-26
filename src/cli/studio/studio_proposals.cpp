@@ -460,6 +460,22 @@ Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service)
             out[f->second] = std::move(r);
         }
     }
+    // MG-2900: the shared reader has the last word on rejected or not, also for a rejection made in the composer session.
+    auto steps = ws::rejectionSteps(*rd.value());
+    if (!steps.ok()) return steps.error();
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        ProposalRecord& p = out[i];
+        if (p.state == "accepted") continue;
+        auto id = ws::RevisionId::parse(p.id);
+        const auto of = id.ok() ? steps->find(id.value()) : steps->end();
+        const bool rejected = of != steps->end() && of->second.back().rejected;
+        if (rejected == (p.state == "rejected")) continue;
+        const std::string at = of != steps->end() ? ws::formatUtc(of->second.back().at) : p.at;
+        const std::string reason = rejected ? of->second.back().reason : std::string();
+        p = asStaged[i];
+        p.at = at;
+        if (rejected) p.state = "rejected", p.reason = reason;
+    }
     return RP(std::move(out));
 }
 

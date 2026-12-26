@@ -1,6 +1,7 @@
 // Candidate decisions panel (MG-507..MG-510).
 #include "candidate_decisions_panel.h"
 
+#include <set>
 #include <utility>
 
 #include <QCheckBox>
@@ -214,10 +215,13 @@ void CandidateDecisionsPanel::refresh() {
         return;
     }
     candidates_ = std::move(listed).take();
+    std::set<std::string> rejected;  // MG-2900: read once for all rows
+    if (auto all = orch::rejectedCandidates(*song_); all.ok())
+        for (const auto& d : all.value()) rejected.insert(d.candidate.str());
     for (const auto& c : candidates_) {
         auto kept = orch::alternativesOfCandidate(*song_, c.revision);
         QString status = kept.ok() && !kept->empty() ? tr("kept as %1 alternative(s)").arg(kept->size()) : tr("open");
-        if (auto d = orch::candidateDisposition(*song_, c.revision); d.ok() && d->rejected) status = tr("rejected; music kept");  // MG-509
+        if (rejected.count(c.revision.str())) status = tr("rejected; music kept");  // MG-509
         // MG-1073: a duplicate of an earlier candidate of the same task and base version is named in words.
         if (auto sel = orch::resolveSelection(*song_, {c.revision.str(), c.hash}); sel.ok() && sel->record) {
             if (auto same = earlierSameNotes(*song_, *sel->record, sel->recordHash))

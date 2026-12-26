@@ -1375,17 +1375,17 @@ Status StudioDocument::recordProposalAccepted(const std::string& candidate, cons
         if (!rd.ok()) return rd.error();
         auto evs = rd.value()->eventsFor(candidate);  // oldest first
         if (!evs.ok()) return evs.error();
-        bool rejected = false;  // MG-4888: the newest of the rejections and withdrawals decides
+        // MG-4888, MG-2900: a version that is rejected now gets no accepted record.
+        if (auto id = ws::RevisionId::parse(candidate); id.ok())
+            if (auto open = ws::refuseRejectedCandidate(*rd.value(), id.value()); !open.ok())
+                return open.error().code == "ws.promote.rejected" ? okStatus() : open;
         for (const auto& e : evs.value()) {
-            if (e.kind == ws::kCandidateRejectedEvent || e.kind == ws::kStudioProposalRejectedEvent) rejected = true;
-            if (e.kind == ws::kCandidateReinstatedEvent) rejected = false;
             if (e.kind != kStaged && e.kind != kAccepted) continue;
             auto j = Json::parse(e.payload);
             if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kSchema || j.value()["id"].asString() != candidate) continue;
             if (e.kind != kStaged) return okStatus();  // already decided
             if (record.isNull()) record = j.value();
         }
-        if (rejected) return okStatus();
     }
     if (record.isNull()) return okStatus();
     const ws::UtcTime at = ws::utcNow();

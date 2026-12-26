@@ -42,6 +42,7 @@
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/role_model_change.h"  // MG-4558
 #include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -953,14 +954,27 @@ bool ComposerSessionService::approveRestored(int row) {
     return true;
 }
 
+// MG-2900: stores the rejection that Candidate decisions reads, before the row changes. False: it couldn't be stored, the person
+// is told and the change still waits. A change without a stored version, or a song that can't be written, has nothing to store.
+bool ComposerSessionService::storeRejection(const std::optional<ws::RevisionId>& version, const std::string& hash) {
+    auto* song = doc_->workspaceService();
+    if (!song || song->readOnly() || !version || !song->snapshotAt(version->str()).ok()) return true;
+    auto done = orch::rejectCandidate(*song, ws::processIdGenerator(), {version->str(), hash}, "", ws::Actor::user(), ws::utcNow());
+    if (done.ok() || done.error().code == "cand.reject.already") return true;
+    setStatus(tr("Not rejected: %1. The change still waits.").arg(q(done.error().code)));
+    emit updated();
+    return false;
+}
+
 bool ComposerSessionService::rejectRow(int row) {
     if (!coordinator_ && restored_) {
         auto& rec = *restored_;
         if (row < 0 || row >= static_cast<int>(rec.proposals.size())) return false;
         auto& p = rec.proposals[static_cast<std::size_t>(row)];
         if (p.status != "staged" && p.status != "restaged") return false;
-        p.status = "rejected";  // the candidate version stays stored (never deleted here)
         const QString id = q(p.id);
+        if (!storeRejection(p.candidateRevision, p.candidateHash)) return false;
+        p.status = "rejected";  // the candidate version stays stored (never deleted here)
         setStatus(QString());
         const Status st = persist();  // MG-1590: the status is composed after the save and says its outcome
         if (!persistsHere()) setStatus(tr("Rejected %1.").arg(id));
@@ -985,6 +999,8 @@ bool ComposerSessionService::rejectRow(int row) {
         emit updated();
         return false;
     }
+    const auto stored = saved_.find(p.id);
+    if (stored != saved_.end() && !storeRejection(stored->second.candidateRevision, stored->second.candidateHash)) return false;
     const auto err = state_->reject(p.pendingId);
     note_ = err.ok() ? tr("Rejected %1.").arg(q(p.id)) : tr("Not rejected: %1.").arg(q(err.code));
     afterDecision();
@@ -1152,7 +1168,9 @@ Status ComposerSessionService::persist() {
                 // draft and a reopened session holds the music shown.
                 if (same && it->second.baseToken == docBase_.toStdString() && it->second.candidateRevision) {
                     const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
-                    if (stored.ok() && sameDraft(stored.value().envelope.score, music)) continue;
+                    // MG-2900: a version that the person rejected is not used again for a new proposal with the same notes.
+                    const auto decided = orch::candidateDisposition(*svc, *it->second.candidateRevision);
+                    if (stored.ok() && sameDraft(stored.value().envelope.score, music) && decided.ok() && !decided->rejected) continue;
                 }
                 saved_.erase(it);
             }
@@ -1345,6 +1363,7 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     }
     const QString id = q(p.id);
     if (!approve) {
+        if (!storeRejection(p.candidateRevision, p.candidateHash)) return false;
         p.status = "rejected";  // the candidate version stays stored (never deleted here)
         setStatus(QString());
         const Status st = persist();
