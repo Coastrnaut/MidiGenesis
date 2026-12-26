@@ -11,7 +11,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests/gui/test_mg4519_follow_active_track.cpp: an offscreen `MainWindow` with tracks Lead (program 79), Bass (37), Drums (channel 9), each with notes; helpers to activate a track in the Tracks panel, send Alt+Up/Alt+Down to the shell's layered roll view and to the single-track roll, Shift+click a lane in the shell's timeline, read the shared selection (`shell->selection()`), the timeline's marked track, the Tracks panel's current row, and use the inspector's Set instrument, Rename and Lock
+- [ ] T002 Write tests/gui/test_mg4519_follow_active_track.cpp: an offscreen `MainWindow` with tracks Lead (program 79), Bass (37), Drums (channel 9) (counted from 0; the spec's 80 and 38), each with notes; helpers to activate a track in the Tracks panel, send Alt+Up/Alt+Down to the shell's layered roll view and to the single-track roll, Shift+click a lane in the shell's timeline, read the shared selection (`shell->selection()`), the timeline's marked track, the Tracks panel's current row, and use the inspector's Set instrument, Rename and Lock
 
 ## Phase 3: User Story 1 - inspector and timeline follow (P1) 🎯 MVP
 
@@ -30,7 +30,7 @@ under `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4519/`. Starts after MG-4489's T0
 ## Phase 5: User Story 3 - other moves (P2)
 
 - [ ] T011 [US3] In src/gui/studio_shell.cpp: call `followRollTrack(rollEditor_->layers().active())` after a successful `setActiveTrack` at the back/forward step (:2508) and at opening a finding (:2542)
-- [ ] T012 [US3] Cases `backForwardAndFindingFollow`, `songOpenSelectsNothingNew` (selection empty after opening a song with nothing selected), `auxWindowOnlyMovesItself` (Alt+Down in a second editor window leaves the shared selection and main timeline), `movesAddNoUndo` (undo count and revision unchanged by every move), `lockedTrackCanBeActive` and `removedActiveTrackLeavesSelection` (US3 AS1-AS4, edge cases)
+- [ ] T012 [US3] Cases `backForwardAndFindingFollow`, `songOpenSelectsNothingNew` (selection empty after opening a song with nothing selected), `auxWindowOnlyMovesItself` (Alt+Down in a second editor window leaves the shared selection and main timeline), `movesAddNoUndo` (undo count and revision unchanged by every move), `lockedTrackCanBeActive`, `removedActiveTrackLeavesSelection`, `rangeAndNotesKept` (the bar range is unchanged by a move; with notes of Lead selected, the inspector's table follows the roll's own note rule and its track fields name Bass, FR-004) (US3 AS1-AS4, edge cases)
 
 ## Phase 6: Polish
 
