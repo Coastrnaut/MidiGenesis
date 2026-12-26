@@ -155,7 +155,7 @@ int takeBack(const char* name, const Reject& reject) {
 
     // The same proposal; the song and the task are untouched; nothing was sent.
     const auto after = song.snapshotAt(s.version.str()).take();
-    CHECK(after.revision.envelopeHash == before.revision.envelopeHash && after.envelope.score == before.envelope.score);
+    CHECK(after.revision.envelopeHash == before.revision.envelopeHash && ws::envelopeHash(after.envelope) == ws::envelopeHash(before.envelope));
     const auto recordAfter = loadCandidate(song, s.record).take().record;
     CHECK(recordAfter.candidateRevision == s.version && recordAfter.provenance == recordBefore.provenance);
     CHECK(recordAfter.provenance.role == "bass_specialist" && recordAfter.provenance.providerProfile == "offline" &&
