@@ -443,6 +443,11 @@ private slots:
                 QVERIFY2(e.code == wscli::kExitOk, (e.out + e.err).c_str());
                 QCOMPARE(QString::fromStdString(e.json()["scoreHash"].asString()), RawDb(source_).column(headScore).value(0));
                 QVERIFY(QFileInfo(mid).size() > 0);
+                // The damaged version itself is refused, and no file is written.
+                const QString first = RawDb(source_).column(QStringLiteral("SELECT id FROM revisions ORDER BY sequence LIMIT 1")).value(0);
+                const QString none = tmp_.filePath(QStringLiteral("damaged-%1.mid").arg(version));
+                QCOMPARE(runWs({"export", u8(dir), "--revision", u8(first), "--out", u8(none)}).code, wscli::kExitValidation);
+                QVERIFY(!QFileInfo::exists(none));
                 QCOMPARE(songOnly(), before);
             }
     }
