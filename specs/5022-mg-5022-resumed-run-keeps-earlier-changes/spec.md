@@ -102,7 +102,7 @@ The person lets the resumed run go on to the end.
 - A change was rejected before the resume: it stays rejected in the list until the run gives it again.
 - The run ends because its budget is used up, or with an error: as with Cancel, the earlier changes stay.
 - The run is resumed several times: each time what was not replaced stays.
-- A change that was never stored in the song isn't an earlier change in this sense; the window warns about it as today.
+- A change that was never stored in the song isn't an earlier change in this sense; Resume saves it first or doesn't start (FR-012).
 - A new run (not a resume) replaces the list, as today.
 - A request differs from the recorded one, for instance after an update, so a role gives other changes and an id is used for another change:
   both changes stay listed (FR-004).
@@ -119,19 +119,27 @@ The person lets the resumed run go on to the end.
 - **FR-003**: The same MUST hold after closing and opening the studio, and after the program ended during the run.
 - **FR-004**: A change that the resumed run gives again MUST take the place of the earlier one: one row for each change. A change with
   the same short id but another role or summary is not the same change: both stay listed, each with its own id.
-- **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only the changes of the resumed run.
+  This also holds when the new change can't be stored.
+- **FR-005**: When a resumed run that uses its AI model has reached every role, the list MUST hold only this run's changes, and
+  the earlier changes of each role that worked offline because its AI answer was missing. Such offline work MUST NOT replace an earlier change
+  with other music.
 - **FR-006**: Approving an earlier change MUST withdraw every other undecided change of the list, also those the resumed run gave again. Approving a
   change of the resumed run MUST withdraw the undecided earlier ones; its own others are handled as in a run without an interruption.
 - **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
   this run stored.
 - **FR-008**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
-- **FR-009**: Two new texts, for the owner: the refusal of FR-010 ("Not resumed. *reason* The interrupted run and its changes are kept as they are.
+- **FR-009**: Five new or changed texts, for the owner: the reason shown in the row of a withdrawn change ("made for the version before an
+  approved change"); the question about a lost answer ("Turn *n* of *role* was sent, but its answer is not in the run's record. It may already have
+  been charged. A change made from it may be in the list."); the refusal of FR-012 ("Not resumed: *n* change(s) of the last AI answer are not saved
+  in the song yet. Approve or reject them, or resume when the song can be saved. Nothing was sent."); the refusal of FR-010 ("Not resumed. *reason* The interrupted run and its changes are kept as they are.
   Nothing was sent.") and the reason of FR-011 ("the lead composer worked in this run, and such a run cannot be continued; its stored changes
   stay listed").
 - **FR-010**: When an interrupted run used an AI model and no model can be used at Resume (consent not given, Offline, no key, an imported song that
   the person doesn't confirm), the run MUST NOT start. The list, the stored changes and the offer to resume stay as they are, and nothing is sent.
 - **FR-011**: Resume MUST NOT be offered while a run goes on or waits for a decision, nor for a run with the lead composer. Nobody is asked about
   such a run first.
+- **FR-012**: Before Resume asks or changes anything, changes of the last answer that are not saved MUST be saved. If that fails, the run MUST NOT
+  start, and the changes stay listed.
 
 ### Key Entities
 
@@ -146,8 +154,9 @@ The person lets the resumed run go on to the end.
 - **SC-002**: 0 requests are sent for changes that were already answered.
 - **SC-003**: A resumed run that finishes gives as many rows as a run without an interruption.
 - **SC-004**: The test fails when the earlier changes are left out of the record, when a replaced change is added as a second row, when
-  Resume goes on without its model, when only the earlier changes are withdrawn, when the id alone decides, and when a run with the lead
-  composer is offered.
+  Resume goes on without its model, when only the earlier changes are withdrawn, when the id alone decides, when a run with the lead
+  composer is offered, when changes only in memory are left behind, when offline work replaces an earlier change, and when ids are set apart only
+  after storing.
 
 ## Assumptions
 

@@ -44,7 +44,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the four of T013 to T016, in src/gui/composer_session.cpp (SC-004)
+- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the seven of T013 to T019, in src/gui/composer_session.cpp (SC-004)
 - [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the two texts of FR-009, listed for the owner
 - [ ] T012 The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
 
@@ -54,6 +54,10 @@
 - [ ] T014 [US1] `withdrawWaiting` in src/orchestration/coordinator.cpp, called by `decideKept`; the row "a change given again is approved" (FR-006)
 - [ ] T015 [US1] `setAsideAnother` in src/gui/composer_session.cpp; the row "another change has the same id" (FR-004)
 - [ ] T016 [US1] `resumeInfo` refuses a run with the lead composer or one that waits for a decision, and `start` checks its settings first, in src/gui/composer_session.cpp; test leadComposerRunIsNotOffered (FR-011)
+
+- [ ] T017 [US1] `resumeRun` saves changes that are only in memory before it asks anything, in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-012)
+- [ ] T018 [US3] Offline work never replaces an earlier change with other music, in src/gui/composer_session.cpp; test offlineWorkDoesNotReplaceAnEarlierChange (FR-005)
+- [ ] T019 [US1] Ids are set apart before anything can fail, in src/gui/composer_session.cpp; test earlierChangesStayWhenStoringFails (FR-004)
 
 ## Dependencies
 

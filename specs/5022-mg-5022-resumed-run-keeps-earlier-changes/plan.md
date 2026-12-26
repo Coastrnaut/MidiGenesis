@@ -21,13 +21,13 @@ that gives one of them again takes its place. What is still marked when the run 
 
 **Performance Goals**: none; at most a few dozen entries | **Constraints**: nothing is sent
 
-**Scale/Scope**: one source file with its header, one test file, one test registration
+**Scale/Scope**: two source files with their headers, one test file, one test registration
 
 ## Constitution Check
 
 | Principle | Result |
 |---|---|
-| Qt-free core | No core file changes. |
+| Qt-free core | One Qt-free addition: `Coordinator::withdrawWaiting`. |
 | Offline default, no resend | Nothing is sent or sent again. |
 | Durable work | Every save during the resumed run names the earlier changes. |
 | Person decides | Each change is offered; none is applied or dropped by itself before the run has replaced it. |
@@ -49,6 +49,12 @@ All of it in `ComposerSessionService` (src/gui/composer_session.cpp).
 - **Decisions**: `decideKept` and `approveRestored` handle them as they do for changes kept since MG-4103. `approveRow` now withdraws the undecided
   ones as `decideKept` did already.
 - **The warning about unsaved answers** (`waitingUnstored`): leaves carried entries out, because the song's older record and drafts hold them.
+
+- **Resume** (`resumeRun`): saves changes that are only in memory, then gets the model and asks about an imported song, and only then changes
+  anything. `resumeInfo` leaves out runs with the lead composer and runs that wait for a decision.
+- **Same id, another change** (`setAsideAnother`): before an answer is stored, each earlier change that only shares its id gets an id of its own.
+  Offline work is set apart too and takes the earlier change's place only with the same music.
+- **An earlier change is approved** (`decideKept`): `Coordinator::withdrawWaiting` withdraws what the resumed run still offers.
 
 ## Project Structure
 
