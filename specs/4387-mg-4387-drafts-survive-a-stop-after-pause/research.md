@@ -2,7 +2,7 @@
 
 ## R1. Carry the text, or search for it at the start
 
-- **Decision**: carry it into each record of a run.
+- **Decision**: carry it into each record of a run, and since 2026-12-25 also look further back (R7).
 - **Rationale**: `latestDrafts` (`src/workspace/plan_bridge.cpp:247`) is read by the window, the plan and role views, the song library and the command line. Each reads the newest record only. When the next start writes its own first record (`startOnShownBranch`), an older text would be hidden for good.
 - **Alternatives**: search back for the newest record with text (a new question to both stores, and every reader must use it); write the window's texts from the window after each pause (a pause can come into force later, without the window; and the command line has none).
 
@@ -21,7 +21,14 @@
 
 ## R5. All places that write a record without text
 
-Read on 2026-12-23: `pause_resume.cpp:149`, `session_controls.cpp:306` (with text of the same version only), `autonomous_mode.cpp:263`, `autonomy_loop.cpp:729`. Others give a text (`quickstart.cpp:312`, `checkpoint_scheduler.cpp:53`, `plan_bridge.cpp:261`) or are asked from outside (`commands.cpp:181`, `writer_queue.cpp:149`).
+Read on 2026-12-25 on c4f3744e99: `pause_resume.cpp:149` (Pause), `pause_resume.cpp:309-316` (Resume: reads the newest text, then writes it), `session_controls.cpp:306` (with text of the same version only), `autonomous_mode.cpp:263`, `autonomy_loop.cpp:729`. Others give a text (`quickstart.cpp:312`, `checkpoint_scheduler.cpp:53`, `plan_bridge.cpp:261`) or are asked from outside (`commands.cpp:181`, `writer_queue.cpp:149`).
+
+## R7. Why the reader looks back as well
+
+- **Decision**: the newest record that has a text counts, not the newest record.
+- **Rationale**: songs that were paused by an older version have an empty newest record already, and a command can still write one. The cost of the first alternative in R1 is small after all: `latestDrafts` is the one function that every reader uses, so nothing else has to change.
+- An emptied text is a stored text with nothing in it. It counts; otherwise deleted text would come back.
+- A text that can't be read is passed over and stays. Only errors about the content of one record are passed over; an error of the song file stays an error.
 
 ## R6. Cleaning up storage
 
