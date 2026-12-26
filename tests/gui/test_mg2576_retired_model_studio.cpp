@@ -32,6 +32,7 @@
 #include "connection_status_indicator.h"
 #include "mainwindow.h"
 #include "panels.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/qt/claude_connect_service.h"
@@ -184,6 +185,7 @@ void closeDialogs() {
 class TestMg2576RetiredModelStudio : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() { QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set"); }
     void keptAtConnect();
     void reopenAnnounces();
     void datedModel();
