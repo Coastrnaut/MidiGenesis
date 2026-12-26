@@ -26,8 +26,9 @@ ChartPlace ChartBars::at(double tick) const {
 Json placeJson(const ChartPlace& p) {
     return JsonObject{{"lane", p.lane},
                       {"section", p.section},
-                      {"bar", static_cast<std::int64_t>(p.bar)},
-                      {"song_bar", static_cast<std::int64_t>(p.songBar)}};
+                      {"section_bar", static_cast<std::int64_t>(p.bar)},
+                      {"song_bar", static_cast<std::int64_t>(p.songBar)},
+                      {"places", static_cast<std::int64_t>(p.places)}};
 }
 
 std::string placeText(const ChartPlace& p) {

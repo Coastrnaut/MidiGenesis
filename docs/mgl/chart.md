@@ -342,6 +342,41 @@ other word is refused with `chart.syntax.option` (error). Hits at different plac
 sound, and pitched lanes stay as they are. Two hits less than 9 ticks apart but not at one place do not meet: the later one
 stays there, with the line too. Programs from before MG-4221 refuse a chart with the line.
 
+## Notes out of range and silent keys
+
+`midigenesis chart lint` and `midigenesis midi-export` name notes that will not be heard as written, before anything is rendered (MG-4576).
+They look at the notes as the export writes them: after mutes, `over`, TAKE and `up=`. The lines go to standard error and are
+**warnings only**: no note is moved, no exit code changes, `--strict-warnings` does not count them, and nothing is stored.
+
+| Code | When |
+|---|---|
+| `chart.range.instrument` | a note lies outside what the lane's instrument plays (funk lanes; the same list as the judge of finished songs) |
+| `chart.range.kit_silent` | the key map says that the key was tested and makes no sound |
+| `chart.range.kit_untested` | the key map does not say whether the key sounds |
+
+Names that begin with `chart.range.` stand for errors in the written text too (see "Refusals and codes"). The word in front of the name,
+or `severity` in the JSON answer, tells which one it is.
+
+A kit is checked only when you name its **key map**, a file of the form `mg.kit.keymap/1` that lists for each lane which keys sounded
+(`ranges` or `keys`) and which were tested (`probed`):
+
+```text
+midigenesis chart lint song.mgchart --dialect funk --keymap kit-map.json --kit kit-file
+midigenesis midi-export song.mgchart --dialect funk --out song.mid --keymap kit-map.json --kit kit-file
+```
+
+- **Lane.** A lane is looked up by its code, then by its exact track name, then by its number (11 for GTR in funk). The words of a name
+  are not compared, and a new name given with `LANE ... name=` does not count.
+- **Kit.** `--kit` names the kit's own file. If its hash is not the one in the map, the map belongs to another kit and is not used. Without
+  `--kit` the map is used, and a line says that the kit was not compared.
+- **Place.** Each line gives the lane, the section with its bar and the bar of the song of the first such note. The bar is that of the written step,
+  also when the note sounds a little earlier.
+- **Not checked.** Lanes without a known range and lanes that the map does not have are listed. `chart lint` always says when no kit was
+  checked; `midi-export` prints nothing for a song without a finding when no key map is given.
+
+`studio chart check --lanes FILE` is another check: it compares the chart with a list of lanes that you write, and a note outside that list is
+the error `chart.lane.out_of_range`.
+
 ## Header directives
 
 ### `header.chart`

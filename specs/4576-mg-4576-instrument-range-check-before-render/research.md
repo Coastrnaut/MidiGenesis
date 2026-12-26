@@ -33,3 +33,13 @@ VIBES E3 F3 F6 and GTR A5 A#5: no message from `chart lint` or `midi-export`. By
 - **Bar.** **Decision**: `hit.written`. An early note on beat 1 starts in the bar before.
 - **`studio chart check --lanes`** takes the caller's list and gives the error `chart.lane.out_of_range` with a line and no bar. **Decision**: leave it.
 - **Alone.** The feature needs no version of the chart language and no other chart feature. `HitPlace::written` exists.
+
+## R6. Read before the code (T001, at 5403759da5; by reading, and by run on the read-only build of fc642405e1)
+
+- The example charts give no range message there: `midi-export` prints only its summary line for VIBES on E3 and for GTR on A5.
+- Neither command has `--keymap` or `--kit`. `readKeymap` accepts a map with `sources` and keeps it, so `sources.kit_file.sha256` can be read.
+- The prefix `chart.range.` is read as an error by nothing in src/orchestration, src/cli or src/gui; the codes stand in the error table of
+  src/mgl/chart_codes.cpp, which this feature doesn't touch.
+- Output of the two commands: tests/cli/chart_louder_hit.cmake wants nothing on standard error for a clean export, and
+  tests/cli/chart_early_note_bytes.cmake compares the standard error of every chart fixture with an older program. No fixture has a funk note out of
+  range (95 exported and read by a script). **Decision**: a clean export stays silent; only `chart lint` prints "No kit was checked".

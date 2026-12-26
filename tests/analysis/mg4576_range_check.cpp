@@ -163,7 +163,7 @@ int instrumentRange() {
     const Json w = rg::rangeJson(many.report)["warnings"].asArray().at(0);
     RC_CHECK(w["notes"].size() == 6 && w["more_notes"].asInt() == 2 && w["song_bars"].size() == 6 && w["more_bars"].asInt() == 2);
     RC_CHECK(w["severity"].asString() == "warning" && w["side"].asString() == "low" && w["limit"].asString() == "F3" && w["count"].asInt() == 64);
-    RC_CHECK(w["place"]["song_bar"].asInt() == 1 && w["place"]["bar"].asInt() == 1 && w["place"]["lane"].asString() == "VIBES");
+    RC_CHECK(w["place"]["song_bar"].asInt() == 1 && w["place"]["section_bar"].asInt() == 1 && w["place"]["places"].asInt() == 8 && !w["place"].contains("bar") && w["place"]["lane"].asString() == "VIBES");
     return 0;
 }
 
@@ -191,6 +191,16 @@ int soundingOnly() {
     RC_CHECK(layered.ok && layered.report.findings.size() == 1);
     f = find(layered.report, kInstrument, "SAX", "high");
     RC_CHECK(f && f->place.songBar == 2);
+    // A copy that a layer moves by a bar has its own bar, not that of the note it copies.
+    layered = check(head("LAYER SAX from TPT later=16\n") + pat("TPT", "1:2:C6:90") + "SECTION \"A\" bars=2\n1 a\nEND OF SONG\n");
+    RC_CHECK(layered.ok && layered.report.findings.size() == 1);
+    f = find(layered.report, kInstrument, "SAX", "high");
+    RC_CHECK(f && f->place.bar == 2 && f->place.songBar == 2 && f->songBars == std::vector<int>{2});
+    // Two patterns put the same note at one place: the export writes one, so one counts, as for the judge.
+    auto doubled = check(head() + low + pat("VIBES", "1:2:E3:90", "b") + "SECTION \"A\" bars=1\n1 a, b\nEND OF SONG\n");
+    RC_CHECK(doubled.ok);
+    f = find(doubled.report, kInstrument, "VIBES", "low");
+    RC_CHECK(f && f->count == 1 && doubled.judged == 1);
     // Drum lanes have no instrument range, and nothing is said about that.
     auto drums = check(head() + "PAT k KICK\nkick x... x... x... x...\nSECTION \"A\" bars=1\n1 k\nEND OF SONG\n");
     RC_CHECK(drums.ok && drums.report.findings.empty() && drums.report.noRange.empty());
@@ -307,6 +317,10 @@ int keymapLanes() {
     // A lane that a LANE line renamed is still found by the number of its lane.
     c = check("CHART 3\n" + head("LANE GTR channel=3 name=\"My guitar\"\n") + pat("GTR", "1:2:A5:90") + "SECTION \"A\" bars=1\n1 a\nEND OF SONG\n", kitOf(kChordLane));
     RC_CHECK(c.ok && find(c.report, kSilent, "GTR"));
+    // A number in the new name is not the lane's number: GTR stays lane 11, and lane 9 is another instrument.
+    c = check("CHART 3\n" + head("LANE GTR channel=3 name=\"09 Guitar\"\n") + pat("GTR", "1:2:A5:90") + "SECTION \"A\" bars=1\n1 a\nEND OF SONG\n",
+              kitOf(kChordLane + ",\"09 Made-up bass\":{\"ranges\":[[0,127]]}"));
+    RC_CHECK(c.ok && find(c.report, kSilent, "GTR") && find(c.report, kSilent, "GTR")->keymapLane == "11 Made-up chord guitar");
     return 0;
 }
 

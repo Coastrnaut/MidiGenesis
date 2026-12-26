@@ -38,7 +38,8 @@ bool isMidiPath(const std::string& path) {
     return ends(".mid") || ends(".midi");
 }
 
-// MG-3742: `midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]`. Read only: the reader warnings for
+// MG-3742: `midigenesis chart lint FILE.mgchart --dialect funk|industrial [--keymap MAP.json [--kit KITFILE]] [--json]`.
+// Read only: the reader warnings for
 // authored controls the MIDI never plays (chart::unplayedControls, the same list the chart export counts), by line.
 // Exit 0 none, 5 some; 2 usage, 3 unreadable file, 4 a chart that cannot be read. Spec: specs/3742-mg-3742-export-control-warnings/.
 // MG-4576: notes outside the instrument's range or on keys the kit does not sound are named on standard error (with --json in

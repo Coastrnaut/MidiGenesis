@@ -39,6 +39,7 @@ RangeFinding finding(const char* code, const std::string& lane, const Group& g) 
     f.pitches.assign(g.pitches.begin(), g.pitches.end());
     f.place = g.place;
     f.place.lane = lane;
+    f.place.places = static_cast<int>(g.bars.size());  // the bars of the song with such a note
     f.count = g.count;
     f.songBars.assign(g.bars.begin(), g.bars.end());
     return f;
