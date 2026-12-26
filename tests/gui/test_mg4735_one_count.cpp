@@ -37,7 +37,7 @@ namespace {
 constexpr int kLimit = 3;
 // What the MOCK reports for one request here: more than the highest possible use of any request of these tests, so that a
 // limit of N times this lets exactly N requests through.
-constexpr std::int64_t kIn = 100000, kOut = 40000;
+constexpr std::int64_t kIn = 139000, kOut = 1000;  // a session may use 8192 output tokens, whatever the person's limits are
 constexpr double kCost = kIn * 3.0 / 1e6 + kOut * 15.0 / 1e6;
 
 enum class Limit { StudioRequests, PageRequests, PageTokens, StudioCost };
@@ -52,7 +52,7 @@ constexpr const char* kSettingsPage = "The limit is set in AI settings (Provider
 constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kStudioPage},
                            {Limit::PageRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kSettingsPage},
                            {Limit::PageTokens, "budget.total_tokens", "your token limit of 420,000 (used 420,000 since", kSettingsPage},
-                           {Limit::StudioCost, "budget.cost", "your cost limit of 2.7 USD (used 2.7 since", kStudioPage}};
+                           {Limit::StudioCost, "budget.cost", "your cost limit of 1.296 USD (used 1.296 since", kStudioPage}};
 
 // The limits page of a connected model (MG-588): requests and tokens per session.
 void setPage(StudioWindow& s, Way way, int requests, std::int64_t tokens) {
@@ -109,7 +109,7 @@ void useInFlow(StudioWindow& s, int n) {
     }
 }
 QString sessionLog(StudioWindow& s) { return s.w->composerSession()->logView()->toPlainText(); }
-ComposerSessionService* service(StudioWindow& s) { return s.w->composerSession()->findChild<ComposerSessionService*>(); }
+ComposerSessionService* service(StudioWindow& s) { return s.w->composerSession()->service(); }
 
 // A session with one task in the song, so that the run's tool loops are recorded and can be resumed (as after "Approve plan").
 struct Durable {
@@ -367,7 +367,9 @@ void TestMg4735OneCount::countGoesOn() {
     }
     useInFlow(s, 1);  // over a connection built anew
     if (QTest::currentTestFailed()) return;
-    const Status opened = s.w->document()->attachWorkspace(s.d.filePath("other.mgworkspace"), QStringLiteral("Other"));
+    Composition other = s.w->document()->comp();
+    other.title = "Other";
+    const Status opened = s.w->document()->loadSong(other, QStringLiteral("Open project"));
     QVERIFY2(opened.ok(), opened.ok() ? "" : opened.error().message.c_str());
     s.runSession(6);
     if (QTest::currentTestFailed()) return;
@@ -438,7 +440,8 @@ void TestMg4735OneCount::sameTimeCost() {
     if (QTest::currentTestFailed()) return;
     s.requests.shape = nullptr;  // 0.006 for each request
     ai::StructuredRequest big = request();
-    big.turns[0].text = std::string(150000, 'a');
+    big.turns[0].text.clear();
+    while (big.turns[0].text.size() < 150000) big.turns[0].text += "a calm melody in A minor, ";  // words: one long word is refused as raw media
     ai::PriceTable prices;
     ai::ModelPrice price;
     price.model = kStudioModel;
@@ -660,7 +663,8 @@ void TestMg4735OneCount::otherPagesSameTime() {
         const auto run = [&] { (void)s.w->composerSession()->startFromPlan(); };
         if (QThread::currentThread() == qApp->thread()) run();
         else QMetaObject::invokeMethod(svc, run, Qt::BlockingQueuedConnection);
-        for (int i = 0; i < 3000 && svc->isRunning(); ++i) {
+        QElapsedTimer waited;
+        for (waited.start(); waited.elapsed() < 60000 && svc->isRunning();) {
             if (QThread::currentThread() == qApp->thread()) QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 10);
             else std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
@@ -892,9 +896,8 @@ void TestMg4735OneCount::batchExactRoom() {
         const double worst = m.captured(1).toDouble();
         QVERIFY(worst > 0);
         const auto room = [&](int batches, bool enough) {  // the flow's request and this many batches fit, or almost
-            Start how;
-            if (kind == Limit::StudioCost) how.maxCost = 0.006 + batches * worst + (enough ? 2e-6 : -2e-6);
-            s.setLimits(how);
+            // typed in the page itself, which keeps its own limits between two looks at the settings
+            if (kind == Limit::StudioCost) QVERIFY(studio->setBudget(0, 0, 0.006 + batches * worst + (enough ? 2e-6 : -2e-6)));
             if (kind == Limit::PageRequests) setPage(s, Way::Claude, 1 + batches - (enough ? 0 : 1), 0);
         };
         for (int batch = 1; batch <= 2; ++batch) {

@@ -198,7 +198,7 @@ private:
     std::shared_ptr<mg::ai::ModelProvider> chain_;  // cached per configuration (one budget ledger per session)
     QString chainKey_;
     Route chainRoute_;
-    std::shared_ptr<std::timed_mutex> chainTurn_;  // MG-4443: held by the one request that chain_ is sending
+    std::shared_ptr<std::timed_mutex> chainTurn_ = std::make_shared<std::timed_mutex>();  // MG-4443: held by the one request that chain_ is sending
     QString chainNetKey_;  // MG-4071: the network settings the kept chain was built with
     // MG-3655: the verb chain (entry studio_verb_api) is cached apart from the compose chain.
     std::shared_ptr<mg::ai::ModelProvider> verbChain_;

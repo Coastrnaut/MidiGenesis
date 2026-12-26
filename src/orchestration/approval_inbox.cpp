@@ -219,7 +219,8 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
         base.branch = br.name;
         base.createdAt = v.record.createdAt;
         // Plan approval (guided and collaborative sessions).
-        if (v.record.mode != ws::SessionMode::Autonomous) {
+        const bool onlyAnswers = !v.tasks.empty() && std::all_of(v.tasks.begin(), v.tasks.end(), [](const auto& t) { return isAnswerTask(t.key); });
+        if (v.record.mode != ws::SessionMode::Autonomous && !onlyAnswers) {  // MG-4749: a session of answer places has no plan
             const std::string digest = planDigest(v.graph);
             const auto choice = planChoiceFor(decisions, digest);
             if (choice != DecisionChoice::Approve) {

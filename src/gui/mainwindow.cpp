@@ -247,6 +247,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     // MG-4735: read here for every caller, so that none can leave the limits of the parameters page (MG-588) out.
     o.budget = qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible));
+    if (o.consentRequest && o.budget->maxRequests == o.consentRequest->maxRequestsPerSession) o.consentRequest->requestsPlace = o.budget->requestsPlace;
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);
@@ -660,6 +661,7 @@ void MainWindow::build() {
             o.consentRequest = a.request;
         }
         applySpendSafety(o, "composer_session");  // MG-833: the person's limits and prices; spend recorded in the song
+        if (o.consentRequest) a.request = *o.consentRequest;
         auto chain = providerFactory_->build(std::move(o));
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);
