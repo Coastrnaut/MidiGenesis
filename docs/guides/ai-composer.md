@@ -384,6 +384,11 @@ sent again without asking you. When a request was sent and its answer got lost, 
 run worked with, the studio names both and asks first. An answer can be used again only while its request would be the same. When the tools,
 the output limit or what the model can do is not as it was, the studio names the roles that would be asked again, says whether that can cost
 money and waits for your answer. When the model can't be used, a resumed run stops there and is kept; nothing is made offline in its place.
+The same holds for a request that was sent and got no answer, because it may have been charged. The requests that were made for a role before
+count towards its call limit for the run. If none is left, the studio says so and sends nothing.
+
+A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
+can still start offline.
 
 ### Routing roles to providers
 
