@@ -32,7 +32,8 @@ mg::Json rtAuc(const std::vector<double>& positive, const std::vector<double>& r
 // a null interval (the SD is then NaN when n < 2).
 std::pair<mg::Json, double> tInterval(const std::vector<double>& vals, double level = 0.95);
 
-// MG-5009: the screen's verdict on a pair from its two results (a against b, b against a). True when one is "hit"; false when
+// MG-5009: the screen's verdict on a pair from its two results (a against b, b against a). True when one is "hit" (the planted
+// records of an old simulator say "flagged"; no product build writes that word here); false when
 // none is and at least one compared the songs ("clear", "not_all_compared"); none when nothing was compared, or for a word this
 // program does not know. Such a pair is neither found nor missed.
 std::optional<bool> screenVerdict(const mg::Json& aVsB, const mg::Json& bVsA);

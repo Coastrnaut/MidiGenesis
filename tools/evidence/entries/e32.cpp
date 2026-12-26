@@ -85,7 +85,7 @@ std::optional<bool> screenVerdict(const Json& aVsB, const Json& bVsA) {
     const auto is = [&](const char* word) {
         return (aVsB.isString() && aVsB.asString() == word) || (bVsA.isString() && bVsA.asString() == word);
     };
-    if (is("hit")) return true;
+    if (is("hit") || is("flagged")) return true;  // "flagged": the word of the planted records of research.r6_e32
     if (is("clear") || is("not_all_compared")) return false;
     return std::nullopt;
 }

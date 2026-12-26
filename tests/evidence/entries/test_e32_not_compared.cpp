@@ -31,6 +31,7 @@ std::string verdict(const char* ab, const char* ba) {
 int main() {
     // What old records hold: the same answers as before.
     expect(verdict("hit", "clear") == "found" && verdict("clear", "hit") == "found" && verdict("hit", "hit") == "found", "1: a hit on either side is found");
+    expect(verdict("flagged", "clear") == "found", "1: the word of the old planted records still counts");
     expect(verdict("clear", "clear") == "not found", "1: clear on both sides is not found");
     expect(verdict("not_compared", "clear") == "not found" && verdict("not_all_compared", "not_compared") == "not found", "1: one side compared, no hit");
     expect(verdict("not_compared", "hit") == "found", "1: a hit stays a hit");

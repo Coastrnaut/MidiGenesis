@@ -91,7 +91,9 @@ report and the evidence program each take over the new result. None of them turn
 3. **Given** a pair in the comparison of detectors that could not be compared, **When** the verdicts are listed, **Then** the
    screen's verdict is "unknown" and stands on neither side of a conflict.
 4. **Given** an album pair whose screen gives `not_compared`, **When** the evidence program for near-duplicates counts flagged pairs,
-   **Then** the pair is not counted as flagged. Today it counts every word except "clear".
+   **Then** the pair is not counted as found. Today it counts every word except "clear".
+5. **Given** an album pair without any value for tune, shape or rhythm, **When** the same program scores the pair, **Then** the pair is
+   left out with the reason "nothing in the pair could be compared". Today its score is 0.0, the score of two songs that share nothing.
 
 ### Edge Cases
 
@@ -126,11 +128,14 @@ report and the evidence program each take over the new result. None of them turn
   MUST have the same bytes as before this change. Reasons, the first that applies:
   `song_no_pitched_notes`, `reference_no_pitched_notes`, `song_too_short`, `reference_too_short`, `no_common_rule`.
 - **FR-006**: The window, the command and the assistant tool MUST show or give the new results and the list. The published
-  descriptions of the report MUST name all five results. The exported file is the same report.
+  list of possible results MUST name all five. The sentence that describes the assistant tool `score.screen` isn't changed here: the owner decides it, and it joins
+  together with this feature and MG-4007. The exported file is the same report.
   The command ends with the same exit code (0) for all five results.
 - **FR-007**: The comparison of detectors MUST give "unknown" with a reason for a screen that ended `not_compared`.
-- **FR-008**: The evidence program for near-duplicates (E32) MUST count a pair as flagged only when the screen's result is "hit". Records that
-  hold only "clear" and "hit" MUST give the same result as before; no stored result is written again.
+- **FR-008**: The evidence program for near-duplicates (E32) MUST count a pair as found by the screen only when one of its two
+  results is "hit" (or "flagged", a word that only the planted records of an old test hold; they aren't rewritten). When neither side compared anything, or the word is unknown, the pair MUST have no verdict: it is neither found nor
+  missed. A pair without any measured value MUST be left out with a reason and not score 0.0. A record in which every pair has a
+  measured value and only the words "clear" and "hit" MUST give the same result as before; no stored result is written again.
 - **FR-009**: No stored report, record or fixture may be rewritten. An old report keeps its words, and readers accept them.
 - **FR-010**: When MG-3007 and MG-3379 join (they add a count of the references that were eligible), that count MUST be the number of
   references that could be compared. When it is zero, the largest overlap MUST be given as unknown, not as 0. Whichever of the
@@ -164,7 +169,7 @@ Three places in passed tests expect "clear" for a pair that could not be compare
   - "no rule of this mode fits both the song and the reference (<minimum>)"
   - minimum for Top line and Every voice: "7 notes, or 6 notes over 8 beats"; for All tracks together: "8 notes over 8 beats with 3
     different pitches"
-- Description of the assistant tool: "and outcome hit, clear, not_all_compared, not_compared or not_screened" in place of "and outcome hit or clear".
+- Not in this feature: the description of the assistant tool `score.screen` still says "and outcome hit or clear". The new sentence waits for the owner.
 
 ## Success Criteria *(mandatory)*
 
@@ -188,9 +193,10 @@ Three places in passed tests expect "clear" for a pair that could not be compare
 | US2-2, FR-003 | a left-out reference turns a hit into `not_all_compared` | core.mg5009.some_compared |
 | US2-3, SC-003 | the list is written also when it is empty | core.mg5009.same_bytes |
 | US3-1 | the window shows "not screened" | gui.originality_panel |
-| US3-2 | the tool's description lists only hit and clear | core.mg5009.readers |
+| US3-2 | the tool's list of possible results holds only hit and clear, so its own check refuses the answer | core.mg5009.readers |
 | US3-3, FR-007 | the detector comparison turns the new word into "no match" | core.mg5009.readers |
-| US3-4, FR-008 | every word except "clear" counts as flagged | evidence.mg5009.e32_only_hit |
+| US3-4, FR-008 | every word except "clear" counts as found | evidence.mg5009.e32_only_hit |
+| US3-5, FR-008 | a pair without a value scores 0.0 | evidence.mg5009.e32_only_hit |
 
 ## Assumptions
 
@@ -202,5 +208,7 @@ Three places in passed tests expect "clear" for a pair that could not be compare
 - A line is judged as a whole. A long line whose fast parts can't reach 8 beats still counts as compared, because the rules did run on it.
 - The published error counts (false hits and misses) count hits only and don't change.
 - Showing a full copy below the minimum of All tracks together as a "short match" belongs to MG-4008, the mode for more routes to MG-4007, the
-  time grid to MG-4009, albums to MG-4006.
+  time grid to MG-4009, albums to MG-4006. The album report itself calls a pair "clear" when nothing in it could be compared; this
+  stays until MG-4006.
+- This feature joins only together with the owner's sentence for `score.screen` and MG-4007.
 - The reference guard's own pass rule isn't changed: it asks only whether an alarm fired. Its record shows the new word.
