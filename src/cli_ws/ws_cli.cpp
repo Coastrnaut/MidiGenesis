@@ -34,6 +34,7 @@
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/written_folder.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
@@ -699,8 +700,8 @@ bool holdsById(const fs::path& target, const fs::path& dir) { return mg::detail:
 // from it sits beside it. Empty for the root of a drive (it names no folder).
 // MG-4721 FR-013 (lead decision after Music's review): with --overwrite an existing album target is replaced only when it is
 // an unchanged earlier export: every entry at any depth is a top-level file listed in its manifest.json (schema
-// mg.album.export/1, each track's mgl and mid with their sha256) with a matching hash; manifest.json is the only other
-// entry. Returns the refusal text (owner wording), or empty when the folder may be replaced. The run's own temporary and
+// mg.album.export/1, each track's mgl and mid with their sha256) with a matching hash; manifest.json and a .DS_Store,
+// Thumbs.db or desktop.ini are the only other entries. Returns the refusal text (owner wording), or empty when the folder may be replaced. The run's own temporary and
 // set-aside folders sit beside the target, never inside it, so they never appear here.
 std::string notAnUnchangedExport(const fs::path& target) {
     const std::string noManifest = "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export "
@@ -718,29 +719,11 @@ std::string notAnUnchangedExport(const fs::path& target) {
             if (!name.empty()) listed[name] = tr[std::string(kind) + "_sha256"].asString();
         }
     }
+    // MG-4915's shared rule (written_folder.h); `false`: a .DS_Store, Thumbs.db or desktop.ini does not count (J4721d).
     std::vector<std::string> offenders;
-    std::error_code ec;
-    fs::recursive_directory_iterator it(target, fs::directory_options::none, ec), end;
-    if (ec) return noManifest;
-    for (; it != end; it.increment(ec)) {
-        if (ec) return noManifest;
-        const fs::path rel = it->path().lexically_relative(target);
-        std::string shown = pathToUtf8(rel);
-        std::replace(shown.begin(), shown.end(), '\\', '/');
-        std::error_code sec;
-        const fs::file_status st = it->symlink_status(sec);
-        const bool top = it.depth() == 0;
-        if (top && shown == "manifest.json" && fs::is_regular_file(st)) continue;
-        bool ok = false;
-        if (top && fs::is_regular_file(st)) {
-            const auto found = listed.find(shown);
-            if (found != listed.end()) {
-                auto h = sha256File(pathToUtf8(it->path()));
-                ok = h.ok() && h.value().first == found->second;
-            }
-        }
-        if (!ok) offenders.push_back(shown);
-        if (fs::is_directory(st)) it.disable_recursion_pending();  // the folder itself is already an offender
+    for (const auto& n : mg::notAsWritten(target, listed, {"manifest.json"}, false)) {
+        if (n.name == ".") return noManifest;  // the folder cannot be read
+        offenders.push_back(n.name);
     }
     if (offenders.empty()) return {};
     std::sort(offenders.begin(), offenders.end());
@@ -753,8 +736,9 @@ std::string notAnUnchangedExport(const fs::path& target) {
 
 // MG-4721 FR-014: the test-only pause before the replace step (research R9), read only when MG_TEST_ALBUM_EXPORT_GATE is set:
 // writes <file>.waiting, then waits up to 30 s for <file>.
-void testPauseBeforeReplace() {
-    const char* gate = std::getenv("MG_TEST_ALBUM_EXPORT_GATE");
+// MG-4721 FR-015: the same pause just before the final removal of the set-aside copy (MG_TEST_ALBUM_EXPORT_REMOVE_GATE).
+void testPause(const char* variable) {
+    const char* gate = std::getenv(variable);
     if (gate == nullptr || *gate == '\0') return;
     const fs::path g = pathFromUtf8(gate);
     std::error_code ec;
@@ -776,21 +760,6 @@ bool isLinkOrJunction(const fs::path& p) {
     std::error_code ec;
     const fs::file_status st = fs::symlink_status(p, ec);
     return !ec && mg::platform::isLinkOrReparsePoint(st);
-}
-
-// MG-4721 SC-005: true when every folder and file at and below `root` may be changed by its owner (links are not
-// followed), so a removal is expected to take all of it. When not, the set-aside old copy is kept whole and named
-// rather than removed in part. Never throws.
-bool looksRemovable(const fs::path& root) {
-    std::error_code ec;
-    const auto writable = [&ec](const fs::path& p) {
-        const fs::file_status st = fs::symlink_status(p, ec);
-        return !ec && (st.permissions() & fs::perms::owner_write) != fs::perms::none;
-    };
-    if (!writable(root)) return false;
-    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec))
-        if (!writable(it->path())) return false;
-    return !ec;
 }
 
 // MG-4721: 16 lower-case hex digits for a run-owned folder name.
@@ -2402,7 +2371,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.io", s.error().message + "; nothing was exported"}, kExitIo);
         }
     }
-    testPauseBeforeReplace();
+    testPause("MG_TEST_ALBUM_EXPORT_GATE");
     fs::path old;
     if (fs::exists(target, ec) && !a.has("overwrite")) {  // MG-4721 FR-014: it appeared after the first check
         removeTree(tmp);
@@ -2442,14 +2411,28 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         return refuse(c, {"ws.cli.io", "cannot move the export into place; nothing was changed"}, kExitIo);
     }
     std::string oldKept;  // MG-4721 FR-005: a set-aside copy that could not be removed is named, never hidden
+    std::vector<std::string> oldRemoved;
     if (!old.empty()) {
-        // FR-003 re-check (both ways, folder identity) and the best-effort pre-check: otherwise kept whole and named.
-        if (!mg::holdsByIdentity(old, pathFromUtf8(dir)) && looksRemovable(old)) removeTree(old);
+        testPause("MG_TEST_ALBUM_EXPORT_REMOVE_GATE");
+        // FR-003 re-check (both ways, folder identity); S1: the FR-013 check once more on the set-aside copy itself (a file
+        // added or changed after the second check keeps it whole); then FR-015: all or nothing through the platform seam.
+        if (!mg::holdsByIdentity(old, pathFromUtf8(dir)) && notAnUnchangedExport(old).empty())
+            oldRemoved = mg::platform::removeFolderWhole(old).removed;
         std::error_code probe;
         if (fs::symlink_status(old, probe).type() != fs::file_type::not_found) oldKept = pathToUtf8(old);
     }
-    if (!oldKept.empty())  // owner wording (MG-4721)
+    if (!oldKept.empty() && oldRemoved.empty())  // owner wording (MG-4721)
         c.err << "warning: the album is exported; the old folder could not be removed and is kept as '" << oldKept << "'\n";
+    else if (!oldKept.empty()) {  // owner wording (MG-4721 J4721d): a part-removed copy is never called simply kept
+        std::size_t keptCount = 0;
+        std::error_code lec;
+        for (fs::directory_iterator it(pathFromUtf8(oldKept), lec); !lec && it != fs::directory_iterator(); it.increment(lec)) ++keptCount;
+        std::string names;
+        for (std::size_t i = 0; i < oldRemoved.size() && i < 3; ++i) names += (i ? ", '" : "'") + oldRemoved[i] + "'";
+        if (oldRemoved.size() > 3) names += " and " + std::to_string(oldRemoved.size() - 3) + " more";
+        c.err << "warning: the album is exported; the old folder could not be removed whole and is kept as '" << oldKept << "': "
+              << oldRemoved.size() << " of its files were removed (" << names << ") and " << keptCount << " are kept\n";
+    }
     // MG-830: one export report block per .mid file of the album (stderr; nothing for a file without changes).
     for (const auto& f : bundle.value()) exporter::printMidiExportReport(c.err, f.name, f.midiReport);
     // MG-4292: each muted part of each track's song, in the words of `studio album export` (nothing in manifest.json).
@@ -2464,6 +2447,11 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         j["revision"] = current->token();
         j["pass"] = report.pass;
         if (!oldKept.empty()) j["old_folder_kept"] = oldKept;  // MG-4721
+        if (!oldKept.empty() && !oldRemoved.empty()) {        // MG-4721 J4721d: exactly which old files are gone
+            Json gone = Json::array();
+            for (const auto& n : oldRemoved) gone.push(n);
+            j["old_files_removed"] = gone;
+        }
         if (!muted.empty()) {
             Json m = Json::array();
             for (const auto& line : muted) m.push(line);

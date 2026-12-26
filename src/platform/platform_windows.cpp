@@ -2,6 +2,7 @@
 // the behaviour of the inline Windows code it replaces (campaign.cpp, tools/ledger/process.cpp, mg_job_run).
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/checked_replace.h"
+#include "midigenesis/core/fs.h"
 
 #include <atomic>
 #include <chrono>
@@ -166,6 +167,87 @@ std::tm utcCalendar(std::time_t t) {
 // Moved from src/cli_ws/ws_cli.cpp isLinkOrJunction (chore C45); file_type::junction is an MSVC extension.
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status) {
     return std::filesystem::is_symlink(status) || status.type() == std::filesystem::file_type::junction;
+}
+
+namespace {
+// MG-4721 FR-015: the entries directly in `folder`, or false when one is not a regular file or the folder cannot be read.
+bool regularFilesIn(const std::filesystem::path& folder, std::vector<std::filesystem::path>& files, std::string& reason) {
+    std::error_code ec;
+    std::filesystem::directory_iterator it(folder, ec);
+    for (; !ec && it != std::filesystem::directory_iterator(); it.increment(ec)) {
+        std::error_code sec;
+        const auto st = std::filesystem::symlink_status(it->path(), sec);
+        if (sec || !std::filesystem::is_regular_file(st)) {
+            reason = "it holds '" + mg::pathToUtf8(it->path().filename()) + "', which is not a plain file";
+            return false;
+        }
+        files.push_back(it->path());
+    }
+    if (ec) {
+        reason = "it cannot be read: " + ec.message();
+        return false;
+    }
+    std::sort(files.begin(), files.end());
+    return true;
+}
+std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& files) {
+    std::vector<std::string> names;
+    for (const auto& f : files) names.push_back(mg::pathToUtf8(f.filename()));
+    return names;
+}
+}  // namespace
+
+// MG-4721 FR-015 (research R11): every file is opened for deletion and marked before any is removed; any failure clears the
+// marks, so nothing is removed. Closing the handles removes the marked files; then the folder.
+FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
+    FolderRemoval r;
+    std::vector<std::filesystem::path> files;
+    if (!regularFilesIn(folder, files, r.reason)) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::vector<HANDLE> marked;
+    bool failed = false;
+    for (const auto& f : files) {
+        HANDLE h = ::CreateFileW(f.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (h == INVALID_HANDLE_VALUE) {
+            r.reason = "'" + mg::pathToUtf8(f.filename()) + "' cannot be opened for removal: " +
+                       std::system_category().message(static_cast<int>(::GetLastError()));
+            failed = true;
+            break;
+        }
+        FILE_DISPOSITION_INFO mark{};
+        mark.DeleteFile = TRUE;
+        if (!::SetFileInformationByHandle(h, FileDispositionInfo, &mark, sizeof mark)) {
+            r.reason = "'" + mg::pathToUtf8(f.filename()) + "' cannot be marked for removal: " +
+                       std::system_category().message(static_cast<int>(::GetLastError()));
+            ::CloseHandle(h);
+            failed = true;
+            break;
+        }
+        marked.push_back(h);
+    }
+    if (failed) {
+        for (HANDLE h : marked) {
+            FILE_DISPOSITION_INFO unmark{};
+            unmark.DeleteFile = FALSE;
+            ::SetFileInformationByHandle(h, FileDispositionInfo, &unmark, sizeof unmark);
+            ::CloseHandle(h);
+        }
+        r.kept = fileNames(files);
+        return r;
+    }
+    for (HANDLE h : marked) ::CloseHandle(h);
+    // A file another program had open with share-delete goes only when that program closes it: name what is still there.
+    for (const auto& f : files) {
+        std::error_code ec;
+        (std::filesystem::symlink_status(f, ec).type() == std::filesystem::file_type::not_found ? r.removed : r.kept)
+            .push_back(mg::pathToUtf8(f.filename()));
+    }
+    if (::RemoveDirectoryW(folder.c_str())) r.folderGone = true;
+    else if (r.reason.empty()) r.reason = std::system_category().message(static_cast<int>(::GetLastError()));
+    return r;
 }
 
 std::filesystem::path noFollowTempDirectory(std::error_code& ec) { return std::filesystem::temp_directory_path(ec); }

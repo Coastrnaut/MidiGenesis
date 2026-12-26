@@ -2,6 +2,7 @@
 // second platform (owner amendment 2026-12-06); it runs on dev fixtures only, the run of record stays on Windows.
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/checked_replace.h"
+#include "midigenesis/core/fs.h"
 
 #include <algorithm>
 #include <chrono>
@@ -33,6 +34,8 @@
 #include <sys/resource.h>
 #include <sys/stat.h>
 #if defined(__linux__)
+#include <linux/fs.h>
+#include <sys/ioctl.h>
 #include <sys/syscall.h>
 #endif
 #include <sys/time.h>
@@ -93,6 +96,113 @@ std::tm utcCalendar(std::time_t t) {
 }
 
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status) { return std::filesystem::is_symlink(status); }
+
+namespace {
+// MG-4721 FR-015: the entries directly in `folder`, or false when one is not a regular file or the folder cannot be read.
+bool regularFilesIn(const std::filesystem::path& folder, std::vector<std::filesystem::path>& files, std::string& reason) {
+    std::error_code ec;
+    std::filesystem::directory_iterator it(folder, ec);
+    for (; !ec && it != std::filesystem::directory_iterator(); it.increment(ec)) {
+        std::error_code sec;
+        const auto st = std::filesystem::symlink_status(it->path(), sec);
+        if (sec || !std::filesystem::is_regular_file(st)) {
+            reason = "it holds '" + mg::pathToUtf8(it->path().filename()) + "', which is not a plain file";
+            return false;
+        }
+        files.push_back(it->path());
+    }
+    if (ec) {
+        reason = "it cannot be read: " + ec.message();
+        return false;
+    }
+    std::sort(files.begin(), files.end());
+    return true;
+}
+std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& files) {
+    std::vector<std::string> names;
+    for (const auto& f : files) names.push_back(mg::pathToUtf8(f.filename()));
+    return names;
+}
+}  // namespace
+
+namespace {
+// MG-4721 FR-015: true when `p` (not followed) carries the immutable or append-only flag, or the flags cannot be read.
+bool lockedFlag(const std::filesystem::path& p, std::string& why) {
+#if defined(__APPLE__)
+    struct stat st {};
+    if (::lstat(p.c_str(), &st) != 0) {
+        why = "its flags cannot be read";
+        return true;
+    }
+    if (st.st_flags & (UF_IMMUTABLE | SF_IMMUTABLE | UF_APPEND | SF_APPEND)) {
+        why = "it is locked (immutable or append-only)";
+        return true;
+    }
+    return false;
+#elif defined(__linux__)
+    const int fd = ::open(p.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) {
+        why = "it cannot be opened to read its attributes";
+        return true;
+    }
+    long flags = 0;
+    const int rc = ::ioctl(fd, FS_IOC_GETFLAGS, &flags);
+    const int err = errno;
+    ::close(fd);
+    if (rc != 0) {
+        if (err == ENOTTY || err == EOPNOTSUPP || err == ENOSYS || err == EINVAL) return false;  // no such attributes here
+        why = "its attributes cannot be read";
+        return true;
+    }
+    if (flags & (FS_IMMUTABLE_FL | FS_APPEND_FL)) {
+        why = "it is immutable or append-only";
+        return true;
+    }
+    return false;
+#else
+    (void)p;
+    (void)why;
+    return false;
+#endif
+}
+}  // namespace
+
+// MG-4721 FR-015 (research R11): check every flag first; then unlink in name order, stopping at the first failure.
+FolderRemoval removeFolderWhole(const std::filesystem::path& folder) {
+    FolderRemoval r;
+    std::vector<std::filesystem::path> files;
+    if (!regularFilesIn(folder, files, r.reason)) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::string why;
+    if (::access(folder.c_str(), W_OK | X_OK) != 0) r.reason = "the folder may not be changed";
+    else if (lockedFlag(folder, why)) r.reason = "the folder: " + why;
+    else
+        for (const auto& f : files)
+            if (lockedFlag(f, why)) {
+                r.reason = "'" + mg::pathToUtf8(f.filename()) + "': " + why;
+                break;
+            }
+    if (!r.reason.empty()) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::size_t i = 0;
+    for (; i < files.size(); ++i) {
+        if (::unlink(files[i].c_str()) != 0) {
+            r.reason = "'" + mg::pathToUtf8(files[i].filename()) + "' cannot be removed: " + std::strerror(errno);
+            break;
+        }
+        r.removed.push_back(mg::pathToUtf8(files[i].filename()));
+    }
+    for (std::size_t k = i; k < files.size(); ++k) r.kept.push_back(mg::pathToUtf8(files[k].filename()));
+    if (r.kept.empty()) {
+        if (::rmdir(folder.c_str()) == 0) r.folderGone = true;
+        else r.reason = std::strerror(errno);
+    }
+    return r;
+}
 
 std::filesystem::path noFollowTempDirectory(std::error_code& ec) {
     std::filesystem::path tmp = std::filesystem::temp_directory_path(ec);
