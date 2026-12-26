@@ -6,34 +6,34 @@
 
 ## Phase 1: Setup
 
-- [x] T001 Register `tests/mgl/mg4837_true_guides_check.cpp` with the cases guides, lint and texts in `tests/mgl/CMakeLists.txt`
+- [ ] T001 Register `tests/mgl/mg4837_true_guides_check.cpp` with the cases guides, lint and texts in `tests/mgl/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
-- [x] T002 Put the words " is declared but not realised" into `include/midigenesis/mgl/directives.h` and use them in `src/mgl/compiler.cpp`; the message stays the same
+- [ ] T002 Put the words " is declared but not realised" into `include/midigenesis/mgl/directives.h` and use them in `src/mgl/compiler.cpp`; the message stays the same
 
 ## Phase 3: User Story 1 - An example does what it shows (P1)
 
 **Goal**: every example is true. **Independent test**: `ctest -R mgl.mg4837_true_guides.guides`
 
-- [x] T003 [US1] Compile every example and count bars in `tests/mgl/mg4837_true_guides_check.cpp`
-- [x] T004 [US1] Correct the header and harmony examples in both copies of `docs/mgl/grammar.md`
-- [x] T005 [US1] Name the one known cadence finding of the served reference in `tests/mgl/guide_examples_lint_check.cpp` and `tests/mgl/served_guide_examples_check.cpp`
+- [ ] T003 [US1] Compile every example and count bars in `tests/mgl/mg4837_true_guides_check.cpp`
+- [ ] T004 [US1] Correct the header and harmony examples in both copies of `docs/mgl/grammar.md`
+- [ ] T005 [US1] Name the one known cadence finding of the served reference in `tests/mgl/guide_examples_lint_check.cpp` and `tests/mgl/served_guide_examples_check.cpp`
 
 ## Phase 4: User Story 2 - Lint names a cadence that isn't realised (P1)
 
 **Goal**: one warning. **Independent test**: `ctest -R mgl.mg4837_true_guides.lint`
 
-- [x] T006 [US2] Add the finding in `src/mgl/lint.cpp` and describe it in `include/midigenesis/mgl/lint.h`
-- [x] T007 [US2] Add it to `src/mgl/diagnostic_registry.cpp`
-- [x] T008 [P] [US2] Say it in `docs/mgl/README.md`, `docs/mgl/grammar.md` and `docs/guides/ai-composer.md`
+- [ ] T006 [US2] Add the finding in `src/mgl/lint.cpp` and describe it in `include/midigenesis/mgl/lint.h`
+- [ ] T007 [US2] Add it to `src/mgl/diagnostic_registry.cpp`
+- [ ] T008 [P] [US2] Say it in `docs/mgl/README.md`, `docs/mgl/grammar.md` and `docs/guides/ai-composer.md`
 
 ## Phase 5: User Story 3 - The sentences are right (P2)
 
 **Goal**: VOICING, GENRE and repeats. **Independent test**: `ctest -R mgl.mg4837_true_guides.texts`
 
-- [x] T009 [P] [US3] Correct GENRE and the repeat limit in `src/mgl/grammar_export.cpp` and the hint in `src/mgl/parser.cpp`
-- [x] T010 [P] [US3] Correct VOICING and the repeat limit in `docs/mgl/grammar.md`
+- [ ] T009 [P] [US3] Correct GENRE and the repeat limit in `src/mgl/grammar_export.cpp` and the hint in `src/mgl/parser.cpp`
+- [ ] T010 [P] [US3] Correct VOICING and the repeat limit in `docs/mgl/grammar.md`
 
 ## Phase 6: Polish
 

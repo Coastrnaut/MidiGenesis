@@ -6,36 +6,36 @@
 
 ## Phase 1: Setup
 
-- [x] T001 Give the test maps that lived on the word step the exact track names in `tests/analysis/must_sound_check.cpp` and `scripts/experiments/review/tests/{silent_keys,sound_parity}_test.py`
+- [ ] T001 Give the test maps that lived on the word step the exact track names in `tests/analysis/must_sound_check.cpp` and `scripts/experiments/review/tests/{silent_keys,sound_parity}_test.py`
 
 ## Phase 2: Foundational
 
-- [x] T002 Replace `laneFor` by `LaneFinder` (exact name, code from `chart::dialectInfo`, number; two entries with one number give none) in `src/analysis/must_sound.cpp`, used by `silentNew`, `lengthCheck` and `absoluteSound`
+- [ ] T002 Replace `laneFor` by `LaneFinder` (exact name, code from `chart::dialectInfo`, number; two entries with one number give none) in `src/analysis/must_sound.cpp`, used by `silentNew`, `lengthCheck` and `absoluteSound`
 
 ## Phase 3: User Story 1 - Each lane is compared with its own entry (P1)
 
 **Goal**: no lane is missed and none gets another instrument's entry. **Independent test**: `ctest -R analysis.must_sound_lane_lookup`
 
-- [x] T003 [US1] Test the table of `contracts/lane-lookup.md` in `laneLookup` of `tests/analysis/must_sound_check.cpp` and register the case in `tests/analysis/CMakeLists.txt`
+- [ ] T003 [US1] Test the table of `contracts/lane-lookup.md` in `laneLookup` of `tests/analysis/must_sound_check.cpp` and register the case in `tests/analysis/CMakeLists.txt`
 
 ## Phase 4: User Story 2 - A map for the other dialect judges nothing (P1)
 
 **Goal**: "pending" and a reason. **Independent test**: the last cases of `laneLookup`
 
-- [x] T004 [US2] Add `keymapUnused` and let `soundStatus` answer `pending` for it in `src/analysis/must_sound.cpp` and `include/midigenesis/analysis/must_sound.h`
-- [x] T005 [US2] Give `keymap_unused` and `reason` in `src/cli/studio/studio_sound.cpp`
-- [x] T006 [US2] Give `sound.reason` in `src/orchestration/factory_post.cpp`, and test it with a funk reply and an industrial map in `tests/cli/factory_post.cmake`
+- [ ] T004 [US2] Add `keymapUnused` and let `soundStatus` answer `pending` for it in `src/analysis/must_sound.cpp` and `include/midigenesis/analysis/must_sound.h`
+- [ ] T005 [US2] Give `keymap_unused` and `reason` in `src/cli/studio/studio_sound.cpp`
+- [ ] T006 [US2] Give `sound.reason` in `src/orchestration/factory_post.cpp`, and test it with a funk reply and an industrial map in `tests/cli/factory_post.cmake`
 
 ## Phase 5: User Story 3 - Both checkers still agree (P2)
 
 **Goal**: equal fields. **Independent test**: `ctest -R "cli.sound_parity|silent_keys"`
 
-- [x] T007 [US3] Add `keymap_lane` and use it in the three places of `scripts/experiments/review/review_evidence.py`
-- [x] T008 [US3] Add the cases by code, by number, one number twice and other dialect to `scripts/experiments/review/tests/sound_parity_test.py`, and the rule's own cases to `silent_keys_test.py`
+- [ ] T007 [US3] Add `keymap_lane` and use it in the three places of `scripts/experiments/review/review_evidence.py`
+- [ ] T008 [US3] Add the cases by code, by number, one number twice and other dialect to `scripts/experiments/review/tests/sound_parity_test.py`, and the rule's own cases to `silent_keys_test.py`
 
 ## Phase 6: Polish
 
-- [x] T009 [P] Say in `docs/cli/README.md` how a lane is found and what happens with a map of the other dialect
+- [ ] T009 [P] Say in `docs/cli/README.md` how a lane is found and what happens with a map of the other dialect
 - [ ] T010 Build, and run the tests of `quickstart.md` green
 - [ ] T011 Run each planted fault of the specification's table red and take it back
 
