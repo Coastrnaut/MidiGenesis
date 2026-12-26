@@ -1,0 +1,255 @@
+{
+ "motif": {
+  "end_tick": 384,
+  "notes": 4,
+  "start_tick": 0
+ },
+ "occurrences": [
+  {
+   "alternatives": [],
+   "bar": 1,
+   "bar_last": 1,
+   "beat": 1,
+   "end_tick": 384,
+   "matched_notes": 4,
+   "motif_notes": 4,
+   "semitones": 0,
+   "source": true,
+   "start_tick": 0,
+   "track": "MEL",
+   "track_id": 1,
+   "track_index": 0,
+   "type": "exact",
+   "voice": "top1"
+  },
+  {
+   "alternatives": [
+    {
+     "end_tick": 768,
+     "matched_notes": 3,
+     "semitones": 0,
+     "start_tick": 480,
+     "type": "fragmented"
+    },
+    {
+     "end_tick": 768,
+     "matched_notes": 2,
+     "semitones": 0,
+     "start_tick": 576,
+     "type": "fragmented"
+    }
+   ],
+   "bar": 2,
+   "bar_last": 2,
+   "beat": 1,
+   "end_tick": 768,
+   "matched_notes": 4,
+   "motif_notes": 4,
+   "semitones": 0,
+   "source": false,
+   "start_tick": 384,
+   "track": "MEL",
+   "track_id": 1,
+   "track_index": 0,
+   "type": "reharmonised",
+   "voice": "top1"
+  },
+  {
+   "alternatives": [
+    {
+     "end_tick": 1152,
+     "matched_notes": 3,
+     "semitones": 0,
+     "start_tick": 864,
+     "type": "fragmented"
+    },
+    {
+     "end_tick": 1152,
+     "matched_notes": 2,
+     "semitones": 0,
+     "start_tick": 960,
+     "type": "fragmented"
+    }
+   ],
+   "bar": 3,
+   "bar_last": 3,
+   "beat": 1,
+   "end_tick": 1152,
+   "matched_notes": 4,
+   "motif_notes": 4,
+   "semitones": 0,
+   "source": false,
+   "start_tick": 768,
+   "track": "MEL",
+   "track_id": 1,
+   "track_index": 0,
+   "type": "reharmonised",
+   "voice": "top1"
+  },
+  {
+   "alternatives": [
+    {
+     "end_tick": 1536,
+     "matched_notes": 3,
+     "semitones": 0,
+     "start_tick": 1248,
+     "type": "fragmented"
+    },
+    {
+     "end_tick": 1536,
+     "matched_notes": 2,
+     "semitones": 0,
+     "start_tick": 1344,
+     "type": "fragmented"
+    }
+   ],
+   "bar": 4,
+   "bar_last": 4,
+   "beat": 1,
+   "end_tick": 1536,
+   "matched_notes": 4,
+   "motif_notes": 4,
+   "semitones": 0,
+   "source": false,
+   "start_tick": 1152,
+   "track": "MEL",
+   "track_id": 1,
+   "track_index": 0,
+   "type": "exact",
+   "voice": "top1"
+  }
+ ],
+ "options": {
+  "max_added_per_note": 1,
+  "max_stretch": "4/1",
+  "max_voice_ranks": 8,
+  "min_fragment_notes": 2,
+  "min_stretch": "1/4",
+  "onset_tolerance_ticks": 24,
+  "stretch_max_den": 4,
+  "stretch_tick_tolerance": 2
+ },
+ "schema": "midigenesis.r6.motif_search_report.v1",
+ "top_track_index": 0,
+ "voices": [
+  {
+   "notes": 16,
+   "track": "MEL",
+   "track_id": 1,
+   "track_index": 0,
+   "voice": "top1"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top1"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top2"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top3"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top4"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top5"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top6"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top7"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "top8"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom1"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom2"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom3"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom4"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom5"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom6"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom7"
+  },
+  {
+   "notes": 1,
+   "track": "BELL",
+   "track_id": 2,
+   "track_index": 1,
+   "voice": "bottom8"
+  }
+ ]
+}

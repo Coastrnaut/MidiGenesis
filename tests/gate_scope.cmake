@@ -69,7 +69,7 @@ set(MG_GATE_FULL_GOVERNANCE
     r7_cmake_scripts_portable r7_equivalence_report r7_harness_mutation_driver r7_repo_check_portable
     r7_residual_python r7_thin_wrappers r8_candidate_checks_data r8_candidate_checks_selftest
     r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest r8_serial_locks_b
-    r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
+    build_token_queue r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
     repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest temp_leak temp_leak_extended
     r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
     r8_ledger_stale r8_mgid_unit r8_status_accounting)
@@ -86,7 +86,7 @@ set(MG_GATE_FULL_TESTS
     oracle.validity_statistics oracle.rng_reference
     cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
     cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u
-    core.archive_container_zip64_large test_workspace_archive_large)
+    core.archive_container_zip64_large test_workspace_archive_large backlog.mg_3023.sc003_timing)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
@@ -120,7 +120,7 @@ set(MG_GATE_GOVERNANCE
     r8_source_paths_selftest r8_test_paths r8_test_paths_selftest r8_timing_summary_selftest
     reconcile_no_side_effects release_docs release_docs_negative release_readiness
     release_readiness_negative repo_check_skip repo_search_selftest rng_draw_order rng_draw_order_selftest screenshot_inventory
-    screenshot_inventory_selftest temp_leak_selftest threat_model threat_model_negative workspace_access
+    screenshot_inventory_selftest temp_leak_selftest threat_model threat_model_negative workspace_access worktree_removal_guarded worktree_removal_guarded_selftest
     workspace_access_negative workspace_access_negative_sql workspace_adr workspace_adr_negative
     workspace_envelope_oracle workspace_fault_oracle workspace_fault_oracle_cold workspace_schema_oracle workspace_sqlite_oracle
     workspace_sqlite_oracle_native workspace_sqlite_oracle_native_planted_corrupt

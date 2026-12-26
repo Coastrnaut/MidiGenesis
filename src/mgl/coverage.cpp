@@ -2,6 +2,7 @@
 #include "midigenesis/mgl/coverage.h"
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -156,7 +157,7 @@ std::vector<ConstructInfo> build() {
 
     // ---- enumerated values (each distinct semantics; the enumerated field itself is not counted) ----
     auto values = [&](const char* group, const char* json, const char* textPrefix, R r, const char* since,
-                      std::initializer_list<std::pair<const char*, const char*>> items) {
+                      std::initializer_list<std::pair<const char*, std::string>> items) {
         for (const auto& [value, meaning] : items)
             v.push_back(ConstructInfo{std::string(group) + "." + value, K::Value, std::string(json) + "=" + value,
                                       std::string(textPrefix) + upper(value), meaning, r, since, {std::string(textPrefix) + value}});
@@ -196,19 +197,19 @@ std::vector<ConstructInfo> build() {
            {{"clear", "Removes notes, controllers or both inside the region."},
             {"note", "Adds one exact note."},
             {"velocity", "Sets the velocity of every unlocked note in the region."},
-            {"articulation", "Sets the articulation of every unlocked note in the region."},
+            {"articulation", std::string("Marks every unlocked note in the region: ") + kMarkOnlyText},
             {"cc", "Adds one controller event."},
             {"bend", "Adds one pitch-bend event."},
             {"pressure", "Adds one channel pressure event, or with a pitch one poly pressure event for that key (MG-1393)."}});
     values("clear_target", "/patches/*/ops/*/target", "CLEAR ", R::Compiled, "MG-155",
            {{"notes", "CLEAR removes notes only."}, {"controls", "CLEAR removes controller, bend and pressure events only."}, {"all", "CLEAR removes notes and controls (text CLEAR without a target)."}});
     values("articulation", "/patches/*/ops/*/articulation", "ARTICULATION ", R::Compiled, "MG-155",
-           {{"normal", "Default articulation."},
-            {"staccato", "Detached, shortened note."},
-            {"legato", "Connected to the next note."},
-            {"accent", "Emphasized attack."},
-            {"tenuto", "Held for its full value."},
-            {"marcato", "Strongly accented."}});
+           {{"normal", "No mark."},  // MG-4839: the others are marks only; nothing here may promise another sound
+            {"staccato", std::string("Staccato, ") + kMarkOnlyText},
+            {"legato", std::string("Legato, ") + kMarkOnlyText},
+            {"accent", std::string("Accent, ") + kMarkOnlyText},
+            {"tenuto", std::string("Tenuto, ") + kMarkOnlyText},
+            {"marcato", std::string("Marcato, ") + kMarkOnlyText}});
     values("follow", "/tracks/*/follow/kind", "FOLLOW ", R::Validated, "MG-147",
            {{"harmony", "The target must name a declared harmony (mgl.sem.unknown_reference otherwise)."},
             {"track", "The target must name another track; follow cycles are errors (mgl.sem.cycle)."}});

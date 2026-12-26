@@ -298,7 +298,11 @@ The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.
 but never counted, so no exit code changes.
 The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
 listed by `studio chart check` and not printed here.
-`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+`--strict-warnings` makes any warning exit 5 before a file is written, except the warnings of the next two sentences.
+`--keymap MAP.json [--kit KITFILE]`, also for `chart lint`, names notes on keys that a kit does not sound; notes outside an instrument's range are named without it
+(MG-4576, [Notes out of range and silent keys](../mgl/chart.md#notes-out-of-range-and-silent-keys)); neither changes an exit code or a count. Both commands
+also name bends that fall back under a ringing note, lanes that `mute KIT` takes along and silences over 2 seconds, in the same way
+(MG-4575, [Bends that fall back, mutes and silences](../mgl/chart.md#bends-that-fall-back-mutes-and-silences)). A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
 `chart-write`, `chart-morph`, `chart-replace`, `target` and `suggest` print the same warning; it changes no exit code. The JSON results of
@@ -4175,7 +4179,8 @@ midigenesis factory takes DIR [--json]
   were delivered under (more than 4 unreadable lines hold, 1-4 are a remark and the song is still built, recorded as
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
-  tuning) (MG-3670).
+  tuning) (MG-3670). Each finding gives its bars, its chart lines or "whole song" (MG-4577,
+  [Where a finding of the judge is](../mgl/chart.md#where-a-finding-of-the-judge-is)).
 - A song asked for in 6/8, 9/8 or 12/8 that starts at the felt number instead of 1.5 times that number plays at two thirds
   of the asked speed. `post` then prints `remark factory.tempo.felt: ...`, and `post.json` has the list `remarks` {code,
   message, felt, expected, metre, request_sha256} (MG-4204). A remark never holds a song and changes no note, state or
@@ -4198,7 +4203,10 @@ midigenesis factory takes DIR [--json]
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
-  (`factory.sound_silent`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
+  (`factory.sound_silent`). A track's lane is the map's entry with exactly its name, else with its lane code (`GTR`),
+  else with its lane number (`11 ...` for "11 Chord chops guitar"); words are never compared, and two entries with one
+  number count as none (MG-4847); `sound.lane_rules` names this rule. A map whose names are those of the other dialect judges nothing: sound is `pending` and
+  `sound.reason` says so (`studio sound check`: `reason` and `keymap_unused`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
   the table `accept.py --genre` reads) for the dialect's genre, and `post.json` carries `selection` {genre,
@@ -4270,6 +4278,8 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
   023-s003, 026-s003 and 131-s003 stay quarantined until then.
 - Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
+- Key maps (MG-4847): a song record without `sound.lane_rules` was checked when a lane was still found by comparing words. If its `sound` differs
+  now, the song is quarantined as for any other difference, and `lane_rules_note` says that the newer rule alone can be the reason.
 - Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
   verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…
@@ -5227,10 +5237,12 @@ A damaged song (MG-4384) is opened read-only even with a grant. Before it starts
 tool (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote`, and every other tool that can store, such as
 `mgl.compile_candidate` with `base_revision` and `chart.patch`), the server runs the same check that
 `midigenesis_ws` runs before a write. While the check fails, each of these tools is refused with that check's code
-and words, the same text `midigenesis_ws` prints after `error: `, followed by `Nothing was run.`, and nothing is
-written. For example, `ws.health.corrupt` means a stored object no longer matches its hash. The start-up line ends
-with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
-`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` names the damage too.
+and words, followed by `Nothing was run.`, and nothing is written. For example, `ws.health.corrupt` means a stored
+object no longer matches its hash. Which object, version and version name it is stands only in the server's own log
+(standard error), never in an answer: the private marks of a version that cannot be read count as private. The start-up
+line there ends with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
+`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` says so too. A tool
+that meets the damaged version itself answers `private.refused`.
 Run `midigenesis_ws health DIR` to see the problems and the ways out.
 
 ## Reference: Provider state from the command line

@@ -817,6 +817,9 @@ std::vector<Diagnostic> checkPlanDurationAgainstBrief(const Document& doc, std::
     d.path = "/sections/0";
     d.location = doc.sections.front().loc;
     d.hint = "change the section lengths or the tempo, or the brief's length";
+    d.place = WarningPlace{};  // MG-4024: the length is the whole song's; the line stays the first section's
+    d.place->scope = "song";
+    d.place->barReason = "whole_song";
     out.push_back(std::move(d));
     return out;
 }

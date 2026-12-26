@@ -34,6 +34,8 @@ void readKey(const Composition& c, KeyStretch& s) {
     else s.key = nameOf(*e->key);
 }
 
+double round4(double v) { return std::round(v * 1e4) / 1e4; }
+
 double share(int part, int whole) { return whole > 0 ? static_cast<double>(part) / whole : 0.0; }
 
 }  // namespace
@@ -47,12 +49,15 @@ SongContext songContext(const Composition& song) {
     for (const auto& s : song.sections) r.bars = std::max(r.bars, s.startBar + s.bars);
 
     // Roles: accents against each track's median, coverage by the bars where the role starts a note.
-    for (int role = 0; role <= static_cast<int>(TrackRole::Other); ++role) {
+    std::vector<TrackRole> order;  // each role once, at its first track with notes
+    for (const auto& t : song.tracks)
+        if (!t.notes.empty() && std::find(order.begin(), order.end(), t.role) == order.end()) order.push_back(t.role);
+    for (const TrackRole role : order) {
         RoleAccents ra;
-        ra.role = roleName(static_cast<TrackRole>(role));
+        ra.role = roleName(role);
         std::vector<bool> covered(static_cast<std::size_t>(r.bars), false);
         for (const auto& t : song.tracks) {
-            if (static_cast<int>(t.role) != role || t.notes.empty()) continue;
+            if (t.role != role || t.notes.empty()) continue;
             ra.tracks.push_back(t.name);
             std::vector<int> v;
             for (const auto& n : t.notes) v.push_back(n.velocity);
@@ -66,7 +71,6 @@ SongContext songContext(const Composition& song) {
                 if (bar >= 0 && bar < r.bars) covered[static_cast<std::size_t>(bar)] = true;
             }
         }
-        if (ra.notes == 0) continue;
         ra.barsCovered = static_cast<int>(std::count(covered.begin(), covered.end(), true));
         ra.accentedShare = share(ra.accented, ra.notes);
         ra.coverage = share(ra.barsCovered, r.bars);
@@ -82,8 +86,9 @@ SongContext songContext(const Composition& song) {
             readKey(song, k);
             for (int b = s.startBar; b < s.startBar + s.bars && b < r.bars; ++b) {
                 if (b < 0) continue;
+                if (inSection[static_cast<std::size_t>(b)]) continue;  // overlapping sections: the first one that holds the bar decides
                 inSection[static_cast<std::size_t>(b)] = true;
-                if (k.key) known[static_cast<std::size_t>(b)] = true;
+                known[static_cast<std::size_t>(b)] = k.key.has_value();
             }
             r.keys.push_back(k);
         }
@@ -132,9 +137,9 @@ Json songContextToJson(const SongContext& context) {
         o["tracks"] = tracks;
         o["notes"] = Json(r.notes);
         o["accented"] = Json(r.accented);
-        o["accentedShare"] = Json(r.accentedShare);
+        o["accentedShare"] = Json(round4(r.accentedShare));
         o["barsCovered"] = Json(r.barsCovered);
-        o["coverage"] = Json(r.coverage);
+        o["coverage"] = Json(round4(r.coverage));
         roles.push(o);
     }
     j["roles"] = roles;
@@ -149,7 +154,7 @@ Json songContextToJson(const SongContext& context) {
         keys.push(o);
     }
     j["keys"] = keys;
-    j["keyCoverage"] = Json(context.keyCoverage);
+    j["keyCoverage"] = Json(round4(context.keyCoverage));
     Json metres = Json::array();
     for (const auto& m : context.metres) {
         Json o = Json::object();
@@ -160,7 +165,7 @@ Json songContextToJson(const SongContext& context) {
         metres.push(o);
     }
     j["metres"] = metres;
-    j["metreCoverage"] = Json(context.metreCoverage);
+    j["metreCoverage"] = Json(round4(context.metreCoverage));
     return j;
 }
 

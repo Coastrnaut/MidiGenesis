@@ -4,6 +4,7 @@
 // migrate (version 1 rows and legacy settings keys), narrow (no widening across songs or models), all (every mode so far).
 // MG-4201, on its own: many (`many <fixtures> <scratch> [rounds]`, default 2): 8 programs at once in every round, each
 // recording consent for two songs, all in ONE store file; at the end the store holds every consent that was recorded.
+// With `studio-wait` after the rounds the programs wait for the store as the studio does (the default options), else 20 seconds.
 // `shared <store file> <meeting folder> <programs>` is one of those programs; it uses the store as it finds it.
 // Offline: in-process mock provider only, in-memory songs, a scratch store file; never the person's real store.
 // Prints "r6_consent_single_store: OK <mode>" on success.
@@ -258,7 +259,7 @@ constexpr int kPrograms = 8;
 // One program: it waits until all programs of the round are there, so that they write at the same moment, then records
 // consent for two songs at once, ten times each (the load of modeConcurrent). It prints one line per consent that the
 // store said is recorded, and one line per refusal.
-int modeShared(const fs::path& storePath, const fs::path& meeting, int programs) {
+int modeShared(const fs::path& storePath, const fs::path& meeting, int programs, const ws::ConsentStoreOptions& wait) {
     ws::MemoryWorkspaceStore stores[2];
     std::vector<ws::WorkspaceService> songs;
     for (auto& s : stores) songs.push_back(ws::WorkspaceService::create(s, "shared store").take());
@@ -281,7 +282,7 @@ int modeShared(const fs::path& storePath, const fs::path& meeting, int programs)
     std::vector<std::thread> recorders;
     for (int t = 0; t < 2; ++t)
         recorders.emplace_back([&, t] {
-            ws::ConsentStoreFile store(storePath, ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
+            ws::ConsentStoreFile store(storePath, wait);
             for (int i = 0; i < 10; ++i) {
                 const auto done = ws::recordSongConsent(store, songs[static_cast<std::size_t>(t)], scopes[i % 2], "cli", ws::utcNow());
                 if (done.ok()) kept[t][i % 2] = true;
@@ -303,8 +304,8 @@ int modeShared(const fs::path& storePath, const fs::path& meeting, int programs)
     return refused ? 1 : 0;
 }
 
-int modeMany(const fs::path& scratch, int rounds) {
-    const fs::path d = freshDir(scratch, "many");
+int modeMany(const fs::path& scratch, int rounds, bool studioWait) {
+    const fs::path d = freshDir(scratch, studioWait ? "many-studio-wait" : "many");
     const fs::path storePath = d / "consent-store.json";  // one file for every program of every round
     std::set<std::string> recordedLines;
     int refusedRuns = 0, refusedRounds = 0;
@@ -317,7 +318,8 @@ int modeMany(const fs::path& scratch, int rounds) {
             programs.back()->setProcessChannelMode(QProcess::MergedChannels);
             programs.back()->start(QCoreApplication::applicationFilePath(),
                                    QStringList{"r6_consent_single_store", "shared", QString::fromStdString(mg::pathToUtf8(storePath)),
-                                               QString::fromStdString(mg::pathToUtf8(meeting)), QString::number(kPrograms)});
+                                               QString::fromStdString(mg::pathToUtf8(meeting)), QString::number(kPrograms)} +
+                                       (studioWait ? QStringList{"studio-wait"} : QStringList{}));
         }
         int refusedHere = 0;
         for (int p = 0; p < kPrograms; ++p) {
@@ -636,20 +638,22 @@ int modePlace(const fs::path& fx, const fs::path& scratch) {
 
 MG_TEST_MAIN_ARGS(r6_consent_single_store, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
-    if (argc != 4 && !(argc == 5 && (mode == "many" || mode == "shared"))) {
+    const bool studioWait = argc == 6 && std::string(argv[5]) == "studio-wait";
+    if (argc != 4 && !((argc == 5 || studioWait) && (mode == "many" || mode == "shared"))) {
         std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|place|all <fixtures> <scratch>\n"
-                             "       r6_consent_single_store many <fixtures> <scratch> [rounds]\n");
+                             "       r6_consent_single_store many <fixtures> <scratch> [rounds [studio-wait]]\n");
         return 2;
     }
     QCoreApplication app(argc, argv);
-    if (mode == "shared") return modeShared(mg::pathFromUtf8(argv[2]), mg::pathFromUtf8(argv[3]), argc == 5 ? std::atoi(argv[4]) : kPrograms);
+    if (mode == "shared") return modeShared(mg::pathFromUtf8(argv[2]), mg::pathFromUtf8(argv[3]), argc >= 5 ? std::atoi(argv[4]) : kPrograms,
+                                             studioWait ? ws::ConsentStoreOptions{} : ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
     const fs::path fx = mg::pathFromUtf8(argv[2]);
     const fs::path scratch = mg::pathFromUtf8(argv[3]);
     std::error_code ec;
     fs::create_directories(scratch, ec);
     if (mode == "many") {
-        const int rounds = argc == 5 ? std::atoi(argv[4]) : 2;
-        return rounds < 1 ? 2 : modeMany(scratch, rounds);
+        const int rounds = argc >= 5 ? std::atoi(argv[4]) : 2;
+        return rounds < 1 ? 2 : modeMany(scratch, rounds, studioWait);
     }
     using Fn = int (*)(const fs::path&, const fs::path&);
     const std::vector<std::pair<std::string, Fn>> modes = {{"store", modeStore},     {"concurrent", modeConcurrent}, {"path", modePath},

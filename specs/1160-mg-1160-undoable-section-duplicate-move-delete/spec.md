@@ -54,6 +54,22 @@ Repair of the independent checklist reader (reader ae11, 2026-12-23; decision 44
 - Q: Which scenario checks FR-014 (the pickup sentence of the preview)? → A: User Story 1 scenario 4: a pickup on the last
   beat before the deleted section stays before the cut, one into the next section goes, each said in one sentence.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6): FR-011 and the `section.meter_varies` rule read as a
+contradiction. The answers below write down what is built at c4f3744e99; each is a reversible lead decision (no one asked).
+
+- Q: For a delete, which bar is "the first affected bar" of the `section.meter_varies` rule? → A: The first bar of the
+  deleted section. The delete is refused when any metre change after that bar, up to the end of the song, gives bars of
+  another length than that first bar; metre changes before the section do not count.
+- Q: Which metre change inside the deleted bars can then move to the cut (FR-011)? → A: Only one that leaves the bars of
+  one length: a metre set on the section's first bar whose bar length runs on to the end of the song, or a later one in
+  the section with the same bar length (for example 4/4 to 2/2). A metre change inside the section that changes the bar
+  length is always refused with `section.meter_varies`, so nothing of it is carried.
+- Q: What does User Story 3 check for the metre? → A: A new scenario 4: a section that changes the metre but keeps the bar
+  length is deleted, and the bar after the cut has that metre; a section whose metre change gives bars of another length is
+  refused with `section.meter_varies` and the song is unchanged. Scenario 3 gets its missing "When".
+
 ## User Scenarios & Testing *(mandatory)*
 
 The user is a songwriter arranging a song in the studio who duplicates, moves
@@ -115,19 +131,24 @@ After a delete, the sections that follow still have the tempo, key, instrument, 
 1. **Given** a verse that sets a new tempo and instrument, **When** it is deleted, **Then** the chorus after it starts with that
    tempo and instrument and the summary says that settings were kept.
 2. **Given** a pedal pressed before the verse and released in it, **When** the verse is deleted, **Then** the pedal is released at the cut.
-3. **Given** the last section is deleted, **Then** none of its settings stays in the song.
+3. **Given** a last section that sets a tempo, a key and an instrument, **When** it is deleted, **Then** none of its
+   settings stays in the song.
+4. **Given** a section that changes the metre but keeps the bar length (4/4 to 2/2), **When** it is deleted, **Then** the
+   bar after the cut has that metre; **Given** instead a section whose metre change gives bars of another length (4/4 to
+   3/4), **When** its delete is requested, **Then** it is refused with `section.meter_varies` and the song is unchanged.
 
 ### Edge Cases
 
 - Deleting the only section: refused (`section.last_section`); a song keeps at least one section.
-- A tempo, metre or key change inside the deleted bars: see User Story 3; later changes move earlier with their bars. Undo restores
-  all of them exactly.
+- A tempo, metre or key change inside the deleted bars: see User Story 3 (a metre change only when the bars keep one length,
+  scenario 4); later changes move earlier with their bars. Undo restores all of them exactly.
 - Material that starts in the deleted bars but ends after them: removed with its section (ownership by onset bar,
   MG-437 rule); a notice lists the count.
 - Locked section (not only locked track): refused like a locked track, whether it is the deleted one or a later one that would
   move. The same holds for locked notes, chords and locked ranges of bars.
 - A note that started before the section and sounds into it ends that much earlier (MG-437 rule for shortened sections).
-- Meter varies from the first affected bar onward: refused (`section.meter_varies`, MG-437 rule).
+- Meter varies from the first affected bar onward: refused (`section.meter_varies`, MG-437 rule). For a delete the first
+  affected bar is the first bar of the deleted section (Clarification 2026-12-25).
 - Undo after a save and reopen: undo history follows the workspace's existing persistence rules; the exact-hash
   guarantee holds within the persisted history.
 
@@ -159,7 +180,10 @@ After a delete, the sections that follow still have the tempo, key, instrument, 
   from the one in effect before the section; a notice MUST say so. Material on any track counts as music that follows, since tracks can
   share a channel. Settings that only work in order keep it: a bank that a program at the cut needs comes one tick before the cut (at
   the start of the song: first at tick 0), and parameter numbers with their data stay as the whole sequence made in the bars. When the
-  first bar goes, the key becomes the song's own key, as the tempo does. `section.meter_varies` MUST still apply.
+  first bar goes, the key becomes the song's own key, as the tempo does. `section.meter_varies` MUST still apply: the delete is
+  refused when a metre change after the first bar of the deleted section, up to the end of the song, gives bars of another
+  length than that first bar, so a metre is carried to the cut only when the bar length stays the same (Clarification
+  2026-12-25).
 - **FR-012**: Moving or duplicating a section where bars of different length follow MUST stay refused with a message that names the bar
   of the metre change.
 - **FR-014**: The preview of a delete MUST say in one sentence when a pickup into the deleted section stays before the cut, or a pickup into

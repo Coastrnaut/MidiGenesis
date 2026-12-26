@@ -124,6 +124,15 @@ std::vector<CadencePoint> cadencePoints(const Document& doc, const std::vector<C
 // bottom (two or more notes). Drums and Percussion: unchanged. A pitch already starting at the same tick: unchanged.
 void applyCadence(std::vector<Note>& notes, const CadencePoint& cp, TrackRole role, int low, int high);
 
+// MG-4839: what STACCATO, LEGATO, ACCENT, TENUTO and MARCATO in a PATCH are. One text for the compile note, the coverage page and
+// the grammar export; docs/mgl/grammar.md says the same.
+extern const char* const kMarkOnlyCode;  // "mgl.compile.mark_only", defined in src/mgl/directives.cpp
+inline constexpr const char* kMarkOnlyText =
+    "a mark for the score and for instruments with key switches; it doesn't change length or velocity. For a short note write a shorter "
+    "LENGTH, for an accent a higher VELOCITY.";
+// MG-4837: what compile says about a CADENCE that no track realises; the lint picks these warnings out of a compile by it.
+inline constexpr const char* kCadenceNotRealised = " is declared but not realised";
+
 // MG-1518: HARMONY VOICING is heard since this feature. The compiler says so in one note and marks the song; a song without the mark
 // whose plan has a heard voicing was made before and has other chords.
 extern const char* const kVoicingHeardCode;  // "mgl.compile.voicing_heard", defined in src/mgl/directives.cpp beside its emitter

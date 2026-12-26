@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <map>
 #include <set>
 #include <string>
+#include <utility>
 
 #include "midigenesis/mgl/directives.h"
 #include "midigenesis/mgl/harmony.h"
@@ -202,7 +204,7 @@ std::vector<std::size_t> repeatsFollowHarmony(std::vector<Note>& notes, std::siz
 
 std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangement& a, const MotifResolution& motifs, const MusicalTimeline& tl) {
     std::vector<Diagnostic> out;
-    std::set<std::string> seen;
+    std::map<std::string, std::pair<std::size_t, std::set<Tick>>> seen;  // MG-4024: the message, and every section start it holds for
     for (const auto& cell : a.cells) {
         if (cell.muted || !cell.engine.empty() || cell.track >= doc.tracks.size() || cell.section >= a.sections.size()) continue;
         const auto& t = doc.tracks[cell.track];
@@ -224,7 +226,13 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
         const auto lengths = themeLoopOf(doc, sec, *theme, *notes, tl);
         if (!lengths) continue;
         const Rational loop = lengths->loop, themeLen = lengths->theme;
-        if (lengths->fits || !seen.insert(*theme + "|" + hname).second) continue;
+        if (lengths->fits) continue;
+        const auto [known, first] = seen.try_emplace(*theme + "|" + hname, out.size(), std::set<Tick>{});
+        known->second.second.insert(sec.startTick);
+        if (!first) {
+            out[known->second.first].place->places = known->second.second.size();
+            continue;
+        }
         Diagnostic d;
         d.severity = Severity::Warning;
         d.code = "mgl.compile.theme_loop";
@@ -234,6 +242,10 @@ std::vector<Diagnostic> themeLoopDiagnostics(const Document& doc, const Arrangem
                  std::string(followsHarmony(t) ? "" : ", or add FOLLOW HARMONY to track " + t.name + " so its strong beats land on chord tones");
         d.path = path;
         d.location = loc;
+        d.place = WarningPlace{};  // MG-4024
+        d.place->lane = t.name;
+        d.place->tick = sec.startTick;
+        d.place->places = 1;
         out.push_back(std::move(d));
     }
     return out;

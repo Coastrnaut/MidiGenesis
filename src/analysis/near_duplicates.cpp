@@ -102,6 +102,7 @@ Result<Suppression> suppressNearDuplicates(const RankingResult& ranking, const s
             if (!s) return R(s.error());
             set = s.value();
         }
+        e.compared = !kept.empty();
         if (set && !kept.empty()) {
             for (const auto& [kid, kset] : kept) {
                 if (!kset) continue;
@@ -134,12 +135,65 @@ Json suppressionJson(const Suppression& s) {
         o["id"] = Json(e.id);
         o["decision"] = Json(e.kept ? "kept" : "dropped");
         if (!e.kept) o["near_duplicate_of"] = Json(e.nearDuplicateOf);
-        o["resemblance"] = e.resemblance ? Json(*e.resemblance) : Json("unknown");
+        if (e.compared) o["resemblance"] = e.resemblance ? Json(*e.resemblance) : Json("unknown");
         a.push(o);
     }
     j["entries"] = a;
     j["version"] = Json(kNearDuplicatesVersion);
     return j;
+}
+
+Result<std::vector<FlagRateRow>> flagRates(const std::vector<AlteredSong>& songs, const std::vector<std::pair<std::string, int>>& leftOut, double threshold) {
+    using R = Result<std::vector<FlagRateRow>>;
+    if (!(threshold > 0 && threshold <= 1)) return R::fail("originality.bad_options", "the threshold must be above 0 and at most 1");
+    const SimRepr reprs[] = {SimRepr::Interval, SimRepr::Contour, SimRepr::Onset};
+    std::vector<FlagRateRow> rows;
+    auto rowsOf = [&](const std::string& type) {  // the index of the type's first row, its three rows made when new
+        for (std::size_t i = 0; i < rows.size(); i += 3)
+            if (rows[i].type == type) return i;
+        for (SimRepr r : reprs) {
+            FlagRateRow row;
+            row.type = type;
+            row.repr = r;
+            row.n = simReprDefaultN(r);
+            row.threshold = threshold;
+            rows.push_back(row);
+        }
+        return rows.size() - 3;
+    };
+    for (const auto& s : songs) {
+        const std::size_t at = rowsOf(s.type);
+        for (std::size_t k = 0; k < 3; ++k) {
+            auto a = representation(s.source, reprs[k]), b = representation(s.altered, reprs[k]);
+            if (!a) return R(a.error());
+            if (!b) return R(b.error());
+            auto cmp = compareRepresentations(a.value(), b.value());
+            if (!cmp) return R(cmp.error());
+            FlagRateRow& row = rows[at + k];
+            ++row.copies;
+            if (!cmp->known) ++row.unknown;
+            else if (cmp->resemblance >= threshold) ++row.flagged;
+        }
+    }
+    for (const auto& [type, count] : leftOut) {
+        const std::size_t at = rowsOf(type);
+        for (std::size_t k = 0; k < 3; ++k) rows[at + k].leftOut += count;
+    }
+    return rows;
+}
+
+std::string flagRatesText(const std::vector<FlagRateRow>& rows) {
+    std::string out;
+    for (const auto& r : rows) {
+        char t[16];
+        std::snprintf(t, sizeof t, "%g", r.threshold);
+        out += r.type + " " + simReprName(r.repr) + " n=" + std::to_string(r.n) + " threshold " + t + ": " + std::to_string(r.flagged) + "/" +
+               std::to_string(r.copies) + " flagged (" + three(r.rate()) + ")";
+        if (r.unknown > 0) out += ", " + std::to_string(r.unknown) + " unknown";
+        if (r.leftOut > 0) out += ", " + std::to_string(r.leftOut) + " left out";
+        out += "\n";
+    }
+    return out;
 }
 
 Result<SectionPairs> similarSections(const Composition& song, double verseThreshold) {

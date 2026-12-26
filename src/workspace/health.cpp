@@ -15,7 +15,8 @@ std::string mib(std::uint64_t bytes) { return std::to_string(bytes / (1024ull * 
 
 HealthIssue corruptIssue(const std::vector<std::string>& problems) {
     return {"ws.health.corrupt",
-            "the stored data failed its integrity check (" + std::to_string(problems.size()) + " problem(s)); saving is stopped",
+            "the stored data failed its integrity check" + (problems.empty() ? std::string() : " (" + std::to_string(problems.size()) + " problem(s))") +
+                "; saving is stopped",  // the guard's recheck knows only the state; its caller counts the problems
             "the versions already saved are left exactly as they are; do not keep editing this copy - export an intact version "
             "or restore a backup into a new workspace with File > Restore Backup as New Workspace in the studio"};
 }

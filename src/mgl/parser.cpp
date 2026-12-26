@@ -678,7 +678,7 @@ private:
                 const std::string digits = cur().text.substr(1);
                 const long long n = digits.size() > 6 ? 0 : std::stoll(digits);
                 if (n < 1) {
-                    badValue("mgl.parse.bad_repeat", "invalid repeat count '" + cur().text + "'", "repeat counts are x1..x999999");
+                    badValue("mgl.parse.bad_repeat", "invalid repeat count '" + cur().text + "'", "repeat counts are x1..x64");
                 } else {
                     bar.repeat = static_cast<int>(n);
                     bump();
