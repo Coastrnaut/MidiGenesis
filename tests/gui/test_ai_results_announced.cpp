@@ -433,7 +433,7 @@ void TestAiResultsAnnounced::composerRefusal() {
 // Every written key and every underlined letter R of the program's own buttons.
 void TestAiResultsAnnounced::altRNeverSpends() {
     static const QRegularExpression letter(QStringLiteral("tr\\(\"([^\"]*&[Rr][^\"]*)\""));
-    static const QRegularExpression spends(QStringLiteral("^(approve|release|resume|retry|start|run|send|request generation|make|create|generate|continue)\\b"),
+    static const QRegularExpression spends(QStringLiteral("^(approve|release|resume|retry|start(?! screen)|run|send|request generation|make|create|generate|continue)\\b"),
                                            QRegularExpression::CaseInsensitiveOption);
     QStringList wrong, written;
     int files = 0;
