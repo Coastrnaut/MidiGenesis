@@ -23,26 +23,26 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > charged.] Their reserved amount still counts against your cost limit. The studio did not send them again and will not send
 > them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [no-known-outcome group, when it has calls:]
 > These requests ended with no known outcome, and their record was not closed.[ They may have been charged.] Their reserved
 > amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [not-in-record group, when it has calls:]
 > These requests are not in the spending record.[ They may have been charged.] The spending record has no entry of their own
 > for them, so their cost may not count against your cost limit. The studio did not send them again and will not send them
 > again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [entry-damaged group (not found beside a damaged journal line, or an unknown `journal` value), when it has calls:]
 > These requests' entries in the spending record can't be read.[ They may have been charged.] An amount may still count against
 > your cost limit. The studio did not send them again and will not send them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [record-unreadable group, when it has calls:]
 > The spending record[ (`<journal files relative to claude-api>`)] can't be read. No request is sent through the Claude API from
@@ -50,18 +50,18 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > costs; compare it with your Claude account.[ They may have been charged.] The studio did not send them again and will not
 > send them again by itself.
 >
-> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, highest possible cost `<amount> USD`][, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [answered group, when it has calls:]
 > These requests were answered and booked, but their record was not closed. No amount is held for them.[ Their cost counts
 > against your cost limit.] (the last sentence when one of them is not a mock)
 >
-> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 >
 > [no-charge group, when it has calls:]
 > These requests ended without a charge, but their record was not closed. No amount is held for them.
 >
-> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged][, for a new song that wasn't stored]
 > [and N older ones] (in any group with calls not among the 20 newest)
 >
 > [unlisted requests (FR-011), when the song's spending record holds amounts for requests its calls.jsonl doesn't list:]
@@ -71,7 +71,10 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > (for N > 1: "holds amounts for N requests ... They may have been sent, and their amounts still count against your cost
 > limit. The studio will not send them again by itself. Check your Claude account.")
 >
-> [Some lines could not be read.]
+> [MG-4776's damaged-lines sentence: "Line N of this song's record of Claude API requests is damaged. Requests may be
+> missing here. Check your Claude account before you send anything again." (lines named, the first five, then "and N more")]
+> [MG-4776's newer-version sentence, for lines a newer version wrote]
+> [The missing-record or empty-record sentence of MG-4776's contract (FR-016)]
 > [The record of earlier Claude API requests can't be read.]
 
 "They may have been charged." appears in a group only when one of its calls is not a mock. "sent again by you `<time>`" appears
@@ -80,7 +83,8 @@ outcome, not in the spending record, entry can't be read, spending record can't 
 newest first within each; every group with calls is named; at most 20 call lines in all, the newest calls, and a group
 with more ends "and N older ones" (RECHECK c 4). The held-group sentences are
 owner wording (OD-2) except its first sentence, which is the lead's ruling 377 for the owner's list; the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
-to confirm; ruling 329 (lead, reversible) gave the title and the record-unreadable sentence; ruling 377 the held first sentence and the not-in-record sentence.
+to confirm; ", for a new song that wasn't stored" (ruling 450: a call whose open line carries `no_stored_song`, listed at
+every opening of any song while it stays open) is lead wording for the owner's list; ruling 329 (lead, reversible) gave the title and the record-unreadable sentence; ruling 377 the held first sentence and the not-in-record sentence.
 
 The first line is the box title; the rest is the body. Amounts use the route's `usd()` format (4 decimals, then " USD",
 `src/ai/api_verb_route.cpp:58-63`); the time is the open line's `at` in UTC. When the open line has no readable

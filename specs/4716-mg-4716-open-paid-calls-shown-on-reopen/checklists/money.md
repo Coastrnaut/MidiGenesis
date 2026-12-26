@@ -17,10 +17,10 @@ reopen, notice wording.
 ## Requirement Completeness
 
 - [x] CHK001 - Are all the money facts the notice must state (outcome unknown, may have been charged, amount still counted, not resent and not resent by itself) listed as requirements? [Completeness, Spec §FR-002]
-- [x] CHK002 - Is each per-call field of the notice (open time, model, key label, reserved amount, mock label) required, with its source in the call record named? [Completeness, Spec §FR-002, data-model.md OpenCall]
+- [ ] CHK002 - Is each per-call field of the notice (open time, model, key label, reserved amount, mock label) required, with its source in the call record named? [Completeness, Spec §FR-002, data-model.md OpenCall]
 - [x] CHK003 - Is "send nothing, book nothing, write nothing" required for each of opening, showing and dismissing, and for both writable and read-only openings? [Completeness, Spec §FR-003, §US1 AS4]
 - [x] CHK004 - Is the single allowed write to the shared journal (settling one of its own held reservations) named, together with who performs it? [Completeness, Spec §FR-007, Spec §Assumptions]
-- [x] CHK005 - Are the refusal outcomes of a send under the new journals (over the room, lock timeout, unreadable journal) each required to happen before the open line and to send nothing? [Completeness, contracts §Route send, Gap in spec]
+- [ ] CHK005 - Are the refusal outcomes of a send under the new journals (over the room, lock timeout, unreadable journal) each required to happen before the open line and to send nothing? [Completeness, contracts §Route send, Gap in spec]
 - [x] CHK006 - Is a requirement stated for which journal holds an open call's reservation, so that a later settlement reaches the right file? [Completeness, Spec §FR-007, data-model.md `journal` field]
 - [x] CHK007 - Are every pooling reader and its decision listed, including readers judged "not pooling"? [Completeness, Spec §FR-005, research.md R2]
 
@@ -29,22 +29,22 @@ reopen, notice wording.
 - [x] CHK008 - Is the studio-wide limit expressed as an exact formula (which journals, which totals: settled, held, reserved) rather than in words only? [Clarity, Spec §FR-008, data-model.md Limit check]
 - [x] CHK009 - Is "reserved amount" defined as the open line's worst case, and is the value for an old line without it (0) stated and acceptable for a money notice? [Clarity, Spec §FR-002, data-model.md OpenCall]
 - [x] CHK010 - Is "may have been charged" distinguished from "was charged" for mock calls, which carry no cost? [Clarity, Spec §Edge Cases]
-- [x] CHK011 - Is the notice text given verbatim and marked as owner wording (OD-2), including the optional "and N more" and unreadable-record sentences? [Clarity, Spec §FR-002, contracts §reopenNoticeText]
-- [x] CHK012 - Is "before any AI action is offered" tied to a defined point of the opening, for both the workspace and the song-file path? [Ambiguity, Spec §FR-001, plan Design 2]
+- [ ] CHK011 - Is the notice text given verbatim and marked as owner wording (OD-2), including the optional "and N more" and unreadable-record sentences? [Clarity, Spec §FR-002, contracts §reopenNoticeText]
+- [ ] CHK012 - Is "before any AI action is offered" tied to a defined point of the opening, for both the workspace and the song-file path? [Ambiguity, Spec §FR-001, plan Design 2]
 - [x] CHK013 - Is "pooling" defined so that a labelled list and a count or sum can be told apart? [Clarity, Spec §FR-005, Spec §Clarifications]
-- [x] CHK014 - Is the amount format of the notice (currency, precision, UTC time format) specified? [Clarity, contracts §reopenNoticeText]
+- [ ] CHK014 - Is the amount format of the notice (currency, precision, UTC time format) specified? [Clarity, contracts §reopenNoticeText]
 
 ## Requirement Consistency
 
 - [x] CHK015 - Is FR-007's "never copied" consistent with the journal's existing quarantine copy of corrupt lines, and does the plan's read-only replay resolve it? [Consistency, Spec §FR-007, research.md R4]
 - [x] CHK016 - Is FR-007 (shared journal written only to settle its own reservations) consistent with SC-004 and US3 AS1 (byte-identical after migration)? [Consistency, Spec §FR-007, §SC-004]
-- [x] CHK017 - Do FR-004 (notice stays until a close line) and the MG-4666 assumption agree on who may close or settle an open call? [Consistency, Spec §FR-004, §Assumptions]
+- [ ] CHK017 - Do FR-004 (notice stays until a close line) and the MG-4666 assumption agree on who may close or settle an open call? [Consistency, Spec §FR-004, §Assumptions]
 - [x] CHK018 - Is FR-009 (no automatic resend, settle or close) consistent with MG-3655 FR-007 and constitution III ("uncertain requests are never resent automatically")? [Consistency, Spec §FR-009]
 - [x] CHK019 - Is the counting of other journals at full settled + held + reserved consistent with the journal's own check, and is the more conservative choice stated? [Consistency, research.md R3]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK020 - Is "zero sends" measured as a provider request count of the scripted mock? [Measurability, Spec §SC-001]
+- [ ] CHK020 - Is "zero sends" measured as a provider request count of the scripted mock? [Measurability, Spec §SC-001]
 - [x] CHK021 - Is "zero writes at reopen" measurable as byte-identity of `calls.jsonl` and every journal, and as no new file or folder? [Measurability, Spec §FR-003, §SC-002]
 - [x] CHK022 - Is the shared journal's byte-identity measurable (bytes or hash before and after), with no `.quarantine` file? [Measurability, Spec §SC-004]
 - [x] CHK023 - Is the over-limit case defined with amounts such that only the held shared reservation pushes the request over? [Measurability, Spec §US3 AS2, §SC-004]
@@ -58,8 +58,8 @@ reopen, notice wording.
 
 ## Edge Case Coverage
 
-- [x] CHK028 - Are torn lines, an unreadable claude-api folder and more than 20 open calls each given a defined notice outcome? [Edge Case, Spec §Edge Cases]
-- [x] CHK029 - Is the "studio-song" key (song without project id) covered for both the notice and the journal? [Edge Case, Spec §Clarifications]
+- [ ] CHK028 - Are torn lines, an unreadable claude-api folder and more than 20 open calls each given a defined notice outcome? [Edge Case, Spec §Edge Cases]
+- [ ] CHK029 - Is the "studio-song" key (song without project id) covered for both the notice and the journal? [Edge Case, Spec §Clarifications]
 - [x] CHK030 - Is the behaviour defined when a journal used in the limit sum cannot be read (refuse versus treat as zero)? [Edge Case, data-model.md Limit check, Gap in spec]
 - [x] CHK031 - Is an open line whose `journal` field has an unknown value addressed? [Edge Case, data-model.md]
 
@@ -73,12 +73,12 @@ reopen, notice wording.
 
 - [x] CHK035 - Is there an acceptance scenario in which only another project's held and settled amounts push a request over the cap, and is it stated that a sum over the shared journal and the project's own journal alone must fail it? [Coverage, Spec §US3 AS4, §SC-004, J4716 B2]
 - [x] CHK036 - Is the lock-timeout refusal specified with a settable wait, 0 sends and no open line, and covered by an acceptance scenario? [Completeness, Spec §FR-008, §US3 AS5, J4716 B2]
-- [x] CHK037 - Are the three states of an open line (held, answered and booked, sent again) defined, with wording for each that is true for that state, and is "still counts against your cost limit" limited to held calls? [Clarity, Spec §FR-002, §Key Entities, J4716 B3, H5]
-- [x] CHK038 - Is it stated that nothing records a late answer after a stop, with no remaining text that names such a path? [Consistency, Spec §FR-004, data-model.md, J4716 B3]
-- [x] CHK039 - Is the behaviour in a window that asks no questions (status-line count, no modal box) specified, including the `--workspace` launch and the smoke test? [Coverage, Spec §FR-001, §Edge Cases, J4716 H4]
-- [x] CHK040 - Are the song-opening doors (every workspace door including New Song, the `.mgproj` open) and the project key (the panel's workspace id, "studio-song" only when empty) stated, with MIDI import excluded? [Completeness, Spec §FR-001, §US1 AS6, J4716 B1]
+- [ ] CHK037 - Are the three states of an open line (held, answered and booked, sent again) defined, with wording for each that is true for that state, and is "still counts against your cost limit" limited to held calls? [Clarity, Spec §FR-002, §Key Entities, J4716 B3, H5]
+- [ ] CHK038 - Is it stated that nothing records a late answer after a stop, with no remaining text that names such a path? [Consistency, Spec §FR-004, data-model.md, J4716 B3]
+- [ ] CHK039 - Is the behaviour in a window that asks no questions (status-line count, no modal box) specified, including the `--workspace` launch and the smoke test? [Coverage, Spec §FR-001, §Edge Cases, J4716 H4]
+- [ ] CHK040 - Are the song-opening doors (every workspace door including New Song, the `.mgproj` open) and the project key (the panel's workspace id, "studio-song" only when empty) stated, with MIDI import excluded? [Completeness, Spec §FR-001, §US1 AS6, J4716 B1]
 - [x] CHK041 - Is the scope of FR-005 stated (Proof D as the one reader, `tools/` reviewed, two Claude Code arms out of scope)? [Scope, Spec §FR-005, research.md R8, J4716 H6]
-- [x] CHK042 - Are closed calls with an unknown outcome (cancelled, HTTP 500), an unlistable `projects/` folder, an older binary booking without the lock and the factory caller (decision 201) each placed in or out of scope in words? [Scope, Spec §Clarifications, §Edge Cases, J4716 H10, H11]
+- [ ] CHK042 - Are closed calls with an unknown outcome (cancelled, HTTP 500), an unlistable `projects/` folder, an older binary booking without the lock and the factory caller (decision 201) each placed in or out of scope in words? [Scope, Spec §Clarifications, §Edge Cases, J4716 H10, H11]
 
 ## Notes
 
@@ -107,3 +107,10 @@ reopen, notice wording.
   for research's judgement on the built result.
 
 - 2026-12-25 (J4716c, report-c.md section 4): CHK037 ticked; its "three states" is superseded by the four groups of FR-002 and data-model (held, no known outcome, booked, no charge), with "still counts" only in the held and no-known-outcome groups. CHK039 ticked: a normal --workspace start asks; the smoke test window appends the count after the earlier status message (spec edge cases, contract Studio). 42/42.
+
+- 2026-12-26, after the independent reader's judge-4716-4776.md (Part 2, read at ff11062f66): every box was reopened. Ticked
+  by hand, one at a time, only items the reader lists as CONFIRMED whose spec text and code were not changed by the repairs
+  of that report (CHK001, 003, 004, 006-010, 013, 015, 016, 018, 019, 021-027, 030-036 and 041: 28 boxes; source:
+  judge-4716-4776.md, sha ff11062f66). Left open for the second reading: CHK011, 028, 037 and 040 (not confirmed, repaired
+  since), and CHK002, 005, 012, 014, 017, 020, 029, 038, 039 and 042, whose FR-001, FR-004, SC-001, contract lines,
+  Clarifications or code (open line, send refusals, reading of every project folder) changed in the repairs.

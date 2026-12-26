@@ -31,6 +31,21 @@ The build agent took these defaults in an autonomous run. Each can be changed la
 - Q: Does a record that can't be read at all stop a new send? → A: Yes (ruling 294). Nobody can tell what was sent before. One damaged line in a record that can be read doesn't.
 - Q: Does a damaged line in one song's record stop sends of that song or of others? → A: No. Only a resend of the same song is refused. A new send goes on as before.
 
+### Session 2026-12-26 (after the independent reader's judge-4716-4776.md)
+
+Source: `C:/GIT/MidiGenesis-tmp/judge-4716-4776.md` (points 2, 3 and 5); the lead's ruling 451. New sentences are lead wording
+for the owner's list.
+
+- Q: Does an empty record let a song send while the record of its costs is damaged or can't be read? → A: No (ruling 451,
+  FR-016 stays). An empty `calls.jsonl` beside a damaged or unreadable cost record is refused like a missing one
+  (`route.api.record_missing`), with its own sentence (contract). An empty record beside a cost record that can be read
+  still sends (US4 scenario 2).
+- Q: When does a song's title leave `song.json`? → A: At once, when the person deletes the AI exchanges; for a deleted or
+  moved record, at the next Claude API send of any other song (FR-015).
+- Q: Is a resend also checked against the record of the song's costs? → A: Yes. A call that the cost record shows as
+  answered, charged, rate-limited or not sent is refused with `route.api.resend_not_uncertain`; a cost record that can't be
+  read refuses with `route.api.resend_record_damaged`; a call it doesn't hold goes on to the other checks (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person is told that a request may be missing (Priority: P1)
@@ -64,6 +79,7 @@ A request has no known outcome, and a line after its open line is damaged. A lat
 2. **Given** the request's own open line is damaged, **When** a resend is asked for, **Then** it is refused in the same way.
 3. **Given** the only damaged line stands before the request's open line, **When** a resend is asked for, **Then** it goes, since that line can't be about this request.
 4. **Given** two windows use the same key at nearly the same time, **When** the second one writes its resend line, **Then** it is refused, nothing is sent, and its reserved amount is let go.
+5. **Given** a request that was answered and charged but whose closing line couldn't be written, **When** a resend of it is asked for, **Then** it is refused with `route.api.resend_not_uncertain`, because the record of the song's costs shows that it ended, and nothing is sent.
 
 ---
 
@@ -97,6 +113,7 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 3. **Given** the record of any song can't be read, **When** the person sends, **Then** nothing is sent or reserved, and the message names the song and the file.
 4. **Given** a song's first send stops between the reservation and the open line, **When** the song is opened again, **Then** its record exists, so it isn't called missing.
 5. **Given** the song's record is missing and its budget journal is damaged or can't be read, **When** the song is opened or the person sends, **Then** nothing is sent or reserved, and the notice and the message say that the record of its costs is damaged or can't be read, name both files, and say that the studio can send again only once the journal can be read.
+6. **Given** the song's record is there but empty and its budget journal is damaged or can't be read, **When** the person sends, **Then** nothing is sent or reserved, and the message says that the record is empty and the cost record must be put back (ruling 451).
 
 ### Edge Cases
 
@@ -110,6 +127,8 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 - More than five damaged lines: the first five are named, then the number of the others.
 - The record can't be read at all: MG-4716's sentence about that stays, and nothing is sent, neither again nor new, until it can be read (ruling 294). This holds for the record of any song, as with the budget journals, since the request numbers are shared.
 - The damaged line stays in the record, so the notice comes at each opening of the song.
+- The call record lost a closing line, but the record of costs shows the request ended: a resend is refused, so an answered request is never sent twice; when the cost record can't be read, the resend is refused as well.
+- An empty call record beside a damaged cost record: no send until the cost record can be read (ruling 451).
 - A damaged line never stops a new send, and never counts against the cost limit; the budget journal holds the amount.
 - Two windows send at nearly the same time: they never get the same request number.
 - The record is in use elsewhere for more than 10 seconds: the send is refused and its reserved amount is let go, as for any record that can't be written.
@@ -121,7 +140,7 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 - **FR-001**: A line of the record that can't be read as a record MUST be counted, with its line number, wherever the studio shows a song's open requests, chooses a new request number or checks a resend. It MUST NOT be changed or removed.
 - **FR-002**: The notice of MG-4716 MUST name the damaged lines, say that requests may be missing without giving a number, and ask the person to check their Claude account before they send anything again. No second notice may be added.
 - **FR-003**: The status line of a window that asks no questions MUST say the same, also beside a number of open requests.
-- **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read.
+- **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read. It MUST also read the record of the song's costs: a resend MUST be refused (route.api.resend_not_uncertain) when the cost entry of that request shows that it ended (charged, rate limited, spend refused or not sent), and (route.api.resend_record_damaged) when that cost record can't be read, so that an older copy of the call record or a failed closing line never lets an answered request be sent again (reader 5).
 - **FR-005**: The resend checks MUST be made again in the same locked step that writes the resend line. A refusal there MUST send nothing and MUST let the reserved amount go.
 - **FR-006**: Each new line MUST start on a line of its own.
 - **FR-007**: The bytes of a normal line MUST stay as they are, and older records MUST read as before.
@@ -132,9 +151,9 @@ The person opens a song whose record of requests was deleted, or can't be read. 
 - **FR-012**: A damaged line MUST NOT stop a new send.
 - **FR-013**: A line that a newer version of the studio wrote MUST be named in the same notice and status line with a sentence of its own, and MUST NOT be counted as damaged. It MUST stop a resend in the cases of FR-004, with a code of its own, and MUST NOT stop a new send. Its request number counts for FR-008.
 
-- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST name the song and the file, and MUST say what the person can do: close other programs that use the file, put it back from a backup, or look in the Claude account, move the file away and put an empty file in its place. After each of these a send MUST go again; after the last one, a new request can get a number that the moved record already used. When the name of another song isn't known (its last send was made in an earlier version), the message MUST say so and still name the file. Nothing MUST be reserved or sent.
+- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST name the song and the file, and MUST say what the person can do: close other programs that use the file, put it back from a backup, or look in the Claude account, move the file away and put an empty file in its place. After each of these a send MUST go again; after the last one, a new request can get a number that the moved record already used, unless the song's own cost record names it. When the name of another song isn't known (its last send was made in an earlier version), the message MUST say so and still name the file. Nothing MUST be reserved or sent.
 - **FR-016**: When a song's record is missing although its own budget journal holds a reserved amount, an amount with no known outcome or a charge, has a damaged line, or can't be read, a new send of this song MUST be refused with a code of its own, and nothing MUST be reserved or sent (ruling 367). The message, the notice at opening and the status line MUST name the file and say what the person can do: put it back from a backup, or look in the Claude account and make an empty file with its name. After the empty file, a new request MUST get a number above every number that the record of its costs still names. When the budget journal is damaged or can't be read, the message says so, and an empty file alone doesn't let the song send: the journal must be put back too (MG-4716 fifth revision). Other songs MUST go on. The studio MUST make an empty record before a song's first reservation.
-- **FR-015**: The song's title that is kept for this message MUST go when the person deletes the records of the song's AI exchanges, or deletes or moves its call record away. It MUST NOT be in a song archive or a backup. A title that looks like an access key MUST NOT be written.
+- **FR-015**: The song's title that is kept for this message MUST go when the person deletes the records of the song's AI exchanges (at once, by that deletion), or deletes or moves its call record away (at the next Claude API send of any other song; the song's own next send keeps it, because its refusal message names the song). It MUST NOT be in a song archive or a backup. A title that looks like an access key MUST NOT be written.
 
 ### Key Entities
 

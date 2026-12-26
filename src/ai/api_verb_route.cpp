@@ -451,6 +451,7 @@ OpenCall openCallOf(const Json& j) {
     c.worstMicros = j["worst_micros"].isInt() && j["worst_micros"].asInt() >= 0 ? j["worst_micros"].asInt() : -1;  // unknown, never 0
     c.mock = j["mock"].asBool(false);
     c.journal = j["journal"].asString();
+    c.noStoredSong = j["no_stored_song"].asBool(false);  // ruling 450
     return c;
 }
 
@@ -478,20 +479,34 @@ std::string utcMinute(std::int64_t ms) {
 namespace {
 // Ruling 367: a song without its record of requests, although its own budget journal holds a reservation or a charge.
 // 0: not missing; 1: calls.jsonl gone, the cost record shows requests; 2: calls.jsonl gone, the cost record is damaged or
-// can't be read (RECHECK c 3: a send is refused then too, and the notice says so).
+// can't be read (RECHECK c 3: a send is refused then too, and the notice says so); 3 (ruling 451): calls.jsonl is there but
+// empty, and the cost record is damaged or can't be read: an empty file alone doesn't let the song send (MG-4776 FR-016).
+bool recordEmpty(const fs::path& calls) {
+    std::ifstream in(calls, std::ios::binary);
+    if (!in) return false;  // can't be read: the reader of the record says so
+    char ch = 0;
+    while (in.get(ch))
+        if (ch != ' ' && ch != '\n' && ch != '\r' && ch != '\t') return false;
+    return true;
+}
+
 int recordMissing(const fs::path& project) {
     std::error_code ec;
-    if (fs::exists(project / "calls.jsonl", ec) || ec) return 0;
+    const bool callsThere = fs::exists(project / "calls.jsonl", ec);
+    if (ec) return 0;
+    const bool empty = callsThere && recordEmpty(project / "calls.jsonl");
+    if (callsThere && !empty) return 0;
     const fs::path journal = project / "budget-journal.jsonl";
     const bool journalThere = fs::exists(journal, ec);
-    if (ec) return 2;
+    if (ec) return empty ? 3 : 2;
     if (!journalThere) return 0;  // no journal: nothing was sent
     std::ifstream in(journal, std::ios::binary);
-    if (!in) return 2;
+    if (!in) return empty ? 3 : 2;
     std::stringstream bytes;
     bytes << in.rdbuf();
     const auto details = journalRequestDetails(bytes.str());
-    if (!details.ok() || details.value().damaged) return 2;
+    if (!details.ok() || details.value().damaged) return empty ? 3 : 2;
+    if (empty) return 0;  // MG-4776 US4 scenario 2: the person made an empty file after checking the account
     return std::any_of(details.value().requests.begin(), details.value().requests.end(), [](const JournalRequestDetail& d) {
                return d.state == JournalRequestState::Reserved || d.state == JournalRequestState::Dispatched || d.state == JournalRequestState::Uncertain ||
                       d.state == JournalRequestState::Charged;
@@ -501,8 +516,13 @@ int recordMissing(const fs::path& project) {
 }
 }  // namespace
 
-std::string missingRecordText(const std::string& file, bool costUnreadable) {
+std::string missingRecordText(const std::string& file, bool costUnreadable, bool recordEmpty) {
     if (file.empty()) return file;
+    if (recordEmpty)  // ruling 451 (owner's list): the empty file is there; the cost record must be put back too
+        return "This song's record of Claude API requests is empty, and the record of its costs is damaged or can't be read, so earlier "
+               "requests can't be checked. No request for this song is sent through the Claude API from the AI verbs until it can be read. "
+               "The record of its costs is budget-journal.jsonl in the same folder as " + file + ". Put it back from a backup. An older copy "
+               "leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again.";
     return (costUnreadable ? std::string("This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be read, so "
                                          "earlier requests can't be checked.")
                            : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
@@ -513,12 +533,30 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
                            : std::string(": the studio can send again, and it no longer lists the earlier requests."));  // RECHECK d 3
 }
 
-OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+std::string journalNameUnder(const fs::path& folder, const fs::path& path) {
+    // Reader 4: lexically only, so an opening never throws on a folder whose real path can't be resolved; a path that isn't
+    // under the folder (another drive) is named in full.
+    const fs::path rel = path.lexically_relative(folder);
+    return rel.empty() || *rel.begin() == ".." ? path.generic_string() : rel.generic_string();
+}
+
+namespace {
+std::function<void()>& afterRecordReadForTest() {
+    static std::function<void()> hook;
+    return hook;
+}
+}  // namespace
+
+void setOpenCallsAfterRecordReadForTest(std::function<void()> hook) { afterRecordReadForTest() = std::move(hook); }
+
+namespace {
+// The open calls of one project folder (folder/projects/<key>), as openCallsOf reads them for the opened song.
+OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
     OpenCallsRead out;
     std::error_code ec;
     // Every step only looks: a missing folder or file is no error and nothing is made; one that is there but is not what it
     // should be (or cannot be looked at) is reported as unreadable.
-    const fs::path dir = folder / "projects" / projectKey(projectId);
+    const fs::path dir = folder / "projects" / key;
     for (const fs::path& step : {folder, folder / "projects", dir}) {
         const bool there = fs::exists(step, ec);
         if (ec) return out.folderUnreadable = true, out;
@@ -532,6 +570,8 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         if (const int m = recordMissing(dir); m != 0) out.missingRecord = pathToUtf8(file), out.missingRecordCostUnreadable = m == 2;  // ruling 367, RECHECK c 3
         return out;
     }
+    if (recordMissing(dir) == 3)  // ruling 451: an empty record beside a damaged cost record
+        out.missingRecord = pathToUtf8(file), out.missingRecordCostUnreadable = true, out.missingRecordEmpty = true;
     const auto log = readCalls(file);
     if (!log.ok()) return out.folderUnreadable = true, out;
     for (const RecordLine& line : log.value().damaged) out.damagedLines.push_back(line.number);
@@ -549,6 +589,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
         else if (r["event"].asString() == "resend") resentAt.emplace(r["resend_of"].asString(), r["at"].asInt());
     }
+    if (afterRecordReadForTest()) afterRecordReadForTest()();  // T076 test seam: another window sends now
     // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
     // A settle line alone says nothing: an uncertain settle keeps the money held.
     // RECHECK c 1: each entry keeps the request it names; ids repeat after a new cost record (pot and line number).
@@ -583,7 +624,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         if (!path) c.group = OpenCallGroup::EntryDamaged;  // RECHECK f 3: where its entry is can't be told: an amount may still count
         if (path) {
             const auto& states = statesOf(*path);
-            c.journalFile = fs::relative(*path, folder).generic_string();
+            c.journalFile = journalNameUnder(folder, *path);  // reader 4: never fs::relative, which reads the disk and can throw
             // Ruling 329: in no journal, so not counted; possibly charged. RECHECK small 1: beside a damaged line its entry
             // may be there but unreadable, and its amount may still count.
             c.group = damagedJournals.count(*path) == 1 ? OpenCallGroup::EntryDamaged : OpenCallGroup::NotInRecord;
@@ -611,6 +652,46 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
                 (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched || entry.first == JournalRequestState::Uncertain))
                 ++out.unlistedHeld;
+    // T076 (judge 6a): the record was read before the journal, with no lock; another window of the same song writes its
+    // reservation and then, still under the limit lock, its open line. An amount seen as unlisted is checked against the
+    // record read again, so that a request being sent right now isn't named as one the record doesn't list.
+    if (out.unlistedHeld > 0)
+        if (const auto again = readCalls(file); again.ok()) {
+            for (const auto& [line, r] : again.value().records)
+                if (r["event"].asString() == "open") listed.insert(r["id"].asString());
+            out.unlistedHeld = 0;
+            if (const auto& own = statesOf(dir / "budget-journal.jsonl"))
+                for (const auto& [id, entry] : *own)
+                    if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
+                        (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched ||
+                         entry.first == JournalRequestState::Uncertain))
+                        ++out.unlistedHeld;
+        }
+    std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
+    return out;
+}
+}  // namespace
+
+OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+    const std::string own = projectKey(projectId);
+    OpenCallsRead out = openCallsInKey(folder, own);
+    // Ruling 450: a request sent for a song that had no stored folder (the new-song window) keeps the key of a song that is gone
+    // once the studio stops. Its open line carries "no_stored_song"; every opening of any song lists it, until the person settles
+    // it. Only its open calls are taken from that folder; never sent again by itself.
+    std::error_code ec;
+    const fs::path projects = folder / "projects";
+    if (out.folderUnreadable || !fs::is_directory(projects, ec)) return out;
+    for (fs::directory_iterator it(projects, ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == own) continue;
+        std::ifstream in(it->path() / "calls.jsonl", std::ios::binary);
+        if (!in) continue;
+        std::stringstream bytes;
+        bytes << in.rdbuf();
+        if (bytes.str().find("\"no_stored_song\":true") == std::string::npos) continue;  // most folders: one look, nothing more
+        for (OpenCall& c : openCallsInKey(folder, key).calls)
+            if (c.noStoredSong) out.calls.push_back(std::move(c));
+    }
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
 }
@@ -711,6 +792,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             if (unknownCost && c->worstMicros >= 0) text += ", highest possible cost " + usd(c->worstMicros);  // RECHECK c 7
             if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
             if (c->mock) text += ", mock, never charged";
+            if (c->noStoredSong) text += ", for a new song that wasn't stored";  // ruling 450 (owner's list)
         }
         if (older > 0) text += "\nand " + std::to_string(older) + (older == 1 ? " older one" : " older ones");
     }
@@ -724,7 +806,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             " against your cost limit. The studio will not send " + (read.unlistedHeld == 1 ? "it" : "them") + " again by itself. Check your Claude account.");  // RECHECK f 2
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
-    if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable));
+    if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable, read.missingRecordEmpty));
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
     if (!tail.empty()) text += "\n\n" + tail;
     return text;
@@ -979,14 +1061,14 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
-    return sendImpl(projectId, text, content, nullptr);
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored) {
+    return sendImpl(projectId, text, content, nullptr, songStored);
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r);
+    return sendImpl(projectId, text, content, &r, true);
 }
 
 namespace {
@@ -998,7 +1080,8 @@ std::string newResendKey() {
     return sha256Hex(seed).substr(0, 32);
 }
 // MG-1364: the refusal of a resend of callId with key, read from the song's calls.jsonl; nothing when it may go.
-std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& calls, const std::string& callId, const std::string& key) {
+std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& folder, const fs::path& calls, const std::string& callId,
+                                                                  const std::string& key) {
     std::optional<Json> open;
     bool closed = false, used = false;
     std::size_t openAt = 0;
@@ -1036,11 +1119,36 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
     if (used)
         return std::make_pair(std::string("route.api.resend_used"), "call " + callId + " was already resent once with its key; nothing was sent");
     if (damaged || newer) return unknownRefusal();
+    // Reader 5 (MG-4776 FR-004): the record of its costs is read too. An older copy of calls.jsonl, or a closing line that failed
+    // after the answer, leaves the call open here although its cost entry shows how it ended: then no resend.
+    if (const auto path = journalPathFor(folder, o)) {
+        std::error_code je;
+        const bool there = fs::exists(*path, je);
+        std::optional<JournalDetails> details;
+        if (there) {
+            std::ifstream jin(*path, std::ios::binary);
+            std::stringstream bytes;
+            if (jin) bytes << jin.rdbuf();
+            if (auto d = journalRequestDetails(bytes.str()); jin && d.ok()) details = std::move(d).take();
+        }
+        if (je || (there && !details))
+            return std::make_pair(std::string("route.api.resend_record_damaged"),
+                                  "the record of this song's costs can't be read, so call " + callId + " can't be checked; nothing was sent");
+        if (details)
+            for (const JournalRequestDetail& d : details->requests)
+                if (d.id == o["reservation"].asString() && (d.request.rfind("api-call-", 0) != 0 || d.request == callId) &&
+                    (d.state == JournalRequestState::Charged || d.state == JournalRequestState::RateLimited ||
+                     d.state == JournalRequestState::SpendRefused || d.state == JournalRequestState::NotSent))
+                    return std::make_pair(std::string("route.api.resend_not_uncertain"),
+                                          "the record of this song's costs shows that call " + callId +
+                                              " ended (answered, charged or not sent); check your Claude account; nothing was sent");
+    }
     return std::nullopt;
 }
 }  // namespace
 
-SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend) {
+SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
+                                   bool songStored) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -1072,9 +1180,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
     // MG-1364: the resend checks read the record while this route is busy, so two resends of one key cannot both pass.
     const fs::path calls = projectDir(projectId) / "calls.jsonl";
-    if (const int m = recordMissing(projectDir(projectId)); m != 0) return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls), m == 2));
+    if (const int m = recordMissing(projectDir(projectId)); m != 0)
+        return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls), m >= 2, m == 3));  // ruling 451: 3 = empty record
     if (resend)
-        if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return refuse(no->first, no->second);
+        if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return refuse(no->first, no->second);
 
     if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
     if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
@@ -1133,7 +1242,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         rl["at"] = Json(nowMs());
         // MG-4776: checked again under the record's lock; another window may have used the key since the check above.
         auto s = appendRecordLine(calls, [&]() -> Result<std::string> {
-            if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return bad(no->first, no->second);
+            if (const auto no = resendRefusal(o_.folder, calls, resend->callId, resend->key)) return bad(no->first, no->second);
             return rl.dump();
         });
         if (!s.ok()) {
@@ -1161,6 +1270,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["reservation"] = reservation.value();
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
+    if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
     open["at"] = Json(nowMs());
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
         (void)j.settle(reservation.value(), SettleOutcome::NotSent, 0, id);

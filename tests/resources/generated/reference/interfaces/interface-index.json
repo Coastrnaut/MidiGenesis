@@ -6426,6 +6426,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.proof_budget_count/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.proof_budget_row/1",
       "owner": "MG-3588",
       "owner_source": "source-header",
@@ -7525,6 +7534,15 @@
     {
       "kind": "schema",
       "name": "mg.studio_api_outcome/1",
+      "owner": "MG-3655",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3655-mg-3655-factory-api-route",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.studio_api_song/1",
       "owner": "MG-3655",
       "owner_source": "source-header",
       "registry": "source",

@@ -176,13 +176,16 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
         if (!openingSong_) afterSongAttached();
     });
     QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
+    QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
         const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
         if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
+        else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
     if (!openFailure.isEmpty()) statusBar()->showMessage(openFailure);  // MG-4114: the page text would hide it
+    else if (!openCallsLine.isEmpty()) statusBar()->showMessage(openCallsLine);  // T075: so would it hide the count
     // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
     // after the shell and its views exist.
     {
@@ -1976,6 +1979,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     lastOpenApiCallsProject_ = projectId;
     const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
     openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
+    openCallsStatus_.clear();
     if (!opt_.workspaceRecoveryPrompt) {
         // A window that asks no questions (the :1973 rule): a status line added after the message already there, never a box.
         QString add;
@@ -1984,9 +1988,10 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
         else if (read.folderUnreadable)
             add = tr("The record of earlier Claude API requests can't be read.");
         for (const std::string& lines : {ai::apiroute::damagedLinesText(read.damagedLines), ai::apiroute::newerLinesText(read.newerLines),
-                                         ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable)})
+                                         ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable, read.missingRecordEmpty)})
             if (!lines.empty())  // MG-4776: also beside a count
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
+        openCallsStatus_ = add;
         if (!add.isEmpty()) {
             const QString now = statusBar()->currentMessage();
             statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);

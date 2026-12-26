@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
+- [ ] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
-- [x] Written for non-technical stakeholders
-- [x] All mandatory sections completed
+- [ ] Written for non-technical stakeholders
+- [ ] All mandatory sections completed
 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
-- [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
+- [ ] Requirements are testable and unambiguous
+- [ ] Success criteria are measurable
+- [ ] Success criteria are technology-agnostic (no implementation details)
+- [ ] All acceptance scenarios are defined
+- [ ] Edge cases are identified
 - [x] Scope is clearly bounded
-- [x] Dependencies and assumptions identified
+- [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] All functional requirements have clear acceptance criteria
+- [ ] User scenarios cover primary flows
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Notes
 
@@ -47,3 +47,11 @@
   judgement of N1 and H5 on the built result.
 
 - 2026-12-25 (J4716c, C:/GIT/MidiGenesis-tmp/research-r/J4716/report-c.md section 4): "testable and unambiguous" ticked (N1 fixed, spec FR-002; H4 fixed) and "edge cases" ticked (spec edge cases: uncertain settle, resent amount). 16/16.
+
+- 2026-12-26, after the independent reader's judge-4716-4776.md (Part 2, read at ff11062f66): every box was reopened. Ticked
+  by hand, one at a time, only items the reader lists as CONFIRMED whose spec text the repairs did not touch: "focused on
+  user value", "no [NEEDS CLARIFICATION]" and "scope is clearly bounded" (source: judge-4716-4776.md, sha ff11062f66). The
+  rest stays open for the second reading: seven were not confirmed (repaired since: a scenario and an edge case for the
+  new-song window, FR-001's key, one damaged-line sentence), and "mandatory sections", "success criteria measurable",
+  "technology-agnostic", "dependencies and assumptions", "acceptance criteria" and "measurable outcomes" cover sections
+  that changed (Clarifications moved, SC-001, FR-001, the Background premise).
