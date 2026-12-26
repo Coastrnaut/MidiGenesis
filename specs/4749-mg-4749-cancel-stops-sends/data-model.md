@@ -1,6 +1,7 @@
 # Data model: MG-4749
 
 No stored format changes, except optional fields of the resume record (below). A single request of a run that can be resumed is stored as a tool loop of one turn without tools.
+Its record is named `<run>_<role>-<n>`; a loop with tools keeps `<run>-<role>-<n>`, so tool loops can still be counted alone. Resume looks for both.
 
 ## Send gate (in memory, one per run)
 

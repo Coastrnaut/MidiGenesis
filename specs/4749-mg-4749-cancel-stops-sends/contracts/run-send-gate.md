@@ -26,8 +26,9 @@ The questions, each a function that may wait and answers yes or no. No ends the 
 - `orch::SessionConfig::mayGoOn`: before each role (not before the review, which sends nothing).
 
 Composer session service: `pause()`, `resumePaused()`, `isPaused()`, `requestInFlight()`, `runGoing()`, `runSession()`, `runName()`, `resumeRefusal()`, `endsBeforeClose()`, `endForClose()`.
-Its status reader is the one place for conditions of the run: first the stored status, then the song, folder and branch shown, asked in the
-window's thread. A further condition (MG-4707) goes there. Code: `composer.other_song`.
+Its status reader is the one place for conditions of the run: first the stored status, then the song, folder and branch shown. The
+window's thread notes its answer with the number of the document's change (`StudioDocument::shownMark()`). The run reads the note; when the
+numbers differ or a change is under way, it asks in the window's thread and waits for the answer. A further condition (MG-4707) goes there. Code: `composer.other_song`.
 
 Document: `shownSong()` numbers the songs of this session by content; an edit keeps the number. `saveDraftOn(branch, key, text)` stores a
 draft on a branch that need not be shown.
@@ -35,7 +36,10 @@ draft on a branch that need not be shown.
 `orch::sendRecorded`: one request without tools through the run's durable loop runner. An answered request is not sent again; its recorded
 answer is returned.
 
-Order in Run controls: the service first, the store second. A failed store never lets the run go on.
+`holdSends()`: the first half of `pause()`; requests are held, and no text appears yet.
+
+Order in Run controls: the service holds the requests, the store keeps the pause in a transaction of its own, then the text says it. A failed
+store never lets the run go on.
 
 ## A stored place for each paid answer (FR-022)
 

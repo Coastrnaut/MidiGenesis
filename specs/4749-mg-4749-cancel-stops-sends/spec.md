@@ -257,7 +257,7 @@ A person opened Run controls before the run started, or has several sessions in 
   text names it.
 - **FR-006**: "Run cancelled." MUST appear only when nothing more will be sent and no request is under way. Until then the text says that
   the run is stopping, in the wording that the Session tab already uses. "Paused" follows the same rule; until then the text says that the
-  request already sent finishes.
+  request already sent finishes. Pause holds the requests at once, and its text appears only after the song has stored the pause.
 - **FR-007**: While a run is going, Run controls MUST show that run, also when the tab was built before it or showed another session, and
   MUST name it by its run id and its session id in the text and in the Cancel question. A run without a saved session is named as such. No other session is changed.
 - **FR-008**: While a run is going, Pause MUST be available, and Start MUST NOT be.
@@ -281,7 +281,9 @@ A person opened Run controls before the run started, or has several sessions in 
 - **FR-017**: Showing another song or another branch MUST stop the run of the song before, except a paused run while another branch is
   shown, which waits. This also holds when the other song comes from an earlier session of the program, by Undo or by restoring a version;
   if it cannot be told whether it is another song, the run MUST pause and say so. A song opened after the run began is always another one.
-  Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not, nothing is sent. Nothing of the run is written to another song or branch.
+  Directly before each request the run MUST ask whether its own song, folder and branch are still shown; if not, nothing is sent. A window that is busy
+  MUST NOT hold a request back while its song and branch are as they were; a change that is under way, or made since the last look, holds
+  it until the window has answered. Nothing of the run is written to another song or branch.
 - **FR-018**: Pause MUST record a run that was not started in Run controls, or that was reopened, as already going, not as started a second time.
 - **FR-019**: When a song is opened again, a run that was started before and has no running task MUST be shown as "Opened again: nothing
   runs until you resume", with Resume available, not as "Running."

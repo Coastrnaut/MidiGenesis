@@ -113,7 +113,21 @@
 - [ ] T063 [US4] The question for an older run says "at least" before the roles in src/gui/composer_session.cpp (FR-022)
 - [ ] T064 Plants 26 to 30, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a version from a branch switch taken for the run's song, a song opened later that only pauses the run, a failed last record that is not told, a lost answer that is not named, a plan approval asked for a session of answer tasks (SC-006)
 
+## Phase 12: Repairs after gate 8's check
+
+**Goal**: a busy window holds no request back while its song is as it was, and a pause is stored before it is shown.
+**Independent test**: tests windowBusy and changeUnderWay in tests/gui/test_run_controls_stop_sends.cpp, and the older session tests unchanged.
+
+- [ ] T065 [US1] The window's thread notes whether the run's song and branch are shown, with the number of the change; the run reads the note and asks the window when the numbers differ or a change is under way (FR-017): `shownMark()` and `ShowsSong` in src/gui/document.h and src/gui/document.cpp, `noteWhere()` and `openSendGate()` in src/gui/composer_session.h and src/gui/composer_session.cpp; tests windowBusy and changeUnderWay in tests/gui/test_run_controls_stop_sends.cpp, registered in tests/qt/CMakeLists.txt
+- [ ] T066 [US1] The question whether the song changed since the start stores no edit that waits: `songChangedSinceStart()` in src/gui/composer_session.cpp; the older tests in tests/gui/test_composer_session.cpp stay as they are
+- [ ] T067 [US2] The pause is stored in a transaction of its own and shown only after that (FR-006): `noteRun` in src/orchestration/session_controls.cpp, `holdSends()` in src/gui/composer_session.cpp, `pauseRun` and `closeWithRun` in src/gui/session_controls_bar.cpp
+- [ ] T068 [US4] The record of a request without tools is named "<run>_<role>-<n>" (data-model.md), and Resume looks for both names: include/midigenesis/orchestration/durable_role_loops.h, src/orchestration/durable_role_loops.cpp; a line in tests/core_standalone/role_loop_resume_check.cpp
+- [ ] T069 The helpers of tests/gui/test_run_controls_stop_sends.cpp read the song with one reader at a time, start a run that has a plan, and wait until the window knows that the run ended
+- [ ] T070 One plant for each of T065 to T068, one at a time, each red and then restored (SC-006)
+
 ## Dependencies
+
+Phase 12 after Phase 11; T065 before T066; T069 before T070, which is last.
 
 Phase 11 after Phase 10; T064 last.
 
