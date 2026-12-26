@@ -99,6 +99,12 @@ ai::StructuredRequest request() {
     return r;
 }
 AiSongFlow::Connection flowConnection(StudioWindow& s) { return findStudioAiConnection(s.w.get())->songConnection(); }
+QString pressVerb(StudioWindow& s) {
+    const auto r = findStudioAiConnection(s.w.get())->route(qt::ProviderEntryPoint::StudioVerbApi, QStringLiteral("a test"));
+    if (!r.provider) return r.unavailable;
+    const auto a = r.provider->send(request());
+    return a.ok ? QStringLiteral("answered") : QString::fromStdString(a.failure.message);
+}
 // Requests over the connection that the AI song flow gets from the window.
 void useInFlow(StudioWindow& s, int n) {
     const auto c = flowConnection(s);
@@ -239,6 +245,8 @@ private slots:
     void runThenPlan();
     void smallerLimitHolds();
     void localModelOwnCount();
+    void pageChangeReachesKept();
+    void pageLostAfterFlow();
     void countGoesOn();
     void composeFollowsPage();
     void sameTimeRequests();
@@ -378,6 +386,68 @@ void TestMg4735OneCount::countGoesOn() {
     QVERIFY2(!r.ok && r.failure.code == "budget.requests", r.failure.code.c_str());
 }
 
+// A changed limit of the parameters page holds from the next request, also over a connection that the flow, a verb or a verb's
+// preview made before the change: lowered, raised, and no longer readable.
+void TestMg4735OneCount::pageChangeReachesKept() {
+    StudioWindow s;
+    open(s);
+    if (QTest::currentTestFailed()) return;
+    auto* c = findStudioAiConnection(s.w.get());
+    const auto flow = [&] {
+        const auto way = flowConnection(s);
+        return way.provider ? way.provider->send(request()) : ai::StructuredResponse{};
+    };
+    Start how;
+    how.maxCost = 1000;  // a verb's session needs one
+    s.setLimits(how);
+    for (const Limit limit : {Limit::PageRequests, Limit::PageTokens}) {
+        const int used = s.requests.count();
+        const auto pageTo = [&](int n) { setPage(s, Way::Claude, limit == Limit::PageRequests ? n : 0, limit == Limit::PageTokens ? n * (kIn + kOut) : 0); };
+        pageTo(used + 5);
+        QVERIFY(flow().ok);
+        QCOMPARE(pressVerb(s), QStringLiteral("answered"));
+        const QString why = c->buildVerbApiRoute();
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        const auto preview = c->verbApiRoute();
+        QVERIFY(preview && !preview->retired());
+
+        pageTo(used + 2);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(c->verbApiRoute() != preview && preview->retired());
+        const auto no = flow();
+        QVERIFY2(!no.ok && no.failure.message.find(kSettingsPage) != std::string::npos, no.failure.message.c_str());
+        QVERIFY2(pressVerb(s).contains(kSettingsPage), qPrintable(pressVerb(s)));
+        QCOMPARE(s.requests.count(), used + 2);
+
+        pageTo(used + 4);
+        QVERIFY(flow().ok);
+        QCOMPARE(pressVerb(s), QStringLiteral("answered"));
+        QVERIFY(!flow().ok);
+        QCOMPARE(s.requests.count(), used + 4);
+    }
+}
+
+// The same when the page can no longer be read after the flow made its connection.
+void TestMg4735OneCount::pageLostAfterFlow() {
+    StudioWindow s;
+    Start how;
+    how.paidAddress = true;  // the MOCK answers; no request goes out
+    s.open(how);
+    if (QTest::currentTestFailed()) return;
+    setPage(s, Way::Claude, 5, 0);
+    useInFlow(s, 1);
+    if (QTest::currentTestFailed()) return;
+    {
+        QSettings ini(s.ini(), QSettings::IniFormat);
+        ini.setValue("providers/parameters/claude/overrides", "{\"cut");
+    }
+    const auto way = flowConnection(s);
+    QVERIFY2(way.provider, qPrintable(way.unavailable));
+    const auto no = way.provider->send(request());
+    QVERIFY2(!no.ok && no.failure.message.find("the limits in AI settings (Provider parameters) cannot be read") != std::string::npos, no.failure.message.c_str());
+    QCOMPARE(s.requests.count(), 1);
+}
+
 // Generate > Compose gets the page's limits too.
 void TestMg4735OneCount::composeFollowsPage() {
     StudioWindow s;
@@ -494,12 +564,6 @@ void TestMg4735OneCount::noLimitBothSend() {
 
 namespace {
 // The other pages that send. Each presses once and returns the text the person sees.
-QString pressVerb(StudioWindow& s) {
-    const auto r = findStudioAiConnection(s.w.get())->route(qt::ProviderEntryPoint::StudioVerbApi, QStringLiteral("a test"));
-    if (!r.provider) return r.unavailable;
-    const auto a = r.provider->send(request());
-    return a.ok ? QStringLiteral("answered") : QString::fromStdString(a.failure.message);
-}
 QString pressCompose(StudioWindow& s) {
     s.compose();
     QString said;

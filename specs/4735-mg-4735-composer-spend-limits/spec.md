@@ -105,6 +105,8 @@ A person uses several pages of one window, one after the other. What one page us
 8. **Given** N-1 requests used in the flow and a limit of N on the parameters page, **When** the person opens the Provider studio or the parameters page, **Then** both say
    that the limits count what all pages used since this window opened and that Claude Code is not counted; the studio shows N-1 requests and the limit N, and
    a batch offer says what is left after the use of all pages (FR-012).
+9. **Given** the flow or an AI verb has sent a request, **When** the person lowers or raises the limit on the parameters page, or that page can no longer be read, **Then** the
+   very next request follows it, and a verb's preview from before the change can no longer be sent (FR-001, FR-007).
 
 ---
 
@@ -189,7 +191,8 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 ### Functional Requirements
 
 - **FR-001**: Every page that sends a paid request MUST follow the stricter of the Provider studio's limits and the limits on the
-  parameters page, for requests and tokens, and the Provider studio's cost limit.
+  parameters page, for requests and tokens, and the Provider studio's cost limit. A changed limit holds from the next request, lowered or raised, also where a page
+  keeps its connection or a preview from before; only a composer run that is going keeps the limits it started with.
 - **FR-002**: There MUST be one count per window and way (Claude, local model). Its members are: the AI song flow with its AI actions (Vary, Regenerate, edits
   of a selection), the AI verbs, the composer session with new and resumed runs, Generate > Compose, Test connection, the status check and
   the batches. Only Claude Code is left out, because it has its own usage guard and no price per request.
@@ -256,8 +259,8 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 
 | MG-4354 has | Decision |
 |---|---|
-| a count for each song page (`counts_` of the AI connection) | goes; the window's count stays the only one |
-| the line that gives each song page its count right after `applySpendSafety` in the AI connection | goes; if it survives the merge, the separate counts are back, and the tests `backlog.mg_4735.*` turn red |
+| a count for each song page | goes; the window's count stays the only one |
+| the line that gives each song page its count | goes; if it survives the merge, the separate counts are back, and the tests of this feature turn red |
 | budget sessions of its own for composer runs, Generate > Compose and Test connection | go, for the same reason |
 | a total of its own in the Provider studio | goes; the studio reads the window's count |
 | the Models panel's request limit as part of the limits that are read again | comes in; the sentence must then name the Models panel as the place when that limit is the smallest |

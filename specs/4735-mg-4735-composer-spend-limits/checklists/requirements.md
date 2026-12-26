@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs)
+- [ ] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
 - [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
@@ -26,10 +26,12 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
-- [x] No implementation details leak into specification
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [ ] No implementation details leak into specification
 
 ## Notes
 
 - Evaluated by the author after writing the spec, as the specify step asks. "Feature meets measurable outcomes" was read as "the stories
   reach SC-001..004"; the runs themselves are recorded in tasks.md.
+- Outside reading at 193aa3e301 (26 Dec 2026): 13 of 16 confirmed. Opened again: the two items on implementation details, because spec.md named parts of the code
+  (taken out), and "Feature meets measurable outcomes", because a limit changed on the parameters page did not reach a connection made before (SC-001; repaired).
