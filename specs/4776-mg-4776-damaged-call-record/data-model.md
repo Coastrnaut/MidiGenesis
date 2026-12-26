@@ -1,6 +1,6 @@
 # Data model: MG-4776
 
-No stored format changes.
+The record of requests keeps its format. A new file `song.json` beside it holds the song's title.
 
 ## Record of requests (`calls.jsonl`)
 

@@ -38,6 +38,11 @@ void ApiRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectId_ = projectId;
 }
 
+void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
+    std::lock_guard<std::mutex> l(m_);
+    songTitle_ = title;
+}
+
 std::string ApiRouteVerbTransport::projectId() const {
     std::lock_guard<std::mutex> l(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;
@@ -131,6 +136,14 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             out.failureText = "the consent could not be saved; nothing was sent";
             return out;
         }
+    }
+    if (!route_->stopped()) {  // MG-4776
+        std::string title;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            title = songTitle_;
+        }
+        ai::apiroute::noteSongTitle(route_->options().folder, project, title);
     }
     if (request.material.imported() && !route_->stopped()) {
         // MG-3449: the person's Yes is recorded with this request, beside the route's call records, before the send.

@@ -634,7 +634,10 @@ bool AiVerbPanel::confirmSend() {
     }
     awaitingReply_ = true;
     copyNotice_->sending();
-    if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+    if (song_) {
+        t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+        t->setSongTitle(song_->info().title);
+    }
     t->setSongInMemory(songInMemory_);
     sentBy_ = t;
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result

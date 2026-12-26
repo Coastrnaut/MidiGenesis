@@ -32,9 +32,13 @@ Code `route.api.resend_record_damaged` again:
 
 > this song's record of Claude API requests can't be read, so call api-call-1 can't be checked; nothing was sent
 
-A new send, code `route.api.record_unreadable` (shown today; `another song` for another song's record, the code in brackets says why):
+A new send, code `route.api.record_unreadable` (shown today):
 
-> the record of Claude API requests of this song can't be read (io.not_found), so earlier requests can't be checked; nothing was sent
+> the record of Claude API requests of this song ("SONG") can't be read (CODE), so earlier requests can't be checked; nothing was sent. The file is FILE. Close other programs that use it, or put it back from a backup, and try again. If it stays unreadable, look in your Claude account for requests of that song, then move the file to another folder: the studio can send again, and it no longer lists that song's earlier requests.
+
+For another song: `of the song "SONG"`, or `of another song (its name isn't recorded)` when no send was made for it since this feature.
+
+Each send keeps the song's title in a new small file `song.json` beside its record (`{"schema":"mg.studio_api_song/1","title":"SONG"}`). It stays on this computer, goes with the records (FR-015), and is never written when it looks like an access key. The consent record doesn't change, and it still holds no title.
 
 ## Order of a send
 

@@ -248,7 +248,7 @@ void TestPrivateMarksPanel::sent_before() {
     calls.close();
     PrivateMarksDialog again(&doc, 0, 0, 0);
     const QString damaged = again.noticeLabel()->text();
-    QVERIFY2(damaged.contains(QStringLiteral("1 line of the record of earlier sends can't be read, so a send may be missing here.")), qPrintable(damaged));
+    QVERIFY2(damaged.contains(QStringLiteral("1 line of the record of earlier sends can't be read, so sends may be missing here.")), qPrintable(damaged));
     QVERIFY2(damaged.contains(QStringLiteral("2026-11-07T10:00:00Z to Claude Code model-e")), qPrintable(damaged));  // MG-4774: the others stay
 
     // A line that was added after the cut-off one is shown too; the damaged one alone never reads as "nothing was sent".

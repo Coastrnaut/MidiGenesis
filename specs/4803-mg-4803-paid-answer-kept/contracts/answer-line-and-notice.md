@@ -15,7 +15,7 @@ The first way that applies is written; later ones add no line.
 
 ## Wording (new, for the owner)
 
-Title when no request without a known outcome is listed, also beside a damaged or newer line: `Claude API answers with no record that they were kept`
+Title when no open request is listed (else MG-4716's), also beside a damaged or newer line: `Claude API answers with no record that they were kept`
 
 Group for the opened song:
 
@@ -30,10 +30,15 @@ Group for new songs, at the studio's start or in the New song with AI window: th
 > record ... Look first in your recent songs, in a file that you saved, and in a New song with AI window that is still open. ...
 
 Line: `<yyyy-MM-dd HH:mm> UTC - <model> (key <label>), cost 0.0110 USD` or `, cost unknown`; a stand-in adds `, mock, never charged`.
-At most 20, then `and N more answers`.
+At most 20, then `and N more answers, named the next time`; only the listed ones are marked as told.
 
-More than 20 open requests (MG-4716): directly after them `and N more requests with no known outcome`, or `and N more requests`
-when the outcome of one of the requests in this notice is known.
+More than 20 open requests (MG-4716): directly after them `and N more requests`.
+
+Requests of the New song with AI window without a closing line (at each start, before MG-4716's groups; the group of requests that
+were on their way then begins with "They may have been charged."):
+
+> These requests were made in the New song with AI window for a song that had no folder then, and their record was not closed. If
+> another studio window is open, they may still be running there.
 
 After the lines of the group for new songs:
 
@@ -48,3 +53,5 @@ When records of new songs can't be read in full (in the notice after that, else 
 
 Status line in a window that asks no questions: `%1 answer(s) of the Claude API for this song have no record that they were kept.`; for the New song
 window `%1 answer(s) of the Claude API for a new song have no record that they were kept.`
+
+Status line for those without a closing line: `%1 Claude API request(s) for a new song have no closing line in their record; see your Claude account.`

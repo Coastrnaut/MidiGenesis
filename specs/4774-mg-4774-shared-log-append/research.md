@@ -59,7 +59,7 @@ Where a writer waits: confirmations and outcomes in the window's own thread (out
 
 ## R6. New wording for the owner
 
-- `1 line of the record of earlier sends can't be read, so a send may be missing here.` / `2 lines of the record of earlier sends can't be read, so sends may be missing here.` (after the list of earlier sends, when a person marks a part as private; before, one damaged line hid the whole list).
+- `1 line of the record of earlier sends can't be read, so sends may be missing here.` / `2 lines of the record of earlier sends can't be read, so sends may be missing here.` (after the list of earlier sends, when a person marks a part as private; before, one damaged line hid the whole list).
 - `Not complete, these lines can't be read: calls.jsonl line 2.` in the table of `studio proof-d record`, and `these lines can't be read, so the record isn't complete: calls.jsonl line 2` as its warning.
 
 - `The answer is here, but the record of this call couldn't be saved.` and, without an answer, `The record of this call couldn't be saved.` (after the result of a Claude Code send). MG-4610 replaces both.

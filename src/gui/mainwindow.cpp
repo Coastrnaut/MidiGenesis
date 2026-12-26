@@ -1991,7 +1991,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
         addToStatus(add);
         return openApiCalls_;
     }
-    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read, doc_->workspaceReadOnly()));
     answersTold(read);
     return openApiCalls_;
 }
@@ -2004,15 +2004,23 @@ void MainWindow::addToStatus(const QString& add) {
 
 // MG-4803: the person closed the notice that named these answers. A line that can't be written names them once more.
 void MainWindow::answersTold(const ai::apiroute::OpenCallsRead& read) {
-    for (const auto& a : read.answersNotKept)
-        (void)ai::apiroute::recordAnswer(verbApiFolder(opt_.settingsFile), a.project, a.id, ai::apiroute::kTold);
+    for (std::size_t i = 0; i < read.answersNotKept.size() && i < ai::apiroute::kAnswersListed; ++i)
+        (void)ai::apiroute::recordAnswer(verbApiFolder(opt_.settingsFile), read.answersNotKept[i].project, read.answersNotKept[i].id, ai::apiroute::kTold);
 }
 
 void MainWindow::showNewSongAnswersNotKept() {
     const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
-    // Records that can't be read stay so: a line in the status bar each time, and a box only when an answer is named with them.
-    if (read.answersNotKept.empty()) return addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
-    if (!opt_.workspaceRecoveryPrompt) return addToStatus(tr("%1 answer(s) of the Claude API for a new song have no record that they were kept.").arg(read.answersNotKept.size()));
+    // Records that can't be read stay so: a line in the status bar each time, or in the box when an answer is named with them.
+    if (read.answersNotKept.empty() || !opt_.workspaceRecoveryPrompt) addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
+    if (read.answersNotKept.empty() && read.calls.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt) {
+        QStringList said;
+        if (!read.calls.empty())
+            said << tr("%1 Claude API request(s) for a new song have no closing line in their record; see your Claude account.").arg(read.calls.size());
+        if (!read.answersNotKept.empty())
+            said << tr("%1 answer(s) of the Claude API for a new song have no record that they were kept.").arg(read.answersNotKept.size());
+        return addToStatus(said.join(QLatin1Char(' ')));
+    }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);
 }
@@ -3797,6 +3805,8 @@ void MainWindow::openTranscriptControls() {
         return;
     }
     TranscriptControlsDialog dlg(*port, this);
+    if (const auto* song = doc_->workspaceService())  // MG-4776
+        dlg.setRecordsDeleted([folder = verbApiFolder(opt_.settingsFile), id = song->info().id.str()] { ai::apiroute::forgetSongTitle(folder, id); });
     const auto cipher = qt::makePlatformTranscriptCipher();
     dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
     if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));

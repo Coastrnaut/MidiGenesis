@@ -192,7 +192,7 @@ std::string privateMarkNotice(const Result<EarlierSends>& sends) {
     const auto& all = sends.value().sends;
     const std::size_t damaged = sends.value().damagedLines;
     const std::string missing = damaged == 0   ? std::string()
-                                : damaged == 1 ? " 1 line of the record of earlier sends can't be read, so a send may be missing here."
+                                : damaged == 1 ? " 1 line of the record of earlier sends can't be read, so sends may be missing here."
                                                : " " + std::to_string(damaged) + " lines of the record of earlier sends can't be read, so sends may be missing here.";
     if (all.empty()) return text + (damaged ? missing.substr(1) : "No earlier send of this song is recorded.");
     constexpr std::size_t kShown = 5;

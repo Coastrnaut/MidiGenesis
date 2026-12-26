@@ -48,6 +48,9 @@ struct Options {
     std::function<void()> afterLimitSumForTest;
     // MG-4716 test seam: runs once the reservation is stored, with the limit lock still held. Empty in the product.
     std::function<void()> afterReservationForTest;
+    // MG-4716 ruling 329 (T050): when set and true for a journal path, the cost limit sum treats that journal's existence check as
+    // failed (a folder without access rights), as Windows tests cannot make one.
+    std::function<bool(const std::filesystem::path&)> journalExistsErrorForTest;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -61,6 +64,12 @@ Status checkArmsNotPooled(const std::vector<Json>& records);
 
 // The 16-hex folder name of a project id (the id itself is not written as a path).
 std::string projectKey(const std::string& projectId);
+
+// MG-4776: keeps the song's title in `song.json` beside its call record, so that a message about this record can name the song.
+// A title that looks like an access key isn't kept. The titles of other songs whose call record is gone are removed.
+void noteSongTitle(const std::filesystem::path& folder, const std::string& projectId, const std::string& title);
+// Removes it again: the person deleted the records of this song's AI exchanges.
+void forgetSongTitle(const std::filesystem::path& folder, const std::string& projectId);
 
 struct Preview {
     std::string model;
@@ -89,10 +98,10 @@ struct SendOutcome {
     std::optional<std::int64_t> recordedExchange;
 };
 
-// MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched, not found
-// or unreadable), no known outcome (settled uncertain: still held), booked (charged), no charge (rate limited, spend refused,
-// not sent).
-enum class OpenCallGroup { Held, NoKnownOutcome, Booked, NoCharge };
+// MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched), no known
+// outcome (settled uncertain: still held), not in the spending record (no entry, or the journal file known not to exist),
+// spending record can't be read, booked (charged), no charge (rate limited, spend refused, not sent). The notice's order.
+enum class OpenCallGroup { Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge };
 struct OpenCall {
     std::string id;
     std::int64_t call = 0;
@@ -128,14 +137,16 @@ inline constexpr const char* kInSong = "in_song";
 inline constexpr const char* kInFile = "file";
 inline constexpr const char* kDropped = "dropped";
 inline constexpr const char* kTold = "told";
-// Appends one durable `answer` line (call, way and time; never a text or a path). Call it only after the answer was kept.
+inline constexpr std::size_t kAnswersListed = 20;  // the notice names so many answers at once; only those are told
+// Appends one durable `answer` line (call, way and time; never a text or a path). Call it only after the answer was kept. Refused
+// when the record is gone or holds no opening line of the call: it never makes a record (ruling 367).
 Status recordAnswer(const std::filesystem::path& folder, const std::string& projectKey, const std::string& callId, const std::string& way);
 
 // MG-4716: the open calls of one song's project, as read at reopen.
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
     std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
-    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept, which fills only these three fields and answersNotKept
+    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept, which fills only these three fields, answersNotKept and calls
     std::size_t unreadableRecords = 0;  // records that can't be read in full and may hide a lost answer of a new song
     std::filesystem::path folder;       // where the records are, for the notice
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
@@ -145,7 +156,8 @@ struct OpenCallsRead {
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
-// MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Reads only.
+// MG-4803: the answers not kept and the calls without a closing line of every song that never had a folder (the New song with AI
+// window), whatever its project. Reads only.
 OpenCallsRead newSongAnswersNotKept(const std::filesystem::path& folder);
 // MG-4803: says how many of those records can't be read in full. Empty for none.
 std::string unreadableNewSongRecordsText(const OpenCallsRead& read);
@@ -155,7 +167,8 @@ std::string damagedLinesText(const std::vector<std::size_t>& lines);
 std::string newerLinesText(const std::vector<std::size_t>& lines);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
-std::string reopenNoticeText(const OpenCallsRead& read);
+// songOpenElsewhere: this window opened the song read-only because another window holds it for writing (ruling 329).
+std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere = false);
 // MG-4716: the calls with no known outcome (held and no known outcome): the status count and MG-4666's number.
 std::size_t unknownOutcomeCount(const OpenCallsRead& read);
 // MG-4716: the journal that holds the reservation of an open line: `"journal": "project"` gives the project's journal,

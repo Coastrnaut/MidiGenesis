@@ -38,6 +38,7 @@ public:
     void answerKept(const std::string& callRecordId, const std::string& way) override;
     void setSongInMemory(bool on) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+    void setSongTitle(const std::string& title) override;
 
     std::string projectId() const;
 
@@ -51,6 +52,7 @@ private:
     std::string projectId_;
     bool songInMemory_ = false;                 // MG-4803
     std::map<std::string, std::string> sentFor_;  // MG-4803: call record id -> the key of the song it was sent for
+    std::string songTitle_;  // MG-4776
 };
 
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.

@@ -558,7 +558,7 @@ void damagedRecordCase() {
             const SendOutcome o = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
             EXPECT(!o.providerCalled && o.failureCode == (n == line.size() ? "route.api.resend_used" : "route.api.resend_record_damaged"));
             const OpenCallsRead read = openCallsOf(d, kProject);
-            EXPECT(read.calls.size() == 1 && read.damagedLines == (n == line.size() ? std::vector<std::size_t>{} : std::vector<std::size_t>{2}));
+            EXPECT(read.calls.empty() && read.answersNotKept.size() == 1 && read.damagedLines == (n == line.size() ? std::vector<std::size_t>{} : std::vector<std::size_t>{2}));
         }
         EXPECT(p->seen.size() == 1 && held(d) == heldBefore);  // nothing more sent or held
         // A new send after the half line: its records can be read, the half line stays, and its number isn't taken again.
@@ -571,7 +571,7 @@ void damagedRecordCase() {
         const std::size_t files = fileCount(d);
         const OpenCallsRead read = openCallsOf(d, kProject);
         EXPECT(readAll(file(d)) == whole && fileCount(d) == files);  // reading changes and creates nothing
-        EXPECT(read.calls.size() == 1 && read.calls[0].id == id && read.damagedLines == std::vector<std::size_t>{2});
+        EXPECT(read.answersNotKept.size() == 2 && (read.answersNotKept[0].id == id || read.answersNotKept[1].id == id) && read.damagedLines == std::vector<std::size_t>{2});
         EXPECT(reopenNoticeText(read).find("Line 2 of this song's record of Claude API requests is damaged. Requests may be missing here.") != std::string::npos);
         // The damaged line is no longer the last one: the resend is still refused, and the message names the line.
         const SendOutcome still = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
@@ -618,18 +618,48 @@ void damagedRecordCase() {
         const std::int64_t before = held(d);
         std::error_code ec;
         for (const bool own : {true, false}) {
-            const fs::path record = own ? file(d) : d / "projects" / "another-song" / "calls.jsonl", aside = d / "aside.jsonl";
+            const fs::path record = own ? file(d) : d / "projects" / projectKey("old-project") / "calls.jsonl", aside = d / "aside.jsonl";
             if (own) fs::rename(record, aside, ec);
             fs::create_directories(record, ec);
+            noteSongTitle(d, own ? std::string(kProject) : "old-project", own ? "Night Train" : "My old song");
             const std::size_t sent = p->seen.size();
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
-            EXPECT(no.failureText.find(own ? "of this song can't be read" : "of another song can't be read") != std::string::npos);
-            EXPECT(no.failureText.find("another-song") == std::string::npos && held(d) == before && fs::is_directory(record, ec));
-            fs::remove(record, ec);
+            // The message names the song and the file, and says what the person can do.
+            EXPECT(no.failureText.find(own ? "of this song (\"Night Train\") can't be read" : "of the song \"My old song\" can't be read") != std::string::npos);
+            EXPECT(no.failureText.find(mg::pathToUtf8(record)) != std::string::npos && no.failureText.find("move the file to another folder") != std::string::npos);
+            EXPECT(no.failureText.find(kKeyText) == std::string::npos && no.failureText.find(kText) == std::string::npos);
+            EXPECT(held(d) == before && fs::is_directory(record, ec));
+            if (!own) {  // a song of an earlier version, whose name isn't known
+                fs::remove(record.parent_path() / "song.json", ec);
+                const SendOutcome unnamed = r->send(kProject, kText, mg::ai::SongContent::noSong());
+                EXPECT(!unnamed.providerCalled && unnamed.failureText.find("of another song (its name isn't recorded) can't be read") != std::string::npos);
+                EXPECT(unnamed.failureText.find(mg::pathToUtf8(record)) != std::string::npos);
+            }
+            fs::remove(record, ec);  // the way on that the message names: the file is moved away
             if (own) fs::rename(aside, record, ec);
+            p->script = {okReply("c")};
+            EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
         }
-        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+    }
+    {
+        // The title beside a record: never one that looks like an access key, and gone when the record is gone or on request.
+        const fs::path d = start("song_title"), projects = d / "projects";
+        const auto title = [&](const std::string& project) { return readAll(projects / projectKey(project) / "song.json"); };
+        noteSongTitle(d, "one", "Night Train");
+        EXPECT(title("one").find("Night Train") != std::string::npos);
+        std::ofstream(projects / projectKey("one") / "calls.jsonl", std::ios::binary) << "{}\n";
+        noteSongTitle(d, "two", "sk-ant-" + std::string("api03-") + "INVENTEDinvented0123456789");
+        EXPECT(title("two").empty() && !title("one").empty());
+        noteSongTitle(d, "one", "sk-ant-" + std::string("api03-") + "INVENTEDinvented0123456789");  // a title is changed to a key
+        EXPECT(title("one").empty());
+        noteSongTitle(d, "one", "Night Train");
+        std::error_code ec;
+        fs::remove(projects / projectKey("one") / "calls.jsonl", ec);
+        noteSongTitle(d, "two", "Second song");
+        EXPECT(title("one").empty() && title("two").find("Second song") != std::string::npos);
+        forgetSongTitle(d, "two");
+        EXPECT(title("two").empty());
     }
     {
         // MG-4803's answer line is a record like the others: a healthy song isn't called damaged, and an answered call isn't resent.
@@ -638,7 +668,7 @@ void damagedRecordCase() {
         EXPECT(r->grantConsent(kProject).ok() && openOne(r, d));
         add(d, R"({"at":5000,"call":)" + id.substr(9) + R"(,"event":"answer","id":")" + id + R"(","schema":"mg.studio_api_call/1","way":"in_song"})" "\n");
         const OpenCallsRead read = openCallsOf(d, kProject);
-        EXPECT(read.damagedLines.empty() && read.newerLines.empty() && read.calls.size() == 1);
+        EXPECT(read.damagedLines.empty() && read.newerLines.empty() && read.calls.empty() && read.answersNotKept.empty());
         const std::size_t sent = p->seen.size();
         EXPECT(r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong()).failureCode == "route.api.resend_not_uncertain" && p->seen.size() == sent);
     }
@@ -767,8 +797,8 @@ void openCallsOfCase() {
     EXPECT(openCallsOf(bad, kProject).folderUnreadable);
 }
 
-const std::string kTitle = "Claude API requests with no known outcome";
-const std::string kMore = " requests with no known outcome";
+const std::string kTitle = "Claude API requests whose record wasn't closed";  // ruling 329
+const std::string kMore = " requests";
 const std::string kHeldHead =
     "The studio closed while these requests for this song were being sent. They may have been charged. Their reserved amount "
     "still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
@@ -781,6 +811,16 @@ const std::string kUnknownHead =
 const std::string kBookedHead = "These requests were answered and booked, but their record was not closed. No amount is held for them.";
 const std::string kNoChargeHead = "These requests ended without a charge, but their record was not closed. No amount is held for them.";
 const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
+// MG-4716 ruling 329 (third revision): another window holds the song; a reservation in no journal; a journal that can't be read.
+const std::string kHeldElsewhereHead =
+    "These requests may still be running in another window. They may have been charged. Their reserved amount still counts "
+    "against your cost limit. This window did not send them again and will not send them again by itself.";
+const std::string kNotInRecordHead =
+    "These requests are not in the spending record. They may have been charged. Their cost isn't in the spending record, so it "
+    "isn't counted against your cost limit. The studio did not send them again and will not send them again by itself.";
+const std::string kRecordUnreadableHead =
+    "The spending record can't be read. No paid request is sent until it can. They may have been charged. The studio did not "
+    "send them again and will not send them again by itself.";
 
 void reopenNoticeTextCase() {
     std::printf("case reopen_notice_text\n");
@@ -852,6 +892,26 @@ void reopenNoticeTextCase() {
     EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:44 UTC") != std::string::npos &&
            o.find("2026-12-25 06:45 UTC") == std::string::npos);
     EXPECT(o.size() >= 12 + kMore.size() && o.substr(o.size() - 12 - kMore.size()) == "\n\nand 5 more" + kMore);
+    // Ruling 329 (T046, T048): another window holds the song; only a booked call; not in the record; record unreadable.
+    OpenCallsRead held;
+    held.calls = {call(1, t0, OpenCallGroup::Held)};
+    const std::string elsewhere = reopenNoticeText(held, true);
+    EXPECT(elsewhere == kTitle + "\n\n" + kHeldElsewhereHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD");
+    EXPECT(elsewhere.find("The studio closed") == std::string::npos);
+    OpenCallsRead booked;
+    booked.calls = {call(1, t0, OpenCallGroup::Booked)};
+    EXPECT(reopenNoticeText(booked) == kTitle + "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
+    EXPECT(reopenNoticeText(booked).find("no known outcome") == std::string::npos);
+    OpenCallsRead six;
+    six.calls = {call(1, t0, OpenCallGroup::RecordUnreadable), call(2, t0, OpenCallGroup::NotInRecord), call(3, t0, OpenCallGroup::Booked),
+                 call(4, t0, OpenCallGroup::Held)};
+    const std::string s6 = reopenNoticeText(six);
+    std::printf("six-group notice:\n%s\n", s6.c_str());
+    EXPECT(s6 == kTitle + "\n\n" + kHeldHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
+                     "\n\n" + kNotInRecordHead + "\n\n2026-12-25 06:40 UTC - m (key studio)"
+                     "\n\n" + kRecordUnreadableHead + "\n\n2026-12-25 06:40 UTC - m (key studio)"
+                     "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio)");
+    EXPECT(unknownOutcomeCount(six) == 3);
 }
 
 // A shared journal of an earlier version: one settled and one held reservation.
@@ -979,7 +1039,7 @@ void openCallStatesCase() {
     EXPECT(r->grantConsent(kProject).ok());
     std::map<std::string, OpenCallGroup> want;
     r->failNextCloseForTest();
-    want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::Booked;  // answered, known cost
+    const std::string answered = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;  // booked; MG-4803: named as an answer, not as open
     r->failNextCloseForTest();
     p->during = [&] { r->cancel(); };
     want[r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId] = OpenCallGroup::NoKnownOutcome;  // cancelled: held
@@ -991,35 +1051,45 @@ void openCallStatesCase() {
     const std::string before = readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
     const std::size_t files = fileCount(d);
     const OpenCallsRead got = openCallsOf(d, kProject);
-    EXPECT(got.calls.size() == 4 && !got.folderUnreadable);
+    EXPECT(got.calls.size() == 3 && got.answersNotKept.size() == 1 && got.answersNotKept[0].id == answered && !got.folderUnreadable);
     for (const OpenCall& c : got.calls) EXPECT(want.count(c.id) == 1 && c.group == want[c.id] && c.resentAt == -1);
     EXPECT(unknownOutcomeCount(got) == 2);
     const std::string text = reopenNoticeText(got);
     EXPECT(text.find(kHeldHead) == std::string::npos && text.find(kUnknownHead) == std::string::npos);  // all mock: no charge sentence
-    EXPECT(text.find("These requests ended with no known outcome") < text.find(kBookedHead) && text.find(kBookedHead) < text.find(kNoChargeHead));
+    EXPECT(text.find("These requests ended with no known outcome") < text.find(kNoChargeHead) && text.find(kNoChargeHead) != std::string::npos && text.find(kBookedHead) == std::string::npos);
     EXPECT(readAll(d / "projects" / projectKey(kProject) / "budget-journal.jsonl") == before && fileCount(d) == files);  // read only
     EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "budget-journal.jsonl.quarantine"));
-    // A planted open line named by a later resend line keeps its group (held: no journal entry) and gets the resend's time.
+    // Ruling 329 (T049): a resend line alone (its new open line never written) marks nothing; with the new call's open line
+    // (`resend_of`) the call keeps its group (not in the record: no journal) and gets the resend's time.
     const fs::path d2 = freshDir("open_call_resent");
-    writeLines(d2 / "projects" / projectKey(kProject) / "calls.jsonl",
-               {openLine(1, 1000), R"({"schema":"mg.studio_api_call/1","event":"resend","resend_of":"api-call-1","call":2,"id":"api-call-2","at":5000})"});
+    const std::string resendLine = R"({"schema":"mg.studio_api_call/1","event":"resend","resend_of":"api-call-1","call":2,"id":"api-call-2","at":5000})";
+    writeLines(d2 / "projects" / projectKey(kProject) / "calls.jsonl", {openLine(1, 1000), resendLine});
     const OpenCallsRead rs = openCallsOf(d2, kProject);
-    EXPECT(rs.calls.size() == 1 && rs.calls[0].group == OpenCallGroup::Held && rs.calls[0].resentAt == 5000);
-    // A held line whose journal cannot be read stays held, and the reader says the record can't be read.
+    EXPECT(rs.calls.size() == 1 && rs.calls[0].group == OpenCallGroup::NotInRecord && rs.calls[0].resentAt == -1);
+    EXPECT(reopenNoticeText(rs).find("sent again by you") == std::string::npos);
+    writeLines(d2 / "projects" / projectKey(kProject) / "calls.jsonl",
+               {openLine(1, 1000), resendLine, openLine(2, 6000, R"(,"worst_micros":11000,"resend_of":"api-call-1")"), closeLine(2)});
+    const OpenCallsRead rs2 = openCallsOf(d2, kProject);
+    EXPECT(rs2.calls.size() == 1 && rs2.calls[0].group == OpenCallGroup::NotInRecord && rs2.calls[0].resentAt == 5000);
+    // Ruling 329: a line whose journal cannot be read is in its own group; the record of the calls itself was read.
     const fs::path d3 = freshDir("open_call_bad_journal");
     writeLines(d3 / "projects" / projectKey(kProject) / "calls.jsonl", {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r1","project":")" +
                     projectKey(kProject) + "\"}"});
     writeLines(d3 / "projects" / projectKey(kProject) / "budget-journal.jsonl", {"{}"});
     const OpenCallsRead bj = openCallsOf(d3, kProject);
-    EXPECT(bj.calls.size() == 1 && bj.calls[0].group == OpenCallGroup::Held && bj.folderUnreadable);
-    // J4716c: a line whose journal file is missing (the reservation was never written): held, and the record is not called
-    // unreadable (nothing could be read wrong; the safe side keeps it counted).
+    EXPECT(bj.calls.size() == 1 && bj.calls[0].group == OpenCallGroup::RecordUnreadable && !bj.folderUnreadable);
+    EXPECT(reopenNoticeText(bj).find("The spending record can't be read. No paid request is sent until it can.") != std::string::npos);
+    EXPECT(reopenNoticeText(bj).find("still counts") == std::string::npos);
+    // Ruling 329 (T047): a line whose journal file is missing (the reservation was never written) is not in the spending
+    // record: possibly charged, not counted against the limit; the record is not called unreadable.
     const fs::path d4 = freshDir("open_call_no_journal");
     writeLines(d4 / "projects" / projectKey(kProject) / "calls.jsonl",
                {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r1","project":")" +
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead nj = openCallsOf(d4, kProject);
-    EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::Held && !nj.folderUnreadable && nj.damagedLines.empty());
+    EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::NotInRecord && !nj.folderUnreadable && nj.damagedLines.empty());
+    EXPECT(reopenNoticeText(nj).find("Their cost isn't in the spending record, so it isn't counted against your cost limit.") != std::string::npos);
+    EXPECT(reopenNoticeText(nj).find("still counts") == std::string::npos);
     EXPECT(!fs::exists(d4 / "projects" / projectKey(kProject) / "budget-journal.jsonl"));
     // J4716c: a reservation in the released state (a block's; the route never makes one) has no group of its own: held.
     const fs::path d5 = freshDir("open_call_released");
@@ -1049,6 +1119,14 @@ void openCallStatesCase() {
                 blockId + R"(","project":")" + projectKey(kProject) + "\"}"});
     const OpenCallsRead rl = openCallsOf(d5, kProject);
     EXPECT(!blockId.empty() && rl.calls.size() == 1 && rl.calls[0].group == OpenCallGroup::Held && !rl.folderUnreadable);
+    // Ruling 329 (T047): the journal exists but has no entry for the reservation: not in the spending record.
+    const fs::path d6 = freshDir("open_call_no_entry");
+    plantJournal(d6 / "projects" / projectKey(kProject) / "budget-journal.jsonl", 5000, true);
+    writeLines(d6 / "projects" / projectKey(kProject) / "calls.jsonl",
+               {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r-missing","project":")" +
+                projectKey(kProject) + "\"}"});
+    const OpenCallsRead ne = openCallsOf(d6, kProject);
+    EXPECT(ne.calls.size() == 1 && ne.calls[0].group == OpenCallGroup::NotInRecord && !ne.folderUnreadable);
 }
 
 // A journal at `file` holding one charged (settled) or one held (uncertain) reservation of `micros`.
@@ -1065,6 +1143,51 @@ void plantJournal(const fs::path& file, std::int64_t micros, bool charged) {
     st.tableSha256 = std::string(64, 'a');
     auto a = j.value().reserveAndDispatch(kPot, micros, st, std::nullopt, "api-call-1");
     EXPECT(a.ok() && j.value().settle(a.value(), charged ? SettleOutcome::Charged : SettleOutcome::Uncertain, charged ? micros : 0).ok());
+}
+
+// MG-4716 ruling 329 (T050, G-code 3): a journal whose existence check itself fails is unreadable, never zero. POSIX: another
+// song's folder without any rights; Windows (and where that folder can still be read): the route's seam names the path.
+void limitExistsErrorCase() {
+    std::printf("case limit_exists_error\n");
+    for (const bool seam : {false, true}) {
+        const fs::path d = freshDir(seam ? "limit_exists_seam" : "limit_exists_rights");
+        const fs::path other = d / "projects" / projectKey("project-B");
+        plantJournal(other / "budget-journal.jsonl", 1000, true);
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("never")};
+        auto o = options(d);
+        bool locked = false;
+        if (seam) {
+            o.journalExistsErrorForTest = [other](const fs::path& path) { return path.parent_path() == other; };
+        } else {
+#ifdef _WIN32
+            std::printf("limit_exists_error rights: SKIPPED on Windows (the seam case covers it)\n");
+            continue;
+#else
+            std::error_code pe;
+            fs::permissions(other, fs::perms::none, pe);
+            std::error_code ee;
+            (void)fs::exists(other / "budget-journal.jsonl", ee);
+            locked = !pe && ee;
+            if (!locked) {
+                fs::permissions(other, fs::perms::owner_all, pe);
+                std::printf("limit_exists_error rights: SKIPPED (the folder can still be read here)\n");
+                continue;
+            }
+            auto t = BudgetJournal::readTotalsNoWrite(other / "budget-journal.jsonl");
+            EXPECT(!t.ok() && t.error().code == "journal.unreadable");
+#endif
+        }
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome s = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        if (locked) {
+            std::error_code pe;
+            fs::permissions(other, fs::perms::owner_all, pe);
+        }
+        EXPECT(!s.ok && s.failureCode == "route.api.limit_unreadable" && !s.providerCalled && p->seen.empty());
+        EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    }
 }
 
 // MG-4716 J4716b P2: another project's settled amount alone, and its held amount alone, each push A over the cap.
@@ -1125,13 +1248,37 @@ void limitLockScopeCase() {
     EXPECT(seam == 1 && !freeAtSeam);  // held between the sum and the reservation (P3)
     EXPECT(stored == 1 && !freeAtStored && reservationWritten);  // still held once the reservation is stored (J4716c: no release before it)
     EXPECT(freeDuringSend);            // released before the provider send (P5)
+    // G-code 4 (T051): a second send of the same project starts in the seam after the first reservation; both calls get
+    // different call numbers. MG-4776 owns the fix; this test stays here only while it passes on this branch.
+    const fs::path d2 = freshDir("limit_lock_numbers");
+    auto p2 = std::make_shared<ScriptProvider>();
+    p2->script = {okReply("a")};
+    auto p3 = std::make_shared<ScriptProvider>();
+    p3->script = {okReply("b")};
+    auto r3 = make(p3, options(d2));  // the second window's route
+    EXPECT(r3->grantConsent(kProject).ok());
+    auto o2 = options(d2);
+    std::thread second;
+    std::string secondId;
+    o2.afterReservationForTest = [&] {
+        if (second.joinable()) return;
+        second = std::thread([&] { secondId = r3->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId; });
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));  // the second send waits on the limit lock
+    };
+    auto r2 = make(p2, o2);
+    EXPECT(r2->grantConsent(kProject).ok());
+    const std::string firstId = r2->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
+    if (second.joinable()) second.join();
+    std::printf("limit_lock_numbers: first %s, second %s\n", firstId.c_str(), secondId.c_str());
+    EXPECT(!firstId.empty() && !secondId.empty() && firstId != secondId);
 }
 
 // MG-4716: the child of the studio's reopen test (tests/gui/test_api_verb_route.cpp): it books one send and writes its open
 // line, then waits inside the scripted provider until the test kills the process (a studio stopped while a paid request was on
 // its way). Nothing reaches a model; the provider is the scripted mock.
 // answered (MG-4803): the answer arrives, and the program is killed before anything keeps it.
-int holdOpenChild(const fs::path& folder, const std::string& projectId, bool answered = false) {
+// inMemory (MG-4803): the request of a new song that has no folder.
+int holdOpenChild(const fs::path& folder, const std::string& projectId, bool answered = false, bool inMemory = false) {
     auto p = std::make_shared<ScriptProvider>();
     p->script = {okReply("never kept")};
     const auto hold = [] {
@@ -1142,7 +1289,7 @@ int holdOpenChild(const fs::path& folder, const std::string& projectId, bool ans
     if (!answered) p->during = hold;
     auto r = make(p, options(folder));
     if (!r || !r->grantConsent(projectId).ok()) return 3;
-    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong(), inMemory);
     if (answered) hold();
     return 4;  // only when nobody killed it
 }
@@ -1224,6 +1371,7 @@ void mg4716Cases() {
     openCallStatesCase();
     limitOtherProjectPartsCase();
     limitLockScopeCase();
+    limitExistsErrorCase();
 }
 
 }  // namespace
@@ -1289,6 +1437,74 @@ void answersCase() {
     EXPECT(openCallsOf(old, kProject).answersNotKept.empty() && reopenNoticeText(openCallsOf(old, kProject)).empty());
 }
 
+// MG-4803-b: the closing line failed. An answer that was booked is named as an answer; an answer line ends the call; a request of a
+// new song without a closing line is named at each start; a line about a call never makes a record (ruling 367).
+void answersWithoutClosingLineCase() {
+    std::printf("case answers_without_closing_line\n");
+    const std::string key = projectKey(kProject);
+    const auto fileIn = [&](const fs::path& d) { return d / "projects" / key / "calls.jsonl"; };
+    {
+        const fs::path d = freshDir("answers_unclosed");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART v1"), okReply("CHART v2")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        r->failNextCloseForTest();
+        const std::string lost = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
+        OpenCallsRead read = openCallsOf(d, kProject);
+        EXPECT(read.calls.empty() && unknownOutcomeCount(read) == 0 && read.answersNotKept.size() == 1);
+        if (read.answersNotKept.size() == 1) EXPECT(read.answersNotKept[0].id == lost && read.answersNotKept[0].project == key && !read.answersNotKept[0].costMicros && read.answersNotKept[0].mock);
+        EXPECT(reopenNoticeText(read).rfind("Claude API answers with no record that they were kept\n", 0) == 0);
+        EXPECT(newSongAnswersNotKept(d).answersNotKept.empty());
+        EXPECT(recordAnswer(d, key, lost, kInSong).ok());  // kept: named nowhere
+        read = openCallsOf(d, kProject);
+        EXPECT(read.calls.empty() && read.answersNotKept.empty() && openCalls(d).empty() && reopenNoticeText(read).empty());
+    }
+    {
+        const fs::path d = freshDir("answers_unclosed_new");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART v1"), failReply(FailureKind::ServerError, "http.500", 500), failReply(FailureKind::RateLimited, "http.429", 429)};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        std::vector<std::string> ids;
+        for (int i = 0; i < 3; ++i) {
+            r->failNextCloseForTest();
+            ids.push_back(r->send(kProject, kText, mg::ai::SongContent::noSong(), true).callRecordId);
+        }
+        const OpenCallsRead read = newSongAnswersNotKept(d);
+        EXPECT(read.answersNotKept.size() == 1 && read.answersNotKept[0].id == ids[0]);
+        EXPECT(read.calls.size() == 1 && read.calls[0].id == ids[1] && read.calls[0].group == OpenCallGroup::NoKnownOutcome);  // the refused one cost nothing
+        const std::string text = reopenNoticeText(read);
+        EXPECT(text.rfind(kTitle + "\n\nThese requests were made in the New song with AI window for a song that had no folder then, and their record was not closed. "
+                          "If another studio window is open, they may still be running there.\n\nThese requests ended with no known outcome", 0) == 0);
+        OpenCallsRead held;
+        held.newSongs = true;
+        held.calls = {OpenCall{}};
+        held.calls[0].model = "m";
+        held.calls[0].keyLabel = "studio";
+        const std::string sent = reopenNoticeText(held);
+        EXPECT(sent.find("they may still be running there.\n\nThey may have been charged. Their reserved amount still counts against your cost limit.") != std::string::npos);
+        EXPECT(sent.find("The studio closed") == std::string::npos);
+    }
+    {
+        const fs::path d = freshDir("answers_vanished");
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART v1"), okReply("CHART v2")};
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        const std::string id = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
+        EXPECT(fs::remove(fileIn(d)));
+        EXPECT(recordAnswer(d, key, id, kInFile).error().code == "route.api.record_missing" && !fs::exists(fileIn(d)));
+        writeLines(fileIn(d), {openLine(9, 5)});  // a record without this call's opening line
+        EXPECT(!recordAnswer(d, key, id, kInFile).ok() && lines(fileIn(d)).size() == 1);
+        const fs::path d2 = freshDir("answers_vanished_during");
+        auto r2 = make(p, options(d2));
+        EXPECT(r2->grantConsent(kProject).ok());
+        p->during = [&] { EXPECT(fs::remove(fileIn(d2))); };
+        EXPECT(r2->send(kProject, kText, mg::ai::SongContent::noSong()).ok && !fs::exists(fileIn(d2)));  // the closing line makes none
+    }
+}
+
 void answersNoticeCase() {
     std::printf("case answers_notice\n");
     OpenCallsRead read;
@@ -1298,20 +1514,18 @@ void answersNoticeCase() {
     EXPECT(alone.rfind("Claude API answers with no record that they were kept\n\nThese requests for this song were answered, but there is no record that the answer was kept", 0) == 0);
     EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost unknown, mock, never charged\n") != std::string::npos);
     EXPECT(alone.find("2026-12-25 06:40 UTC - claude-test-model (key studio), cost 0.0110 USD\n") != std::string::npos);
-    EXPECT(alone.size() > 18 && alone.substr(alone.size() - 18) == "and 3 more answers");
+    EXPECT(alone.find("\nand 3 more answers, named the next time") != std::string::npos);
     EXPECT(alone.find("no known outcome") == std::string::npos);
     OpenCall c;
     c.model = "claude-open-model";
     read.calls.push_back(c);
     const std::string both = reopenNoticeText(read);
-    EXPECT(both.rfind("Claude API requests with no known outcome\n", 0) == 0 && both.find("claude-open-model") < both.find("These requests for this song were answered, but there is"));
-    // More open requests than fit: their count follows them, before the answers. With an outcome that is known it isn't denied.
+    EXPECT(both.rfind(kTitle + "\n", 0) == 0 && both.find("claude-open-model") < both.find("These requests for this song were answered, but there is"));
+    // More open requests than fit: their count follows them, before the answers.
     for (int i = 0; i < 24; ++i) read.calls.push_back(c);
     const std::string more = reopenNoticeText(read);
-    const auto count = more.find("\n\nand 5 more requests with no known outcome\n\nThese requests for this song were answered");
+    const auto count = more.find("\n\nand 5 more requests\n\nThese requests for this song were answered");
     EXPECT(count != std::string::npos && more.find("and 3 more answers") > count && more.find("and 3 more answers") != std::string::npos);
-    read.calls.back().group = OpenCallGroup::NoCharge;
-    EXPECT(reopenNoticeText(read).find("\n\nand 5 more requests\n\nThese requests for this song were answered") != std::string::npos);
     // An answer beside a damaged or a newer line, or an unreadable folder: no request without a known outcome is claimed.
     read.calls.clear();
     for (int i = 0; i < 3; ++i) {
@@ -1352,10 +1566,12 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         poolCase();
         mg4716Cases();
         answersCase();
+        answersWithoutClosingLineCase();
         answersNoticeCase();
         damagedRecordCase();
     } else if (which == "answers") {
         answersCase();
+        answersWithoutClosingLineCase();
         answersNoticeCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
@@ -1363,6 +1579,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
     } else if (which == "hold_open" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "hold_open_new" && argc > 3) {
+        return holdOpenChild(fs::path(argv[2]), argv[3], false, true);
     } else if (which == "hold_answered" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3], true);
     } else if (which == "mg4716") {
@@ -1385,6 +1603,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         limitOtherProjectPartsCase();
     } else if (which == "limit_lock_scope") {
         limitLockScopeCase();
+    } else if (which == "limit_exists_error") {
+        limitExistsErrorCase();
     } else {
         std::printf("usage: api_verb_route_check all|answers|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|hold_open <folder> <project>\n");
         return 2;

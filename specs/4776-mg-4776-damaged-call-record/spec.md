@@ -110,11 +110,12 @@ A line was cut off. The person goes on and sends the next request.
 - **FR-008**: A new request MUST get a number higher than every number that the readable and the damaged lines show, in every record (one that can't be read at all: FR-014). Two windows MUST NOT get the same number at the same time.
 - **FR-009**: The lock of the studio-wide cost limit MUST NOT be held while a request is at the provider.
 - **FR-010**: This feature MUST NOT add a button or any other door that resends.
-- **FR-011**: The messages MUST NOT show a key, a folder or any text of a request.
+- **FR-011**: The messages MUST NOT show a key or any text of a request. Only the refusal of FR-014 shows a folder: that of the file.
 - **FR-012**: A damaged line MUST NOT stop a new send.
 - **FR-013**: A line that a newer version of the studio wrote MUST be named in the same notice and status line with a sentence of its own, and MUST NOT be counted as damaged. It MUST stop a resend in the cases of FR-004, with a code of its own, and MUST NOT stop a new send. Its request number counts for FR-008.
 
-- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST say whether it is this song's record or another one's. Nothing MUST be reserved or sent.
+- **FR-014**: When the record of any song can't be read at all, a new send MUST be refused with a code of its own. The message MUST name the song and the file, and MUST say what the person can do: close other programs that use the file, put it back from a backup, or look in the Claude account and move the file away. After each of these a send MUST go again; after moving the file away, a new request can get a number that the moved record already used. When the name of another song isn't known (its last send was made in an earlier version), the message MUST say so and still name the file. Nothing MUST be reserved or sent.
+- **FR-015**: The song's title that is kept for this message MUST go when the person deletes the records of the song's AI exchanges, or deletes or moves its call record away. It MUST NOT be in a song archive or a backup. A title that looks like an access key MUST NOT be written.
 
 ### Key Entities
 
@@ -131,7 +132,7 @@ A line was cut off. The person goes on and sends the next request.
 - **SC-002**: In every tested case of damage, the notice names the right lines and no number of requests.
 - **SC-003**: After a cut-off line, 100% of the later lines can be read.
 - **SC-004**: Opening a song with a damaged record writes 0 bytes.
-- **SC-005**: The notice, the status line and the refusals hold 0 keys, 0 folders and 0 words of a request.
+- **SC-005**: The notice, the status line and the refusals hold 0 keys and 0 words of a request, and 0 folders except in the refusal of FR-014.
 - **SC-006**: While a request is at the provider, another window can take the lock of the cost limit in 100% of the tested cases.
 - **SC-007**: The studio has 0 buttons, menus and commands that resend.
 

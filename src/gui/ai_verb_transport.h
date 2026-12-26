@@ -69,6 +69,8 @@ public:
         (void)projectId;
         (void)projectDir;
     }
+    // MG-4776: the title of that song, for messages about its records.
+    virtual void setSongTitle(const std::string& title) { (void)title; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

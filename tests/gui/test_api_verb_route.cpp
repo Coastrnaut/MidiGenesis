@@ -392,6 +392,10 @@ private slots:
         QCOMPARE(consentFiles().size(), 1);
         const QString file = consentFiles()[0];
         const QByteArray today = read(file);
+        // MG-4776: the send keeps the song's title beside its record, so that a message about this record can name the song.
+        const auto song = Json::parse(read(QFileInfo(file).dir().filePath("song.json")).toStdString());
+        QVERIFY(song.ok() && !s.svc->info().title.empty());
+        QCOMPARE(song.value()["title"].asString(), s.svc->info().title);
         auto stored = Json::parse(today.toStdString());
         QVERIFY(stored.ok());
 
@@ -494,7 +498,7 @@ private slots:
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 1);
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
-            QCOMPARE(shown[0].first, QStringLiteral("Claude API requests with no known outcome"));
+            QCOMPARE(shown[0].first, QStringLiteral("Claude API requests whose record wasn't closed"));  // ruling 329
             QVERIFY2(shown[0].second.contains(QStringLiteral(" - claude-test-model (key studio), reserved ")), qPrintable(shown[0].second));
             QVERIFY(shown[0].second.contains(QStringLiteral("The studio did not send them again and will not send them again by itself.")));
             QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QString::fromStdString(id));  // the key the AI panel sends with
@@ -514,12 +518,17 @@ private slots:
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
+            // Ruling 329 (T046, G-code 1): the other window holds the song for writing, so its requests may still be running:
+            // never called lost here; the writable window keeps the owner's sentence.
+            QVERIFY2(shown[1].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")), qPrintable(shown[1].second));
+            QVERIFY2(!shown[2].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[2].second));
+            QVERIFY(shown[2].second.contains(QStringLiteral("These requests may still be running in another window.")));
             ro.close();
             w.close();
         }
         QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
-        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and not kept (MG-4803),
         // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
         // the message already in its status line, and no box.
         {
@@ -535,7 +544,7 @@ private slots:
             answerRecovery(w);
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);
-            QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
+            QVERIFY2(shown[3].second.contains(QStringLiteral("These requests for this song were answered, but there is no record that the answer was kept")),
                      qPrintable(shown[3].second));
             QVERIFY(shown[3].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")));
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome

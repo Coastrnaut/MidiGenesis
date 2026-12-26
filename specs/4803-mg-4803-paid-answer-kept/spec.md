@@ -108,9 +108,10 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   the song is in its folder.
 - The brief editor's send brings up to two answers for one press (the song and its repair): each has its own call and line. The
   first song is on the draft line before the studio asks about the repair, so its line is written before that question.
-- The answer is still on screen in another studio window, or in this one: the notice says to save it there if so.
+- The answer is still on screen in another studio window, or in this one: the notice
+  says to look there first.
 - A stand-in's answer (never charged): recorded in the same way and named as "mock, never charged".
-- More requests than fit: at most 20 are listed, then "and N more"; OK marks all of them.
+- More requests than fit: at most 20 are listed, then "and N more answers, named the next time"; OK marks only the listed ones.
 - A damaged "kept" line: the request is named (the safe side).
 - A record of a new song that can't be read, or not in full: a loss may be hidden there, so the studio says how many such
   records there are, at each start and when the New song window is made (a status line; in the notice when an answer is named).
@@ -131,12 +132,13 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   stored).
 - **FR-004**: The "kept" line MUST go to the record of the song and call that the answer belongs to, also after the panel
   changed its AI connection, its song or its settings.
-- **FR-005**: When a song opens, every call of that song whose closing line says `arrived` and that has no "kept" line MUST be
-  named in the notice of MG-4716, in a group of its own: open time, model, key label, cost (or "cost unknown"), and "mock,
-  never charged" for a stand-in. The title says
-  "no known outcome" only when such a call is listed; with answers and none of those, also beside a damaged line, it names the
-  answers. The notice MUST NOT say as a fact that an answer is lost: it says that no record shows it was kept, and where to look first. The count of calls
-  with an unknown outcome MUST NOT include them.
+- **FR-005**: When a song opens, every call of that song that was answered and has no "kept" line MUST be named in the notice of
+  MG-4716, in a group of its own: open time, model, key label, cost (or "cost unknown"), and "mock, never charged" for a
+  stand-in. A call was answered when its closing line says `arrived`, or when it has no closing line, its opening line says that
+  the studio writes "kept" lines (`answers_recorded`), and its budget journal shows it as charged. The title is MG-4716's when an open request is listed;
+  with answers and no such request, also beside a damaged line, it names the answers. The notice MUST NOT say as a fact that an
+  answer is lost: it says that no record shows it was kept, and where to look first. The count of calls with an unknown outcome
+  MUST NOT include them.
 - **FR-006**: After the person closed that notice, the studio MUST write a line `told` for each such call, and it is not named
   again. A window that asks no questions shows a status line with the number and writes nothing. Reading the record writes
   nothing. Open calls keep MG-4716's rule: they are named at every opening and nothing is written about them.
@@ -146,13 +148,17 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   the way and the time.
 - **FR-009**: A closing line without the statement of FR-001 (earlier versions) MUST NOT be named.
 - **FR-010**: A "kept" or `told` line that can't be written MUST change nothing for the person at that moment; the call is named at the
-  next opening.
-- **FR-011**: Every reader of the call record MUST accept the new line: call numbers, open calls, resends and MG-4716's
-  notice stay as they are.
+  next opening. The line MUST NOT make a record: when the record is missing or holds no opening line of the call, nothing is
+  written. The same holds for the closing line (ruling 367: only the opening line of a request may make the record).
+- **FR-011**: Every reader of the call record MUST accept the new line. An answer line proves that the answer arrived: such a call is
+  no longer an open call, also without a closing line.
 - **FR-013**: The opening line of a call made for a song that is only in memory (the New song with AI window) MUST say so
   (`unsaved_song`). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
   line in a window that asks no questions), at the studio's next start or when the New song with AI window is next made, whichever comes first and whichever song they
   were for. That notice MUST say where to look (recent songs, a saved file, an open New song window) and in which folder the record is.
+  A request of that window that has no closing line and no answer line MUST be named in the same notice too, in the groups of
+  MG-4716, at each start, because no song will ever open for it. It MUST NOT be marked as told. While another studio window is
+  open, the request may still be running, and the notice says so. One that ended without a charge is left out.
 - **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
   never repaired, and nothing is written about it.
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.

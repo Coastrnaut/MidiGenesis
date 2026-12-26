@@ -305,6 +305,41 @@ private slots:
         QCOMPARE(waysOf(api, id), QStringList{QStringLiteral("told")});
     }
 
+    // A request of a new song and a kill before its closing line: no song will ever open for it, so each start names it.
+    void unclosedNewSongNamedAtEachStart() {
+        QTemporaryDir d;
+        Notices box;
+        const QString api = d.filePath("claude-api");
+        const std::string project = "ws_new_song_in_memory";
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_CORE_TESTS_EXE), {QStringLiteral("api_verb_route_check"), QStringLiteral("hold_open_new"), api, QString::fromStdString(project)});
+        QVERIFY(child.waitForStarted(30000));
+        QByteArray said;
+        const bool holding = QTest::qWaitFor([&] { said += child.readAll(); return said.contains("holding"); }, 60000);
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        QVERIFY2(holding, said.constData());
+        const QByteArray before = recordOf(api, project);
+        for (int i = 1; i <= 2; ++i) {
+            auto o = options(d, false, QStringLiteral("studio2"));
+            o.journalPath = d.filePath(QStringLiteral("recovery-%1.mgj").arg(i));
+            auto w = MainWindow::launch(o, false);
+            QTRY_COMPARE_WITH_TIMEOUT(int(box.shown.size()), i, 10000);
+            QCOMPARE(box.shown.back().first, QStringLiteral("Claude API requests whose record wasn't closed"));
+            QVERIFY2(box.shown.back().second.startsWith(QStringLiteral("These requests were made in the New song with AI window for a song that had no folder then, and their record was not closed.")),
+                     qPrintable(box.shown.back().second));
+        }
+        QCOMPARE(recordOf(api, project), before);  // nothing is marked as told
+        {
+            MainWindow w(options(d, false, QStringLiteral("studio3")));  // a window that asks no questions
+            w.showNewSongAnswersNotKept();
+            QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("1 Claude API request(s) for a new song have no closing line in their record; see your Claude account.")),
+                     qPrintable(w.statusBar()->currentMessage()));
+        }
+        QCOMPARE(int(box.shown.size()), 2);
+    }
+
     // The panel is closed, or goes away, while the paid request runs: what had arrived is on the record and is not called kept.
     void closedDuringTheRequest() {
         for (const bool asked : {true, false}) {
