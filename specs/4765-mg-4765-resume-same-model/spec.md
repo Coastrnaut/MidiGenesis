@@ -1,0 +1,139 @@
+# Feature Specification: A resumed AI run asks before it goes on with another model
+
+**Feature Branch**: `feat/mg-4765-resume-same-model`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4765: "A resumed tool loop never goes on with another model silently", with ruling 285 (reversible): a resumed run
+uses the model it started with; if that is not available or the person chose another, both are named and the person is asked before
+a send; the model is in the run's record.
+
+## What is wrong today
+
+An AI run of the Session tab that stopped half way can be continued with **Resume interrupted run**. The record that the song keeps
+for this names the plan, the roles and the limits, but not the model. So the run goes on with whatever model is chosen at that
+moment, and nothing says so: a song can be half one model's work and half another's, at another price, without the person knowing.
+For a model on this computer the session doesn't even know its name and stores "unreported".
+
+## User Scenarios & Testing
+
+### User Story 1 - Another model is chosen now (Priority: P1)
+
+The person started a run with one model, the studio closed, and another model is chosen in the Models panel now. Resume names both
+models and asks before anything is sent.
+
+**Why this priority**: it is the fault itself; it can cost money at a price the person didn't expect.
+
+**Independent Test**: interrupt a run with model A, choose model B, press Resume: a question names A and B, and no request was sent.
+
+**Acceptance Scenarios**:
+
+1. **Given** an interrupted run that started with model A and model B chosen now, **When** the person presses Resume, **Then** a
+   question names A and B, and nothing has been sent or changed in the song yet.
+2. **Given** that question, **When** the person answers No (or presses Enter or Escape, or closes it), **Then** nothing is sent, the
+   run can still be resumed, its record is unchanged, and the text says how to go on with A.
+3. **Given** that question, **When** the person answers Yes, **Then** the run goes on with B, no request that was already answered
+   is sent again, and the run's record names B as its model and A as the earlier one.
+4. **Given** a run that went on with B and was interrupted again, **When** B is still chosen, **Then** Resume asks nothing about the
+   model; **When** A is chosen again, **Then** it asks, because the run's model is B now.
+
+---
+
+### User Story 2 - The same model goes on without a question (Priority: P1)
+
+The person resumes with the model the run started with. Nothing new is asked.
+
+**Why this priority**: the ordinary case must stay as it is.
+
+**Independent Test**: interrupt a run with model A, press Resume with A chosen: no question, the run goes on.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run started with A from the Session tab, by Claude or by a model on this computer, **When** it is resumed with A,
+   **Then** there is no question about the model.
+2. **Given** a run started by the AI song flow, **When** it is resumed from the Session tab with the same model, **Then** there is no
+   question about the model, because the flow's model is in the record.
+3. **Given** any AI run with a record, **When** the record is read, **Then** it names the model and whether it was Claude or a model
+   on this computer. A model on this computer is no longer called "unreported".
+
+---
+
+### User Story 3 - The model is not there, or the record is older (Priority: P2)
+
+No AI is available when the person presses Resume, or the run was recorded by a version that didn't note the model.
+
+**Why this priority**: both are rarer, and both would otherwise go on without the person knowing.
+
+**Independent Test**: resume with no AI available: refused, with the model's name in the text. Resume an older record: asked once.
+
+**Acceptance Scenarios**:
+
+1. **Given** an interrupted run that started with A and no AI that can be used now, **When** the person presses Resume, **Then** the
+   run is not resumed, nothing is sent or made offline in its place, the text names A and the reason, and the run stays resumable.
+2. **Given** a record without a model, **When** the person presses Resume with B chosen, **Then** a question says that the record
+   doesn't name the model of the start and that B would go on; Yes and No work as in User Story 1.
+3. **Given** a run without AI (made offline), **When** it is resumed, **Then** nothing about a model is asked.
+
+### Edge Cases
+
+- **The same model name from the other kind of provider** (Claude, a model on this computer): another model; it is asked.
+- **A turn whose answer was lost**: the question about the model comes first, then the known question about that turn; so a repeat
+  can't go to another model unseen.
+- **Consent**: a Yes here is no consent to contact a service. The known consent question still comes when the model needs it; when
+  the person refuses it, nothing is sent, as today.
+- **The person says Yes and the run then stays offline** (consent refused): the record keeps A as its model, since B did nothing.
+- **A window that can't ask** (no question can be shown): the run is not resumed; the text names both models.
+- **The model name changes only in spaces around it**: the same model.
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001**: The record of a run that uses AI MUST name the model and the kind of provider it started with, before the first
+  request is sent. This holds for runs of the Session tab and of the AI song flow.
+- **FR-002**: Resume MUST compare the model that would be used now with the run's model. When both the name and the kind are equal,
+  nothing about the model is asked.
+- **FR-003**: When they differ, Resume MUST name both and ask, before a request is sent, before the person decides about a lost
+  answer, and before anything in the song changes.
+- **FR-004**: No MUST be the default answer and the answer of Enter, Escape and closing. After No nothing is sent, the record and the
+  song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
+- **FR-005**: After Yes the run MUST go on with the model that was named. Requests that were answered before MUST NOT be sent again.
+- **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in order, each once in a row.
+- **FR-007**: When no AI can be used at Resume, a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
+  run's model and the reason. The run stays resumable.
+- **FR-008**: A record that names no model MUST lead to the question of FR-003, with "not recorded" in the place of the first name.
+- **FR-009**: A model on this computer MUST be known to the session by the name in the Models panel, not as "unreported".
+- **FR-010**: The question and the comparison MUST send nothing, contact nothing and grant no consent.
+- **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.
+
+### Key Entities
+
+- **Run record**: what the song keeps so that an interrupted run can be resumed. New: the run's model, its kind of provider, and the
+  earlier models of the same run.
+
+## Success Criteria
+
+### Measurable Outcomes
+
+- **SC-001**: In every case of another, unknown or missing model, 0 requests are sent before the person has answered.
+- **SC-002**: With the same model, 0 questions about the model are asked, for all three ways a run can start (Claude, a model on this
+  computer, the AI song flow).
+- **SC-003**: After Yes, 0 requests that had an answer are sent again.
+- **SC-004**: After any resumed run, the record names every model that worked on it.
+
+## Assumptions
+
+- The person changes the model in the Models panel. The question offers no way to switch back by itself, because that would change
+  the person's settings for everything else.
+- Two models with the same name and kind at two addresses on this network count as the same; the Models panel already asks when the
+  address changes.
+- "Go on" after the person's decision on a change is the same run in the same window with the same connection, and asks nothing.
+- The names of the models of single changes (approval, version history) already exist and are not changed.
+- It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.
+
+## Outside this feature
+
+- Offering the run's model by itself or switching the Models panel to it.
+- The AI song flow's own plan requests, AI verbs and batches.
