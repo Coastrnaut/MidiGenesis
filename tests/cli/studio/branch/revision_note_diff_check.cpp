@@ -7,11 +7,16 @@
 // entry (fields [velocity]) and every bar stays 1.0; without --notes the result has exactly the earlier keys and its dump
 // equals a dump of those keys taken from the --notes result. Planted (in the test only, fed to the verdict):
 // whole-bar-listing (every note of bar 3) and extra-note (one unchanged note added): both rejected.
+// main->e moves one note of bar 4 later inside its bar: one entry of kind "moved" (fields [start]), never a removal plus an
+// addition, and only bar 4 is below 1.0. Read only: the head and the version list of every branch are the same after all
+// runs. One comparison: branch m gets a second change just before the k-th store read of the command, for every k; the
+// counts, the note list and the bars always describe the same version of m.
 // Offline: no provider, no network, read only. Prints "revision_note_diff_check: OK".
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -65,7 +70,7 @@ mg::Composition baseSong() {
 }
 
 // Note index i is bar i/2 + 1 (two notes per bar).
-mg::StableId g_pitchNote = 0, g_addedNote = 0, g_removedNote = 0, g_velocityNote = 0, g_bar3Other = 0, g_unchanged = 0;
+mg::StableId g_pitchNote = 0, g_addedNote = 0, g_removedNote = 0, g_velocityNote = 0, g_bar3Other = 0, g_unchanged = 0, g_movedNote = 0;
 
 mg::Composition songB() {
     mg::Composition c = baseSong();
@@ -96,6 +101,20 @@ mg::Composition songD() {
     mg::Composition c = baseSong();
     c.tracks[0].notes[2].velocity = 70;  // bar 2
     g_velocityNote = c.tracks[0].notes[2].id;
+    return c;
+}
+
+mg::Composition songE() {
+    mg::Composition c = baseSong();
+    g_movedNote = c.tracks[0].notes[6].id;  // bar 4 beat 1
+    c.tracks[0].notes[6].start += 240;
+    c.tracks[0].sortEvents();
+    return c;
+}
+
+mg::Composition songM2() {  // songB (bar 3) with a second pitch change in bar 6
+    mg::Composition c = songB();
+    c.tracks[0].notes[10].pitch += 1;
     return c;
 }
 
@@ -133,7 +152,7 @@ std::shared_ptr<MemoryWorkspaceStore> build() {
     auto svc = WorkspaceService::create(*store, "MG-1789 song", ids, clock);
     if (!svc.ok()) return nullptr;
     if (!commitScore(svc.value(), "main", baseSong())) return nullptr;
-    const std::vector<std::pair<std::string, mg::Composition>> branches = {{"b", songB()}, {"c", songC()}, {"d", songD()}};
+    const std::vector<std::pair<std::string, mg::Composition>> branches = {{"b", songB()}, {"c", songC()}, {"d", songD()}, {"e", songE()}, {"m", songB()}};
     for (const auto& [name, score] : branches) {
         if (!svc->createBranch(name, BranchKind::Draft, "main", Actor::user()).ok()) return nullptr;
         if (!commitScore(svc.value(), name, score)) return nullptr;
@@ -143,13 +162,51 @@ std::shared_ptr<MemoryWorkspaceStore> build() {
 
 std::shared_ptr<MemoryWorkspaceStore> g_store;
 
-st::Host testHost() {
+// Calls `before` just before the k-th read of the store.
+class MovingStore final : public WorkspaceStore {
+public:
+    MovingStore(std::shared_ptr<MemoryWorkspaceStore> inner, int k, std::function<void()> before)
+        : inner_(std::move(inner)), k_(k), before_(std::move(before)) {}
+    mg::Result<std::unique_ptr<StoreReader>> read() override {
+        if (++reads == k_) before_();
+        return inner_->read();
+    }
+    mg::Result<std::unique_ptr<StoreTransaction>> write() override { return inner_->write(); }
+    bool readOnly() const override { return inner_->readOnly(); }
+    int reads = 0;
+
+private:
+    std::shared_ptr<MemoryWorkspaceStore> inner_;
+    int k_;
+    std::function<void()> before_;
+};
+
+// Every branch with its head and its versions, newest first.
+std::string versionsOf(MemoryWorkspaceStore& store) {
+    auto svc = WorkspaceService::open(store);
+    if (!svc.ok()) return {};
+    auto branches = svc->branches();
+    if (!branches.ok()) return {};
+    std::string out;
+    for (const auto& b : branches.value()) {
+        out += b.name + " head " + (b.head ? b.head->str() : std::string("-")) + ":";
+        auto h = svc->history(b.id.str(), 100);
+        if (!h.ok()) return {};
+        for (const auto& r : h.value()) out += " " + r.record.id.str();
+        out += "\n";
+    }
+    return out;
+}
+
+st::Host testHost(std::shared_ptr<WorkspaceStore> over = nullptr) {
     st::Host h;
     h.program = "revision_note_diff_check";
-    h.openProject = [](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
+    h.openProject = [over](const std::string& dir, bool, bool dryRun) -> mg::Result<st::ProjectAccess> {
         if (dir != "song") return mg::Error{"ws.cli.not_found", "no such test project"};
         st::ProjectAccess a;
-        a.store = dryRun ? build() : g_store;
+        if (over) a.store = over;
+        else if (dryRun) a.store = build();
+        else a.store = g_store;
         return a;
     };
     return h;
@@ -161,14 +218,14 @@ struct RunOut {
     std::string out, err;
 };
 
-RunOut studio(const std::string& to, bool notes) {
+RunOut studio(const std::string& to, bool notes, std::shared_ptr<WorkspaceStore> over = nullptr) {
     std::vector<std::string> args = {"studio", "branch", "diff", "--from", "main", "--to", to};
     if (notes) args.push_back("--notes");
     args.insert(args.end(), {"--project", "song", "--json"});
     std::ostringstream out, err;
     std::istringstream in;
     RunOut r;
-    r.code = st::run(args, testHost(), out, err, in);
+    r.code = st::run(args, testHost(std::move(over)), out, err, in);
     r.out = out.str();
     r.err = err.str();
     if (auto j = Json::parse(r.out); j.ok()) r.env = j.value();
@@ -211,6 +268,8 @@ MG_TEST_MAIN(revision_note_diff_check) {
     EXPECT(g_store != nullptr, "fixture built");
     if (!g_store) return 1;
     bool ok = false;
+    const std::string versionsBefore = versionsOf(*g_store);
+    EXPECT(!versionsBefore.empty(), "the fixture's versions are listed");
 
     // US1 + US2: one pitch change in bar 3.
     auto b = studio("b", true);
@@ -261,6 +320,20 @@ MG_TEST_MAIN(revision_note_diff_check) {
                "fields [velocity]" + why(d));
     EXPECT(barsBelowOne(rd, 8, ok).empty() && ok, "velocity change: every bar 1.0" + why(d));
 
+    // A note whose start changed is one move, not a removal plus an addition.
+    auto e = studio("e", true);
+    const Json& re = e.env["result"];
+    EXPECT(e.code == 0 && exactList(listedIds(re), {g_movedNote}), "a moved note is listed once" + why(e));
+    if (re["notes"].asArray().size() == 1) {
+        const Json& n = re["notes"].asArray()[0];
+        EXPECT(n["kind"].asString() == "moved" && n["fields"].asArray().size() == 1 && n["fields"].asArray()[0].asString() == "start",
+               "kind moved, fields [start]" + why(e));
+        EXPECT(n["bar"].asInt() == 4 && n["after"]["start"].asInt() == n["before"]["start"].asInt() + 240, "both places of the moved note" + why(e));
+    }
+    EXPECT(re["counts"]["notes_moved"].asInt() == 1 && re["counts"]["notes_added"].asInt() == 0 && re["counts"]["notes_removed"].asInt() == 0,
+           "counts: one move, nothing added or removed" + why(e));
+    EXPECT(barsBelowOne(re, 8, ok) == std::set<int>{4} && ok, "only bar 4 below 1.0" + why(e));
+
     // Without --notes: exactly the earlier keys, and the same values as the --notes result holds for them.
     auto plain = studio("b", false);
     EXPECT(plain.code == 0, "diff without --notes runs" + why(plain));
@@ -275,6 +348,35 @@ MG_TEST_MAIN(revision_note_diff_check) {
     // Unknown revision: refused as today.
     auto unknown = studio("no-such-branch", true);
     EXPECT(unknown.code != 0 && (unknown.out + unknown.err).find("ws.diff.unknown") != std::string::npos, "unknown revision refused" + why(unknown));
+
+    // Read only: no run above changed a head or added a version.
+    EXPECT(versionsOf(*g_store) == versionsBefore, "every branch keeps its head and its versions");
+
+    // One comparison: m moves on (a second change, bar 6) just before the k-th store read. The first version of m gives 1
+    // changed note in bar 3, the second 2 in bars 3 and 6; a mix of the two is a comparison that never existed.
+    int allReads = 0;
+    std::set<std::size_t> seen;
+    for (int k = 1; k == 1 || k <= allReads; ++k) {
+        auto song = build();
+        EXPECT(song != nullptr, "fixture for the moving branch");
+        if (!song) break;
+        bool moved = false;
+        auto store = std::make_shared<MovingStore>(song, k, [song, &moved] {
+            auto svc = WorkspaceService::open(*song);
+            moved = svc.ok() && commitScore(svc.value(), "m", songM2());
+        });
+        auto m = studio("m", true, store);
+        allReads = std::max(allReads, store->reads);
+        const Json& rm = m.env["result"];
+        const std::size_t changed = rm["notes"].asArray().size();
+        const std::set<int> below = barsBelowOne(rm, 8, ok);
+        const std::string at = "moved before read " + std::to_string(k);
+        EXPECT(m.code == 0 && moved && ok, at + ": the command runs" + why(m));
+        EXPECT(rm["counts"]["notes_modified"].asInt() == static_cast<std::int64_t>(changed), at + ": counts and note list agree" + why(m));
+        EXPECT(below == (changed == 2 ? std::set<int>{3, 6} : std::set<int>{3}), at + ": the bars are those of the same comparison" + why(m));
+        seen.insert(changed);
+    }
+    EXPECT(seen == (std::set<std::size_t>{1, 2}), "both versions of m were compared at least once");
 
     // Clarification 2026-12-23 (reader aa4d): --from is the older side; bars are counted on the --to time map, and when the
     // --from song is longer its extra bars are listed too, counted on its own time map and compared against no notes.
