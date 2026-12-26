@@ -27,7 +27,7 @@ which asks that function first and never creates, and create, which only New Son
 
 **Constraints**: nothing is written into the folder; a finished song is never refused
 
-**Scale/Scope**: 10 source and header files, 1 guide, 3 new test files, 3 changed ones
+**Scale/Scope**: 13 source and header files, 1 guide, 3 new test files, 3 changed ones
 
 ## Constitution Check
 
