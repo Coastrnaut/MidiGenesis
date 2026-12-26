@@ -3645,7 +3645,9 @@ void MainWindow::holdBatchesAtSessionEnd() {
         if (auto settings = shell_ && !kept.empty() ? shell_->userSettings() : nullptr)
             for (const auto& [folder, runPage] : kept) forgetHeldBatch(*settings, folder, runPage);
     };
+    delete sessionEndWatch_.data();  // the minute of an earlier log-off that was called off doesn't end this one
     auto* back = new PersonIsBack(this, calledOff);
+    sessionEndWatch_ = back;
     qApp->installEventFilter(back);
     QTimer::singleShot(60000, back, [calledOff, back] {
         calledOff();

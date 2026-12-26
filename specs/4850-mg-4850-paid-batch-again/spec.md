@@ -210,7 +210,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing. A studio that waits for a batch in
   order to close MUST stay open, and say so, when the person lets a batch go on. A Stop button MUST stay available while its request
   couldn't be written.
-- **FR-010**: Messages of the window MUST name its own buttons for going on, not commands.
+- **FR-010**: Messages of the window MUST name its own buttons for going on, not commands. Only where the studio has no way (a held song of a batch
+  whose folder has no description of the AI) may they name the command.
 - **FR-011**: A batch that another program is making MUST be shown without a way to send.
 - **FR-012**: A changed song or plan MUST be refused as today.
 - **FR-013**: When the number of songs left can't be read, the question MUST say so with the reason, and the status bar MUST NOT show a number.
