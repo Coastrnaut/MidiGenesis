@@ -29,7 +29,12 @@ Autonomous run: each question is answered with the recommended option (reversibl
   program may be asked about its version and options: each question has at most 10 s to start and 20 s to answer, and there are at most
   four, only when Claude Code was replaced since the last look.
 - Q: The answer arrives before the person has answered the studio's closing question with "Stop the request and close"; does the studio close? → A: No. It stays open and says that an answer isn't saved.
-- Q: Does a Stop before the start count as a call in the records? → A: No. Nothing is counted, and no call number is given.
+- Q: Does a Stop before the call is counted leave a call in the records? → A: No. Nothing is counted, and no call number is given.
+
+### Session 2026-12-26
+
+- Q: What does a Stop do after the call was counted, while Claude Code is still starting? → A: Claude Code is ended and never given the text. The call stays counted, since the count is
+  saved before the start so that a crash can't hide a call.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -47,10 +52,12 @@ A person who presses Escape or the close button during a send learns how to stop
    window says "Claude Code is still working. Press Stop to stop it."
 2. **Given** that the person pressed both, **When** the answer comes, **Then** the send has run once and its answer is handed on.
 3. **Given** a running send, **When** the person presses Stop, **Then** the send ends and the window closes by itself.
-4. **Given** a send that hasn't started Claude Code yet, **When** the person presses Stop, **Then** nothing is started and no call is counted.
+4. **Given** a send whose call isn't counted yet, **When** the person presses Stop, **Then** nothing is started and no call is counted.
 5. **Given** a send that was stopped, **When** the person sends again, **Then** the earlier Stop has no effect on it.
 6. **Given** a prepared request, **When** the window opens and asks for consent, **Then** the consent text and the text shown before Send
    read as they did before this feature (FR-009).
+7. **Given** a counted call and a Claude Code that is still starting, **When** the person presses Stop, **Then** it is ended without the
+   text, and the call is named with its number.
 
 ---
 
@@ -97,8 +104,8 @@ A person who presses Escape or the close button during a send learns how to stop
 
 - **FR-001**: While a send runs, Escape and the close button MUST leave the window and the send as they are, and MUST show the sentence of US1.1.
 - **FR-002**: Only Stop, the studio's closing question, the network mode and the end of the window from outside may end a running send.
-- **FR-003**: A Stop pressed at any time after Send MUST hold: before Claude Code has started, nothing is started and no call is
-  counted; afterwards the call is stopped.
+- **FR-003**: A Stop pressed at any time after Send MUST hold: before the call is counted, nothing is started and no call is counted; after
+  that the call counts and is stopped, and when Claude Code has not been given the text yet, it MUST NOT be given it.
 - **FR-004**: A Stop MUST NOT affect a later send.
 - **FR-005**: The send MUST NOT depend on the window: the end of the window during a send MUST NOT end the program.
 - **FR-006**: The outcome of a send that had begun MUST reach the caller however the window ended, and MUST NOT be reported as unsent.
@@ -110,14 +117,15 @@ A person who presses Escape or the close button during a send learns how to stop
 
 ### Key Entities
 
-- **Send**: from the press of Send to the outcome. It is a call, with a number, from the moment Claude Code starts.
+- **Send**: from the press of Send to the outcome. It is a call, with a number, from the moment it is counted, right before
+  Claude Code starts.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: Escape and the close button end 0 sends.
-- **SC-002**: A Stop before the start leads to 0 starts and 0 counted calls.
+- **SC-002**: A Stop before the call is counted leads to 0 starts and 0 counted calls; one before the text is handed over leads to 0 texts sent.
 - **SC-003**: In 100 % of the ways a window can end during a send, a started call is reported with its number.
 - **SC-004**: Each acceptance point has a planted fault that turns its named test red.
 
@@ -127,7 +135,7 @@ A person who presses Escape or the close button during a send learns how to stop
   request and close" in the closing question of the studio to end a send; Enter and Escape there keep it running.
 - New words, as defaults for the owner: "Claude Code is still working. Press Stop to stop it."; "Stopping the request. Nothing is sent
   again."; "you stopped it before Claude Code started; nothing was sent" (the words of MG-4805); "The send was stopped before Claude
-  Code started, so nothing was sent."
+  Code started, so this request was not sent."
 - The rule for a Stop before the start is the one of MG-4805, with the same code and words, so that both branches hold one rule.
 - The studio that waits for a destroyed window's send waits as long as ending Claude Code takes: its process is ended at once, within
   5 s. The questions to the program about its version and options have the limits named in the Clarifications.

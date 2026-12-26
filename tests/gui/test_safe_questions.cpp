@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QAction>
 #include <QCheckBox>
+#include <QDialog>
 #include <QDialogButtonBox>
 #include <QDirIterator>
 #include <QFile>
@@ -23,6 +24,7 @@
 #include <QStatusBar>
 #include <QTimer>
 #include <QTreeWidget>
+#include <QVBoxLayout>
 #include <QtTest>
 
 #include <atomic>
@@ -594,7 +596,7 @@ const Dialog kDialogs[] = {
     {"ResumeChoiceDialog", "resumeChoice"},
     {"SettingsWindow", "test_settings_window::enterPressesNoButton"},
     {"StartScreenDialog", "source only: opens the page or window that connects an AI; sends nothing"},
-    {"StorageDialog", "removeCandidates"},
+    {"StorageDialog", "enterInTheStorageWindow"},
     {"TakeReviewDialog", "source only: Keep is preset"},
     {"TranscriptControlsDialog", "source only: Apply stores the box that the person ticked; each deletion asks first"},
     {"gui/approval_inbox_panel.cpp", "source only: Save keeps an edit beside the original"},
@@ -608,6 +610,19 @@ QStringList dialogsIn(const QString& file, const QString& text) {
     QStringList out;
     for (auto it = own.globalMatch(text); it.hasNext();) out << it.next().captured(1);
     for (auto it = plain.globalMatch(text); it.hasNext(); (void)it.next()) out << file;
+    return out;
+}
+
+// The buttons of one source file that Enter in a field may press: a preset one, or one that isn't taken out of Qt's choice.
+QStringList pressedByEnter(const QString& text) {
+    static const QRegularExpression made(QStringLiteral("(\\w+) = [^;\\n]*new QPushButton\\("));
+    static const QRegularExpression preset(QStringLiteral("(\\w+)->setDefault\\(true\\)|new QDialogButtonBox"));
+    QStringList out;
+    for (auto it = made.globalMatch(text); it.hasNext();) {
+        const QString name = it.next().captured(1);
+        if (!text.contains(name + QStringLiteral("->setAutoDefault(false);"))) out << name;
+    }
+    for (auto it = preset.globalMatch(text); it.hasNext();) out << it.next().captured(0);
     return out;
 }
 
@@ -655,8 +670,11 @@ private slots:
     void removeCandidates();
     void eraseRequest();
     void removeKey();
+    void enterInTheStorageWindow();
+    void enterInTheKeysWindow();
     void closeDuringRun();
     void answerThatWouldBeLost();
+    void discardTheAnswer();
     void deleteTheReply();
     void sendAgain();
     void consentOfARole();
@@ -1441,6 +1459,72 @@ void TestSafeQuestions::removeKey() {
     }
 }
 
+// MG-5007: Enter in a field of the storage window, or on its list, asks for no removal, also while one is previewed.
+void TestSafeQuestions::enterInTheStorageWindow() {
+    QTemporaryDir d;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(d.filePath("ws")).ok());
+    doc.setComposition(mgtest::modeSong(), "seed");
+    auto& svc = *doc.workspaceService();
+    const auto head = svc.snapshot("main").value();
+    Composition c = head.envelope.score;
+    c.tracks[0].notes[1].pitch += 7;
+    const auto saved = ws::saveCandidate(svc, head, "candidate/bass", ws::envelopeFromScore(c).value(), "bass", "idea", "", std::nullopt);
+    QVERIFY(saved.ok());
+    const std::string revision = saved.value().revision.str();
+    StorageDialog dlg(&doc);
+    dlg.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+    auto* remove = dlg.findChild<QPushButton*>(QStringLiteral("storageRemove"));
+    QVERIFY(remove);
+    int pressed = 0;
+    connect(remove, &QPushButton::clicked, &dlg, [&pressed] { ++pressed; });
+    Person person(Answer::Escape, QStringLiteral("Remove"));  // answers a question that must not come
+    const QList<QWidget*> all = fieldsOf(dlg);
+    QVERIFY(all.size() > 3);
+    for (QWidget* w : all)
+        for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) {
+            dlg.setChecked(QString::fromStdString(revision), true);  // Enter in a field applies the budget, which ends the preview
+            QVERIFY2(dlg.preview() && remove->isEnabled(), qPrintable(dlg.statusText()));
+            w->setFocus(Qt::TabFocusReason);
+            QTest::keyClick(w, key);
+        }
+    QCOMPARE(pressed, 0);
+    QCOMPARE(person.asked, 0);
+    QVERIFY(svc.snapshotAt(revision).ok());
+}
+
+// MG-5007: the keys list in a window of its own, as the provider page opens it, over a stand-in for the key store. Enter in a field
+// or in the table asks for no removal and adds no key.
+void TestSafeQuestions::enterInTheKeysWindow() {
+    QTemporaryDir d;
+    const QString file = d.filePath("keyring-ledger.json");
+    auto vault = std::make_shared<FakeVault>();
+    ai::KeyRingLedger ledger;
+    QVERIFY(vault->put("k1", "sk-ant-FAKE-safe-questions-000000000001").ok());
+    QVERIFY(ai::addKey(ledger, "k1", 2'000).ok());
+    QVERIFY(ai::saveKeyRingLedger(file.toStdString(), ledger).ok());
+    QDialog dlg;
+    auto* lay = new QVBoxLayout(&dlg);
+    auto* panel = new KeysPanel(vault, file, [] { return QStringLiteral("sk-ant-FAKE-safe-questions-000000000002"); }, &dlg);
+    lay->addWidget(panel);
+    dlg.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+    Person person(Answer::Escape, QStringLiteral("stored secret"));
+    const QList<QWidget*> all = fieldsOf(dlg);
+    QVERIFY(all.size() > 1);
+    for (QWidget* w : all)
+        for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) {
+            panel->table()->selectRow(0);
+            w->setFocus(Qt::TabFocusReason);
+            QTest::keyClick(w, key);
+        }
+    QCOMPARE(person.asked, 0);
+    QVERIFY2(person.others.isEmpty(), qPrintable(person.others.join(QStringLiteral(" | "))));
+    QCOMPARE(vault->keys.size(), std::size_t(1));
+    QVERIFY(vault->has("k1"));
+}
+
 // Three songs, one at a time; the window is closed while the first is being sent.
 void TestSafeQuestions::closeDuringRun() {
     FactoryWindow f;
@@ -1481,6 +1565,28 @@ void TestSafeQuestions::answerThatWouldBeLost() {
         QVERIFY2(box.hasAnswer(), nameOf(a));
         QCOMPARE(readText(fs::path(d.path().toStdWString()) / "answer.txt"), a == Answer::Yes ? std::string("the paid answer") : std::string());
     }
+}
+
+// The third answer of the same question: "Discard the answer" lets it go and writes no file.
+void TestSafeQuestions::discardTheAnswer() {
+    QTemporaryDir d;
+    AiAnswerBox box;
+    box.setAnswer({"the paid answer", "call-1", true, QString()});
+    box.setSavePathRunner([&d](const QString&) { return d.filePath("answer.txt"); });
+    int pressed = 0;
+    QTimer person;
+    connect(&person, &QTimer::timeout, &person, [&] {
+        auto* asks = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!asks) return;
+        for (auto* b : asks->buttons())
+            if (asks->buttonRole(b) == QMessageBox::DestructiveRole && !pressed++) return b->click();
+        asks->reject();
+    });
+    person.start(20);
+    QVERIFY(box.mayDrop(AiAnswerBox::Leave::Close));
+    person.stop();
+    QCOMPARE(pressed, 1);
+    QVERIFY(!QFile::exists(d.filePath("answer.txt")));
 }
 
 void TestSafeQuestions::deleteTheReply() {
@@ -1843,17 +1949,25 @@ void TestSafeQuestions::enterInTheSendWindow() {
 
 void TestSafeQuestions::everyDialogHasARow() {
     const QDir src(QStringLiteral(MG_SRC_DIR));
-    QStringList listed, inSource;
+    QStringList listed, inSource, unpreset;
     for (const Dialog& w : kDialogs) {
         listed << QLatin1String(w.name);
         const QString by = QLatin1String(w.proof);
         QVERIFY2(by.startsWith(QStringLiteral("source only: ")) || named(by), w.proof);
+        if (by.contains(QStringLiteral("no button is preset"))) unpreset << QLatin1String(w.name);
     }
     for (QDirIterator it(src.path(), {QStringLiteral("*.cpp"), QStringLiteral("*.h")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
         QFile f(it.next());
         QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
-        inSource << dialogsIn(src.relativeFilePath(f.fileName()), QString::fromUtf8(f.readAll()));
+        const QString text = QString::fromUtf8(f.readAll());
+        inSource << dialogsIn(src.relativeFilePath(f.fileName()), text);
+        for (const QString& name : QStringList(unpreset))  // MG-5007: such a row is compared with the file that builds the window
+            if (text.contains(name + QStringLiteral("::") + name + QLatin1Char('('))) {
+                unpreset.removeOne(name);
+                QVERIFY2(pressedByEnter(text).isEmpty(), qPrintable(name + QStringLiteral(": ") + pressedByEnter(text).join(QStringLiteral(", "))));
+            }
     }
+    QVERIFY2(unpreset.isEmpty(), qPrintable(unpreset.join(QStringLiteral(", "))));
     listed.sort();
     inSource.removeDuplicates();
     inSource.sort();

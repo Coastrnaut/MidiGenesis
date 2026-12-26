@@ -496,7 +496,7 @@ private slots:
         const auto line = mg::Json::parse(outcomes.readAll().trimmed().toStdString());
         QVERIFY(line.ok());
         QCOMPARE(line.value()["call_number"].asInt(), std::int64_t{1});
-        QVERIFY2(r.callNote.find("Call 1 had been sent to Claude Code and counts as a call.") == 0, r.callNote.c_str());
+        QVERIFY2(r.callNote.find("Call 1 was started with Claude Code and counts as a call.") == 0, r.callNote.c_str());
         QCOMPARE(route->programStarts(), 1);
         QCOMPARE(startsIn(tmp).size(), person.before + 1);  // nothing was sent again
         QVERIFY(!route->sending());
@@ -542,7 +542,7 @@ private slots:
         QVERIFY(sent && stopped);
         QVERIFY(r.cancelled && !r.ok);
         QVERIFY2(r.callRecordId.empty(), r.callRecordId.c_str());
-        QCOMPARE(r.callNote, std::string("The send was stopped before Claude Code started, so nothing was sent."));
+        QCOMPARE(r.callNote, std::string("The send was stopped before Claude Code started, so this request was not sent."));
         QCOMPARE(startsIn(tmp).size(), before);
         QCOMPARE(route->programStarts(), 0);
         auto next = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
@@ -626,7 +626,7 @@ private slots:
         });
         const VerbSendResult r = transport.send(askRequest());
         QVERIFY(r.cancelled && r.callRecordId.empty());
-        QCOMPARE(r.callNote, std::string("The window was closed before Send, so nothing was sent."));
+        QCOMPARE(r.callNote, std::string("The window was closed before Send, so this request was not sent."));
         QCOMPARE(startsIn(tmp).size(), 0);
     }
     // MG-4439 US3: figures that the person enters end the reading; its result never takes their place.

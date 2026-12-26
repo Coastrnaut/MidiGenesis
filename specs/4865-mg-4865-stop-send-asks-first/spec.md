@@ -52,7 +52,9 @@ A person who stopped a Claude Code send reads that it counts as a call, its numb
 
 **Acceptance Scenarios**:
 
-1. **Given** the window was closed before Send, **When** the result is shown, **Then** the message says that nothing was sent.
+1. **Given** the window was closed before Send, **When** the result is shown, **Then** the message says that this request was not sent.
+2. **Given** a Write whose answer arrived and whose chart has errors, **When** the person agrees to a repair and closes its window before
+   Send, **Then** the message says that this request was not sent, and never that nothing was sent.
 
 ---
 
@@ -71,7 +73,7 @@ A person who stopped a Claude Code send reads that it counts as a call, its numb
 
 - The guard refuses the start: nothing was started, and the refusal is shown as before.
 - A stopped call whose complete answer could not be saved: the message names the call and no file.
-- Stop before Claude Code has started: MG-4936 decides that nothing starts; the message says that nothing was sent.
+- Stop before Claude Code has started: MG-4936 decides that nothing starts; the message says that this request was not sent.
 
 ## Requirements *(mandatory)*
 
@@ -99,8 +101,8 @@ A person who stopped a Claude Code send reads that it counts as a call, its numb
 ## Assumptions
 
 - MG-4936 owns the window, the Stop button, a Stop before the start, and the end of the studio during a send.
-- New words, as defaults for the owner: "Call %1 was stopped. It counts as a call and is not sent again."; "Call %1 had been sent to
-  Claude Code and counts as a call."; "What Claude Code had answered is saved in %1."; "The window was closed before Send, so nothing was
-  sent."; "The request had been sent to the Claude API (%1) and may be charged."
+- New words, as defaults for the owner: "Call %1 was stopped. It counts as a call and is not sent again."; "Call %1 was started with
+  Claude Code and counts as a call."; "What Claude Code had answered is saved in %1."; "The window was closed before Send, so this request
+  was not sent."; "The request had been sent to the Claude API (%1) and may be charged."
 - The factory's Ask window belongs to MG-4850 and MG-4852, the last look before a send to MG-4802 and MG-4805, a lost call record to
   MG-4774.

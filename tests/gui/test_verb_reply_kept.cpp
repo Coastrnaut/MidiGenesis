@@ -567,6 +567,7 @@ private slots:
     void mainWindowClosesAfterTheStop();
     void briefPartSaysWhereTheSongIs();
     void twoAnswersOfOneWrite();
+    void paidWriteWithAnUnsentRepair();
     void unusedBriefAnswerOutlivesOtherWrites();
     void briefAnswerWhoseSongIsGone_data();
     void briefAnswerWhoseSongIsGone();
@@ -1805,6 +1806,38 @@ void TestVerbReplyKept::twoAnswersOfOneWrite() {
     QVERIFY(!inAnyFile(tmp.path(), noRepair));
 }
 
+// MG-4865: a paid Write brings a chart with errors; the person agrees to a repair and closes its send window. The words about the
+// repair don't deny the Write. Planted fault: "so nothing was sent".
+void TestVerbReplyKept::paidWriteWithAnUnsentRepair() {
+    QTemporaryDir tmp;
+    Song s(false);
+    Cli code(tmp, *s.svc, "unused");
+    QVERIFY(code.ok);
+    int windows = 0;
+    auto cli = std::make_shared<CliRouteVerbTransport>(code.route, tmp.filePath("data"), [&](CliSendPreviewDialog&) -> std::optional<qt::CliSendOutcome> {
+        if (++windows > 1) return std::nullopt;  // closed before Send
+        qt::CliSendOutcome o;
+        o.started = true;
+        o.callNumber = 1;
+        o.response.ok = true;
+        o.response.text = proofFile("write_industrial_error.txt");
+        return o;
+    });
+    AiVerbPanel panel(*s.svc, "main");
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    ProofEPanel* brief = panel.proofE();
+    int repairs = 0;
+    brief->setRepairConfirm([&](const QString&) { return repairs++ == 0; });
+    panel.setTransport(cli);
+    brief->setSentence(kMetal);
+    QVERIFY(brief->localBrief() && brief->write());
+    QVERIFY(!brief->confirmSend());
+    QCOMPARE(windows, 2);
+    const QString said = brief->statusText();
+    QVERIFY2(said.contains("The window was closed before Send, so this request was not sent."), qPrintable(said));
+    QVERIFY2(!said.contains("nothing was sent", Qt::CaseInsensitive), qPrintable(said));
+}
+
 // Carried over from MG-3939's briefReplyAskedBeforeWriteOrDiscard: an AI brief that could not be used stays in the window through
 // a refused Write (brief.unresolved), an offline Write and the Discard of that offline song, none of which drops it, so none asks.
 void TestVerbReplyKept::unusedBriefAnswerOutlivesOtherWrites() {
@@ -2009,7 +2042,7 @@ void TestVerbReplyKept::stoppedAnswerFileIsNamed() {
         panel.setTransport(stopped);
         QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
         const QString said = panel.statusText();
-        QVERIFY2(said.startsWith("Cancelled. Call 7 had been sent to Claude Code and counts as a call."), qPrintable(said));
+        QVERIFY2(said.startsWith("Cancelled. Call 7 was started with Claude Code and counts as a call."), qPrintable(said));
         QCOMPARE(said.contains(shown(stream)), !whole);
         QCOMPARE(said.contains(shown(reply)), whole);
     }
@@ -2038,7 +2071,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.setTransport(stopped);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 had been sent to Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
+    QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 was started with Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());
@@ -2048,7 +2081,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     QVERIFY(panel.proofE()->prepareAiBrief() && !panel.proofE()->confirmSend());
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));
     // MG-4865: the call comes first, before "nothing is resent". Planted fault: the reason comes first.
-    QVERIFY2(panel.proofE()->statusText().startsWith("Call 1 had been sent to Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));
+    QVERIFY2(panel.proofE()->statusText().startsWith("Call 1 was started with Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));
     QCOMPARE(panel.proofE()->findChild<AiAnswerBox*>("proofEAnswerBox1")->shownText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
 }
