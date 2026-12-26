@@ -1246,6 +1246,17 @@ void answersCase() {
     // The line can't be written: an error, and the call is still named (FR-010).
     EXPECT(!recordAnswer(d, "no-such-project/deeper", half.callRecordId, kInSong).ok());
     EXPECT(openCallsOf(d, kProject).answersNotKept.size() == 2);
+    // New songs: a record that can't be read in full is counted, one of a song with a folder is not (that song says it itself).
+    const fs::path part = freshDir("answers_part");
+    EXPECT(newSongAnswersNotKept(part / "none").unreadableRecords == 0 && !fs::exists(part / "none"));
+    writeLines(part / "projects" / "folder-song" / "calls.jsonl", {openLine(1, 5), closeLine(1), "{damaged"});
+    EXPECT(newSongAnswersNotKept(part).unreadableRecords == 0);
+    writeLines(part / "projects" / "new-song" / "calls.jsonl", {openLine(1, 5, R"(,"unsaved_song":true)"), closeLine(1), "{damaged"});
+    writeLines(part / "projects" / "nothing-readable" / "calls.jsonl", {"{damaged", "{damaged too"});
+    fs::create_directories(part / "projects" / "no-file" / "calls.jsonl");
+    const OpenCallsRead partly = newSongAnswersNotKept(part);
+    EXPECT(partly.unreadableRecords == 3 && partly.answersNotKept.empty() && reopenNoticeText(partly).empty());
+    EXPECT(unreadableNewSongRecordsText(partly).rfind("3 records of Claude API requests can't be read in full", 0) == 0);
     // A closing line of an earlier version says nothing about an answer (FR-009).
     const fs::path old = freshDir("answers_old");
     writeLines(old / "projects" / key / "calls.jsonl", {openLine(1, 5), closeLine(1)});
@@ -1270,7 +1281,13 @@ void answersNoticeCase() {
     EXPECT(both.rfind("Claude API requests with no known outcome\n", 0) == 0 && both.find("claude-open-model") < both.find("These requests for this song were answered, but there is"));
     read.calls.clear();
     read.newSongs = true;
-    EXPECT(reopenNoticeText(read).find("These requests were made in the New song with AI window for a song that was not saved.") != std::string::npos);
+    read.folder = "records-here";
+    read.unreadableRecords = 1;
+    const std::string fresh = reopenNoticeText(read);
+    EXPECT(fresh.find("These requests were made in the New song with AI window for a song that had no folder then.") != std::string::npos);
+    EXPECT(fresh.find("Where to look: ") != std::string::npos && fresh.find("records-here") != std::string::npos);
+    EXPECT(fresh.find("1 record of Claude API requests can't be read in full") != std::string::npos);
+    EXPECT(alone.find("Where to look: ") == std::string::npos);
 }
 
 MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {

@@ -315,13 +315,33 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
 OpenCallsRead newSongAnswersNotKept(const fs::path& folder) {
     OpenCallsRead out;
     out.newSongs = true;
+    out.folder = folder / "projects";
     std::error_code ec;
-    for (fs::directory_iterator it(folder / "projects", ec), end; !ec && it != end; it.increment(ec)) {
-        AnswerLines answers;
-        if (const auto log = readCalls(it->path() / "calls.jsonl"); log.ok())
-            for (const auto& [line, r] : log.value().records) answers.take(r);
-        answers.addTo(out.answersNotKept, it->path().filename().string(), true);
+    if (!fs::exists(out.folder, ec)) {
+        if (ec) ++out.unreadableRecords;
+        return out;
     }
+    for (fs::directory_iterator it(out.folder, ec), end; !ec && it != end; it.increment(ec)) {
+        const fs::path file = it->path() / "calls.jsonl";
+        std::error_code fe;
+        if (!fs::exists(file, fe)) {
+            if (fe) ++out.unreadableRecords;
+            continue;
+        }
+        const auto log = fs::is_regular_file(file, fe) ? readCalls(file) : Result<CallsLog>(Error{"route.api.record_unreadable", "no file"});
+        if (!log.ok()) {
+            ++out.unreadableRecords;
+            continue;
+        }
+        AnswerLines answers;
+        for (const auto& [line, r] : log.value().records) answers.take(r);
+        answers.addTo(out.answersNotKept, it->path().filename().string(), true);
+        // A song with a folder names its own damaged lines when it opens; a new song has only this place. A record with no
+        // readable opening line may be either.
+        const bool newSong = answers.open.empty() || std::any_of(answers.open.begin(), answers.open.end(), [](const auto& o) { return o.second["unsaved_song"].asBool(false); });
+        if (newSong && (!log.value().damaged.empty() || !log.value().newer.empty())) ++out.unreadableRecords;
+    }
+    if (ec) ++out.unreadableRecords;
     return out;
 }
 
@@ -349,7 +369,7 @@ Status recordAnswer(const fs::path& folder, const std::string& project, const st
 namespace {
 // MG-4803: the group of the answers that were not kept (wording: specs/4803-mg-4803-paid-answer-kept/contracts/).
 std::string answersNotKeptText(const OpenCallsRead& read) {
-    std::string text = read.newSongs ? "These requests were made in the New song with AI window for a song that was not saved. They were answered, but there is"
+    std::string text = read.newSongs ? "These requests were made in the New song with AI window for a song that had no folder then. They were answered, but there is"
                                      : "These requests for this song were answered, but there is";
     text += " no record that the answer was kept: the studio may have stopped before that. If an AI window still shows the answer, save it there."
             " Otherwise its text is lost; an encrypted copy in the song's transcripts can't be shown by the studio. The studio did not send them again and will not send them again by itself."
@@ -361,9 +381,21 @@ std::string answersNotKeptText(const OpenCallsRead& read) {
                 (a.mock ? ", mock, never charged" : "");
     }
     if (read.answersNotKept.size() > kListed) text += "\nand " + std::to_string(read.answersNotKept.size() - kListed) + " more answers";
+    if (read.newSongs) {  // no song leads to them, so the notice says where they are
+        const auto where = read.folder.u8string();
+        text += "\n\nWhere to look: a New song with AI window that is still open; the record of these requests, without their text, in " +
+                std::string(where.begin(), where.end()) + "; and your Claude account for what they cost.";
+        if (const std::string more = unreadableNewSongRecordsText(read); !more.empty()) text += "\n\n" + more;
+    }
     return text;
 }
 }  // namespace
+
+std::string unreadableNewSongRecordsText(const OpenCallsRead& read) {
+    if (read.unreadableRecords == 0) return {};
+    return std::to_string(read.unreadableRecords) + (read.unreadableRecords == 1 ? " record" : " records") +
+           " of Claude API requests can't be read in full, so an answer for a new song that was not kept may be missing here. Check your Claude account.";
+}
 
 namespace {
 // "Line 4 of this song's record of Claude API requests " or "Lines 1, 2 and 3 of ...": the first five by number.

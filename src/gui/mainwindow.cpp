@@ -228,7 +228,10 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
     auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
-    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] { (void)p->checkRecovery(); });  // MG-1632: it sets the status
+    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = QPointer<MainWindow>(w.get())] {
+            (void)p->checkRecovery();  // MG-1632: it sets the status
+            if (p) p->showNewSongAnswersNotKept();  // MG-4803: no song leads to them, and the New song window may never open again
+        });
     return w;
 }
 
@@ -2006,7 +2009,8 @@ void MainWindow::answersTold(const ai::apiroute::OpenCallsRead& read) {
 
 void MainWindow::showNewSongAnswersNotKept() {
     const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
-    if (read.answersNotKept.empty()) return;
+    // Records that can't be read stay so: a line in the status bar each time, and a box only when an answer is named with them.
+    if (read.answersNotKept.empty()) return addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
     if (!opt_.workspaceRecoveryPrompt) return addToStatus(tr("%1 answer(s) of the Claude API for a new song were not kept.").arg(read.answersNotKept.size()));
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);

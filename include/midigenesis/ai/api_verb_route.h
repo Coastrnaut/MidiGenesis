@@ -135,7 +135,9 @@ Status recordAnswer(const std::filesystem::path& folder, const std::string& proj
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
     std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
-    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept
+    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept, which fills only these three fields and answersNotKept
+    std::size_t unreadableRecords = 0;  // records that can't be read in full and may hide a lost answer of a new song
+    std::filesystem::path folder;       // where the records are, for the notice
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
     std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
@@ -145,6 +147,8 @@ struct OpenCallsRead {
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Reads only.
 OpenCallsRead newSongAnswersNotKept(const std::filesystem::path& folder);
+// MG-4803: says how many of those records can't be read in full. Empty for none.
+std::string unreadableNewSongRecordsText(const OpenCallsRead& read);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.

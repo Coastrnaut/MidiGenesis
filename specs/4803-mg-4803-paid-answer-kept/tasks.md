@@ -24,8 +24,8 @@
 - [ ] T006 [US1] Window case `lostAnswerNamedOnce` in tests/gui/test_mg4803_paid_answer_kept.cpp: Ask through the panel, the window lost without closing the question, the song opened again: title, line, 0 sends; OK; opened again: nothing; a window without questions gives the status line and marks nothing (plants 1 and 3: no `told` line)
 - [ ] T007 [US1] The notice's group, title and "and N more answers" in `reopenNoticeText`, src/ai/api_verb_route.cpp (FR-005)
 - [ ] T008 [US1] Status line, notice and `told` lines in `MainWindow::showOpenApiCalls`, src/gui/mainwindow.cpp (FR-006)
-- [ ] T009 [US1] Window case `lostNewSongNamedInItsWindow` in tests/gui/test_mg4803_paid_answer_kept.cpp: Create in the New song with AI window, stop at the preview, next New song window names it once; the song windows do not (plant 4: no `unsaved_song`)
-- [ ] T010 [US1] `MainWindow::showNewSongAnswersNotKept` in src/gui/mainwindow.cpp, called by src/gui/studio_shell.cpp when it makes the window (FR-013)
+- [ ] T009 [US1] Window case `lostNewSongNamedInItsWindow` in tests/gui/test_mg4803_paid_answer_kept.cpp: Create in the New song with AI window, stop at the preview, next New song window names it once; the song windows do not (plant 4: no `unsaved_song`); and `lostNewSongNamedAtStart`: the real start of the studio names it once, with where to look, and says when a record can't be read (plant 9: the start says nothing; plant 10: such records aren't counted, also red in the core case)
+- [ ] T010 [US1] `MainWindow::showNewSongAnswersNotKept` in src/gui/mainwindow.cpp, called by src/gui/studio_shell.cpp when it makes the window, and by the studio's start in `MainWindow::launch` (FR-013, FR-014)
 
 ## Phase 4: User Story 2 - A kept answer is never named (P1)
 

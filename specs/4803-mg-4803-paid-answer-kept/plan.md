@@ -26,7 +26,7 @@ MG-4716 gets one more group from the same read of the record.
 
 **Project Type**: desktop app with a Qt-free core library
 
-**Performance Goals**: one appended line per answer; the New song scan reads each project's record once when that window is made
+**Performance Goals**: one appended line per answer; the New song scan reads each project's record once when that window is made and at the studio's start
 
 **Constraints**: no request, no booking, no text of an answer or a path in the record; MG-4716's notice unchanged for open calls
 
@@ -70,7 +70,7 @@ src/gui/api_verb_transport.h/.cpp         # remembers the song of each call; wri
 src/gui/ai_verb_panel.h/.cpp              # passes the box's signal to the sending transport
 src/gui/brief_editor.h/.cpp               # the same for the boxes of the brief part
 src/gui/mainwindow.h/.cpp                 # the notice, its status line, the `told` lines; the New song variant
-src/gui/studio_shell.cpp                  # calls the New song variant when it makes that window
+src/gui/studio_shell.cpp                  # calls the New song variant when it makes that window (the start calls it in mainwindow.cpp)
 tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_mg4803_paid_answer_kept.cpp
 ```
 

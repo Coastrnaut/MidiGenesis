@@ -179,7 +179,7 @@ public:
     // for MG-4666's indicator.
     // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
-    void showNewSongAnswersNotKept();  // MG-4803: the same for songs that never had a folder; for the New song with AI window
+    void showNewSongAnswersNotKept();  // MG-4803: the same for calls made while the song had no folder; at the studio's start and for the New song with AI window
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
     std::string verbApiProjectId() const;

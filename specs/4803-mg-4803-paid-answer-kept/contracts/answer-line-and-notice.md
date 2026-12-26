@@ -23,13 +23,23 @@ Group for the opened song:
 > before that. If an AI window still shows the answer, save it there. Otherwise its text is lost; an encrypted copy in the
 > song's transcripts can't be shown by the studio. The studio did not send them again and will not send them again by itself. They are listed only this once.
 
-Group in the New song with AI window: the same, but it begins
+Group for new songs, at the studio's start or in the New song with AI window: the same, but it begins
 
-> These requests were made in the New song with AI window for a song that was not saved. They were answered, but there is no
+> These requests were made in the New song with AI window for a song that had no folder then. They were answered, but there is no
 > record ...
 
 Line: `<yyyy-MM-dd HH:mm> UTC - <model> (key <label>), cost 0.0110 USD` or `, cost unknown`; a stand-in adds `, mock, never charged`.
 At most 20, then `and N more answers`.
+
+After the lines of the group for new songs:
+
+> Where to look: a New song with AI window that is still open; the record of these requests, without their text, in \<folder\>;
+> and your Claude account for what they cost.
+
+When records of new songs can't be read in full (in the notice after that, else as a status line at each start):
+
+> N record(s) of Claude API requests can't be read in full, so an answer for a new song that was not kept may be missing here.
+> Check your Claude account.
 
 Status line in a window that asks no questions: `%1 answer(s) of the Claude API for this song were not kept.`; for the New song
 window `%1 answer(s) of the Claude API for a new song were not kept.`

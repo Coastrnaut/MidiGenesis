@@ -53,6 +53,8 @@ again, the studio names the request, so that they know that they paid, what it c
 4. **Given** another song with such a request, **When** this song opens, **Then** the other song's request is not named.
 5. **Given** an answer in the New song with AI window whose song was never stored in a folder, **When** the program was killed
    and that window opens again, **Then** the notice names the request there: no song would ever open for it.
+6. **Given** the same loss and a person who never opens that window again, **When** the studio starts, **Then** the notice names
+   the request and says where to look; after OK neither the next start nor that window names it again.
 
 ---
 
@@ -107,6 +109,10 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - A stand-in's answer (never charged): recorded in the same way and named as "mock, never charged".
 - More requests than fit: at most 20 are listed, then "and N more"; OK marks all of them.
 - A damaged "kept" line: the request is named (the safe side).
+- A record of a new song that can't be read, or not in full: a loss may be hidden there, so the studio says how many such
+  records there are, at each start and when the New song window is made (a status line; in the notice when an answer is named).
+  A song with a folder says it about its own record when it opens (MG-4776).
+- A song that got its folder later: its earlier calls are named as made "for a song that had no folder then".
 
 ## Requirements *(mandatory)*
 
@@ -140,7 +146,10 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   notice stay as they are.
 - **FR-013**: The opening line of a call made for a song that is only in memory (the New song with AI window) MUST say so
   (`unsaved_song`). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
-  line in a window that asks no questions), when the New song with AI window is next made, whichever song they were for.
+  line in a window that asks no questions), at the studio's next start or when the New song with AI window is next made, whichever comes first and whichever song they
+  were for. That notice MUST say where to look (an open New song window, the folder of the record, the Claude account).
+- **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
+  never repaired, and nothing is written about it.
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 
 ### Key Entities

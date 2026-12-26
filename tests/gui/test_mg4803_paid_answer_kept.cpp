@@ -226,7 +226,7 @@ private slots:
             QVERIFY(start(w));
             QCOMPARE(int(box.shown.size()), 1);
             QCOMPARE(box.shown[0].first, QStringLiteral("Claude API answers that were not kept"));
-            QVERIFY2(box.shown[0].second.startsWith(QStringLiteral("These requests were made in the New song with AI window for a song that was not saved.")),
+            QVERIFY2(box.shown[0].second.startsWith(QStringLiteral("These requests were made in the New song with AI window for a song that had no folder then.")),
                      qPrintable(box.shown[0].second));
             QVERIFY(box.shown[0].second.contains(QStringLiteral("cost 0.0110 USD")));
         }
@@ -238,6 +238,48 @@ private slots:
         }
         clearVerbRoute("api");
         QCOMPARE(p->calls(), 1);
+    }
+
+    // US1-6: the person never opens that window again: the studio's start names it, once, and says where to look.
+    void lostNewSongNamedAtStart() {
+        QTemporaryDir d;
+        Notices box;
+        const QString api = d.filePath("claude-api");
+        const std::string project = "ws_new_song_in_memory";
+        auto r = route(paid(fixture("replies/create_valid.txt")), api);
+        QVERIFY(r->grantConsent(project).ok());
+        QVERIFY(r->send(project, "a sentence", ai::SongContent::noSong(), true).ok);  // the program stops here
+        int starts = 0;
+        const auto start = [&] {
+            auto o = options(d, false, QStringLiteral("studio2"));  // launch() itself decides that it asks
+            o.journalPath = d.filePath(QStringLiteral("recovery-%1.mgj").arg(++starts));
+            return MainWindow::launch(o, false);
+        };
+        {
+            auto w = start();
+            QTRY_COMPARE_WITH_TIMEOUT(int(box.shown.size()), 1, 10000);
+            QVERIFY(!w->studioShell()->newSongWindow());
+        }
+        QCOMPARE(box.shown[0].first, QStringLiteral("Claude API answers that were not kept"));
+        const QString body = box.shown[0].second;
+        QVERIFY2(body.startsWith(QStringLiteral("These requests were made in the New song with AI window for a song that had no folder then.")), qPrintable(body));
+        QVERIFY2(body.contains(QStringLiteral("cost 0.0110 USD")) && body.contains(QStringLiteral("Where to look: a New song with AI window that is still open;")), qPrintable(body));
+        QVERIFY2(QDir::fromNativeSeparators(body).contains(QDir::fromNativeSeparators(api) + QStringLiteral("/projects")), qPrintable(body));
+        QCOMPARE(waysOf(api, project), QStringList{QStringLiteral("told")});
+        {  // not again
+            auto w = start();
+            QTest::qWait(300);
+            QCOMPARE(int(box.shown.size()), 1);
+        }
+        {  // a record that can't be read in full is said at each start, without a box
+            QFile f(QDir(api).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey(project)))));
+            QVERIFY(f.open(QIODevice::Append) && f.write("{\"schema\": damaged\n") > 0);
+            f.close();
+            auto w = start();
+            QTRY_VERIFY2_WITH_TIMEOUT(w->statusBar()->currentMessage().contains(QStringLiteral("1 record of Claude API requests can't be read in full")),
+                                      qPrintable(w->statusBar()->currentMessage()), 10000);
+            QCOMPARE(int(box.shown.size()), 1);
+        }
     }
 
     // US2: every way to keep an answer, or to let it go, gives its line, and nothing is named.
