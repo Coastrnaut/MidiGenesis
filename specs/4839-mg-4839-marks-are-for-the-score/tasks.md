@@ -35,7 +35,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T009 Write the new version of the model reference beside the old one in `src/mgl/examples.cpp`, unused until the owner's yes (shared commit with MG-4837 and MG-4867)
+T009 moved to MG-4867 on 12-26: the new version of the model reference beside the old one, unused until the owner's yes.
 - [ ] T010 Build, and run the tests of `quickstart.md` green
 - [ ] T011 Write the generated files with the built program: coverage page, grammar files, `resources/mgl/diagnostics.json` with its digest, quality report
 - [ ] T012 Run each planted fault of the specification's table red and take it back

@@ -35,7 +35,7 @@
 
 - [x] CHK012 Is it stated which bar counts when the message and the construct point to different bars? [Clarity, Spec §FR-009]
 - [x] CHK013 Are the reasons for a missing bar and for a missing line kept apart? [Clarity, Spec §FR-003]
-- [ ] CHK014 Are all ways to check a plan listed, and the ones left out named? [Coverage, Spec §FR-001, §Assumptions]
+- [x] CHK014 Are all ways to check a plan listed, and the ones left out named? [Coverage, Spec §FR-001, §Assumptions]
 - [x] CHK015 Can "every warning code" be met, with codes that a plan check can't give set apart? [Measurability, Spec §FR-008, §SC-001]
 - [x] CHK016 Is it stated what strict readers of the published answers see? [Completeness, Spec §Story 3]
 
@@ -44,4 +44,4 @@
 - [x] CHK017 Is it stated whose bar a message means when it counts the bars of a theme or a harmony? [Clarity, Spec §FR-009]
 - [x] CHK018 Does each case without a line have a reason, also for a plan written as text? [Completeness, Spec §FR-003]
 - [x] CHK019 Is it clear which severity decides what counts as a warning? [Clarity, Spec §FR-008]
-- [ ] CHK020 Can MG-4560 and MG-4569 join before or after this feature without a red test? [Dependency, Spec §Assumptions]
+- [x] CHK020 Can MG-4560 and MG-4569 join before or after this feature without a red test? [Dependency, Spec §Assumptions]
