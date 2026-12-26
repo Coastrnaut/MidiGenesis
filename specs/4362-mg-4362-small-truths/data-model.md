@@ -1,5 +1,6 @@
 # Data model: MG-4362
 
-- Critique record: `spoke` (bool, new).
-- Audit record (new records only): `settings` {max_tokens, reasoning (may be absent), grammar_sha256 (may be absent), cache_prefix (bool)}.
-- Factory event line: unchanged bytes; new error code `factory.record_not_durable`.
+- Critique record of a role critic: `spoke` (bool: an answer came back), `used` (bool: it is in the record), `why_not` (text, empty when used). Absent in old records and for the
+  independent critic. In list and show: `role_answer`: `used` | `not used: <why>` | `did not speak: <why>` | `not known`.
+- Audit record: unchanged.
+- Factory event line: unchanged.

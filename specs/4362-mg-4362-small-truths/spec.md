@@ -39,7 +39,7 @@ reproduced. Eight small places; each is its own user story so that they can be b
 Autonomous run: each answer is the writer's careful default, not an answer of the owner.
 
 - Q: For the allowance (US1) and the batch export (US4), build a user or record that there is none? → A: Record that there is none: the lead adds the note to the MG-2980 and MG-105 rows ("built, no caller in this version"), and a one-line comment at the top of `role_output_budget.h` and `library.h` says the same. Wiring them is a new capability that needs its own MG id; this spec does not invent one. The two items are kept in the spec so that the note is checked at the gate.
-- Q: How can the replay name a setting when the record keeps only a hash? → A: The request hash already covers `max_tokens`, `reasoning`, `grammar_sha256` and `cache_prefix` (`audit.cpp:125-129`). New records also keep those four values in plain form (none is secret; the grammar only as its hash); the message compares them first and names each that differs. For records without them, the message lists all possible causes: "prompt, text, model, offered tools, output limit, reasoning setting, grammar or cache mark". The audit's own record format gains optional fields; the request bytes and their hash do not change.
+- Q: How can the replay name a setting when the record keeps only a hash? → A (replaced on 2026-12-25): The request hash already covers `max_tokens`, `reasoning`, `grammar_sha256` and `cache_prefix` (`audit.cpp:125-129`). New records also keep those four values in plain form (none is secret; the grammar only as its hash); the message compares them first and names each that differs. For records without them, the message lists all possible causes: "prompt, text, model, offered tools, output limit, reasoning setting, grammar or cache mark". The audit's own record format gains optional fields; the request bytes and their hash do not change.
 - Q: What does "on the disk" mean for the 'send' line (US5)? → A: The operating system's flush of the file (FlushFileBuffers on Windows, fsync on Linux and macOS) has returned success before the provider call starts. A failed flush gives `factory.record_not_durable` and nothing is sent. This touches spending, so the order "line durable, then send" is the one checked; nothing about caps, keys or resend changes. Flagged to the lead as SPENDING ("check first" in the row): the check was a reading of `factory_record.cpp:515-519`; the caller order is checked in the first task.
 - Q: What does the critique record say when no role spoke (US2)? → A: `role` keeps the asked role (it was asked for), a new `spoke` field is `false`, and the text line says "the role R did not speak: <fallback reason or dry run>". `spoke` is `true` only when `provenance.calls >= 1`.
 - Q: What is "a window test without a question" for MG-4077 (US8)? → A: A GUI test (offscreen) answers the first lock question with yes after changing the song, then checks that the status line holds the refusal text word for word and that the question function was called exactly once.
@@ -59,9 +59,11 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
   `core.util_save_atomic_faults` (a failed flush is a failed save). The late line belongs to MG-4698.
 - Q: What does the critique record say about the role (US2)? → A: Which role was asked, whether an answer came back (`spoke`), whether it was used (`used`), and if
   not, why (`why_not`). A record without `spoke` shows "not known", never "no". This replaces "`spoke` is true only when `provenance.calls >= 1`".
-- Q: How does the replay find what differs (US6)? → A: It computes the fingerprint of the new request with the recorded settings, in the record's own version. Equal:
-  only the settings differ, and each is named with its recorded and its present value. Not equal: the same list, and also "prompt, text, model or offered tools". A
-  setting that an old record doesn't hold is "not recorded", never 0. The settings are in the fingerprint of every version.
+- Q: How does the replay find what differs (US6)? → A: The settings are in the fingerprint of every version, but no record holds them in plain form, and the privacy
+  guide lists the exact fields of a record. So nothing new is stored: the replay puts possible recorded settings into the new request (the run's own output limit,
+  each reasoning setting, no grammar, the cache mark on or off) and computes the fingerprint again. Equal: only those settings differ, and each is named with its
+  recorded and its present value. Never equal: the message names prompt, text, model, offered tools and the settings as possible causes, and the output limit with
+  both values when the run holds it and it differs. This holds for old records too and replaces the answer of 2026-12-23.
 - Q: Which places answer locks that can't be read (US7)? → A: Three: the plan approval, the question before the send, and the start from a brief. They use one
   cause value that comes with the refusal: a lock that can be released, or locks that can't be read. "Unlock" appears only for the first. Built on top of MG-4740.
 
@@ -106,7 +108,7 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 ### Edge Cases
 - Remove key when the store cannot be read at all: the read error is named.
 - Replay with two settings different: all are named.
-- Replay of a record without stored settings: only what the record holds is compared; a setting it doesn't hold is "not recorded".
+- Replay of an old record: the same. A recorded grammar can't be named, because only its fingerprint went into the request's; the message then gives the possible causes.
 
 ## Requirements *(mandatory)*
 
