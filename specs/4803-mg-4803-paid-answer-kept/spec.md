@@ -168,7 +168,7 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 
 - **Closing line**: as before, with the statement whether an answer arrived.
 - **Answer line**: call, id, the way (`in_song`, `file`, `dropped`, `told`), time.
-- **Answer not kept**: a closed call with an arrived answer and no answer line.
+- **Answer not kept**: a call that was answered (FR-005) and has no answer line.
 
 ## Success Criteria *(mandatory)*
 

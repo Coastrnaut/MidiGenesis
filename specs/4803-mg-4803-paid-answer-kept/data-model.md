@@ -11,7 +11,8 @@ Record: `claude-api/projects/<project key>/calls.jsonl`, schema `mg.studio_api_c
 | | `way` | `in_song`, `file`, `dropped`, `told` | FR-002, FR-006 |
 | | `at` | milliseconds since 1970 | |
 
-**Answer not kept** = a call with an open line, a closing line with `answer` = `arrived`, and no answer line. Order in the file
+**Answer not kept** = a call with an open line, no answer line, and either a closing line with `answer` = `arrived` or
+no closing line, `answers_recorded` in its open line (written by this version on) and a booked charge in its journal. Order in the file
 does not matter. Shown fields: open line's `at`, `model`, `key_label`, `mock`; closing line's `cost_micros` (null = unknown).
 
 States of one answer: arrived → (`in_song` | `file` | `dropped`) → never named; arrived → stop → named → OK → `told`.
