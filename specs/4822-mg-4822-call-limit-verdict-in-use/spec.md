@@ -82,7 +82,7 @@ STORED    (1) nothing new (2, 3) the attempts, as today
 KILL      in the wait of a plan request: nothing of it is stored or booked, the restart offers Retry this step; in a composer session the request held back is already
           recorded, so the restart says that it may have been sent; nothing is sent at the next start
 NOT       a factory run or a one-request command: today's behaviour
-TEST      backlog.mg_4822.ac01 to ac11, gate tier, offscreen
+TEST      backlog.mg_4822.ac01 to ac12, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -104,8 +104,10 @@ TEST      backlog.mg_4822.ac01 to ac11, gate tier, offscreen
 ### Functional Requirements
 
 - **FR-001**: `studio role run` MUST count the requests at the provider itself, below every other layer, with and without a budget session.
-- **FR-002**: Its result MUST name that count, the run's own count, the reserved requests, the limit, whether the limit was kept, and the reason codes if not. Kept means: the requests at the provider are not more than the reserved ones, equal the run's own
-  count, and are not more than the limit plus the one final turn.
+- **FR-002**: Its result MUST name that count, the run's own count, the reserved requests, the limit, whether the check passed, and the reason codes if not.
+  It passes only when all of this holds: the requests at the provider equal the run's own count; they are not more than the reserved ones; the run's own count is not
+  more than the limit, plus one when a final request was allowed; that final request, if made, brought an answer in words. So a run can keep its limit and still fail
+  the check; the reason code says which part failed.
 - **FR-003**: A failed check MUST add a warning and, when events were asked for, an event line. It MUST NOT change the outcome, the exit code, the proposals or the
   stored records, and MUST NOT send or resend anything.
 - **FR-004**: A request refused on this computer before it left MUST NOT count as a missing or hidden call.
@@ -117,6 +119,7 @@ TEST      backlog.mg_4822.ac01 to ac11, gate tier, offscreen
 - **FR-010**: While a request is held back, the page that asked for it MUST show the seconds left, the reason, that the request has not been sent and that Cancel
   costs nothing now. It MUST NOT show the text of a running request, and MUST show that text again when the request leaves.
 - **FR-011**: A cancel during the wait MUST send nothing, and the page MUST say that the request was not sent.
+- **FR-013**: The AI verbs tab MUST show the wait of its Claude API connection as FR-010 has it.
 - **FR-012**: A plan request MUST be stored only when the pause known at the press has passed. Until then a cancel, another song or the end of the program MUST leave no
   record of it, and Retry this step MUST stay offered for a rate-limited request.
 - **FR-009**: Routes that build a new connection for each request (the factory, one-request commands) keep today's behaviour.
@@ -142,5 +145,7 @@ TEST      backlog.mg_4822.ac01 to ac11, gate tier, offscreen
 
 - Built on MG-1363 (feat/group-22-ai-routes); joins with it or after it.
 - The longest retry wait is the connection's existing setting, 60 seconds by default.
-- The wait applies to one connection. The connection for songs and the one for single actions each have their own.
+- The wait applies to one connection. The AI song tab and the AI actions share one, the AI verbs tab has its own, and a composer session builds one for each run.
+- `studio role run` takes only mock and replay providers today, so its check guards no paid request yet; it is ready for the day it does.
+- The count is taken where the run hands a request to the provider. A repeat inside a provider's own program is not seen by it.
 - The new wording is a default until the owner has read it. No consent or privacy text changes.

@@ -3943,7 +3943,7 @@ before anything is sent. Proposals are made against main, so a role that propose
 warning (also in a dry run), that it can stage nothing on a draft.
 
 The result of a run names its `call_limit`: the requests counted at the provider, the run's own count, the reserved requests and
-the limit (`--max-turns` plus one final request without tools). When they do not fit, `ok` is false, `reasons` names why, and a
+the limit (`--max-turns` plus one final request without tools). When they do not fit, or the final request brought no usable answer in words, `ok` is false, `reasons` names why, and a
 warning says it; the run's outcome and exit code stay the same.
 
 ### Command index

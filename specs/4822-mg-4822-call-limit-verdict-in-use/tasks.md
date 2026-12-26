@@ -39,6 +39,9 @@ No shared prerequisite; the two stories touch different files.
 - [ ] T016 [US2] Show it in the composer session: src/gui/composer_session.cpp, with pauseAfterRateLimitShown in tests/gui/test_composer_session.cpp, registered as ac07_wait_shown_in_session in tests/qt/CMakeLists.txt (FR-010, FR-011)
 - [ ] T017 [US2] Show it in the window of an AI action: src/gui/context_action_dialog.cpp and src/gui/ai_connection.cpp, with pauseIsShown in tests/gui/test_mg4443_actions_reach_the_model.cpp, registered as ac08_wait_shown_in_action in tests/qt/CMakeLists.txt (FR-010, FR-011)
 
+- [ ] T018 [US2] Wait a known pause out before a plan request is stored: `pauseBeforeNextMs` in include/midigenesis/ai/provider.h, src/ai/keys/budget.cpp and the layers above, `afterThePause` in src/gui/ai_song_flow.cpp, with programEndsInTheWait, pauseAfterTheRecord and otherSongEndsTheWait in tests/gui/test_mg4822_rate_limit_wait.cpp and the told pause in tests/core_standalone/budget_limits_check.cpp (FR-012)
+- [ ] T019 [US2] Show the wait in the AI verbs tab: src/gui/ai_verb_panel.cpp, src/gui/ai_verb_transport.h, src/gui/api_verb_transport.cpp and include/midigenesis/ai/api_verb_route.h, with pauseShownInAiVerbs in tests/gui/test_api_verb_route.cpp, registered as ac12_wait_shown_in_ai_verbs in tests/qt/CMakeLists.txt (FR-013)
+
 ## Phase 5: Polish & Cross-Cutting Concerns
 
 - [ ] T011 Build the targets of quickstart.md and run its tests green (log)
@@ -47,7 +50,7 @@ No shared prerequisite; the two stories touch different files.
 
 ## Dependencies & Execution Order
 
-T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009 → T014 → T015 → T016 → T017. T011 needs all code; T012 needs T011; T013 is last.
+T001 first. T002 → T003. T005 → T006 → T007 → T008 → T009 → T014 → T015 → T016 → T017 → T018 → T019. T011 needs all code; T012 needs T011; T013 is last.
 
 ### Parallel Opportunities
 

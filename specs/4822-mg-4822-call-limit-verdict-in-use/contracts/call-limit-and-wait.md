@@ -7,7 +7,7 @@
 ```
 
 - A run that reaches its limit makes one final request without tools: limit 2 allows 3 requests.
-- Not ok: the warning "the call-limit check failed (CODES): AT requests reached the provider, the run counted C, R were reserved, the limit is L plus one final
+- Not ok when a count does not fit or the final request brought no usable answer in words (`ceiling.final_not_text`, `ceiling.final_not_answered`): the warning "the call-limit check failed (CODES): AT requests reached the provider, the run counted C, R were reserved, the limit is L plus one final
   request", and with `--events` the line `{"event": "call_limit", ...}` with the same fields. Outcome, exit code and proposals are as without the check.
 
 Studio, after an answer "too many requests" with a named wait:
@@ -17,6 +17,8 @@ Studio, after an answer "too many requests" with a named wait:
   - AI song tab: "Waiting N s before asking PROVIDER, which asked for this pause after too many requests. Nothing has been sent yet; Cancel step now costs nothing."
   - composer session: "Waiting N s before the next request (PROVIDER): the provider asked for this pause after too many requests. That request has not been sent yet;
     Cancel now adds no cost."
+  - AI verbs tab (Claude API): "Waiting N s before sending to BACKEND: the provider asked for this pause after too many requests. This request has not been sent yet;
+    Cancel send now adds no cost."; Cancel: "Cancelling the wait; the request had not been sent when you cancelled."
   - window of an AI action: "Waiting N s before asking the model: its provider asked for this pause after too many requests. This request has not been sent yet;
     Cancel now adds no cost."
 

@@ -958,7 +958,7 @@ wrapped around any provider:
   and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
   within about 10 ms. **The studio sets the number of repeats to 0:** after a rate limit the request fails with its reason,
   and you start it again. When the provider named a wait, your next request on this connection leaves only when that time has
-  passed. Until then the page says how many seconds it still waits and that the request has not been sent; Cancel then costs nothing. A wait longer than `maxRetryWaitMs` is not sat out: the request is refused with the seconds
+  passed. Until then the page (AI song, composer session, AI verbs, or the window of an AI action) says how many seconds it still waits and that the request has not been sent; Cancel then costs nothing. A wait longer than `maxRetryWaitMs` is not sat out: the request is refused with the seconds
   left, nothing is sent, and you can choose Retry this step again.
 
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate

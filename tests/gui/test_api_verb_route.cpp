@@ -138,6 +138,24 @@ private:
     ws::PersistentAuditProvider audit_;
 };
 
+// MG-4822: a connection that is held back after a rate limit, as the studio's chain tells it.
+class PausedScript : public PaidScript {
+public:
+    using PaidScript::PaidScript;
+    std::atomic<std::int64_t> heldMs{0};
+    std::atomic<int> left{0};
+    std::atomic<bool> stop{false}, answer{false};
+    std::int64_t waitBeforeSendMs() const override { return heldMs; }
+    void cancel() override { stop = true; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        for (int i = 0; i < 3000 && heldMs > 0 && !stop; ++i) QThread::msleep(10);
+        if (stop) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled", "cancelled; nothing was sent"));
+        ++left;
+        for (int i = 0; i < 3000 && !answer; ++i) QThread::msleep(10);
+        return PaidScript::send(req);
+    }
+};
+
 bool textInFiles(const QString& folder, const QByteArray& part) {
     QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
     while (it.hasNext()) {
@@ -202,6 +220,39 @@ private slots:
         QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
         QCOMPARE(created.count(), 1);
         QVERIFY(ar::openCalls(std::filesystem::path(dir.path().toStdWString())).empty());  // the record was closed
+    }
+
+    // MG-4822: a request held back after a rate limit does not look sent; when it leaves the page says so, and a cancel in the wait
+    // sends nothing.
+    void pauseShownInAiVerbs() {
+        for (const bool cancel : {false, true}) {
+            QTemporaryDir dir;
+            Song s;
+            auto p = std::make_shared<PausedScript>("api-stand-in", ai::localCompatibleCapabilities(false),
+                                                    std::vector<ai::StructuredResponse>{answered(fixture("replies/create_valid.txt"))});
+            p->heldMs = 12000;
+            AiVerbPanel panel(*s.svc, "main");
+            panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [](const ar::Preview&, const QString&) { return true; }));
+            panel.setVerb(v::Verb::Create);
+            panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+            QVERIFY(panel.prepare() && panel.confirmSend());
+            QTRY_VERIFY2_WITH_TIMEOUT(panel.statusText().startsWith("Waiting 12 s before sending to ") &&
+                                          panel.statusText().endsWith("This request has not been sent yet; Cancel send now adds no cost."),
+                                      qPrintable(panel.statusText()), 10000);
+            QCOMPARE(p->left.load(), 0);
+            if (cancel) {
+                panel.cancel();
+                QCOMPARE(panel.statusText(), QString("Cancelling the wait; the request had not been sent when you cancelled."));
+                QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+                QCOMPARE(p->left.load(), 0);
+                continue;
+            }
+            p->heldMs = 0;
+            QTRY_VERIFY2_WITH_TIMEOUT(panel.statusText().startsWith("Sending once to "), qPrintable(panel.statusText()), 10000);
+            p->answer = true;
+            QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+            QCOMPARE(p->left.load(), 1);
+        }
     }
 
     // MG-4260 FR-010 (SC-004). Planted fault: the answer is written to a file of the route.
