@@ -96,11 +96,15 @@
 - [ ] T050 [US3] `Coordinator::planWaits` in src/orchestration/coordinator.cpp; the run's version kept after a lock in src/gui/composer_session.cpp; tests planWaitsOnAnotherBranch and rejectThePlanAfterALock in tests/gui/test_run_controls_stop_sends.cpp (FR-021)
 - [ ] T051 [US3] `tellOffer` names the run offered on the song shown in src/gui/composer_session.cpp; asserted in lateAnswerIsKept and anotherBranch in tests/gui/test_run_controls_stop_sends.cpp (FR-020)
 - [ ] T052 [US1] `onNotRecorded` in src/orchestration/durable_role_loops.cpp ends the sends through src/gui/composer_session.cpp; test answerNotRecorded in tests/gui/test_run_controls_stop_sends.cpp (FR-016)
-- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out, and the five faults of J4749c (SC-006)
+- [ ] T053 [US1] `isAnswerTask` in src/orchestration/tasks/task_dag.cpp, left out of `planDigest` (src/orchestration/guided_mode.cpp), the ready tasks, the next action and the end of a session; checks in tests/core_standalone/run_send_gate_check.cpp (FR-022)
+- [ ] T054 [US2] `SessionControls::noteRun` in src/orchestration/session_controls.cpp, used by `storeRunPause` in src/gui/session_controls_bar.cpp; test planStaysApproved in tests/gui/test_run_controls_stop_sends.cpp (FR-022)
+- [ ] T055 [US4] `rolesWithoutRecord` in src/orchestration/durable_role_loops.cpp and the question in src/gui/composer_session.cpp; test olderRunAsksBeforeItPaysAgain in tests/gui/test_run_controls_stop_sends.cpp (FR-022)
+- [ ] T056 [US1] The last question in the `private_check` layer (src/ai/provider/provider.cpp, src/qt/provider_factory.cpp); test lastCheckNextToTheConnection in tests/gui/test_run_controls_stop_sends.cpp (FR-024)
+- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out, and the five faults of J4749c and the four of J4749d (SC-006)
 
 ## Dependencies
 
-Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T048 to T052 before T047, which is last.
+Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T048 to T056 before T047, which is last.
 
 Phase 9 after Phase 8; T034 before T035; T040 last.
 
