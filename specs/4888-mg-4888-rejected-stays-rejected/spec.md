@@ -16,6 +16,21 @@ command line count too. Evidence: research SWEEP-AE, finding AE-1 (lost work).
   `studio branch promote`, `midigenesis_ws promote` and the assistant's `song.promote` still put the version into the song.
 - After a rejection in the window, `studio proposals list` still shows the proposal as "staged".
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each answer is a documented, reversible default, not an owner approval.
+
+- Q: Which records does `studio proposals reject` write? → A: Both: the window's record, so that every reader of rejections knows
+  it, and its own proposal record as today, so that older programs and scripts still see the state. Both in one step.
+- Q: What does the proposal list say after a rejection was withdrawn in the window? → A: "staged" again, so that the proposal can
+  be accepted; it was never put into the song.
+- Q: May a damaged rejection record let a version through? → A: No. For the promotion check the kind of the record decides, not
+  its content.
+- Q: Does an ordinary merge of the rejected version's branch count as promotion? → A: No, as MG-2011 decided. It is named as an
+  open point for the lead.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Rejected on the command line, refused everywhere (Priority: P1)
