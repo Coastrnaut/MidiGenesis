@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QMessageBox>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -379,7 +380,6 @@ private slots:
     void discardedOnlyWhenTheStudioCloses() {
         QTemporaryDir d, songs;
         const QString api = d.filePath("claude-api");
-        const std::string project = "ws_new_song_in_memory";
         auto p = paid(fixture("replies/create_valid.txt"));
         MainWindow w(options(d, false, QStringLiteral("studio2")));
         w.show();
@@ -394,18 +394,24 @@ private slots:
         AiVerbPanel* panel = w.studioShell()->newSongWindow()->panel();
         QVERIFY(panel->confirmSend());
         QVERIFY(QTest::qWaitFor([&] { return !panel->busy() && panel->preview()->applyEnabled(); }, 20000));
+        const auto named = ar::newSongAnswersNotKept(pathOf(api)).answersNotKept;
+        QCOMPARE(named.size(), std::size_t(1));
+        const auto dropped = [&] {  // the lines in the record of the window's own song
+            QFile f(QDir(api).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(named.front().project))));
+            return f.open(QIODevice::ReadOnly) ? int(f.readAll().count("\"way\":\"dropped\"")) : -1;
+        };
         int let = 0;
         panel->answerBox()->setDropRunner([&] { ++let; return AiAnswerBox::Choice::Discard; });
         QVERIFY(!w.close());
         QCOMPARE(let, 1);
         QCOMPARE(asked, 1);
         QVERIFY(w.isVisible() && panel->answerBox()->hasAnswer());
-        QCOMPARE(waysOf(api, project), QStringList());
+        QCOMPARE(dropped(), 0);
         QCOMPARE(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.size(), std::size_t(1));  // a crash now would name it
         answer = 1;
         QVERIFY(w.close());
         QCOMPARE(let, 2);
-        QCOMPARE(waysOf(api, project), QStringList{QStringLiteral("dropped")});
+        QCOMPARE(dropped(), 1);
         QCOMPARE(p->calls(), 1);
     }
 

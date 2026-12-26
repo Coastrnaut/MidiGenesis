@@ -86,6 +86,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QScrollArea>
+#include <QScopeGuard>
 #include <QScopedValueRollback>
 #include <QStyleFactory>
 #include <QTimer>
