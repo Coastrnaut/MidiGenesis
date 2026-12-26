@@ -11,6 +11,13 @@ registered any more, yet tests/fixtures/r6/README.md:9 says it fails on a change
 `fixture-manifest` check on the real files, with a plant that changes a copy. Look only at those fixture files; the closed folders
 stay closed."
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: One row of the list names a file of the sealed set. Does the gate test open that file? → A: No. The row's own text counts in
+  the hash over the list; the file is neither opened nor looked for, and the pass line says so. Lead default, reversible.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A changed fixture file stops the gate (Priority: P1)
