@@ -14,18 +14,18 @@ owner decisions 311 and 323. AC-1: the complete offline journey works by keyboar
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: Which commands make up the "new song" and "generate" steps? → A: The catalogue's new song wizard (`actionNewSong`)
-  creates the song and generates it offline; "generate" is the wizard's finish, announced as generated offline. No AI
-  path is used on the offline journey.
+- Q: Which commands make up the "new song" and "generate" steps? → A: The Create page: its description field is "new song"
+  and Ctrl+Enter there is "generate" (corrected 2026-12-25; the New song wizard makes a plan, no song). No AI path is used
+  on the offline journey.
 - Q: How are key actions counted for the 16-action bound? → A: Each key or key chord is one action; text typed into the
   command palette or a file name field counts as one action per field; Enter and Escape each count one.
-- Q: Which export is the journey's last step? → A: The catalogue's production MIDI export (`actionExportProductionMidi`),
-  including its file name field and confirm.
+- Q: Which export is the journey's last step? → A: The Create page's Export MIDI, which writes the same production MIDI
+  files as File > Export production MIDI, including its folder and confirm (corrected 2026-12-25).
 - Q: How is "MG-292 reverted to its passed state" reproduced in a test? → A: A planted copy of the catalogue in which the
   provider studio's way in is the MG-292-era text ("Click the connection status in the header"); the check must fail
   with `journey.no_keyboard_path` on that copy.
-- Q: Where do the announcement words come from? → A: For the provider studio, from the shared connection-state words
-  (offline mode) and the studio's status text; for the other steps, fixed words in the journey table; none of them
+- Q: Where do the announcement words come from? → A: For the provider studio, the studio's status text; for every step, the
+  table holds the opening words of the text the studio itself shows (corrected 2026-12-25); none of them
   carries song content, file paths or provider text.
 
 ## Background
@@ -47,6 +47,18 @@ Repairs of the independent checklist reader (reader ae11, 2026-12-23; decision 4
   provider studio, and the check passes.
 - Q: What does SC-002 count here? → A: At most 16 key actions and 0 of 8 steps naming an AI, provider-connect or consent
   command; contacts and prompts are counted by the window-walk split.
+
+### Session 2026-12-25
+
+Corrections found by the walk in the real window (T013); reversible lead defaults, not owner approvals.
+
+- Q: Which keys make the new song and generate it? → A: Ctrl+1 and Tab reach the description on the Create page; the typed
+  description and Ctrl+Enter make the song on this computer.
+- Q: How does the person play from the description field? → A: With the Transport menu (Alt+N, P); Space types a space there.
+- Q: Which keys save and export? → A: Ctrl+S, file name, Enter; then Alt+X, folder, Enter (the key map's Create page key).
+  The whole journey takes 16 key actions.
+- Q: How are the announcements checked? → A: The studio's own text at the end of each step begins with the table's words;
+  `test_offline_journey_window` compares them in the real window.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,7 +130,7 @@ access key equal to Alt+F) are each rejected with the step and the reason.
   offline on the start screen, open the provider studio, read its offline status, new song, generate offline, play, save,
   export MIDI; each with the surface, the control, its keyboard path, its spoken name and the words announced when the
   step finishes.
-- **FR-002**: Every step's keyboard path MUST be a key sequence taken from the studio's command and key catalogue; a
+- **FR-002**: Every step's keyboard path MUST be a key sequence taken from the studio's command and key catalogue or key map; a
   path with any part that needs a pointer (the words click, drag, hover or mouse) or no path ("none") MUST be rejected
   with `journey.no_keyboard_path`, and a path naming a command the catalogue does not have with `journey.unknown_path`.
 - **FR-003**: Every step MUST have a non-empty spoken name (`journey.unnamed`) and a non-empty announcement in words
