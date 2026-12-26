@@ -19,6 +19,9 @@ numbers come from the store's own dry count, which applies the same rules as the
 
 **Testing**: Qt Test offscreen, in a fresh temporary folder
 
+**Untested, never opened by a test**: the places that open the computer's real key store: `ConnectClaudeDialog::forStudio`, the "Claude keys..." button
+(`src/gui/provider_studio.cpp:219`) and the check of the local connection (`src/gui/ai_connection_wiring.cpp:134`)
+
 **Target Platform**: Windows x64, Linux x64, macOS arm64
 
 **Project Type**: desktop app

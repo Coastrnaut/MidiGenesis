@@ -8,14 +8,8 @@ Now (sentences the program already has):
 - Kept (from the question for a changed retention time): "Keeping transcripts for 7 days deletes 2 transcript file(s) and shortens 1, removing 3 entr(y/ies) from FOLDER
   now, dated 2026-12-01 to 2026-12-20. Musical work is not touched. Delete them?"
 
-Waiting for the owner (FR-008, on the branch feat/mg-4965-wording):
-
-- All: "Delete all transcripts? 3 transcript entries in 2 files, dated 2026-12-01 to 2026-12-20, will be deleted from FOLDER. They can't be brought back. Musical work is not touched."
-- Kept: "Delete the kept transcripts? 3 transcript entries in 2 files, dated 2026-12-01 to 2026-12-20, will be deleted from FOLDER. They can't be brought
-  back. Musical work is not touched."
-- With files that stay with fewer entries, after the first sentence about them: "1 of these files stays with its other entries."
-  (more than one: "2 of these files stay with their other entries.")
-- "1 transcript entry", "1 file" for one. Without a readable date, ", dated ... to ...," is left out.
+Neither question says that the deletion is final. The fuller wording, with that sentence and both numbers (entries and files), is MG-5094 and waits for the owner. Until then
+the question for "all" counts entries, and the note afterwards counts files.
 
 Both: after a refusal the note says "Nothing was deleted." (existing words)
 
