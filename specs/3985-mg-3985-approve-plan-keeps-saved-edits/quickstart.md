@@ -3,7 +3,7 @@
 Targets: `mg_core_tests`, `mg_studio_tests`.
 
 ```text
-ctest --preset agent-ninja-release -R "^(orch\.plan_ai_source|gui\.ai_song_flow_saved_edit|test_ai_song_flow.*|test_plan_value_choice|test_plan_editor_panel|test_composer_journey|test_mg4169_long_plan_history|orch\.plan_editing.*)$"
+ctest --preset agent-ninja-release -R "^(orch\.plan_ai_source|gui\.ai_song_flow_saved_edit|test_ai_song_flow.*|test_plan_value_choice|test_plan_editor_panel|test_composer_journey|test_mg4169_long_plan_history|core\.plan_editing)$"
 ```
 
 Expected: all pass; the provider is scripted and no network request is made.
@@ -25,3 +25,4 @@ The patches lie outside the repository. Each puts one fault back and turns the n
 | p6 | the id isn't stored | `savedEditSurvivesARestart`, `orch.plan_ai_source` |
 | p7 | Edit plan rebuilds the plan from the card | `editPlanOpensTheAiDraft` |
 | p8 | a rejected plan is used | `unusableSavedPlanStops` |
+| p9 | instead of the stop the AI's draft is used | `anotherPlanStops`, `unreadableSavedPlanStops` |
