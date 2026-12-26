@@ -74,6 +74,9 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     keyRow->addWidget(replace);
     keyRow->addWidget(test);
     keyRow->addWidget(remove);
+    stopFile_ = button(claude, tr("Stop using the key file"), tr("Stop using the chosen key file; the file itself is not deleted"));  // MG-4823
+    stopFile_->setObjectName(QStringLiteral("aiKeyFileStop"));
+    connect(stopFile_, &QPushButton::clicked, this, [this] { stopUsingKeyFile(); });
     keyStatus_ = new QLabel(claude);
     keyStatus_->setObjectName(QStringLiteral("aiKeyStatus"));
     keyStatus_->setWordWrap(true);
@@ -93,6 +96,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     cform->addWidget(keyState_);
     cform->addWidget(key_);
     cform->addLayout(keyRow);
+    cform->addWidget(stopFile_, 0, Qt::AlignLeft);
     cform->addWidget(pin_);
     cform->addWidget(pinStatus_);
     cform->addWidget(keyStatus_);
@@ -163,6 +167,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     if (deps_.cliRoute) {
         cli_ = new CliRouteSettingsPanel(deps_.cliRoute, {}, this);
         connect(cli_, &CliRouteSettingsPanel::routeChanged, this, &AiSettingsPage::settingsChanged);
+        connect(cli_, &CliRouteSettingsPanel::routeChanged, this, &AiSettingsPage::refreshKeyState);  // MG-4823
         column->addWidget(cli_);
     }
 
@@ -244,9 +249,42 @@ void AiSettingsPage::showLocalConnection() {
     showGrammarOptions();
 }
 
+// MG-4823: the account of a chosen key file is used for every Claude request, and the stored key then never is (MG-4286).
+QString AiSettingsPage::keyFileInUse() const {
+    const auto now = stored();
+    if (now.keyFilePath.isEmpty() || now.selectedAccount == QLatin1String(mg::ai::kCredentialManagerAccount)) return {};
+    return QFileInfo(now.keyFilePath).fileName();  // never the full path
+}
+
+// MG-4823: what Claude can still use when no key is stored. It says "off" only when nothing is left. The file is not read
+// here: accounts loaded earlier stay usable after the file is gone, so a chosen file always counts.
+QString AiSettingsPage::claudeWithoutStoredKey() const {
+    const QString file = keyFileInUse();
+    if (!file.isEmpty()) return tr("Claude can still use the key file you chose: %1.").arg(file);
+    if (deps_.cliRoute && deps_.cliRoute->state().chosen)
+        return tr("The Claude API stays off until you add a key. Claude Code (subscription) stays switched on.");
+    return tr("Claude stays off until you add a key.");
+}
+
 void AiSettingsPage::refreshKeyState() {
-    keyState_->setText(qt::keyStateText(account_->keyState()));
+    const auto state = account_->keyState();
+    const QString left = claudeWithoutStoredKey();
+    keyState_->setText(state == qt::KeyState::None ? tr("No Claude key is stored. %1").arg(left) : qt::keyStateText(state));
     keyState_->setAccessibleDescription(keyState_->text());
+    stopFile_->setVisible(!keyFileInUse().isEmpty());
+    const QString now = QStringLiteral("%1|%2").arg(int(state)).arg(left);
+    if (!saidAbout_.isEmpty() && saidAbout_ != now) {  // an older message about what Claude can use is no longer true
+        saidAbout_.clear();
+        keyStatus_->clear();
+    }
+}
+
+// Shows a message about what Claude can use, until that changes.
+void AiSettingsPage::sayAboutKeys(const QString& text) {
+    saidAbout_.clear();
+    refreshKeyState();
+    keyStatus_->setText(text);
+    saidAbout_ = QStringLiteral("%1|%2").arg(int(account_->keyState())).arg(claudeWithoutStoredKey());
 }
 
 QString AiSettingsPage::keyStatus() const { return keyStatus_->text(); }
@@ -311,13 +349,13 @@ QString AiSettingsPage::replaceKey(const QString& key) {
             text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
         text += tr(" Test it to check it with Claude.");
     } else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
-    keyStatus_->setText(text);
-    refreshKeyState();
+    sayAboutKeys(text);
     post(text, !r.ok());
     return text;
 }
 
 QString AiSettingsPage::testKey() {
+    saidAbout_.clear();
     if (!deps_.keyTester) {
         const auto res = account_->testKey({});
         keyStatus_->setText(res.message);
@@ -346,12 +384,27 @@ QString AiSettingsPage::removeKey() {
     const auto r = account_->removeKey();
     QString text;
     if (!r.ok()) text = tr("The key could not be removed: %1").arg(QString::fromStdString(r.error().message));
-    else if (r.value()) text = tr("The key was deleted from %1. Claude stays off until you add a key.").arg(account_->backendName());
-    else text = tr("No key was stored; nothing to remove.");
-    keyStatus_->setText(text);
-    refreshKeyState();
+    else if (r.value()) text = tr("The key was deleted from %1. %2").arg(account_->backendName(), claudeWithoutStoredKey());
+    else text = tr("No key was stored; nothing to remove. %1").arg(claudeWithoutStoredKey());
+    sayAboutKeys(text);
     refreshPrivacy();
     post(text, !r.ok());
+    return text;
+}
+
+QString AiSettingsPage::stopUsingKeyFile() {
+    auto now = stored();
+    const QString file = QFileInfo(now.keyFilePath).fileName();
+    if (file.isEmpty()) return keyStatus_->text();
+    now.keyFilePath.clear();
+    if (now.selectedAccount != QLatin1String(mg::ai::kCredentialManagerAccount)) now.selectedAccount.clear();
+    save(now);  // the Models panel drops the accounts it had read from the file
+    const QString text = tr("MidiGenesis no longer uses the key file %1. The file itself was not deleted. %2")
+                             .arg(file, account_->keyState() == qt::KeyState::Stored
+                                            ? tr("Claude can still use the key stored in %1.").arg(account_->backendName())
+                                            : claudeWithoutStoredKey());
+    sayAboutKeys(text);
+    post(text, false);
     return text;
 }
 
@@ -447,6 +500,7 @@ void AiSettingsPage::refreshPrivacy() {
     if (privacy_->toPlainText() != text) privacy_->setPlainText(text);  // the reading place stays when nothing changed
     shown_ = summary;  // MG-3942: the notice now on screen; any mark is cleared
     announced_.clear();
+    refreshKeyState();  // MG-4823: a key file chosen or stopped in the Models panel
     if (noticeMark_) {
         noticeMark_->clear();
         noticeMark_->setVisible(false);

@@ -1432,7 +1432,9 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
   Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
   untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
-  "deleted" only when the entry is really gone, otherwise it reports the failure.
+  "deleted" only when the entry is really gone, otherwise it reports the failure. If you chose a key file, Claude can still
+  use its account after that; the page names the file and offers *Stop using the key file*. That forgets the file's path and
+  account in MidiGenesis; the file itself, with its keys, stays where it is.
 - **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
   looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
   detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional

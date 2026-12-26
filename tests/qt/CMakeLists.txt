@@ -2001,6 +2001,20 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4286_every_page_account)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4286_every_page_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4823: after "Remove key" the page never says that Claude is off while another key still works
+    # (tests/gui/test_mg4823_key_removal_says_true.cpp, offscreen, invented keys and a MOCK adapter).
+    foreach(_kr "removed_key_names_the_key_file;removedKeyNamesTheKeyFile" "stopped_file_names_the_stored_key;stoppedFileNamesTheStoredKey"
+                "without_a_file_as_before;withoutAFileTheTextIsAsBefore" "loaded_file_not_used;loadedFileThatIsNotUsed"
+                "old_message_goes;oldMessageGoesWhenAFileIsChosen" "claude_code_stays_on;claudeCodeStaysOn")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_slot)
+        add_test(NAME backlog.mg_4823.${_kr_name} COMMAND mg_studio_tests test_mg4823_key_removal_says_true ${_kr_slot})
+        set_tests_properties(backlog.mg_4823.${_kr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4823_key_removal_says_true)
+        set_tests_properties(test_mg4823_key_removal_says_true PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    endif()
     # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
     # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "session_count_goes_on_in_song;sessionCountGoesOnInSong"
