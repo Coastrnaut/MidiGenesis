@@ -14,6 +14,7 @@
 #include <chrono>
 #include <thread>
 
+#include "../support/counting_key_store.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/live_call_guard.h"
@@ -87,6 +88,7 @@ class TestRealValidationCli : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void cleanupTestCase();
     void dryPlansNameTheBackend();
     void optionRefusals();
     void mockRunStartsOnlyTheStandIn();
@@ -108,6 +110,7 @@ private slots:
 
 private:
     QTemporaryDir dir_;
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     QString path(const QString& n) const { return dir_.filePath(n); }
     int run(const QString& cmd, const QStringList& args) { return mgrv::run(QStringList{"real_validation", cmd} + args); }
 };
@@ -115,9 +118,18 @@ private:
 void TestRealValidationCli::initTestCase() {
     QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
+    mgrv::testing::setCredentialStore(keys_);
+    mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     // The auth preflight refuses API-key variables; a developer machine may have one set. This test process never sends.
     for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
         qunsetenv(k);
+}
+
+void TestRealValidationCli::cleanupTestCase() {
+    QCOMPARE(mgrv::testing::realRunsStopped(), 0);  // none got that far
+    QCOMPARE(keys_->reads, 0);                      // and nobody asked for a stored key
+    mgrv::testing::setRealRunBarrier(false);
+    mgrv::testing::setCredentialStore(nullptr);
 }
 
 // MG-1215 acceptance: dry plans with each value name the backend in the record; no value means api.

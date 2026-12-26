@@ -10,6 +10,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "../support/counting_key_store.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
@@ -55,6 +56,7 @@ class TestRealSongProduction : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void cleanupTestCase();
     void dryRunAcceptedWithoutWorkspaceOrProvider();
     void dryRunRefusedNearTheCap();
     void albumLeftOutWhenOnlyTheSongFits();
@@ -67,6 +69,7 @@ private slots:
 
 private:
     QTemporaryDir dir_;
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     QString keyFile_;
     int run(const QStringList& args) { return mgrv::run(QStringList{QStringLiteral("real_validation"), QStringLiteral("production")} + args); }
     QString path(const QString& name) const { return dir_.filePath(name); }
@@ -79,8 +82,17 @@ private:
 void TestRealSongProduction::initTestCase() {
     QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
+    mgrv::testing::setCredentialStore(keys_);
+    mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     keyFile_ = path("keys.txt");
     writeText(keyFile_, (account() + "\n" + fakeKey() + "\n").toUtf8());
+}
+
+void TestRealSongProduction::cleanupTestCase() {
+    QCOMPARE(mgrv::testing::realRunsStopped(), 0);  // none got that far
+    QCOMPARE(keys_->reads, 0);                      // and nobody asked for a stored key
+    mgrv::testing::setRealRunBarrier(false);
+    mgrv::testing::setCredentialStore(nullptr);
 }
 
 void TestRealSongProduction::dryRunAcceptedWithoutWorkspaceOrProvider() {

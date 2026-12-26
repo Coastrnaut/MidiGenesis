@@ -17,7 +17,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
-#include "midigenesis/qt/credentials.h"
+#include "../support/counting_key_store.h"
 
 using namespace mg;
 
@@ -54,18 +54,6 @@ bool spyZero() {
     return s.chainBuilds == 0 && s.adapterSends == 0 && s.wireSends == 0 && s.transportAttempts == 0 && s.hostLookups == 0 &&
            s.networkObjects == 0;
 }
-// The key store of these tests: empty, in memory, counts what is read. The real one is never opened.
-class CountingStore : public qt::CredentialStore {
-public:
-    std::optional<QString> read(const QString&) const override {
-        ++reads;
-        return std::nullopt;
-    }
-    Result<bool> write(const QString&, const QString&) override { return Result<bool>::fail("cred.disabled", "test store"); }
-    Result<bool> remove(const QString&) override { return false; }
-    QString backendName() const override { return "counting (test)"; }
-    mutable int reads = 0;
-};
 // A server on this computer that counts who connects and closes at once. It is a registered stand-in: with
 // MG_NO_LIVE_CALLS=1 (every CTest run) the program could reach it, so a count of 0 means that nobody tried.
 class CountingServer {
@@ -139,7 +127,7 @@ private slots:
     void everyCommandOfTheProgramIsKnownHere();
 
 private:
-    std::shared_ptr<CountingStore> keys_ = std::make_shared<CountingStore>();
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     int barrierRuns_ = 0;
     // A fake paid record for `command`; fields overridden by `edit`.
     QString paidRecord(const QString& name, const std::string& command, const std::function<void(Json&)>& edit = {}) const {
@@ -933,7 +921,7 @@ void TestRealValidationAuthz::aSecondSongNeverDeletesTheFirst() {
     QVERIFY(putBytes(other, bytesOf(cp)));
     for (const QStringList& more : {QStringList{}, QStringList{"--checkpoint", other}, QStringList{"--checkpoint", gone},
                                     QStringList{"--checkpoint", cp, "--seed", "9"}, QStringList{"--checkpoint", cp, "--brief", "Another song"}}) {
-        QCOMPARE(song(more), 2);
+        QVERIFY2(song(more) == 2, qPrintable(more.isEmpty() ? QString("no checkpoint") : more.join(' ')));
         QVERIFY(spyZero());
         QVERIFY(bytesOf(project) == first);
         QVERIFY(!QFileInfo::exists(path(QString("song-out-%1").arg(n))));
