@@ -161,7 +161,6 @@
     "dialog:QInputDialog:Switch branch": "studio:branch switch",
     "dialog:QInputDialog:Tuning": "studio:edit tuning",
     "dialog:QMessageBox": "none:confirm",
-    "dialog:QMessageBox:A factory run is going": "none:confirm",
     "dialog:QMessageBox:About MidiGenesis": "none:help",
     "dialog:QMessageBox:Backup status": "none:backup",
     "dialog:QMessageBox:Cancel run": "none:confirm",

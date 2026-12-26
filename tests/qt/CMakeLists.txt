@@ -658,6 +658,13 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_ws_cli mg_workspace_qt)
             target_compile_definitions(${n} PRIVATE MG_4112_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
         endif()
+        if(n STREQUAL "test_mg4852_stop_is_certain")  # MG-4852: `factory resume` of the real CLI names a mark that stays
+            if(TARGET midigenesis_ws)
+                target_compile_definitions(${n} PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+                add_dependencies(${n} midigenesis_ws)
+            endif()
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()

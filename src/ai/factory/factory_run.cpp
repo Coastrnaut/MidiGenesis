@@ -793,13 +793,21 @@ Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_
 }
 
 Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
-    if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
     std::error_code ec;
+    // MG-4852: a failure names the file with its full path; the caller tells the person.
+    const fs::path file = runDir / name;
+    fs::path shown = file;
+    const std::string named = "the " + name + " file " + pathToUtf8(shown.make_preferred());
+    if (!fs::exists(runDir / "run.json", ec))
+        return Status::fail("factory.run", named + (on ? " could not be written" : " could not be removed") + " (not a factory run folder: no run.json is there)");
     if (!on) {
-        fs::remove(runDir / name, ec);
+        fs::remove(file, ec);
+        if (ec) return Status::fail("factory.mark_not_removed", named + " could not be removed (" + ec.message() + ")");
         return okStatus();
     }
-    return saveText(runDir / name, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
+    const Status s = saveText(file, "set by factory " + std::string(name == "STOP" ? "stop" : "pause") + "\n");
+    if (s.ok() || s.error().code == "io.folder_flush") return okStatus();  // io.folder_flush: the file is there
+    return Status::fail("factory.mark_not_written", named + " could not be written (" + s.error().message + ")");
 }
 
 // MG-3386: a reply that could not be stored is kept in the record (MG-3930); its absent file is not a lost reply.
@@ -1170,6 +1178,22 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         modelState = Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json(arm.modelAlias)}, {"model", Json("")},
                                      {"since", Json()}, {"boundaries", Json(JsonArray{})}});
 
+    // MG-4852: Stop and Pause, by the file or by the window that started this run. Asked before the checks of a song and again right
+    // before its attempt (under m), so one that comes while the usage is read still counts.
+    auto personHolds = [&]() -> bool {
+        auto held = [](const fs::path& p) {  // a file being created or deleted cannot be read: treated as present (hold)
+            std::error_code ec;
+            return fs::exists(p, ec) || static_cast<bool>(ec);
+        };
+        const RunControl* asked = opt.control.get();
+        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; }
+        else if (asked && asked->stop) { halt = "stopped"; haltCode = "factory.stop_asked"; haltMessage = "Stop was asked"; }
+        else if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; }
+        else if (asked && asked->pause) { halt = "paused"; haltCode = "factory.pause_asked"; haltMessage = "Pause was asked"; }
+        else return false;
+        return true;
+    };
+
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
         if (!halt.empty() || next >= work.size()) return kStop;
@@ -1184,8 +1208,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::error_code ec;
             return fs::exists(p, ec) || static_cast<bool>(ec);
         };
-        if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
-        if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (personHolds()) return kStop;
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
             const Json last = pendingOf(modelState).asArray().back();
             halt = "paused"; haltCode = kModelChangedCode;
@@ -1336,6 +1359,15 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const int g = gate();
                 if (g == kStop) return;
                 waitQuiet = g == kWait;
+                if (!waitQuiet) {  // MG-4852: asked while the checks ran (the usage reading takes seconds)
+                    // Counted first, looked at second: a window that asks now either holds this song or sees it in the count.
+                    if (opt.control) ++opt.control->going;
+                    if (personHolds()) {
+                        if (opt.control) --opt.control->going;
+                        gateHold.reset();
+                        return;
+                    }
+                }
                 if (!waitQuiet) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
@@ -1360,6 +1392,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                          "sending", "", Json(), false);  // MG-3526: a dead runner leaves a stopped cell
                 if (auto s = writeRecord(dir / "record.json", rec); !s.ok()) {  // FR-005: no record, no send
                     halt = "stopped"; haltCode = s.error().code; haltMessage = "the record could not be written: " + s.error().message;
+                    if (opt.control) --opt.control->going;  // MG-4852: it never started
                     return;
                 }
                 lastSend = started;
@@ -1776,6 +1809,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            if (opt.control) --opt.control->going;  // MG-4852
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
             appendEvent(run, ended, "end", cell->number, attempt, state, code);
             (void)writeStatusTsv(run, true);
@@ -1922,6 +1956,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::error_code ec;
             return fs::exists(p, ec);
         };
+        auto heldBy = [&run](const char* mark) {  // MG-4852: as at the gate, a mark that can't be examined counts as present
+            std::error_code ec;
+            return fs::exists(run / mark, ec) || static_cast<bool>(ec);
+        };
         appendEvent(run, since, "reset_wait", 0, 0, "paused", haltCode);
         show();
         if (opt.print) opt.print(Json(JsonObject{{"waiting", Json(haltCode)}, {"message", Json(haltMessage + message)}}).dump());
@@ -1932,8 +1970,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 superseded = true;
                 return end("stopped", "factory.runner_superseded", "another runner took this run folder over; this runner sends nothing more");
             }
-            if (present(run / "STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
-            if (present(run / "PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            if (heldBy("STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
+            if (opt.control && opt.control->stop) return end("stopped", "factory.stop_asked", "Stop was asked");  // MG-4852
+            if (heldBy("PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            if (opt.control && opt.control->pause) return end("paused", "factory.pause_asked", "Pause was asked");
             const bool quiet = !opt.quietDir.empty() && (present(opt.quietDir / "QUIET") || present(opt.quietDir / "gate.lock"));
             if (notOurs == 0 && !quiet && now() >= nextPoll) {
                 std::optional<UsageReading> r;
@@ -1970,7 +2010,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 try { kept = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) { kept.reset(); }
                 if (kept && !refusedLimitCode(kept->code)) kept.reset();
                 if (reachedLimit(*last, arm).empty() && room.code.empty() && !kept) {
-                    if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
+                    if (heldBy("STOP") || heldBy("PAUSE") || (opt.control && (opt.control->stop || opt.control->pause)))
+                        continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
                         return end("paused", "factory.plan_changed",

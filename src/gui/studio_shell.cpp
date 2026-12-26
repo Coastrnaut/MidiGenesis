@@ -141,6 +141,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "factory_batch_strip.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
@@ -1557,6 +1558,18 @@ void StudioShell::consolidateDocks() {
                 return route ? route->storedUsageHold() : std::nullopt;
             });
         factoryPanel->setRunPage(runPage);
+        // MG-4850 (ruling 319): a run of the Run page stays in sight and in reach when its page is not shown.
+        auto* runStrip = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("RunPageBatchButton"));
+        runStrip->follow(runPage, {[runPage] { return runPage->inSight(); }, [] { return false; }, [runPage] { return runPage->running(); },
+                                   [runPage] { return runPage->stopAsked(); }, [runPage] { return runPage->left(); },
+                                   [this, runPage] {
+                                       (void)openCataloguePanel(QStringLiteral("tab:dockComposer/song_factory"));
+                                       runPage->bringForward();
+                                   },
+                                   [runPage] { (void)runPage->stop(); }, [runPage] { return runPage->askedNote(); },
+                                   [runPage] { return runPage->runStateText(); }, [] { return QString(); }});
+        connect(runPage, &FactoryRunPage::batchChanged, runStrip, &FactoryBatchStrip::refresh);
+        connect(runPage, &FactoryRunPage::finished, runStrip, &FactoryBatchStrip::runEnded);
         addTab(factoryPanel, "song_factory", tr("Song factory"));
         connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
@@ -2043,8 +2056,19 @@ AiNewSongWindow* StudioShell::newSongWindow() const { return newSong_; }
 FactoryAskView* StudioShell::factoryAskView() const { return askView_; }
 
 QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
-    if (askView_ && askView_->running())
-        return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
+    const auto showBatch = [this] {
+        askView_->show();
+        askView_->raise();
+        askView_->activateWindow();
+    };
+    if (askView_ && askView_->running()) {  // MG-4850: its window may be hidden, so the way back comes first
+        showBatch();
+        return tr("A batch is already being made; its window is open. Wait for it, or press Pause or Stop there, before asking for another.");
+    }
+    if (askView_ && askView_->waitsForPerson()) {
+        showBatch();  // MG-4850 (ruling 326): a paid pilot is not lost to a new request; Stop is the person's word that it may go
+        return tr("An earlier batch still waits for you; its window is open. Go on there, or press Stop there to ask for another.");
+    }
     auto env = FactoryAskView::envFor(w_);
     if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
     // MG-4146: a delivered song is opened as the work of the arm that made it (its route and model, kept by the view from
@@ -2067,10 +2091,22 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     askView_ = new FactoryAskView(std::move(*env), w_);
     FactoryAskView* made = askView_;
     connect(made, &QDialog::finished, this, [this, made](int) {
-        if (made->running()) return;  // keep the view while its runner works
+        if (made->unfinished()) return;  // MG-4850: kept while its runner works or it waits for the person; the status bar shows it
         if (askView_ == made) askView_ = nullptr;
         made->deleteLater();
     });
+    if (!batchStrip_) batchStrip_ = new FactoryBatchStrip(w_->statusBar(), QStringLiteral("BatchButton"));
+    batchStrip_->follow(made, {[made] { return made->isVisible(); }, [made] { return !made->runState().isEmpty() && made->runState() != QLatin1String("planned"); },
+                               [made] { return made->running(); }, [made] { return made->stopAsked(); }, [made] { return made->left(); },
+                               [made] {
+                                   made->show();
+                                   made->raise();
+                                   made->activateWindow();
+                               },
+                               [made] { (void)made->stop(); }, [made] { return made->askedNote(); }, [made] { return made->statusText(); },
+                               [made] { return made->stateWords(); }});
+    connect(made, &FactoryAskView::batchChanged, batchStrip_, &FactoryBatchStrip::refresh);
+    connect(made, &FactoryAskView::runFinished, batchStrip_, &FactoryBatchStrip::runEnded);
     (void)made->plan(request);  // a refusal is shown in the view, with its code
     made->show();
     made->raise();

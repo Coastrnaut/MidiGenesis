@@ -79,6 +79,7 @@ class ReviewHub;
 class FocusRecovery;
 class PanelsTab;
 class FactoryAskView;
+class FactoryBatchStrip;
 class AiNewSongWindow;
 
 class StudioShell : public QObject {
@@ -301,6 +302,7 @@ private:
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     QPointer<AiNewSongWindow> newSong_;          // MG-3660
     QPointer<FactoryAskView> askView_;           // MG-3665
+    QPointer<FactoryBatchStrip> batchStrip_;     // MG-4850: the status bar shows a batch whose window is hidden
     QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396

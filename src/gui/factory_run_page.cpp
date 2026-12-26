@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QCloseEvent>
+#include <QDockWidget>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -11,14 +12,18 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMainWindow>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStackedWidget>
+#include <QTabWidget>
 #include <QTableWidget>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <ctime>
 
 #include "factory_panel.h"
@@ -241,7 +246,8 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
 
 FactoryRunPage::~FactoryRunPage() {
     if (worker_.joinable()) {
-        if (panel_ && !panel_->runDir().isEmpty()) (void)fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
+        // MG-4852: the request in memory holds whatever the folder does; the wait is for the songs already started only.
+        if (running_ && !hold_.pauseAsked()) (void)hold_.askStop();  // MG-4850 (ruling 325): a Pause stays a Pause
         worker_.join();
     }
     if (watchedWindow_) watchedWindow_->removeEventFilter(this);
@@ -444,11 +450,25 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     QPointer<FactoryRunPage> self(this);
     ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder
         QMetaObject::invokeMethod(qApp, [self] {
-            if (self) self->refresh();
+            if (!self) return;
+            self->refresh();
+            if (self->running_ && (self->hold_.stopAsked() || self->hold_.pauseAsked())) self->sayAsked(false);  // MG-4852: the count goes down
         }, Qt::QueuedConnection);
     };
+    runningDir_ = ro.runDir;  // MG-4852
+    hold_.useFolder(runningDir_);
+    ro.control = hold_.control();
+    rerunCell_ = rerunCell;
+    capSends_ = ro.capCells.value_or(0);
+    rerunAttempts_ = triedBefore_ = 0;
+    if (const auto before = fac::cellStates(runningDir_, true); before.ok())
+        for (const auto& c : before.value()) {
+            if (c.attempt > 0) ++triedBefore_;
+            if (rerunCell && c.number == *rerunCell) rerunAttempts_ = c.attempt;
+        }
     lastCode_.clear();
     setRunning(true);
+    emit batchChanged();
     setState(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
     post(state_->text());
     auto routes = routes_;
@@ -478,43 +498,99 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
         result_ = tr("run %1%2%3 (sends %4)").arg(qs(v.state), v.code.empty() ? QString() : QStringLiteral(" ") + qs(v.code),
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
-        if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        if (auto c = fac::completion(runningDir_); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
+        if ((v.state == "stopped" || v.state == "paused") && !hold_.note().isEmpty()) result_ += QLatin1Char('\n') + hold_.note();  // MG-4852
         setState(result_);
         post(result_, !v.code.empty());
     }
     refresh();
     emit finished();
-    if (closeAfterRun_ && window()) {
-        closeAfterRun_ = false;
-        window()->close();
-    }
 }
 
 QString FactoryRunPage::runStateText() const { return state_->text(); }
 
+BatchLeft FactoryRunPage::left() const {
+    BatchLeft l = batchLeft(runningDir_, hold_.control()->going);
+    l.held = hold_.pauseAsked();
+    l.startsLater = true;
+    if (!l.known) return l;
+    if (rerunCell_) {  // one new attempt of one song, and nothing else
+        l.waiting = l.later = 0;
+        if (const auto now = fac::cellStates(runningDir_, true); now.ok())
+            for (const auto& c : now.value())
+                if (c.number == *rerunCell_ && c.attempt <= rerunAttempts_) l.waiting = 1;
+    } else if (capSends_ > 0) {
+        l.waiting = std::min(l.waiting, std::max(0, capSends_ - (l.ended + l.going - triedBefore_)));
+    }
+    return l;
+}
+
+void FactoryRunPage::bringForward() {
+    for (QWidget *child = this, *p = parentWidget(); p; child = p, p = p->parentWidget())
+        if (auto* stack = qobject_cast<QStackedWidget*>(p))
+            if (auto* tabs = qobject_cast<QTabWidget*>(stack->parentWidget())) tabs->setCurrentWidget(child);
+}
+
+fs::path FactoryRunPage::controlledFolder() const {
+    if (running_) return runningDir_;  // another folder may be chosen meanwhile; the buttons belong to the run that goes
+    return panel_ ? pathFromUtf8(panel_->runDir().toStdString()) : fs::path();
+}
+
+// MG-4852: on the page at once, with the reason when the file could not be written. The run's own end replaces it.
+void FactoryRunPage::sayAsked(bool assertive) {
+    const QString why = hold_.note();
+    QString text = hold_.stopAsked() ? tr("Stop asked: no further song is sent.") : tr("Pause asked: no further song is sent until you continue.");
+    if (running_) text += QLatin1Char(' ') + hold_.waitsFor();
+    if (running_ || !why.isEmpty()) setState(why.isEmpty() ? text : text + QLatin1Char('\n') + why);
+    post(why.isEmpty() ? text : text + QLatin1Char(' ') + why, assertive);
+}
+
 bool FactoryRunPage::pause() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "PAUSE", true);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
-    post(tr("Pause asked: the runner pauses before its next cell."));
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.askPause([this] {
+        if (!running_) return;
+        sayAsked(false);
+        state_->repaint();  // before the file, which can take long on a slow folder
+    });
+    if (!s.ok() && !running_) {  // a run of another program doesn't see it; every later start in this studio is held
+        QString why = hold_.note();
+        return refuse(s.error().code, why.toStdString());
+    }
+    sayAsked(false);
     return true;
 }
 
 bool FactoryRunPage::resume() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    const fs::path run = pathFromUtf8(panel_->runDir().toStdString());
-    auto s = fac::setFlag(run, "PAUSE", false);  // as `factory resume`: both flags cleared; Start runs on
-    if (s.ok()) s = fac::setFlag(run, "STOP", false);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
-    post(tr("Pause and stop cleared; press Start to go on with the cells that have no outcome."));
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.clear(true);  // as `factory resume`: both flags cleared; Start runs on
+    if (!s.ok()) return refuse(s.error().code, s.error().message + "; the batch stays held. Close the program that uses the file, then press Continue again");
+    // MG-4852: a run that has already ended its round still ends; nobody can tell from here whether it has.
+    const QString said = running_ ? tr("Pause and stop cleared. If this run still ends, press Start to go on with the cells that have no outcome.")
+                                  : tr("Pause and stop cleared; press Start to go on with the cells that have no outcome.");
+    if (running_) setState(said);
+    post(said);
     return true;
 }
 
 bool FactoryRunPage::stop() {
-    if (!panel_ || panel_->runDir().isEmpty()) return refuse("cli.usage", "choose a run folder first");
-    auto s = fac::setFlag(pathFromUtf8(panel_->runDir().toStdString()), "STOP", true);
-    if (!s.ok()) return refuse(s.error().code, s.error().message);
-    post(tr("Stop asked: the runner ends after the sends already started."), true);
+    const fs::path run = controlledFolder();
+    if (run.empty()) return refuse("cli.usage", "choose a run folder first");
+    hold_.useFolder(run);
+    auto s = hold_.askStop([this] {
+        if (!running_) return;
+        sayAsked(true);
+        state_->repaint();  // before the file, which can take long on a slow folder
+    });
+    if (!s.ok() && !running_) {  // a run of another program doesn't see it; every later start in this studio is held
+        QString why = hold_.note();
+        return refuse(s.error().code, why.toStdString());
+    }
+    sayAsked(true);
+    emit batchChanged();
     return true;
 }
 
@@ -576,6 +652,7 @@ void FactoryRunPage::refresh() {
     }
     if (keep >= 0 && keep < cells_->rowCount()) cells_->selectRow(keep);
     setRunning(running_);
+    if (running_) emit batchChanged();
 }
 
 void FactoryRunPage::showEvent(QShowEvent* e) {
@@ -585,20 +662,31 @@ void FactoryRunPage::showEvent(QShowEvent* e) {
         w->installEventFilter(this);
         watchedWindow_ = w;
     }
+    for (QWidget* p = parentWidget(); p; p = p->parentWidget())  // a dock behind another dock of its group is not hidden, only out of sight
+        if (auto* dock = qobject_cast<QDockWidget*>(p))
+            connect(dock, &QDockWidget::visibilityChanged, this, &FactoryRunPage::batchChanged,
+                    static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::UniqueConnection));
+    emit batchChanged();
+}
+
+void FactoryRunPage::hideEvent(QHideEvent* e) {
+    QWidget::hideEvent(e);
+    emit batchChanged();
 }
 
 bool FactoryRunPage::eventFilter(QObject* watched, QEvent* event) {
     if (watched == watchedWindow_ && event->type() == QEvent::Close && running_) {
-        const bool yes = closeAsk_ ? closeAsk_()
-                                   : QMessageBox::question(this, tr("A factory run is going"),
-                                                           tr("Stop the run and close? Sends already started finish or reach their limit; "
-                                                              "nothing is resent.")) == QMessageBox::Yes;
-        event->ignore();
-        if (yes) {
-            closeAfterRun_ = true;
-            (void)stop();
+        // MG-4850 (ruling 319): the same question as the batch window. The main window asks for itself (MainWindow::mayStopBatch).
+        if (qobject_cast<QMainWindow*>(watched)) return false;
+        if (!stopAsked()) {
+            const BatchCloseAnswer answer = askBatchClose(window(), {left()}, false);
+            if (answer == BatchCloseAnswer::StopAfterCurrent && running_) (void)stop();
+            if (answer == BatchCloseAnswer::Back || (answer == BatchCloseAnswer::StopAfterCurrent && !askedNote().isEmpty())) {
+                event->ignore();  // MG-4852: with a note it holds in this studio only; the reason stays readable
+                return true;
+            }
         }
-        return true;
+        return false;
     }
     return QWidget::eventFilter(watched, event);
 }
