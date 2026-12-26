@@ -8,23 +8,18 @@ Reads only `folder/projects/<projectKey(projectId)>/calls.jsonl` and, without wr
 open line's reservation (`journalPathFor`, then the file's bytes through `journalRequestDetails`, one read per journal). Pairs
 open and close lines by call number; open calls oldest first; counts unreadable lines; sets `folderUnreadable` when the folder
 exists but cannot be read; sets each call's `group` from the state of its `reservation` (data-model.md) and `resentAt` (a
-`resend` line names the call). A journal that cannot be read leaves its calls held and sets `folderUnreadable`. Never writes or
+`resend` line names the call). A journal that cannot be read puts its calls in the group RecordUnreadable; `folderUnreadable` is only about calls.jsonl and its folders. Never writes or
 creates. A missing folder or file gives an empty result.
 
-### `reopenNoticeText(const OpenCallsRead&, bool songOpenElsewhere = false) -> std::string`
+### `reopenNoticeText(const OpenCallsRead&) -> std::string`
 
-`songOpenElsewhere` is true when this window opened the song read-only because another window holds it for writing.
 Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 
 > Claude API requests whose record wasn't closed
 >
-> [held group, when it has calls; songOpenElsewhere false:]
-> The studio closed while these requests for this song were being sent. [They may have been charged.] Their reserved amount
-> still counts against your cost limit. The studio did not send them again and will not send them again by itself.
->
-> [held group, when it has calls; songOpenElsewhere true:]
-> These requests may still be running in another window. [They may have been charged.] Their reserved amount still counts
-> against your cost limit. This window did not send them again and will not send them again by itself.
+> [held group, when it has calls:]
+> These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window. [They may have been charged.] Their reserved
+> amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.
 >
 > `<yyyy-MM-dd HH:mm UTC>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
@@ -35,8 +30,9 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
 > [not-in-record group, when it has calls:]
-> These requests are not in the spending record.[ They may have been charged.] Their cost isn't in the spending record, so it
-> isn't counted against your cost limit. The studio did not send them again and will not send them again by itself.
+> These requests are not in the spending record.[ They may have been charged.] Their cost isn't in the spending record under
+> their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't
+> counted against your cost limit. The studio did not send them again and will not send them again by itself.
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
@@ -64,8 +60,8 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 only when the open line of the new call named by the `resend` line exists. Groups appear in the order shown (held, no known
 outcome, not in the spending record, spending record can't be read, answered, no charge),
 oldest first within each; at most 20 call lines in all, taken in that order, then "and N more". The held-group sentences are
-owner wording (OD-2); the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
-to confirm; ruling 329 (lead, reversible) gave the title, the other-window, not-in-record and record-unreadable sentences.
+owner wording (OD-2) except its first sentence, which is the lead's ruling 377 for the owner's list; the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
+to confirm; ruling 329 (lead, reversible) gave the title and the record-unreadable sentence; ruling 377 the held first sentence and the not-in-record sentence.
 
 The first line is the box title; the rest is the body. Amounts use the route's `usd()` format (4 decimals, then " USD",
 `src/ai/api_verb_route.cpp:58-63`); the time is the open line's `at` in UTC. When the open line has no readable

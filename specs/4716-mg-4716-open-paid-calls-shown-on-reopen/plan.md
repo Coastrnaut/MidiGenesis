@@ -167,9 +167,12 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    counted), RecordUnreadable (the journal can't be read, its existence check failing included: "No paid request is sent until it
    can"). Held and NoKnownOutcome show the amount and "still counts"; "They may have been charged" only when a call of the group
    is not a mock; a resent call keeps its group and adds "sent again by you <time>" only when the new call's open line exists
-   (H5, G-code 2). One title, "Claude API requests whose record wasn't closed". `reopenNoticeText` takes `songOpenElsewhere`
-   (the window opened the song read-only because another holds it for writing): then the held group says "These requests may
-   still be running in another window." (G-code 1). `BudgetJournal::readTotalsNoWrite` and the limit sum use the error-code
+   (H5, G-code 2). One title, "Claude API requests whose record wasn't closed". Fourth revision (ruling 377,
+   RECHECK 2): `reopenNoticeText(read)` takes no window flag; the held group says "These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window." in every window. NotInRecord
+   says "Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at
+   their highest possible cost; otherwise they aren't counted against your cost limit." (MG-4833's new record books earlier calls
+   at their worst case). A missing calls.jsonl beside a spending record is MG-4776's (ruling 367), and so are the call number
+   taken under the limit lock and the record lines a cut-off line can't swallow: MG-4716 joins only together with MG-4776. `BudgetJournal::readTotalsNoWrite` and the limit sum use the error-code
    form of `exists`: an error is `journal.unreadable`, never zero (G-code 3, FR-008, `budget_journal.cpp:793`). Nothing writes a close line
    here and nothing records a late answer (FR-004, FR-009).
 8. **Existing tests** (J4716 H9): the cases of `tests/ai/budget/api_verb_route_check.cpp` that open the shared

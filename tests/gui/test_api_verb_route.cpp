@@ -518,11 +518,11 @@ private slots:
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
-            // Ruling 329 (T046, G-code 1): the other window holds the song for writing, so its requests may still be running:
-            // never called lost here; the writable window keeps the owner's sentence.
-            QVERIFY2(shown[1].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")), qPrintable(shown[1].second));
-            QVERIFY2(!shown[2].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[2].second));
-            QVERIFY(shown[2].second.contains(QStringLiteral("These requests may still be running in another window.")));
+            // Ruling 377 (T057): one held sentence in every window, writable or read-only; nothing claims the studio closed.
+            for (int i : {1, 2}) {
+                QVERIFY2(shown[i].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")), qPrintable(shown[i].second));
+                QVERIFY2(!shown[i].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[i].second));
+            }
             ro.close();
             w.close();
         }
@@ -546,7 +546,7 @@ private slots:
             QCOMPARE(int(shown.size()), 4);
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests for this song were answered, but there is no record that the answer was kept")),
                      qPrintable(shown[3].second));
-            QVERIFY(shown[3].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")));
+            QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, or they may still be running in another window.")));
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }

@@ -501,7 +501,7 @@ std::string newerLinesText(const std::vector<std::size_t>& lines) {
            (lines.size() == 1 ? "it" : "them") + "; open the song in the newer version to see the whole record.";
 }
 
-std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) {
+std::string reopenNoticeText(const OpenCallsRead& read) {
     const bool open = !read.calls.empty() || !read.damagedLines.empty() || !read.newerLines.empty() || !read.missingRecord.empty() || read.folderUnreadable;
     if (!open && read.answersNotKept.empty()) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
@@ -527,15 +527,15 @@ std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) 
         const bool holds = g == OpenCallGroup::Held || g == OpenCallGroup::NoKnownOutcome;
         switch (g) {
             case OpenCallGroup::Held:
-                // Ruling 329: when another window holds the song for writing, its requests may still be running there.
-                if (read.newSongs) text += "\n\n" + (real ? charged.substr(1) + counts : counts.substr(1));
-                else text += songOpenElsewhere ? "\n\nThese requests may still be running in another window." + charged +
-                                                " Their reserved amount still counts against your cost limit. This window did not send them again and will not send them again by itself."
-                                               : "\n\nThe studio closed while these requests for this song were being sent." + charged + counts;
+                // Ruling 377: true in every window (stopped with the studio, or still running in another window); no flag.
+                // MG-4803: for new songs the first sentence stands above the groups.
+                text += read.newSongs ? "\n\n" + (real ? charged.substr(1) + counts : counts.substr(1))
+                                      : "\n\nThese requests for this song were started, and nothing shows how they ended. "
+                                            "The studio may have stopped while they were being sent, or they may still be running in another window." + charged + counts;
                 break;
             case OpenCallGroup::NotInRecord:
                 text += "\n\nThese requests are not in the spending record." + charged +
-                        " Their cost isn't in the spending record, so it isn't counted against your cost limit." + notAgain;
+                        " Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit." + notAgain;
                 break;
             case OpenCallGroup::RecordUnreadable: text += "\n\nThe spending record can't be read. No paid request is sent until it can." + charged + notAgain; break;
             case OpenCallGroup::NoKnownOutcome:

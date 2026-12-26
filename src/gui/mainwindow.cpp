@@ -1992,7 +1992,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
         addToStatus(add);
         return openApiCalls_;
     }
-    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read, doc_->workspaceReadOnly()));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);
     return openApiCalls_;
 }

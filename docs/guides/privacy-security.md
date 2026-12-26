@@ -342,8 +342,8 @@ This tab has its own consent and its own cost limit.
   for every song. When one of them can't be read, nothing is sent.
 - **Requests whose record wasn't closed.** When you open a song, the studio lists the requests of this song that were sent
   but whose record was never closed, for example because the studio stopped during the send. It names the time, the model,
-  the key label and the amount set aside, and says for each group what is known: still on its way when the studio closed (or,
-  when another window has the song open, perhaps still running there), ended with no known outcome, not in the spending
+  the key label and the amount set aside, and says for each group what is known: started, with nothing that shows how they
+  ended (the studio may have stopped, or they may still be running in another window), ended with no known outcome, not in the spending
   record, spending record can't be read, answered and booked, or ended without a charge. Nothing is sent again by itself;
   the box has only **OK**. Requests of other songs are not shown.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
