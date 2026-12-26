@@ -1,0 +1,113 @@
+# Feature Specification: Small messages and records say what happened
+
+**Feature Branch**: `feat/mg-4362-small-truths`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: MG-4362 (ledger row; reader of older features 2026-12-23, round3-older-risk-1.md; readers of MG-4043, MG-4077 and MG-4170). Read, not
+reproduced. Eight small places; each is its own user story so that they can be built and checked one by one.
+
+## The gaps in this version
+
+1. **Role output allowance (MG-2980)**: `src/orchestration/role_output_budget.cpp` plans a per-role output allowance and a send guard, but no other file
+   includes `role_output_budget.h` (repository search, 2026-12-23): no AI song shows or uses it.
+2. **critique --role (MG-1459)**: `src/cli/studio/studio_critique.cpp:272` writes `out["role"] = role` whatever happened; when the critic made no call
+   (`report.provenance.calls == 0`, `fallback_reason` set, or `--dry-run`), the record names a role that did not speak.
+3. **Remove key (MG-169)**: `src/qt/ai_account.cpp:54-61`: when the key could not be read before the delete (`had` false) a failed delete is
+   reported as "No key was stored; nothing to remove." (`src/gui/ai_settings_page.cpp:312`); `removeLocalConnection` drops the result of the delete
+   (`ai_account.cpp:68`, `(void)store_->remove(target)`).
+4. **Batch export (MG-105)**: `runBatchExport` (`src/qt/library.cpp:178`) is called only by tests (`tests/qt/test_playback_library.cpp:120`,
+   `tests/qt/test_mg2321_batch_take_origin.cpp:40`); no window, CLI or MCP route reaches it.
+5. **Factory 'sent' line (MG-3659, SPENDING)**: `appendEvent` (`src/orchestration/factory_record.cpp:515-519`) appends the event and calls
+   `std::ofstream::flush()`, which hands the bytes to the operating system but does not put them on the disk; a power cut after the send can lose the
+   line that says a paid request went out.
+6. **Replay message (MG-4170)**: `src/ai/consent/audit.cpp:525` says the request differs "in its prompt, text, model or offered tools" for every other
+   mismatch, also when only the output limit, reasoning setting, grammar or cache mark differs.
+7. **Unreadable locks (MG-4043)**: `src/gui/ai_song_flow.cpp:461-464` answers every lock in the way with "unlock it and approve again", also when the
+   region locks cannot be read (`src/orchestration/lock_check.cpp:327, 378`), where unlocking is not possible from the window.
+8. **MG-4077 refusal**: `src/gui/document.cpp:461-465` refuses with `doc.lock_warning.song_changed`; the tests check the returned code
+   (`tests/gui/test_tempo_key_lock_warning.cpp:134`) but no window test shows the refusal reaching the person without a second question.
+
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: For the allowance (US1) and the batch export (US4), build a user or record that there is none? → A: Record that there is none: the lead adds the note to the MG-2980 and MG-105 rows ("built, no caller in this version"), and a one-line comment at the top of `role_output_budget.h` and `library.h` says the same. Wiring them is a new capability that needs its own MG id; this spec does not invent one. The two items are kept in the spec so that the note is checked at the gate.
+- Q: How can the replay name a setting when the record keeps only a hash? → A: The request hash already covers `max_tokens`, `reasoning`, `grammar_sha256` and `cache_prefix` (`audit.cpp:125-129`). New records also keep those four values in plain form (none is secret; the grammar only as its hash); the message compares them first and names each that differs. For records without them, the message lists all possible causes: "prompt, text, model, offered tools, output limit, reasoning setting, grammar or cache mark". The audit's own record format gains optional fields; the request bytes and their hash do not change.
+- Q: What does "on the disk" mean for the 'send' line (US5)? → A: The operating system's flush of the file (FlushFileBuffers on Windows, fsync on Linux and macOS) has returned success before the provider call starts. A failed flush gives `factory.record_not_durable` and nothing is sent. This touches spending, so the order "line durable, then send" is the one checked; nothing about caps, keys or resend changes. Flagged to the lead as SPENDING ("check first" in the row): the check was a reading of `factory_record.cpp:515-519`; the caller order is checked in the first task.
+- Q: What does the critique record say when no role spoke (US2)? → A: `role` keeps the asked role (it was asked for), a new `spoke` field is `false`, and the text line says "the role R did not speak: <fallback reason or dry run>". `spoke` is `true` only when `provenance.calls >= 1`.
+- Q: What is "a window test without a question" for MG-4077 (US8)? → A: A GUI test (offscreen) answers the first lock question with yes after changing the song, then checks that the status line holds the refusal text word for word and that the question function was called exactly once.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The allowance is shown or its absence is said (Priority: P2)
+1. **Given** an AI song whose small limit skips a role, **Then** the window and CLI name the skipped role and its allowance; or the ledger note of
+   MG-2980 says the allowance has no user (see Clarifications).
+
+### User Story 2 - The critique record names only a role that spoke (Priority: P1)
+1. **Given** `studio critique --critic role --role R` with a dry run or a fallback, **Then** the record holds `spoke: false` and the line "the role R did not speak: <reason>".
+
+### User Story 3 - A failed Remove key says why (Priority: P1)
+1. **Given** a credential store whose delete fails, **When** the person presses Remove key or removes the local connection, **Then** the message
+   names the reason and does not say that nothing was stored.
+
+### User Story 4 - The batch export has a caller or its absence is said (Priority: P3)
+1. **Given** the library batch export, **Then** a route reaches it, or the ledger note of MG-105 says it has none.
+
+### User Story 5 - The 'sent' line survives a power cut (Priority: P1, SPENDING)
+1. **Given** a factory send, **When** the request goes out, **Then** the 'send' event is on the disk (flushed by the operating system) before the
+   send starts; a failed flush stops the send with nothing sent.
+
+### User Story 6 - The replay message names the real difference (Priority: P2)
+1. **Given** a replay where only the output limit (or reasoning setting, grammar, cache mark) differs, **Then** the message names that setting.
+
+### User Story 7 - Unreadable locks are not answered with 'unlock it' (Priority: P2)
+1. **Given** a song whose region locks cannot be read, **When** the person approves a plan, **Then** the message says the locks cannot be read and
+   what to do (open the song's lock list or restore a version), not "unlock it".
+
+### User Story 8 - The MG-4077 refusal is seen (Priority: P3)
+1. **Given** the song changes while the lock question is open, **When** the person answers yes, **Then** a window test shows the refusal text in the
+   status line and no second question opens.
+
+### Edge Cases
+- Remove key when the store cannot be read at all: the read error is named.
+- Replay with two settings different: all are named.
+- Replay of a version-1 record: the settings were not in the fingerprint; the message stays as today.
+- A power cut between the 'send' line and the send: the record shows an open send with no result, which the factory already handles as uncertain (never
+  resent automatically).
+
+## Requirements *(mandatory)*
+
+- **FR-001** (US1): the allowance MUST be shown when a role is skipped, or the MG-2980 note MUST say it has no user.
+- **FR-002** (US2): the critique record MUST NOT name a role as the speaker when no call was made.
+- **FR-003** (US3): every failed delete in Remove key and in removing the local connection MUST name its reason.
+- **FR-004** (US4): the batch export MUST have a caller, or the MG-105 note MUST say it has none.
+- **FR-005** (US5): the factory 'send' event MUST be on the disk before the send, and a failed flush MUST stop the send.
+- **FR-006** (US6): the replay message MUST name output limit, reasoning setting, grammar or cache mark when one of them differs.
+- **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it".
+- **FR-008** (US8): a window test MUST show the MG-4077 refusal without a second question.
+- **FR-009**: texts sent to an AI MUST NOT change; no new dependency; offline tests only.
+
+### Tests and planted faults
+
+| Req | Test | Planted fault |
+|-----|------|---------------|
+| FR-001 | header line and ledger note, checked by the lead at the gate (Clarifications Q1) | the note missing |
+| FR-002 | `studio.critique_role_spoke` | today's record |
+| FR-003 | `qt.remove_key_reason` (fake store) | the swallowed error |
+| FR-004 | ledger note check by the lead, or the route's test | none |
+| FR-005 | `orchestration.factory_send_line_durable` (a store that fails the flush) | flush only |
+| FR-006 | `ai.replay_names_setting` | today's message |
+| FR-007 | `gui.unreadable_locks_no_unlock` | "unlock it" |
+| FR-008 | `gui.song_changed_refusal_shown` | a second question |
+
+## Success Criteria *(mandatory)*
+- **SC-001**: 8 of 8 places say what happened (by code or by a ledger note for US1/US4).
+- **SC-002**: 0 changed bytes in texts sent to an AI.
+
+## Assumptions
+- Same place: MG-2980, MG-1459, MG-169, MG-105, MG-3659, MG-4170, MG-4043, MG-4077, MG-4036, MG-3931, MG-2213, MG-4107 (factory cells).

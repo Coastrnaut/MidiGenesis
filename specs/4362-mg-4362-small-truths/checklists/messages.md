@@ -1,0 +1,40 @@
+# Messages Checklist: Small messages and records say what happened
+
+**Purpose**: test whether the requirements for the eight small places are complete, clear and checkable
+**Created**: 2026-12-23
+**Feature**: [spec.md](../spec.md)
+
+`[x]` means a reviewer judged the requirement text good enough; it says nothing about built code.
+
+## Requirement Completeness
+
+- [ ] CHK001 Does each of the eight places have its fault with file:line, its requirement, its test and its planted fault? [Completeness, Spec §Tests]
+- [ ] CHK002 Are the words of every new or changed message given? [Completeness, contracts/messages.md]
+
+## Requirement Clarity
+
+- [ ] CHK003 Is "on the disk" defined as a successful OS flush before the provider call? [Clarity, Spec §FR-005, Clarifications Q3]
+- [ ] CHK004 Is "spoke" defined by a count of calls, not by the asked role? [Clarity, Spec §FR-002]
+- [ ] CHK005 Is the reading "a ledger note answers US1 and US4" stated as the writer's, with who writes the note? [Clarity, Clarifications Q1]
+
+## Requirement Consistency
+
+- [ ] CHK006 Is the new audit field consistent with "the request hash does not change" and with old records? [Consistency, Spec §FR-006]
+- [ ] CHK007 Does the US7 message keep the parts of today's message that stay true (nothing started or sent, plan kept)? [Consistency, contracts/messages.md]
+
+## Spending and safety
+
+- [ ] CHK008 Is it stated that US5 changes only the order (durable line, then send) and no cap, key or resend rule? [Completeness, Constitution Check]
+- [ ] CHK009 Is the open-send-after-power-cut case tied to the existing "uncertain, never resent" rule? [Edge Case, Spec §Edge Cases]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK010 Are a store that cannot be read, two settings different, and version-1 records each given an outcome? [Coverage, Spec §Edge Cases]
+
+## Acceptance and Tests
+
+- [ ] CHK011 Can each story be built and checked alone, so a split by the lead is possible? [Measurability, plan §Complexity]
+
+## Public pages
+
+- [ ] CHK012 Which public page names this behaviour, and does it change with this feature? [Gap]
