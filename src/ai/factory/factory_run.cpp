@@ -1921,11 +1921,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     halt = "stopped";
                     haltCode = sessionFault(code) || code == "cli.model_swap" ? "factory." + code.substr(4) : "factory.unknown_failure";
                     const std::string folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
-                    std::string kept;
+                    std::string keptFiles;
                     if (rec.contains("stopped_text"))
-                        for (const auto& f : rec["stopped_text"]["files"].asArray()) kept += (kept.empty() ? "" : ", ") + f.asString();
+                        for (const auto& f : rec["stopped_text"]["files"].asArray()) keptFiles += (keptFiles.empty() ? "" : ", ") + f.asString();
                     haltMessage = at + (haltCode == "factory.unknown_failure" ? "; no rule knows this failure (" + code + "), so the run stops" : "; the run stops, because the next song would run the same way") +
-                                  "; " + (kept.empty() ? "no text came; the attempt is in " + folder : "the text that came is kept in " + folder + " (" + kept + ") and is not used as a song") +
+                                  "; " + (keptFiles.empty() ? "no text came; the attempt is in " + folder : "the text that came is kept in " + folder + " (" + keptFiles + ") and is not used as a song") +
                                   "; " + batchFaultAdvice(code) + ", then start the run again: it goes on with the songs that were not sent; factory rerun --cell " +
                                   std::to_string(cell->number) + " sends this one again and is paid again";
                 } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
