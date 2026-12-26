@@ -110,7 +110,8 @@ struct Song {
     bool paid = false;
     Start how;
     struct Model : MockRequests::Adapter {
-        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools) : Adapter(r, spec), charges(charges), tools(tools) {}
+        Model(MockRequests& r, const qt::AdapterSpec& spec, bool charges, bool tools, std::shared_ptr<int> alive)
+            : Adapter(r, spec), charges(charges), tools(tools), alive(std::move(alive)) {}
         bool isMock() const override { return !charges; }
         ai::ProviderCapabilities capabilities() const override {
             auto c = Adapter::capabilities();
@@ -123,7 +124,9 @@ struct Song {
             return r;
         }
         bool charges, tools;
+        std::shared_ptr<int> alive;  // its count is the number of connection objects that still exist, and one
     };
+    std::shared_ptr<int> connections = std::make_shared<int>(0);
 
     // `charges`: the MOCK counts as a real model at Claude's own address, so its requests cost money. No request can leave (NoWayOut).
     void open(Way way, bool charges = false) {
@@ -146,7 +149,7 @@ struct Song {
         s.open(how);
         if (QTest::currentTestFailed()) return;
         s.w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-            return std::make_unique<Model>(s.requests, spec, paid, tools);
+            return std::make_unique<Model>(s.requests, spec, paid, tools, connections);
         });
         askForTools(s);
         s.requests.answer = R"({"commentary":"Checked the song."})";
@@ -266,6 +269,8 @@ private slots:
     void toolsOffKeepsAnswersAndPlan();
     void modelGoneKeepsTheRun();
     void decisionStoredAfterConsent();
+    void decisionsStoredTogether();
+    void refusedStartKeepsNoConnection();
     void noPriceIsNotResumed();
     void limitKeepsTheRun();
 };
@@ -916,8 +921,8 @@ void TestMg4765ResumeModel::toolsOffKeepsAnswersAndPlan() {
     if (QTest::currentTestFailed()) return;
     const std::string plan = fields(s)["plan"].asString();
     QVERIFY(!plan.empty());
-    s.w->providerFactory().setAdapterBuilder([&s](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
-        return std::make_unique<Song::Model>(s.requests, spec, false, false);
+    s.w->providerFactory().setAdapterBuilder([&s, &song](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Song::Model>(s.requests, spec, false, false, song.connections);
     });
     choose(s, qt::ProviderChoice::LocalCompatible, QStringLiteral("a-local-model"));
     Presser answer(kGoOn);
@@ -1018,6 +1023,62 @@ void TestMg4765ResumeModel::decisionStoredAfterConsent() {
     if (QTest::currentTestFailed()) return;
     QCOMPARE(decided, 2);
     QVERIFY(service(s)->resumeInfo().decisions.empty());
+}
+
+// Two answers were lost and the person decides about both. The second decision can't be stored: the first isn't kept either.
+void TestMg4765ResumeModel::decisionsStoredTogether() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        if (s.requests.count() > 2) return tools(req, r);
+        r.ok = false;
+        r.text.clear();
+        r.stopReason = ai::StopReason::None;
+        r.failure = ai::makeFailure(ai::FailureKind::Timeout, "net.uncertain_delivery", "no answer came (test)");
+        r.failure.held = true;
+    };
+    song.run(3);
+    if (QTest::currentTestFailed()) return;
+    const auto open = service(s)->resumeInfo().decisions;
+    QVERIFY2(open.size() == 2, song.told());
+    const QString before = record(s);
+    QStringList asked;
+    service(s)->setLoopDecisionPrompter([&](const ComposerSessionService::LoopDecision& d) {
+        asked << d.loop;
+        if (asked.size() == 2)  // another window decides about it first
+            if (const auto st = ws::resolveUnknownTurn(s.w->document()->workspaceService()->store(), d.task, d.loop.toStdString(), ws::Resolution::Abandon,
+                                                       ws::Actor::user(), true, true);
+                !st.ok())
+                qFatal("%s", st.error().message.c_str());
+        return ComposerSessionService::LoopChoice::Abandon;
+    });
+    pressResume(s);
+    QCOMPARE(asked.size(), 2);
+    notResumed(s, before, 3);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(service(s)->statusText().startsWith("Not resumed: ") && service(s)->statusText().contains("ws.toolloop.state"), song.told());
+    const auto left = service(s)->resumeInfo().decisions;
+    QVERIFY2(left.size() == 1 && left.front().loop == asked.front(), song.told());
+}
+
+// A start that is refused for its settings lets go of the connection that was made for it.
+void TestMg4765ResumeModel::refusedStartKeepsNoConnection() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    const auto before = song.connections.use_count();
+    ComposerSessionService::StartParams p;
+    p.useProvider = p.useTools = true;
+    p.providerCalls = 33;
+    p.roles = Song::twoRoles();
+    QVERIFY(!service(s)->startFromPlanText(kPlan, p));
+    QVERIFY2(service(s)->statusText().startsWith("Cannot start: "), qPrintable(service(s)->statusText()));
+    settle();
+    QCOMPARE(song.connections.use_count(), before);
+    QCOMPARE(s.requests.count(), 0);
 }
 
 // Ruling 348: a paid model without a price would refuse every request: Resume says so and changes nothing.
