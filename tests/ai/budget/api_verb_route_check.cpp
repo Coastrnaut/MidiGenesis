@@ -848,9 +848,8 @@ const std::string kNoChargeHead = "These requests ended without a charge, but th
 const std::string kNoticeHead = kTitle + "\n\n" + kHeldHead;
 // MG-4716 ruling 329 (third revision): another window holds the song; a reservation in no journal; a journal that can't be read.
 const std::string kNotInRecordHead =
-    "These requests are not in the spending record. They may have been charged. Their cost isn't in the spending record under "
-    "their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't "
-    "counted against your cost limit. The studio did not send them again and will not send them again by itself.";
+    "These requests are not in the spending record. They may have been charged. The spending record has no entry of their own for "
+    "them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.";
 const std::string kRecordUnreadableHead =
     "The spending record can't be read. No request is sent through the Claude API from the AI verbs until it can. They may have "
     "been charged. The studio did not send them again and will not send them again by itself.";
@@ -1131,7 +1130,7 @@ void openCallStatesCase() {
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead nj = openCallsOf(d4, kProject);
     EXPECT(nj.calls.size() == 1 && nj.calls[0].group == OpenCallGroup::NotInRecord && !nj.folderUnreadable && nj.damagedLines.empty());
-    EXPECT(reopenNoticeText(nj).find("Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit.") != std::string::npos);
+    EXPECT(reopenNoticeText(nj).find("The spending record has no entry of their own for them, so their cost may not count against your cost limit.") != std::string::npos);
     EXPECT(reopenNoticeText(nj).find("still counts") == std::string::npos);
     EXPECT(!fs::exists(d4 / "projects" / projectKey(kProject) / "budget-journal.jsonl"));
     // J4716c: a reservation in the released state (a block's; the route never makes one) has no group of its own: held.
@@ -1169,6 +1168,27 @@ void openCallStatesCase() {
                {R"({"schema":"mg.studio_api_call/1","event":"open","call":1,"id":"api-call-1","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":"r-missing","project":")" +
                 projectKey(kProject) + "\"}"});
     const OpenCallsRead ne = openCallsOf(d6, kProject);
+    // RECHECK c 1: the journal's entry has the open line's reservation id but names another request (a new cost record
+    // gives the ids again): it isn't this call's; the call is not in the spending record and still counts as unknown.
+    {
+        const fs::path d8 = freshDir("open_call_other_request");
+        plantJournal(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl", 5000, true);  // request "api-call-1", charged
+        const auto t8 = BudgetJournal::readTotalsNoWrite(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+        std::string rid;
+        {
+            std::ifstream jin(d8 / "projects" / projectKey(kProject) / "budget-journal.jsonl", std::ios::binary);
+            std::stringstream b;
+            b << jin.rdbuf();
+            auto det = journalRequestDetails(b.str());
+            if (det.ok() && !det.value().requests.empty()) rid = det.value().requests[0].id;
+        }
+        EXPECT(t8.ok() && !rid.empty());
+        writeLines(d8 / "projects" / projectKey(kProject) / "calls.jsonl",
+                   {R"({"schema":"mg.studio_api_call/1","event":"open","call":7,"id":"api-call-7","model":"m","key_label":"studio","at":1000,"worst_micros":11000,"journal":"project","reservation":")" +
+                    rid + R"(","project":")" + projectKey(kProject) + "\"}"});
+        const OpenCallsRead other = openCallsOf(d8, kProject);
+        EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
+    }
     // RECHECK small 1: the same, beside a damaged line of that journal: its entry may be the damaged one.
     {
         const fs::path d7 = freshDir("open_call_damaged_entry");

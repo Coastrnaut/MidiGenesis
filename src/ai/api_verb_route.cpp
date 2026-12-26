@@ -276,12 +276,14 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     }
     // J4716b N1: the state of each line's reservation, read from its journal's bytes (no lock, no write, no quarantine copy).
     // A settle line alone says nothing: an uncertain settle keeps the money held.
-    std::map<fs::path, std::optional<std::map<std::string, JournalRequestState>>> journals;  // nullopt: unreadable
+    // RECHECK c 1: each entry keeps the request it names; ids repeat after a new cost record (pot and line number).
+    using Entries = std::map<std::string, std::pair<JournalRequestState, std::string>>;
+    std::map<fs::path, std::optional<Entries>> journals;  // nullopt: unreadable
     std::set<fs::path> damagedJournals;  // RECHECK small 1: journals with a damaged line (an entry may be in it, unreadable)
-    const auto statesOf = [&](const fs::path& path) -> const std::optional<std::map<std::string, JournalRequestState>>& {
+    const auto statesOf = [&](const fs::path& path) -> const std::optional<Entries>& {
         auto found = journals.find(path);
         if (found != journals.end()) return found->second;
-        std::optional<std::map<std::string, JournalRequestState>> states = std::map<std::string, JournalRequestState>{};
+        std::optional<Entries> states = Entries{};
         std::error_code je;
         if (fs::exists(path, je)) {
             std::ifstream jin(path, std::ios::binary);
@@ -290,7 +292,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             auto details = journalRequestDetails(bytes.str());
             if (!jin || !details.ok()) states.reset();
             else {
-                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = d.state;
+                for (const JournalRequestDetail& d : details.value().requests) (*states)[d.id] = {d.state, d.request};
                 if (details.value().damaged) damagedJournals.insert(path);
             }
         } else if (je) {
@@ -310,8 +312,11 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             c.group = damagedJournals.count(*path) == 1 ? OpenCallGroup::EntryDamaged : OpenCallGroup::NotInRecord;
             if (!states) {
                 c.group = OpenCallGroup::RecordUnreadable;  // ruling 329: nothing about its money can be known
-            } else if (auto s = states->find(j["reservation"].asString()); s != states->end()) {
-                switch (s->second) {
+            } else if (auto s = states->find(j["reservation"].asString());
+                       s != states->end() && (s->second.second.rfind("api-call-", 0) != 0 || s->second.second == c.id)) {
+                // RECHECK c 1: an entry belongs to this call only when it names this call's request (a block's entry, not
+                // named "api-call-N", is matched by its id alone).
+                switch (s->second.first) {
                     case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
                     case JournalRequestState::Charged: c.group = OpenCallGroup::Booked; break;
                     case JournalRequestState::RateLimited:
@@ -377,7 +382,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 break;
             case OpenCallGroup::NotInRecord:
                 text += "\n\nThese requests are not in the spending record." + charged +
-                        " Their cost isn't in the spending record under their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't counted against your cost limit." + notAgain;
+                        " The spending record has no entry of their own for them, so their cost may not count against your cost limit." + notAgain;  // RECHECK c 2
                 break;
             case OpenCallGroup::EntryDamaged:
                 text += "\n\nThese requests' entries in the spending record can't be read." + charged + " An amount may still count against your cost limit." + notAgain;
