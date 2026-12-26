@@ -1,0 +1,85 @@
+# Feature Specification: A batch stops when a reply shows a wrong login or an unknown fault (MG-5006)
+
+**Feature Branch**: `fix/mg-4858-refused-limits`
+**Created**: 2026-12-26
+**Status**: Draft
+**Input**: MG-5006, ruling 360: a song batch stops after a reply that shows that the session was not isolated, or that Claude Code used an API key instead of the subscription. Lead, 2026-12-25: the reply is kept, the message says why and what the person can do, and a failure that the program does not know stops the batch too.
+
+## User Scenarios & Testing *(mandatory)*
+
+Today such a song is marked as failed and the next one is sent. Whatever caused it is still there, so every further song can meet the same fault: paid from an API key the person did not choose, or made with plugins, hooks or tools that the plan excludes.
+
+### User Story 1 - A wrong login or an open session stops the batch (Priority: P1)
+
+A person starts a batch of songs on their Claude subscription. The first reply shows that Claude Code used an API key, or that the session loaded a plugin, a hook, an MCP server or a tool that the plan does not allow. No further song is sent.
+
+**Why this priority**: it is about money and about what was sent to whom.
+
+**Independent Test**: a batch of two songs with a stand-in for Claude Code whose first reply shows the fault: one start, not two.
+
+**Acceptance Scenarios**:
+
+1. **Given** a batch of two songs, one at a time, **When** the first reply shows that an API key was used, **Then** the batch stops with exit 5 and `factory.api_key_source`, and the second song is not started.
+2. **Given** the same batch, **When** the first reply shows a session that was not isolated, **Then** the batch stops with exit 5 and `factory.isolation_void`, and the second song is not started.
+3. **Given** either stop, **Then** the message names the song, says what was found, that the answer is kept and is not used as a song, what the person can change, and how to go on.
+4. **Given** either stop, **Then** the whole output and the text of the answer are in the folder of that attempt, and the song's record names the text files.
+5. **Given** either stop, **When** a person starts the batch again, **Then** only the songs that were not sent are sent; the stopped one is sent again only by `factory rerun`.
+
+### User Story 2 - An unknown failure stops the batch (Priority: P1)
+
+A failure comes back that the program has no rule for. It does not send the next song on a guess.
+
+**Why this priority**: a later Claude Code or a new check can bring codes that nobody thought of here.
+
+**Independent Test**: a batch of two songs whose first ends with a code that no rule names: one send.
+
+**Acceptance Scenarios**:
+
+1. **Given** a batch of two songs, **When** the first ends with a code that no rule names, **Then** the batch stops with exit 5 and `factory.unknown_failure`, and the message names the code and what it said.
+2. **Given** a batch of two songs, **When** the first answer comes from another model than the plan names, **Then** the batch stops with exit 5 and `factory.model_swap`, and the message says so.
+3. **Given** a batch, **When** a song ends with a failure that concerns that song alone (FR-004), **Then** the batch goes on as before.
+
+### Edge Cases
+
+- Several songs at a time: those already started run to their end and are recorded; no new one starts.
+- The answer holds no text: the message says that no text came; nothing is invented.
+- The run folder does not take a file: the stop for an unsaved reply (`factory.reply_unsaved`) keeps its own code; both stop the batch.
+- An interleave of several runs stops as a whole, as for every other stop.
+- A run that had only paused is stopped by such a reply: the stricter counts.
+- The same error, unknown to Claude Code's error rules, twice in a row (`factory.repeated_error`): as before.
+- `--wait-for-reset`: there is nothing to wait for; the batch stops.
+- A failure that ended before anything was sent, for example a program that cannot be started: the batch stops, and the message does not claim that an answer came.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: After a reply that shows that the session was not isolated (`cli.isolation_void`, every rule of it), the batch MUST NOT start another song.
+- **FR-002**: After a reply that shows that Claude Code used an API key source (`cli.api_key_source`), the batch MUST NOT start another song.
+- **FR-003**: After any other failure, the batch MUST NOT start another song unless a rule names that failure as one that pauses, is waited for, or concerns one song only.
+- **FR-004**: The failures that concern one song only are: a refusal by the model or its safety check; an answer that is cut off, continued, empty or not readable; a call that passed its time limit; the turn limit; an output that is too large; a request that is too long; and Claude Code's own error result or error during the run (with the rule for the same error twice in a row). They MUST be handled as before.
+- **FR-005**: The complete output MUST stay in the attempt's folder. Each text of the answer MUST be stored there as a readable file that the record names (`stopped_text`). It MUST NOT be stored or offered as a song: the record gets no reply checksum, and no command accepts it.
+- **FR-006**: The message MUST name the song, what was found, what the person can do and how to go on, by contracts/stop-messages.md. After an API key was used it MUST say that the answer may have been charged to that key. It MUST NOT show a key or any part of one.
+- **FR-007**: The song keeps the state "failed" and its own code. It is never sent again by itself.
+- **FR-008**: Every other pause, stop and wait keeps its code, exit and wording.
+
+### Key Entities
+
+- **Song failure**: the code a song ended with, and whether it concerns that song, the login or the whole batch.
+- **Attempt record**: names the failure, the kept text files and the next step.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In a batch of two songs whose first reply shows either fault, exactly one call is started. The same for a code that no rule names and for an answer from another model.
+- **SC-002**: The text of that answer can be read from the attempt's folder afterwards, letter for letter.
+- **SC-003**: The message alone is enough to know the song, the reason and the next step, without opening a file.
+- **SC-004**: Batches with failures of single songs send as many songs as before.
+
+## Assumptions
+
+- An answer from another model than the plan names is taken as a fault of the login or the plan, not of the song: the next song asks for the same model. Before, the batch went on; this is a changed behaviour of a passed feature (MG-3909, MG-1329 keep how such an answer is recorded).
+- The studio's own send window sends one request at a time and shows its refusal itself; it is not changed here.
+- Stopping the batch loses nothing: songs that were not sent stay open, and starting it again goes on with them.
+- The new wording is a default for the owner to confirm. It asks for no consent.
