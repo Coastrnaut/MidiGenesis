@@ -412,7 +412,11 @@ check counted the held amount.
 - **FR-011**: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that
   no open line of the song's calls.jsonl lists MUST be counted in the notice (the contract's unlisted sentence: the number of
   them, that they may have been sent, that their amounts still count and that the studio will not send them again), MUST count
-  as calls with an unknown outcome, and their numbers MUST never be given to a new request (T065, RECHECK c 6).
+  as calls with an unknown outcome, and their numbers MUST never be given to a new request (T065, RECHECK c 6). "The song's
+  spending record" is the song's own project journal only: the shared journal (the one budget journal of every song before
+  this feature) is not read for this count or for the numbers, because its entries name no song. Its held amounts still count
+  in the cost limit (FR-008), and an open line that names it is shown as before (judge 6b, T078). An amount seen as unlisted
+  is checked against the record read again, so that a request another window is sending at that moment isn't named (T076).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
 ### Key Entities
@@ -423,7 +427,8 @@ check counted the held amount.
   can't be read, answered and booked, ended without a charge) and, when a `resend` line names it and
   the new call's open line exists, the resend's time.
 - **Project journal**: the budget journal of one project's folder.
-- **Shared journal**: the earlier `claude-api/budget-journal.jsonl`, kept unchanged.
+- **Shared journal**: the earlier `claude-api/budget-journal.jsonl`, kept unchanged. It counts in the limit; it is not read
+  for FR-011, since its entries name no song.
 - **Notice**: the reopen message listing the open calls of the song being opened.
 
 ## Success Criteria *(mandatory)*
