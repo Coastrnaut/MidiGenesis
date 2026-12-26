@@ -48,9 +48,9 @@ is applied, built, seen red and reverted, never committed.
 
 - [ ] T013 [P] Describe the third answer and its exit code in `docs/cli/README.md` and `docs/architecture/README.md` (FR-006)
 - [ ] T014 Build `mg_qt_tests`, `mg_core_tests`, `midigenesis_ws` and run `mg_4909|workspace_health|workspace_migration|test_ws_cli|mg_4050|mg_4114` green (quickstart.md)
-- [ ] T015 Run the eight plants of `quickstart.md` and record the red test of each (SC-004)
+- [ ] T015 Run the nine plants of `quickstart.md` and record the red test of each (SC-004)
 - [ ] T016 [US1] Return the answer of the unchangeable retry when it is an older or newer format in `src/workspace_qt/sqlite_store.cpp`; test `protectedFolder` in `tests/cli/ws_provider/test_mg4909_older_format.cpp` with `tests/support/protected_folder.h`. Plant p5 turns it red (FR-001, FR-005)
-- [ ] T017 [US1] Check in one read transaction and repeat once in `src/workspace_qt/sqlite_store.cpp` and `src/cli_ws/ws_cli.cpp`; tests `upgradedMeanwhile` and `couldNotBeChecked`. Plants p6 and p7 turn them red (FR-007)
+- [ ] T017 [US1] Check in one read transaction and repeat once in `src/workspace_qt/sqlite_store.cpp` and `src/cli_ws/ws_cli.cpp`; tests `upgradedMeanwhile` and `couldNotBeChecked`. Plants p6, p7 and p9 turn them red (FR-007)
 - [ ] T018 [US2] Run the record checks whose columns exist, and name only a restore for a damaged older song, in `src/workspace_qt/sqlite_store.cpp`, `src/workspace/health.cpp` and `src/cli_ws/ws_cli.cpp`; test `recordsAreChecked`. Plant p8 turns it red (FR-004, FR-008)
 - [ ] T019 [US1] Test `openElsewhere` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: exit 7 with `olderFormat` (FR-001)
 - [ ] T020 Renew the generated lists for the new tests and the changed guides in a separate last commit

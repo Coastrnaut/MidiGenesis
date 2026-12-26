@@ -40,7 +40,7 @@ cost nothing more
 | II Local-first, offline, deterministic core | no network; wording and report are pure functions in mg_core | pass |
 | III Safe optional integrations | none touched | pass |
 | IV Verified MIDI correctness | no music is read or written | pass |
-| V Proportionate verification | each scenario has a test, eight plants | pass |
+| V Proportionate verification | each scenario has a test, nine plants | pass |
 | VI Honest quality | the answer names what was not checked | pass |
 | VII Provenance and privacy | no new data leaves the song folder | pass |
 | Studio 2.0 | the song is never changed by a check | pass |
