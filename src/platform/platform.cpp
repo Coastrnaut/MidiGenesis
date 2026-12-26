@@ -190,7 +190,7 @@ int flushNaming(const std::filesystem::path& target, std::string& sys);
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
 // Appends bytes at the end of `path` (created when missing) and flushes to the device. 0 ok, 1 open failed, 2 write
 // failed or short, 3 flush or close failed, 4 disk full (MG-1079 amendment 003).
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys);
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report);
 
 // MG-3838: the durable flush counts (kind 0 full asked, 1 full refused, 2 plain) and the plant switch, read by
 // platform_posix.cpp; Windows never calls them.
@@ -238,11 +238,20 @@ std::atomic<bool> saveFaultOn{false};
 std::mutex saveFaultMutex;
 SaveStep saveFaultStep = SaveStep::None;
 std::filesystem::path saveFaultName;
+std::filesystem::path beforeSaveName;
+std::function<void()> beforeSave;
 
 SaveStep testFaultFor(const std::filesystem::path& target) {
     if (!saveFaultOn.load()) return SaveStep::None;
-    const std::lock_guard<std::mutex> lock(saveFaultMutex);
-    return target.filename() == saveFaultName ? saveFaultStep : SaveStep::None;
+    std::function<void()> before;
+    SaveStep step = SaveStep::None;
+    {
+        const std::lock_guard<std::mutex> lock(saveFaultMutex);
+        if (beforeSave && target.filename() == beforeSaveName) before.swap(beforeSave);
+        if (target.filename() == saveFaultName) step = saveFaultStep;
+    }
+    if (before) before();
+    return step;
 }
 
 }  // namespace
@@ -251,7 +260,14 @@ void setSaveFaultForTest(SaveStep step, const std::filesystem::path& fileName) {
     const std::lock_guard<std::mutex> lock(saveFaultMutex);
     saveFaultStep = step;
     saveFaultName = fileName;
-    saveFaultOn.store(step != SaveStep::None);
+    saveFaultOn.store(step != SaveStep::None || beforeSave);
+}
+
+void setBeforeSaveForTest(const std::filesystem::path& fileName, std::function<void()> before) {
+    const std::lock_guard<std::mutex> lock(saveFaultMutex);
+    beforeSaveName = fileName;
+    beforeSave = std::move(before);
+    saveFaultOn.store(saveFaultStep != SaveStep::None || beforeSave);
 }
 
 mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options) {
@@ -418,7 +434,10 @@ bool folderFlushUnsupported(int error) {
 mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options) {
     const std::string where = nativeUtf8(path);
     std::string sys;
-    switch (detail::appendFileDurably(path, bytes, options.failAt, options.flush, sys)) {
+    AppendReport report;
+    const int code = detail::appendFileDurably(path, bytes, options.failAt, options.flush, sys, report);
+    if (options.report) *options.report = report;
+    switch (code) {
         case 0: return mg::okStatus();
         case 1: return mg::Status::fail("io.open", withSystem("cannot open '" + where + "' for appending", sys));
         case 2: return mg::Status::fail("io.write", withSystem("cannot append to '" + where + "'", sys));

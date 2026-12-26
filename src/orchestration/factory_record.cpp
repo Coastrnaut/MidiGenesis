@@ -379,9 +379,9 @@ public:
         const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
         while (!lock_->acquire(false)) {
             if (lock_->createFailed())
-                return Status::fail("factory.record_busy", "this record could not be reserved for writing; nothing was written");
+                return Status::fail("factory.record_busy", "this record could not be reserved for writing; this entry was not added");
             if (std::chrono::steady_clock::now() >= until)
-                return Status::fail("factory.record_busy", "another program is writing this record; nothing was written, try again in a moment");
+                return Status::fail("factory.record_busy", "another program is writing this record; this entry was not added, try again in a moment");
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         return okStatus();
@@ -391,17 +391,21 @@ private:
     std::optional<platform::NamedProcessLock> lock_;
 };
 
-// Brings the log back to the length it had when it was read. Cuts only when everything after that length is the start of
-// `line`, so a line of another program is never cut.
-bool cutBack(const fs::path& file, const std::string& line, const Log& l) {
+// Takes away what this program's own failed append left: exactly the bytes it wrote, and only when the log ends with them
+// right after what was read. A file that the append itself made goes again. Everything else stays. Between the look and the
+// cut a program without the lock can still add a line; the spec names that gap.
+bool cutBack(const fs::path& file, const std::string& line, const Log& l, const platform::AppendReport& own) {
     std::error_code ec;
-    if (!fs::exists(file, ec)) return !ec && !l.fileThere;
+    if (own.written == 0) {  // no byte of ours is there; at most an empty file that the append made
+        if (own.created && fs::file_size(file, ec) == 0 && !ec) fs::remove(file, ec);
+        return true;
+    }
     std::string now;
-    if (!readAll(file, now) || now.size() < l.fileBytes) return false;
-    const std::string tail = now.substr(static_cast<std::size_t>(l.fileBytes));
-    if (tail.size() > line.size() || line.compare(0, tail.size(), tail) != 0) return false;
-    if (!l.fileThere) return fs::remove(file, ec) && !ec;
-    if (!tail.empty()) fs::resize_file(file, l.fileBytes, ec);
+    if (!readAll(file, now)) return false;
+    const std::size_t before = static_cast<std::size_t>(l.fileBytes);
+    if (now.size() != before + own.written || now.compare(before, own.written, line, 0, own.written) != 0) return false;
+    if (own.created) return fs::remove(file, ec) && !ec;
+    fs::resize_file(file, l.fileBytes, ec);
     return !ec;
 }
 
@@ -412,13 +416,19 @@ Status addLine(const fs::path& file, const std::string& line, const Log& l, cons
     const bool there = fs::exists(file, ec);
     const std::uintmax_t bytes = there ? fs::file_size(file, ec) : 0;
     if (ec || there != l.fileThere || bytes != l.fileBytes)
-        return Status::fail("factory.record_busy", "the record changed while this entry was being prepared; nothing was written, try again");
+        return Status::fail("factory.record_busy", "the record changed while this entry was being prepared; this entry was not added, try again");
+    if (o.afterCheckForTest) o.afterCheckForTest();
+    platform::AppendReport own;
     platform::AppendOptions append;
     append.failAt = o.failAtForTest;
+    append.report = &own;
     const Status st = platform::appendDurable(file, line, append);
     if (st.ok()) return st;
     std::string why = st.error().message + "; the entry was not added";
-    if (o.cutFailsForTest || !cutBack(file, line, l)) why += ", but an unfinished line could not be removed from " + pathToUtf8(file);
+    if (o.cutFailsForTest || !cutBack(file, line, l, own)) {
+        why += ", but an unfinished line could not be removed from " + pathToUtf8(file);
+        if (o.unfinishedLeft) *o.unfinishedLeft = true;
+    }
     return Status::fail(st.error().code, why);
 }
 
@@ -507,7 +517,7 @@ Status validateHeader(const Json& h) {
     return okStatus();
 }
 
-Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save) {
+Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save, std::string* written) {
     using R = Result<std::string>;
     const fs::path d{dir};
     std::error_code ec;
@@ -530,6 +540,7 @@ Result<std::string> writeHeader(const std::string& dir, Json header, const platf
         if (st.error().code == "io.exists") return R::fail("factory.record_exists", (d / kRecordFile).string() + " exists; a record is written once");
         return st.error();
     }
+    if (written) *written = text;
     return sha;
 }
 
@@ -593,10 +604,9 @@ OwnFilesRemoved removeOwnRecordFiles(const std::string& dir, const std::vector<O
     for (const auto& f : own)
         if (f.name == kEventsFile) ownLog = f.sha256;
     RecordLock lock;
-    if (!lock.take(d / kEventsFile, RecordAppendOptions{}.waitMs) || fileHash(d / kEventsFile) != ownLog) {
-        r.kept = true;
-        return r;
-    }
+    if (!lock.take(d / kEventsFile, RecordAppendOptions{}.waitMs)) r.kept = OwnFilesRemoved::Kept::Busy;
+    else if (fileHash(d / kEventsFile) != ownLog) r.kept = OwnFilesRemoved::Kept::ForeignEntry;
+    if (r.kept != OwnFilesRemoved::Kept::No) return r;
     for (auto it = own.rbegin(); it != own.rend(); ++it) {
         const fs::path p = d / fs::path(it->name);
         std::error_code ec;

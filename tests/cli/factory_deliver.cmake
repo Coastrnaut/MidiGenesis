@@ -67,6 +67,7 @@ make_ready("${S}" 1)
 # A CRLF index with a BOM and its own column order; a print store.
 string(ASCII 239 187 191 bom)
 file(WRITE "${DIR}/index.csv" "${bom}sha256,path,note,bars,idea,extra\r\nabc,old/one.mid,x,1,y,z\r\n")
+file(COPY_FILE "${S}/events.jsonl" "${DIR}/events-before.jsonl")
 run(0 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk" --index "${DIR}/index.csv" --index-root "${DIR}" --prints "${DIR}/prints.json" --prompt "${DIR}/prompt.txt" --json)
 string(JSON state GET "${out}" state)
 string(JSON folder GET "${out}" folder)
@@ -122,6 +123,27 @@ run(0 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk"
 string(JSON state GET "${out}" state)
 file(SHA256 "${DIR}/index.csv" idx_after)
 expect("unchanged: ${out}" state STREQUAL "unchanged" AND idx_before STREQUAL idx_after)
+
+# MG-4757: the files were delivered, but the entry in the song record was not added (another program held the record): the
+# log is as before the delivery. Delivering again adds the one missing entry; a further time adds nothing.
+file(COPY_FILE "${DIR}/events-before.jsonl" "${S}/events.jsonl")
+run(0 factory state "${S}" --json)
+string(JSON st GET "${out}" state)
+expect("state without the entry: ${out}" NOT st STREQUAL "delivered")
+run(0 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk" --json)
+string(JSON state GET "${out}" state)
+expect("unchanged with a missing entry: ${out}" state STREQUAL "unchanged")
+run(0 factory record check "${S}")
+expect("the missing entry was not added: ${out}" out MATCHES "state delivered")
+file(READ "${S}/events.jsonl" events)
+string(FIND "${events}" "this entry was missing and was added by a later delivery" at)
+expect("the added entry says so" NOT at EQUAL -1)
+string(FIND "${events}" "${album_sha}" at)
+expect("the added entry names the MIDI" NOT at EQUAL -1)
+file(SHA256 "${S}/events.jsonl" events_before)
+run(0 factory deliver "${S}" --album "${ALBUM}" --run "${DIR}" --idea "Dev funk" --json)
+file(SHA256 "${S}/events.jsonl" events_after)
+expect("a further delivery added an entry" events_before STREQUAL events_after)
 
 # A rebuild with a changed chart adds version 2 beside the old files; the old bytes stay.
 string(REPLACE "TEMPO 102" "TEMPO 104" chart2 "${chart}")

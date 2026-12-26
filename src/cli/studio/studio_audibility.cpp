@@ -106,10 +106,13 @@ Result<fs::path> rootOf(const Invocation& inv) {
     return p;
 }
 
-Status writeNew(const fs::path& file, const std::string& text) {
+Status writeNew(Invocation& inv, const fs::path& file, const std::string& text) {
     std::error_code ec;
     fs::create_directories(file.parent_path(), ec);
-    return midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
+    auto st = midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
+    if (st.ok() || st.error().code != "io.folder_flush") return st;
+    inv.warnFolderNotFlushed(st.error().message);  // the file is in place
+    return okStatus();
 }
 
 std::string fmt(double x) {
@@ -195,14 +198,14 @@ R cmdPlan(Invocation& inv) {
     for (const auto& c : cells.value()) {
         const fs::path dir = root.value() / "jobs" / c.id;
         if (!inv.dryRun) {
-            if (auto s = writeNew(dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
+            if (auto s = writeNew(inv, dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
             // MG-4760: a job is planned only with the exact mix that the cell names.
             const std::string title = c.json["title"].asString();
             for (const char* n : kMixFiles) {
                 const fs::path src = mix / pathFromUtf8(title) / n;
                 if (fs::exists(src, ec)) {
                     auto b = midi::readFileBytes(pathToUtf8(src));
-                    if (!b || !writeNew(dir / n, std::string(b.value().begin(), b.value().end())))
+                    if (!b || !writeNew(inv, dir / n, std::string(b.value().begin(), b.value().end())))
                         return R::fail("studio.io.audibility", std::string("cannot copy the mix file ") + n + " of title " + title + " into the job folder");
                 } else {
                     std::error_code removeEc;
@@ -235,8 +238,8 @@ R cmdPlan(Invocation& inv) {
     plan["cells_sha256"] = shaOfBytes(cellsBytes.value());
     plan["cells"] = Json(ids);
     if (!inv.dryRun) {
-        if (auto s = writeNew(root.value() / "plan.json", Json(plan).dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
-        if (auto s = writeNew(root.value() / "jobs.tsv", tsv.str()); !s) return R::fail("studio.io.audibility", s.error().message);
+        if (auto s = writeNew(inv, root.value() / "plan.json", Json(plan).dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
+        if (auto s = writeNew(inv, root.value() / "jobs.tsv", tsv.str()); !s) return R::fail("studio.io.audibility", s.error().message);
     }
     JsonObject out;
     out["outcome"] = "planned";
@@ -256,7 +259,7 @@ struct Written {
 
 // One receipt file per distinct body: <receipts>/<first 16 hex digits of the cell id>/<content sha>.json (the short
 // folder keeps paths under the Windows limit); an existing file is never replaced.
-Result<Written> storeReceipt(const fs::path& receipts, const au::Receipt& r, const std::string& createdUtc, bool dryRun) {
+Result<Written> storeReceipt(Invocation& inv, const fs::path& receipts, const au::Receipt& r, const std::string& createdUtc, bool dryRun) {
     const std::string folder = r.body["cell_id"].asString().substr(0, 16);
     const fs::path file = receipts / folder / (r.contentSha + ".json");
     std::error_code ec;
@@ -264,7 +267,7 @@ Result<Written> storeReceipt(const fs::path& receipts, const au::Receipt& r, con
     if (fs::exists(file, ec) || dryRun) return w;
     Json body = r.body;
     body["created_utc"] = createdUtc;
-    if (auto s = writeNew(file, body.dump(2) + "\n"); !s) return Error{"studio.io.audibility", s.error().message};
+    if (auto s = writeNew(inv, file, body.dump(2) + "\n"); !s) return Error{"studio.io.audibility", s.error().message};
     w.created = true;
     return w;
 }
@@ -459,7 +462,7 @@ R cmdReceipt(Invocation& inv) {
             r.body["repeat"] = repeat;
             r.contentSha = sha256Hex(r.body.dump());
         }
-        auto w = storeReceipt(receipts, r, created, inv.dryRun);
+        auto w = storeReceipt(inv, receipts, r, created, inv.dryRun);
         if (!w) return R(w.error());
         createdCount += w.value().created ? 1 : 0;
         ++counts[v.verdict];

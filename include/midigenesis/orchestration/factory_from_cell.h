@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/factory_record.h"
 
 namespace mg::factory {
 
@@ -28,6 +29,7 @@ struct FromCellInput {
     // MG-4758, tests only: called at "folder_checked" (the song folder was found missing or empty, nothing is written yet),
     // "header_written" and "send_recorded".
     std::function<void(const std::string& step)> stepForTest;
+    RecordAppendOptions appendForTest;  // MG-4758, tests only: the switches of its two entries
     std::optional<std::string> nowUtc;  // test seam for the "now" fallback, "YYYY-MM-DDTHH:MM:SSZ"
 };
 

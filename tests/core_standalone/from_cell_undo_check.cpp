@@ -85,11 +85,13 @@ bool plant(const fs::path& base, const std::string& chart) {
     return true;
 }
 
-Result<FromCellResult> make(const fs::path& base, const fs::path& song, const std::string& at = "", const std::function<void()>& then = {}) {
+Result<FromCellResult> make(const fs::path& base, const fs::path& song, const std::string& at = "", const std::function<void()>& then = {},
+                            const RecordAppendOptions& append = {}) {
     FromCellInput in;
     in.runDir = pathToUtf8(base / "run");
     in.cell = 1;
     in.songDir = pathToUtf8(song);
+    in.appendForTest = append;
     in.stepForTest = [&](const std::string& step) {
         if (step == at && then) then();
     };
@@ -163,9 +165,40 @@ int foreignEvent(const fs::path& base, const fs::path& song) {
         then = files(song);
     });
     CHECK(!r);
-    CHECK(says(r.error(), "nothing was removed from"));
+    CHECK(says(r.error(), "another program added to this record, so nothing was removed from"));
     CHECK(then.count("record.json") == 1 && then.count("events.jsonl") == 1);
     CHECK(files(song) == then);
+    return 0;
+}
+
+// Another program makes an event log, also an empty one, before our first entry: it stays with its bytes and we refuse.
+int foreignLog(const fs::path& base, const fs::path& song, const std::string& text) {
+    const auto r = make(base, song, "header_written", [&] { put(song / kEventsFile, text); });
+    CHECK(!r);
+    CHECK(r.error().code == "factory.record_exists");
+    CHECK(says(r.error(), "events.jsonl appeared in the song folder"));
+    CHECK(files(song)[kEventsFile] == text);
+    CHECK(fs::exists(song / kRecordFile));  // the foreign log needs it
+    return 0;
+}
+
+// Our own entry fails. Cut back: the folder is as it was. Not cut back: the message says that it is our own entry, and it
+// blames no other program.
+int ownEntry(const fs::path& base, const fs::path& root) {
+    RecordAppendOptions o;
+    o.failAtForTest = platform::AppendFault::ShortWrite;
+    const auto gone = make(base, root / "cut", "", {}, o);
+    CHECK(!gone);
+    CHECK(gone.error().code == "io.write");
+    CHECK(!fs::exists(root / "cut"));
+    CHECK(succeeds(base, root / "cut"));
+    o.cutFailsForTest = true;
+    const auto left = make(base, root / "uncut", "", {}, o);
+    CHECK(!left);
+    CHECK(says(left.error(), "could not be removed from"));
+    CHECK(says(left.error(), "this program's own unfinished entry is still in its event log"));
+    CHECK(left.error().message.find("another program") == std::string::npos);
+    CHECK(fs::exists(root / "uncut" / kRecordFile) && fs::exists(root / "uncut" / kEventsFile));
     return 0;
 }
 
@@ -198,6 +231,9 @@ int all(const char* chartFile) {
     failed += ownFailure(base, songs / "own-there", true);
     failed += foreignFile(base, songs / "foreign-file");
     failed += foreignEvent(base, songs / "foreign-event");
+    failed += foreignLog(base, songs / "foreign-log", "foreign log\n");
+    failed += foreignLog(base, songs / "foreign-log-empty", "");
+    failed += ownEntry(base, songs / "own-entry");
     failed += changedFile(base, songs / "changed");
     if (failed == 0) std::printf("from_cell_undo_check: OK\n");
     return failed == 0 ? 0 : 1;

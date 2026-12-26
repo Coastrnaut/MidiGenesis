@@ -135,7 +135,7 @@ std::string pickFileTitle(const std::string& title) {
     return out.empty() ? std::string("untitled") : out;
 }
 
-Result<Json> pickPlayFirst(const std::string& runDir, int count) {
+Result<Json> pickPlayFirst(const std::string& runDir, int count, std::string* note) {
     if (count < 1 || count > 200) return R::fail("factory.pick_count", "the count must be 1 to 200; got " + std::to_string(count));
     const fs::path run(runDir);
     if (inOutRepo(run)) return R::fail("factory.pick_out_repo", "the factory never writes into MidiGenesis-out (owner decision 208)");
@@ -239,7 +239,9 @@ Result<Json> pickPlayFirst(const std::string& runDir, int count) {
     // MG-4760: each file is reported as written only when all of it is on the disk.
     const std::vector<std::pair<std::string, std::string>> files = {{"READ ME.txt", readme}, {"0 Play first.m3u8", m3u}, {"picks.json", doc.dump() + "\n"}};
     for (const auto& [name, text] : files)
-        if (!platform::saveAtomic(out / name, text))
+        if (const Status st = platform::saveAtomic(out / name, text); !st && st.error().code == "io.folder_flush") {
+            if (note) *note = st.error().message;  // the file is in place
+        } else if (!st)
             return R::fail("io.write", "cannot write the pick file " + name + " in " + out.generic_string());
     return doc;
 }

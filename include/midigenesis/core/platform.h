@@ -141,6 +141,8 @@ void setPlainFlushOnlyForTest(bool on);
 // MG-4760 test switch only (no product caller): every saveAtomic and saveNew of this process whose target has the file name
 // `fileName` fails at `step`, as if the system call had failed. SaveStep::None turns it off.
 void setSaveFaultForTest(SaveStep step, const std::filesystem::path& fileName = {});
+// MG-4760 test switch only: `before` is called once, before the next save of a file with this name.
+void setBeforeSaveForTest(const std::filesystem::path& fileName, std::function<void()> before);
 
 // MG-1282: puts the finished file `tmp` in place of `target` (same folder; the target may exist or not) in one step:
 // flushes `tmp` to the device, then replaces as saveAtomic does. Until the replace the old target is untouched, also
@@ -177,6 +179,11 @@ mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size
 // file; callers that need whole records detect a partial last line. Not atomic between processes: callers serialize
 // with their own lock. Never throws.
 enum class AppendFault { None, Open, Write, ShortWrite, Flush, DiskFull };
+// What an append did, also when it failed (MG-4757): the bytes of its own that are in the file, and whether it made the file.
+struct AppendReport {
+    std::size_t written = 0;
+    bool created = false;
+};
 struct AppendOptions {
     // Test switch only (no product caller sets it): fail at this step as if the system call had failed. ShortWrite
     // writes the first half of the bytes, then fails with io.write.
@@ -185,6 +192,7 @@ struct AppendOptions {
     // false: the bytes are written but not flushed to the device (the next flushed append of the file persists them).
     // Only for lines whose loss errs on the safe side (MG-1079 amendment 003: a settlement; a lost one stays held).
     bool flush = true;
+    AppendReport* report = nullptr;  // filled in when given
 };
 mg::Status appendDurable(const std::filesystem::path& path, std::string_view bytes, const AppendOptions& options = {});
 

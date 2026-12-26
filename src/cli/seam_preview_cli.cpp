@@ -42,6 +42,10 @@ Result<Composition> loadSong(const std::string& path) {
 // MG-4760: true only when the whole file is on the disk; on a failure the error names the file and no part of it stays.
 bool writeBytes(const fs::path& p, const std::string& bytes) {
     const Status st = platform::saveAtomic(p, bytes);
+    if (!st && st.error().code == "io.folder_flush") {  // the file is in place
+        std::cerr << "note: " << st.error().message << "\n";
+        return true;
+    }
     if (!st) std::cerr << "error: cannot write " << pathToUtf8(p.filename()) << " into " << pathToUtf8(p.parent_path()) << "\n";
     return st.ok();
 }

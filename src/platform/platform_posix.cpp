@@ -330,7 +330,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report) {
     int err = 0;
     const auto lastError = [&sys, &err]() {
         err = errno;
@@ -338,7 +338,14 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     };
     if (failAt == AppendFault::Open) return 1;
     // A durable append uses O_DSYNC: each write returns once its bytes are on the device (no separate fsync).
-    const int fd = ::open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | (flush ? O_DSYNC : 0), 0666);
+    // Without O_CREAT first: only then is it known whether this call made the file.
+    const int mode = O_WRONLY | O_APPEND | O_CLOEXEC | (flush ? O_DSYNC : 0);
+    int fd = ::open(path.c_str(), mode);
+    if (fd < 0 && errno == ENOENT) {
+        fd = ::open(path.c_str(), mode | O_CREAT | O_EXCL, 0666);
+        report.created = fd >= 0;
+        if (fd < 0 && errno == EEXIST) fd = ::open(path.c_str(), mode | O_CREAT, 0666);
+    }
     if (fd < 0) {
         lastError();
         return 1;
@@ -358,6 +365,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
             return err == ENOSPC ? 4 : 2;
         }
         done += static_cast<std::size_t>(n);
+        report.written = done;
     }
     if (failAt == AppendFault::ShortWrite) {
         ::fsync(fd);

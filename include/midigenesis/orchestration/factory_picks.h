@@ -18,7 +18,8 @@ inline constexpr const char* kEarlierPicksDir = "earlier picks";
 inline constexpr int kDefaultPickCount = 20;
 
 // The picks.json content, or factory.pick_count / factory.pick_out_repo / factory.pick_empty / io.write.
-Result<Json> pickPlayFirst(const std::string& runDir, int count = kDefaultPickCount);
+// `note` gets a remark when the files are in place but the disk did not confirm their folder.
+Result<Json> pickPlayFirst(const std::string& runDir, int count = kDefaultPickCount, std::string* note = nullptr);
 
 // The file-name form of a title: letters, digits, spaces, '-' and '_' kept, others '_', at most 60, "untitled" if empty.
 std::string pickFileTitle(const std::string& title);

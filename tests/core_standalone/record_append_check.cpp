@@ -177,7 +177,35 @@ int foreignLine(const fs::path& d, const Kind& k) {
     const auto r = k.add(d, "late", o);
     CHECK(!r);
     CHECK(r.error().code == "factory.record_busy");
+    CHECK(r.error().message.find("this entry was not added") != std::string::npos);
     CHECK(bytes(d / k.file) == before + foreign);
+    return 0;
+}
+
+// The same line comes at the last instant, after the look at the length, and then our write fails: with no byte of ours in
+// the log nothing is cut, and with some bytes the foreign line still stays and the message names the file. The same for a log
+// that did not exist before.
+int foreignTail(const fs::path& root, const Kind& k) {
+    const std::string foreign = "{\"foreign\":true}\n";
+    int n = 0;
+    for (const bool earlier : {true, false})
+        for (const auto fault : {platform::AppendFault::Open, platform::AppendFault::Write, platform::AppendFault::DiskFull,
+                                 platform::AppendFault::ShortWrite, platform::AppendFault::Flush}) {
+            const fs::path d = root / ("tail-" + std::to_string(++n));
+            CHECK(k.prepare(d));
+            if (earlier) CHECK(ok("earlier", k.add(d, "earlier")));
+            const std::string before = bytes(d / k.file) + foreign;
+            RecordAppendOptions o;
+            o.failAtForTest = fault;
+            o.afterCheckForTest = [&] { std::ofstream(d / k.file, std::ios::binary | std::ios::app) << foreign; };
+            const auto r = k.add(d, "lost", o);
+            CHECK(!r);
+            const std::string now = bytes(d / k.file);
+            CHECK(now.rfind(before, 0) == 0);  // every foreign byte is there
+            const bool oursLeft = now.size() > before.size();
+            CHECK(oursLeft == (fault == platform::AppendFault::ShortWrite || fault == platform::AppendFault::Flush));
+            CHECK((r.error().message.find("could not be removed from") != std::string::npos) == oursLeft);
+        }
     return 0;
 }
 
@@ -230,14 +258,30 @@ int heldAndKilled(const std::string& runner, const fs::path& root) {
     CHECK(ok("holder", k.add(d, "holder", holder)));
     CHECK(!late);
     CHECK(late.error().code == "factory.record_busy");
-    CHECK(late.error().message.find("nothing was written") != std::string::npos);
+    CHECK(late.error().message.find("this entry was not added") != std::string::npos);
     CHECK(waited.count() >= 200 && waited.count() < 5000);
     CHECK(lines(d / kEventsFile) == 2);
     CHECK(bytes(d / kEventsFile).rfind(before, 0) == 0);
 
+    // Without a limit of its own a writer waits the promised 5 seconds. The upper bound leaves room for a busy computer.
+    CHECK(RecordAppendOptions{}.waitMs == 5000);
+    late = Result<Json>::fail("not_run", "");
+    holder.beforeWriteForTest = [&] {
+        std::thread([&] {
+            const auto start = std::chrono::steady_clock::now();
+            late = k.add(d, "late");
+            waited = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+        }).join();
+    };
+    CHECK(ok("second holder", k.add(d, "second holder", holder)));
+    CHECK(!late);
+    CHECK(late.error().code == "factory.record_busy");
+    CHECK(waited.count() >= 5000 && waited.count() < 30000);
+    CHECK(lines(d / kEventsFile) == 3);
+
     const auto killed = platform::runCommand(runner, {"record_append_check", "die", pathToUtf8(d)});
     CHECK(killed.exitCode == 7);
-    CHECK(lines(d / kEventsFile) == 2);
+    CHECK(lines(d / kEventsFile) == 3);
     CHECK(ok("after the killed program", k.add(d, "after")));
     CHECK(clean(checkRecord(d.string())));
     return 0;
@@ -317,6 +361,7 @@ int all(const std::string& runner) {
         failed += between(root / "between", k);
         failed += failures(root, k);
         failed += foreignLine(root / "foreign", k);
+        failed += foreignTail(root / "tail", k);
         failed += twoPrograms(runner, root / "two", k);
     }
     failed += heldAndKilled(runner, tmp.path());

@@ -36,8 +36,8 @@ inline constexpr const char* kDecisionsFile = "decisions.jsonl";  // MG-3672: a 
 Status validateHeader(const Json& header);
 // Writes record.json once (adds `created` when absent, then its sha256). factory.record_exists when a record is there.
 // Returns the header sha256. MG-4757: a record.json that another program puts there meanwhile is never replaced, and a
-// failed write leaves none. `save` holds test switches only.
-Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save = {});
+// failed write leaves none. `save` holds test switches only. `written` gets the text of the file.
+Result<std::string> writeHeader(const std::string& dir, Json header, const platform::SaveOptions& save = {}, std::string* written = nullptr);
 
 struct EventInput {
     std::string kind;
@@ -51,10 +51,12 @@ struct EventInput {
     std::optional<std::string> utc;  // tests: a fixed time "YYYY-MM-DDTHH:MM:SSZ"
 };
 // MG-4757: adding an entry to a log. One lock per log file is held from the read to the
-// write; the lock of a program that ended is free. No product caller sets anything here.
+// write; the lock of a program that ended is free. A product caller sets at most `unfinishedLeft`.
 struct RecordAppendOptions {
     int waitMs = 5000;                          // how long to wait for the lock; then factory.record_busy
-    std::function<void()> beforeWriteForTest;   // called between the read and the write
+    bool* unfinishedLeft = nullptr;             // set to true when this entry failed and part of it is still in the log
+    std::function<void()> beforeWriteForTest;   // called between the read and the last look at the log's length
+    std::function<void()> afterCheckForTest;    // called between that look and the write
     platform::AppendFault failAtForTest = platform::AppendFault::None;
     bool cutFailsForTest = false;               // the unfinished line cannot be removed
 };
@@ -74,7 +76,8 @@ struct OwnRecordFile {
     std::string sha256;
 };
 struct OwnFilesRemoved {
-    bool kept = false;
+    enum class Kept { No, Busy, ForeignEntry };
+    Kept kept = Kept::No;
     std::vector<std::string> left;
 };
 OwnFilesRemoved removeOwnRecordFiles(const std::string& dir, const std::vector<OwnRecordFile>& own);

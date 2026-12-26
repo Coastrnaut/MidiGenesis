@@ -1083,6 +1083,39 @@ std::string cleanName(const std::string& text, std::size_t limit) {
     return trim(w);
 }
 
+// Adds the song's "delivered" entry for a MIDI file that is in the album folder already, from the delivery record that names
+// it. Does nothing when the entry is there or no delivery record of the folder has this file with these bytes.
+static Status addMissingDelivered(const std::string& songDir, const fs::path& folder, const std::string& midiName, const std::string& midiSha,
+                                  const std::string& author) {
+    for (const auto& e : recordEvents(songDir))
+        if (e["kind"].asString() == "state" && e["data"]["value"].asString() == "delivered" &&
+            e["data"]["delivered"]["files"][midiName].asString() == midiSha)
+            return okStatus();
+    std::error_code ec;
+    for (const auto& f : fs::directory_iterator(folder, ec)) {
+        const std::string recName = pathToUtf8(f.path().filename());
+        if (recName.rfind("delivery", 0) != 0 || f.path().extension() != ".json") continue;
+        auto text = readFile(pathToUtf8(f.path()));
+        if (!text.ok()) return text.error();
+        const auto parsed = Json::parse(text.value());
+        if (!parsed.ok()) continue;
+        const Json& d = parsed.value();
+        if (d["schema"].asString() != kDeliverySchema || d["files"][midiName].asString() != midiSha) continue;
+        Json files = d["files"];
+        files[recName] = sha256Hex(text.value());
+        frec::EventInput ev = authorInput(author);
+        ev.kind = "state";
+        ev.reason = "delivered earlier; this entry was missing and was added by a later delivery";
+        // The index row and the prints of the earlier run are not known any more, so they are not claimed.
+        ev.data = JsonObject{{"value", "delivered"}, {"reasons", JsonArray{}}, {"attempt", d["attempt"]},
+                             {"delivered", JsonObject{{"folder", pathToUtf8(folder)}, {"version", d["version"]}, {"files", files},
+                                                      {"index_row", Json()}, {"prints", false}}}};
+        auto added = frec::appendEvent(songDir, ev);
+        return added.ok() ? okStatus() : Status(added.error());
+    }
+    return okStatus();
+}
+
 Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     using R = Result<DeliverResult>;
     for (const auto& p : {o.songDir, o.album, o.index, o.indexRoot, o.prints, o.prompt, o.run})
@@ -1189,6 +1222,8 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                     auto j = Json::parse(d.value());
                     if (j.ok()) r.record = j.value();
                 }
+                // MG-4757: a delivery whose entry could not be added leaves its files; delivering again adds the entry.
+                if (auto st = addMissingDelivered(o.songDir, folder, pathToUtf8(e.path().filename()), midiSha, author); !st.ok()) return st.error();
                 return r;
             }
         }

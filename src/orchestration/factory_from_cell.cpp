@@ -374,12 +374,17 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     const bool madeFolder = fs::create_directory(song, ec);
     std::vector<OwnRecordFile> own;
     std::string ownLog;
+    bool unfinishedLeft = false;
     auto undo = [&](const Error& e) -> R {
         std::string message = e.message;
-        if (!own.empty()) {
+        if (unfinishedLeft) {
+            message += "; nothing was removed from " + songDir + ", because this program's own unfinished entry is still in its event log";
+        } else if (!own.empty()) {
             const OwnFilesRemoved gone = removeOwnRecordFiles(songDir, own);
-            if (gone.kept) {
-                message += "; another program added to this record or is writing it, so nothing was removed from " + songDir;
+            if (gone.kept == OwnFilesRemoved::Kept::Busy) {
+                message += "; another program is writing this record, so nothing was removed from " + songDir;
+            } else if (gone.kept == OwnFilesRemoved::Kept::ForeignEntry) {
+                message += "; another program added to this record, so nothing was removed from " + songDir;
             } else if (!gone.left.empty()) {
                 std::string names;
                 for (const auto& n : gone.left) names += (names.empty() ? "" : ", ") + n;
@@ -405,7 +410,13 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         return create(name, t.value());
     };
     auto append = [&](const EventInput& event) -> Status {
-        auto e = appendEvent(songDir, event);
+        std::error_code logEc;
+        if (ownLog.empty() && fs::exists(song / kEventsFile, logEc))
+            return Status::fail("factory.record_exists",
+                                std::string(kEventsFile) + " appeared in the song folder in the meantime and was not changed; the record was not made");
+        RecordAppendOptions options = in.appendForTest;
+        options.unfinishedLeft = &unfinishedLeft;
+        auto e = appendEvent(songDir, event, options);
         if (!e.ok()) return Status(e.error());
         if (ownLog.empty()) own.push_back({kEventsFile, ""});
         ownLog += e.value().dump() + "\n";
@@ -413,16 +424,11 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
             if (f.name == kEventsFile) f.sha256 = sha256Hex(ownLog);
         return okStatus();
     };
-    auto hs = writeHeader(songDir, h);
+    std::string headerText;
+    auto hs = writeHeader(songDir, h, {}, &headerText);
     if (!hs.ok()) return undo(hs.error());
-    // The hash in the result covers the header without its own hash; the clean-up needs the hash of the file as written.
-    auto headerText = readText(song / kRecordFile);
-    if (!headerText.ok()) return undo(headerText.error());
-    auto headerJson = Json::parse(headerText.value());
-    if (!headerJson || headerJson.value()["sha256"].asString() != hs.value())
-        return undo(Error{"factory.record_exists", "record.json was changed by another program in the meantime; the record was not made"});
-    const Json headerOnDisk = headerJson.value();
-    own.push_back({kRecordFile, sha256Hex(headerText.value())});
+    own.push_back({kRecordFile, sha256Hex(headerText)});  // at once: from here on it is ours to remove
+    const Json headerOnDisk = Json::parse(headerText).value();
     step("header_written");
     if (auto st = copy(cellDir / "request.txt", "request.txt"); !st.ok()) return undo(st.error());
     std::vector<std::string> sendFiles{"request.txt"};
