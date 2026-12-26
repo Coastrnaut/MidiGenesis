@@ -1,0 +1,17 @@
+# Tasks: auto fresh end-to-end test steady under load (MG-4875)
+
+**Input**: spec.md, plan.md, research.md, quickstart.md. Test-only.
+
+## Phase 1: User Story 1 - the guard does not fail by chance (P1)
+
+- [x] T001 [US1] In tests/cli/group4/auto_fresh_end_to_end.cmake extend the KILL step: points 1..12 then up to 40 more at changes 3-6, a stored-run count before each extra start, stop when stored runs outnumber finished starts, kill folders `kill-<start number>`, `_n_points` = starts made (FR-001, FR-002); final checks unchanged (FR-003); header comment updated. Done in 33adca8013 (diff read: 25 lines added, 4 changed, only this file)
+- [ ] T002 [US1] After gate 6: build `midigenesis_studio` through the build token, then run `ctest --preset agent-ninja-release -R "^cli\.group4\.auto_fresh_end_to_end$" --repeat until-fail:20 -j 8 --timeout 900` through the test token; log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4875/ (SC-001, SC-002)
+- [ ] T003 [US1] Gate 7: the test passes in the product guard tier (lead's gate log)
+
+## Phase 2: Polish
+
+- [ ] T004 Converge through the Skill tool after T002
+
+## Dependencies
+
+T001 → T002 → T003; T004 after T002.
