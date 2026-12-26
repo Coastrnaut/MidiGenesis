@@ -222,8 +222,9 @@ public:
         ok = db_.open() && QSqlQuery(db_).exec(QStringLiteral(
                                "CREATE TRIGGER mg4319 BEFORE INSERT ON branches WHEN NEW.name LIKE 'session/%' BEGIN SELECT RAISE(ABORT, 'full'); END"));
     }
+    bool run(const QString& sql) { return QSqlQuery(db_).exec(sql); }
     ~NoSessionDrafts() {
-        QSqlQuery(db_).exec(QStringLiteral("DROP TRIGGER IF EXISTS mg4319"));
+        run(QStringLiteral("DROP TRIGGER IF EXISTS mg4319"));
         db_.close();
         db_ = QSqlDatabase();
         QSqlDatabase::removeDatabase(QStringLiteral("mg4319_other"));
@@ -1034,6 +1035,22 @@ private slots:
         }
         QCOMPARE(named, 2);
         QVERIFY(rows >= 3);
+    }
+
+    // MG-4319: the draft of an edited approval is damaged. Whether the music was edited can't be told, so nothing is said.
+    void unreadableDraftLeavesEditedOut() {
+        Song s;
+        QVERIFY(s.ok);
+        Approved a;
+        QVERIFY(approveBoth(s, &a));
+        {
+            NoSessionDrafts other(s.dir.filePath(QStringLiteral("song")));
+            QVERIFY(other.run(QStringLiteral("UPDATE blobs SET data = zeroblob(size) WHERE hash = (SELECT score_hash FROM revisions WHERE id = '%1')")
+                                  .arg(QString::fromStdString(a.draft2))));
+        }
+        Json part;
+        QVERIFY(!s.cli({"revision", "show", "--revision", a.part}, &part).empty());
+        QVERIFY2(part["draft"]["revision"].asString() == a.draft2 && !part.contains("edited"), part.dump().c_str());
     }
 
     void reopenShowsSame() {
