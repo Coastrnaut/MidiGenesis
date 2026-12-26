@@ -65,7 +65,7 @@
 
 - [ ] T012 Build the runners and `mg_repo_check`; run `core.direct_start_guard`, `governance.no_live_calls_env`, the check program's self-test and the workflow policy tests in `tests/cmake`; logs in `C:/GIT/MidiGenesis-tmp/w-4741/`
 - [ ] T013 Plant one fault per rule and show its test red, then green again: start routine sets nothing; `0` is not announced; an unknown value is kept; a workflow without the setting; the second list not read; the tool loop asking only for the variable (SC-005)
-- [ ] T014 Run the product guards (`ctest --preset agent-ninja-product`) and record each test whose result differs from the parent commit
+- [ ] T014 Run the product guards (`ctest --preset agent-ninja-product`), except the tests that MG-4741 leaves to the gate, and record each test whose result differs from the parent commit
 
 ## Dependencies
 

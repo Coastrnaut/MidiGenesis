@@ -49,10 +49,11 @@ real store, also not while a fault is planted.
 
 ## Phase 6: Polish and proof
 
-- [ ] T014 Build the three test runners and `midigenesis_ws`; run the new tests and the tests that name a store; keep the logs in `MidiGenesis-tmp/w-4741/`
+- [ ] T014 Build the three test runners and `midigenesis_ws`; run the new tests and the tests that name a store, except the ten of T018; keep the logs in `MidiGenesis-tmp/w-4741/`
 - [ ] T015 Plant faults one at a time (rule accepts every name; Windows, Keychain, Secret Service each without the question; key-ring guard passes everything; host store outside the guard; account page hides the refusal) in `src/ai/credential_guard.cpp`, `src/qt/` and `src/cli_ws/studio_host.cpp`; show each red, then take it out and show green (SC-004)
-- [ ] T016 Run the window, Qt, AI and command-line suites and list each test whose result differs from the parent commit's (SC-005); fix tests that relied on the real store
+- [ ] T016 Run the window, Qt, AI and command-line suites, except the tests of T018, and list each test whose result differs from the parent commit's (SC-005); fix tests that relied on the real store
 - [ ] T017 Name the product caller of each new function in the converge record of `specs/4741-mg-4741-credential-store-test-guard/`
+- [ ] T018 First run in the gate: the ten tests that write made-up keys to the real Windows store, and `cli.r6_studio_catalog_sufficiency`; the gate shows the three points of `specs/4741-mg-4741-credential-store-test-guard/quickstart.md` ("First run in the gate") (FR-010, SC-002, SC-005)
 
 ## Dependencies & Execution Order
 

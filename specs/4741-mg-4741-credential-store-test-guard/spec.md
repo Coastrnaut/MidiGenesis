@@ -148,4 +148,9 @@ answers, codes and messages as before.
 - Encrypted transcripts and session audits use the operating system's file encryption, not a stored key with a name; they
   read and change no stored secret, so they are outside this feature.
 - The key file a person chooses is an ordinary file, not a stored credential; it is outside this feature.
+- **Known limit**: ten existing tests write made-up keys under `MidiGenesis/test/` to the computer's real credential store. The
+  guard lets them, because these are test targets, and a run that is killed can leave such an entry behind. Three of their
+  source files (`keys_cli_check.cpp`, `test_credentials.cpp`, `test_credentials_multikey.cpp`) also call Windows directly, past
+  every store, so the guard cannot see those calls; today they use test names only. Both are left to MG-4831 (an in-memory
+  store for these tests). Until then the ten run only in the gate.
 - Programs started without the variable are covered by MG-4742 for test programs, and by design not for the product.
