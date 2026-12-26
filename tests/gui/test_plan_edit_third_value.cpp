@@ -217,6 +217,8 @@ void TestPlanEditThirdValue::savedPlanValueSurvivesARestart() {
     {
         AtReview s(dir);
         s.tempo(96);
+        s.composeWithAi();  // the boxes start again, and the editor still holds the plan's tempo
+        QVERIFY(s.tempoBox()->isChecked());
         s.meter(6, 8);
         s.press("planEditorSave");
     }
