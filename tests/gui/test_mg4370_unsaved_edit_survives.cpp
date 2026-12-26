@@ -33,6 +33,15 @@ namespace {
 const QString kRecover = QStringLiteral("Recover song");
 const QString kOffer = QStringLiteral("Edits that were not saved");
 const QString kDiscard = QStringLiteral("Discard unsaved edits");
+// A question by its text, and by its title where the system shows one (macOS shows none on a message box).
+bool isBox(const QMessageBox& box, const QString& title, const char* text) {
+#ifndef Q_OS_MACOS
+    if (box.windowTitle() != title) return false;
+#else
+    Q_UNUSED(title);
+#endif
+    return box.text().startsWith(QLatin1String(text));
+}
 
 Composition seed() {
     Composition c;
@@ -110,6 +119,7 @@ struct Person {
     int discardQuestions = 0;
     QStringList others;
     std::function<void()> beforeAnswer;  // while the offer is shown
+    QMessageBox* last = nullptr;  // one answer per box: on macOS Escape takes effect 100 ms later, and a new press starts that again
     QTimer timer;
     explicit Person(QStringList a = {}) : answers(std::move(a)) {
         timer.setInterval(20);
@@ -118,17 +128,19 @@ struct Person {
     }
     void look() {
         auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-        if (!box || !box->isVisible()) return;
+        if (!box || !box->isVisible() || box == last) return;
+        last = box;
+        QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
         const QString text = box->text() + QLatin1Char('\n') + box->informativeText();
         QString click;
-        if (box->windowTitle() == kRecover) {
+        if (isBox(*box, kRecover, "The last session of this song did not close normally.")) {
             recovers << text;
             click = QStringLiteral("Recover");
-        } else if (box->windowTitle() == kOffer) {
+        } else if (isBox(*box, kOffer, "An earlier session of this song ended with edits that could not be saved.")) {
             offers << text;
             if (beforeAnswer) beforeAnswer();
             click = answers.isEmpty() ? QStringLiteral("Keep for later") : answers.takeFirst();
-        } else if (box->windowTitle() == kDiscard) {
+        } else if (isBox(*box, kDiscard, "Discard these edits?")) {
             ++discardQuestions;
             click = answers.isEmpty() ? QStringLiteral("Keep") : answers.takeFirst();
         } else {

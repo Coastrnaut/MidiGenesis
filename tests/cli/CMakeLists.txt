@@ -134,6 +134,17 @@ add_test(NAME cli.analyze_markov_compare COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
          "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/mg2288-motifs.mgl" "-DWORK=${MG_CLI_OUT}/markov_compare_mg2288"
          -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_markov_compare_mg2288.cmake")
 set_tests_properties(cli.analyze_markov_compare PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_markov_compare: OK" TIMEOUT 300)
+# MG-3043 coverage, MG-3045 density, MG-3042 dynamics, MG-3000 context, MG-3027 phrases, MG-3003 motifReference, MG-3041
+# byRole: each report through the real `midigenesis analyze` on a planted plan; none with --all; nothing written.
+foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:context phrases:phrases motif_reference:motifReference by_role:byRole)
+    string(REPLACE ":" ";" _g15_pair "${_g15_pair}")
+    list(GET _g15_pair 0 _g15_name)
+    list(GET _g15_pair 1 _g15_report)
+    add_test(NAME cli.analyze_${_g15_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+             "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/g15-analysis-reports.mgl" "-DWORK=${MG_CLI_OUT}/analyze_g15_${_g15_name}"
+             "-DREPORT=${_g15_report}" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_reports_g15.cmake")
+    set_tests_properties(cli.analyze_${_g15_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_${_g15_report}: OK" TIMEOUT 300)
+endforeach()
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
@@ -2099,8 +2110,19 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests r6_studio_song_cli cli/studio/song/song_cli_check.cpp)
     target_link_libraries(r6_studio_song_cli PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_song_cli)
-    add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
+    # Its own work folder: it removes the whole folder at the start, and the core song-flow tests (tests/core/CMakeLists.txt,
+    # core.r6_studio_song_flow and its modes) use r6_studio_song/<mode> below the same build folder.
+    add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song_cli")
     set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-1294 (CAP-0008 AC-1): `studio snapshot` in the workspace host realises an MGL score and a workspace song to SMF with zero
+    # provider contacts while a fake key, a grant and a stand-in on 127.0.0.1 exist; two planted sending routes must be caught.
+    mg_test_program(mg_qt_tests realise_offline_check cli/studio/export/realise_offline_check.cpp)
+    target_link_libraries(realise_offline_check PRIVATE mg_core mg_ws_cli Qt6::Core Qt6::Network)
+    mg_apply_flags(realise_offline_check)
+    add_test(NAME backlog.cap_0008.ac01_realise_score_offline_without_provid COMMAND mg_qt_tests realise_offline_check "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/realise_offline")
+    set_tests_properties(backlog.cap_0008.ac01_realise_score_offline_without_provid PROPERTIES PASS_REGULAR_EXPRESSION "realise_offline_check: OK"
+        RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT "${_mg_script_env};MG_NO_LIVE_CALLS=1")
     # MG-2470 cli.ws_take_history: `midigenesis_ws take-history` on a real song folder with a request of three takes.
     mg_test_program(mg_qt_tests ws_take_history_check cli/ws_take_history_check.cpp)
     target_link_libraries(ws_take_history_check PRIVATE mg_core mg_ws_cli Qt6::Core)
@@ -3156,6 +3178,20 @@ if(TARGET midigenesis_studio_core)
         COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_shared"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_shared.cmake")
     set_tests_properties(cli.studio_melody_motifs_shared PROPERTIES TIMEOUT 300)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()
+# MG-2416: where a change between two compiled versions lands, through metric_tool localize-change.
+if(TARGET midigenesis)  # mg_core_tests is declared later; the generator expression resolves it at build time
+    add_test(NAME cli.localize_change_mg2416
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/localize_change_mg2416" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/localize_change_mg2416.cmake")
+    set_tests_properties(cli.localize_change_mg2416 PROPERTIES PASS_REGULAR_EXPRESSION "cli.localize_change_mg2416: OK" TIMEOUT 300)
+endif()
+# MG-3004: the motif report's bar ranges, sections, relatives, static flags, a chosen start and its refusals.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_melody_motifs_details
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_melody_motifs_details"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_melody_motifs_details.cmake")
+    set_tests_properties(cli.studio_melody_motifs_details PROPERTIES PASS_REGULAR_EXPRESSION "cli.studio_melody_motifs_details: OK" TIMEOUT 300)
 endif()
 # MG-3831: `studio melody recurrence` and `studio edit hook` (themes and the hook read from the notes, the mark, refusals).
 if(TARGET midigenesis_studio_core)

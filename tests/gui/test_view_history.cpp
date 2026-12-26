@@ -90,12 +90,20 @@ private slots:
         QVERIFY(back && forward);
         QCOMPARE(back->shortcut(), QKeySequence("Alt+Left"));
         QCOMPARE(forward->shortcut(), QKeySequence("Alt+Right"));
-        auto rest = [] { QTest::qWait(900); };  // longer than the rest time; a slow machine only waits longer
+        // Until the rest time has run out and the view counts. A fixed wait is not enough: on a busy computer it can end
+        // before the rest timer was served, and then the next view replaces this one unrecorded.
+        auto rest = [&](const View& v) {
+            QVERIFY(s->viewResting());
+            QTRY_VERIFY_WITH_TIMEOUT(!s->viewResting(), 30000);
+            QVERIFY(shown() == v);
+        };
 
         const View a = look(0, 4, 4 * 1920);
-        rest();
+        rest(a);
+        if (QTest::currentTestFailed()) return;
         const View b = look(1, 8, 20 * 1920);
-        rest();
+        rest(b);
+        if (QTest::currentTestFailed()) return;
         const std::string music = toJson(w.document()->comp()).dump();
         const QString rev = w.document()->revisionToken();
         const View c = look(2, 2, 12 * 1920);  // no rest: the step itself records it
@@ -135,7 +143,7 @@ private slots:
         roll->followController().onPlaybackStarted();
         roll->setPlayhead(p);
         QVERIFY(!(shown() == e));
-        rest();
+        QTest::qWait(900);  // longer than the rest time
         back->trigger();
         QVERIFY(shown() == e);
         p.playing = false;
@@ -170,7 +178,8 @@ private slots:
         };
         emit w.trackPanel()->trackActivated(tracks[2].id);
         const auto gone = scrollTo(16 * 1920);
-        QTest::qWait(900);
+        QVERIFY(s->viewResting());
+        QTRY_VERIFY_WITH_TIMEOUT(!s->viewResting(), 30000);  // the view counts now
         emit w.trackPanel()->trackActivated(tracks[0].id);
         (void)scrollTo(30 * 1920);
         QVERIFY(w.document()->apply("Delete track", [](Composition& c) {

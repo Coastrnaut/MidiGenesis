@@ -17,12 +17,6 @@ namespace {
 
 Error err(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
-std::string lowerAscii(std::string_view s) {
-    std::string o(s);
-    for (char& c : o) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return o;
-}
-
 bool sameRef(const ai::ProfileReference& a, const ai::ProfileReference& b) {
     return a.id == b.id && a.kind == b.kind && a.origin == b.origin && a.model == b.model;
 }
@@ -50,27 +44,6 @@ std::string trimNameEnds(std::string s) {
     std::size_t b = 0;
     while (b < s.size() && s[b] == ' ') ++b;
     return s.substr(b);
-}
-
-std::vector<std::string> components(std::string_view path) {
-    std::vector<std::string> out;
-    std::string cur;
-    for (char c : path) {
-        if (c == '\\' || c == '/') {
-            if (!cur.empty()) out.push_back(cur);
-            cur.clear();
-        } else {
-            cur.push_back(c);
-        }
-    }
-    if (!cur.empty()) out.push_back(cur);
-    return out;
-}
-
-bool syncFolderName(const std::string& comp) {
-    const std::string l = lowerAscii(comp);
-    return l == "onedrive" || l.rfind("onedrive - ", 0) == 0 || l == "dropbox" || l == "google drive" || l == "icloud drive" ||
-           l == "iclouddrive" || l == "box";
 }
 
 }  // namespace
@@ -152,7 +125,7 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
     c.path = p.empty() ? c.folder : ((p.back() == '\\' || p.back() == '/') ? p + c.folder : p + join + c.folder);
     auto problem = [&](const char* code, std::string msg) { c.problems.push_back({code, std::move(msg)}); };
     auto warning = [&](const char* code, std::string msg) { c.warnings.push_back({code, std::move(msg)}); };
-    const auto comps = components(p);
+    const auto comps = pathComponents(p);
     bool dotted = false;
     for (const auto& comp : comps)
         if (comp == "." || comp == "..") dotted = true;
@@ -185,7 +158,7 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
     if (unc)
         warning("composer.location.network_share", "This is a network share: the live song database is safest on a local disk; use archive export to move songs.");
     for (const auto& comp : comps)
-        if (syncFolderName(comp)) {
+        if (isSyncFolderName(comp)) {
             warning("composer.location.sync_folder", "'" + comp + "' is a synchronised folder: syncing a live song database can damage it; prefer a local folder and archive export.");
             break;
         }

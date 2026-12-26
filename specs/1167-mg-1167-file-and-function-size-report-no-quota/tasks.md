@@ -39,7 +39,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Run `mg_repo_check size-report --write --commit <sha>` once to create docs/lab/engineering/reports/size-report.md (FR-010) and run twice on the same tree to confirm identical bytes (SC-003); record the run time (under 30 s) in specs/1167-mg-1167-file-and-function-size-report-no-quota/evidence.md (2026-12-24: per amendment 001 the copy is tools/repo_check/data/size-report.tsv, b6322dd940; 11.8 s on 6,781 files; two runs gave identical bytes; group-logs/g9/size-report-write.log and size-report-run2.log; the time is recorded in converge.md, since logs and notes stay out of the spec folder)
-- [ ] T011 Targeted tests through the test pool: `governance.size_report`, `governance.size_report_fixtures`, the governance-docs group and the repo_check suites
+- [X] T011 Targeted tests through the test pool: `governance.size_report`, `governance.size_report_fixtures`, the governance-docs group and the repo_check suites (2026-12-24, C:/GIT/MidiGenesis-tmp/group-logs/g9/test-3.log: 225 tests, size_report, size_report_fixtures and the repo_check suites Passed, only governance.r6_test_honesty red; that one Passed in gate 4c, run 20261225T034316Z, and the whole set in windows-ci run 51726190600 on main 462811aa3e)
 
 ## Dependencies
 

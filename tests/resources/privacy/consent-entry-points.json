@@ -1,0 +1,570 @@
+{
+  "schema": "mg.consent.entry_points/1",
+  "note": "MG-1320: every place where a person grants provider consent. Only a person sets a review to reviewed; agents commit pending entries only. Read by the test consent_entry_points_check; no product build or runtime reads it.",
+  "definitions": [
+    "src/ai/api_verb_route.cpp",
+    "src/ai/factory/factory_run.cpp",
+    "src/gui/consentdialog.cpp",
+    "src/gui/consentdialog.h",
+    "src/qt/claude_connect_service.cpp",
+    "src/qt/cli_studio_route.cpp",
+    "src/qt/consent.cpp",
+    "src/workspace/consent_store.cpp"
+  ],
+  "entries": [
+    {
+      "id": "gui.consent_dialog.main_window",
+      "route": "window",
+      "sources": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves Do not allow > Allow > the scope choices",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "scope_default": "session",
+      "controls": [
+        {
+          "id": "consentDeny",
+          "role": "decline"
+        },
+        {
+          "id": "consentAllow",
+          "role": "allow"
+        },
+        {
+          "id": "consentSession",
+          "role": "scope"
+        },
+        {
+          "id": "consentPersistent",
+          "role": "scope"
+        }
+      ],
+      "keyboard_order": [
+        "consentSession",
+        "consentPersistent",
+        "consentDeny",
+        "consentAllow"
+      ],
+      "initial_focus": "consentDeny",
+      "prominence": {
+        "consentDeny": "primary",
+        "consentAllow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.consent_dialog.provider_studio",
+      "route": "window",
+      "sources": [
+        "src/gui/provider_studio.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves Do not allow > Allow > the scope choices",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "scope_default": "session",
+      "controls": [
+        {
+          "id": "consentDeny",
+          "role": "decline"
+        },
+        {
+          "id": "consentAllow",
+          "role": "allow"
+        },
+        {
+          "id": "consentSession",
+          "role": "scope"
+        },
+        {
+          "id": "consentPersistent",
+          "role": "scope"
+        }
+      ],
+      "keyboard_order": [
+        "consentSession",
+        "consentPersistent",
+        "consentDeny",
+        "consentAllow"
+      ],
+      "initial_focus": "consentDeny",
+      "prominence": {
+        "consentDeny": "primary",
+        "consentAllow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.consent_dialog.composer_session",
+      "route": "window",
+      "sources": [
+        "src/gui/composer_session.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves Do not allow > Allow > the scope choices",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "scope_default": "session",
+      "controls": [
+        {
+          "id": "consentDeny",
+          "role": "decline"
+        },
+        {
+          "id": "consentAllow",
+          "role": "allow"
+        },
+        {
+          "id": "consentSession",
+          "role": "scope"
+        },
+        {
+          "id": "consentPersistent",
+          "role": "scope"
+        }
+      ],
+      "keyboard_order": [
+        "consentSession",
+        "consentPersistent",
+        "consentDeny",
+        "consentAllow"
+      ],
+      "initial_focus": "consentDeny",
+      "prominence": {
+        "consentDeny": "primary",
+        "consentAllow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.consent_dialog.ai_connection",
+      "route": "window",
+      "sources": [
+        "src/gui/ai_connection.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves Do not allow > Allow > the scope choices",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "scope_default": "session",
+      "controls": [
+        {
+          "id": "consentDeny",
+          "role": "decline"
+        },
+        {
+          "id": "consentAllow",
+          "role": "allow"
+        },
+        {
+          "id": "consentSession",
+          "role": "scope"
+        },
+        {
+          "id": "consentPersistent",
+          "role": "scope"
+        }
+      ],
+      "keyboard_order": [
+        "consentSession",
+        "consentPersistent",
+        "consentDeny",
+        "consentAllow"
+      ],
+      "initial_focus": "consentDeny",
+      "prominence": {
+        "consentDeny": "primary",
+        "consentAllow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.consent_dialog.studio_shell",
+      "route": "window",
+      "sources": [
+        "src/gui/studio_shell.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves Do not allow > Allow > the scope choices",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "scope_default": "session",
+      "controls": [
+        {
+          "id": "consentDeny",
+          "role": "decline"
+        },
+        {
+          "id": "consentAllow",
+          "role": "allow"
+        },
+        {
+          "id": "consentSession",
+          "role": "scope"
+        },
+        {
+          "id": "consentPersistent",
+          "role": "scope"
+        }
+      ],
+      "keyboard_order": [
+        "consentSession",
+        "consentPersistent",
+        "consentDeny",
+        "consentAllow"
+      ],
+      "initial_focus": "consentDeny",
+      "prominence": {
+        "consentDeny": "primary",
+        "consentAllow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.connect_claude",
+      "route": "window",
+      "sources": [
+        "src/gui/connect_claude_dialog.cpp",
+        "src/gui/ai_connection.cpp",
+        "src/ai/provider/claude_connect.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves to the key field, Use offered, Cancel and Connect",
+        "Enter presses no button (no default button)",
+        "Escape cancels without consent"
+      ],
+      "pointer_flow": [
+        "click Cancel",
+        "click Connect",
+        "close the window: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "controls": [
+        {
+          "id": "connectClaudeClose",
+          "role": "decline"
+        },
+        {
+          "id": "connectClaudeConnect",
+          "role": "allow"
+        },
+        {
+          "id": "useOffered",
+          "role": "other"
+        }
+      ],
+      "keyboard_order": [
+        "useOffered",
+        "connectClaudeClose",
+        "connectClaudeConnect"
+      ],
+      "initial_focus": "keyField",
+      "prominence": {
+        "connectClaudeClose": "equal",
+        "connectClaudeConnect": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list the models it can use; MidiGenesis then picks the newest Opus model, or the model pinned in the settings. After connecting, your prompts and the musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that use to your account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing Connect allows this; you can disconnect or revoke consent later.",
+      "text_constant": "consent_text",
+      "text_version": 4,
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.claude_code_consent",
+      "route": "window",
+      "sources": [
+        "src/gui/cli_send_preview.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves between Allow and Do not allow as the platform lays them out",
+        "Enter presses Do not allow (the default button)",
+        "Escape closes without consent"
+      ],
+      "pointer_flow": [
+        "click Do not allow",
+        "click Allow",
+        "close the box: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "controls": [
+        {
+          "id": "deny",
+          "role": "decline"
+        },
+        {
+          "id": "allow",
+          "role": "allow"
+        }
+      ],
+      "keyboard_order": [
+        "allow",
+        "deny"
+      ],
+      "initial_focus": "deny",
+      "prominence": {
+        "deny": "primary",
+        "allow": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "Allow Claude Code (subscription)? The box shows the wording of CliStudioRoute::consentWording for the Claude Code version and model; its hash is stored with each grant.",
+      "text_constant": "wording_hash",
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.api_route_consent",
+      "route": "window",
+      "sources": [
+        "src/gui/api_verb_transport.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves between Yes and No",
+        "Enter presses No (the default button)",
+        "Escape answers No"
+      ],
+      "pointer_flow": [
+        "click No",
+        "click Yes",
+        "close the box: no consent"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "controls": [
+        {
+          "id": "no",
+          "role": "decline"
+        },
+        {
+          "id": "yes",
+          "role": "allow"
+        }
+      ],
+      "keyboard_order": [
+        "yes",
+        "no"
+      ],
+      "initial_focus": "no",
+      "prominence": {
+        "no": "primary",
+        "yes": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "Claude API for this song: the box shows the text of apiroute::consentText for the model, key label and cap; its hash is compared with each grant.",
+      "text_constant": "wording_hash",
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "gui.factory_approval",
+      "route": "window",
+      "sources": [
+        "src/gui/factory_ask_view.cpp",
+        "src/gui/factory_run_page.cpp"
+      ],
+      "keyboard_flow": [
+        "Tab moves through the page's buttons; Approve is never the default button",
+        "Enter presses no approval",
+        "Escape leaves the page without approval"
+      ],
+      "pointer_flow": [
+        "click Approve once for the exact plan",
+        "close the page: no approval"
+      ],
+      "default_action": "decline",
+      "enter": "decline",
+      "escape": "decline",
+      "close": "decline",
+      "no_input": "decline",
+      "controls": [
+        {
+          "id": "factoryAskClose",
+          "role": "decline"
+        },
+        {
+          "id": "factoryAskApprove",
+          "role": "allow"
+        }
+      ],
+      "keyboard_order": [
+        "factoryAskApprove",
+        "factoryAskClose"
+      ],
+      "initial_focus": "none",
+      "prominence": {
+        "factoryAskClose": "equal",
+        "factoryAskApprove": "equal"
+      },
+      "explicit_flag": "",
+      "wording": "Nothing has been sent. Approve once to make the pilot songs.",
+      "text_constant": "plan_sha256",
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "cli.studio_consent_record",
+      "route": "command_line",
+      "sources": [
+        "src/cli/studio/studio_provider.cpp"
+      ],
+      "keyboard_flow": [
+        "studio consent record --project <folder> --scope <scope> --i-agree"
+      ],
+      "pointer_flow": [],
+      "default_action": "decline",
+      "enter": "not_applicable",
+      "escape": "not_applicable",
+      "close": "not_applicable",
+      "no_input": "decline",
+      "controls": [],
+      "keyboard_order": [],
+      "initial_focus": "none",
+      "prominence": {},
+      "explicit_flag": "--i-agree",
+      "wording": "Without --i-agree nothing is recorded and nothing is sent.",
+      "text_constant": "none",
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    },
+    {
+      "id": "factory.batch_consent",
+      "route": "command_line",
+      "sources": [
+        "src/cli/factory_batch_cli.cpp"
+      ],
+      "keyboard_flow": [
+        "factory approve --plan-sha256 <the plan's hash>"
+      ],
+      "pointer_flow": [],
+      "default_action": "decline",
+      "enter": "not_applicable",
+      "escape": "not_applicable",
+      "close": "not_applicable",
+      "no_input": "decline",
+      "controls": [],
+      "keyboard_order": [],
+      "initial_focus": "none",
+      "prominence": {},
+      "explicit_flag": "--plan-sha256",
+      "wording": "Only the exact plan named by --plan-sha256 is approved; any send whose bytes differ is refused.",
+      "text_constant": "none",
+      "author_role": "engineering",
+      "review": {
+        "state": "pending"
+      }
+    }
+  ]
+}

@@ -202,6 +202,9 @@ private slots:
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
     void editedKeyAndNameAreUsedOrRefused();
+    void retryRateLimitedPlanStep();
+    void retryIsCheckedLikeTheFirstRequest();
+    void retryWithoutGrammarOrConnection();
 };
 
 void TestAiSongFlow::journey() {
@@ -747,6 +750,245 @@ void TestAiSongFlow::lockSetDuringTheRequest() {
             QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
             QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
         }
+}
+
+// MG-1316 (CAP-0030 AC-1): a rate-limited plan request is told in its own words with Retry this step beside Continue offline.
+// Waiting or refreshing sends nothing. The press sends the same request once (not the Brief tab's later edit), records a retry
+// attempt naming the failed one and saves no brief. After the song is opened again the retry is still offered and sends the
+// stored brief's request. A server error offers no retry.
+void TestAiSongFlow::retryRateLimitedPlanStep() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    ai::StructuredResponse limited;
+    limited.failure = ai::makeFailure(ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests", 429, 30000);
+    ai::StructuredResponse good;
+    good.text = exampleMgl();
+    good.stopReason = ai::StopReason::EndTurn;
+    good.usage.inputTokens = 800;
+    good.usage.outputTokens = 100;
+    good.usage.reported = true;
+    auto mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                            std::vector<ai::StructuredResponse>{limited, limited, good});
+    const auto otherEvents = [](ws::WorkspaceService& svc) {
+        auto rd = std::move(svc.store().read()).take();
+        std::vector<std::string> out;
+        for (const auto& e : rd->events(100000).value())
+            if (e.kind.rfind("plan.llm.", 0) != 0) out.push_back(e.kind + "|" + e.payload);
+        return out;
+    };
+    std::string firstText;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(*w, "brief"));
+        composer::SongBrief brief;
+        brief.prompt = "A bright pop song with a clean guitar.";
+        briefTab->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        firstText = mock->lastRequest().turns.empty() ? std::string() : mock->lastRequest().turns.front().text;
+        const QString said = panel->statusLabel()->text();
+        QVERIFY2(said == QStringLiteral("The plan request was rate limited by scripted-flow-mock. Nothing is sent automatically. Retry this "
+                                        "step sends the same request once; Continue offline uses the built-in planner."),
+                 qPrintable(said));
+        QVERIFY(panel->retryButton()->isVisible());
+        QCOMPARE(panel->retryButton()->accessibleName(), QStringLiteral("Retry the rate-limited plan request"));
+        QVERIFY(panel->offlineButton()->isVisible());
+        // Waiting and refreshing send nothing.
+        QTest::qWait(50);
+        QVERIFY(flow->begin());
+        settle();
+        QCOMPARE(mock->calls(), 1);
+        // The Brief tab is edited after the failure; the retry must not read it or save a brief.
+        composer::SongBrief edited = brief;
+        edited.prompt = "An edit made after the rate limit: zebra trombone.";
+        briefTab->setBrief(edited);
+        ws::WorkspaceService& svc = *w->document()->workspaceService();
+        const auto before = otherEvents(svc);
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 2);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QVERIFY(mock->lastRequest().turns.front().text.find("zebra") == std::string::npos);
+        QVERIFY(otherEvents(svc) == before);  // no brief saved, nothing else written
+        orch::SongSessionPlanner planner(svc);
+        auto h = planner.history();
+        QVERIFY(h.ok() && h.value().size() == 2);
+        QCOMPARE(h.value()[1].retryOf, h.value()[0].attempt);
+        QCOMPARE(h.value()[1].provenance.requestDigests.front(), h.value()[0].provenance.requestDigests.front());
+        QVERIFY(panel->retryButton()->isVisible());  // rate limited again: offered again, not sent
+        QCOMPARE(mock->calls(), 2);
+    }
+    {
+        // Opened again: the retry is still offered; the press sends the stored brief's request once.
+        auto w = std::make_unique<MainWindow>(opts(d, "retry.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QCOMPARE(mock->calls(), 2);
+        QVERIFY(flow->retryAvailable());
+        QVERIFY(panel->retryButton()->isVisible());
+        panel->retryButton()->click();
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(mock->calls(), 3);
+        QCOMPARE(mock->lastRequest().turns.front().text, firstText);
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        QVERIFY(!panel->retryButton()->isVisible());
+    }
+    {
+        // A server error offers no retry, and the slot refuses.
+        QTemporaryDir d2;
+        ai::StructuredResponse server;
+        server.failure = ai::makeFailure(ai::FailureKind::ServerError, "provider.server", "server error", 500);
+        auto bad = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false),
+                                                               std::vector<ai::StructuredResponse>{server, good});
+        auto w = std::make_unique<MainWindow>(opts(d2, "server.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([bad] { return AiSongFlow::Connection{bad, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A short calm piano piece.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(bad->calls(), 1);
+        QVERIFY(!panel->retryButton()->isVisible());
+        QVERIFY(panel->statusLabel()->text().contains(QStringLiteral("AI planning is not available")));
+        QVERIFY(!flow->retryPlanStep());
+        QCOMPARE(bad->calls(), 1);
+    }
+}
+
+namespace {
+// The song's whole event record, in order: requests, results, plans, briefs and revisions.
+std::vector<std::string> allEvents(Page& p) {
+    (void)p.doc().revisionToken();  // a finished edit is stored now
+    auto rd = std::move(p.svc().store().read()).take();
+    std::vector<std::string> out;
+    for (const auto& e : rd->events(100000).value()) out.push_back(e.kind + "|" + e.payload);
+    return out;
+}
+// A provider with these answers under the name of every scripted mock here (the retry goes to the same provider only).
+std::shared_ptr<ai::ScriptedModelProvider> scripted(std::vector<ai::StructuredResponse> answers, bool grammar = false) {
+    auto caps = ai::localCompatibleCapabilities(false);
+    caps.grammarConstrained = grammar;
+    if (grammar) caps.grammarFormat = std::string(ai::kGrammarFormatEbnf);
+    return std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", caps, std::move(answers));
+}
+ai::StructuredResponse tooMany() {
+    ai::StructuredResponse r;
+    r.failure = ai::makeFailure(ai::FailureKind::RateLimited, "provider.rate_limited", "too many requests", 429, 30000);
+    return r;
+}
+ai::StructuredResponse goodPlan() {
+    ai::StructuredResponse r;
+    r.text = exampleMgl();
+    r.stopReason = ai::StopReason::EndTurn;
+    return r;
+}
+}  // namespace
+
+// MG-1316 with MG-4043: a lock set after the rate limit stops the retry as it stops a first request: nothing is sent, no
+// connection (consent, budget) is asked for, nothing is recorded and the plans in the song stay. Unlocked, one press sends once.
+void TestAiSongFlow::retryIsCheckedLikeTheFirstRequest() {
+    for (const LockCase& c : lockCases()) {
+        Page p(ownSong());
+        p.mock = scripted({goodPlan(), tooMany(), goodPlan()});
+        QVERIFY2(p.ask(), c.what);  // a stored plan
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QVERIFY2(p.ask(), c.what);  // the next request is rate limited
+        QCOMPARE(p.mock->calls(), 2);
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+
+        QVERIFY2(p.lock(c, true), c.what);
+        const auto before = allEvents(p);
+        const std::string song = p.song();
+        const int connections = p.connections;
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.mock->calls() == 2, qPrintable(QString("%1 is locked and the retry sent a request").arg(c.what)));
+        QCOMPARE(p.connections, connections);
+        QVERIFY2(allEvents(p) == before, c.what);
+        QCOMPARE(p.song(), song);
+        const QString text = p.panel->statusLabel()->text();
+        QVERIFY2(text.startsWith("Not asked:") && text.contains(c.named) && text.contains("Nothing was sent. Unlock it"), qPrintable(text));
+        QVERIFY(!p.panel->offlineButton()->isVisibleTo(p.panel));  // the built-in plan is no way round the lock
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+
+        QVERIFY2(p.lock(c, false), c.what);
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(p.mock->calls(), 3);
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    }
+}
+
+// MG-1316 with MG-1254: a server that stopped taking the grammar gets no retry without it. No connection: the same. Both
+// announce the offline way, also after the song was opened again, and record nothing.
+void TestAiSongFlow::retryWithoutGrammarOrConnection() {
+    for (const bool grammar : {true, false}) {
+        Page p(ownSong());
+        auto first = scripted({tooMany()}, grammar);
+        auto later = scripted({goodPlan()});  // the same name, no grammar any more
+        std::shared_ptr<ai::ModelProvider> now = first;
+        const auto source = [&now, grammar] {
+            AiSongFlow::Connection c{now, now ? QString() : QStringLiteral("not connected"), {}};
+            c.constrainToGrammar = grammar;
+            return c;
+        };
+        p.flow->setProviderSource(source);
+        QVERIFY(p.ask());
+        QCOMPARE(first->calls(), 1);
+        QCOMPARE(first->lastRequest().grammar.has_value(), grammar);
+        p.w.reset();  // closed and opened again
+        p.w = std::make_unique<MainWindow>(opts(p.dir, "locks.mgworkspace"));
+        p.w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(p.w.get()));
+        p.flow = p.w->studioShell()->aiSongFlow();
+        p.flow->setProviderSource(source);
+        QVERIFY(p.w->composeWithAi());
+        settle();
+        p.panel = qobject_cast<AiSongFlowPanel*>(tab(*p.w, "ai_song"));
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+        now = grammar ? later : nullptr;
+        const auto before = allEvents(p);
+        p.panel->retryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(first->calls(), 1);
+        QVERIFY2(later->calls() == 0, "the retry went out without the grammar");
+        QVERIFY(allEvents(p) == before);
+        const QString said = p.panel->statusLabel()->text();
+        QVERIFY2(said.contains(grammar ? "Nothing was sent" : "not connected") && said.contains("continue offline"), qPrintable(said));
+        QVERIFY(p.panel->retryButton()->isVisibleTo(p.panel));
+        QVERIFY(p.panel->offlineButton()->isVisibleTo(p.panel));
+        p.panel->offlineButton()->click();
+        settle();
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QCOMPARE(later->calls(), 0);
+    }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

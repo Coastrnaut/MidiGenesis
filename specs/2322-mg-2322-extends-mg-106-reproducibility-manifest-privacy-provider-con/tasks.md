@@ -41,7 +41,7 @@ Notes from the hand-over note, word for word:
 
 - [X] T012 Register `backlog.r8_049.ac01` (model_support_check, PASS_REGULAR_EXPRESSION "model_support_check: OK", TIMEOUT 300) in tests/privacy_provider.cmake; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops either test (kept sorted); honesty entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver program and script
 - [x] T013 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the schema literal `mg.model_support/1` and check with -DMODE=check ("0 defects") (gate 4c review 2026-12-25: interface-index.json holds mg.model_support/1 (line 6177) and governance.interface_index passed in gate 4c)
-- [ ] T014 Build the needed targets, run the test regex above, fill plan Results in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/plan.md
+- [X] T014 (2026-12-25: gate 4c built and ran the whole regex, run 20261225T034316Z; Results in plan.md) Build the needed targets, run the test regex above, fill plan Results in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/plan.md
 
 ## Dependencies
 
@@ -55,8 +55,8 @@ display of the support record (src/gui) needs a new id in the studio window slot
 
 ## Phase 6: Convergence
 
-- [ ] T015 Fill the plan Results from the gate run of backlog.r8_049.ac01/ac02 and governance.interface_index, per T014 (partial)
+- [X] T015 (2026-12-25, plan.md Results) Fill the plan Results from the gate run of backlog.r8_049.ac01/ac02 and governance.interface_index, per T014 (partial)
 
 ## Gate 4c review (2026-12-25)
 
-- T014, T015 open: the build and every regex test (backlog.r8_049.ac01/ac02, cli.export*, cli.reproduce, ai.capability_fingerprint, governance.interface_index, governance.r6_test_honesty) passed in gate 4c, but plan.md has no Results section; only the plan Results fill is missing (the lead can fill it from gate 4c, run 20261225T034316Z).
+- T014, T015 (closed later the same day: plan.md now has Results): the build and every regex test (backlog.r8_049.ac01/ac02, cli.export*, cli.reproduce, ai.capability_fingerprint, governance.interface_index, governance.r6_test_honesty) passed in gate 4c, but plan.md has no Results section; only the plan Results fill is missing (the lead can fill it from gate 4c, run 20261225T034316Z).

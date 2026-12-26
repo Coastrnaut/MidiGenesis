@@ -137,6 +137,32 @@ run("${R}" rc out "${CMAKE_COMMAND}" -DGATE_FEATURE=MG-996 -DGATE_RESUME=${RUN2}
 check("NOT rc EQUAL 0 AND out MATCHES \"was started with steps 'pass-probe,fail-probe' but steps is 'pass-probe'\"" "a different step list is refused")
 run("${R}" rc out "${CMAKE_COMMAND}" -DGATE_FEATURE=MG-996 -DGATE_RESUME=${RUN2} -DGATE_STEPS=pass-probe,fail-probe -P "${GATE}")
 check("rc EQUAL 7 AND out MATCHES \"\\\\[skip\\\\] pass-probe\"" "the same explicit list is accepted")
+# --- attempts: a re-run step keeps its earlier logs and the manifest lists every attempt (2026-12-25) -------------
+set(D2 "${R}/.autonomy/evidence/MG-996/${RUN2}")
+manifest_text("${R}" MG-996 "${RUN2}" ma)
+check("EXISTS \"${D2}/fail-probe-attempt-1.log\" AND EXISTS \"${D2}/fail-probe.log\" AND NOT EXISTS \"${D2}/fail-probe-attempt-2.log\""
+      "the first attempt's log is kept as fail-probe-attempt-1.log; the newest attempt writes fail-probe.log")
+check("NOT EXISTS \"${D2}/pass-probe-attempt-1.log\"" "a skipped step keeps its one log")
+check("ma MATCHES \"\\\"step\\\": \\\"fail-probe\\\",[^}]*\\\"attempt\\\": 1,[^}]*\\\"exit_code\\\": 7,[^}]*fail-probe-attempt-1[.]log\"
+      AND ma MATCHES \"\\\"attempt\\\": 2,[^}]*\\\"exit_code\\\": 7,[^}]*/fail-probe[.]log\" AND NOT ma MATCHES \"\\\"attempt\\\": 3\"
+      AND NOT ma MATCHES \"\\\"step\\\": \\\"pass-probe\\\"\""
+      "step_attempts lists both attempts of fail-probe with exit codes and logs, and no step that ran once")
+check("ma MATCHES \"\\\"name\\\": \\\"fail-probe\\\",[^}]*\\\"log\\\": \\\"[^\\\"]*/fail-probe[.]log\\\"\"" "the steps entry still names fail-probe.log")
+file(SHA256 "${D2}/fail-probe-attempt-1.log" s1)
+check("ma MATCHES \"fail-probe-attempt-1[.]log\\\",[^}]*\\\"log_sha256\\\": \\\"${s1}\\\"\"" "the kept log matches its recorded hash")
+# A run stopped during the step: attempt 3 had moved attempt 2's log aside, wrote part of its own log and never
+# reached the manifest, which still names fail-probe.log for attempt 2.
+file(RENAME "${D2}/fail-probe.log" "${D2}/fail-probe-attempt-2.log")
+file(WRITE "${D2}/fail-probe.log" "stopped during the step\n")
+run("${R}" rc out "${CMAKE_COMMAND}" -DGATE_FEATURE=MG-996 -DGATE_RESUME=${RUN2} -P "${GATE}")
+manifest_text("${R}" MG-996 "${RUN2}" ma)
+check("rc EQUAL 7 AND EXISTS \"${D2}/fail-probe-attempt-2.log\" AND EXISTS \"${D2}/fail-probe-attempt-3.log\" AND EXISTS \"${D2}/fail-probe.log\""
+      "the recorded attempt 2 and the unrecorded attempt 3 are both kept")
+check("ma MATCHES \"\\\"attempt\\\": 3,[^}]*\\\"exit_code\\\": null,[^}]*fail-probe-attempt-3[.]log[^}]*\\\"duration_s\\\": null\"
+      AND ma MATCHES \"\\\"attempt\\\": 4,[^}]*\\\"exit_code\\\": 7\" AND ma MATCHES \"\\\"attempt\\\": 2,[^}]*fail-probe-attempt-2[.]log\""
+      "the stopped attempt is listed with a null exit code; attempt 4 is the newest")
+file(READ "${D2}/fail-probe-attempt-3.log" a3)
+check("a3 STREQUAL \"stopped during the step\\n\"" "the stopped attempt's log is kept unchanged")
 manifest_text("${R}" MG-996 "${RUN2}" m3)
 string(REGEX REPLACE "  \"requested_steps\": \\[[^]]*\\],\n" "" m3old "${m3}")
 file(WRITE "${R}/.autonomy/evidence/MG-996/${RUN2}/manifest.json" "${m3old}")

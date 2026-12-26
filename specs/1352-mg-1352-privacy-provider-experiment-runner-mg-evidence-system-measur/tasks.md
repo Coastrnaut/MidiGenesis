@@ -37,7 +37,7 @@ logs, because a content refusal ends a song and a second dispatch after it is re
 
 ## Phase 5: Polish
 
-- [ ] T009 Build `--target mg_evidence` through the build token; run the targeted regex through the test token; interface-index check mode (0 defects), `mg_repo_check test-honesty` (OK), `mg_repo_check cmake-script-policy` (OK)
+- [X] T009 (2026-12-25: gate 4c, run 20261225T034316Z, has the feature test, governance.interface_index and governance.r6_test_honesty; evidence.r7_skeleton, governance.cmake_script_policy and governance.r7_evidence_no_qt Passed in windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's) Build `--target mg_evidence` through the build token; run the targeted regex through the test token; interface-index check mode (0 defects), `mg_repo_check test-honesty` (OK), `mg_repo_check cmake-script-policy` (OK)
 - [x] T010 Run `/speckit-converge`, tick finished tasks, commit (gate 4c review 2026-12-25: converge.md exists, committed in 285fba173e (Converge MG-1352 on 8d6b3e0d23))
 
 ## Dependencies
@@ -58,5 +58,5 @@ MVP is US1 (the class rule, AC-1). US2 gives the song outcome and the halt check
 
 ## Gate 4c review (2026-12-25)
 
-- T009 open: backlog.cap_0066.ac01_classify_content_refusal_api_stop_re passed in gate 4c, but evidence.r7_skeleton, governance.cmake_script_policy and r7_evidence_no_qt are not in the gate's product run.
+- T009 (closed later the same day from the CI full run): backlog.cap_0066.ac01_classify_content_refusal_api_stop_re passed in gate 4c, but evidence.r7_skeleton, governance.cmake_script_policy and r7_evidence_no_qt are not in the gate's product run.
 - T011 open: the planted prompt/response/request-id/key-label case (FR-006) is not written.

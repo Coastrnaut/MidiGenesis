@@ -32,7 +32,12 @@ MVP: US1 (the lost-work path). US2 guards the edits. Lands with part S on one ga
 
 ## Phase 5: Convergence
 
-- [ ] T008 Remember the session boundary in the undo history and drop the file when Undo or Redo crosses it (src/gui/document.h:123 detachPath only clears the path today), never giving it back by itself, per FR-001, FR-002, FR-007 (missing)
-- [ ] T009 Add and register backlog.mg_4465.ac01 (sessionSongUndoAsksForAPlace) for both the classic file and the song folder, with the three endings, no file written but the chosen one and the session left running, per US1, FR-004, FR-005, FR-006, SC-001 (missing)
-- [ ] T010 Add and register backlog.mg_4465.ac02 (sessionSongEditsKeepTheFile): edit, Undo, Redo and a second approval keep the file, per FR-003, SC-002 (missing)
-- [ ] T011 Add the FR-008 sentence to both parts of docs/guides/quickstart.md and the docs check docs.mg_4465_quickstart_text, per FR-008 (missing)
+- [X] T008 Remember the session boundary in the undo history and drop the file when Undo or Redo crosses it (src/gui/document.h:123 detachPath only clears the path today), never giving it back by itself, per FR-001, FR-002, FR-007 (missing) (written before the build; in the tree at 755f93ebdc: src/gui/document.cpp:815-845, :558-559, :885; backlog.mg_4465.ac01 and ac02 Passed in gate 5, run 20261225T090138Z)
+- [X] T009 Add and register backlog.mg_4465.ac01 (sessionSongUndoAsksForAPlace) for both the classic file and the song folder, with the three endings, no file written but the chosen one and the session left running, per US1, FR-004, FR-005, FR-006, SC-001 (missing) (registered and Passed in gate 5, run 20261225T090138Z; what the test does not yet cover, the window's own Save and two of the three endings, is T013 below)
+- [X] T010 Add and register backlog.mg_4465.ac02 (sessionSongEditsKeepTheFile): edit, Undo, Redo and a second approval keep the file, per FR-003, SC-002 (missing) (registered and Passed in gate 5, run 20261225T090138Z)
+- [X] T011 Add the FR-008 sentence to both parts of docs/guides/quickstart.md and the docs check docs.mg_4465_quickstart_text, per FR-008 (missing) (docs.mg_4465_quickstart_text Passed in windows-ci run 51773044665, test job, at c7c7887b3e)
+
+## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
+
+- [ ] T013 [US1] Extend sessionSongUndoAsksForAPlace through the main window's File > Save with a stubbed file dialog: the place window opens, its suggested name is neither old.mgproj nor new.mgproj, cancel writes nothing, close at the window leaves both files unchanged and the journal holds the shown song (FR-002, SC-001)
+- [ ] T014 [US1] In the same test, assert the offline engine's request count is unchanged by Undo and Redo (FR-006)

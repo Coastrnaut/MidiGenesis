@@ -88,6 +88,7 @@
 #include <QScopedValueRollback>
 #include <QStyleFactory>
 #include <QTimer>
+#include <QUuid>
 
 #include "candidate_decisions_panel.h"
 #include "midigenesis/ai/ai.h"
@@ -147,8 +148,12 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     setObjectName("MidiGenesisMainWindow");
     setWindowTitle("MidiGenesis Studio");
     setAccessibleName(tr("MidiGenesis Studio"));
-    // MG-833: one budget period per window in the song's provider ledger (UTC start time; printable, no '@', '/' or '\').
-    spendPeriod_ = QStringLiteral("studio ") + QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")) + QLatin1Char('Z');
+    // MG-833: one budget period per window in the song's provider ledger (printable, no '@', '/' or '\', at most 64 bytes).
+    // The start time alone isn't unique (two windows can start in one second, or a song is opened again at once), and a shared
+    // period would add one window's requests to the other's record, so 12 random hex digits follow it. Periods stored in the
+    // old form "studio <second>Z" stay as they are: every reader takes the whole text or the prefix "studio ".
+    spendPeriod_ = QStringLiteral("studio ") + opt_.startedAt.value_or(QDateTime::currentDateTimeUtc()).toUTC().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
+                   QStringLiteral("Z ") + QUuid::createUuid().toString(QUuid::Id128).right(12);
     QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";

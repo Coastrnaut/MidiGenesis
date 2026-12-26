@@ -162,6 +162,7 @@ public:
     // and branch: song workspace -> its view preferences (scope "branch:<id>"); .mgproj file -> per-user settings keyed by
     // a hash of the path; untitled -> nothing. Saving or restoring never changes the song or its revision.
     mg::shell::ViewSession captureViewSession() const;
+    bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
     bool restoreViewSession();  // true when a saved view was applied
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
@@ -337,6 +338,12 @@ private:
     bool viewRestoring_ = false;
     bool viewReady_ = false;  // the project's view was restored (or there was none): from now on changes are saved
     QString viewMessage_;
+    // MG-1620: the last view that was refused for its size; the message is shown once for the same view, not on every
+    // periodic save. Kept in this window only.
+    std::optional<mg::shell::ViewSession> refusedView_;
+    // MG-1315: songs warned about for their place (synchronised folder, network share) in this session; never stored.
+    void noticeSyncedLocation();
+    void showViewNotSaved(const mg::shell::ViewSession& v, const std::string& code);
     void scheduleViewSave();
     // MG-2211: views the person rested on (0.6 s), for View > Go (Alt+Left, Alt+Right). Kept in this window only.
     mg::shell::ViewHistory viewHistory_;
