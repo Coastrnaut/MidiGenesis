@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [x] Requirements are testable and unambiguous (met: FR-002..FR-006 each testable with numbers)
+- [ ] Requirements are testable and unambiguous (open again 2026-12-26 for the outside reader's second look: the Edge Cases line (79) now says '(after the bar of the last note)', which agrees with Clarification Q1 and FR-003, as the closeout read of 2026-12-26 asked; was: met: FR-002..FR-006 each testable with numbers)
 - [x] Success criteria are measurable (met: SC-001..SC-005 counts)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: no technology named)
 - [x] All acceptance scenarios are defined (met: each story has Given/When/Then)
