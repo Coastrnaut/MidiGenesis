@@ -127,3 +127,4 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 - The song made from a kept plan takes its title from the plan. The seed of the lost job is not stored, so the notes may differ from the song that would have been made.
 - The same storage step as for the replies of Claude Code (MG-4373) is used; it protects against a stopped program, not against a sudden power cut.
 - The wording of the notice and the window is a default that the owner may change.
+- MG-4835 (Generate > Compose and the locks) has no spec of its own (lead, 2026-12-25). This item covers its lost plan: when a lock refuses the song, the paid plan stays on disk, in the classic window too. MG-4883 checks the locks before the request.

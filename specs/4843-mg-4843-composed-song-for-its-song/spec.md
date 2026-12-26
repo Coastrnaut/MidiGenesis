@@ -110,3 +110,4 @@ The musician learns that the song is ready, which song it was made for and why i
 - A kept song lives until the next song is kept, it is used, or the studio closes, as in MG-3935. Keeping it over a restart is not part of this feature.
 - Cancel of a Compose and closing the window stay as they are (MG-4441).
 - The wording is a default that the owner may change.
+- MG-4835 (Generate > Compose and the locks) has no spec of its own (lead, 2026-12-25). This item covers its lost song: a composed song that a lock refuses is kept and can be used later, in the classic window too. MG-4883 checks the locks before the request.
