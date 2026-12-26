@@ -37,7 +37,7 @@ namespace {
 constexpr int kLimit = 3;
 // What the MOCK reports for one request here: more than the highest possible use of any request of these tests, so that a
 // limit of N times this lets exactly N requests through.
-constexpr std::int64_t kIn = 100000, kOut = 40000;
+constexpr std::int64_t kIn = 139000, kOut = 1000;  // a session may use 8192 output tokens, whatever the person's limits are
 constexpr double kCost = kIn * 3.0 / 1e6 + kOut * 15.0 / 1e6;
 
 enum class Limit { StudioRequests, PageRequests, PageTokens, StudioCost };
@@ -52,7 +52,7 @@ constexpr const char* kSettingsPage = "The limit is set in AI settings (Provider
 constexpr Kind kKinds[] = {{Limit::StudioRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kStudioPage},
                            {Limit::PageRequests, "budget.requests", "your request limit of 3 (used 3 since this window opened, this request up to 1); nothing was sent", kSettingsPage},
                            {Limit::PageTokens, "budget.total_tokens", "your token limit of 420,000 (used 420,000 since", kSettingsPage},
-                           {Limit::StudioCost, "budget.cost", "your cost limit of 2.7 USD (used 2.7 since", kStudioPage}};
+                           {Limit::StudioCost, "budget.cost", "your cost limit of 1.296 USD (used 1.296 since", kStudioPage}};
 
 // The limits page of a connected model (MG-588): requests and tokens per session.
 void setPage(StudioWindow& s, Way way, int requests, std::int64_t tokens) {
@@ -109,7 +109,7 @@ void useInFlow(StudioWindow& s, int n) {
     }
 }
 QString sessionLog(StudioWindow& s) { return s.w->composerSession()->logView()->toPlainText(); }
-ComposerSessionService* service(StudioWindow& s) { return s.w->composerSession()->findChild<ComposerSessionService*>(); }
+ComposerSessionService* service(StudioWindow& s) { return s.w->composerSession()->service(); }
 
 // A session with one task in the song, so that the run's tool loops are recorded and can be resumed (as after "Approve plan").
 struct Durable {
@@ -367,7 +367,9 @@ void TestMg4735OneCount::countGoesOn() {
     }
     useInFlow(s, 1);  // over a connection built anew
     if (QTest::currentTestFailed()) return;
-    const Status opened = s.w->document()->attachWorkspace(s.d.filePath("other.mgworkspace"), QStringLiteral("Other"));
+    Composition other = s.w->document()->comp();
+    other.title = "Other";
+    const Status opened = s.w->document()->loadSong(other, QStringLiteral("Open project"));
     QVERIFY2(opened.ok(), opened.ok() ? "" : opened.error().message.c_str());
     s.runSession(6);
     if (QTest::currentTestFailed()) return;
@@ -438,7 +440,8 @@ void TestMg4735OneCount::sameTimeCost() {
     if (QTest::currentTestFailed()) return;
     s.requests.shape = nullptr;  // 0.006 for each request
     ai::StructuredRequest big = request();
-    big.turns[0].text = std::string(150000, 'a');
+    big.turns[0].text.clear();
+    while (big.turns[0].text.size() < 150000) big.turns[0].text += "a calm melody in A minor, ";  // words: one long word is refused as raw media
     ai::PriceTable prices;
     ai::ModelPrice price;
     price.model = kStudioModel;

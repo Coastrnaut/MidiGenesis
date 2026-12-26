@@ -501,8 +501,9 @@ QString ProviderStudio::costText() const {
             "the provider reports, priced with your prices.");
     if (!prefs_.allowUnpricedBillable)
         s += tr(" A request to a billable model without a price is refused (budget.price_missing) unless you tick \"Send to a billable model without a price\".");
-    // MG-4735: of all pages, as the limits count them; an open batch is named below.
-    const auto way = mode() == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    // MG-4735: of all pages, as the limits count them; an open batch is named below. Only a model on this computer has a count of its
+    // own: what Claude used is shown with the studio offline too.
+    const auto way = mode() == Mode::Local ? mg::ai::ProviderKind::LocalCompatible : mg::ai::ProviderKind::Claude;
     mg::ai::BudgetTotals used = countOf(way)->totalsWithoutBatches();
     if (way == mg::ai::ProviderKind::Claude) mg::ai::addTotals(used, batchUsed_);
     s += tr(" Used since this window opened, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
