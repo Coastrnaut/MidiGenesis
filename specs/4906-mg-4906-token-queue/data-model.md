@@ -14,6 +14,13 @@ An empty file in `<token folder>/queue/`. Its name is the record:
 | folder key | MD5 of the caller's folder path, lower case on Windows |
 | id | 12 random hex digits; breaks a tie between equal starts |
 
+## Lock file
+
+`<token folder>/queue/<id>.lock`, empty, with the id of its ticket. The waiting caller makes and locks it before its first waiting
+ticket appears, and the system frees the lock when the caller ends in any way. It is deleted with the ticket's end: token taken,
+marked as left, place taken over, or older than 10 minutes. It stays, unlocked, when the ticket couldn't be marked as left, so that
+the next call of the folder sees that nobody waits. If it can't be made or locked, the ticket has none and only the 120 s rule holds.
+
 ## States
 
 | From | Event | To |
@@ -23,11 +30,14 @@ An empty file in `<token folder>/queue/`. Its name is the record:
 | `w` | next look | `w`, new sign of life |
 | `w` | time limit reached | `l` |
 | `w` | token taken | deleted |
+| `w` | rename fails, the ticket is still there | `w`, old sign of life; the next look tries again |
 | `w`, older than 120 s | any look | doesn't count |
-| `l`, or `w` older than 120 s, at most 10 min | new call from the same folder in the same line | `w`, old start, new id |
-| any, older than 10 min | any look of another caller | deleted |
+| `l`, `w` with a free lock file, or `w` older than 120 s; at most 10 min | new call from the same folder in the same line | `w`, old start, new id |
+| any, older than 10 min | any look of another caller | deleted, with its lock file |
+| file with another name | any look | skipped, and named once per call in the output |
 
-Age is the distance between now and the sign of life, in either direction.
+Age is the distance between now and the sign of life, in either direction. A clock that jumps by more than 10 minutes so deletes all tickets: waiting
+callers write theirs again with the old start, a kept place is lost.
 
 ## Line in waits.log
 

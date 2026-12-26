@@ -7,8 +7,9 @@
 ## Summary
 
 `cmake/build_token.cmake` gets a waiting line. A caller that finds no token leaves a ticket, an empty file whose name holds
-everything, and renames it at every look as its sign of life. While an earlier ticket of the same pool and limits is waiting, a
-caller tries no shared token. The code is written already (a74aec519e); this plan describes it.
+everything, and renames it at every look as its sign of life. While it waits it also holds a lock on a file of its own, so a new
+call from its folder sees at once whether it still runs. While an earlier ticket of the same pool and limits is waiting, a caller
+tries no shared token. The code is written already (a74aec519e, repaired up to 206f9ed506); this plan describes it.
 
 ## Technical Context
 
@@ -16,9 +17,9 @@ caller tries no shared token. The code is written already (a74aec519e); this pla
 
 **Primary Dependencies**: none new
 
-**Storage**: empty files in `<token folder>/queue/`; one more kind of line in `<token folder>/waits.log`
+**Storage**: empty files in `<token folder>/queue/` (one ticket and one lock file per waiting caller); one more kind of line in `<token folder>/waits.log`
 
-**Testing**: CTest `governance.build_token_queue` (`tests/governance/build_token_queue_test.cmake`, 10 cases, limit 600 s), and the
+**Testing**: CTest `governance.build_token_queue` (`tests/governance/build_token_queue_test.cmake`, 14 cases, limit 900 s), and the
 unchanged `governance.build_token`, `_pools` and `_reserve`
 
 **Target Platform**: Windows, Linux and macOS, as the wrapper itself
@@ -27,7 +28,8 @@ unchanged `governance.build_token`, `_pools` and `_reserve`
 
 **Performance Goals**: none beyond the existing look every 15 seconds
 
-**Constraints**: no caller may block another for ever; `file(LOCK ... GUARD PROCESS)` stays the only thing that grants a token
+**Constraints**: no caller may block another for ever; only `file(LOCK ... GUARD PROCESS)` on a
+token file grants a token; the lock file of a ticket only shows that its caller runs
 
 **Scale/Scope**: about 10 to 20 folders of one computer
 
@@ -64,7 +66,7 @@ specs/4906-mg-4906-token-queue/
 
 ```text
 cmake/build_token.cmake                         the waiting line; its header is the reference text
-tests/governance/build_token_queue_test.cmake   new, 10 cases, each with a token folder of its own
+tests/governance/build_token_queue_test.cmake   new, 14 cases, each with a token folder of its own
 tests/governance/CMakeLists.txt                 registers governance.build_token_queue
 tests/gate_scope.cmake                          scope full
 tests/governance/dispositions.json              the entry of the new test
