@@ -232,6 +232,142 @@ class TestProofEGui : public QObject {
 private slots:
     void initTestCase() { verbTransportSourceSlot() = nullptr; }
 
+    // MG-4740: in the studio window, with a lock that the person has just set and that is not stored yet.
+    void lockedSongIsNotPaidFor() {
+        const auto lock = [](Studio& st, bool on) {
+            return st.w->document()->apply(QStringLiteral("lock"), [on](Composition& c) {
+                c.tracks[0].locked = on;
+                return okStatus();
+            });
+        };
+        const auto named = [](const ProofEPanel* panel) {
+            const QString text = panel->statusText();
+            qInfo("%s", qPrintable(text));
+            return text.contains("track 'Lead'") && text.contains("Nothing was sent") && text.contains("Unlock it and ask again");
+        };
+        const auto sentRecords = [](Studio& st) {
+            auto read = st.song().store().read();
+            int n = 0;
+            for (const auto& e : read.value()->events(100000).value()) n += e.kind.find("sent") != std::string::npos;
+            return n;
+        };
+        for (const bool afterPreview : {false, true}) {
+            Studio st;
+            QVERIFY(st.open());
+            ProofEPanel* panel = st.verbs->proofE();
+            auto provider = std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), [] {
+                ai::StructuredResponse r;
+                r.ok = true;
+                r.text = fixture("write_funk_clean.txt");
+                r.stopReason = ai::StopReason::EndTurn;
+                return std::vector<ai::StructuredResponse>{r};
+            }());
+            st.verbs->setTransport(std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024));
+            panel->setSentence(kFunk);
+            QVERIFY(panel->localBrief());
+            if (afterPreview) QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+            QVERIFY(lock(st, true));
+            QVERIFY(st.w->document()->hasPendingEdits());
+            if (afterPreview) {
+                QVERIFY(!panel->confirmSend());
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+            } else {
+                QVERIFY(!panel->write());
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+                QVERIFY(!panel->prepareAiBrief());  // the brief is not paid for either
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+            }
+            QCOMPARE(provider->calls(), 0);
+            QCOMPARE(sentRecords(st), 0);
+            // Unlocked, the person asks again: one request.
+            QVERIFY(lock(st, false));
+            QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+            QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+            QCOMPARE(provider->calls(), 1);
+            QVERIFY(sentRecords(st) > 0);
+        }
+    }
+
+    // MG-4740: the lock is set while the backend asks its own question, after the preview and Send. The record says not sent, the window's
+    // whole text doesn't say that nothing was sent when the Write was, and an earlier paid answer stays when Send is refused.
+    void lockAtTheLastQuestion() {
+        class Asks : public VerbTransport {
+        public:
+            Asks(std::shared_ptr<VerbTransport> inner, std::function<void(int)> f) : inner_(std::move(inner)), f_(std::move(f)) {}
+            QString label() const override { return inner_->label(); }
+            bool isMock() const override { return true; }
+            VerbSendResult send(const ai::verbs::VerbRequest& r) override {
+                QMetaObject::invokeMethod(qApp, [this] { f_(++asked); }, Qt::BlockingQueuedConnection);
+                return inner_->send(r);
+            }
+            void cancel() override { inner_->cancel(); }
+            int asked = 0;
+
+        private:
+            std::shared_ptr<VerbTransport> inner_;
+            std::function<void(int)> f_;
+        };
+        const auto lock = [](Studio& st, bool on) {
+            QVERIFY(st.w->document()->apply(QStringLiteral("lock"), [on](Composition& c) {
+                c.tracks[0].locked = on;
+                return okStatus();
+            }));
+        };
+        const auto scriptedProvider = [](const std::vector<std::string>& texts) {
+            std::vector<ai::StructuredResponse> script;
+            for (const auto& t : texts) {
+                ai::StructuredResponse r;
+                r.ok = true;
+                r.text = t;
+                r.stopReason = ai::StopReason::EndTurn;
+                script.push_back(r);
+            }
+            return std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), script);
+        };
+        for (const int lockedAt : {1, 2}) {  // at the Write, at its repair
+            Studio st;
+            QVERIFY(st.open());
+            ProofEPanel* panel = st.verbs->proofE();
+            auto provider = scriptedProvider({fixture("write_industrial_error.txt"), fixture("repair_industrial.txt")});
+            st.verbs->setTransport(std::make_shared<Asks>(
+                std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024), [&](int n) {
+                    if (n == lockedAt) lock(st, true);
+                }));
+            panel->setRepairConfirm([](const QString&) { return true; });
+            panel->setSentence(kMetal);
+            QVERIFY2(panel->localBrief() && panel->write(), qPrintable(panel->statusText()));
+            QVERIFY(!panel->confirmSend());
+            QCOMPARE(provider->calls(), lockedAt - 1);
+            const QString text = panel->statusText() + QLatin1Char('\n') + panel->resultText();
+            qInfo("%s", qPrintable(text));
+            QVERIFY2(text.contains("track 'Lead'") && text.contains("Unlock it and ask again"), qPrintable(text));
+            QCOMPARE(text.contains("Nothing was sent"), lockedAt == 1);
+            QCOMPARE(text.contains("The repair request was not sent"), lockedAt == 2);
+            QCOMPARE(panel->run()->sends, lockedAt - 1);
+            QVERIFY(se::openSongSends(st.song()).value().empty());
+        }
+        Studio st;
+        QVERIFY(st.open());
+        ProofEPanel* panel = st.verbs->proofE();
+        auto provider = scriptedProvider({"This is no chart.", fixture("write_funk_clean.txt")});
+        st.verbs->setTransport(std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024));
+        int questions = 0;
+        panel->setReplyQuestionRunner([&](const QString&) { return ++questions > 0; });
+        panel->setSentence(kFunk);
+        QVERIFY(panel->localBrief() && panel->write() && !panel->confirmSend());
+        QVERIFY(panel->findChild<AiAnswerBox*>("proofEAnswerBox1"));
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        lock(st, true);
+        QVERIFY(!panel->confirmSend());
+        QVERIFY2(panel->statusText().contains("track 'Lead'"), qPrintable(panel->statusText()));
+        QVERIFY(panel->findChild<AiAnswerBox*>("proofEAnswerBox1"));  // the paid answer is still there
+        QCOMPARE(questions, 0);
+        QCOMPARE(provider->calls(), 1);
+        lock(st, false);
+        QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));  // the same preview goes out
+        QCOMPARE(provider->calls(), 2);
+    }
+
     void editorKeyboardAndMarks() {
         Song s;
         ProofEPanel panel(*s.svc);

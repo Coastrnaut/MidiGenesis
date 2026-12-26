@@ -10,6 +10,7 @@
 // Contract: specs/3589-mg-3589-studio-ai-verbs/contracts/verbs.md (+ amendments/001.md).
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -60,6 +61,8 @@ struct VerbInput {
     std::string baseRevision;  // "rev_..." ("" for create)
     std::string baseToken;     // workspace token of `song`
     const Composition* song = nullptr;  // current notes (create: unused)
+    // MG-4740: create only: the open song that the new one would take the place of; only its locks are read. Null = no such song.
+    const Composition* replaces = nullptr;
     // MG-4338: reads the private marks of the song that is open. Create without it holds no song; the others are refused.
     PrivateMarksSource privateMarks;
     VerbScope scope;
@@ -96,6 +99,7 @@ struct VerbRequest {
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
     SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
+    std::function<Status()> lastCheck;  // MG-4740: as StructuredRequest::lastCheck; transports ask it last, after their own questions
 };
 
 struct VerbPrepared {  // exactly one is set
@@ -105,8 +109,12 @@ struct VerbPrepared {  // exactly one is set
 
 // Errors: private.* (MG-4338, first of all), ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
 // ai.verb.chart_stale (lanes and bars named), ai.verb.scope (malformed selection), ai.verb.unknown_target (an occurrence
-// or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.context_overflow.
+// or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.locked (lockInTheWay below),
+// ai.verb.context_overflow.
 Result<VerbPrepared> buildVerbRequest(const VerbInput& input);
+// MG-4740: which locks of `song` refuse every answer that the verb could bring, and how to go on; empty when the request may be sent.
+// buildVerbRequest asks it, and the sender asks it again right before the send with the song as it is then. Ask: always empty.
+std::string lockInTheWay(Verb verb, const VerbScope& scope, const Composition& song);
 
 // FR-018 (tightening c): the song's events in the comparable form: every lane in order (empty lanes included) with its
 // notes as built (after swing), its controllers and bends in stored order, the tempo map in microseconds per quarter,

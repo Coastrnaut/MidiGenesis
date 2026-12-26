@@ -279,7 +279,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         QVERIFY(doc2.apply("lock", [](Composition& c) { c.tracks[1].locked = true; return okStatus(); }));
         const std::string song = toJson(doc2.comp()).dump();
         QVERIFY(!svc2.resumeRun(second));
-        QVERIFY2(svc2.statusText().contains("the song changed since the run started"), qPrintable(svc2.statusText()));
+        QVERIFY2(svc2.statusText().startsWith(QStringLiteral("The lock on %1 was added after this run started.").arg(QString::fromStdString(doc2.comp().tracks[1].name))), qPrintable(svc2.statusText()));
         QCOMPARE(second->calls(), 0);
         QVERIFY(!svc2.coordinator());
         QCOMPARE(svc2.resumeInfo().runId, run);

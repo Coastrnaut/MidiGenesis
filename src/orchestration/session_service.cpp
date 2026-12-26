@@ -535,7 +535,7 @@ Status SessionService::complete(const ws::SessionId& id, const TaskActor& actor)
     if (closed(v.record.status)) return fail("orch.session.closed", "the session is closed");
     if (v.record.status == SessionStatus::Interrupted) return fail("orch.session.status", "resume the interrupted session first");
     for (const auto& tv : v.tasks)
-        if (!isFinalTaskState(tv.state)) return fail("orch.session.incomplete", "task '" + tv.key + "' is " + std::string(taskStateName(tv.state)));
+        if (!isFinalTaskState(tv.state) && !isAnswerTask(tv.key)) return fail("orch.session.incomplete", "task '" + tv.key + "' is " + std::string(taskStateName(tv.state)));
     if (auto s = statusChange(*tx.value(), *ids_, v, SessionStatus::Completed, actor, {}, now()); !s.ok()) return s;
     return tx.value()->commit();
 }

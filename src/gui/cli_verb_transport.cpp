@@ -73,6 +73,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     std::string refused, refusedText;
     {
         CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
+        dialog.setLastCheck(request.lastCheck);  // MG-4740
         dialog_ = &dialog;
         if (runner_) {
             o = runner_(dialog);

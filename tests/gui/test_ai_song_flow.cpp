@@ -11,7 +11,10 @@
 // song is opened again; the step then offers a new plan.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <functional>
+#include <thread>
 #include <vector>
 #include <QAccessible>
 #include <QDockWidget>
@@ -201,6 +204,8 @@ private slots:
     void lockedSongIsNotAsked();
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
+    void lockSetBeforeTheRepair();
+    void lockWhileARequestWaits();
     void editedKeyAndNameAreUsedOrRefused();
     void retryRateLimitedPlanStep();
     void retryIsCheckedLikeTheFirstRequest();
@@ -750,6 +755,123 @@ void TestAiSongFlow::lockSetDuringTheRequest() {
             QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
             QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
         }
+}
+
+// MG-4740: the first answer is not valid. A lock that the person sets while it is under way stops the second paid request, and the first
+// answer is kept. Without a lock the repair is asked for as before.
+void TestAiSongFlow::lockSetBeforeTheRepair() {
+    std::vector<LockCase> cases = lockCases();
+    cases.push_back({"none", "", nullptr});
+    for (const LockCase& c : cases) {
+        Page p(ownSong());
+        const std::string bad = "MGL 1\nthis is not a plan\n";
+        std::vector<ai::StructuredResponse> script(2);
+        script[0].text = bad;
+        script[1].text = exampleMgl();
+        for (auto& r : script) {
+            r.stopReason = ai::StopReason::EndTurn;
+            r.usage.inputTokens = 800;
+            r.usage.outputTokens = 100;
+            r.usage.reported = true;
+        }
+        p.mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), script);
+        QVERIFY(p.flow->askForPlan());
+        if (c.set) QVERIFY2(p.lock(c, true), c.what);  // the answer has not been taken yet
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(p.mock->calls(), c.set ? 1 : 2);
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(c.set ? 1 : 2));
+        if (!c.set) {
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            continue;
+        }
+        const QString text = p.flow->statusText();
+        qInfo("%s", qPrintable(text));
+        QVERIFY2(text.startsWith("The model's plan was not valid, and it was not asked again") && text.contains(c.named) &&
+                     text.contains("Unlock it and ask again") && text.contains("Show refused plan") && !text.contains("repair turn"),
+                 qPrintable(QString(c.what) + ": " + text));
+        const auto kept = p.flow->refusedAttempt();
+        QVERIFY(p.flow->hasRefusedPlan() && kept);
+        QCOMPARE(kept->refusedMgl, bad);
+        QVERIFY(!p.flow->continueOffline());  // the built-in plan is no way round the lock
+    }
+}
+
+// MG-4740: a request that waits for its turn or for a rate limit. The connection asks the last question when the wait is over; this
+// stand-in does the same. Refused then: nothing more is sent, and the window says why.
+void TestAiSongFlow::lockWhileARequestWaits() {
+    class Waits : public ai::ScriptedModelProvider {
+    public:
+        Waits(int at, std::vector<ai::StructuredResponse> script)
+            : ScriptedModelProvider("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::move(script)), at_(at) {}
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            if (++number_ == at_) {
+                waiting = true;
+                for (int i = 0; i < 2000 && !go; ++i) QThread::msleep(5);
+            }
+            if (auto f = ai::refusedAtLast(r)) return ai::failedResponse(*this, std::move(*f));
+            return ScriptedModelProvider::send(r);
+        }
+        std::atomic<bool> waiting{false}, go{false};
+
+    private:
+        int at_, number_ = 0;
+    };
+    const std::string bad = "MGL 1\nthis is not a plan\n";
+    for (const int at : {1, 2}) {  // the first request, the repair
+        Page p(ownSong());
+        std::vector<ai::StructuredResponse> script(2);
+        script[0].text = bad;
+        script[1].text = exampleMgl();
+        for (auto& r : script) {
+            r.stopReason = ai::StopReason::EndTurn;
+            r.usage.inputTokens = 800;
+            r.usage.outputTokens = 100;
+            r.usage.reported = true;
+        }
+        auto waits = std::make_shared<Waits>(at, script);
+        p.mock = waits;
+        const auto end = qScopeGuard([&] { waits->go = true; });
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->waiting.load(), 20000);
+        QVERIFY(p.lock(lockCases()[0], true));
+        waits->go = true;
+        p.flow->waitForIdle();
+        settle();
+        QCOMPARE(waits->calls(), at - 1);
+        const QString text = p.flow->statusText();
+        qInfo("%s", qPrintable(text));
+        QVERIFY2(text.contains("SOLO") && text.contains("Unlock it and ask again"), qPrintable(text));
+        QCOMPARE(text.contains("Nothing was sent"), at == 1);
+        QVERIFY(!p.flow->fallbackAnnounced() && !p.flow->continueOffline());  // the built-in plan is no way round the lock
+        if (at == 1) QVERIFY2(text.startsWith("Not asked:"), qPrintable(text));
+        if (at == 2) {  // the answer that was paid for stays, with its reasons
+            const auto kept = p.flow->refusedAttempt();
+            QVERIFY(p.flow->hasRefusedPlan() && kept);
+            QCOMPARE(kept->refusedMgl, bad);
+            QVERIFY(std::any_of(kept->reasons.begin(), kept->reasons.end(), [](const orch::PlanReason& r) { return r.code == orch::kPlanLocked; }));
+        }
+        QVERIFY(p.lock(lockCases()[0], false));
+        QVERIFY(p.flow->askForPlan());  // unlocked, the page asks again
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY(waits->calls() > at - 1);
+    }
+    // The window closes while a request waits: no deadlock, nothing sent.
+    auto waits = std::make_shared<Waits>(1, std::vector<ai::StructuredResponse>(1));
+    {
+        Page p(ownSong());
+        p.mock = waits;
+        QVERIFY(p.flow->askForPlan());
+        QTRY_VERIFY_WITH_TIMEOUT(waits->waiting.load(), 20000);
+        std::thread later([waits] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            waits->go = true;
+        });
+        p.w.reset();
+        later.join();
+    }
+    QCOMPARE(waits->calls(), 0);
 }
 
 // MG-1316 (CAP-0030 AC-1): a rate-limited plan request is told in its own words with Retry this step beside Continue offline.

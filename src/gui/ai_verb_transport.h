@@ -94,7 +94,9 @@ public:
         req.role = "ai_verb";
         req.content = request.content;
         req.turns.push_back(ai::ChatTurn{"user", request.text, {}, {}, {}});
-        const auto r = provider_->send(req);
+        req.lastCheck = request.lastCheck;
+        const auto no = ai::refusedAtLast(req);  // MG-4740: a layer inside that waits asks again
+        const auto r = no ? ai::failedResponse(*provider_, *no) : provider_->send(req);
         VerbSendResult out;
         out.callRecordId = r.requestId;
         if (cancelled_) {

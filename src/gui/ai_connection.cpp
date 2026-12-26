@@ -16,6 +16,7 @@
 #include <QSettings>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 
 #include "accessible_alerts.h"
@@ -46,6 +47,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
 #include "midigenesis/qt/usersettings.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -339,14 +341,9 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             o.consentRequest = req;
         }
     }
-    // MG-176 budget from the MG-588 derived parameters (requests and tokens per session). No automatic resend: a request
-    // that left the computer is never sent again by itself (MG-585), so the rate-limit retry is off.
-    mg::ai::BudgetLimits b;
-    if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
-    b.maxRateLimitRetries = 0;
-    // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
-    // and every request recorded in the song's provider ledger before it is sent.
-    w->applySpendSafety(o, "ai_song_flow", b);
+    // MG-833 (RP-178 F5-04/F5-05): the person's limits and prices, and every request recorded in the song's provider ledger
+    // before it is sent.
+    w->applySpendSafety(o, "ai_song_flow");
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);
@@ -514,9 +511,23 @@ public:
     bool isMock() const override { return chain_->isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return chain_->capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+        using mg::ai::SendAnswer, mg::ai::SendAsk;
+        const auto ask = [&req](SendAsk a) { return req.askToSend ? req.askToSend(a) : SendAnswer::Yes; };
         std::unique_lock<std::timed_mutex> turn(*turn_, std::defer_lock);
-        while (!turn.try_lock_for(std::chrono::milliseconds(50)))
-            if (cancelled_.exchange(false)) return neverSent();
+        for (;;) {
+            if (!turn.try_lock()) {
+                if (ask(SendAsk::Waits) == SendAnswer::No || cancelled_.exchange(false)) return neverSent();
+                if (!turn.try_lock_for(std::chrono::milliseconds(50))) continue;
+            }
+            // MG-4749: the run may have been paused or cancelled meanwhile. While it is paused the other AI actions get the turn.
+            const SendAnswer now = ask(SendAsk::Now);
+            if (now == SendAnswer::Yes) {
+                if (auto f = mg::ai::refusedAtLast(req)) return mg::ai::failedResponse(*this, std::move(*f));  // gives the turn back
+                break;
+            }
+            turn.unlock();
+            if (now == SendAnswer::No || ask(SendAsk::WhenAllowed) == SendAnswer::No) return neverSent();
+        }
         {
             std::lock_guard lock(m_);
             if (cancelled_.exchange(false)) return neverSent();
@@ -552,9 +563,13 @@ private:
 };
 }  // namespace
 
+std::shared_ptr<mg::ai::ModelProvider> StudioAiConnection::oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const {
+    return std::make_shared<OneAtATime>(std::move(chain), chainTurn_);
+}
+
 AiSongFlow::Connection StudioAiConnection::songConnection() {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"));
-    AiSongFlow::Connection c{r.provider ? std::make_shared<OneAtATime>(r.provider, chainTurn_) : nullptr, r.unavailable, r.model};
+    AiSongFlow::Connection c{r.provider ? oneAtATime(r.provider) : nullptr, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
@@ -618,7 +633,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
-    const auto model = std::make_shared<OneAtATime>(r.provider, chainTurn_);  // MG-4443
+    const auto model = oneAtATime(r.provider);
     orch::ContextProviderReply reply;
     reply.requests = 0;
     std::int64_t tokens = 0;
@@ -638,11 +653,20 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
         req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
+        if (call.stillAllowed)  // MG-4740: a lock set since the preview or since the last answer
+            if (auto st = call.stillAllowed(); !st.ok()) {
+                reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+                break;
+            }
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
             break;
         }
+        if (call.stillAllowed)  // MG-4740: again when its turn has come. This function waits for the answer with a live window.
+            req.lastCheck = [&call, closing = std::make_shared<std::atomic<bool>>(false)] {
+                return inWindowThread<Status>(closing, call.stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
+            };
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).

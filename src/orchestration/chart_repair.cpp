@@ -29,6 +29,7 @@ const char* dispatchStatusName(DispatchStatus s) {
         case DispatchStatus::Uncertain: return "uncertain";
         case DispatchStatus::Failed: return "failed";
         case DispatchStatus::Cancelled: return "cancelled";
+        case DispatchStatus::NotSent: return "not_sent";
     }
     return "failed";
 }
@@ -399,10 +400,11 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
             }
         }
         const Dispatch dispatch = transport(request);  // sent once; never again
-        actReq += request.size();
+        const bool sentOut = dispatch.status != DispatchStatus::NotSent;  // MG-4740
+        if (sentOut) actReq += request.size();
         att["status"] = Json(dispatchStatusName(dispatch.status));
         Json actual = Json::object();
-        actual["request_bytes"] = Json(static_cast<std::int64_t>(request.size()));
+        actual["request_bytes"] = Json(static_cast<std::int64_t>(sentOut ? request.size() : 0));
         // L2: a reply over the per-attempt limit is refused and counts at most the limit, so the totals never pass the maximum.
         const std::size_t counted = dispatch.status == DispatchStatus::Ok ? std::min(dispatch.reply.size(), options.replyLimit) : 0;
         actual["reply_bytes"] = Json(static_cast<std::int64_t>(counted));
@@ -437,7 +439,7 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
         };
         if (dispatch.status != DispatchStatus::Ok) {
             recordOutcome();
-            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : "failed";
+            outcome = dispatch.status == DispatchStatus::Uncertain ? "uncertain" : dispatch.status == DispatchStatus::Cancelled ? "cancelled" : sentOut ? "failed" : "declined";
             break;
         }
         att["reply_sha256"] = Json(sha256Hex(dispatch.reply));

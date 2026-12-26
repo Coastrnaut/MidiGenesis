@@ -27,6 +27,7 @@
 #include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -605,6 +606,162 @@ int caseTiming() {
     return 0;
 }
 
+// MG-4740: a lock in the open song or in the draft refuses every new song, so no step is sent or recorded, and the text names it.
+bool edit(ws::WorkspaceService& svc, const std::string& branch, void (*change)(Composition&)) {
+    auto b = ws::DocumentBridge::attach(svc, branch);
+    if (!b.ok()) return false;
+    Composition c = b.value().score();
+    change(c);
+    return b.value().edit(c, "by the person").ok();
+}
+void addLead(Composition& c) {
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    Note n;
+    n.id = c.allocateId();
+    n.duration = 480;
+    t.notes = {n};
+    c.tracks = {t};
+}
+void lockLead(Composition& c) { c.tracks[0].locked = true; }
+void unlockLead(Composition& c) { c.tracks[0].locked = false; }
+bool namesTheLock(const std::string& text) {
+    const bool ok = text.find("track 'Lead'") != std::string::npos && text.find("Unlock it and ask again") != std::string::npos;
+    if (!ok) std::printf("text: %s\n", text.c_str());
+    return ok;
+}
+
+int caseLocks() {
+    const auto yes = [](const std::string&) { return true; };
+    const br::Brief funk = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+    for (const bool lockedFirst : {true, false}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        if (lockedFirst) {  // no run, so no draft that would keep the lock
+            CHECK(edit(*p.svc, "main", lockLead));
+            const auto refused = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
+            CHECK(CODE(refused, "proof_e.locked") && namesTheLock(refused.error().message));
+            CHECK(edit(*p.svc, "main", unlockLead));
+        }
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("brief_funk.json")), ok(fixture("write_funk_clean.txt"))};
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        CHECK(pb.ok() && pw.ok());
+        // The lock is set after both previews.
+        CHECK(edit(*p.svc, "main", lockLead));
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "proof_e.locked") && CODE(se::prepareWrite(*p.svc, r, funk), "proof_e.locked"));
+        const auto brief = se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport());
+        CHECK(CODE(brief, "proof_e.locked") && namesTheLock(brief.error().message));
+        const auto write = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes);
+        CHECK(CODE(write, "proof_e.locked") && namesTheLock(write.error().message));
+        CHECK(cap.requests.empty() && r.sends == 0 && r.steps.size() == 0 && se::openRunSends(*p.svc, r).value().empty());
+        // Unlocked: the same run goes on.
+        CHECK(edit(*p.svc, "main", unlockLead));
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        const auto kept = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes);
+        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && cap.requests.size() == 1);
+    }
+    // A lock in the draft alone refuses the new song too.
+    {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        CHECK(edit(*p.svc, r.branch, lockLead));
+        CHECK(CODE(se::prepareWrite(*p.svc, r, funk), "proof_e.locked"));
+    }
+    // The lock is set while the paid Write is under way: its song stays on the draft.
+    {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        int sent = 0;
+        const auto slow = [&](const std::string&) {
+            ++sent;
+            (void)edit(*p.svc, "main", lockLead);
+            return ok(fixture("write_funk_clean.txt"));
+        };
+        const auto kept = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, slow, slow, yes);
+        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && sent == 1 && !r.candidate.empty());
+    }
+    // The same while an answer with an error is under way, and again while the person is asked about the repair: no repair request.
+    for (const bool whileAsked : {false, true}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        const br::Brief metal = br::readBriefReply(fixture("brief_industrial.json"), kMetal).value();
+        auto pw = se::prepareWrite(*p.svc, r, metal);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        int sent = 0, asked = 0;
+        const auto model = [&](const std::string&) {
+            if (++sent == 1 && !whileAsked) (void)edit(*p.svc, "main", lockLead);
+            return ok(fixture(sent == 1 ? "write_industrial_error.txt" : "repair_industrial.txt"));
+        };
+        const auto answered = [&](const std::string&) {
+            ++asked;
+            return edit(*p.svc, "main", lockLead);
+        };
+        const auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), metal, kBackend, model, model, answered);
+        CHECK(rec.ok() && sent == 1 && asked == (whileAsked ? 1 : 0));
+        CHECK(rec.value()["outcome"].asString() == "declined" && r.code == "proof_e.locked" && namesTheLock(r.lockInTheWay));
+        CHECK(r.lockInTheWay.find("Nothing was sent") == std::string::npos);  // the Write was sent and paid for
+        CHECK(r.songOnDraft && se::openRunSends(*p.svc, r).value().empty());  // the paid song is kept
+    }
+    // The transport asks the locks last, after the sent event: the attempt is recorded as not sent, never as unknown or failed.
+    const auto outcomes = [](ws::WorkspaceService& svc) {
+        std::vector<std::string> out;
+        const auto read = svc.store().read();
+        const auto events = read.value()->events(100000);
+        for (const auto& e : events.value())
+            if (e.kind == cp::kRepairOutcomeEvent) out.push_back(Json::parse(e.payload).value()["status"].asString());
+        return out;
+    };
+    for (const std::string step : {"brief", "write", "repair"}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        int sent = 0;
+        const auto asksLast = [&](const std::string&) {
+            const bool last = step != "repair" || sent == 1;
+            if (last) (void)edit(*p.svc, "main", lockLead);
+            if (const Status st = se::lockBeforeSend(*p.svc, r); !st.ok()) {
+                cp::Dispatch d{cp::DispatchStatus::NotSent, st.error().message};
+                d.code = st.error().code;
+                return d;
+            }
+            ++sent;
+            return ok(fixture("write_industrial_error.txt"));
+        };
+        if (step == "brief") {
+            const auto prepared = se::prepareBrief(*p.svc, r, kFunk);
+            const auto b = se::sendBrief(*p.svc, r, prepared.value(), kBackend, asksLast);
+            CHECK(CODE(b, "proof_e.locked") && namesTheLock(b.error().message) && b.error().message.find("Nothing was sent") != std::string::npos);
+        } else {
+            const br::Brief metal = br::readBriefReply(fixture("brief_industrial.json"), kMetal).value();
+            const auto prepared = se::prepareWrite(*p.svc, r, metal);
+            auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+            const auto rec = se::sendWrite(*p.svc, flow, r, prepared.value(), metal, kBackend, asksLast, asksLast, yes);
+            if (step == "write") {
+                CHECK(CODE(rec, "proof_e.locked") && namesTheLock(rec.error().message));
+            } else {
+                CHECK(rec.ok() && rec.value()["outcome"].asString() == "declined" && namesTheLock(r.lockInTheWay) && r.songOnDraft);
+                CHECK(r.lockInTheWay.find("Nothing was sent") == std::string::npos);
+            }
+        }
+        const int paid = step == "repair" ? 1 : 0;
+        CHECK(sent == paid && r.sends == paid && r.code == "proof_e.locked");
+        CHECK(!outcomes(*p.svc).empty() && outcomes(*p.svc).back() == "not_sent");
+        CHECK(se::openSongSends(*p.svc).value().empty());  // nothing for the person to close
+        CHECK(edit(*p.svc, "main", unlockLead) && se::startRun(*p.svc, kBackend, true, ws::Actor::user()).ok());
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
@@ -620,6 +777,7 @@ MG_TEST_MAIN_ARGS(proof_e_flow_check, int argc, char** argv) {
     if (int rc = caseTiming()) return rc;
     if (int rc = caseCutOff()) return rc;  // MG-4619
     if (int rc = caseCutRepair()) return rc;  // MG-4619
+    if (int rc = caseLocks()) return rc;  // MG-4740
     std::printf("proof_e_flow_check: OK\n");
     return 0;
 }

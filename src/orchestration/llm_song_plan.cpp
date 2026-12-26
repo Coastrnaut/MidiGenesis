@@ -988,7 +988,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
-    } else {
+    } else if (reply.failure.code != kPlanLocked) {  // MG-4740: a request that was not sent used nothing
         ask.usageReported = false;
     }
     LlmPlanOutcome out;
@@ -1018,7 +1018,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
     // MG-1254: a constrained reply is not continued: the grammar describes a whole plan, not the rest of one.
     const bool canContinue = continuation_.enabled && !ask.request.grammar && ask.repairTurns == 0 && ask.continuationTurns < kMaxLlmPlanContinuationTurns && reply.ok &&
                              reply.stopReason == ai::StopReason::MaxTokens && reply.text.find_first_not_of(" \t\r\n") != std::string::npos;
-    if (canContinue) {
+    const auto mayAskAgain = [this] { return !mayAskAgain_ || mayAskAgain_(); };  // MG-4740
+    if (canContinue && mayAskAgain()) {
         // One continuation: the conversation so far (the cut-off reply as the model's turn) plus one continue turn,
         // with the plan limit; its worst case is reserved before it is recorded and handed out.
         ai::StructuredRequest next = ask.request;
@@ -1052,6 +1053,17 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = reply.stopReason == ai::StopReason::Refusal ? "refusal" : "incomplete";
         out.failureCode = stopCode;
+    } else if (!reply.ok && reply.failure.code == kPlanLocked && ask.repairTurns > 0) {
+        // MG-4740: the repair request was recorded and then not sent. The answer that was paid for stays, refused as it was.
+        out.status = LlmPlanStatus::Refused;
+        out.reasons = ask.rejectedReasons;
+        out.droppedReasons = ask.rejectedDropped;
+        if (out.reasons.size() >= kMaxLlmPlanReasons) {
+            out.reasons.resize(kMaxLlmPlanReasons - 1);
+            ++out.droppedReasons;
+        }
+        out.reasons.push_back(PlanReason{kPlanLocked, "repair", clip("the repair request was not sent: " + reply.failure.message, kMaxLlmPlanReasonBytes), {}});
+        out.refusedMgl = ask.rejectedText;
     } else if (!reply.ok) {
         out.status = LlmPlanStatus::ProviderFailed;
         out.failureKind = ai::failureKindName(reply.failure.kind);
@@ -1070,7 +1082,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.flags = std::move(check.flags);  // MG-1982: accepted with its flags, no further request
             out.translation = std::move(check.translation);
             if (ask.repairTurns > 0) out.repair = repairReport(ask.rejectedReasons, ask.rejectedMgl, check.sentMgl);
-        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns) {
+        } else if (ask.repairTurns < kMaxLlmPlanRepairTurns && mayAskAgain()) {
             // One repair turn: the new request is recorded before it is handed back for sending.
             // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
             ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
@@ -1084,7 +1096,9 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             ask.turn += 1;
             ask.repairTurns += 1;
             ask.rejectedMgl = check.sentMgl;  // MG-1982
+            ask.rejectedText = check.mgl;     // MG-4740
             ask.rejectedReasons = check.reasons;
+            ask.rejectedDropped = check.droppedReasons;  // MG-4740
             ask.request = std::move(next);
             ask.digest = digest;
             ask.digests.push_back(digest);

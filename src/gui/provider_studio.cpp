@@ -52,6 +52,7 @@
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
@@ -260,6 +261,9 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    auto* scope = named(new QLabel(qt::limitScopeText(), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
+    scope->setWordWrap(true);
+    costForm->addRow(scope);
     limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
     limitsLost_->setWordWrap(true);
     costForm->addRow(limitsLost_);
@@ -497,24 +501,30 @@ QString ProviderStudio::costText() const {
             "the provider reports, priced with your prices.");
     if (!prefs_.allowUnpricedBillable)
         s += tr(" A request to a billable model without a price is refused (budget.price_missing) unless you tick \"Send to a billable model without a price\".");
-    s += tr(" Session: %1 requests sent, %2 tokens, known cost %3 %4%5.")
-             .arg(usedRequests_)
-             .arg(usedTokens_)
-             .arg(QString::number(usedCost_, 'f', 6), prefs_.currency,
-                  unknownCostAttempts_ > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(unknownCostAttempts_) : QString());
+    // MG-4735: of all pages, as the limits count them; an open batch is named below.
+    const auto way = mode() == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    mg::ai::BudgetTotals used = countOf(way)->totalsWithoutBatches();
+    if (way == mg::ai::ProviderKind::Claude) mg::ai::addTotals(used, batchUsed_);
+    s += tr(" Used since this window opened, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
+             .arg(used.requestsSent)
+             .arg(used.inputTokens + used.outputTokens)
+             .arg(QString::number(used.knownCost, 'f', 6), prefs_.currency,
+                  used.unknownCostAttempts > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(used.unknownCostAttempts) : QString());
     // MG-1330: what the session would have cost without a cache, against the cost limit.
-    const QString counted = QString::number(uncached_.amount, 'f', 6), uncounted = QString::number(uncached_.notCounted);
+    const auto uncached = uncachedInAll();
+    const QString counted = QString::number(uncached.amount, 'f', 6), uncounted = QString::number(uncached.notCounted);
     s += prefs_.budgetMaxCost > 0
              ? tr(" Counted as if nothing were cached: %1 %3 of %2 %3 allowed").arg(counted, QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency)
              : tr(" Counted as if nothing were cached: %1 %2 (no cost limit)").arg(counted, prefs_.currency);
-    s += uncached_.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
+    s += uncached.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
     if (const auto waiting = openBatchWorst(); waiting.requestsSent > 0)
         s += tr(" An open batch counts as up to %1 requests and %2 %3 until its results are booked.")
                  .arg(waiting.requestsSent)
                  .arg(QString::number(waiting.knownCost, 'f', 6), prefs_.currency);
+    const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));  // MG-4735: the ones that hold, from both pages
     s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
-             .arg(prefs_.budgetMaxRequests)
-             .arg(prefs_.budgetMaxTotalTokens)
+             .arg(lim.maxRequests)
+             .arg(lim.maxTotalTokens)
              .arg(QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency);
     return s;
 }
@@ -533,6 +543,7 @@ struct ProviderStudio::Batch {
     // What the window shows, read after each use of the sender: a request may be running on another thread meanwhile.
     std::vector<std::string> open;
     mg::ai::BudgetTotals openWorst;
+    mg::ai::BudgetTotals offered;  // MG-4735: the worst case of the offer on screen
     bool busy = false;
     // MG-3802: the songs of this session. A record stays with the song it came from.
     using Store = std::shared_ptr<mg::ws::BatchStore>;
@@ -555,12 +566,12 @@ ProviderStudio::Batch& ProviderStudio::batch() {
                 c.optedIn = models_->providerSettings().batchOptIn;
                 const auto consent = currentConsentRequest();
                 c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
-                c.limits = qt::budgetLimitsFor(prefs_);
-                c.spent.requestsSent = usedRequests_;
-                c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
-                c.spent.knownCost = usedCost_;
-                c.spent.unknownCostAttempts = unknownCostAttempts_;
-                c.uncached = uncached_;
+                c.limits = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));  // MG-4735
+                // holdBatch() in sendBatch() decides about the limit. What it holds is left out here, and the sender adds the open
+                // batches itself, so that each batch is in the sender's own look once.
+                c.spent = countOf(mg::ai::ProviderKind::Claude)->totalsWithoutBatches();
+                mg::ai::addTotals(c.spent, batchUsed_);
+                c.uncached = uncachedInAll();
                 return c;
             },
             [this](const mg::ai::BatchRecord& r) { return keepBatch(r); });
@@ -594,6 +605,13 @@ QString ProviderStudio::batchStateText() const {
             said << tr("These batch records in the song's folder \"batches\" cannot be read: %1. No batch is offered while they are there.").arg(batch_->damaged.join(", "));
     }
     return said.isEmpty() ? tr("Nothing is sent until you have seen the offer and sent it.") : said.join(QLatin1Char(' '));
+}
+
+mg::ai::UncachedEquivalent ProviderStudio::uncachedInAll() const {
+    auto all = mg::ai::uncachedEquivalentOf(countOf(mg::ai::ProviderKind::Claude)->booked(), qt::priceTableFor(prefs_));
+    all.amount += batchUncached_.amount;
+    all.notCounted += batchUncached_.notCounted;
+    return all;
 }
 
 mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->openWorst : mg::ai::BudgetTotals{}; }
@@ -651,15 +669,13 @@ void ProviderStudio::bookBatches() {
     mg::ai::BudgetLedger added;
     for (; batch_->bookedAttempts < attempts.size(); ++batch_->bookedAttempts) added.record(attempts[batch_->bookedAttempts]);
     const mg::ai::BudgetTotals& t = added.totals();
-    usedRequests_ += t.requestsSent;
-    usedTokens_ += t.inputTokens + t.outputTokens;
-    usedCost_ += t.knownCost;
-    unknownCostAttempts_ += t.unknownCostAttempts;
+    mg::ai::addTotals(batchUsed_, t);
     const auto uncached = mg::ai::uncachedEquivalentOf(added, qt::priceTableFor(prefs_));
-    uncached_.amount += uncached.amount;
-    uncached_.notCounted += uncached.notCounted;
+    batchUncached_.amount += uncached.amount;
+    batchUncached_.notCounted += uncached.notCounted;
     batch_->open = batch_->sender.openBatches();
     batch_->openWorst = batch_->sender.openWorst();
+    countOf(mg::ai::ProviderKind::Claude)->setBatches(batchUsed_, batch_->openWorst);  // MG-4735
 }
 
 QString ProviderStudio::offerBatch() {
@@ -683,6 +699,12 @@ QString ProviderStudio::offerBatch() {
     b.destination = b.route.destination();
     const mg::ai::BatchOffer o = b.sender.offer(b.items);
     b.offerId = o.id;
+    b.offered = {};
+    b.offered.requestsSent = o.checked.requests;
+    b.offered.inputTokens = o.checked.estimate.inputTokens;
+    b.offered.outputTokens = o.checked.estimate.outputTokens;
+    if (o.checked.estimate.cost.known) b.offered.knownCost = o.checked.estimate.cost.amount;
+    else b.offered.unknownCostAttempts = o.checked.requests;
     batchSend_->setEnabled(o.allowed);
     return QString::fromStdString(o.text()) + (o.allowed ? tr(" Nothing is sent until you press \"Accept and send this batch\".") : QString());
 }
@@ -712,6 +734,10 @@ QString ProviderStudio::sendBatch() {
         cfg->payloadGate = qt::payloadGateFor(approval);
     }
     b.route.setConfig(*cfg);
+    // MG-4735: held in the window's count before it leaves; bookBatches() below puts in place what became of it.
+    const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));
+    if (const auto over = countOf(mg::ai::ProviderKind::Claude)->holdBatch(lim, b.offered))
+        return say(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(mg::ai::ProviderKind::Claude)->including(), prefs_.currency.toStdString()))));
     b.sender.accept(offer);
     b.busy = true;
     const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
@@ -1284,12 +1310,14 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
 ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const auto& ps = models_->providerSettings();
     // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
-    // MG-3801: a batch that is not booked yet counts at its worst case.
-    const mg::ai::BudgetTotals waiting = openBatchWorst();
-    const int spentRequests = usedRequests_ + waiting.requestsSent;
-    const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
-    const double spentCost = usedCost_ + waiting.knownCost;
-    const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    // MG-4735: with what the window's other pages and the batches used (MG-3801: an open batch at its worst case); the chain
+    // below holds the check in the same count before it is sent.
+    const auto way = m == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const mg::ai::BudgetTotals all = countOf(way)->totals();
+    const int spentRequests = all.requestsSent;
+    const qint64 spentTokens = all.inputTokens + all.outputTokens;
+    const double spentCost = all.knownCost;
+    const mg::ai::BudgetLimits lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));
     // MG-4379: a lost limit stops a paid check before anything is shown or built. The budget layer refuses it once more.
     if (!lim.unconfirmed.empty() && !qt::endpointIsLoopback(m == Mode::Claude ? ps.claudeEndpoint : ps.localEndpoint)) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitsUnconfirmedText(lim.unconfirmed))));
@@ -1305,17 +1333,19 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, spentCost, 0, 0, "session cost limit reached"};
     const bool approvedOver = over && approver_ && approver_(*over);
     if (over && !approvedOver) {
-        setLastCheck(tr("Not sent: the session budget (%1) is used up; raise the limit or approve the request.")
-                         .arg(QString::fromStdString(mg::ai::budgetDimensionName(over->dimension))));
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(way)->including(), prefs_.currency.toStdString()))));
         return Outcome::Failed;
     }
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
     call.unconfirmed = lim.unconfirmed;  // MG-4379
     if (!approvedOver) {
-        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
-        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;
-        call.maxCost = lim.maxCost > 0 ? lim.maxCost - spentCost : 0;
+        call.maxRequests = lim.maxRequests;
+        call.maxTotalTokens = lim.maxTotalTokens;
+        call.maxCost = lim.maxCost;
+        call.requestsPlace = lim.requestsPlace;
+        call.totalTokensPlace = lim.totalTokensPlace;
+        call.costPlace = lim.costPlace;
     }
 
     auto policy = qt::defaultPrivacyPolicy();
@@ -1368,6 +1398,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         o.payloadApproval = approval;
     }
     if (songRecord_) songRecord_(o, "status_check");  // MG-4287: entered before it is sent
+    o.spendCount = countOf(way);
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
@@ -1395,13 +1426,6 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     if (!chain.audit().records.empty()) reasoningVerdict_->setText(reasoningVerdictLine(chain.audit().records.back()));
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
-    usedRequests_ += totals.requestsSent;
-    usedTokens_ += totals.inputTokens + totals.outputTokens;
-    usedCost_ += totals.knownCost;
-    unknownCostAttempts_ += totals.unknownCostAttempts;
-    const auto uncached = mg::ai::uncachedEquivalentOf(chain.budgetLedger(), qt::priceTableFor(prefs_));  // MG-1330
-    uncached_.amount += uncached.amount;
-    uncached_.notCounted += uncached.notCounted;
 
     const QString name = QString::fromStdString(providerName);
     if (!r.ok) {

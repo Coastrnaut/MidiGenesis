@@ -250,7 +250,9 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
         if (request_.maxOutputTokensPerRequest > 0 && req.maxTokens > request_.maxOutputTokensPerRequest)
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_tokens", "the request exceeds the consented output-token limit"));
         if (request_.maxRequestsPerSession > 0 && sent_ >= request_.maxRequestsPerSession)
-            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "the consented number of requests for this session is used up"));
+            return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "it could go past your request limit of " + std::to_string(request_.maxRequestsPerSession) + " (used " + std::to_string(sent_) +
+                                                                                                  " on this connection, this request up to 1); nothing was sent. The limit "
+                                                                                                  "is set in AI settings (Models panel)"));
     }
     ++sent_;
     auto r = inner_.send(req);

@@ -12,6 +12,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/bass_specialist.h"
 #include "midigenesis/orchestration/counterpoint_specialist.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
@@ -477,6 +478,8 @@ Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_
 }
 
 bool Coordinator::cancelled(const std::string& role, SessionStage stage) {
+    // MG-4749: not before the review, which sends nothing and lists what was answered.
+    if (role != kReviewerRole && !cancelRequested_.load() && config_.mayGoOn && !config_.mayGoOn()) cancelRequested_ = true;
     if (!cancelRequested_.load()) return false;
     log_.add(role, sessionStageName(stage), "cancel", "cancelled by the user before " + role);
     return true;
@@ -499,6 +502,11 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     ctx.budget.maxCalls = calls;
     ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
     ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
+    const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
+    if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req) {
+            return sendRecorded(run, role, p, req, mayGoOn);
+        };
     return ctx;
 }
 
@@ -545,6 +553,7 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
+    ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749
     log_.add(role, sessionStageName(stage), "tools",
              "tool loop offered: up to " + std::to_string(calls) + " provider call(s); turns recorded " + policy->loopLabel +
                  (policy->callsPerTurn() != kDefaultToolCallsPerTurn ? "; calls per turn " + std::to_string(policy->callsPerTurn()) : std::string()));
@@ -562,6 +571,7 @@ RoleOutcome roleOutcomeOf(const Provenance& p, const std::string& stage) {
     o.fallback = p.source == ProvenanceSource::Offline && (p.calls > 0 || !p.fallbackReason.empty());
     if (o.fallback) o.fallbackReasonCode = p.fallbackCode.empty() ? std::string(kFallbackInvalidAnswer) : p.fallbackCode;
     o.fallbackReason = p.fallbackReason;
+    if (o.fallback) o.limitText = p.limitText;
     o.toolsWithheld = p.toolsWithheld;  // MG-4554
     return o;
 }
@@ -636,9 +646,14 @@ void Coordinator::collect(const std::string& role, SessionStage stage, StepOutpu
     log_.add(role, st, "finding", std::to_string(taken) + " finding(s)" + (cs.empty() ? "" : ": " + joinLimited(cs, 6)));
     if (dropped) log_.add(role, st, "budget", "findings budget reached; " + std::to_string(dropped) + " finding(s) dropped");
     if (out.critic) critique_ = std::move(out.critic);
-    for (std::size_t i = 0; i < out.proposals.size(); ++i)
+    std::string limit;  // MG-4735: goes with each offline change, so that it is stored with it while the run goes on
+    for (const auto& p : out.provenance)
+        if (const auto o = roleOutcomeOf(p, st); !o.limitText.empty()) limit = o.limitText;
+    for (std::size_t i = 0; i < out.proposals.size(); ++i) {
         queue(role, stage, std::move(out.proposals[i].first), std::move(out.proposals[i].second),
               i < out.authors.size() ? out.authors[i] : ProposalAuthor{});
+        if (queued_.back().author.kind == ProposalAuthorKind::OfflineEngine) queued_.back().limitText = limit;
+    }
 }
 
 std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author) {
@@ -920,6 +935,13 @@ SessionStatus Coordinator::finishCancelled() {
     return finish(SessionStatus::Cancelled);
 }
 
+bool Coordinator::planWaits() const {
+    if (status_ != SessionStatus::AwaitingApproval) return false;
+    for (const auto& p : state_.pending())
+        if (p.id == planPending_) return p.status == PendingStatus::Pending && p.baseSequence == state_.current()->sequence;
+    return false;
+}
+
 SessionStatus Coordinator::run() {
     if (status_ == SessionStatus::Completed || status_ == SessionStatus::BudgetExhausted || status_ == SessionStatus::Cancelled ||
         status_ == SessionStatus::Failed)
@@ -927,11 +949,11 @@ SessionStatus Coordinator::run() {
     if (!error_.empty()) return finish(SessionStatus::Failed);
     // MG-221: cancellation also ends a session that awaits the plan decision (the staged plan stays decidable)
     if (status_ == SessionStatus::AwaitingApproval && cancelled(kCoordinatorRole, SessionStage::Plan)) return finish(SessionStatus::Cancelled);
+    if (planWaits()) return status_;
     if (status_ == SessionStatus::AwaitingApproval) {
         std::optional<PendingInfo> info;
         for (const auto& p : state_.pending())
             if (p.id == planPending_) info = p;
-        if (info && info->status == PendingStatus::Pending && info->baseSequence == state_.current()->sequence) return status_;
         for (auto& p : proposals_)
             if (p.pendingId == planPending_) {
                 p.status = !info ? ProposalStatus::Withdrawn

@@ -204,6 +204,7 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     const QString branch = branch_ ? branch_() : QStringLiteral("main");
     auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setBeforeRead(flush_);
     connect(dlg, &ContextActionDialog::created, this, [this](const QString& id) {
         emit actionCreated(id);
         post(tr("AI action stored; its candidates wait in Approvals."));

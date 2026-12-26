@@ -94,6 +94,10 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             ++out.replayedTurns;
             return Call::Done;
         }
+        if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
+            out.failure = makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped before this turn; nothing was sent");
+            return Call::Refused;
+        }
         if (opts.journal) {
             if (auto f = opts.journal->beforeSend(iteration, request)) {
                 out.failure = *f;
