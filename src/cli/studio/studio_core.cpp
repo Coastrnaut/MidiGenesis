@@ -398,8 +398,6 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
 }
 
 Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
-    // Options that name an output, so that `--out FILE` is not taken for a file the command reads.
-    static const std::set<std::string> kOutputKeys = {"out", "plan_out", "labels_out", "json_out", "md", "coverage", "cells", "transcript"};
     std::error_code ec;
     for (const auto& output : outputs) {
         if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
@@ -417,7 +415,7 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
             for (const auto& one : value.isArray() ? value.asArray() : JsonArray{value}) {
                 if (!one.isString()) continue;
                 const std::string text = one.asString();
-                if (kOutputKeys.count(key) && text == output) continue;
+                if (outputOptions.count(key) && text == output) continue;
                 add(what, text);
                 if (const auto eq = text.find('='); eq != std::string::npos) {  // SET=FILE and SET=FILE,FILE
                     const auto comma = text.find(',', eq);

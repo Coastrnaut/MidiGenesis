@@ -88,6 +88,7 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         part.map = std::move(map).take();
     }
     for (const auto& e : entries.value()) inv.alsoReads.push_back(pathToUtf8(e.path));
+    inv.outputOptions.insert("coverage");  // written here; `range gate` reads a file under this name
     if (auto kept = inv.keepInputs({p["out"].asString(), p["coverage"].asString()}); !kept.ok()) return kept.error();  // MG-4917
     // Refuse an existing table before the (long) scoring; writeOutput checks again when it writes.
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())

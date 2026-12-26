@@ -441,6 +441,7 @@ int keepInputsRule(const fs::path& scratch) {
     CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", b}}, b) == refused);
     CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", a}}, a) == refused);
     CHECK(code({{"scored", "funk=" + a}, {"out", a}}, a) == refused);
+    CHECK(code({{"coverage", a}, {"out", a}}, a) == refused);  // range gate reads --coverage; metrics batch says that it writes it
     CHECK(code({{"out", at("keep_new.json")}}, at("keep_new.json")).empty());
     return 0;
 }

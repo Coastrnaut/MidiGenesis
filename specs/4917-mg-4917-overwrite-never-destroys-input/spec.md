@@ -67,7 +67,7 @@ A person repeats a command from the history with `--overwrite` and puts the name
 
 **Acceptance Scenarios**:
 
-1. **Given** other content under the name of a job file, a mix copy, `plan.json` or `jobs.tsv`, **When** `studio audibility plan` is run, **Then** it exits 7, names the
+1. **Given** other content under the name of a job file or a mix copy, or a file that is no plan under `plan.json` or `jobs.tsv`, **When** `studio audibility plan` is run, **Then** it exits 7, names the
    file and writes nothing.
 2. **Given** an earlier plan, **When** the same plan is made again, also with a new permit, **Then** it succeeds.
 3. **Given** a variant file with other content and no table, **When** `studio range variants` is run, **Then** it exits 7 and writes nothing; with `--overwrite` the
@@ -78,7 +78,9 @@ A person repeats a command from the history with `--overwrite` and puts the name
 
 - Several outputs: all are compared before the first is written.
 - An option whose text is no existing file (a title, a prompt) is never taken for an input.
-- Two options with the same text, one an output: refused.
+- Two options with the same text, one an output: refused. Whether an option is an output depends on the command: `metrics batch` writes `--coverage`, `range gate` reads it.
+- A person edits the `plan.json` or `jobs.tsv` of an earlier plan and keeps its form: the next plan replaces it, a named loss. Every permit gives another plan, so the command cannot tell an
+  edit from an earlier plan.
 - `NAME=FILE` and `NAME=FILE,FILE` options: the files count as inputs.
 - A folder that a command searches (`--root`, `--sources`, `--receipts`) is not compared file by file: a limit. The songs that `chart manifest` found in its folders are.
 - A mix file that a title no longer has: its earlier copy in the job folder is named, not removed.
@@ -95,7 +97,8 @@ A person repeats a command from the history with `--overwrite` and puts the name
 - **FR-004**: No line of a script MUST be able to replace the script or the transcript that is being run.
 - **FR-005**: `range gate --append FILE --out FILE` MUST stay allowed.
 - **FR-006**: `listen unblind` MUST leave results with the same content alone, MUST refuse others with exit 7 unless `--overwrite` is given, and MUST write both files or none.
-- **FR-007**: `audibility plan` MUST refuse with exit 7 when a job file, a mix copy, `plan.json` or `jobs.tsv` has content that the command did not write; it MUST write nothing then.
+- **FR-007**: `audibility plan` MUST refuse with exit 7 when a job file or a mix copy has other content than the command would write, or when `plan.json` or `jobs.tsv` has not the form of an earlier plan; it
+  MUST write nothing then.
 - **FR-008**: `range variants` MUST check every variant file before the first write: one with the same content is left alone, one with other content needs `--overwrite`, a
   source of the list is never replaced.
 - **FR-009**: Every message MUST name the file and say what to do.

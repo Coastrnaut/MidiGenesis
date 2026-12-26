@@ -47,6 +47,15 @@ studio(2 "studio.usage" range gate --date 2026-12-20 --out "${WORK}/gate.json")
 studio(2 "studio.usage.range" range gate --profile-file "${WORK}/p.json" --set funk200=a,b --date 2026-12-20 --out "${WORK}/gate.json")
 studio(3 "studio.io.range" range gate --profile-file "${WORK}/nothing.json" --set funk200=a,b --set industrial96=a,b --set lakh0=a,b --date 2026-12-20 --out "${WORK}/gate.json")
 
+# MG-4917: --coverage is a file that the gate reads, also when --out has the same text.
+file(WRITE "${WORK}/coverage.json" "{\"mine\": true}")
+studio(2 "studio.usage.output_is_input" range gate --profile-file "${WORK}/p.json" --set funk200=a,b --set industrial96=a,b --set lakh0=a,b --coverage "${WORK}/coverage.json" --date 2026-12-20 --out "${WORK}/coverage.json" --overwrite)
+file(READ "${WORK}/coverage.json" _coverage)
+if(NOT _coverage STREQUAL "{\"mine\": true}")
+    message(STATUS "FAIL: range gate replaced its --coverage file")
+    set(_failures 1)
+endif()
+
 file(WRITE "${WORK}/list.txt" "# planted\nmissing.mid\n")
 file(WRITE "${WORK}/empty.txt" "# nothing\n")
 studio(2 "studio.usage" range variants --list "${WORK}/list.txt" --out "${WORK}/out")

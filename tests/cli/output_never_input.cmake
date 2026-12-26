@@ -205,6 +205,13 @@ if(CORE)
     if(NOT rc EQUAL 0 OR _text STREQUAL "an unrelated older file")
         fail("--overwrite of an unrelated older table: exit ${rc}; ${err}")
     endif()
+    # the second output too: --coverage is written by this command
+    file(WRITE "${WORK}/cover.tsv" "an unrelated older file")
+    run(${_batch} --out table.tsv --coverage cover.tsv --overwrite)
+    file(READ "${WORK}/cover.tsv" _text)
+    if(NOT rc EQUAL 0 OR _text STREQUAL "an unrelated older file")
+        fail("--overwrite of an unrelated older coverage file: exit ${rc}; ${err}")
+    endif()
 endif()
 
 if(_failures GREATER 0)

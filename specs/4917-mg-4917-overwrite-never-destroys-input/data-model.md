@@ -6,7 +6,8 @@
 | an option or word that names an existing file, also in `NAME=FILE` and `NAME=FILE,FILE` | yes |
 | the files that a list or a corpus manifest names, the `--request` file, the script and its transcript | yes |
 | `--append` of `range gate` | no: it is added to |
-| `--out`, `--plan-out`, `--labels-out`, `--json-out`, `--md`, `--coverage`, `--cells`, `--transcript` | not for its own path; yes for another output of the same command |
+| `--out`, `--plan-out`, `--labels-out`, `--json-out`, `--md`, `--cells`, `--transcript` | not for its own path; yes for another output of the same command |
+| `--coverage` | `metrics batch` writes it: as in the row above; `range gate` reads it: yes |
 | a folder | no: a named limit |
 
 | File under a fixed name | Same content | Other content |
@@ -14,4 +15,4 @@
 | `results.csv`, `counts.json` of `listen unblind` | left alone | refused; replaced with `--overwrite`; never an input |
 | variant of `range variants` | left alone | refused; replaced with `--overwrite`; never an input |
 | `cell.json` and mix copies of `audibility plan` | left alone | refused |
-| `plan.json`, `jobs.tsv` | an earlier plan is replaced | refused when it is not a plan |
+| `plan.json`, `jobs.tsv` | an earlier plan is replaced, also an edited one | refused when it has not the form of a plan |

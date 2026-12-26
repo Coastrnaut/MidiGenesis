@@ -13,6 +13,7 @@
 #include <iosfwd>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -399,6 +400,9 @@ public:
     std::ostream* err = nullptr;
     // MG-4917: files this command reads that no option names, such as the songs of a list. Added before the first write.
     std::vector<std::string> alsoReads;
+    // MG-4917: options that name an output, so that `--out FILE` is not taken for a file the command reads. A command whose
+    // own option names an output adds it, because another command can read a file under the same option name.
+    std::set<std::string> outputOptions = {"out", "plan_out", "labels_out", "json_out", "md", "cells", "transcript"};
     bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;

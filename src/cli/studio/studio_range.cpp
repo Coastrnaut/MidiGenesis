@@ -310,6 +310,7 @@ Result<Json> cmdGate(Invocation& inv) {
     }
     for (const char* need : {"funk200", "industrial96", "lakh0"})
         if (!sets.count(need)) return usage(std::string("the gate needs --set ") + need + "=VARIANTS,TABLE (all three sets)");
+    if (auto kept = inv.keepInputs({text(p, "out")}); !kept.ok()) return kept.error();  // MG-4917: before the long reading
     auto doc = readText(text(p, "profile_file"), "profile");
     if (!doc) return doc.error();
     auto profile = analysis::readRangeProfileDocument(doc.value());
