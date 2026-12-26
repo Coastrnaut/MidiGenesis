@@ -379,6 +379,8 @@ Result<Json> cmdCalibrate(Invocation& inv) {
     for (const auto& n : names)
         if (fs::exists(dir / n, ec) && !inv.params["overwrite"].asBool())
             return R::fail("studio.output.exists", pathToUtf8(dir / n) + " already exists and was not changed; pass --overwrite to replace it");
+    for (const auto& n : names)  // MG-4834: no file is replaced while another one cannot be written
+        if (auto place = inv.checkOutputPlace(pathToUtf8(dir / n), true); !place.ok()) return R(place.error());
     auto out = analysis::calibrateIndustrialProfile(in);
     if (!out.ok()) {
         if (out.error().code == "profile_calibration.input") return R::fail("studio.parse.chart", out.error().message);
@@ -390,12 +392,12 @@ Result<Json> cmdCalibrate(Invocation& inv) {
     report["split_sha256"] = sha256Hex(out.value().split);
     const std::string texts[] = {profileText, out.value().split, report.dump(2) + "\n"};
     const std::string formats[] = {"json", "tsv", "json"};
+    std::vector<OutputItem> files;
+    for (int i = 0; i < 3; ++i) files.push_back({pathToUtf8(dir / names[i]), texts[i], formats[i]});
+    auto wrote = inv.writeOutputs(files);
+    if (!wrote.ok()) return R(wrote.error());
     Json written = Json::object();
-    for (int i = 0; i < 3; ++i) {
-        auto w = inv.writeOutput(pathToUtf8(dir / names[i]), texts[i], formats[i]);
-        if (!w.ok()) return R(w.error());
-        written[names[i]] = w.value();
-    }
+    for (std::size_t i = 0; i < 3; ++i) written[names[i]] = wrote.value()[i];
     report["written"] = written;
     return report;
 }

@@ -460,6 +460,28 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     return j;
 }
 
+Result<std::vector<Json>> Invocation::writeOutputs(const std::vector<OutputItem>& items) {
+    std::vector<Json> done;
+    std::string written, replaced, missing;
+    const auto name = [](std::string& list, const std::string& path) { list += (list.empty() ? "" : ", ") + path; };
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        std::error_code ec;
+        const bool older = fs::exists(pathFromUtf8(items[i].path), ec);
+        auto w = writeOutput(items[i].path, items[i].bytes, items[i].format, items[i].save);
+        if (w.ok()) {
+            done.push_back(w.value());
+            name(older ? replaced : written, items[i].path);
+            continue;
+        }
+        for (std::size_t k = i; k < items.size(); ++k) name(missing, items[k].path);
+        std::string text = w.error().message;
+        if (dryRun || i == 0) text += "; no file was written";
+        else text += (written.empty() ? "" : "; already written: " + written) + (replaced.empty() ? "" : "; already replaced: " + replaced);
+        return Result<std::vector<Json>>::fail(w.error().code, text + "; not written: " + missing);
+    }
+    return done;
+}
+
 // ---------------- MG-4363: the replies a command received ----------------
 Json ArrivedReply::toJson() const {
     Json r = Json::object();

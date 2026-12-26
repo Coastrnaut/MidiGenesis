@@ -679,16 +679,18 @@ void cutMode() {
         EXPECT(f.code == 0 && f.out.find("MG4205-PLAIN-MARKER") != std::string::npos && f.err.find("the plan reply was cut off and not used") != std::string::npos,
                "cut + fallback without --json: text in the result, warning: " + f.err);
     }
-    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then a file
-    // that is already there stops the command. [planted: cutReply not kept on the invocation -> no text]
+    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then the
+    // second file stops the command: it has the name of the first (MG-4834: a file that is there before the start is refused first).
+    // [planted: cutReply not kept on the invocation -> no text]
     {
-        const std::string taken = writeFile("taken-plan.mgl", "already here");
         for (const bool json : {true, false}) {
             const std::string name = json ? "cut-later-json" : "cut-later";
+            const std::string taken = writeFile(name + ".mid", "");
+            fs::remove(mg::pathFromUtf8(taken));
             project(name);
             consentAndBudget(name);
             const auto args = create(name, brief("01"), "generate",
-                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--plan-out", taken});
+                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--out", taken, "--plan-out", taken});
             auto r = json ? run(args) : runPlain(args);
             EXPECT(r.code != 0 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later error: " + r.err);
             if (json) EXPECT(r.result()["received"]["text"].asString() == whole, name + ": received in the error result: " + describe(r));
