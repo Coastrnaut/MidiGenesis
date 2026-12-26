@@ -19,6 +19,16 @@ Two things go wrong today:
 
 A song without a print isn't seen by later likeness checks. A song without a row isn't in the catalogue.
 
+## Clarifications
+
+### Session 2026-12-25
+
+The build agent took the recommended answer for each question, as a default that can be changed.
+
+- Q: Does the answer change from "unchanged" when something was put back? → A: No. Scripts read this word. What was put back is named beside it.
+- Q: What happens when the store holds a different print under the number while the song is already delivered? → A: The store is left alone; the row and the note are still put back.
+- Q: Does this feature finish an album folder whose own files are incomplete? → A: No. Such a folder is refused for the first version, as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Deliveries that overlap keep every song (Priority: P1)
