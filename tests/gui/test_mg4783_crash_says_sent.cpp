@@ -281,7 +281,9 @@ void TestMg4783CrashSaysSent::songChangedSince() {
 // A run from the brief keeps no plan to resume; its paid request is found all the same.
 void TestMg4783CrashSaysSent::startedFromABrief() {
     KILL_AND_REOPEN((Kill{1, true}), said);
-    QVERIFY2(said.contains(counts(0, 1)) && said.contains(QStringLiteral("It can't be resumed: the run's plan was not kept.")), qPrintable(said));
+    QVERIFY2(said.contains(counts(0, 1)) && said.contains(QStringLiteral("It can't be resumed: a run that was started from a brief has no Resume")) &&
+                 said.contains(QStringLiteral("a new start asks for them again, and they are paid for again.")),
+             qPrintable(said));
 }
 
 void TestMg4783CrashSaysSent::recordsUnreadable() {
