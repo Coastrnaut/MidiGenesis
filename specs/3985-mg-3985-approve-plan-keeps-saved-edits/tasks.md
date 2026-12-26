@@ -65,3 +65,7 @@ T003 and T014 touch no file of the other tasks.
 ## Strategy
 
 US1 with US2 is the first useful step, because the stop belongs to the use. US3 and US4 follow.
+
+## Phase 8: Convergence
+
+- [ ] T018 Show with a test, or by hand and noted here, that an editor made again while a plan is in review shows that plan, in `tests/gui/test_ai_song_flow_saved_edit.cpp`, per Edge Cases (partial: the code is in `src/gui/studio_shell.cpp`, no test reaches it)

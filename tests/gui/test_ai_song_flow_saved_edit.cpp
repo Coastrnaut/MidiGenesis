@@ -135,7 +135,8 @@ struct Studio {
         QCOMPARE(QString::fromStdString(used.name), QString::fromStdString(shown.name));
         const auto* state = w->composerSession()->service()->state();
         QVERIFY(state && state->current());
-        const auto& sections = state->current()->project.score.sections;
+        const auto snapshot = state->current();
+        const auto& sections = snapshot->project.score.sections;
         QCOMPARE(sections.size(), shown.sections.size());
         for (std::size_t i = 0; i < sections.size(); ++i) QCOMPARE(sections[i].bars, shown.sections[i].bars);
         QVERIFY(line().isEmpty());  // the line belongs to the review step
@@ -177,6 +178,7 @@ private slots:
     void unsavedAndUntouched();
     void alternativeIsUsed();
     void anotherPlanStops();
+    void earlierAiPlanIsAnotherPlan();
     void unusableSavedPlanStops();
     void unreadableSavedPlanStops();
     void editPlanOpensTheAiDraft();
@@ -267,6 +269,24 @@ void TestAiSongFlowSavedEdit::anotherPlanStops() {
     QCOMPARE(s.mock->calls(), 1);
     s.approveUsesTheEditor();
     QCOMPARE(s.bars(1), 12);
+}
+
+void TestAiSongFlowSavedEdit::earlierAiPlanIsAnotherPlan() {
+    QTemporaryDir dir;
+    Studio s(dir);
+    s.askForPlan();
+    s.setBars(1, 12);
+    s.setName("Longer");
+    s.press("planEditorSave");
+    const QString longer = s.editor().currentPlanId();
+    s.press("aiSongNewPlan");  // the AI is asked for a new plan
+    s.flow->waitForIdle();
+    Studio::settle();
+    QCOMPARE(s.mock->calls(), 2);
+    QCOMPARE(s.line(), kAsItCame);
+    QCOMPARE(s.bars(1), 8);
+    QVERIFY(s.editor().openPlan(longer));  // saved from the first AI plan
+    s.approveStops(otherPlan("Longer"));
 }
 
 void TestAiSongFlowSavedEdit::unusableSavedPlanStops() {
