@@ -1294,7 +1294,7 @@ mg_test_program(mg_core_tests mg2416_change_localization_check core_standalone/m
 target_link_libraries(mg2416_change_localization_check PRIVATE mg_core)
 mg_apply_flags(mg2416_change_localization_check)
 foreach(_mg2416_case ac01 ac02 ac03 ac04 ac05 ac06)
-    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case})
+    add_test(NAME backlog.r8_143.${_mg2416_case} COMMAND mg_core_tests mg2416_change_localization_check ${_mg2416_case} "${MG_FIXTURE_DIR}/mg2416")
     set_tests_properties(backlog.r8_143.${_mg2416_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2416_change_localization_check ${_mg2416_case}: OK" TIMEOUT 300)
 endforeach()
 # MG-695: album checks on the realised tracks: palette and harmonic signature, the arc baseline of a chosen
