@@ -98,6 +98,10 @@ void lifecycle(mgh::Report& rep, const Bins& bins, const fs::path& tmp) {
         if (it->path().extension() == ".py")
             fs::copy_file(it->path(), root / "scripts/experiments" / it->path().filename(),
                           fs::copy_options::overwrite_existing, ec);
+    // MG-4730: the clean room asks the root's own check before it removes its worktree
+    fs::create_directories(root / "cmake", ec);
+    for (const char* f : {"worktree_cleanup.cmake", "song_folders.cmake"})
+        fs::copy_file(bins.source / "cmake" / f, root / "cmake" / f, fs::copy_options::overwrite_existing, ec);
     p.commit();
     const std::string dev = p.devBin().string();
     const fs::path ref = tmp / "life" / "run";
