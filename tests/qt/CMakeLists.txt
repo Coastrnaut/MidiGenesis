@@ -440,9 +440,7 @@ if(MIDIGENESIS_BUILD_QT)
         mg_apply_flags(mg_real_run)
     endif()
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
-    # Writes to the real Windows Credential Manager (targets named by process id and time, removed afterwards), so it holds
-    # the same lock as the other credential tests. Every file it writes is in its own temporary folder.
-    set_tests_properties(test_real_validation_connect PROPERTIES RESOURCE_LOCK windows-credential-store TIMEOUT 300)
+    set_tests_properties(test_real_validation_connect PROPERTIES TIMEOUT 300)  # its keys stay in memory (MG-4831)
     # MG-642: the real song production mode of the same tool, mock adapters only. The tests in this family write only to
     # their own temporary folders (QTemporaryDir), so they run beside other tests unless a comment names another reason.
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)

@@ -97,6 +97,8 @@ endif()
 # about 24 idle nodes with a console each, which used up the desktop heap and made later process starts fail with
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
+# MG-4831: the mark of a gate run; only with it (or on GitHub Actions) does the test of the real Windows key store start.
+set(ENV{MG_GATE_RUN} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-governance test-product)
 # GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-product.
 set(_gate_extended_value "${GATE_EXTENDED}")

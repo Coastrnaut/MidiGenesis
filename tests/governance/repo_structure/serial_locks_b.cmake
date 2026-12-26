@@ -16,9 +16,10 @@ endforeach()
 set(table
     governance.r6_multiplicity_registry mg709-multiplicity-evidence
     governance.r6_multiplicity_unregistered_refused mg709-multiplicity-evidence
-    governance.r6_multikey_redaction windows-credential-store
-    test_credentials_multikey windows-credential-store
-    test_credentials windows-credential-store
+    governance.r6_multikey_redaction none  # MG-4831: these three keep their keys in memory now
+    test_credentials_multikey none
+    test_credentials none
+    real.windows_credential_store windows-credential-store
     release.offline_pre_acceptance qt-offscreen
     evidence.r7_endpoint_poller none)
 
