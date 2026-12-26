@@ -54,3 +54,9 @@ MVP = US1 (T001-T006 + ac01). Split if long: MG-2715a (T001-T007, ac01, cap part
 ## Gate 4c review (2026-12-25)
 
 - T006 and T010 stay open: the stop rules are not read from a mock script and no script files were added (the in-memory runs in auto_fixed_point_check.cpp cover the behaviour); checklist second looks not done while these are open.
+
+## Phase 6: Convergence
+
+- [ ] T015 In src/orchestration/autonomy/autonomy_loop.cpp, when `stopPolicy.marksPhases()`, keep a run-best candidate updated (MG-761 objective, `improves` with margin 0, ties earliest) after iteration 0, after every repair candidate that passed the recheck and the recurrence guard (whether or not the selection took it) and after every fresh sample; start the fresh phase from it; at the end stage it once more with a `select` step when it is not the draft head, also when no fresh phase ran per FR-004, SC-003, US2/AC2 (contradicts)
+- [ ] T016 In src/orchestration/autonomy/autonomy_loop.cpp, give fresh sample k the seed run seed + last + k (the sample's iteration number) per FR-003, SC-005, US2/AC4 (contradicts)
+- [ ] T017 In tests/r6/autonomy/stop/auto_fixed_point_check.cpp ac02, add a case with a selector that refuses every candidate where a repair candidate is the run's best by the MG-761 objective and is kept, and change the seed case to expect the fresh seeds after the repair seeds with no seed shared by two evaluated songs; write plants R-g (the run-best ignores selection-refused candidates) and R-h (seed run seed + k) to C:/GIT/MidiGenesis-tmp/w-2715/ and show each turns ac02 red per FR-009, plan R-g/R-h (missing)
