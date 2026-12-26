@@ -1280,7 +1280,7 @@ void TestSafeQuestions::factoryAskWindow() {
             if (view.running()) (void)view.waitIdle(60000);
         };
         press(a, view.approveButton());
-        QVERIFY2(gGate.sends == (a == Answer::Yes ? 4 : 0), qPrintable(QStringLiteral("%1: %2 sends; %3").arg(nameOf(a)).arg(gGate.sends).arg(view.statusText())));
+        QVERIFY2(gGate.sends == (a == Answer::Yes ? 4 : 0), qPrintable(QStringLiteral("%1: %2 sends; %3").arg(QLatin1String(nameOf(a))).arg(gGate.sends.load()).arg(view.statusText())));
         QCOMPARE(QFile::exists(view.runDir() + QStringLiteral("/consent.json")), a == Answer::Yes);
         if (a != Answer::Yes) continue;
         QCOMPARE(view.runState(), QStringLiteral("waiting_for_release"));
