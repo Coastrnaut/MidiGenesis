@@ -49,7 +49,7 @@ MCP and gets the same repaired notes, with a list of what was repaired.
 
 ### Edge Cases
 
-- A line that cannot be repaired (a range of one pitch): the plan opens, and the answer names what is left.
+- A line that cannot be fully repaired: the plan opens, and the answer names what is left.
 - Notes written out in the plan: they are never repaired, as at the other doors.
 - The plan is opened again unchanged: the same answer, repairs included.
 - The file changed and is opened again (MG-4887): the repairs named are those of the new state.
