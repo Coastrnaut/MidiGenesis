@@ -61,6 +61,8 @@ names below `MidiGenesis/test/real-store/`.
 - [ ] T016 Name the product caller of each new function in the converge record
 - [ ] T017 Renew the generated lists in a separate last commit
 - [ ] T018 First run in the gate: `real.windows_credential_store` and its clean-up pass, not skipped (SC-005 for a finished run). Ticked from the gate log; it also closes T019 of MG-4683
+- [ ] T019 [US2] Warn in every key command while a test store is open (FR-013), and apply the made-up rule to the real store below a test name, in `src/cli/studio/studio_core.h`, `src/cli/studio/studio_keys.cpp` and `src/cli_ws/studio_host.cpp`
+- [ ] T020 [US3] Pass the comparison with an entry's check value (`holdsMarked`) through the guard, in `src/ai/credential_guard.cpp`, with a case in `tests/ai/credential_guard_check.cpp`
 
 ## Dependencies & Execution Order
 

@@ -20,6 +20,9 @@
 
 No message holds any part of a key.
 
+With a test store in use every `studio keys` command adds this warning: "this is a test key store: its keys are made up and none of your own keys
+are shown or changed. If you did not start a test, remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment".
+
 ## CTest
 
 | Test | What |

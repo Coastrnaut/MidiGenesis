@@ -4,11 +4,11 @@
 
 #include <QUrl>
 
-#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/lmstudio_log.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/ai/credential_guard.h"
 
 namespace mg::qt {
 

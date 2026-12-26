@@ -420,6 +420,9 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
         nowhere(p);
         EXPECT(!keyOf(list().env["result"], "real") && !keyOf(list().env["result"], "real-1"), "12: the ring has no entry for it");
 
+        // Whoever sees a test store is told so, so a made-up key can't pass for a real one.
+        EXPECT(runWs({"studio", "keys", "list", "--json"}).out.find("this is a test key store") != std::string::npos, "12: the list names the test store");
+
         // Each case leaves out what opens the store; none may reach this computer's store, so the made-up prefix stays set.
         setEnv("MG_NO_LIVE_CALLS", "0");
         p = runWs({"studio", "keys", "add", "other", "--key-from", "stdin", "--json"}, fakeKey());

@@ -71,6 +71,7 @@ Result<Ring> openRing(Invocation& inv, bool readOnly = false) {
         if (!a.ok()) return a.error();
         r.access = std::move(a).take();
         if (!r.access.vault) return Result<Ring>::fail("studio.host.no_key_store", "no secure key store is available on this computer");
+        if (!r.access.testNotice.empty()) inv.warnings.push_back(r.access.testNotice);
     }
     r.ledgerPath = inv.params["ledger"].isString() ? inv.params["ledger"].asString() : r.access.defaultLedger;
     if (r.ledgerPath.empty()) return Result<Ring>::fail("studio.host.no_key_store", "no key-ring ledger location is known; give --ledger FILE");

@@ -203,6 +203,14 @@ std::string testPrefix() {
     return {};
 }
 
+// MG-4831: a store below a test name, a file or the real one, takes only made-up keys. Wipes `key` when it is refused.
+constexpr std::string_view kMadeUpKey = "sk-ant-test-";
+Status madeUpKeyOnly(std::string& key) {
+    if (key.compare(0, kMadeUpKey.size(), kMadeUpKey) == 0) return okStatus();
+    std::fill(key.begin(), key.end(), '\0');
+    return Status::fail("cred.test_keys_only", "this test key store takes only made-up keys that start with " + std::string(kMadeUpKey) + "; the key was not stored");
+}
+
 #ifdef _WIN32
 std::wstring wide(const std::string& s) {
     if (s.empty()) return {};
@@ -221,6 +229,8 @@ public:
         if (!v.ok()) return v.error();
         std::string blob = std::move(v).take();
         ai::registerSessionSecret(blob);
+        if (ai::isTestCredentialTarget(prefix_))
+            if (auto s = madeUpKeyOnly(blob); !s.ok()) return s;
         const std::wstring target = wide(prefix_ + label);
         std::wstring user = L"MidiGenesis";
         CREDENTIALW c{};
@@ -457,7 +467,6 @@ private:
 // MG-4831: the key store of a test run, on every platform: a test never writes to this computer's key store. openTestKeyRing()
 // below opens it only with all three settings of a test. Each key is one file in the folder "<test record>.test-vault" (0600
 // off Windows). It takes only made-up keys, so a real key can never end up in such a file.
-constexpr std::string_view kMadeUpKey = "sk-ant-test-";
 class TestFileKeyVault : public ai::KeyVault {
 public:
     TestFileKeyVault(std::string prefix, std::filesystem::path dir) : prefix_(std::move(prefix)), dir_(std::move(dir)) {}
@@ -467,10 +476,7 @@ public:
         if (!v.ok()) return v.error();
         std::string blob = std::move(v).take();
         ai::registerSessionSecret(blob);
-        if (blob.compare(0, kMadeUpKey.size(), kMadeUpKey) != 0) {
-            std::fill(blob.begin(), blob.end(), '\0');
-            return Status::fail("cred.test_keys_only", "this test key store takes only made-up keys that start with " + std::string(kMadeUpKey) + "; the key was not stored");
-        }
+        if (auto s = madeUpKeyOnly(blob); !s.ok()) return s;
         std::error_code ec;
         std::filesystem::create_directories(dir_, ec);
         std::filesystem::permissions(dir_, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace, ec);
@@ -573,6 +579,8 @@ Result<studio::KeyRingAccess> openTestKeyRing(const std::string& prefix) {
     using R = Result<studio::KeyRingAccess>;
     if (!ai::noLiveCalls()) return R::fail("studio.host.no_key_store", "a test key prefix works only in a test run (MG_NO_LIVE_CALLS=1)");
     studio::KeyRingAccess a;
+    a.testNotice = "this is a test key store: its keys are made up and none of your own keys are shown or changed. If you did not start a test, "
+                   "remove MIDIGENESIS_KEYRING_TEST_PREFIX from the environment";
     a.defaultLedger = envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
     if (!a.defaultLedger.empty()) {
         a.vault = std::make_shared<TestFileKeyVault>(prefix, pathFromUtf8(a.defaultLedger + ".test-vault"));

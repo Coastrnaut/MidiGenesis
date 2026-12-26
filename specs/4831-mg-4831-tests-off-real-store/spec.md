@@ -126,7 +126,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-003**: With a valid test name prefix but without one of the other two, the key commands MUST be refused with
   `studio.host.no_key_store`; no store is used. The one exception is FR-007.
 - **FR-004**: The test key store MUST accept only keys that start with `sk-ant-test-`. Any other key is refused with
-  `cred.test_keys_only`, before anything is written. The message MUST NOT contain any part of the key.
+  `cred.test_keys_only`, before anything is written. The message MUST NOT contain any part of the key. The same holds for the real
+  Windows store when the command line uses it below a test name (FR-007).
 - **FR-005**: Practice runs (`--mock yes`) of the paid-run tool MUST use a store in memory; paid runs keep the real store as before.
 - **FR-006**: Exactly one test, `real.windows_credential_store`, may use the real Windows store; its clean-up step
   (`real.windows_credential_store_clean`) belongs to it and follows the same rules. It MUST carry the label
@@ -143,6 +144,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-010**: A check MUST fail when any other test source names a Windows credential call, creates the Windows store without a stand-in, or
   names the setting of FR-007. The paid-run tool may create the real store in one place, for paid runs only.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
+- **FR-013**: While a test store is in use, every key command MUST say so in a warning, with the name of the setting to remove, so that a
+  made-up key can't pass for a real one.
 - **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
 
 ### Key Entities
@@ -161,6 +164,29 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **SC-004**: In a run outside the gate and CI, the real-store test starts 0 programs.
 - **SC-005**: After a killed real-store test, 0 of its entries remain once its clean-up step has run.
 - **SC-006**: Each new rule has a planted fault that turns a named test red, without reaching a real store.
+
+## If the test settings are switched on outside a test
+
+The switch is only a set of environment variables; the installed program reads them too. It is not a secret and not a protection
+against someone who can already change the person's environment or programs.
+
+**One of the two needed marks alone** (by mistake or on purpose): with only the test name prefix, every key command is refused and says why.
+With only `MG_NO_LIVE_CALLS=1`, the person's keys stay closed and no live call is made (MG-4741, MG-3774). Nothing is lost.
+
+**All three settings together** open the test store in the installed program's key commands. Then:
+
+| Question | Answer |
+|---|---|
+| Can a real key end up in the readable file? | No. A key without the made-up mark is refused before anything is written. This relies on real Claude keys never starting with `sk-ant-test-` |
+| Can a real key end up below a test name in Windows? | No. The command line applies the same rule there |
+| Can a made-up key look like a real one? | `keys list` shows it as present. Every key command warns that this is a test store and names the setting to remove. A script that ignores warnings does not see it |
+| Can the person's own keys be shown, changed or lost? | No. They and their record are not opened. They seem to be gone until the setting is removed; the warning says so |
+| Can money be spent on the made-up key? | No. Only the key commands use this store, not the ones that send; and `MG_NO_LIVE_CALLS=1` refuses live calls |
+| Does the studio's window use it? | No. It does not read these settings |
+
+What remains: someone who controls the person's environment can hide the key list or make the key commands refuse. That person could
+also replace the program, so this feature adds no new power. A switch that the installed program does not contain at all would need a
+second program that is built only for tests; the tests would then no longer check the program that people get.
 
 ## What this feature does not show
 

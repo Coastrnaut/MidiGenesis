@@ -160,6 +160,8 @@ void programStore(const std::string& prefix, const std::string& program, const f
     const std::vector<std::string> add{"add", "k1", "--key-from", "stdin"};
     expect(is(keys(add, first), 0, "\"stored\"") && studio.holdsSecret("k1", first), "program: a key is stored, and the studio's store finds it");
     expect(is(keys({"list"}), 0, "\"credential_present\""), "program: the list asks the store");
+    expect(is(keys({"add", "k3", "--key-from", "stdin"}, "sk-ant-live-" + randomHex(40)), 5, "cred.test_keys_only") && !studio.has("k3"),
+           "program: a key without the mark of a made-up key is refused");
     lose();
     expect(is(keys(add, second), 7, "keyring.label_stored") && studio.holdsSecret("k1", first), "program: another key does not replace it");
     expect(is(keys(add, first), 0, "was already stored under"), "program: the same key is accepted");

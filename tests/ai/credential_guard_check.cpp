@@ -59,6 +59,12 @@ public:
         const auto it = items.find(label);
         return it != items.end() && it->second == secret;
     }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        ++calls;
+        const auto it = items.find(label);
+        if (it == items.end()) return std::nullopt;
+        return keyHasMark(it->second, mark);
+    }
 };
 
 void ruleCase() {
@@ -85,6 +91,7 @@ void keyRingCase() {
     EXPECT(!ring->has("main"));
     EXPECT(!ring->holdsSecret("main", kKey));
     EXPECT(ring->stored("main").ok() && !ring->stored("main").value());  // MG-4683: as for a read, nothing stored
+    EXPECT(!ring->holdsMarked("main", makeKeyMark(kKey)).has_value());
     EXPECT(ring->stored("").error().code == validateKeyLabel("").error().code);
     const auto put = ring->put("main", kKey);
     EXPECT(!put.ok() && put.error().code == "cred.live_refused" && put.error().message.find(kKey) == std::string::npos);
@@ -104,6 +111,11 @@ void keyRingCase() {
     // MG-4683: "is anything stored" is the store's own answer: a damaged value counts, and a store that can't say is an error.
     test->damaged.insert("bad");
     EXPECT(!testRing->has("bad") && testRing->stored("bad").ok() && testRing->stored("bad").value());
+    // MG-4683: the comparison with an entry's check value reaches the store too; without it a removal could not compare.
+    test->items["marked"] = kKey;
+    EXPECT(testRing->holdsMarked("marked", makeKeyMark(kKey)) == std::optional<bool>(true));
+    EXPECT(testRing->holdsMarked("marked", makeKeyMark(kKey + "x")) == std::optional<bool>(false));
+    EXPECT(!testRing->holdsMarked("nothing", makeKeyMark(kKey)).has_value());
     test->cannotSay = true;
     EXPECT(!testRing->stored("bad").ok() && testRing->stored("bad").error().code == "cred.read_failed");
 
