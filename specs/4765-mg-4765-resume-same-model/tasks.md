@@ -94,6 +94,9 @@
 - [ ] T040 [US5] List such a request at Resume only, let the person's decision reopen its loop, and stop the run at the role, in src/workspace/durable_tool_loop.cpp, src/orchestration/durable_role_loops.cpp and src/orchestration/coordinator.cpp (FR-007)
 - [ ] T041 [US5] The lines and questions of contracts/resume-question.md that name the role, the calls that are left and a request without an answer, in src/gui/composer_session.cpp (FR-007, FR-018)
 - [ ] T042 [P] docs/guides/ai-composer.md: a resumed run uses stored answers with no calls left, and stops by name at a role that needs another request
+- [ ] T043 [US5] Checks with several roles and a limit of four (three answered and changed: one more request; one lost and three answered: none), and `fewerCallsThanRolesIsSaid`, in tests/core_standalone/role_loop_resume_check.cpp and tests/gui/test_mg4765_resume_model.cpp; then count the run's limit from the records before each new request, in src/orchestration/durable_role_loops.cpp, src/orchestration/coordinator.cpp and src/orchestration/roles/role.cpp (FR-016)
+- [ ] T044 [US5] "Answer lost" without Retry when the run has no calls left, and the lines for two Retries and for too many changes, with `lostAnswerWithoutCallsHasNoRetry`, in src/gui/composer_session.cpp and tests/gui/test_mg4765_resume_model.cpp (FR-017)
+- [ ] T045 [US4] Recognise a later request of a role whose own name holds "-g" (genre_specialist), with its check, in src/orchestration/durable_role_loops.cpp and tests/core_standalone/role_loop_resume_check.cpp (FR-016)
 
 ## Phase 9: The author of a change, and the guide
 
@@ -105,7 +108,7 @@
 
 ## Dependencies
 
-- Phase 8c after T025 and T033: T035, T037 and T039 can be written beside the code; T036 before T038, T038 and T040 before T041.
+- Phase 8c after T025 and T033: T035, T037 and T039 can be written beside the code; T036 before T038, T038 and T040 before T041; T043 to T045 after T041.
 
 - Phases 7 and 8 need US1 (T005) and US3 (T012). T019 before T020; T031 to T034 after T025; T023 before T024, T024 before T025. T026 and T027 need T024 only for their
   test's resumed run. T018 and T022 can be written beside the window tests.
