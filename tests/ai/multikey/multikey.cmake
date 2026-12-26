@@ -30,7 +30,7 @@ foreach(_part store remove race)
 endforeach()
 
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
-# Windows credential store and the SQLite workspace).
+# credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)
     mg_test_program(mg_qt_tests r6_multikey_redaction_check "${_mg871_dir}/multikey_redaction_check.cpp")
     target_link_libraries(r6_multikey_redaction_check PRIVATE mg_core mg_qtsupport mg_workspace_qt Qt6::Core Qt6::Sql)
@@ -39,11 +39,4 @@ if(MIDIGENESIS_BUILD_QT)
              "${CMAKE_CURRENT_BINARY_DIR}/r6_multikey/redaction")
     set_tests_properties(governance.r6_multikey_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_multikey_redaction_check: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # Both use the Windows credential store (each under its own UUID prefix) and failed once when run beside each other
-    # under a full parallel run (test_credentials_multikey is registered by tests/qt/CMakeLists.txt). MG-1198: the store is
-    # the shared resource, so the two hold RESOURCE_LOCK windows-credential-store (one at a time with respect to each
-    # other) instead of RUN_SERIAL, and the rest of the suite runs beside them. test_credentials (tests/qt) writes the
-    # same store and failed beside them in gate 2 of 2026-12-23, so it holds the same lock.
-    set_tests_properties(governance.r6_multikey_redaction test_credentials_multikey test_credentials PROPERTIES
-                         RESOURCE_LOCK windows-credential-store)
 endif()

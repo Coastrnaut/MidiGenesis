@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -17,6 +18,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/qt/credentials.h"
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -40,6 +42,8 @@ struct TransportSpyCounts {
 };
 TransportSpyCounts transportSpy();
 namespace testing {
+// MG-4831: the key store of practice runs (--mock yes), in memory and shared by all of them in this program.
+std::shared_ptr<mg::qt::CredentialStore> practiceCredentialStore();
 // Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
 void plantDryRunSend(bool on);
 // MG-1079: the campaign end of the deadline check (nullopt = the key ring's hard stop on the key-ring route, none otherwise).

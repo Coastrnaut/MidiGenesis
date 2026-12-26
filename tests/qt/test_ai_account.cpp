@@ -1,11 +1,12 @@
-// MG-591 key and account management service. The removal test uses the REAL Windows Credential Manager with a unique
-// fake target (MidiGenesis/test/mg591-<uuid>) and a fake key, and proves the entry is gone afterwards; other slots use
-// an in-memory store. No network: key testing goes through an injected tester.
+// MG-591 key and account management service. The removal test uses the Windows store over a stand-in for
+// the Windows calls (MG-4831) with a fake key, and proves the entry is gone afterwards; other slots use an in-memory
+// store. No network: key testing goes through an injected tester.
 #include "mg_test_main.h"
 #include <QUuid>
 #include <QtTest>
 #include <map>
 
+#include "../support/mg4741_counting_stores.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/ai_account.h"
 #include "midigenesis/qt/credentials.h"
@@ -39,43 +40,29 @@ public:
 class TestAiAccount : public QObject {
     Q_OBJECT
 private slots:
-    void cleanupTestCase();
     void removalDeletesTheCredentialManagerEntry();
     void replaceValidatesAndNeverEchoes();
     void testKeyUsesTesterAndRedacts();
     void removeKeyReportsLeftovers();
     void localConnectionUpdateAndRemove();
     void privacyInputFollowsSettings();
-
-private:
-    QStringList targets_;
 };
 
-void TestAiAccount::cleanupTestCase() {
-    WindowsCredentialStore store;
-    for (const auto& t : targets_) (void)store.remove(t);
-    for (const auto& t : targets_) QVERIFY(!store.read(t).has_value());
-}
-
 void TestAiAccount::removalDeletesTheCredentialManagerEntry() {
-#if !defined(_WIN32)
-    QSKIP("Windows Credential Manager only: off Windows no test writes to a real Keychain or Secret Service; the other "
-          "slots cover the service with an in-memory store");
-#endif
-    auto store = std::make_shared<WindowsCredentialStore>();
+    const auto api = std::make_shared<mgtest::CountingWindowsApi>();
+    auto store = std::make_shared<WindowsCredentialStore>(api);
     const QString target = fakeTarget();
-    targets_ << target;
     AiAccountService svc(store, target);
     QCOMPARE(svc.keyState(), KeyState::None);
     const QString key = fakeKey();
     QVERIFY(svc.replaceKey(key).ok());
-    QCOMPARE(store->read(target).value_or(QString()), key);  // really in the Credential Manager
+    QCOMPARE(store->read(target).value_or(QString()), key);  // really in the store
     QCOMPARE(svc.keyState(), KeyState::Stored);
     auto removed = svc.removeKey();
     QVERIFY(removed.ok());
     QVERIFY(removed.value());
-    QVERIFY(!store->read(target).has_value());   // the entry is gone (CredReadW finds nothing)
-    QVERIFY(!WindowsCredentialStore().read(target).has_value());  // a fresh store instance agrees
+    QVERIFY(!store->read(target).has_value());   // the entry is gone from the store
+    QVERIFY(api->items.empty());
     QCOMPARE(svc.keyState(), KeyState::None);
     auto again = svc.removeKey();
     QVERIFY(again.ok());
