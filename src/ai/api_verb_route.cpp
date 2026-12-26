@@ -558,7 +558,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             if (!states) {
                 c.group = OpenCallGroup::RecordUnreadable;  // ruling 329: nothing about its money can be known
             } else if (auto s = states->find(j["reservation"].asString());  // MG-4833: a new record gives the old reservation names again
-                       s != states->end() && (s->second.request.empty() || s->second.request == c.id)) {
+                       s != states->end() && (s->second.request.rfind("api-call-", 0) != 0 || s->second.request == c.id)) {
                 switch (s->second.state) {
                     case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
                     case JournalRequestState::Charged: c.group = OpenCallGroup::Booked; break;
