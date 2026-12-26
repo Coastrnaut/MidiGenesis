@@ -113,12 +113,14 @@ std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
 // MG-4716: the open calls of one song's project, as read at reopen.
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
-    int unreadableLines = 0;      // lines of calls.jsonl that could not be parsed: skipped, never repaired
+    std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
 };
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-4776: names the damaged lines (the first five by number), how many requests may be missing, and what to check. Empty for none.
+std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
 std::string reopenNoticeText(const OpenCallsRead& read);
@@ -155,7 +157,8 @@ public:
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
     // route.api.resend_no_key (no key given, a different key, or an old open line without one), route.api.resend_used (a
-    // resend of that call was already recorded). It passes the same checks, consent and reservation as send(), appends a
+    // resend of that call was already recorded), route.api.resend_record_damaged (MG-4776: a damaged line could be about this
+    // call, or the record can't be read). It passes the same checks, consent and reservation as send(), appends a
     // durable `resend` line before its own open line (which names `resend_of`) and is a new call. Every refusal sends nothing.
     SendOutcome resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                        const std::string& text, const SongContent& content);
