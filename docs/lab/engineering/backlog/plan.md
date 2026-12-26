@@ -15787,3 +15787,87 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5086 — Role differences
 
 **Dependency:** none. **Spec slug:** mg-5086-role-differences-split. **Scope:** Role differences, split from MG-3319 (research ZCC). **Acceptance:** AC-1: as research group ZCC states.
+
+#### MG-5087 — audio.clipping_ratio measures what it says
+
+**Dependency:** none. **Spec slug:** mg-5087-clipping-ratio-measures. **Scope:** audio.clipping_ratio doesn't measure what it says (research ZGG). **Acceptance:** AC-1: as research group ZGG states.
+
+#### MG-5088 — Note corrections with the viewed bars
+
+**Dependency:** none. **Spec slug:** mg-5088-note-corrections-viewed-bars. **Scope:** Note corrections with the viewed bars, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5089 — The first stage that differs
+
+**Dependency:** none. **Spec slug:** mg-5089-first-differing-stage. **Scope:** The first stage that differs, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5090 — Measurements tied to a song version
+
+**Dependency:** none. **Spec slug:** mg-5090-measurements-song-version. **Scope:** Measurements tied to a song version, split from MG-3318 (research ZDD). **Acceptance:** AC-1: as research group ZDD states.
+
+#### MG-5091 — A wholly damaged settings file doesn't end in automatic limits without a question
+
+**Dependency:** none. **Spec slug:** mg-5091-damaged-settings-asks. **Scope:** A wholly damaged settings file ends in automatic limits without a question (research recheck of MG-4874). **Acceptance:** AC-1: a planted wholly damaged settings file leads to a question, not to automatic limits.
+
+#### MG-5092 — Restoring a version of another branch keeps a model's notes marked as the model's
+
+**Dependency:** none. **Spec slug:** mg-5092-restore-keeps-model-authorship. **Scope:** Restoring a version of another branch shows a model's notes as the person's (revision_restore.cpp:28-34; research recheck of MG-4593). **Acceptance:** AC-1: after a planted restore a model's notes are still shown as the model's.
+
+#### MG-5093 — The experiment cell provider doesn't stop after 120 s without output
+
+**Dependency:** none. **Spec slug:** mg-5093-cell-provider-wall-limit. **Scope:** The experiment cell provider still stops after 120 s without output. **Acceptance:** AC-1: new plans take the wall limit | AC-2: registered runs keep theirs.
+
+#### MG-5094 — Delete all transcripts names files, dates, folder and that it can't be undone
+
+**Dependency:** none. **Spec slug:** mg-5094-delete-transcripts-names. **Scope:** "Delete all transcripts" doesn't name the files, dates and folder or that they can't be brought back (FR-008 of MG-4965; wording on feat/mg-4965-wording). Waits for the owner. **Acceptance:** AC-1: the question names the files, dates, folder and that it can't be brought back, in the owner's words.
+
+#### MG-5095 — The simple start page names the AI after a song is created
+
+**Dependency:** none. **Spec slug:** mg-5095-start-page-names-ai. **Scope:** The simple start page names no AI after a song is created. **Acceptance:** AC-1: after a planted creation the start page names the AI used.
+
+#### MG-5096 — A song and its folder can be renamed
+
+**Dependency:** none. **Spec slug:** mg-5096-song-and-folder-rename. **Scope:** A song and its folder can't be renamed. **Acceptance:** AC-1: a person renames a song and its folder; records, consents and links stay.
+
+#### MG-5097 — Retry after an overload
+
+**Dependency:** none. **Spec slug:** mg-5097-retry-after-overload. **Scope:** Retry after an overload (AC-4 of MG-1318). **Acceptance:** AC-1: as MG-1318's AC-4 states.
+
+#### MG-5098 — Lock checks don't advise "Unlock it" when the locks can't be read
+
+**Dependency:** none. **Spec slug:** mg-5098-unreadable-locks-no-unlock-advice. **Scope:** ws::lockInTheWayOfSend and MG-4883's caller advise "Unlock it" when the locks can't be read. **Acceptance:** AC-1: with planted unreadable locks the message says they can't be read and doesn't advise unlocking.
+
+#### MG-5099 — studio role run keeps the tool list and sends tool_choice none
+
+**Dependency:** none. **Spec slug:** mg-5099-role-run-tool-choice-none. **Scope:** studio role run doesn't keep the tool list with tool_choice none (ruling 375); study routes unchanged. **Acceptance:** AC-1: a last turn keeps the tool list and sends tool_choice none, and its tokens are counted | AC-2: study routes are unchanged.
+
+#### MG-5100 — Enter in another field of the AI settings page never presses Replace key
+
+**Dependency:** none. **Spec slug:** mg-5100-settings-enter-no-replace-key. **Scope:** Enter in another field of the AI settings page may press "Replace key" (to be shown first). **Acceptance:** AC-1: a test shows the fault first | AC-2: Enter in another field never presses Replace key.
+
+#### MG-5101 — proposals accept inside studio run --atomic doesn't write to main before the script ended well
+
+**Dependency:** none. **Spec slug:** mg-5101-atomic-accept-waits. **Scope:** proposals accept inside studio run --atomic writes to main before the script has ended well. **Acceptance:** AC-1: with a planted failing script nothing is written to main.
+
+#### MG-5102 — An interrupted paid run without open proposals isn't replaced silently by the next Start
+
+**Dependency:** none. **Spec slug:** mg-5102-interrupted-run-not-replaced. **Scope:** An interrupted paid run without open proposals is replaced silently by the next Start. **Acceptance:** AC-1: the next Start asks first | AC-2: Resume still offers its paid answers.
+
+#### MG-5103 — A section moved and renamed at once is still recognised
+
+**Dependency:** none. **Spec slug:** mg-5103-moved-renamed-section. **Scope:** A section that was moved and renamed at once is not recognised (a gap of MG-4967). **Acceptance:** AC-1: a planted moved and renamed section is recognised.
+
+#### MG-5104 — Enter in a field of the AI action window never starts the paid request
+
+**Dependency:** none. **Spec slug:** mg-5104-ai-action-enter-never-sends. **Scope:** Enter in a field of the AI action window can start the paid request (judge of MG-4079). **Acceptance:** AC-1: Enter in any field never starts the request.
+
+#### MG-5105 — Exports and imports keep the instruments of a set-up track
+
+**Dependency:** none. **Spec slug:** mg-5105-setup-track-instruments-kept. **Scope:** lanes export and album with --keep-sounds, seam-preview, mgl decompile, chart-import and the export for assistants drop the instruments of a set-up track (left out of MG-4868). **Acceptance:** AC-1: each route keeps the planted instruments of a set-up track, or names them.
+
+#### MG-5106 — Limits typed in Run policy but not applied aren't dropped without a question on close
+
+**Dependency:** none. **Spec slug:** mg-5106-unapplied-limits-asked. **Scope:** Limits typed in Run policy but not applied are dropped without a question when the studio closes. **Acceptance:** AC-1: closing with planted unapplied limits asks first.
+
+#### MG-5107 — Parallels between parts are treated in merges and AI proposals like other parallels
+
+**Dependency:** none. **Spec slug:** mg-5107-cross-part-parallels-merges. **Scope:** Parallels between parts (MG-5031) are not treated in merges and AI proposals like every other parallel. Waits for the owner; until then MG-5031 reports only. **Acceptance:** AC-1: a planted parallel between parts is treated in merges and AI proposals like any other parallel.
