@@ -15,8 +15,10 @@
 
 ## Phase 3: US3 - Remove key (P1)
 
-- [ ] T004 [US3] Red test `qt.remove_key_reason` in tests/qt with a fake credential store whose read and delete fail: the message names the reason; planted: "No key was stored"
-- [ ] T005 [US3] src/qt/ai_account.cpp:54-61 keep the read error; :68 return the delete result through `tokenDeleted` and an error; src/gui/ai_settings_page.cpp:307-318 shows it
+- [ ] T004 [US3] Red tests in tests/gui/test_mg4362_panel_key_removal.cpp with a made-up key store: `failedDeleteSaysWhy`, `unreadableStoreSaysWhy`, `claimedDeleteIsNotBelieved`, `aDeletedKeyAsBefore`, `enterAndEscapeDeleteNothing`; planted: the swallowed error, the claimed delete
+- [ ] T005 [US3] src/gui/panels.cpp `ModelManager::removeApiKey` shows the sentence of contracts/messages.md; register `backlog.mg_4362.*` in tests/qt/CMakeLists.txt
+
+(The AI settings page and the local connection are MG-4823 and MG-4824.)
 
 ## Phase 4: US5 - durable 'send' line (P1, SPENDING)
 

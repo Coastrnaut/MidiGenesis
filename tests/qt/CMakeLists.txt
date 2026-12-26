@@ -2014,6 +2014,20 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4965_transcripts_ask_first)
         set_tests_properties(test_mg4965_transcripts_ask_first PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     endif()
+    # MG-4362: "Remove key" in the Models panel names the reason when the key could not be deleted
+    # (tests/gui/test_mg4362_panel_key_removal.cpp, offscreen, invented keys in a store of the test).
+    foreach(_pk "failed_delete_says_why;failedDeleteSaysWhy" "unreadable_store_says_why;unreadableStoreSaysWhy"
+                "claimed_delete_is_not_believed;claimedDeleteIsNotBelieved" "deleted_key_as_before;aDeletedKeyAsBefore"
+                "enter_and_escape_delete_nothing;enterAndEscapeDeleteNothing")
+        list(GET _pk 0 _pk_name)
+        list(GET _pk 1 _pk_slot)
+        add_test(NAME backlog.mg_4362.${_pk_name} COMMAND mg_studio_tests test_mg4362_panel_key_removal ${_pk_slot})
+        set_tests_properties(backlog.mg_4362.${_pk_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4362_panel_key_removal)
+        set_tests_properties(test_mg4362_panel_key_removal PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
+    endif()
     # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
     # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "session_count_goes_on_in_song;sessionCountGoesOnInSong"
