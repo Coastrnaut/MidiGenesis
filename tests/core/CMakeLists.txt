@@ -3232,6 +3232,19 @@ foreach(_mg4575 control_place bend_falls_back mute_more_lanes)
     add_test(NAME core.mg4575.${_mg4575} COMMAND mg_core_tests mg4575_chart_places_check ${_mg4575})
     set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_chart_places_check ${_mg4575}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-4024: every warning of a plan check gives bar, tick and source line, or says why there is none.
+mg_test_program(mg_core_tests mg4024_warning_place_check core_standalone/mg4024_warning_place_check.cpp)
+target_link_libraries(mg4024_warning_place_check PRIVATE mg_core)
+mg_apply_flags(mg4024_warning_place_check)
+set(_mg4024_codes mgl.validate.warning_bar_tick_line)
+set(_mg4024_named core.mg4024.named_bar_is_the_place)
+set(_mg4024_reasons core.mg4024.reason_when_no_place)
+set(_mg4024_texts core.mg4024.texts_unchanged)
+foreach(_mg4024 codes named reasons texts)
+    add_test(NAME ${_mg4024_${_mg4024}} COMMAND mg_core_tests mg4024_warning_place_check ${_mg4024})
+    set_tests_properties(${_mg4024_${_mg4024}} PROPERTIES PASS_REGULAR_EXPRESSION "mg4024_warning_place_check ${_mg4024}: OK" TIMEOUT 300)
+endforeach()
 # MG-4195 core.mg4195.muted_part: export and midi-export name each muted part and whether it is in the MIDI files
 # (specs/4195-mg-4195-muted-part-named-on-export).
 mg_test_program(mg_core_tests mg4195_muted_part_check core_standalone/mg4195_muted_part_check.cpp)
