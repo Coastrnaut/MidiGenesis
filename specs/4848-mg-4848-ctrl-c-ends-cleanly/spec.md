@@ -104,6 +104,7 @@ A person starts a run and reads how to stop it.
 - Ctrl+C while the usage is read or Claude Code is asked for its version: that question is finished, and no song starts after it.
 - Ctrl+C after the last song: every song is done, so the run ends as it would have. A press while the last song is under way ends a stopped run.
 - A key that is held down: one press.
+- Nobody reads the output any more, as in `| tee log`, where the key ends `tee` too: the song under way is still finished and stored.
 - SIGTERM, the closing of the terminal, a logoff or a shutdown: like closing the window. When two of them come together, the second changes nothing.
 - A third press, or a run that hasn't ended 8 seconds after the second: the command ends at once, with Claude Code and all it started. The
   attempt stays on record as it was before the send, and the next look calls it uncertain.
@@ -125,7 +126,8 @@ A person starts a run and reads how to stop it.
   second Ctrl+C ends at once.
 - **FR-004**: A second Ctrl+C, Ctrl+Break or closing the console MUST end the run and every program it started, and all that those
   started, also when Claude Code is only being asked for its version, its options or its usage. The same holds when the command ends at
-  once, at a third press or 8 seconds after the second.
+  once, at a third press or 8 seconds after the second. At the second press the command MUST say that it ends now and what
+  becomes of a song under way.
 - **FR-005**: A song that is ended so MUST be recorded as uncertain with the note that it may have been charged. What decides is whether its
   whole answer came, not how Claude Code ended. If its request never left, the
   record MUST say that nothing was sent. A whole answer that had arrived MUST be kept as the result.
@@ -157,6 +159,7 @@ A person starts a run and reads how to stop it.
 - **SC-002**: After two: 1 song sent and uncertain; after starting again song 1 is sent 0 more times.
 - **SC-003**: After two, no program started by the run is alive 10 seconds later.
 - **SC-004**: A waiting run ends within 5 seconds after one Ctrl+C, with 0 songs sent.
+- **SC-006**: With a cap that has room for one song, an ended song leaves room for 0 more.
 - **SC-005**: The tests fail when each of these is put back, one at a time: no handling of the key, Claude Code reached by the key, an ended
   song recorded as failed, a wait that doesn't look at the stop, a second press that isn't seen, a start that says nothing, an answer
   without a result line taken for a failure, a question that ends without the programs it started, a held key counted as two presses, a second

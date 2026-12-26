@@ -18,8 +18,6 @@
 Standard output doesn't change. A command that the key stopped ends with 5: also when the last or only song was ended, a rerun, an interleave,
 and when the end came before the first song. A program that is ended at the third press or at the time limit ends with 5, too.
 
-## In the program
-
 ## What counts as a press
 
 | What comes | Counts as |
@@ -27,6 +25,8 @@ and when the end came before the first song. A program that is ended at the thir
 | Ctrl+C (SIGINT) | a press; within a second of the one before it, the same press (a key that is held down) |
 | Ctrl+Break | the second press |
 | the closing of the console, a logoff or a shutdown (Windows); SIGHUP or SIGTERM (Linux, macOS) | the second press; when the run is ending already, nothing |
+
+## In the program
 
 `platform::StopKey key(stop, first, second)` handles the key while it lives; one at a time. `StopKey::asked()` and `StopKey::endNow()` can be
 read from any thread and are false when no key is held.

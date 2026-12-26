@@ -826,11 +826,13 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
 }
 
 // MG-4848: the stop key. The handler does only what a signal handler may do.
-static const int kKeySignals[] = {SIGINT, SIGHUP, SIGTERM, SIGALRM};
+static const int kKeySignals[] = {SIGINT, SIGHUP, SIGTERM, SIGALRM, SIGPIPE};
 static struct sigaction oldKey[std::size(kKeySignals)];
 
 static void onKeySignal(int signal) {
     const int kept = errno;
+    // Of `... | tee log`, tee ends at the first Ctrl+C. The next line that this program prints must not end it.
+    if (signal == SIGPIPE) return;
     if (signal == SIGALRM) StopKey::timeIsUp();
     else StopKey::pressed(signal == SIGINT ? StopKey::Press::Key : StopKey::Press::Close);
     errno = kept;

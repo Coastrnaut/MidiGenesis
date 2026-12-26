@@ -68,9 +68,11 @@
 - [ ] T028 [US1] The last lines for a run and for a rerun in src/cli/factory_batch_cli.cpp (FR-010)
 - [ ] T029 [US2] Tests: held key, third press, time limit, two closings, help, usage, rerun and interleave in tests/cli/factory/test_factory_stop_key.cpp and tests/core_standalone/factory_ended_now_check.cpp
 
+- [ ] T030 [US2] Tests: the hard end of the real command, an output that nobody reads (with SIGPIPE in src/platform/platform_posix.cpp), and the booking of an ended song (FR-009, SC-006) in tests/cli/factory/test_factory_stop_key.cpp and tests/core_standalone/factory_ended_now_check.cpp
+
 ## Dependencies & Execution Order
 
-Phase 2 before all stories. US1 before US2 (the second press needs the first). US3 needs T006. T021 and T023 need a build. T024 to T029 before T021.
+Phase 2 before all stories. US1 before US2 (the second press needs the first). US3 needs T006. T021 and T023 need a build. T024 to T030 before T021.
 
 **Parallel**: T003, T004 and T005; T012 beside T011; T016 beside T015.
 

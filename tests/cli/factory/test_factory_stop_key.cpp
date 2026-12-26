@@ -303,6 +303,40 @@ MG_TEST_MAIN_ARGS(factory_stop_key, int argc, char** argv) {
         check(b.command(il).startsWith("0\n") && b.sends() == 2, "interleave: the same command sends the other song once");
     }
 
+    {  // the hard end of the real command: the attempt stays on record, and the next start doesn't send it again
+        Batch b(tmp.path(), "hard", 2);
+        b.plan();
+        QProcess p;
+        b.start(p, b.runArgs());
+        check(b.working(), "hard: song 1 is under way");
+        press(p, Key::CtrlC);
+        QThread::msleep(kApart);
+#ifdef _WIN32
+        press(p, Key::End, 2);
+#else
+        press(p, Key::End);
+        press(p, Key::CtrlC);
+#endif
+        check(finish(p, 5000) == 5 && b.sends() == 1, "hard: ended, one song sent");
+        const QString status = b.command({"factory", "status", "--run", b.run});
+        check(status.contains("may have been charged"), "hard: the status names the charge: " + status.toStdString());
+        write(b.go, "x");
+        const QString again = b.command(b.runArgs());
+        check(again.contains("(sends 1)") && b.sends() == 2 && b.record(2).value("state").toString() == "replied" &&
+                  !QFile::exists(b.run + "/cells/001/attempt-2"), "hard: the next start sends song 2 only: " + again.toStdString());
+    }
+    {  // nobody reads the output any more (`| tee log`: tee got the key, too): the song under way is still finished and stored
+        Batch b(tmp.path(), "unread", 2);
+        b.plan();
+        QProcess p;
+        b.start(p, b.runArgs());
+        check(b.working(), "unread: song 1 is under way");
+        p.closeReadChannel(QProcess::StandardOutput);
+        p.closeReadChannel(QProcess::StandardError);
+        press(p, Key::CtrlC);
+        write(b.go, "x");
+        check(finish(p, 60000) == 5 && b.sends() == 1 && b.record(1).value("state").toString() == "replied", "unread: song 1 is stored");
+    }
     for (const bool usage : {false, true}) {  // two presses while Claude Code is asked for its help or usage: it ends with all it started
         const std::string name = usage ? "usage: " : "help: ";
         Batch b(tmp.path(), usage ? "usage" : "help", 1);

@@ -77,12 +77,13 @@ struct Rig {
     Arm arm;
     std::vector<Cell> cells{Cell{1, "Song 1", "a funk song", 1}, Cell{2, "Song 2", "another funk song", 2}};
     Planted planted;
-    explicit Rig(const fs::path& root, std::size_t songs = 2) : run(root / "run") {
+    explicit Rig(const fs::path& root, std::size_t songs = 2, const Json& caps = Json()) : run(root / "run") {
         cells.resize(songs);
         writeFile(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"x"}})");
         arm = parseArm(Json(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}}), root).value();
         RunOptions plan;
         plan.dryRun = true;
+        plan.caps = caps;
         const std::string sha = go(plan).value().planSha256;
         check(writeConsent(run, sha, static_cast<std::int64_t>(std::time(nullptr)), kProgram).ok(), "consent recorded");
     }
@@ -124,6 +125,15 @@ MG_TEST_MAIN(factory_ended_now_check) {
         r.planted.control = std::make_shared<RunControl>();
         const auto again = r.go({});
         check(again.ok() && again.value().sends == 1 && r.planted.sent == 2, "ended: the next start sends song 2 only");
+    }
+    {  // the money booked for the ended song stays booked: a cap that has room for one song has none left
+        Rig r(root / "booked", 2, usdCaps("1", "0.6").value());
+        r.planted.endedNow = true;
+        check(stopAsked(r.go({})) && r.planted.sent == 1, "booked: ended");
+        r.planted.endedNow = false;
+        r.planted.control = std::make_shared<RunControl>();
+        const auto again = r.go({});
+        check(again.ok() && again.value().code == "factory.cap_usd" && r.planted.sent == 1, "booked: the ended song counts against the cap");
     }
     {  // the only song: still a stop
         Rig r(root / "only", 1);
