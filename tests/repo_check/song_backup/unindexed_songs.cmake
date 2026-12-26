@@ -41,6 +41,9 @@ endfunction()
 git(-C "${WORK}/repo" init -q -b main)
 file(WRITE "${WORK}/repo/.gitignore" "out/\nbuild/\n*.log\n")
 file(WRITE "${WORK}/repo/songs/tracked.mid" "MThd-tracked")
+# As in the real repository: a committed test fixture that is named like a song index and isn't one. It is in the worktree of
+# every case, so each "removed" below also says that such a file doesn't hold a fresh worktree back.
+file(WRITE "${WORK}/repo/tests/pair/songs/index.csv" "file,kind,experiment\nA/u1_s7.mid,midi,E90\n")
 file(WRITE "${WORK}/repo/fix/${SEALED}-a/x.txt" "tracked and closed\n")
 file(WRITE "${WORK}/repo/fix/${SEALED}.mid" "MThd-closed-name")
 git(-C "${WORK}/repo" add -A)
@@ -171,6 +174,19 @@ file(WRITE "${wt}/tests/e/songs/index.csv" "path,sha256,bytes\nsongs/b.mid,${h},
 git(-C "${wt}" add tests)
 git(-C "${wt}" commit -q -m index)
 finish(0 "song backup guard: OK 0 songs in 0 indexes")
+
+new_case(index-in-git-changed)
+file(APPEND "${wt}/tests/pair/songs/index.csv" "B/u1_s7.mid,midi,E90\n")
+finish(2 "REFUSED malformed_index tests/pair/songs/index.csv")
+
+new_case(index-in-git-changed-hidden)
+git(-C "${wt}" update-index --assume-unchanged tests/pair/songs/index.csv)
+file(APPEND "${wt}/tests/pair/songs/index.csv" "B/u1_s7.mid,midi,E90\n")
+finish(2 "REFUSED malformed_index tests/pair/songs/index.csv")
+
+new_case(same-index-not-in-git)  # the same bytes at a place that Git doesn't know
+file(COPY "${wt}/tests/pair/songs/index.csv" DESTINATION "${wt}/out/pair/songs")
+finish(2 "REFUSED malformed_index out/pair/songs/index.csv")
 
 new_case(tracked-changed)
 file(WRITE "${wt}/songs/tracked.mid" "MThd-changed")

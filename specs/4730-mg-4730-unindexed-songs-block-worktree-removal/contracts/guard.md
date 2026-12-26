@@ -51,7 +51,8 @@ mg_repo_check song-backup-guard --worktree DIR (--backup DIR | --no-backup) [--t
 | song file with a closed name, not in Git | any | 2 | unchanged |
 | junction, or an entry of unknown kind | any | 2 | unchanged; the target as well |
 | something unreadable | any | 2 | unchanged |
-| index in Git | any | its rows aren't asked for | as for the rest |
+| index in Git, unchanged, also a file that is only named like one | any | its rows aren't asked for | as for the rest |
+| such a file, changed or not in Git | any | 2, `REFUSED malformed_index <path>` | unchanged |
 
 This table replaces the row "no index" of MG-1836's contract; all its other rows stay.
 

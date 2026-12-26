@@ -97,7 +97,8 @@ if(rc EQUAL 0 AND NOT top STREQUAL "")
     endif()
 endif()
 
-set(args song-backup-guard --worktree "${WORKTREE}" --closed-out "${tmp}/closed.txt")
+get_filename_component(root "${CMAKE_CURRENT_LIST_DIR}" DIRECTORY)  # the check needs one; it may be called from any folder
+set(args song-backup-guard --root "${root}" --worktree "${WORKTREE}" --closed-out "${tmp}/closed.txt")
 if(NOT DEFINED BACKUP OR BACKUP STREQUAL "")
     list(APPEND args --no-backup)
 else()
