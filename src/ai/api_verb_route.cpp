@@ -17,6 +17,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
