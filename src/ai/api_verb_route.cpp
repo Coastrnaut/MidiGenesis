@@ -197,6 +197,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     if (!in) return out.folderUnreadable = true, out;
     std::map<std::int64_t, Json> open;
     std::map<std::string, std::int64_t> resentAt;  // original call id -> the first resend line's time
+    std::set<std::string> reopened;                // ids named by `resend_of` on a new call's open line (G-code 2d)
     std::string line;
     while (std::getline(in, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -208,7 +209,10 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         }
         const Json& r = j.value();
         if (r["schema"].asString() != kCallSchema) continue;
-        if (r["event"].asString() == "open") open[r["call"].asInt()] = r;
+        if (r["event"].asString() == "open") {
+            open[r["call"].asInt()] = r;
+            if (r["resend_of"].isString()) reopened.insert(r["resend_of"].asString());
+        }
         else if (r["event"].asString() == "close") open.erase(r["call"].asInt());
         else if (r["event"].asString() == "resend") resentAt.emplace(r["resend_of"].asString(), r["at"].asInt());
     }
@@ -235,11 +239,13 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     };
     for (const auto& [n, j] : open) {
         OpenCall c = openCallOf(j);
-        if (auto r = resentAt.find(c.id); r != resentAt.end()) c.resentAt = r->second;
+        // Ruling 329: "sent again by you" only when the new call's open line exists (a resend line alone sent nothing).
+        if (auto r = resentAt.find(c.id); r != resentAt.end() && reopened.count(c.id) == 1) c.resentAt = r->second;
         if (const auto path = journalPathFor(folder, j)) {
             const auto& states = statesOf(*path);
+            c.group = OpenCallGroup::NotInRecord;  // ruling 329: in no journal, so not counted; possibly charged
             if (!states) {
-                out.folderUnreadable = true;  // the call stays held (the safe side)
+                c.group = OpenCallGroup::RecordUnreadable;  // ruling 329: nothing about its money can be known
             } else if (auto s = states->find(j["reservation"].asString()); s != states->end()) {
                 switch (s->second) {
                     case JournalRequestState::Uncertain: c.group = OpenCallGroup::NoKnownOutcome; break;
@@ -257,14 +263,15 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     return out;
 }
 
-std::string reopenNoticeText(const OpenCallsRead& read, bool /*songOpenElsewhere*/) {
+std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere) {
     if (read.calls.empty() && read.unreadableLines == 0 && !read.folderUnreadable) return {};
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
-    std::string text = "Claude API requests with no known outcome";
+    std::string text = "Claude API requests whose record wasn't closed";  // ruling 329: one title for every notice
     constexpr std::size_t kListed = 20;
     std::size_t listed = 0;
-    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
+    for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::NotInRecord, OpenCallGroup::RecordUnreadable,
+                                  OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
         std::vector<const OpenCall*> in;
         bool real = false;
         for (const OpenCall& c : read.calls)
@@ -272,10 +279,21 @@ std::string reopenNoticeText(const OpenCallsRead& read, bool /*songOpenElsewhere
         if (in.empty() || listed >= kListed) continue;
         std::stable_sort(in.begin(), in.end(), [](const OpenCall* a, const OpenCall* b) { return a->at != b->at ? a->at < b->at : a->call < b->call; });  // oldest first
         const std::string charged = real ? " They may have been charged." : "";
-        const std::string counts = " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
+        const std::string notAgain = " The studio did not send them again and will not send them again by itself.";
+        const std::string counts = " Their reserved amount still counts against your cost limit." + notAgain;
         const bool holds = g == OpenCallGroup::Held || g == OpenCallGroup::NoKnownOutcome;
         switch (g) {
-            case OpenCallGroup::Held: text += "\n\nThe studio closed while these requests for this song were being sent." + charged + counts; break;
+            case OpenCallGroup::Held:
+                // Ruling 329: when another window holds the song for writing, its requests may still be running there.
+                text += songOpenElsewhere ? "\n\nThese requests may still be running in another window." + charged +
+                                                " Their reserved amount still counts against your cost limit. This window did not send them again and will not send them again by itself."
+                                          : "\n\nThe studio closed while these requests for this song were being sent." + charged + counts;
+                break;
+            case OpenCallGroup::NotInRecord:
+                text += "\n\nThese requests are not in the spending record." + charged +
+                        " Their cost isn't in the spending record, so it isn't counted against your cost limit." + notAgain;
+                break;
+            case OpenCallGroup::RecordUnreadable: text += "\n\nThe spending record can't be read. No paid request is sent until it can." + charged + notAgain; break;
             case OpenCallGroup::NoKnownOutcome:
                 text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
                         " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
@@ -304,7 +322,8 @@ std::string reopenNoticeText(const OpenCallsRead& read, bool /*songOpenElsewhere
 
 std::size_t unknownOutcomeCount(const OpenCallsRead& read) {
     return static_cast<std::size_t>(std::count_if(read.calls.begin(), read.calls.end(), [](const OpenCall& c) {
-        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome;
+        return c.group == OpenCallGroup::Held || c.group == OpenCallGroup::NoKnownOutcome || c.group == OpenCallGroup::NotInRecord ||
+               c.group == OpenCallGroup::RecordUnreadable;
     }));
 }
 
@@ -533,7 +552,10 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     }
     std::int64_t spentElsewhere = 0;
     for (const auto& path : others) {
-        auto t = BudgetJournal::readTotalsNoWrite(path);
+        // Ruling 329 (G-code 3): a failed existence check is unreadable, never zero (the seam stands in for one on Windows).
+        auto t = o_.journalExistsErrorForTest && o_.journalExistsErrorForTest(path)
+                     ? Result<JournalReadOut>::fail("journal.unreadable", "the existence of '" + path.generic_string() + "' could not be checked")
+                     : BudgetJournal::readTotalsNoWrite(path);
         if (!t.ok() && t.error().code == "journal.not_found") continue;  // a journal not made yet counts as zero
         if (!t.ok())
             return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() + " cannot be read (" +
