@@ -579,6 +579,7 @@ private slots:
     void importedSongInTheAiPanel();
     void importedSongInTheComposerSession();
     void importedSongInAnAiAction();
+    void enterInAFieldOfAnAiAction();
     void claudeAfterLocalFailure();
     void apiConsent();
     void cliConsent();
@@ -693,6 +694,52 @@ void TestSafeQuestions::importedSongInAnAiAction() {
         (void)dlg.createCandidates();
         ONE_QUESTION(person, a);
         QVERIFY2((sends > 0) == (a == Answer::Yes), nameOf(a));
+    }
+}
+
+// Ruling 345: Enter in a field of Regenerate, Vary or Revise starts nothing; only the button does.
+void TestSafeQuestions::enterInAFieldOfAnAiAction() {
+    for (const auto action : {orch::ContextActionKind::Regenerate, orch::ContextActionKind::Vary, orch::ContextActionKind::Revise}) {
+        forget();
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto svc = ws::WorkspaceService::create(store, "enter in a field", ids).take();
+        auto bridge = ws::DocumentBridge::attach(svc).take();
+        QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());  // a song of the studio: no question about an import comes first
+        orch::EditorContext all;
+        all.fromBar = 1;
+        all.toBar = 4;
+        all.tracks = {svc.snapshot("main").value().envelope.score.tracks[0].id};
+        orch::ContextActionRequest req = orch::contextActionRequest(all, action, orch::ContextTargetKind::Section, 1);
+        req.route = orch::ContextRoute::Provider;
+        req.providerProfile = "pp_0011223344556677";
+        int sends = 0;
+        ContextProviderInfo info;
+        info.seam = [&sends](const orch::ContextProviderCall&) -> Result<orch::ContextProviderReply> {
+            ++sends;
+            return Error{"test.stand_in", "stand-in answers nothing (mock)"};
+        };
+        info.profile = QStringLiteral("pp_0011223344556677");
+        info.model = QStringLiteral("mock-model");
+        info.mock = true;
+        ContextActionDialog dlg(svc, "main", req, info);
+        dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
+        dlg.show();  // a dialog chooses its preset button when it is shown
+        QVERIFY(QTest::qWaitForWindowExposed(&dlg));
+        QVERIFY(dlg.createButton()->isEnabled());
+        for (const QPushButton* b : dlg.findChildren<QPushButton*>()) QVERIFY2(!b->isDefault(), qPrintable(b->text()));
+        int fields = 0;
+        for (auto* field : dlg.findChildren<QSpinBox*>()) {
+            if (!field->isVisible() || !field->isEnabled()) continue;
+            ++fields;
+            field->setFocus(Qt::TabFocusReason);
+            for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) QTest::keyClick(field, key);
+        }
+        QVERIFY(fields > 0);
+        QCOMPARE(sends, 0);
+        QVERIFY(dlg.isVisible());
+        dlg.createButton()->click();
+        QVERIFY(sends > 0);
     }
 }
 

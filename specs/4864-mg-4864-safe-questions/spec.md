@@ -63,6 +63,8 @@ A person who presses Enter or Escape at a question about a paid request, a conse
    may start; **When** Resume, **Then** the run goes on.
 10. **Given** a model found on this computer, **When** the person presses Enter, Escape or Cancel at the offer, **Then** neither the model
     nor a network mode is stored; **When** they choose the model, **Then** both are.
+11. **Given** Regenerate, Vary or Revise with a connected model, **When** the person presses Enter in a number field, **Then** 0 requests
+    go out; **When** they press "Create candidate", **Then** the request goes out.
 
 ---
 
@@ -124,7 +126,7 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-005**: The questions "Start a new composer session", "Restore version", "Promote candidate", "Replace the brief?" and
   "Delete composition" MUST preset No.
 - **FR-006**: The test `test_safe_questions` MUST open the real question of each scenario in User Stories 1 and 2 with no injected
-  answer, press Enter, Escape, the refusing answer and the accepting answer, and count requests at a stand-in that counts as paid.
+  answer, press Enter, Escape, the close button, the refusing answer and the accepting answer, and count requests at a stand-in that counts as paid.
 - **FR-007**: The same test MUST hold a list of every question box in the program: its file, its title, its harmless answer or the
   reason why Enter may act, and whether the test opens it. It MUST fail for a box that is missing from the list, for a list row
   without a box, and for a preset in the source that differs from the list.
@@ -136,6 +138,8 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 - **FR-011**: No test of this feature may reach a real provider, the real key store or the person's own folders.
 - **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
   offer MUST preset Cancel.
+- **FR-013**: No button that starts a request MUST be preset in the AI panel, the brief part, or Regenerate, Vary and Revise; Enter in a
+  field there MUST start nothing.
 
 ### Key Entities
 
@@ -166,8 +170,9 @@ A person who presses Enter or Escape at a question about a paid request, a conse
   window. A new window of that kind needs its own test; nothing reports it.
 - The Remove button of the keys window asks too, since it does the same as the key.
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
-- In Regenerate, Vary and Revise, Enter in a number field starts the request. The code says this is meant; it is a choice for the
-  owner and stays as it is.
+- In Regenerate, Vary and Revise, Enter in a field started the request before; ruling 345 ends that. The start button is used with the
+  mouse, its underlined letter or the space key.
+- Closing the studio while a batch of the factory's Ask window or Run page is made asks a question of its own: that is MG-4850.
 - Closing during a paid Claude Code send is MG-4936, the words about a stopped call are MG-4865; announcements and the meaning of Alt+R are MG-4866.
 - The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key"
   and "Key %1 was not removed." are defaults for the owner to see.

@@ -159,7 +159,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     auto* buttons = new QDialogButtonBox(this);
     refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
-    create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::AcceptRole);
+    create_ = buttons->addButton(tr("&Create candidate"), QDialogButtonBox::ActionRole);  // MG-4864: a button box presets its accept button
     create_->setObjectName(QStringLiteral("contextActionCreate"));
     create_->setAccessibleDescription(tr("Stores the request and candidates that wait for your approval; the song does not change"));
     approvals_ = buttons->addButton(tr("Open a&pprovals"), QDialogButtonBox::ActionRole);
@@ -168,8 +168,8 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     auto* close = buttons->addButton(QDialogButtonBox::Close);
     close->setObjectName(QStringLiteral("contextActionClose"));
     lay->addWidget(buttons);
-    // The button box must not accept the dialog on Create: creation is explicit and keeps the dialog open.
-    disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
+    // MG-4864, ruling 345: no button is preset, so Enter in a field starts no request. Creation keeps the dialog open.
+    for (QPushButton* b : {refresh_, create_, approvals_, close}) b->setAutoDefault(false);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
     connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);

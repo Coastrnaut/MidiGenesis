@@ -57,12 +57,14 @@
 - [ ] T025 [US1] Test "Send again" and a role's consent (FR-001) in tests/gui/test_safe_questions.cpp
 - [ ] T026 [US2] Test an answer that would be lost, "Delete the reply" and "Cancel run" (FR-001) in tests/gui/test_safe_questions.cpp
 - [ ] T027 [US2] Test a held approve key and a held decision key of a candidate (FR-004) in tests/gui/test_safe_questions.cpp
-- [ ] T028 [P] [US1] Never make Send the button that Enter presses in the New song with AI window (FR-001) in src/gui/ai_verb_panel.cpp and src/gui/brief_editor.cpp
+- [ ] T028 [P] [US1] Never make Send the button that Enter presses in the New song with AI window (FR-013) in src/gui/ai_verb_panel.cpp and src/gui/brief_editor.cpp
+- [ ] T029 [US1] Test Enter in the number fields of Regenerate, Vary and Revise (FR-013, US1.11) in tests/gui/test_safe_questions.cpp
+- [ ] T030 [P] [US1] Preset no button in Regenerate, Vary and Revise (FR-013) in src/gui/context_action_dialog.cpp
 
 ## Dependencies
 
 T001 and T002 come first. T003 to T007, T010 and T017 share one file and are done in order. T008, T009, T011 to T016 and T018 touch different
-files and can be done side by side. T023 to T028 come before T019, which needs all of them; T020 to T022 need T019.
+files and can be done side by side. T023 to T030 come before T019, which needs all of them; T020 to T022 need T019.
 
 ## Strategy
 

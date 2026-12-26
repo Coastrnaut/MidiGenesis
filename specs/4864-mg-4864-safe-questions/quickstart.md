@@ -20,6 +20,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.8 | Approve becomes the default button | `factoryAskWindow` |
 | US1.9 | the resume choice counts any answer as Resume | `resumeChoice` |
 | US1.10 | the offer presets the model | `localModelOffer` |
+| US1.11 | "Create candidate" is preset again | `enterInAFieldOfAnAiAction` |
 | US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
 | US2.5 | key repeat on in the approval inbox (reject, approve) | `heldRejectKey` |
 | FR-004 | key repeat on in the candidate decisions | `heldKeepKeyOfACandidate` |
