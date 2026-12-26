@@ -1225,6 +1225,20 @@ void openCallStatesCase() {
         const OpenCallsRead other = openCallsOf(d8, kProject);
         EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
     }
+    // Reader 4: the journal's name comes from the paths alone: a folder whose real path can't be resolved (a name with "?"),
+    // and a journal on another drive, give a name and never throw at the opening of a song.
+    {
+        const fs::path bad = fs::path(u8"C:/no?such|folder/claude-api");
+        bool threw = false;
+        std::string named;
+        try {
+            named = journalNameUnder(bad, bad / "projects" / "k" / "budget-journal.jsonl");
+        } catch (...) {
+            threw = true;
+        }
+        EXPECT(!threw && named == "projects/k/budget-journal.jsonl");
+        EXPECT(journalNameUnder(fs::path("Q:/claude-api"), fs::path("C:/elsewhere/budget-journal.jsonl")) == "C:/elsewhere/budget-journal.jsonl");
+    }
     // RECHECK f 3, g 1: an open line whose `journal` value is unknown: where its entry is can't be told, so an amount may still count.
     {
         const fs::path d10 = freshDir("open_call_unknown_journal");

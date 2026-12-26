@@ -257,6 +257,13 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
                            : std::string(": the studio can send again, and it no longer lists the earlier requests."));  // RECHECK d 3
 }
 
+std::string journalNameUnder(const fs::path& folder, const fs::path& path) {
+    // Reader 4: lexically only, so an opening never throws on a folder whose real path can't be resolved; a path that isn't
+    // under the folder (another drive) is named in full.
+    const fs::path rel = path.lexically_relative(folder);
+    return rel.empty() || *rel.begin() == ".." ? path.generic_string() : rel.generic_string();
+}
+
 OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
     OpenCallsRead out;
     std::error_code ec;
@@ -327,7 +334,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
         if (!path) c.group = OpenCallGroup::EntryDamaged;  // RECHECK f 3: where its entry is can't be told: an amount may still count
         if (path) {
             const auto& states = statesOf(*path);
-            c.journalFile = fs::relative(*path, folder).generic_string();
+            c.journalFile = journalNameUnder(folder, *path);  // reader 4: never fs::relative, which reads the disk and can throw
             // Ruling 329: in no journal, so not counted; possibly charged. RECHECK small 1: beside a damaged line its entry
             // may be there but unreadable, and its amount may still count.
             c.group = damagedJournals.count(*path) == 1 ? OpenCallGroup::EntryDamaged : OpenCallGroup::NotInRecord;

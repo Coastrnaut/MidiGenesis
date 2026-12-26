@@ -132,6 +132,9 @@ struct OpenCallsRead {
     // calls.jsonl names (an older copy of the record, a damaged open line, a stop between reservation and open line).
     std::size_t unlistedHeld = 0;
 };
+// MG-4716 (reader 4): the name of a journal file for the notice, relative to the claude-api folder; read from the paths alone
+// (never the disk, never throws); a path outside the folder is named in full.
+std::string journalNameUnder(const std::filesystem::path& folder, const std::filesystem::path& path);
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
