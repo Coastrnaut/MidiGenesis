@@ -74,6 +74,7 @@ tests/gui/test_api_verb_route.cpp           # status line
 | P3 | no second resend check in the append | `core.api_verb_route` (damaged_record, another window) |
 | P5 | a newer version's line is called damaged | `core.api_verb_route` (damaged_record, notice), `test_api_verb_route` |
 | P4 | the cost limit lock is let go before the open line | `core.api_verb_route` (damaged_record, lock) |
+| P6 | a record that can't be read counts as an empty one | `core.api_verb_route` (damaged_record, unreadable record) |
 
 ## Complexity Tracking
 

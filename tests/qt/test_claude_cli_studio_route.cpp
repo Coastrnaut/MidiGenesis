@@ -687,6 +687,44 @@ private slots:
                                                       r.reading()).decision.code),
                  QString("cli.proof.budget_unknown"));
     }
+    // MG-4775: another window books the last send of the share at the n-th look at the clock during this window's send, for every n.
+    // So it also comes between this window's check and its booking (the route reads the time there). The share is never passed.
+    void lastProofSendTakenDuringThisSend() {
+        int afterCheck = 0, last = 0;
+        for (int n = 1; n <= 200 && last == 0; ++n) {
+            Rig r;
+            r.open(true, "success.jsonl", "replay", false);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto s = r.route->state().settings;
+            s.proofRun = ProofRun::D;
+            QVERIFY(r.route->setSettings(s).ok());
+            const auto file = std::filesystem::path(r.route->proofBudgetFile().toStdWString());
+            const auto count = std::filesystem::path(r.route->proofCountFile().toStdWString());
+            const auto otherWindow = [&](int call) { return appendProofBudgetRow(file, ProofBudgetRow{ProofRun::D, "proj-other", call, r.t}, count); };
+            for (int i = 1; i <= 3; ++i) QVERIFY(otherWindow(i).ok());
+            const auto p = r.prepare();
+            QCOMPARE(p.callsLeft.proof.value_or(-1), 1);
+            int looks = 0;
+            bool taken = false;
+            r.route->setClock([&] {
+                if (++looks == n) taken = otherWindow(4).ok();
+                return r.t;
+            });
+            const auto out = r.route->send(p, r.reading());
+            r.route->setClock([&r] { return r.t; });
+            const auto rows = readProofBudget(file, false, count);
+            QVERIFY2(rows.ok() && rows.value().size() == 4, qPrintable(QStringLiteral("look %1").arg(n)));
+            QCOMPARE(out.started, !taken);  // the last send went to exactly one of the two windows
+            QCOMPARE(r.route->programStarts(), taken ? 0 : 1);
+            if (taken) {
+                QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.proof.budget_spent"));
+                QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+                ++afterCheck;
+            }
+            if (looks < n) last = n;
+        }
+        QVERIFY(afterCheck > 0 && last > 0);
+    }
     void cancelAfterStartCountsAndFailureNotResent() {
         Rig r;
         r.open(true, "success.jsonl", "hang");

@@ -32,6 +32,10 @@ Code `route.api.resend_record_damaged` again:
 
 > this song's record of Claude API requests can't be read, so call api-call-1 can't be checked; nothing was sent
 
+A new send, code `route.api.record_unreadable` (shown today; `another song` for another song's record, the code in brackets says why):
+
+> the record of Claude API requests of this song can't be read (io.not_found), so earlier requests can't be checked; nothing was sent
+
 ## Order of a send
 
 1. Consent, limits and, for a resend, the first resend check.

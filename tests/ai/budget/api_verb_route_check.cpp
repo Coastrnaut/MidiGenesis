@@ -610,6 +610,28 @@ void damagedRecordCase() {
         EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);  // a damaged line never stops a new send
     }
     {
+        // Unreadable record (ruling 294): a folder stands in the record's place, of this song and then of another one. A new send
+        // is refused, nothing is reserved or sent, and nothing there is changed; when it can be read again, the send goes.
+        const fs::path d = start("unreadable_record");
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok() && r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+        const std::int64_t before = held(d);
+        std::error_code ec;
+        for (const bool own : {true, false}) {
+            const fs::path record = own ? file(d) : d / "projects" / "another-song" / "calls.jsonl", aside = d / "aside.jsonl";
+            if (own) fs::rename(record, aside, ec);
+            fs::create_directories(record, ec);
+            const std::size_t sent = p->seen.size();
+            const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_unreadable" && p->seen.size() == sent);
+            EXPECT(no.failureText.find(own ? "of this song can't be read" : "of another song can't be read") != std::string::npos);
+            EXPECT(no.failureText.find("another-song") == std::string::npos && held(d) == before && fs::is_directory(record, ec));
+            fs::remove(record, ec);
+            if (own) fs::rename(aside, record, ec);
+        }
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+    }
+    {
         // MG-4803's answer line is a record like the others: a healthy song isn't called damaged, and an answered call isn't resent.
         const fs::path d = start("answer_line");
         auto r = make(p, options(d));

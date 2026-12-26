@@ -46,12 +46,13 @@ Checked again after the design: no change.
   and fault switches stay. The POSIX side already opens with `O_APPEND`.
 - **FR-003 to FR-006** `include/midigenesis/core/record_append.h`, `src/core/record_append.cpp`: `appendRecordLine(file, line or check, options)`. Order: lock (try every 5 ms, at most 10 s), check, last byte, append,
   size, unlock. The check is a function that returns the line, an error, or an empty text for "nothing to write".
-- **FR-007** callers: `src/ai/consent/send_rights.cpp` (both), `src/gui/api_verb_transport.cpp` (outcomes), `src/gui/cli_verb_transport.cpp` (outcomes), `src/qt/cli_studio_route.cpp` (`appendLine`: calls and refusals),
+- **FR-007** callers: `src/ai/consent/send_rights.cpp` (both), `src/gui/api_verb_transport.cpp` (outcomes), `src/gui/cli_verb_transport.cpp` (outcomes), `src/qt/cli_studio_route.cpp` (calls, refusals and the usage log; the log of usage starts keeps `appendLine`),
   `src/workspace/revision_store.cpp` (journal, corrections).
 - **FR-008** `src/ai/provider/call_identity.cpp`: `append` and `appendNext` call the shared step with the log's own lock name; `waitFor` and the fresh-line code there go away. The remembered next number belongs to the size
   that the shared step returns, taken while the lock is held.
 - **FR-009, FR-010** the line is built by the same code. The shared step only ever adds bytes: a line end before the new line when the last one has none.
 - **FR-011** `recordCorrection` reads the held correction inside the check.
+- **FR-014** `src/workspace/private_present.cpp` `earlierSends` counts the damaged lines (`EarlierSends::damagedLines`) and `privateMarkNotice` says so; `src/cli/studio/studio_proof_d.cpp` names file and line in the table, in `damaged_lines` of the record and in the warning `proofd.damaged_lines`; the outcome is then `mismatch`, never `ok`.
 - **FR-012** unchanged code path in `send_rights.cpp`: any error becomes `kRecordFailedCode`.
 
 ## Project Structure
@@ -86,6 +87,12 @@ Patches in `C:/GIT/MidiGenesis-tmp/w-4774/plants/`, each applied once to a build
 - P2: no fresh line in the shared step (today's consent append). `half_line` goes red.
 - P3: the check runs before the lock (today's correction). `race_check` goes red.
 - P4: `appendJournal` calls `appendDurable` (today). The half-line case of `revision_store_check recovery` goes red.
+
+- P5: a whole last line without its line end isn't counted. The case `half_line` and the corrections of `revision_store_check` go red.
+- P6: the call and refusal records and the usage log use the old append. `usageLogAfterACutOffLine` of `test_claude_cli_usage_reader` and the half-line cases of `test_claude_cli_studio_route` go red.
+- P7: the readers refuse the whole call record for one damaged line. `test_private_marks_panel` and `cli.proof_d_record` go red.
+
+P1 also turns `api_calls` red by chance only; it depends on timing.
 
 ## Complexity Tracking
 

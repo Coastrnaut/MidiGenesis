@@ -40,10 +40,12 @@
 - [ ] T017 [US3] Test: two programs send 25 requests each at the same time through the real route with a mock; 50 different numbers, in case `api_calls` of `tests/core_standalone/shared_log_check.cpp` (FR-008)
 - [ ] T011 [US3] All three appends through `appendRecordLine`, `callNumberIn` in `nextCallNumber`, and the cost limit lock held until the open line is written, in `src/ai/api_verb_route.cpp` (FR-006, FR-008, FR-009)
 
+- [ ] T018 [US3] Test and code: a record that can't be read, of this song and of another one, refuses a new send with `route.api.record_unreadable`; nothing reserved; in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` and `nextCallNumber` in `src/ai/api_verb_route.cpp` (FR-014)
+
 ## Phase 6: Polish and proof
 
 - [ ] T012 Build and run the tests of quickstart.md; the case `limit_lock_scope` of MG-4716 stays green (FR-009, SC-006); name the logs in the report
-- [ ] T013 Run the plants P1 to P5 of plan.md; the test must turn red at the named place
+- [ ] T013 Run the plants P1 to P6 of plan.md; the test must turn red at the named place
 - [ ] T014 Search `src` for callers of `ApiVerbRoute::resend`: none in the product (FR-010, SC-007); find the product caller of each new function
 - [ ] T015 List the new wording of contracts/damaged-call-record.md for the owner in the report
 

@@ -21,6 +21,7 @@
 
 - [ ] T004 [P] [US1] Test: 20 races of 6 programs, ten for a share and ten for the total, in `tests/core_standalone/shared_log_check.cpp` (SC-001)
 - [ ] T005 [P] [US1] Test: the booking refuses a spent share, a spent total and a missing record, in `tests/core_standalone/cli_send_guard_check.cpp` (FR-001, FR-002)
+- [ ] T025 [US1] Test: another window takes the last send at every look at the clock during a send, also between the check and the booking; one of the two starts, never both, in `tests/qt/test_claude_cli_studio_route.cpp` (`lastProofSendTakenDuringThisSend`; FR-001, FR-002)
 - [ ] T006 [US1] `appendProofBudgetRow` reads, checks and appends inside `appendRecordLine`, in `src/ai/proof_budget.cpp` and `include/midigenesis/ai/proof_budget.h` (FR-001, FR-002, FR-005, FR-009)
 - [ ] T007 [US1] The route gives `cli.proof.budget_spent` or `cli.proof.budget_unknown` with the reason, before the start and before the call is counted, in `src/qt/cli_studio_route.cpp` (FR-002)
 
