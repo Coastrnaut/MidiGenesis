@@ -466,9 +466,10 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
         Json rec(JsonObject{{"schema", Json(kRecoverySchema)}, {"state", Json("uncertain")}, {"class", Json("uncertain")},
                             {"code", Json("factory.runner_gone")}, {"recovered_at", Json(now)}, {"recovered_at_utc", Json(iso(now))},
                             {"runner_pid", Json(static_cast<std::int64_t>(platform::currentProcessId()))},
-                            {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)},
-                            {"next_action", Json("the runner ended before an outcome, so this song may have been charged; check the account, then factory rerun --cell " +
-                                                 std::to_string(c.number))}});
+                            {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)}});
+        // MG-4885: name each kept reply file before the rerun, and say that a rerun can cost again (outcome as MG-1373 FR-007).
+        const std::vector<std::string> kept = keptReplyFiles(dir);
+        rec["next_action"] = Json(uncertainNextAction(c.number, kept));
         // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
         rec["spend"] = Json("unknown_at_bound");
         // MG-1373: a reply saved before the runner ended is kept when its receipt checks out; it is never resent.
@@ -507,6 +508,11 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 rec["next_action"] = Json(fault->nextAction);
                 event = "recovered";
             }
+        if (event != "recovered") {  // MG-4885: the kept files of a reply that was not adopted (absent on an adopted note)
+            JsonArray keptNames;
+            for (const auto& k : kept) keptNames.push_back(Json(k));
+            rec["kept_files"] = Json(std::move(keptNames));
+        }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
             appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());

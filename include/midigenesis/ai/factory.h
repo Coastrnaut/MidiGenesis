@@ -55,6 +55,12 @@ inline constexpr const char* kJoinedPartFile = "joined-part.json";
 // The parts of the record that the receipt also carries (hashes, flags, versions, counts; never a text or a credential).
 inline constexpr const char* kReceiptParts[] = {"send_identity", "bench",          "continuation",  "turns",         "safety_stop",
                                                 "model_alias",   "model_resolved", "model_counted", "model_boundary"};
+// MG-4885: the reply texts the runner kept in an attempt folder: reply.txt, then reply-N.txt by N (gaps allowed); only files that
+// exist and can be read.
+std::vector<std::string> keptReplyFiles(const std::filesystem::path& attemptDir);
+// MG-4885: the next action of a song whose send may have left and whose outcome is not known (MG-4725's owner-pending words):
+// the common sentence, "Kept: ... This answer is incomplete." when kept is not empty, then the rerun step and its cost.
+std::string uncertainNextAction(int cell, const std::vector<std::string>& kept);
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)

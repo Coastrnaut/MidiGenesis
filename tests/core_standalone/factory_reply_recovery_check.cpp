@@ -440,6 +440,101 @@ void part3(const fs::path& root, const Arm& arm) {
     check(cellStates(good.run).value()[0].state == "replied", "an unedited receipt is adopted (0 correct receipts refused)");
 }
 
+// Part 4 (MG-4885): a reply that was not adopted names each kept reply file before the rerun, and the rerun says it can cost again.
+const std::string kCommon =
+    "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again.";
+std::string rerunStep(int cell) { return "Check your account first, then: factory rerun --cell " + std::to_string(cell) + " (this can cost again)."; }
+std::string expectedNext(int cell, const std::string& kept) {
+    return kCommon + (kept.empty() ? std::string() : " Kept: " + kept + ". This answer is incomplete.") + " " + rerunStep(cell);
+}
+std::string names(const Json& list) {
+    std::string out;
+    if (!list.isArray()) return "(no list)";
+    for (const auto& k : list.asArray()) out += (out.empty() ? "" : ", ") + k.asString();
+    return out;
+}
+// A "sending" record of cell 1 with no receipt, planted by hand (as in part 2), and the reply files named.
+void plantSending(Folder& f, const Arm& arm, const std::vector<std::string>& files) {
+    RunOptions plan;
+    plan.dryRun = true;
+    (void)f.go(arm, 2, plan);
+    const Json pin = readJson(f.run / "run.json");
+    Json rec(JsonObject{{"schema", Json(kAttemptSchema)}, {"cell", Json(1)}, {"attempt", Json(1)}, {"state", Json("sending")},
+                        {"started_at", Json(f.clock - 10)}, {"route_actual", Json("mock")}, {"mock", Json(true)},
+                        {"request_sha256", pin["cells"].asArray()[0]["request_sha256"]}, {"run_id", Json("run-planted")}});
+    writeFile(f.attempt(1) / "record.json", rec.dump());
+    for (const auto& name : files) writeFile(f.attempt(1) / name, "SONG \"part\"\nA1 B1\n");
+}
+void part4(const fs::path& root, const Arm& arm) {
+    struct Case {
+        const char* name;
+        std::vector<std::string> files;
+        std::string kept;
+    };
+    const std::vector<Case> cases = {
+        {"k1", {"reply-1.txt", "reply-2.txt"}, "reply-1.txt, reply-2.txt"},
+        {"k2", {"reply.txt"}, "reply.txt"},
+        {"k3", {"reply-3.txt", "reply-1.txt", "reply-x.txt", "reply-01.txt", "joined.txt"}, "reply-1.txt, reply-3.txt"},
+        {"k0", {}, ""},
+    };
+    for (const auto& c : cases) {
+        Folder f(root / c.name);
+        plantSending(f, arm, c.files);
+        const auto before = cellStates(f.run).value()[0];
+        check(before.state == "uncertain" && before.cls == "uncertain" && before.nextAction == expectedNext(1, c.kept),
+              std::string(c.name) + ": status before reopening names the kept files, then the rerun and its cost: " + before.nextAction);
+        const std::string recordBytes = readFile(f.attempt(1) / "record.json");
+        auto r = f.go(arm, 2);
+        const Json note = readJson(f.attempt(1) / "recovery.json");
+        check(r.ok() && f.planted.sendsByCell[1] == 0 && note["state"].asString() == "uncertain" && note["class"].asString() == "uncertain" &&
+                  note["code"].asString() == "factory.runner_gone" && note["spend"].asString() == "unknown_at_bound",
+              std::string(c.name) + ": the outcome stays as MG-1373 FR-007 says, nothing sent " + note.dump());
+        check(note["next_action"].asString() == expectedNext(1, c.kept), std::string(c.name) + ": the note's next action " + note["next_action"].asString());
+        check(note["kept_files"].isArray() && names(note["kept_files"]) == c.kept, std::string(c.name) + ": kept_files " + note.dump());
+        check(readFile(f.attempt(1) / "record.json") == recordBytes, std::string(c.name) + ": record.json is never rewritten");
+        const auto after = cellStates(f.run).value()[0];
+        check(after.nextAction == expectedNext(1, c.kept) && after.code == "factory.runner_gone", std::string(c.name) + ": status after reopening");
+        if (c.kept.empty())
+            check(note["next_action"].asString().find("Kept:") == std::string::npos && note["next_action"].asString().find(".txt") == std::string::npos,
+                  "k0: no kept text, no file named");
+        else
+            check(note["next_action"].asString().find("Kept:") < note["next_action"].asString().find("factory rerun"),
+                  std::string(c.name) + ": the kept files come before the rerun");
+    }
+    // The unsaved receipt (MG-1373's crash seam): reply.txt is kept and named; the route counted one send for cell 1.
+    Folder lost(root / "k4");
+    lost.crashAfterReply(arm, true);
+    (void)lost.go(arm, 2);
+    const Json ln = readJson(lost.attempt(1) / "recovery.json");
+    check(lost.planted.sendsByCell[1] == 1 && ln["code"].asString() == "factory.runner_gone" && names(ln["kept_files"]) == "reply.txt" &&
+              ln["next_action"].asString() == expectedNext(1, "reply.txt"),
+          "k4: the unsaved receipt names reply.txt, one send " + ln.dump());
+    // A refused receipt: the same sentences; the reason stays in receipt_refused.
+    Folder bad(root / "k5");
+    bad.crashAfterReply(arm);
+    Json rc = readJson(bad.attempt(1) / kReplyReceiptFile);
+    rc["run_id"] = Json("run-from-an-earlier-batch");
+    writeFile(bad.attempt(1) / kReplyReceiptFile, rc.dump());
+    (void)bad.go(arm, 2);
+    const Json bn = readJson(bad.attempt(1) / "recovery.json");
+    check(bad.planted.sendsByCell[1] == 1 && bn["receipt_refused"].asString() == "run_id" &&
+              bn["next_action"].asString() == expectedNext(1, names(bn["kept_files"])) && names(bn["kept_files"]).rfind("reply.txt", 0) == 0,
+          "k5: a refused receipt keeps its reason and names the kept files " + bn.dump());
+    // An adopted reply (MG-1373) has no kept_files and keeps its own words.
+    Folder good(root / "k6");
+    good.crashAfterReply(arm);
+    (void)good.go(arm, 2);
+    const Json gn = readJson(good.attempt(1) / "recovery.json");
+    check(gn["code"].asString() == "factory.recovered_from_disk" && !gn.contains("kept_files") && gn["next_action"].asString().find("Kept:") == std::string::npos,
+          "k6: an adopted note has no kept_files " + gn.dump());
+    // A file that cannot be read is not named (a folder named reply-7.txt stands in for one).
+    fs::path dir = root / "k7";
+    fs::create_directories(dir / "reply-7.txt");
+    writeFile(dir / "reply-2.txt", "x");
+    const auto kept = keptReplyFiles(dir);
+    check(kept.size() == 1 && kept[0] == "reply-2.txt", "k7: a reply-N.txt that is not a readable file is not named");
+}
+
 }  // namespace
 
 MG_TEST_MAIN(factory_reply_recovery_check) {
@@ -452,6 +547,7 @@ MG_TEST_MAIN(factory_reply_recovery_check) {
     part1b(root, arm);
     part2(root, arm);
     part3(root, arm);
+    part4(root, arm);
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_reply_recovery_check: OK\n");
     return failures == 0 ? 0 : 1;

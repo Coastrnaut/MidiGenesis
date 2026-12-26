@@ -1388,7 +1388,8 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             if (s.state == "sending") {
                 s.cls = "uncertain";
                 s.notSentAgain = !r;
-                s.nextAction = r ? "the send has no outcome (interrupted), so it may have been charged; check the account, then factory rerun --cell " + std::to_string(s.number)
+                // MG-4885: the kept reply files first, then the rerun and its cost (a recovery note's own words replace it below).
+                s.nextAction = r ? uncertainNextAction(s.number, keptReplyFiles(attemptDir(runDir, s.number, s.attempt)))
                                  : lostRecordAction(attemptDir(runDir, s.number, s.attempt));  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
