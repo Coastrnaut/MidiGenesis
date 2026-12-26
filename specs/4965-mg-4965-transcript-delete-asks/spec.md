@@ -14,6 +14,19 @@ deleted and how much, No is the default, Enter and Esc delete nothing (ruling 29
 The provider studio's part "Transcripts and sharing" has two buttons that delete stored transcripts. Both delete at once. One wrong press, or one press of
 the space bar on a focused button, removes every kept exchange with the AI, and nothing brings it back. Lowering the retention time, which can delete the same files, does ask.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No one was asked; each answer is the writer's default and can be changed later.
+
+- Q: What happens when a transcript is written while the question is open? → A: Nothing is deleted on that answer; the question comes again with the new
+  numbers (FR-005). Deleting only the named part would need a second record of what was named.
+- Q: Which entries does the question of "Delete the kept transcripts" count? → A: All that Yes deletes: the kept entries and any that have passed the time
+  since. The number can be higher than the number of kept entries in the note (FR-002).
+- Q: Are transcripts that can't be read part of the question? → A: No. They aren't deleted today either. The note names them after a Yes (FR-002).
+- Q: Does the question appear when nothing would be deleted? → A: No (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - "Delete all transcripts" asks first (Priority: P1)
@@ -59,7 +72,8 @@ A person said no earlier to deleting older transcripts. The button removes these
 - A transcript is written, or changes, while the question is open: Yes doesn't delete what the question didn't name. The question comes again with the new numbers.
 - The hourly check runs while the question is open: it neither deletes nor asks.
 - Files that can't be read, or that aren't studio transcripts: not counted in the question; after Yes they are named as left in place, as before.
-- Entries without a readable date: they are counted; the question leaves the dates out when there are none.
+- Entries without a readable date: "Delete all transcripts" counts and deletes them, and leaves the dates out when no entry has one. "Delete the kept
+  transcripts" keeps them while a time is set, as before.
 - The kept entries are gone when the button is pressed (deleted by hand): no question.
 
 ## Requirements *(mandatory)*
