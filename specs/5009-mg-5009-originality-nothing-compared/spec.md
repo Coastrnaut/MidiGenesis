@@ -141,6 +141,10 @@ report and the evidence program each take over the new result. None of them turn
   references that could be compared. When it is zero, the largest overlap MUST be given as unknown, not as 0. Whichever of the
   branches joins second makes this change; a check in this feature turns red until it is made.
 
+- **FR-011**: E32 is a registered study. Its recorded results MUST NOT be changed, and its recorded runs MUST NOT be counted again with the
+  new count. Only a run that starts with a version holding this feature uses the new count. A recorded run is checked with the version that
+  recorded it. The program doesn't refuse an old run by itself; this is a rule for the people and the sessions that run the study.
+
 ### Named change of older tests
 
 Three places in passed tests expect "clear" for a pair that could not be compared. They change with this feature, and nothing else does:

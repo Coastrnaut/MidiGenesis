@@ -46,5 +46,5 @@ The beats of a passage in All tracks together are measured in the reference, so 
 - **Decision**: "hit" counts as found; "clear" and `not_all_compared` as not found; any other word as no verdict. The planted records of an old
   simulator hold the word "flagged"; it still counts as found, so those records aren't rewritten.
 - **Rationale**: a pair in which nothing was compared is no miss of the screen either.
-- **Limit**: a stored run in which some pair has no value at all would give another result when analysed again. Whether one exists wasn't checked;
-  the stored results aren't touched.
+- **Limit**: a stored run in which some pair has no value at all would give another result when analysed again. Whether one exists wasn't checked.
+  Therefore recorded runs aren't counted again (FR-011): they are checked with the version that recorded them, and only new runs use the new count.
