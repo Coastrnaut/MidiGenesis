@@ -28,8 +28,8 @@ A lost key has to be created again at the provider, and until someone notices, a
 This feature builds on MG-4756, which owns the order of the two steps for every change: save the record, then store or delete the
 key, and put the record back when that step fails. It also owns the notices about what a killed program leaves behind. Stories 1 and
 2 are this feature's own work. Story 3 is shared: that order and those notices (scenarios 1 to 5) come from MG-4756. This feature adds
-that a stored key is compared with its entry before it is deleted, that the person is asked first when an entry has nothing to compare
-with, that labels differing only in upper and lower case are one stored key, and that a store which can't answer is not taken for an
+that a stored key is compared with its entry before it is deleted, that the panel asks before every removal, and the
+command when an entry has nothing to compare with, that labels differing only in upper and lower case are one stored key, and that a store which can't answer is not taken for an
 empty one (scenarios 6 to 15).
 
 ## Clarifications
@@ -151,7 +151,7 @@ A person removes a key and one of the two steps fails.
 13. **Given** the store reports a fault for a deletion, **When** it then says that nothing is stored, **Then** the removal is complete.
 14. **Given** entries `k1` and `K1` from before the check value, which share one stored key, **When** another program removes `K1` while the
     removal of `k1` is starting, **Then** nothing is removed and the person is asked first, as in scenario 8.
-15. **Given** a selected key in the Keys panel, **When** the person presses Delete and then Enter, **Then** they were asked with the key's
+15. **Given** a selected key in the Keys panel, **When** the person presses Delete and then Enter or Esc, or closes the window, **Then** they were asked with the key's
     label, and entry and key are still there. **When** they press Delete and choose Yes, **Then** that key is removed and no other.
 
 ### Edge Cases
@@ -194,7 +194,7 @@ A person removes a key and one of the two steps fails.
   command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Whether the person must be asked MUST be decided on the
   record as it is read under the lock, just before the removal. When another program changed it so that the key would now be deleted,
   nothing is removed and the person is asked. The Keys panel MUST ask before every removal, MUST name the label in the question, and
-  Cancel MUST be the default answer. Every answer of a
+  Cancel MUST be the default answer; Enter, Esc and closing the window MUST remove nothing. Every answer of a
   removal says whether the key was deleted, and that this holds for every ring on the computer.
 - **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
   value included. When the store can't say, they MUST say that, with the labels. `keys list` MUST also name a live entry under which
@@ -251,7 +251,7 @@ The other wording of a failed removal and of leftovers is MG-4756's.
 - **SC-001**: In every tested add, import and undo, all keys stored before the command are stored unchanged after it (100%).
 - **SC-002**: In every tested failure of a removal, the key is still stored, or the entry is removed and the key deleted.
 - **SC-003**: Of two programs that store different keys under one label at the same moment, exactly one succeeds, in 20 of 20 tries.
-- **SC-006**: After Delete and Enter in the Keys panel, 0 keys and 0 entries are gone.
+- **SC-006**: After Delete and then Enter, Esc or closing the window in the Keys panel, 0 keys and 0 entries are gone.
 - **SC-004**: Every planted return to today's behaviour (replace, undo by label, delete first) is found by a named test.
 - **SC-005**: Each of the 5 messages for a key that was stored but whose record could not be put back (text 7), and each of the 4 answers
   after a removal (text 9), says for its label whether the key is stored: 9 of 9. An answer of text 9 is also given when the disk didn't confirm the record.
@@ -294,6 +294,8 @@ per store:
 - **A send does not compare the key.** When another ring's key lies under an entry's label, the list says so, but a run still uses that key. That is MG-4882.
 - **Entries from before the check value**: a removal deletes whatever key lies under the label, after the person agreed to that.
 - **An import keeps the ring's turn while it asks the store**: with a slow store another program can be told to try again. That is MG-5146.
+- **Other places that delete a key**: Remove key on the AI settings page and in the model panel, and Remove local connection, still delete at
+  once. That they ask first, with Cancel as the default, is MG-5182.
 - **One sign-in session**: the locks work between programs of one sign-in session of the person (MG-4756 states the same); Windows shows
   the keys in all of them.
 - **Two parts of the ledger's scope are left out and have ids of their own**:

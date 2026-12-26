@@ -66,7 +66,7 @@
 - [ ] T026 [US3] Say what happened to the stored key also when the disk did not confirm the record of a removal, in `removeKey` in src/ai/keys/key_ring.cpp, which the command and the panel both show; one case each in tests/ai/multikey/key_store_check.cpp, tests/cli/studio/keys/keys_race_check.cpp and tests/cli/studio/keys/test_keys_panel.cpp (FR-009)
 - [ ] T027 [US3] Decide on the record under the lock whether to ask, in `removeKey` in src/ai/keys/key_ring.cpp, and let the command and the panel ask on its refusal; one case each in key_store_check.cpp, keys_race_check.cpp and test_keys_panel.cpp (FR-009, story 3 scenario 14)
 - [ ] T028 [US3] Ask before every removal in `removeSelected` of src/gui/keys_panel.cpp, with the key's label and Cancel as the default (FR-009, story 3 scenario 15)
-- [ ] T029 [US3] Test it with the real question window and invented keys, `deleteAsksAndEnterKeepsTheKey` in tests/cli/studio/keys/test_keys_panel.cpp: Delete and Enter keep the key; Delete and Yes remove only that key (SC-006)
+- [ ] T029 [US3] Test it with the real question window and invented keys, `deleteAsksAndEnterKeepsTheKey` in tests/cli/studio/keys/test_keys_panel.cpp: Delete and then Enter, Esc or closing the window keeps the key; Delete and Yes remove only that key (SC-006)
 - [ ] T030 [US3] Get the owner's yes for the final question on the branch `feat/mg-4683-wording` (src/gui/keys_panel.cpp, owner text 15)
 - [ ] T024 Plant each of these faults and record its red test: advice without asking the store, exact comparison of labels, deletion without comparison, deletion while "K1" is live, a silent list, a removal not confirmed by the disk that says nothing about the key, the question decided on an earlier read, a panel that removes at once
 

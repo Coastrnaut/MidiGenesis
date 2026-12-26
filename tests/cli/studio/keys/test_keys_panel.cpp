@@ -168,7 +168,6 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     QVERIFY(!panel.statusText().contains("not a key"));
 }
 
-// MG-4756: the panel is open while another program changes the ring. Both changes stay and the table shows what is on disk.
 // MG-4683: Delete never removes a key at once. The window's own question names the label, and Enter means Cancel.
 void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
     const std::string record = (g_dir + "/asks/ring.json").toStdString();
@@ -180,8 +179,9 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
     panel.show();
     panel.activateWindow();
     QVERIFY(QTest::qWaitForWindowActive(&panel));
+    enum Way { Enter, Esc, Close, Yes } way = Enter;
     int asked = 0;
-    bool yes = false, cancelIsDefault = false;
+    bool cancelIsDefault = false;
     QString question;
     QTimer answer;
     connect(&answer, &QTimer::timeout, &panel, [&] {
@@ -190,23 +190,35 @@ void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
         ++asked;
         question = box->text();
         cancelIsDefault = box->defaultButton() && box->defaultButton() == box->button(QMessageBox::Cancel);
-        if (yes) box->button(QMessageBox::Yes)->click();
-        else QTest::keyClick(box, Qt::Key_Enter);
+        if (way == Yes) box->button(QMessageBox::Yes)->click();
+        else if (way == Close) box->close();
+        else QTest::keyClick(box, way == Esc ? Qt::Key_Escape : Qt::Key_Enter);
     });
     answer.start(20);
-    panel.table()->selectRow(rowOf(panel.table(), "k1"));
-    QTest::keyClick(&panel, Qt::Key_Delete);
-    QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
-    QVERIFY2(asked == 1 && cancelIsDefault && question.contains("k1"), qPrintable(question));
-    QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
+    const auto pressDelete = [&] {
+        panel.activateWindow();  // the question took the focus
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        panel.table()->selectRow(rowOf(panel.table(), "k1"));
+        QTest::keyClick(&panel, Qt::Key_Delete);
+    };
+    int before = 0;
+    for (const Way no : {Enter, Esc, Close}) {
+        way = no;
+        panel.setCapSelected();  // another status text, so that the next one is new
+        QVERIFY(panel.statusText() != "Nothing was removed.");
+        pressDelete();
+        QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
+        QVERIFY2(asked == ++before && cancelIsDefault && question.contains("k1"), qPrintable(question));
+        QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
+    }
     // Yes removes this key and no other.
-    yes = true;
-    panel.table()->selectRow(rowOf(panel.table(), "k1"));
-    QTest::keyClick(&panel, Qt::Key_Delete);
+    way = Yes;
+    pressDelete();
     QTRY_VERIFY(!vault->has("k1"));
-    QVERIFY(asked == 2 && ai::loadKeyRingLedger(record).value().find("k1")->removed && vault->has("k2"));
+    QVERIFY(asked == 4 && ai::loadKeyRingLedger(record).value().find("k1")->removed && vault->has("k2"));
 }
 
+// MG-4756: the panel is open while another program changes the ring. Both changes stay and the table shows what is on disk.
 void TestKeysPanel::anotherProgramChangesTheRing() {
     const std::string record = (g_dir + "/shared/ring.json").toStdString();
     std::error_code ec;
