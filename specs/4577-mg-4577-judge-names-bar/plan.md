@@ -42,7 +42,7 @@ Checked again after the design: no violation to justify.
 ## Design
 
 1. **Struct.** Guard and read-back entries in `include/midigenesis/analysis/factory_judge.h` get the kind, a list `at` (at most 6 of: `lane`, `lanes`,
-   `section`, `section_bar`, `song_bar`, `last_song_bar`, `equals_song_bar`) and the number `places`. Empty for a pass.
+   `section`, `section_bar`, `song_bar`, `last_song_bar`, `equals_song_bar`, `line`; an entry of `chart_lines` has only `line`) and the number `places`. Empty for a pass.
 2. **Bar of a tick.** `Look` in `src/analysis/factory_judge.cpp` gets `barOf(tick)`: 1 + the index in `grid`, with the same 12-tick tolerance that it uses to
    sort notes into bars.
 3. **Loops.** Silence, range, stuck note, machine parts, three hands and the read-back collect their ticks where they count today. The bars

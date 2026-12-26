@@ -28,6 +28,9 @@ other three codes:
  "place": {"lane": "ALL", "section": "A", "section_bar": 2, "song_bar": 2, "places": 1}, "message": "..."}
 ```
 
+All steps in the message are the pattern's own steps. For `BEND 3 0 > -2 1` with `unit=4` it says `falls back to 0 at step 4`, `rings to step 5` and
+`add BEND 4 -2 > -2 0.92`.
+
 | Bend | Note | Suggested |
 |---|---|---|
 | `BEND 9 0 > -2 4` | steps 1 to 16, ends at 17 | `BEND 13 -2 > -2 3.7` |

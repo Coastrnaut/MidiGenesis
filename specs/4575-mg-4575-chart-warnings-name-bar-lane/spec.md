@@ -49,7 +49,7 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 
 **Words used.** *Lane*: one instrument line of a chart, such as LEAD or KICK. *Place*: lane, section with its bar, and the bar of the song, both
 counted from 1. *Rings*: the note still sounds. *Step*: a sixteenth; the steps of a
-pattern with `unit=` are called pattern steps.
+pattern with `unit=` are called pattern steps. All steps that a message names are pattern steps.
 
 ## Border to other features
 
@@ -225,7 +225,7 @@ None changes. The feature writes words, no notes.
 
 1. In front of an unplayed control: `LEAD, pattern used at section "V" bar 1 (song bar 1), 4 places: ...`
 2. `LEAD, section "A" bar 1 (song bar 1), line 8: the bend to -2 falls back to 0 at step 13, but A4 rings to step 17. To hold it, add BEND 13 -2 > -2 3.7`
-   (start, value and length are worked out for each note; without the last sentence when no bend inside the pattern can hold the note)
+   (All steps in the message are the pattern's own steps, as in the `BEND` line. Start, value and length are worked out for each note; without the last sentence when no bend inside the pattern can hold the note)
 3. `section "A" bar 2 (song bar 2), line 16: mute KIT also silences PERC (8 notes). To keep them, name the drum lanes in place of KIT`
 4. `song bars 2 to 3, section "A": all lanes are silent for 4.0 seconds; LEAD plays next. A silence over 2 seconds is held later, unless a # line says stop, rest, break, gap, hole or silence and it is 4 seconds at most`
 5. `not used in any section`

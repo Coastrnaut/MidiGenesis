@@ -188,6 +188,9 @@ int bendFallsBack() {
     b = build(bendChart({"", "BEND 13 0 > -2 4", "13:8:A4:90", 2, kThree, ""}));
     PC_CHECK(b.line(0, "warning chart.bend.falls_back: LEAD, section \"A\" bar 2 (song bar 2), line 8: the bend to -2 falls back to 0 at step 1 of the "
                        "pattern's bar 2, but A4 rings to step 5 of the pattern's bar 2. To hold it, add BEND 2:1 -2 > -2 3.7"));
+    // Every step in the message is a step of the pattern, as in the BEND line.
+    b = build(bendChart({" unit=4", "BEND 3 0 > -2 1", "1:4:A4:90"}));
+    PC_CHECK(b.warnings.size() == 1 && b.warnings[0].message.find("falls back to 0 at step 4, but A4 rings to step 5. To hold it, add BEND 4 -2 > -2 0.92") != std::string::npos);
     // A note that rings past its pattern: no bend of the pattern can hold it, so nothing is suggested.
     bool ok = false;
     PC_CHECK(suggested({"", bend, "1:20:A4:90"}, ok).empty() && ok);
