@@ -54,7 +54,8 @@ set(MG_GATE_RESERVED_DOCS "")
 # MG-4465, MG-4573, MG-4535, MG-4574: page promise texts, CI docs only (their specs: "new CI docs test").
 set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_4535_keys_text factory_plan_argv_text factory_hold_before_start_text)
 set(MG_GATE_FULL_GOVERNANCE
-    build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
+    build_token build_token_pools build_token_reserve
+    cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
     gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_pinned_script
     gate_preset_family_manifest gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
     ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_builds r6_agent_slot_cmake r6_agent_slot_refusals
@@ -70,7 +71,7 @@ set(MG_GATE_FULL_GOVERNANCE
     r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest r8_serial_locks_b
     r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
     repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest temp_leak temp_leak_extended
-    temp_leak_selftest r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
+    r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
     r8_ledger_stale r8_mgid_unit r8_status_accounting)
 
 # --- full: other tests (plain prefixes of the whole name, and single names) ------------------------------------
@@ -119,7 +120,7 @@ set(MG_GATE_GOVERNANCE
     r8_source_paths_selftest r8_test_paths r8_test_paths_selftest r8_timing_summary_selftest
     reconcile_no_side_effects release_docs release_docs_negative release_readiness
     release_readiness_negative repo_check_skip repo_search_selftest rng_draw_order rng_draw_order_selftest screenshot_inventory
-    screenshot_inventory_selftest threat_model threat_model_negative workspace_access
+    screenshot_inventory_selftest temp_leak_selftest threat_model threat_model_negative workspace_access
     workspace_access_negative workspace_access_negative_sql workspace_adr workspace_adr_negative
     workspace_envelope_oracle workspace_fault_oracle workspace_fault_oracle_cold workspace_schema_oracle workspace_sqlite_oracle
     workspace_sqlite_oracle_native workspace_sqlite_oracle_native_planted_corrupt

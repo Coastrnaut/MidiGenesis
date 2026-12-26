@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <iterator>
 #include <map>
 #include <set>
@@ -215,6 +216,7 @@ std::string Steering::text() const {
     if (density != SteerDensity::Free) parts.push_back(densityWords(density));
     if (reg != SteerRegister::Free) parts.push_back(registerWords(reg));
     if (contour != SteerContour::Free) parts.push_back(contourWords(contour));
+    if (hasRange()) parts.push_back(std::to_string(perBarLow) + "-" + std::to_string(perBarHigh) + " notes per bar");  // MG-3111
     return text::join(parts, ", ");
 }
 
@@ -223,13 +225,33 @@ Json steeringToJson(const Steering& s) {
     j["density"] = Json(steerDensityName(s.density));
     j["register"] = Json(steerRegisterName(s.reg));
     j["contour"] = Json(steerContourName(s.contour));
+    if (s.hasRange()) {  // MG-3111: absent without a range, so a request without one keeps its bytes
+        Json range = Json::object();
+        range["low"] = Json(static_cast<std::int64_t>(s.perBarLow));
+        range["high"] = Json(static_cast<std::int64_t>(s.perBarHigh));
+        j["notes_per_bar"] = range;
+    }
     return j;
 }
 
 Result<Steering> steeringFromJson(const Json& j) {
     const int d = indexOf(kDensity, j["density"].asString()), r = indexOf(kRegister, j["register"].asString()), c = indexOf(kContour, j["contour"].asString());
     if (d < 0 || r < 0 || c < 0) return Error{"steer.bad", "the steering needs a known density, register and contour"};
-    return Steering{static_cast<SteerDensity>(d), static_cast<SteerRegister>(r), static_cast<SteerContour>(c)};
+    Steering s{static_cast<SteerDensity>(d), static_cast<SteerRegister>(r), static_cast<SteerContour>(c)};
+    if (j.contains("notes_per_bar")) {  // MG-3111
+        const Json& range = j["notes_per_bar"];
+        const auto whole = [](const Json& v) { return v.isNumber() && v.asDouble() == std::floor(v.asDouble()) && v.asDouble() >= 1 && v.asDouble() <= 32; };
+        if (!whole(range["low"]) || !whole(range["high"]) || range["low"].asDouble() > range["high"].asDouble())
+            return Error{"steer.bad", "the notes-per-bar range needs whole numbers 1 to 32, low not above high"};
+        s.perBarLow = static_cast<int>(range["low"].asDouble());
+        s.perBarHigh = static_cast<int>(range["high"].asDouble());
+    }
+    return s;
+}
+
+int regionBars(const TimeMap& tm, Tick begin, Tick end) {
+    if (end <= begin) return 1;
+    return std::max(1, tm.tickToBar(end - 1).bar - tm.tickToBar(begin).bar + 1);
 }
 
 int positionStrength(const TimeMap& tm, Tick t) {
@@ -252,6 +274,19 @@ void applySteering(std::vector<Note>& fresh, const std::vector<Note>& replaced, 
         makeDenser(e, onsets, tm, place.end, place.kept);
     }
     if (s.density == SteerDensity::Denser) makeDenser(e, (onsets * 3 + 1) / 2, tm, place.end, place.kept);
+    if (s.hasRange()) {  // MG-3111: the fresh starts beside the kept ones fit the asked range, where room allows
+        const std::size_t bars = static_cast<std::size_t>(regionBars(tm, place.begin, place.end));
+        std::set<Tick> keptStarts;
+        for (const auto& n : place.kept)
+            if (n.start >= place.begin && n.start < place.end) keptStarts.insert(n.start);
+        const auto room = [&](int perBar) {
+            const std::size_t want = static_cast<std::size_t>(perBar) * bars;
+            return want > keptStarts.size() ? want - keptStarts.size() : std::size_t{0};
+        };
+        const std::size_t hi = room(s.perBarHigh), lo = room(s.perBarLow);
+        if (e.size() > hi) makeSparser(e, hi, tm);
+        if (e.size() < lo) makeDenser(e, lo, tm, place.end, place.kept);
+    }
     if (place.pitched) {
         if (s.reg != SteerRegister::Free && !(old.empty() && s.reg == SteerRegister::Same))
             moveOctaves(e, s.reg, averagePitch(replaced.empty() ? fresh : replaced), place.low, place.high);
@@ -281,6 +316,18 @@ SteeringResult measureSteering(const Composition& before, const Composition& aft
     r.pitchBefore = averagePitch(replaced);
     r.pitchAfter = averagePitch(fresh);
     r.text = text::cutBetweenLetters(text::oneLine(a->name), 64) + ": " + std::to_string(r.onsetsBefore) + " onsets before, " + std::to_string(r.onsetsAfter) + " now";
+    if (s.hasRange()) {  // MG-3111: what will play there, kept notes included
+        std::set<Tick> starts;
+        for (const auto& n : b->notes)
+            if (n.start >= begin && n.start < end) starts.insert(n.start);
+        r.rangeAsked = true;
+        r.perBar = static_cast<double>(starts.size()) / regionBars(after.timeMap, begin, end);
+        r.densityReached = r.perBar >= s.perBarLow && r.perBar <= s.perBarHigh;
+        char value[32];
+        std::snprintf(value, sizeof value, "%.2f", r.perBar);
+        r.text += "; " + std::string(value) + " notes per bar (asked " + std::to_string(s.perBarLow) + "-" + std::to_string(s.perBarHigh) + "): " +
+                  (r.densityReached ? "met" : "not met");
+    }
     if (now.empty() || old.empty()) {
         r.text += now.empty() ? "; no new notes" : "; there were no notes to compare with";
         return r;
@@ -323,7 +370,7 @@ SteeringResult measureSteering(const Composition& before, const Composition& aft
         r.text += "; register and contour do not apply to drums";
     }
     std::vector<std::string> missed;
-    if (!r.densityReached) missed.push_back(densityWords(s.density));
+    if (!r.densityReached && !r.rangeAsked) missed.push_back(densityWords(s.density));  // MG-3111: a range says met or not met itself
     if (!r.registerReached) missed.push_back(registerWords(s.reg));
     if (!r.contourReached) missed.push_back(contourWords(s.contour));
     if (!missed.empty()) r.text += "; not reached: " + text::join(missed, ", ");

@@ -328,6 +328,8 @@ backlog.cap_0220.ac02_large_file_limit_named	same test, same sources, runs in te
 backlog.cap_0220.ac03_import_sections_and_chord_map	same test, same sources, runs in test-release	yes
 backlog.cap_0220.ac04_musicxml_import_round_trip	same test, same sources, runs in test-release	yes
 backlog.cap_0220.ac05_lenient_import_counts_losses	same test, same sources, runs in test-release	yes
+backlog.cap_0221.ac01_separate_format_0_midi_import_track	same test, same sources, runs in test-release	yes
+backlog.cap_0222.ac06_limit_messages_give_values	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac01_apply_equals_preview	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac02_clips_arranged_into_form	same test, same sources, runs in test-release	yes
 backlog.cap_0223.ac04_comp_takes_then_accept	same test, same sources, runs in test-release	yes
@@ -410,6 +412,9 @@ backlog.cap_0488.ac01_append_attempt_attempt_ledger	same test, same sources, run
 backlog.cap_0490b.ac01_refuse_test_dll_in_package	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac01_export_locked_track_unchanged_refuse	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac03_export_pitch_bend_centre_exactly	same test, same sources, runs in test-release	yes
+backlog.cap_0500a.ac01_velocity_arc_section_start	same test, same sources, runs in test-release	yes
+backlog.cap_0500a.ac02_velocity_arc_song	same test, same sources, runs in test-release	yes
+backlog.cap_0500a.ac03_velocity_arc_stored	same test, same sources, runs in test-release	yes
 backlog.cap_0500b.ac01_musicxml_round_trip_losses	same test, same sources, runs in test-release	yes
 backlog.cap_0501.ac01_fix_remaining_midi_export_drop	same test, same sources, runs in test-release	yes
 backlog.cap_0501.ac02_keep_dynamics_musicxml_export	same test, same sources, runs in test-release	yes
@@ -615,6 +620,10 @@ backlog.mg_3051.ac01_explicit_reseed_changes_notes	same test, same sources, runs
 backlog.mg_3051.ac01_planted_name_keyed_stream_rejected	same test, same sources, runs in test-release	yes
 backlog.mg_3051.ac01_renamed_track_same_notes	same test, same sources, runs in test-release	yes
 backlog.mg_3110.ac01_unused_words	same test, same sources, runs in test-release	yes
+backlog.mg_3111.ac01	same test, same sources, runs in test-release	yes
+backlog.mg_3111.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_3111.ac01_refusals	same test, same sources, runs in test-release	yes
+backlog.mg_3111.ac01_unchanged	same test, same sources, runs in test-release	yes
 backlog.mg_3359.ac01_verse_and_chorus_together	same test, same sources, runs in test-release	yes
 backlog.mg_3378.ac01_hanging	same test, same sources, runs in test-release	yes
 backlog.mg_3378.ac01_planted	same test, same sources, runs in test-release	yes
@@ -1162,6 +1171,7 @@ cli.factory_reprove	same test, same sources, runs in test-release	yes
 cli.factory_status_live	same test, same sources, runs in test-release	yes
 cli.factory_twists	same test, same sources, runs in test-release	yes
 cli.fault_check	same test, same sources, runs in test-release	yes
+cli.g16_generate_export_e2e	same test, same sources, runs in test-release	yes
 cli.generate	same test, same sources, runs in test-release	yes
 cli.generate.length_and_metre	same test, same sources, runs in test-release	yes
 cli.generate_profile_metre_celtic_jig	same test, same sources, runs in test-release	yes
@@ -1909,6 +1919,7 @@ mgl.mg4139_range_check.ac02	same test, same sources, runs in test-release	yes
 mgl.mg4139_range_check.ac03	same test, same sources, runs in test-release	yes
 mgl.mg4139_range_check.ac04	same test, same sources, runs in test-release	yes
 mgl.mg4139_range_check.ac05	same test, same sources, runs in test-release	yes
+mgl.mg4139_range_check.ac06	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.name_validation	same test, same sources, runs in test-release	yes
