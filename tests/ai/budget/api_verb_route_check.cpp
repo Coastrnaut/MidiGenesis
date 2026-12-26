@@ -538,8 +538,9 @@ void damagedRecordCase() {
     const auto openOne = [&](const std::shared_ptr<ApiVerbRoute>& r, const fs::path& d) {
         r->failNextCloseForTest();
         id = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
-        for (const auto& l : lines(file(d)))
-            if (l["id"].asString() == id) key = l["resend_key"].asString();
+        std::istringstream in(readAll(file(d)));
+        for (std::string line; std::getline(in, line);)
+            if (auto l = Json::parse(line); l.ok() && l.value()["id"].asString() == id) key = l.value()["resend_key"].asString();
         return key.size() == 32;
     };
     const auto resendLine = [&] {
