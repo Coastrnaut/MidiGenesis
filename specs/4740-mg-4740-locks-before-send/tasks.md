@@ -62,3 +62,8 @@ After T002: T003, T009, T010, T015 and T016 touch different files.
 ## Implementation strategy
 
 US1 alone already stops the largest loss (two paid requests without a song). US2 and US3 follow at once, because the function without US3's proof could refuse too much.
+
+## Phase 7: Convergence
+
+- [ ] T022 Test in tests/gui/test_run_controls_stop_sends.cpp that a session whose region locks cannot be read sends no request (code `session.locked`) and that readable locks let it go on per FR-006 (partial)
+- [ ] T023 Build and run the tests of the last question (`backlog.mg4740.ac01` to `ac07`, `lock_send_check`, `proof_e_flow`, the API route check) and rounds 6 and 7 of the plants, red and green, per SC-001, SC-003 and SC-004 (partial)

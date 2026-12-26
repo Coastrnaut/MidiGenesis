@@ -34,6 +34,7 @@
 #include "mainwindow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -327,6 +328,7 @@ private slots:
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
+    void unreadableLocksStopTheNextRequest();
     void lastCheckAfterTheTurn();
     void planWaitsOnAnotherBranch();
     void rejectThePlanAfterALock();
@@ -1303,6 +1305,26 @@ void TestRunControlsStopSends::lockAfterTheRunStarted() {
     ENDS(s);
     QVERIFY(s.mock->requests.load() > 0);
     QCOMPARE(s.recorded(*sid), kept + s.mock->requests.load());
+}
+
+// MG-4740: region locks that cannot be read refuse every change, so no further request goes out. With a lock that can be read the run
+// goes on, because a role may add tracks and bars.
+void TestRunControlsStopSends::unreadableLocksStopTheNextRequest() {
+    for (const bool readable : {true, false}) {
+        QTemporaryDir d;
+        Studio s(d);
+        const auto sid = s.newSession();
+        QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+        QVERIFY(s.w->document()->apply("lock", [readable](Composition& c) {
+            if (readable) c.tracks[0].locked = true;
+            else c.metadata[kRegionLocksKey] = "not a list of locks";
+            return okStatus();
+        }));
+        s.mock->released = true;
+        ENDS(s);
+        qInfo("%d request(s): %s", s.mock->requests.load(), qPrintable(s.run()->statusText()));
+        QCOMPARE(s.mock->requests.load() > 1, readable);
+    }
 }
 
 MG_QTEST_MAIN(test_run_controls_stop_sends, TestRunControlsStopSends)
