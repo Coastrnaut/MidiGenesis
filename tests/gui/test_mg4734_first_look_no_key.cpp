@@ -6,10 +6,14 @@
 //   pickedServerGetsItsKey - a server that needs its key is named; one press asks it, and only it, with its key (FR-002..FR-004).
 //   withoutStoredKeyNoPick - no key stored for the address: the sentence is shown, the button stays disabled (FR-003).
 //   keyOfAnotherPort      - a key stored for one port is never used for a server on another port: not by a look, not by Retry (FR-004).
+//   keyedServerBesideAnUnusableOne - another server answers without a usable model: the keyed one is still named and picked (FR-002, FR-003).
+//   savedAddressIsNamedFirst, storedKeyIsNamedFirst - which of two servers that need a key is named (clarifications).
+//   secondPressSavesNothing - the press never hands the keyboard to Save; Remove forgets the named server.
 //   onlyThePickedOfTwo    - two servers need a key: only the picked one gets one, and it is its own (SC-003).
 //   retrySendsOnlyItsOwnKey - Retry asks the saved connection with the key stored for that address, and nobody else (FR-007).
 #include "mg_test_main.h"
 #include <QAction>
+#include <QApplication>
 #include <QPushButton>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -129,6 +133,22 @@ int withKey(const MockHttpServer& s) {
 
 class TestMg4734FirstLookNoKey : public QObject {
     Q_OBJECT
+    // Two servers need a key: the second one must be named and, on the press, be the only one asked with a key.
+    static void pickNames(Studio& s, MockHttpServer& first, MockHttpServer& second) {
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_VERIFY(first.requests.size() == 1 && second.requests.size() == 1);
+        QTRY_VERIFY(!page->detector()->running());
+        QVERIFY2(page->localStatus().contains(baseOf(second)), qPrintable(page->localStatus()));
+        QVERIFY(page->useDetectedButton()->isEnabled());
+        page->useDetectedButton()->click();
+        QTRY_COMPARE(second.requests.size(), 2);
+        QTRY_VERIFY(!page->detector()->running());
+        QVERIFY(second.requests.at(1).contains("Bearer " + s.keyFor(second).toUtf8()));
+        QCOMPARE(first.requests.size(), 1);
+        QCOMPARE(withKey(first), 0);
+    }
 private slots:
     void connectAiSendsNoKey() {
         MockHttpServer srv;
@@ -158,7 +178,9 @@ private slots:
         QTRY_VERIFY(!page->detector()->running());
         printRequests("AI settings opened", srv);
         QCOMPARE(withKey(srv), 0);
-        QVERIFY(page->detectLocalModel());
+        auto* detect = page->findChild<QPushButton*>(QStringLiteral("aiLocalDetect"));
+        QVERIFY(detect);
+        detect->click();
         QTRY_COMPARE(srv.requests.size(), 2);
         QTRY_VERIFY(!page->detector()->running());
         QCOMPARE(withKey(srv), 0);
@@ -299,6 +321,99 @@ private slots:
         printRequests("key of another port", other);
         QCOMPARE(withKey(other), 0);  // no Authorization header at all
         QCOMPARE(keyed.connections, 0);
+    }
+
+    void keyedServerBesideAnUnusableOne_data() {
+        QTest::addColumn<QByteArray>("list");
+        QTest::addColumn<int>("state");
+        QTest::newRow("no model loaded") << QByteArray(R"({"models":[{"type":"llm","key":"test/unloaded","display_name":"Unloaded","loaded_instances":[],"max_context_length":8192}]})")
+                                         << static_cast<int>(qt::DetectState::NoChatModel);
+        QTest::newRow("several, state unknown") << QByteArray(R"({"object":"list","data":[{"id":"test/a","object":"model"},{"id":"test/b","object":"model"}]})")
+                                                << static_cast<int>(qt::DetectState::SeveralModels);
+    }
+    void keyedServerBesideAnUnusableOne() {
+        QFETCH(QByteArray, list);
+        QFETCH(int, state);
+        MockHttpServer open, keyed;
+        open.body = list;
+        keyed.script = {answer(401, "{}"), answer(200, kModels)};
+        Studio s;
+        s.listenTo(open, false);
+        s.listenTo(keyed);
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(keyed.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        for (const QString& part : {qt::detectStateText(static_cast<qt::DetectState>(state)), qt::detectStateText(qt::DetectState::TokenRequired), baseOf(keyed)})
+            QVERIFY2(page->localStatus().contains(part), qPrintable(page->localStatus()));
+        QVERIFY(page->useDetectedButton()->isEnabled());
+        const auto asked = open.requests.size();
+        page->useDetectedButton()->click();
+        QTRY_COMPARE(keyed.requests.size(), 2);
+        QTRY_VERIFY(!page->detector()->running());
+        QVERIFY(keyed.requests.at(1).contains("Bearer " + s.keyFor(keyed).toUtf8()));
+        QCOMPARE(open.requests.size(), asked);  // only the picked server is asked
+        QCOMPARE(withKey(open), 0);
+        QCOMPARE(page->useDetectedButton()->text(), QStringLiteral("Use local model Mock Local"));
+    }
+
+    // Two servers need a key and both keys are stored; the second is the saved connection.
+    void savedAddressIsNamedFirst() {
+        MockHttpServer first, second;
+        for (auto* srv : {&first, &second}) srv->script = {answer(401, "{}"), answer(401, "{}")};
+        Studio s;
+        s.listenTo(first);
+        s.listenTo(second);
+        {
+            QSettings st(s.dir.filePath("settings.ini"), QSettings::IniFormat);
+            auto ps = qt::loadProviderSettings(st);
+            ps.localEndpoint = baseOf(second);
+            qt::saveProviderSettings(st, ps);
+        }
+        pickNames(s, first, second);
+    }
+    // The first of two servers has no stored key.
+    void storedKeyIsNamedFirst() {
+        MockHttpServer first, second;
+        for (auto* srv : {&first, &second}) srv->script = {answer(401, "{}"), answer(401, "{}")};
+        Studio s;
+        s.listenTo(first, false);
+        s.listenTo(second);
+        pickNames(s, first, second);
+    }
+
+    void secondPressSavesNothing() {
+        MockHttpServer srv;
+        srv.script = {answer(401, "{}"), answer(401, "{}"), answer(500, "{}"), answer(500, "{}"), answer(500, "{}")};
+        Studio s;
+        s.listenTo(srv);
+        QVERIFY(s.open());
+        AiSettingsPage* page = s.wiring()->openAiSettings();
+        QVERIFY(page);
+        QTRY_COMPARE(srv.requests.size(), 1);
+        QTRY_VERIFY(!page->detector()->running());
+        auto* use = page->useDetectedButton();
+        auto* save = page->findChild<QPushButton*>(QStringLiteral("aiLocalSave"));
+        QVERIFY(save && use->isEnabled());
+        int saved = 0;
+        connect(save, &QPushButton::clicked, page, [&saved] { ++saved; });
+        QTRY_VERIFY((use->window()->activateWindow(), use->setFocus(), use->hasFocus()));
+        for (int press = 0; press < 3; ++press) {  // during the look, after a refused key, after an answer without a list
+            QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+            QVERIFY(QApplication::focusWidget() != save);
+            QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+            QTRY_VERIFY(!page->detector()->running());
+            QVERIFY(QApplication::focusWidget() != save);
+        }
+        QCOMPARE(saved, 0);
+        // Remove forgets the named server: a press asks nobody.
+        (void)page->removeLocalConnection();
+        const auto asked = srv.requests.size();
+        QVERIFY(!use->isEnabled());
+        (void)page->useDetectedModel();
+        QTest::qWait(200);
+        QCOMPARE(srv.requests.size(), asked);
     }
 
     void onlyThePickedOfTwo() {

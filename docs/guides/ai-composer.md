@@ -1097,8 +1097,8 @@ under its own license; MidiGenesis neither ships nor downloads models.
    (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
    generous output limit: if the limit is used up before any answer, the result is a typed
    `response.truncated` failure telling you to raise it.
-7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
-   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+7. If you enabled **Require Authentication** in LM Studio, its token is read from the Windows Credential Manager;
+   the studio has no field for it yet. It is kept there under `MidiGenesis/compatible-token/<host>:<port>`,
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.
 
@@ -1109,8 +1109,10 @@ Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`)
 embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
 context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
 limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
-offer; then the values above become your local provider settings and stay editable. If the server needs a token,
-lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+offer; then the values above become your local provider settings and stay editable. This look never sends a
+stored token. If a server needs one, the AI settings name its address; when a token is stored for exactly that
+address, *Use detected model* asks that server again with it. If a server lists several models without a loaded
+state, or answers in an unexpected way, the AI settings say so.
 
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or

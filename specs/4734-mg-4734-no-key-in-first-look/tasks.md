@@ -29,9 +29,11 @@
 ## Phase 5: Polish
 
 - [ ] T008 Note in specs/589-mg-589-local-model-auto-detect/amendments/001.md that FR-011 is replaced
-- [ ] T009 Plants: the old behaviour in the detection, and a pick that asks every port; each red, then green again; logs in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
+- [ ] T009 Plants: the old behaviour in the detection, a pick that asks every port, and a key of another port (pl4734-keyport.patch, keyOfAnotherPort); each red, then green again; logs in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
 - [ ] T011 Retry: read the key from the window's store in src/gui/ai_connection_wiring.cpp; window test with a second keyed server that must stay unasked (FR-007)
 - [ ] T012 Texts: shorten the token sentence (src/qt/local_detect.cpp) and drop the two "nothing is contacted/sent" claims (src/gui/ai_settings_page.cpp, src/gui/connect_claude_dialog.cpp) (FR-010)
+- [ ] T013 [US2] A keyed server beside one without a usable model, the order of naming, and the keyboard after the press, in src/gui/ai_settings_page.cpp; tests keyedServerBesideAnUnusableOne, savedAddressIsNamedFirst, storedKeyIsNamedFirst, secondPressSavesNothing in tests/gui/test_mg4734_first_look_no_key.cpp (FR-002, FR-003)
+- [ ] T014 The token field that does not exist and the new step in docs/guides/ai-composer.md (FR-010)
 - [ ] T010 Existing local server tests (Check status, Retry, requests) pass unchanged (FR-007)
 
 ## Dependencies

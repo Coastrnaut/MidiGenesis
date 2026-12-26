@@ -104,6 +104,7 @@ private:
     int outputLimitRead_ = 0;        // MG-4318: when the page was opened, or as this page last set it
     qt::LocalDetectService* detector_ = nullptr;
     std::optional<qt::LocalModelOffer> offer_;
+    void enableUseDetected(bool on);
     QString keyServer_;  // MG-4734: the server that needs its key and has one stored; the "use detected" button picks it
     bool lookForLocalModel(const QString& pickedServer);  // empty: a first look, without any key
     bool detectedOnce_ = false;

@@ -381,12 +381,19 @@ QString AiSettingsPage::removeLocalConnection() {
     save(account_->removeLocalConnection(stored(), &tokenDeleted));
     showLocalConnection();
     offer_.reset();
-    useDetected_->setEnabled(false);
+    keyServer_.clear();
+    enableUseDetected(false);
     const QString text = tokenDeleted ? tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName())
                                       : tr("Local connection removed.");
     localStatus_->setText(text);
     post(text, false);
     return text;
+}
+
+void AiSettingsPage::enableUseDetected(bool on) {
+    // MG-4734: a button that is switched off hands the keyboard to the next one, Save, and a second Space there would save.
+    if (!on && useDetected_->hasFocus()) localStatus_->setFocus();
+    useDetected_->setEnabled(on);
 }
 
 bool AiSettingsPage::detectLocalModel() { return lookForLocalModel({}); }
@@ -406,7 +413,7 @@ bool AiSettingsPage::lookForLocalModel(const QString& pickedServer) {
     }
     if (detector_->running()) return false;
     keyServer_.clear();
-    if (!offer_) useDetected_->setEnabled(false);
+    if (!offer_) enableUseDetected(false);
     localStatus_->setText(tr("Looking for a local model on this computer (127.0.0.1 only)..."));
     return detector_->start(o);
 }
@@ -415,7 +422,7 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
     offer_ = r.offer;
     keyServer_.clear();
     QString named;  // MG-4734: the server that needs its key: with a stored key first, the saved or typed address before others
-    if (!offer_ && r.state == qt::DetectState::TokenRequired) {
+    if (!offer_ && !r.keyNeeded.empty()) {  // also when another server answered without a usable model
         const auto keyStored = [this](const QString& base) {
             return qt::makeCompatibleTokenSource(store_, qt::compatibleTokenTarget(base))().has_value();
         };
@@ -427,7 +434,7 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
         }
         named = !keyServer_.isEmpty() ? keyServer_ : (r.keyNeeded.empty() ? QString() : r.keyNeeded.front());
     }
-    useDetected_->setEnabled(offer_.has_value() || !keyServer_.isEmpty());
+    enableUseDetected(offer_.has_value() || !keyServer_.isEmpty());
     QString text;
     if (offer_) {
         useDetected_->setText(offer_->label);
@@ -439,7 +446,8 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
                    .arg(offer_->label);
     } else {
         useDetected_->setText(tr("Use detected model"));
-        text = !named.isEmpty()     ? QStringLiteral("%1 (%2)").arg(qt::detectStateText(r.state), named)
+        const QString others = r.state == qt::DetectState::TokenRequired ? QString() : qt::detectStateText(r.state) + QLatin1Char(' ');
+        text = !named.isEmpty()     ? others + QStringLiteral("%1 (%2)").arg(qt::detectStateText(qt::DetectState::TokenRequired), named)
                : r.detail.isEmpty() ? qt::detectStateText(r.state)
                                     : r.detail;
     }

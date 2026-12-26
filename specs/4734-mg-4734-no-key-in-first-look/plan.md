@@ -60,3 +60,8 @@ specs/589-mg-589-local-model-auto-detect/amendments/   note that FR-011 is repla
 ## Complexity Tracking
 
 None.
+
+## Limit of the proof
+
+Compose with AI starts the same flow as Connect AI (one function, `detectLocalModels` with the same options). The window test drives
+Connect AI only.
