@@ -1,0 +1,130 @@
+# Feature Specification: Timeline and inspector follow the active track after Alt+Up/Down
+
+**Feature Branch**: `feat/mg-4479-4635-lock-ref-write-order`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: User description: "MG-4519. After Alt+Up or Alt+Down in the layered roll the inspector still works on the track the person left, so Set instrument, Rename and Lock change the wrong track. Only the roll's editor listens to the change of active track; the main window listens only to the single-track roll. A one-line connection would cut a Shift-selection in the timeline to one track. Source: research JPEND MMM.md, MG-4519."
+
+## Background
+
+The layered roll moves to another track with Alt+Up or Alt+Down (pianoroll_raster.cpp:1075-1098 at 4fd72c77b9). Only the
+roll's own editor hears it (pianoroll_edit.cpp:35). The timeline and the inspector read the shell's shared selection
+(timeline_view.cpp:167, context_inspector.cpp:155-161), and nothing writes the new track there. The single-track roll has the
+same gap: its change only moves the current row of the Tracks panel (mainwindow.cpp:690-692), and that panel tells the shell
+about clicks and Enter, not about a row set by the program.
+
+Worked example (research): tracks Lead (program 80), Bass (38), Drums. Lead is clicked in the Tracks panel: the roll, the
+timeline and the inspector say Lead. Alt+Down in the roll: all three must say Bass, and Set instrument 33 gives Bass 33 with
+Lead still 80. Today the roll edits Bass, the inspector still says Lead, and Set instrument 33 changes Lead (the inspector's
+track buttons use the inspected track, context_inspector.cpp:254-260). Rename and Lock do the same. One Undo brings it back.
+
+A naive build that makes every roll change select that one track breaks two things: Shift+click on Bass in the timeline
+while Lead is selected selects {Lead, Bass}, then makes Bass the roll's track, and "select only Bass" cuts the selection
+back to {Bass} (timeline_view.cpp:405-422, studio_shell.cpp:636-641, selection.cpp:26-34); and opening a song would select
+its first track, where nothing is selected today (studio_shell.cpp:596-601).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The inspector and timeline follow the roll's track (Priority: P1)
+
+A person moves to another track with Alt+Up or Alt+Down in the layered roll or in the single-track roll, then uses the
+inspector's track fields. The timeline marks the new track, the Tracks panel's current row is the new track, and the
+inspector's Set instrument, Rename and Lock act on the new track.
+
+**Why this priority**: today these change the wrong track without a question.
+
+**Independent Test**: through the real main window with both rolls; tracks Lead 80, Bass 38, Drums; Lead clicked in the
+Tracks panel; Alt+Down in the roll; the inspector says Bass; Set instrument 33 gives Bass 33 and Lead stays 80.
+
+**Acceptance Scenarios**:
+
+1. **Given** Lead selected, **When** Alt+Down is pressed in the layered roll, **Then** the shared selection's active track is
+   Bass, the timeline marks Bass, the Tracks panel's current row is Bass, and the inspector's Set instrument 33 gives Bass
+   program 33 with Lead still 80. [planted: no connection from the layered roll]
+2. **Given** Lead selected, **When** Alt+Down is pressed in the single-track roll, **Then** the same holds. [planted: no
+   connection from the single-track roll]
+3. **Given** the same start, **When** Rename or Lock is used in the inspector after Alt+Down, **Then** Bass is renamed or
+   locked and Lead is unchanged.
+
+---
+
+### User Story 2 - A selection of several tracks is kept (Priority: P1)
+
+A person has selected several tracks (Shift+click in the timeline) and the roll's track changes to one of them.
+
+**Why this priority**: the naive fix cuts the person's selection.
+
+**Independent Test**: Lead selected, Shift+click Bass in the timeline: Lead and Bass stay selected and Bass is active.
+
+**Acceptance Scenarios**:
+
+1. **Given** Lead selected, **When** the person Shift+clicks Bass in the timeline, **Then** Lead and Bass stay selected and
+   Bass is the active track. [planted: the roll's change always selects one track]
+2. **Given** Lead and Bass selected with Bass active, **When** Alt+Up makes Lead active, **Then** both stay selected and only
+   the active one changes.
+3. **Given** Lead and Bass selected, **When** Alt+Down from Bass makes Drums active, **Then** Drums becomes the only selected
+   track.
+
+---
+
+### User Story 3 - The other ways of changing the roll's track (Priority: P2)
+
+**Acceptance Scenarios**:
+
+1. **Given** a song, **When** Alt+Left, Alt+Right or opening a finding changes the roll's track, **Then** the same rule as
+   US1 and US2 applies.
+2. **Given** no track selected, **When** a song is opened, **Then** no track is selected that is not selected today.
+3. **Given** a second editor window, **When** Alt+Up/Down is pressed there, **Then** only that window's track changes; the
+   shared selection, the main timeline and the inspector stay as they were.
+4. **Given** any of the above, **Then** no undo step and no new version are made.
+
+### Edge Cases
+
+- The bar range of the selection is not changed.
+- Selected notes follow the roll's own rule; while notes stay selected the inspector's table shows the notes, and its track
+  fields belong to the active track.
+- A locked track can become active; the inspector then shows it as locked and its fields refuse edits as today.
+- MG-4489 changes the same place in studio_shell.cpp and is built first; MG-4489's test stays green with this change taken out.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: After Alt+Up or Alt+Down in the layered roll or the single-track roll of the main window, the shared
+  selection's active track MUST be the roll's active track.
+- **FR-002**: The timeline MUST mark that track, the Tracks panel's current row MUST be it, and the inspector's track fields
+  and buttons (Set instrument, Rename, Lock) MUST act on it.
+- **FR-003**: If the new active track is among several selected tracks, all MUST stay selected and only the active one
+  changes; otherwise it MUST become the only selected track. Shift+click in the timeline MUST still select two tracks.
+- **FR-004**: The selection's bar range MUST NOT change; selected notes follow the roll's own rule.
+- **FR-005**: Alt+Left, Alt+Right and opening a finding MUST follow FR-001..FR-004.
+- **FR-006**: Opening a song MUST NOT select a track that is not selected today.
+- **FR-007**: Alt+Up/Down in a second editor window MUST change only that window's track.
+- **FR-008**: None of these changes MUST add an undo step or a version.
+- **FR-009**: The test MUST run through the real main window with both rolls, and each planted fault (no connection from
+  the layered roll; none from the single-track roll; always one track selected) MUST turn it red with its own failure and
+  green again after revert.
+
+### Key Entities
+
+- **Shared selection**: the selected tracks, their active track, the bar range and the selected notes, read by the
+  timeline and the inspector.
+- **Roll's active track**: the track a roll edits; set by Alt+Up/Down and the other moves of FR-005.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: After each tested move (Alt+Up, Alt+Down in both rolls), Set instrument, Rename and Lock change the new active
+  track in 100% of cases and leave the old one unchanged.
+- **SC-002**: A two-track Shift-selection stays two tracks after the roll's track changes to one of them, in 100% of cases.
+- **SC-003**: Opening a song selects the same tracks as before this feature.
+- **SC-004**: The three planted faults are red with their own failure and green after revert.
+
+## Assumptions
+
+- No new text is shown; the inspector's existing labels name the track.
+- The second editor window keeps its own active track (aux_window.cpp:50-54); syncing it is out of scope.
