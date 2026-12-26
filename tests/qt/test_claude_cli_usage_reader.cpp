@@ -2465,6 +2465,32 @@ private slots:
         QCOMPARE(codeOf(r), QString());
         QCOMPARE(codeOf(other), QString());
     }
+    // Ruling 356: a later reply ends a limit only for the window whose figure it carries, measured after the refusal, below 100%.
+    void aLaterReplyEndsOnlyItsOwnWindow() {
+        const auto refused = [](const char* type) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\",\"rateLimitType\":\"") + type +
+                   "\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:08Z\"}\n";
+        };
+        const auto weekly = [](const char* figure, const char* second) {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"unifiedWindows\":{\"seven_day\":{") +
+                   figure + "\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:" + second + "Z\"}\n";
+        };
+        for (const bool week : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            r.t = kStudioT0 + 30;
+            const QString code = week ? QStringLiteral("cli.usage.weekly_stop") : QStringLiteral("cli.usage.five_hour_pause");
+            (void)r.route->shareReplyReading(refused(week ? "seven_day" : "five_hour"));
+            QCOMPARE(codeOf(r), code);
+            for (const std::string& reply : {weekly("\"utilization\":0.20,", "07"), weekly("", "20"), weekly("\"utilization\":1.0,", "20")}) {
+                (void)r.route->shareReplyReading(reply);  // measured before; no figure; 100%
+                QCOMPARE(codeOf(r), code);
+            }
+            (void)r.route->shareReplyReading(weekly("\"utilization\":0.20,", "21"));
+            QCOMPARE(codeOf(r), week ? QString() : code);
+        }
+    }
     // A refusal that comes in after a newer reading showed the window below 100% holds nothing.
     void aLateRefusalHoldsNothing() {
         for (const char* type : {"seven_day", "five_hour"}) {

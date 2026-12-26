@@ -477,7 +477,7 @@ void safeWaiting(const fs::path& root) {
     {  // refused at the limit and no figures right after it: the run waits; the refused song is not sent again
         Rig r(root, "unsettled", 4);
         r.answer = [&](int n) {
-            if (n == 1) return failed(FailureKind::SpendLimit, "cli.usage_limit", "limit");
+            if (n == 1) return failed(FailureKind::SpendLimit, "cli.weekly_limit", "limit");
             SendOutcome o;
             o.response.ok = true;
             o.response.text = "x";
@@ -491,6 +491,16 @@ void safeWaiting(const fs::path& root) {
         check(res.ok() && r.sent == std::vector<int>({1, 2, 3, 4}) && countOf(r.events(), "\treset_resume\t") == 1 &&
                   r.record(1)["state"].asString() == "refused" && !r.record(1)["budget"]["settled"].asBool(true),
               "a limit refusal without figures after it: the run waits and goes on with the other songs");
+    }
+    {  // MG-4858: the same with a refusal that names no window: nothing says what to wait for, so the run stops and says so
+        Rig r(root, "unsettled_unnamed", 4);
+        r.answer = [](int) { return failed(FailureKind::SpendLimit, "cli.usage_limit", "limit"); };
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            if (call == 2) return std::nullopt;
+            return r.reading(1);
+        };
+        check(ended(r.wait(), "stopped", "factory.spend_refusal", 5) && r.sent.size() == 1 && r.events().find("reset_wait") == std::string::npos,
+              "a refusal without a named window and without figures stops the run; no wait begins");
     }
     {  // the same with a refusal of the reader: the run ends
         Rig r(root, "unsettled_refused", 4);
