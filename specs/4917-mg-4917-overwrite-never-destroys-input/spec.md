@@ -71,7 +71,7 @@ A person repeats a command from the history with `--overwrite` and puts the name
    file and writes nothing.
 2. **Given** an earlier plan, **When** the same plan is made again, **Then** it succeeds and changes nothing; with only a new permit it succeeds and keeps no copy; when an
    earlier `plan.json` or `jobs.tsv` was edited or names other cells, it succeeds, keeps that file under a new name and tells the name.
-3. **Given** a variant file with other content and no table, **When** `studio range variants` is run, **Then** it exits 7 and writes nothing; with `--overwrite` the
+3. **Given** a variant file with other content, and the table named by `--out` does not exist yet (an existing one is refused with exit 7 as before), **When** `studio range variants` is run, **Then** it exits 7 and writes nothing; with `--overwrite` the
    variant is made again.
 4. **Given** a source of the list that lies under the name of a variant, **When** it is run with `--overwrite`, **Then** it exits 2 and the source stays.
 
@@ -91,7 +91,8 @@ A person repeats a command from the history with `--overwrite` and puts the name
 
 ### Functional Requirements
 
-- **FR-001**: Every studio command that writes a file through the shared writer MUST refuse, with exit 2 and the code `studio.usage.output_is_input`, an output that is
+- **FR-001**: Every studio command that writes a file named by one of its output options (`--out`, `--plan-out`, `--labels-out`, `--json-out`, `--md`, `--cells`, `--transcript`, and
+  `--coverage` of `metrics batch`) MUST refuse, with exit 2 and the code `studio.usage.output_is_input`, an output that is
   the song, a file that an option or a word names, a request file, or a file that its list names, with or without `--overwrite`.
 - **FR-002**: The comparison MUST find another spelling, a hard link and a symbolic link, as MG-4755 does.
 - **FR-003**: The refusal MUST come before the first write, before a long calculation where the list is known, and before anything is saved or sent.
