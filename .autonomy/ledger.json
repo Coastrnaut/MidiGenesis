@@ -113684,14 +113684,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-12T04:12:07+00:00",
+      "started_utc": "2026-12-12T20:54:54+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-29 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-266 (pass)."
+        "Owner 2026-12-11 22:07 EST via PM: \"Allocate as backlog now (Recommended)\". Backlog only: nothing built; not started until the owner starts it. Source PG-29 in docs/lab/idea-inventory/merged/none-b-review/proposals-grouped-lead.tsv (review/discovery 34e7fee48); nearest MG-266 (pass).",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Repair spec:15 and FR-008, then a reader re-reads. Tick T010 from the gate 6 log and T011 naming the regenerated files. After that, gate 6 may record. Order: MG-1253, then MG-3977, then MG-2625"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -157847,7 +157848,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -157857,7 +157858,8 @@
         "[on MG-219] full review 2026-12-12: full review r8_covered R-IDEA-6295 (r8-full-review-2:304): partial; residual allocated as a new id: critique as MGL changes quoting tool facts; midigenesis_ws compose --rounds; MCP song.compose_draft; evolve.refine/refine_keep/search/rank guard bands; MGL-diff critique quoting facts, ws compose --rounds, MCP compose_draft and evolve tools outside MG-219 || full review research_a R-IDEA-6567 (research-a-review-11:17): partial; residual allocated as a new id: That the patched candidate is the best Pareto candidate is not asserted (no Pareto check in the test) || full review research_a R-IDEA-6568 (research-a-review-11:18): delivered; covered by MG-219 tests/unit/test_orch_iteration.cpp:230-247 traceable; :249-271 rollback; :314-322 honestReport",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G058 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: AC-4 (critique as MGL changes across compose, MCP and evolve surfaces; a proposed split in its spec) is allocated as MG-3888; amend this record's acceptance before it is recorded",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: (1) Ledger AC-4 moves to MG-3888. (2) A product switch for the policies, or the ledger accepts library scope. (3) Obligations persist across durable steps. (4) An AC-5 assertion, or the wording changes to \"recorded\""
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -163666,7 +163668,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -163683,7 +163685,8 @@
         "Research 2026-12-25 (outside read, group S, BUILT, NOT READY TO RECORD): No product call holds context outside its request: the estimate counts the instructions and all turns. The field stays 0 and is for a future route that keeps a conversation at the provider. Recorded in the ledger notes; the test shows that a two-turn request is counted once [planted: earlier turns added as retained context].",
         "Research 2026-12-25 (outside read, group S, BUILT, NOT READY TO RECORD): FR-003, added: A check that finds the stored answer of an uncertain call corrects that call; the breaker is then derived again and may close.",
         "Research 2026-12-25 (outside read, group S, BUILT, NOT READY TO RECORD): Tick T017-T020 from the logs named in converge.md; close T021 as above; converge again",
-        "Research 2026-12-25 (outside read, group S, NEW ID): New id; renewal follows MG-4735"
+        "Research 2026-12-25 (outside read, group S, NEW ID): New id; renewal follows MG-4735",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T021 (or a ledger note), T017, ticks for T018-T020 from logs, spec repairs, reader re-read"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -168769,7 +168772,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -168782,7 +168785,8 @@
         "Lead note 2026-12-23: its work is on the branch fix/g011-reader-faults (99a2b741fb); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. Its code is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 6 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 6 open boxes in checklists/tasks.md.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T015-T018. Record after MG-4068 lands the caller, or after the ledger narrows MG-2648 to the library and moves T015-T018"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -171417,7 +171421,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -171432,7 +171436,8 @@
         "Research 2026-12-25 (outside read, group Q, READY AFTER THESE SENTENCES): FR-004: \"The kept song MUST be the best of the songs the run admitted. A repair song is admitted when it passes the MG-758 re-check and the recurrence ceiling; inside the repair phase the MG-758 selection decides. After the repair phase, a fresh sample replaces the kept song only when it is better by the MG-761 objective (ties: the earlier song stays).\" SC-003: \"The kept song is never worse, by the MG-761 objective, than the song kept at the end of the repair phase or than any admitted fresh sample.\"",
         "Research 2026-12-25 (outside read, group Q, READY AFTER THESE SENTENCES): Add to FR-003: \"A fresh sample over the recurrence ceiling is recorded with code orch.auto.loop.recurrence, counts one evaluation and never replaces a song that is within the ceiling [planted: a flagged sample with one more met check is kept].\"",
         "Research 2026-12-25 (outside read, group Q, READY AFTER THESE SENTENCES): Add to FR-006: \"limit_stop in the run's counts is 1 when the last part of the outcome is budget_seconds or budget_evaluations, and revision_cap alone counts 0.\"",
-        "Research 2026-12-25 (outside read, group Q, READY AFTER THESE SENTENCES): T006: \"Read fixed_point, revision_cap and fresh_samples from studio auto run --stop; mock scripts do not carry stop rules.\" T010: \"The three runs are scripted in memory in auto_fixed_point_check.cpp; no script file is added.\" Ledger acceptance: \"AC-1: with fixed_point on, a repair that returns a song already evaluated stops the run at that iteration | AC-2: revision_cap 3 stops after three rounds, and fresh samples use the remaining evaluations on seeds no repair used | AC-3: outcome, last record and summary name the same rules and iteration\"."
+        "Research 2026-12-25 (outside read, group Q, READY AFTER THESE SENTENCES): T006: \"Read fixed_point, revision_cap and fresh_samples from studio auto run --stop; mock scripts do not carry stop rules.\" T010: \"The three runs are scripted in memory in auto_fixed_point_check.cpp; no script file is added.\" Ledger acceptance: \"AC-1: with fixed_point on, a repair that returns a song already evaluated stops the run at that iteration | AC-2: revision_cap 3 stops after three rounds, and fresh samples use the remaining evaluations on seeds no repair used | AC-3: outcome, last record and summary name the same rules and iteration\".",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: The FR-004/SC-003 code fix (best evaluated song kept), the seed overlap, 7 boxes, the SC-002 conflict"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -221853,7 +221858,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -221866,7 +221871,8 @@
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Run T013 once, write the result beside T012, then record. If fewer than six rows turn red, name the rows that stayed green and do not record.",
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Ledger note: \"On the Claude API route the scope sentence about saving before the check is replaced by amendment 001: nothing is written by itself; the panel keeps the whole reply, says that it is only in this window, and asks before it is lost. A crash or power failure loses it. AC-4 then concerns Claude Code files and a file the person saves.\"",
-        "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Order: record MG-3939 first. MG-4607 then changes the three rows and says in its spec: \"FR-001 and FR-006 of MG-3939 for Claude Code are replaced; with transcripts off the place is 'only in this window', and closing asks.\""
+        "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Order: record MG-3939 first. MG-4607 then changes the three rows and says in its spec: \"FR-001 and FR-006 of MG-3939 for Claude Code are replaced; with transcripts off the place is 'only in this window', and closing asks.\"",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T013, fold the amendment into spec.md, reader re-read"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222419,13 +222425,46 @@
       "spec_path": "specs/3953-mg-3953-mcp-propose-session-candidate",
       "scope": "evolve.refine_keep stores its best song only as a candidate in session memory (src/mcp/tools/evolution_tools.cpp:925-955). song.propose takes only score text (src/mcp/tools/song_workspace_tools.cpp:120) and workspace.revise_song only a transaction (src/mcp/tools/workspace_tools.cpp:387). An assistant must send the whole score back as text or lose the refined song when the session ends. Let song.propose take candidate_id instead of score. The candidate keeps the revision it started from; stale, lock and approval rules are those of a normal proposal. workspace.revise_song is a second step and only if it needs no new schema version",
       "acceptance": "AC-1: refine, keep, song.propose with candidate_id, then approval: the committed notes equal the candidate notes. Test mcp.propose_candidate [planted: the base song is proposed instead of the candidate] | AC-2: a candidate whose starting revision is no longer the head is refused as stale, and one that changes a locked note is refused with the lock named; in both cases nothing is stored. Same test [planted: the start revision taken from the head at proposal time; the lock check skipped] | AC-3: an unknown candidate id, a discarded one, one of another session, and a call with both score and candidate_id are each refused with their own code. Same test [planted: both given and the score silently used] | AC-4: calls with score text give the same replies as before. Existing MCP contract tests [planted: score made optional without a check, so that an empty call is accepted]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c4f3744e995f75ca2f332d9c4caf1d55c5f074e8",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T05:04:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/configure.log",
+          "log_sha256": "41f680cfc81d9732427a4f658d06f95574450b1a616573a58727812a9d696f39",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^mcp\\.propose_candidate$|mcp_song_workspace|ws_host|toolsafety|mcp_role|ws_stdio_flow|test_mcp_workspace|interface_index"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/build-release.log",
+          "log_sha256": "7ed06874a154011b7bd61d883ea2289690045226114c8052674ec7eaecf75d19",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^mcp\\.propose_candidate$|mcp_song_workspace|ws_host|toolsafety|mcp_role|ws_stdio_flow|test_mcp_workspace|interface_index"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/test-product.log",
+          "log_sha256": "96785fd4150994f130191d45396c0041cfdad947c205ffa6b3235a98fda22f85",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^mcp\\.propose_candidate$|mcp_song_workspace|ws_host|toolsafety|mcp_role|ws_stdio_flow|test_mcp_workspace|interface_index"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T010817Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -222433,7 +222472,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-3948-3953-prompt-words (a59ba9497e); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 01, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Recorded pass from gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z). test-product attempt 1 was red on 3 of 4859 under build load (test-product-attempt-1.log, kept beside the run); attempt 2 on the same binaries, with the agents' builds paused, passed 4859/4859. This is not one clean pass. Its 12 tests of the tasks.md regex passed in attempt 2. An outside engineering reader (outside converge on c4f3744e99, 2026-12-25/26) found its code, boxes, converge.md and requirements.md in order."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -230596,14 +230636,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:12+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research RP-397, RP-399 and RP-679, 2026-12-22",
-        "Lead note 2026-12-23: its work is on the branch fix/part-edit-faults (0ca3823e40); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded."
+        "Lead note 2026-12-23: its work is on the branch fix/part-edit-faults (0ca3823e40); it is on main since 336579c95f (gate MG-1807/20261223T204027Z). The feature stays open until it is recorded.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Plant and record the 5 faults (T012), repair the spec contradictions, and a reader re-reads requirements.md. Order: not circular in the ledger graph (MG-3955 waits on MG-443, 655, 3556), but inverted. MG-4161 waits on MG-3955, yet MG-3955's AC-3 is already met by MG-4161's code, and MG-3955's lock part (AC-1, 2, 4) is unbuilt. Remove MG-3955 from MG-4161's predecessors and record MG-4161 first Lead note: MG-3955 stays among its predecessors for now: MG-4161's spec (spec.md:11, :26, :148) takes MG-3955's field name release_velocity and its 0-equals-64 rule, so its own text doesn't support dropping that order; the lead decides."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -232240,7 +232281,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -232249,7 +232290,8 @@
         "load failure on fix/mg-4167-song-locks, 2026-12-22",
         "Lead note 2026-12-23: By reading, a withdrawn consent can come back when a program that slept writes its older state; that is MG-4365, not this feature.",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
-        "Research 2026-12-25 (outside read, group E, NOT NEEDED (already built and proven; record it)): Record from the next gate. Nothing to build. A withdrawal overwritten by an older write stays MG-4365."
+        "Research 2026-12-25 (outside read, group E, NOT NEEDED (already built and proven; record it)): Record from the next gate. Nothing to build. A withdrawal overwritten by an older write stays MG-4365.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Repair spec:7 and US3, then a reader re-reads; then gate 6 may record"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -233976,7 +234018,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-23T04:30:30+00:00",
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -233990,7 +234032,8 @@
         "Research 2026-12-25 (outside read, group M, SPLIT): T019: Moved to MG-(new). Not a condition of this feature.",
         "Research 2026-12-25 (outside read, group M, SPLIT): A joined song in which one of the five checks finds something has the sign in its record and its warnings; it is held when the plan names that check. AC-5: No check holds a song unless the plan names it.",
         "Research 2026-12-25 (outside read, group M, SPLIT): Holding by default may be proposed only if the five checks together object to at most 5% of the real joins (at most 7 of 158) and each alone to at most 3% (at most 4 of 158); the lead decides, in an id of its own.",
-        "Research 2026-12-25 (outside read, group M, SPLIT): Add to the guide: a 4-bar part that lost one bar and plays over 12 bars, because 3 bars fit 12."
+        "Research 2026-12-25 (outside read, group M, SPLIT): Add to the guide: a 4-bar part that lost one bar and plays over 12 bars, because 3 bars fit 12.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Split AC-5/SC-006 into its own id. Then the built part is ready: gate 6 may record if its tests are green there"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234584,13 +234627,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "agent ab0e, 2026-12-23"
+        "agent ab0e, 2026-12-23",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Either the ledger marks MG-4271 covered by MG-3986, or it gets a spec folder through the full Spec Kit flow with tests for A#/Bb major, D minor/F major and AC-3's stored bytes Lead 2026-12-25: covered by the code of MG-3986, but without a spec folder and with three untested cases (A#/Bb major, D minor/F major, AC-3's stored bytes), so it stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -237444,7 +237488,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -237458,7 +237502,8 @@
         "Research 2026-12-25 (outside read, group G, NOT NEEDED): T002: \"The tests were shown to fail by the 22 planted faults of 2026-12-24 (results.tsv, each caught). The earlier red log was not kept.\"",
         "Research 2026-12-25 (outside read, group G, NOT NEEDED): T016: \"The scripts of e14, e15, e36, e42 and e65 were read at <sha>; none reads a field that this feature changed.\" All five were read later (G-code.md, part 2): the box can be ticked at c4f3744e99.",
         "Research 2026-12-25 (outside read, group G, NOT NEEDED): T023: \"cli.mg4363.stdout_closed_pipe passed in Linux CI run <id> and macOS CI run <id> on a commit that contains this feature.\"",
-        "Research outside read 2026-12-25 (G-code): READY: box T016 can be ticked, with research's sentence. The full text stays with research."
+        "Research outside read 2026-12-25 (G-code): READY: box T016 can be ticked, with research's sentence. The full text stays with research.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: T002, T016, T023 (needs a non-Windows run), and reword spec :9, :22, :165"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -237756,7 +237801,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -237765,7 +237810,8 @@
         "agent ab0e, 2026-12-23",
         "Research 2026-12-25 (outside read, group II, READY): Add to the page: \"If a file with that number exists, the new answer is kept beside it as call-N-2.txt, call-N-3.txt and so on. No stored answer is replaced.\"",
         "Research 2026-12-25 (outside read, group II, READY): Before recording: bring the spec folder to main, correct the line numbers (822, 441, 473, 493), tick only what was checked, and log one planted fault: write to call-N.txt without looking.",
-        "Research 2026-12-25 (outside read, group II, READY): New id: \"If the call record cannot be written, the person is told and the answer file is named. A part of an answer is never shown as a whole one. A test covers a failed write.\""
+        "Research 2026-12-25 (outside read, group II, READY): New id: \"If the call record cannot be written, the person is told and the answer file is named. A part of an answer is never shown as a whole one. A test covers a failed write.\"",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Neither gate 5 nor gate 6 may record it. The spec folder must reach main, the FR-006 privacy sentence and its test must land, then tasks, plants, converge and the boxes"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -240362,7 +240408,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-24T08:58:05+00:00",
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -240370,7 +240416,8 @@
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 9 open boxes in checklists/tasks.md; no converge.md and no outside judge verdict in AFTER-GATE-2.md.",
-        "Research 2026-12-25 (outside read, group HH, READY): KILL: Not tested here; the recovery journal's own tests cover it. Unsaved edits of the song before Compose are not offered after a kill."
+        "Research 2026-12-25 (outside read, group HH, READY): KILL: Not tested here; the recovery journal's own tests cover it. Unsaved edits of the song before Compose are not offered after a kill.",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Plants T009/T010, converge, repair spec :101/:108/:111/:121/:128 and a reader re-read. Then gate 5 or gate 6 may record"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -243254,7 +243301,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-24T08:55:29+00:00",
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-26T05:06:05+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -243264,7 +243311,8 @@
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 5 open boxes in checklists/tasks.md.",
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): T002: strike (e) \"not reachable: the role path sets no last turn without tools; covered by ai.toolloop_truncated_code\". T006: \"compares tools, limits, system text and schema of each request\" in place of \"request bytes\". T009: tick, SC-002 holds the lead ruling of 2026-12-24. T005 and T008: extend the window test: song folder open, close after the answer, reopen; the record has tools_withheld and the stand-in counts no new request.",
         "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): No change here. New id: \"The last affordable request of a role asks for the answer\": tools are offered only when the tokens left are at least two turn allowances; otherwise the request goes without tools. [planted: one allowance]. This spec gets the sentence: \"With exactly one turn allowance left a tool round is still started; it can use up the budget without an answer (new id).\"",
-        "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Edge case to add: \"After a reply without usage a later tool round can be shortened by the guard, as before this feature.\""
+        "Research 2026-12-25 (outside read, group L, READY AFTER THESE SENTENCES): Edge case to add: \"After a reply without usage a later tool round can be shortened by the guard, as before this feature.\"",
+        "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: The 5 tasks, the FR-005/SC-002 conflict and a reader re-read"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256204,7 +256252,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T04:54:09+00:00",
+  "updated_utc": "2026-12-26T05:06:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
