@@ -8,6 +8,17 @@
 
 **Input**: User description: "In the studio's factory windows Stop, Pause and Resume are certain: Stop and Pause also live in memory and are checked directly before each send, so a flag file that can't be written never lets a song go out; the window says 'Stop asked' or why it failed; Resume names a flag that could not be removed and does not start; closing either factory window stops the run, and only sends already started finish. A flag file that can't be examined still counts as present." Evidence: sweep X, finding X-2 (read, not reproduced).
 
+## Clarifications
+
+### Session 2026-12-25
+
+Answered by the builder with documented defaults (reversible; no question to the owner).
+
+- Q: Does Start on the Run page go on past a Stop whose mark could not be written? → A: No. Only Continue ends a Stop or a Pause, as
+  with a written mark (FR-011).
+- Q: How does a report tell a Stop held in memory from one held by the mark? → A: By its own reason code, `factory.stop_asked` or
+  `factory.pause_asked`; a written mark keeps today's codes (FR-012).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The factory windows are the batch window ("Make a batch of songs") and the Run page of the Song factory. A batch makes several
@@ -98,6 +109,10 @@ When a factory window goes away while its batch runs, the run ends after the son
 - **FR-008**: Stop, Pause and Continue on the Run page MUST act on the folder of the running batch while one runs.
 - **FR-009**: While a resumed batch runs, the Pause button MUST read and act as Pause.
 - **FR-010**: Nothing in this feature MUST send a song again, change a plan, a consent or a record of a song.
+- **FR-011**: A Stop or Pause asked in a window MUST hold every later start in that window for the same folder until the person
+  presses Resume or Continue.
+- **FR-012**: A batch held only by the request in the window MUST end with `factory.stop_asked` or `factory.pause_asked`; a batch held by
+  a mark keeps `factory.stop_file` and `factory.pause_file`.
 
 ### Key Entities
 
