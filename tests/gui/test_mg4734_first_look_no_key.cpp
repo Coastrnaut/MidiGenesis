@@ -28,6 +28,7 @@
 #include "connect_claude_dialog.h"
 #include "connection_status_indicator.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
@@ -150,6 +151,7 @@ class TestMg4734FirstLookNoKey : public QObject {
         QCOMPARE(withKey(first), 0);
     }
 private slots:
+    void initTestCase() { QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set"); }
     void connectAiSendsNoKey() {
         MockHttpServer srv;
         srv.body = kModels;
