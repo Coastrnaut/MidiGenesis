@@ -1852,8 +1852,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
                 if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
-                } else if (canWait && more && loginLimit && code != "cli.usage_limit" && !settled && !(after && after->neverAskAgain)) {
-                    // MG-4858: a refusal that names no window, with no figures that do, stops the run (below); nothing says what to wait for
+                } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
                 } else if (canWait && more && refusedLimitCode(code)) {  // MG-4858: at the last look; the wait is for the other songs
                     if (halt.empty()) reachRefusedLimit(Error{code, resp.failure.message}, std::nullopt);
@@ -1900,6 +1899,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else {
                     halt = "stopped"; haltCode = "factory.spend_refusal";
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + code + ": the run stops";
+                    if (code == "cli.usage_limit") {
+                        const std::string resets = out.limit["reset_text"].asString();
+                        haltMessage = "cell " + std::to_string(cell->number) + ": Claude Code refused this song for a usage limit that it did not name" +
+                                      (resets.empty() ? std::string() : "; Claude Code wrote: resets " + resets) + "; the run stops" + stays +
+                                      "; start the run again to go on with the songs that were not sent";
+                    }
                 }
             }
             // MG-4562 FR-005 (README.md:1162-1163): only a weekly, credit or login stop keeps its own code over the early unsaved stop.
