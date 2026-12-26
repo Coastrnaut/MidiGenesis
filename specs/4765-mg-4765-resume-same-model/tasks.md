@@ -84,6 +84,17 @@
 - [ ] T033 [US4] Name roles without an answer apart, and say when no call is left, in src/gui/composer_session.cpp, with `lostRequestAsksToo` and `noCallsLeftIsNotResumed` in tests/gui/test_mg4765_resume_model.cpp (FR-013, FR-016)
 - [ ] T034 [US5] Cancel as default and for Escape in "Answer lost", in src/gui/composer_session.cpp, with the real box in `decisionStoredAfterConsent` in tests/gui/test_mg4765_resume_model.cpp (FR-017)
 
+## Phase 8c: Settings back, the run's limit, a first part without an answer (ruling 412)
+
+- [ ] T035 [US4] Checks for settings A, B, A (B complete, its answer lost, Abandon, and A complete), in tests/core_standalone/role_loop_resume_check.cpp, and `goingBackToTheSettingsAsks` in tests/gui/test_mg4765_resume_model.cpp (FR-016, SC-007)
+- [ ] T036 [US4] Read all requests of a role before it sends; the question before the first new request, not before stored answers; list a lost answer of an earlier setting, in src/orchestration/durable_role_loops.cpp and src/workspace/durable_tool_loop.cpp (FR-016)
+- [ ] T037 [US5] Checks that stored answers are used with no calls and no output tokens left, and that a role that needs a request stops the run by name, in tests/core_standalone/role_loop_resume_check.cpp, and `runLimitStopsByName` in tests/gui/test_mg4765_resume_model.cpp (FR-018)
+- [ ] T038 [US5] Hand the requests that the run still allows to the role's requests, ask a role as it was asked before, and record the "output limit of the role's first request" as `max_tokens`, in src/orchestration/coordinator.cpp, src/orchestration/roles/role.cpp, src/ai/provider/toolloop.cpp, src/orchestration/durable_role_loops.cpp and src/workspace/durable_tool_loop.cpp (FR-018)
+- [ ] T039 [US5] Checks for a first part without an answer (no answer in time, a server fault, stopped, refused by the provider) with Retry and Abandon, in tests/core_standalone/role_loop_resume_check.cpp, and `lostRequestAsksToo` with unchanged settings in tests/gui/test_mg4765_resume_model.cpp (FR-007)
+- [ ] T040 [US5] List such a request at Resume only, let the person's decision reopen its loop, and stop the run at the role, in src/workspace/durable_tool_loop.cpp, src/orchestration/durable_role_loops.cpp and src/orchestration/coordinator.cpp (FR-007)
+- [ ] T041 [US5] The lines and questions of contracts/resume-question.md that name the role, the calls that are left and a request without an answer, in src/gui/composer_session.cpp (FR-007, FR-018)
+- [ ] T042 [P] docs/guides/ai-composer.md: a resumed run uses stored answers with no calls left, and stops by name at a role that needs another request
+
 ## Phase 9: The author of a change, and the guide
 
 - [ ] T026 Checks that a change of an earlier answer keeps its model, also for an answer stored without a name, and that a change of this part isn't given to the earlier one (FR-012), in tests/core_standalone/role_loop_resume_check.cpp
@@ -93,6 +104,8 @@
 - [ ] T030 Area tests of quickstart.md green with the new behaviour of a resumed run
 
 ## Dependencies
+
+- Phase 8c after T025 and T033: T035, T037 and T039 can be written beside the code; T036 before T038, T038 and T040 before T041.
 
 - Phases 7 and 8 need US1 (T005) and US3 (T012). T019 before T020; T031 to T034 after T025; T023 before T024, T024 before T025. T026 and T027 need T024 only for their
   test's resumed run. T018 and T022 can be written beside the window tests.

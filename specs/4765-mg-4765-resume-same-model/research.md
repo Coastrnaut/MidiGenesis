@@ -64,6 +64,23 @@
 - **Charge**: a 4xx answer of the provider is a refusal without work, so the request may be sent again at the next Resume. A timeout or
   a broken connection leaves the turn without an answer, which is MG-611's known case: the person decides.
 
+- **Changed by ruling 412**: a request that the person stopped gives no answer either; see R9.
+
+## R9. Ruling 412: settings back to the first ones, the run's limit, and a first part without an answer
+
+- **Finding**: the runner began at a role's first request and stopped at the one that fits, so a later one (other settings) was never read: its calls didn't count, its
+  Abandon didn't hold and its answer was paid for again. A run limit took the model from a role before its stored answers were looked at. A loop that had ended
+  with a timeout in the first part was replayed as a failure, and the offline engine took the role's place without a word.
+- **Decision**: (a) all generations are read first; a finished one that fits is used as it is; otherwise the question comes just before the first new request, so
+  stored turns are replayed without it. (b) The run's limit travels with the role as the number of requests that may still leave. When less is left than at the first
+  request, the role is asked in the recorded way (tools, output limit), because the stored answer fits only that request. (c) A failure without an answer keeps the loop's
+  status and is reported beside it; only Resume lists it, so a first run that finished isn't "interrupted" by it. (d) The coordinator keeps the role and the failure.
+- **Recorded in addition**: the output limit of a role's first request, in `toolloop.started`. Records without it are taken to have the limit of now.
+- **Alternatives considered**: marking such loops as open for every reader: finished first runs would then be offered for Resume. Asking for every role up front, also
+  when only stored answers are needed: a question about nothing that costs money.
+- **Limit**: when the person lowers the run's output limit below what a role recorded, and the record is from an older version, the request differs and the question of
+  FR-013 comes.
+
 ## R8. Whose work is a change?
 
 - **Decision**: the name and the kind of provider are stored with each answer and go with the change to its approval.

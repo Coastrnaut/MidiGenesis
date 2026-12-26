@@ -36,4 +36,17 @@ After it, for each role with a stored answer: the same request now: the answer i
 The same for a role whose request was sent without a stored answer (not refused by the provider). Calls left = the limit in the role's first `toolloop.started`
 minus the counted requests of all its generations; 0: no question, not resumed (FR-016).
 
+A role's requests of one run (ruling 412):
+
+| The request that fits now | Another request of the role | Result |
+|---|---|---|
+| all answered | any | the stored answers are used |
+| partly answered or none | nothing sent later | stored turns are used, then it goes on |
+| partly answered or none | something sent later | stored turns are used; the question before the next request |
+| any but all answered | Abandon | not asked again |
+| any but all answered | a lost answer | the person decides first |
+
+New optional field in `toolloop.started`: `max_tokens`, the output limit of the role's first request. A request that ended without an answer and wasn't refused by the
+provider (`failedTurn`) is derived from the records; the decision about it is stored as for a lost answer.
+
 Names are compared without the spaces around them, otherwise byte for byte.

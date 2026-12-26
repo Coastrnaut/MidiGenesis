@@ -18,6 +18,11 @@ person is asked. The requests of all generations of a role count towards one cal
 first request without an answer; the run then ends like one that the person stopped, and stays resumable. Each stored answer carries
 the name and the kind of the model that gave it.
 
+Third part (ruling 412): before a role sends anything, all its requests of this run are read, whichever settings they were sent with. The one that fits the settings
+of now goes on; the others count towards the limit, hold an Abandon and lead to the question before a new request. The run's limit is handed down as "requests that
+the run still allows" and checked only when a request would leave, so stored answers pass. A request of the first part that ended without an answer is
+listed for the person at Resume. A role left without an answer or a call stops the run, and the coordinator names it.
+
 ## Technical Context
 
 **Language/Version**: C++20
@@ -64,9 +69,9 @@ specs/4765-mg-4765-resume-same-model/
 ```text
 src/gui/composer_session.{h,cpp}     the record's fields, the comparison, the question, no resume without the AI
 src/gui/mainwindow.cpp               the local model's name and a missing price in the session's provider supplier
-src/orchestration/durable_role_loops.{h,cpp}  the look (rolesAskedAgain); the question before a later generation
-src/orchestration/coordinator.{h,cpp}, roles/  a resumed run stops without an answer; who gave an answer
-src/workspace/durable_tool_loop.{h,cpp}        the name with each answer; a refused request leaves the loop open
+src/orchestration/durable_role_loops.{h,cpp}  the look (rolesAskedAgain); the question before a new request; all generations of a role; how a stored request was asked
+src/orchestration/coordinator.{h,cpp}, roles/  a resumed run stops at a role without an answer or a call and names it; who gave an answer
+src/workspace/durable_tool_loop.{h,cpp}        the name with each answer; a refused request leaves the loop open; a failed request that the person decides about
 src/ai/keys/budget.{h,cpp}, src/ai/provider/toolloop.{h,cpp}  which failures are no answer; the price before a request
 src/gui/ai_song_flow.cpp             the flow's model name handed to the run
 tests/gui/test_mg4765_resume_model.cpp, tests/core_standalone/role_loop_resume_check.cpp, tests/qt/CMakeLists.txt

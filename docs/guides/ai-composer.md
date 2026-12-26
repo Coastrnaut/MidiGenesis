@@ -516,7 +516,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
   Nothing is asked again by itself. A run that you continued with
   **Resume interrupted run** stops at the limit instead: nothing is made offline, the session says so, and you can resume it again
-  when the limit allows requests.
+  when the limit allows requests. Answers that the song already holds are used even when the run has no calls left. If a role needs
+  another request then, the run stops there and names the role. If a request got no answer, Resume asks you first whether to send it again.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the

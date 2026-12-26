@@ -19,7 +19,10 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `consent_refused` | US3: Yes, then no consent: not finished offline | 7 no refusal at the start |
 | `older_record_is_asked` | US3: a record without the field | 5 an unnamed model counts as the same |
 | `tools_switched_off_asks` | US4: the real question; Cancel, Enter, Escape: 0 requests; Yes asks once | look-ignored, look-records, question-pays-by-default |
-| `lost_request_asks_too` | US4.5: a request without an answer | only-answered-counts |
+| `lost_request_asks_too` | US4.5, US5.6: a request of the first part without an answer, with the same settings and with others | only-answered-counts, 412-no-answer-not-asked, 412-stop-without-the-role |
+| `going_back_to_the_settings_asks` | US4.7: settings A, B, A | 412-later-generations-unread |
+| `run_limit_stops_by_name` | US5.8: no calls left for the run | 412-limit-goes-offline |
+| `plan_not_asked_over_a_damaged_record` | MG-4783 FR-016: no plan is paid for first | plan-asked-first (MG-4783) |
 | `no_calls_left_is_not_resumed` | US4.6: no question, nothing sent | no-call-left-asked, limit-starts-afresh |
 | `other_abilities_ask` | US4: another model that can use tools; a window that can't ask | look-ignored |
 | `tools_off_keeps_answers_and_plan` | US4: no tools, then a free model: every answer used, resumable again | free-model-forgets-answers |
@@ -27,7 +30,7 @@ ctest --preset agent-ninja-release -R "composer|resume|mg_4783|mg4749|role_model
 | `decision_stored_after_consent` | FR-014, FR-015, FR-017: a lost answer, consent refused, then given | decision-before-consent, uncertain-is-final, lost-answer-enter-pays |
 | `no_price_is_not_resumed` | US5: a paid model without a price | price-not-looked-at, price-asked-too-late |
 | `limit_keeps_the_run` | US5: a request limit: the text names it and Resume | limit-not-named |
-| `core.role_loop_resume` | FR-012 (the author of a change), the look, "Abandon" under a changed request, cut-off answers | author-is-the-new-model, unnamed-author-lost, loop-asks-nobody, abandoned-begins-again, cut-off-answer-is-none |
+| `core.role_loop_resume` | FR-012 (the author of a change), the look, "Abandon" under a changed request, cut-off answers | author-is-the-new-model, unnamed-author-lost, loop-asks-nobody, abandoned-begins-again, cut-off-answer-is-none, all `412-*` but plan-asked-first |
 
 Plants: 1 to 7 in `C:/GIT/MidiGenesis-tmp/w-4803/4765-*.patch`, the named ones in `C:/GIT/MidiGenesis-tmp/w-4783/plants-4765/`, both
 outside the repository.
