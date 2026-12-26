@@ -4,7 +4,8 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/key-store.md, quickstart.md; MG-4756 merged
 
-**Tests**: requested. Every test uses a key store in memory and records in its own folder; the person's store is never opened.
+**Tests**: requested. Every test uses a key store in memory and records in its own folder; T019 alone writes entries of its own below
+`MidiGenesis/test/<random>` in the Windows Credential Manager, and only the gate runs it.
 
 ## Phase 1: Setup
 
@@ -53,11 +54,12 @@
 - [ ] T016 Build the touched targets and run the tests of quickstart.md
 - [ ] T017 Plant today's behaviour and record that each plant turns its test red: replace a stored key, undo by label, ignore a store that cannot answer, no store lock, no question after a deletion, import by the record only
 - [ ] T018 Renew the generated lists in a separate last commit
+- [ ] T019 Test the Windows stores' own answer below `MidiGenesis/test/<random>`, never below the person's prefix, and remove the entries at the end: the case `theStoreSaysWhetherAnythingIsStored` of tests/qt/test_credentials_multikey.cpp (nothing, a key, a damaged value, another key refused) and scenario 11 of `cli.r6_studio_keys` in tests/cli/studio/keys/keys_cli_check.cpp (lost record). Run by the gate only, not by agents; done when a gate log shows both
 
 ## Dependencies
 
 T001 → T002, T003, T008. T006, T007, T011 and T013 can be written once T001 is done. T008 → T009, T010, T012. T014 is independent of T008.
-T015 to T018 come last, in order.
+T015 to T018 come last, in order. T019 is written with T003 and ticked from the gate log.
 
 ## Parallel examples
 

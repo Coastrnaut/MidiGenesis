@@ -444,6 +444,22 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
     p = runWs({"studio", "keys", "caps", "k1", "--clear-exhausted", "--json"});
     EXPECT(p.exit == 0 && !p.env["result"]["exhausted"].asBool(), "10: --clear-exhausted clears the mark");
 
+    // 11. MG-4683 T019: the ledger is lost, the key store is not. The host's own store answers.
+    {
+        const std::string first = fakeKey();
+        const auto lose = [&] {
+            std::error_code ec;
+            EXPECT(fs::remove(ledger, ec), "11: the scratch ledger is removed");
+        };
+        lose();
+        EXPECT(runWs({"studio", "keys", "add", "m1", "--key-from", "stdin", "--json"}, first).exit == 0, "11: a free label is taken");
+        lose();
+        p = runWs({"studio", "keys", "add", "m1", "--key-from", "stdin", "--json"}, fakeKey());
+        EXPECT(p.exit == 7 && p.code() == "keyring.label_stored" && credentialExists("m1"), "11: another key under a stored label exits 7");
+        p = runWs({"studio", "keys", "add", "m1", "--key-from", "stdin", "--json"}, first);
+        EXPECT(p.exit == 0 && p.out.find("was already stored under") != std::string::npos, "11: the first key is still the stored one");
+    }
+
     hostDouble(g_work);
 
     // The ledger never holds key text: it has labels and amounts only (checked in depth by the redaction mode).

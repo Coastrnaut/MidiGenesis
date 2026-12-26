@@ -6,6 +6,7 @@
 #include <QtTest>
 
 #include <memory>
+#include <vector>
 
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/qt/credentials.h"
@@ -55,6 +56,7 @@ private slots:
     void init();
     void cleanup();
     void threeKeysPerLabelAndRemoval();
+    void theStoreSaysWhetherAnythingIsStored();
     void invalidShapesAndLabelsAreRefused();
     void ringSourceFollowsTheActiveLabel();
     void productionPrefixIsTheRingPrefix();
@@ -95,6 +97,41 @@ void TestCredentialsMultikey::threeKeysPerLabelAndRemoval() {
     for (const auto& t : targetsWithPrefix(base_)) QVERIFY(t.startsWith(prefix_));
     auto again = vault.remove("k2");
     QVERIFY(again.ok() && !again.value());
+}
+
+// MG-4683 T019: the Windows store's own answer to "is anything stored", which decides whether a key may be written.
+void TestCredentialsMultikey::theStoreSaysWhetherAnythingIsStored() {
+#if defined(_WIN32)
+    CredentialKeyVault vault(std::make_shared<WindowsCredentialStore>(), prefix_);
+    const auto answer = [&](const char* label) {
+        const auto r = vault.stored(label);
+        return r.ok() ? (r.value() ? 1 : 0) : -1;
+    };
+    const std::string a = fakeKey(), b = fakeKey();
+    QCOMPARE(answer("k1"), 0);
+    std::vector<mg::ai::StoredCredential> mine;
+    QVERIFY(mg::ai::storeNewCredential(vault, "k1", a, mine).ok() && mine.size() == 1);
+    QCOMPARE(answer("k1"), 1);
+    const auto other = mg::ai::storeNewCredential(vault, "k1", b, mine);
+    QVERIFY(!other.ok() && other.error().code == "keyring.label_stored" && vault.holdsSecret("k1", a));
+    QVERIFY(mg::ai::takeBackCredentials(vault, mine).empty());
+    QCOMPARE(answer("k1"), 0);
+    // A damaged value, written past the key check: no usable key, but something is there and it stays.
+    const QString target = vault.targetFor("k2");
+    QVERIFY(target.startsWith("MidiGenesis/test/"));
+    QByteArray damaged("damaged");
+    CREDENTIALW c{};
+    c.Type = CRED_TYPE_GENERIC;
+    c.TargetName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(target.utf16()));
+    c.CredentialBlobSize = static_cast<DWORD>(damaged.size());
+    c.CredentialBlob = reinterpret_cast<LPBYTE>(damaged.data());
+    c.Persist = CRED_PERSIST_SESSION;
+    QVERIFY(CredWriteW(&c, 0));
+    QVERIFY(!vault.has("k2"));
+    QCOMPARE(answer("k2"), 1);
+    const auto over = mg::ai::storeNewCredential(vault, "k2", b, mine);
+    QVERIFY(!over.ok() && over.error().code == "keyring.label_stored" && !vault.has("k2"));
+#endif
 }
 
 void TestCredentialsMultikey::invalidShapesAndLabelsAreRefused() {

@@ -175,6 +175,36 @@ The wording of a failed removal and of leftovers is MG-4756's (its texts 7 to 9)
 - **SC-004**: Every planted return to today's behaviour (replace, undo by label, delete first) is found by a named test.
 - **SC-005**: A person who sees one of the messages can tell from it whether the key is stored and whether it is in the ring.
 
+## What this feature proves, and what MG-4756 proves
+
+- **MG-4683 (here)**: user stories 1 and 2, and FR-001 to FR-007; of FR-009 only that a deletion the store did not confirm is asked about;
+  of FR-010 only that a damaged value counts. Tests: `backlog.mg_4683.store`, `.remove`, `.race`, `.commands`, the MG-4683 cases at
+  the end of `anotherProgramChangesTheRing` in `gui.r6_keys_panel`, and `onlyNotFoundMeansNothingIsStored` in
+  `backlog.cap_0014.ac01_keyring_unavailable_no_canary`.
+- **MG-4756**: the lock and the fresh record, FR-008, the rest of FR-009 (record first, put back, the wording) and of FR-010 (the
+  notices). Tests: `backlog.mg_4756.*`.
+
+## What is not proven yet
+
+The rule "nothing is replaced" needs a true answer from the store to "is anything stored under this label". That answer has its own code
+per store:
+
+| Store | Test of the answer |
+|---|---|
+| Linux Secret Service, macOS Keychain (studio) | yes, over a pretend keyring: stored, not found, locked, unavailable, failed |
+| Windows Credential Manager (studio, and separately the command line) | **none has run yet**. T019 adds them |
+| macOS Keychain (command line) | none; the rule of 2026-12-07 forbids test entries in the person's Keychain |
+
+- All other tests of this feature use a store in memory. They prove the rule, not the Windows answer. MG-4831 (a store in memory) does
+  not change that.
+- Without T019 the gate shows one thing only: the command line's Windows store answers "nothing is stored" for a new label, because
+  `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction` and `cli.r6_studio_keys_import` add keys below `MidiGenesis/test/<random>`. It
+  shows nothing about "something is stored", and nothing at all about the studio's Windows store.
+- With T019 the gate shows, for both Windows stores, "nothing", "a key" and that another key is refused; for the studio's store
+  also "a damaged value".
+- A fault of the Windows Credential Manager cannot be caused on purpose. That a fault is not taken for "nothing" is read in the code,
+  and tested only with the pretend stores.
+
 ## Assumptions
 
 - Only MidiGenesis programs write below its own names in the key store; another tool that does so at the same instant is not covered.
@@ -182,4 +212,5 @@ The wording of a failed removal and of leftovers is MG-4756's (its texts 7 to 9)
   both; the other then shows "credential missing", as today.
 - The single Claude account key of the studio (not a ring key) has its own path, which already puts the earlier key back.
 - MG-4756 is part of the base: the lock, the fresh record and the refusal of stale changes are its work.
-- Tests use a key store in memory and records in their own folder.
+- Tests use a key store in memory and records in their own folder. The exception is T019: entries below `MidiGenesis/test/<random>` in the
+  Windows Credential Manager, removed at the end, run only by the gate.
