@@ -19,4 +19,5 @@
   3. Start from a brief or a plan: "Not started: WHY. Nothing was sent. OUT, then start again."; resuming: "Not resumed: WHY. Nothing was sent. OUT, then start again."
   4. Repair not asked for: "The model's plan was not valid, and it was not asked again: WHY. OUT, then ask again." and what was kept, as before.
   5. Rest of a plan not asked for: "The model's plan was not complete, and the rest was not asked for: WHY. OUT, then ask again."
+     The window doesn't ask for the rest of a cut plan today (`setContinuation` is off), so nobody can meet this text yet and no test shows it.
   With a lock that can be read, all five stay as MG-4740 has them.

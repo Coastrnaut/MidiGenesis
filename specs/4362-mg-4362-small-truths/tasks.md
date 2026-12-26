@@ -45,7 +45,7 @@ T006 and T007 are struck with US5.
 
 ## Phase 6: US7 - unreadable locks (P2)
 
-- [ ] T010 [US7] Red test `backlog.mg_4362.unreadable_locks_no_unlock` in tests/gui/test_mg4362_unreadable_locks.cpp: each of the five messages of contracts/messages.md word for word and without "unlock"; nothing sent and nothing stored; removing the entry in the Region locks panel lets the request out; a readable lock keeps MG-4740's texts; planted: the old text in each of the five, the cause lost before the repair message
+- [ ] T010 [US7] Red test `backlog.mg_4362.unreadable_locks_no_unlock` in tests/gui/test_mg4362_unreadable_locks.cpp: messages 1 to 4 of contracts/messages.md word for word (5 can't be reached in the window today) and without "unlock"; nothing sent and nothing stored; removing the entry in the Region locks panel lets the request out; a readable lock keeps MG-4740's texts; planted: the old text in each of the four, the cause lost before the repair message
 - [ ] T011 [US7] src/gui/composer_session.h and .cpp: `LockInTheWay {why, readable}` from `lockObstacleOf`, used by `StartingScore::refusal`; src/gui/ai_song_flow.h and .cpp: the other four messages choose by it, the check before a send keeps the cause
 
 ## Phase 7: US8 - MG-4077 window test (P3)

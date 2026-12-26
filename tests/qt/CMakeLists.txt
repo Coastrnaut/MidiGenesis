@@ -2032,6 +2032,13 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg_4362.song_changed_refusal_shown COMMAND mg_studio_tests test_mg4362_song_changed_refusal refusalIsShownOnce)
     set_tests_properties(backlog.mg_4362.song_changed_refusal_shown PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4362 US7: region locks that cannot be read are never answered with "unlock it" (tests/gui/test_mg4362_unreadable_locks.cpp).
+    add_test(NAME backlog.mg_4362.unreadable_locks_no_unlock COMMAND mg_studio_tests test_mg4362_unreadable_locks)
+    set_tests_properties(backlog.mg_4362.unreadable_locks_no_unlock PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    if(TEST test_mg4362_unreadable_locks)
+        set_tests_properties(test_mg4362_unreadable_locks PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+    endif()
     if(TEST test_mg4362_song_changed_refusal)
         set_tests_properties(test_mg4362_song_changed_refusal PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     endif()

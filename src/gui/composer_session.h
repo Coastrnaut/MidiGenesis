@@ -28,6 +28,7 @@
 #include <string>
 #include <vector>
 
+#include "lock_in_the_way.h"
 #include "document.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
@@ -190,7 +191,8 @@ public:
     bool startFromPlanText(const QString& planText, const StartParams& p, std::shared_ptr<ai::ModelProvider> provider = nullptr);
     // MG-4043: why a session from this plan would not start over what is locked in the open song; empty when no lock is in the
     // way (a plan with an error of its own included). Changes and sends nothing.
-    QString lockInTheWayOf(const QString& planText) const;
+    QString lockInTheWayOf(const QString& planText) const { return lockObstacleOf(planText).why; }
+    LockInTheWay lockObstacleOf(const QString& planText) const;  // MG-4362: the same with its cause
     // MG-592: the provider the session would use, with the consent decision of chooseProvider (asks the consent prompter
     // when no grant exists). `provider` null = unavailable or refused, `notice` says why ("Offline: ...").
     struct ProviderGrant {

@@ -27,6 +27,7 @@
 #include <optional>
 #include <vector>
 
+#include "lock_in_the_way.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
@@ -175,7 +176,7 @@ private:
     std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
                                             QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
-    void sayNotAsked(const QString& lock);  // MG-4740, MG-4043
+    void sayNotAsked(const LockInTheWay& lock);  // MG-4740, MG-4043
     void sendAsync();
     void onReply();
     void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
@@ -202,9 +203,10 @@ private:
     std::string briefHash_;
     std::unique_ptr<orch::SongSessionPlanner> planner_;
     // MG-4043: the locks of the open song that a plan from `base` cannot keep; empty when there are none.
-    QString lockInTheWayOf(const orch::PlanDraft& base) const;
+    LockInTheWay lockInTheWayOf(const orch::PlanDraft& base) const;
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
-    QString repairLock_;  // MG-4740: why the repair request of the last answer was not sent
+    LockInTheWay repairLock_;  // MG-4740: why the repair request of the last answer was not sent
+    LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::optional<orch::PlanAsk> ask_;
     bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
