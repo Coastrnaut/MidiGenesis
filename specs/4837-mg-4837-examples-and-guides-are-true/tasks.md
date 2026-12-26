@@ -37,13 +37,13 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Write the corrected examples and sentences as a new version of the model reference in `src/mgl/examples.cpp`, unused until the owner's yes (shared commit with MG-4839 and MG-4867)
+T011 moved to MG-4867 on 12-26: the corrected examples and sentences as a new version of the model reference, unused until the owner's yes.
 - [ ] T012 Build, and run the tests of `quickstart.md` green
 - [ ] T013 Write the generated files with the built program: `docs/mgl/grammar/`, `resources/mgl/diagnostics.json` with its digest, quality report
 - [ ] T014 Run each planted fault of the specification's table red and take it back
 
 ## Dependencies
 
-T001 and T002 first. T006 needs T002. T012 needs T001 to T010; T013 and T014 need T012. T011 stands alone.
+T001 and T002 first. T006 needs T002. T012 needs T001 to T010; T013 and T014 need T012.
 
 **Parallel**: T008, T009 and T010. **First useful part**: phases 1 to 3.
