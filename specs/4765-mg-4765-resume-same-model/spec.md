@@ -34,6 +34,20 @@ Answered with the recommended default, as CLAUDE.md asks; each one can be revers
 - Q: What if the person says Yes and then refuses the consent question? → A: The run isn't resumed and its record is unchanged, the
   same as when no AI is available.
 
+### Session 2026-12-26
+
+Answered by research's second reading and the lead's rulings 343, 348 and 366.
+
+- Q: May a role that already answered be asked and paid for again because its request has changed since? → A: Not without asking. Before
+  anything is sent, one question names these roles and says that it can cost money again; No is the default (ruling 366). This holds
+  with the same model too.
+- Q: What does a resumed run do when its model gives no answer, because it has no price, isn't offered any more, or a limit is
+  reached? → A: It stops at that request and can be resumed. No role is made offline in its place (ruling 348). At a usage limit the
+  text says so and names Resume.
+- Q: Whose work is a change that comes from an answer given before the resume? → A: That of the model that gave the answer (ruling 343).
+- Q: When does a decision about a lost answer count? → A: Once the run really goes on: after consent and after the run's record is
+  saved. Until then it stays open.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Another model is chosen now (Priority: P1)
@@ -93,8 +107,55 @@ No AI is available when the person presses Resume, or the run was recorded by a 
    doesn't name the model of the start and that B would go on; Yes and No work as in User Story 1.
 3. **Given** a run without AI (made offline), **When** it stops, **Then** it is not offered for resuming, as before.
 
+---
+
+### User Story 4 - A stored answer can't be used again (Priority: P1)
+
+The run holds paid answers, but a role's request would be another one now: its tools were switched off, the output limit changed, or
+the model that is chosen now can't do what the first one could.
+
+**Why this priority**: the person would pay twice for the same work without knowing.
+
+**Independent Test**: interrupt a run, switch the tools of its roles off, press Resume: a question names the roles, 0 requests sent.
+
+**Acceptance Scenarios**:
+
+1. **Given** an interrupted run with an answered role whose tools are switched off since, and the same model, **When** the person
+   presses Resume, **Then** a question names the role and says that asking it again can cost money, and nothing has been sent.
+2. **Given** that question, **When** the person answers No (or presses Enter or Escape, or closes it), **Then** nothing is sent, and the
+   record and the stored answers are unchanged.
+3. **Given** that question, **When** the person answers Yes, **Then** the named roles are asked again, and there is no second question
+   about them.
+4. **Given** a run whose requests are unchanged, with or without tools, **When** it goes on, also with a free model, **Then** every
+   stored answer is used, there is no such question, and the run can be resumed again.
+
+---
+
+### User Story 5 - The model gives no answer (Priority: P1)
+
+The run goes on, and the model turns out not to be usable.
+
+**Why this priority**: a run finished offline is not what the person resumed, and it can't be resumed any more.
+
+**Independent Test**: resume while the provider says that the model doesn't exist: one request, then the run stops and stays resumable.
+
+**Acceptance Scenarios**:
+
+1. **Given** a paid model without a price, and no permission to send without one, **When** the person presses Resume, **Then** no
+   question is asked, nothing is sent, the text names the model and the missing price, and the record is unchanged.
+2. **Given** a resumed run, **When** the provider refuses the model's request, **Then** the run stops there, no role is made offline in
+   its place, the text names the model and the reason, and a later Resume asks the same role again.
+3. **Given** a resumed run, **When** a request leaves and no answer comes, **Then** the run stops, the text says that the request may
+   have been charged, and the next Resume asks the person about it before it is sent again.
+4. **Given** a resumed run and a request limit, **When** the limit is reached, **Then** the run stops, the text says that a usage limit
+   was reached, that nothing was made offline and to choose Resume interrupted run, and a later Resume sends no answered request again.
+
 ### Edge Cases
 
+- **The song's file can't be written at Resume**: the run doesn't go on, with a free model either, because the record would still name
+  the model before. A run record that can't be read stays as it is when a new run can't be stored.
+- **A role that the person gave up** ("Abandon") isn't asked again under a changed request.
+- **An answer turns out not to fit only while the run goes on**: the run asks before that role; No stops it there.
 - **The same model name from the other kind of provider** (Claude, a model on this computer): another model; it is asked.
 - **A turn whose answer was lost**: the question about the model comes first, then the known question about that turn; so a repeat
   can't go to another model unseen.
@@ -119,17 +180,31 @@ No AI is available when the person presses Resume, or the run was recorded by a 
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
 - **FR-005**: After Yes the run MUST go on with the model that was named. When the choice changed since the question, nothing is sent and the text names both. Requests that were answered before MUST NOT be sent again.
 - **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
-- **FR-007**: When no AI can be used at Resume (none is set up, none can be reached by its settings, or consent was refused), a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
-  run's model and the reason. The run stays resumable.
+- **FR-007**: A run that uses AI MUST NOT go on offline at or after Resume. When the model can't be used (none is set up, its settings
+  don't allow it, consent was refused, or it has no price and sending without a price isn't allowed), the run is not resumed and its
+  record is unchanged. When the model gives no answer to a request of the resumed run (it isn't offered, a usage limit is reached,
+  there is no connection), the run stops at that request. No role is made offline in its place, open roles stay open and the run
+  stays resumable. The text names the model and the reason; at a usage limit it says so and names Resume interrupted run.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, which says in the place of the first name that the record names none.
 - **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
-- **FR-010**: The question and its answers MUST speak only of this Resume ("Pressing Resume has sent nothing yet"), since the run itself may have sent paid requests before. The question and the comparison MUST send nothing, contact nothing and grant no consent.
+- **FR-010**: The question and its answers MUST speak only of this Resume ("This Resume has sent nothing yet"), since the run itself may have sent paid requests before. The question and the comparison MUST send nothing, contact nothing and grant no consent.
 - **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.
+- **FR-012**: A change made from an answer that was given before the resume MUST keep the name and the kind of the model that gave it,
+  in the list of changes and in its approval. An answer stored without a name is that of the model that the run's record names.
+- **FR-013**: Before a resumed run sends anything or changes its record, Resume MUST find the roles whose stored answers can't be used
+  again (other tools, output limit, output schema or model abilities). If there are any, it MUST name them, say whether asking them
+  again can cost money, and ask, with Cancel as default. After Cancel nothing is sent and the run stays resumable. This holds also
+  when the model is the same.
+- **FR-014**: The person's decision about a lost answer, and the end of a stored pause, MUST be stored only after consent, after the
+  question of FR-013 and after the run's record was saved, and before the first request.
+- **FR-015**: A request that the provider refused MUST NOT count as an answer: the next Resume may send it again. When it isn't known
+  whether a request was charged, the person decides before it is sent again.
 
 ### Key Entities
 
 - **Run record**: what the song keeps so that an interrupted run can be resumed. New: the run's model, its kind of provider, and the
   earlier models of the same run.
+- **Stored answer**: an answer that the song keeps for a role. New: the name and the kind of the model that gave it.
 
 ## Success Criteria
 
@@ -140,6 +215,8 @@ No AI is available when the person presses Resume, or the run was recorded by a 
   computer, the AI song flow).
 - **SC-003**: After Yes, 0 requests that had an answer are sent again.
 - **SC-004**: After any resumed run, the record names every model that worked on it.
+- **SC-005**: In every case in which an answered role would be asked again, 0 requests are sent before the person has answered.
+- **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer.
 
 ## Assumptions
 
@@ -148,7 +225,9 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - Two models with the same name and kind at two addresses on this network count as the same; the Models panel already asks when the
   address changes.
 - "Go on" after the person's decision on a change is the same run in the same window with the same connection, and asks nothing.
-- The names of the models of single changes (approval, version history) already exist and are not changed.
+- A role is still done offline when the person's own limits for one run (steps, requests, output) leave it no request, as in a first run.
+  A first run that reaches a usage limit still finishes offline, as before.
+- The question about a lost answer itself ("Answer lost") belongs to MG-4864.
 - It stands on MG-4749 (what is sent and kept) and MG-4783 (the record's kind of requests), which change the same record.
 
 ## Outside this feature
