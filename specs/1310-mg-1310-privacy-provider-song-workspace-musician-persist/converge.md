@@ -25,3 +25,11 @@ KILL      the files are read after the song is closed (no process kill: the chec
 NOT       a cancelled delete leaves A; planted-1310-only-hidden (the text kept, only marked erased) fails the byte count
 TEST      backlog.cap_0024.ac01_erased_words_absent_db_wal (gate tier)
 ```
+
+## Rerun 2026-12-25 (speckit-converge, by the builder of the gate 6 fixes)
+
+Logs in C:/GIT/MidiGenesis-tmp/g6-converge-1/. Each test is followed by the log line that shows it passed.
+
+| Requirement | Code | Tests and log lines |
+|---|---|---|
+| FR-001, FR-002, FR-003, FR-004, SC-001, SC-002, SC-004 | prompt_history_panel.cpp > prompt_history.cpp > sqlite_store.cpp | backlog.cap_0024.ac01_erased_words_absent_db_wal (t4.log:5) |
