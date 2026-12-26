@@ -50,6 +50,8 @@ again, the studio names the request, so that they know that they paid, what it c
 3. **Given** the same record and a window that asks no questions, **When** the song opens, **Then** a status line gives the
    number of such requests, and the next opening gives it again.
 4. **Given** another song with such a request, **When** this song opens, **Then** the other song's request is not named.
+5. **Given** an answer in the New song with AI window whose song was never stored in a folder, **When** the program was killed
+   and that window opens again, **Then** the notice names the request there: no song would ever open for it.
 
 ---
 
@@ -103,6 +105,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - The answer is still on screen in another studio window, or in this one: the notice says to save it there if so.
 - A stand-in's answer (never charged): recorded in the same way and named as "mock, never charged".
 - More requests than fit: at most 20 are listed, then "and N more"; OK marks all of them.
+- An answer held in the encrypted transcripts, with a stop before the "kept" line was written: it is named; the notice says
+  that the transcripts may hold the text.
 - A damaged "kept" line: the request is named (the safe side).
 
 ## Requirements *(mandatory)*
@@ -136,6 +140,9 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   next opening.
 - **FR-011**: Every reader of the call record MUST accept the new line: call numbers, open calls, resends and MG-4716's
   notice stay as they are.
+- **FR-013**: The opening line of a call made for a song that is only in memory (the New song with AI window) MUST say so
+  (`unsaved_song`). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
+  line in a window that asks no questions), when the New song with AI window is next made, whichever song they were for.
 - **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 
 ### Key Entities
