@@ -15,6 +15,17 @@ The lock is from 2026-12-10 (MG-1197): the window tests shared one settings stor
 2026-12-20 each QtTest program has its own of both, and the lock was removed from the tests of that day. Tests written
 later copied it from their neighbours. Of the 117 programs that hold it, 91 already run in full without it in every gate.
 
+## Clarifications
+
+### Session 2026-12-26
+
+No one was asked; these are recorded defaults (CLAUDE.md, work autonomously). Each can be changed by the lead.
+
+- Q: What do "beside other tests" and "a busy machine" mean in the proof runs? → A: As in MG-4181: one run of the changed tests with 8 at a time, while two more runs of other tests with 8 at a time keep the machine busy.
+- Q: Do the tests whose program already runs without the lock in every gate need the five runs too? → A: Yes, all changed tests; they are cheap, and only then is SC-003 simple.
+- Q: What if a changed test fails for a reason that has nothing to do with running side by side? → A: It gets the lock back first. The lock goes again only when the cause is named and the five runs pass.
+- Q: How are "window tests that wait only for each other" counted in SC-004? → A: Tests at the end of the test step that start when nothing else runs, are not set to run alone, and hold the lock.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate ends sooner (Priority: P1)
