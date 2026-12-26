@@ -205,8 +205,9 @@ check the notice text and that the scripted provider received zero requests.
 6. **Given** an open record, **When** the song is opened by File > Open of a `.mgproj` or by New Song in a window that asks no
    questions, **Then** the notice (or, in that window, the status-line count) appears for the key the AI panel would send with.
 7. **Given** a song whose spending record holds an uncertain amount for a request that its calls.jsonl doesn't list (an older
-   copy was put back), **When** the song opens, **Then** the notice says "The spending record holds amounts for 1 request
-   that this record doesn't list. They may have been sent. Check your Claude account.", the request counts in the status-line
+   copy was put back), **When** the song opens, **Then** the notice says "The spending record holds an amount for 1 request
+   that this song's record of Claude API requests doesn't list. It may have been sent, and its amount still counts against your
+   cost limit. The studio will not send it again by itself. Check your Claude account.", the request counts in the status-line
    number, and the next request gets a higher number than the one the spending record holds (FR-011).
 
 ---
@@ -262,20 +263,20 @@ owner's list). These answers replace the earlier ones where they differ.
   each listed line adds ", highest possible cost X USD" when the open line has a worst case (c 7). Can't be read adds "Close
   other programs that use it, or put it back from a backup." (c 9). Answered and booked adds "Their cost counts against your
   cost limit." when one of its calls is not a mock (c 11).
-- Q: What happens to an open line whose `journal` value is unknown? → A: It is "not in the spending record", never held or
-  left out (c 10, research small 3).
+- Q: What happens to an open line whose `journal` value is unknown? → A: It is "entry can't be read" (where its entry is can't be
+  told, so an amount may still count), never held or left out (RECHECK f 3, replacing c 10).
 - Q: What does the missing-record message say when the cost record is damaged or can't be read? → A: "This song's record of
   Claude API requests is missing, and the record of its costs is damaged or can't be read, so earlier requests can't be
-  checked. No request for this song is sent through the Claude API until you put the file back or make an empty one. The
+  checked. No request for this song is sent through the Claude API from the AI verbs until you put the file back or make an empty one. The
   missing file is FILE. Put it back from a backup. If you have none, look in your Claude account for earlier requests, then
   make an empty file with this name. The record of its costs is budget-journal.jsonl in the same folder; if it can't be read,
-  put it back from a backup too. Once it can be read, the studio can send again, and it no longer lists the earlier
+  put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again, and it no longer lists the earlier
   requests." With a readable cost record the way on ends ": the studio can send again, and it no longer lists the earlier
   requests." (c 3, c 8, d 3).
 - Q: What if calls.jsonl is an older copy, or an open line was lost, while the song's spending record still holds amounts? →
   A: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that no open
-  line lists are named: "The spending record holds amounts for N request(s) that this record doesn't list. They may have been
-  sent. Check your Claude account." They count in the status-line number, and their numbers are never given again (T065, c 6).
+  line lists are counted in the notice: "The spending record holds amounts for N request(s) that this record doesn't list. They may have been
+  sent. Check your Claude account." (replaced: see the contract's unlisted wording, RECHECK f 2) They count in the status-line number, and their numbers are never given again (T065, c 6).
 - Q: Is the limit lock one lock for two spellings of one folder? → A: Yes: its name ignores letter case, as the record lock's
   does (c 12, research small 6).
 
@@ -293,7 +294,7 @@ owner's list). These answers replace the earlier ones where they differ.
   spending record is damaged or can't be read (its own sentence, fifth revision).
 - An older copy of calls.jsonl, or an open line lost after its reservation: the song's spending record still holds amounts for
   requests it doesn't list; the notice names how many (T065).
-- An open line whose `journal` value is unknown: not in the spending record.
+- An open line whose `journal` value is unknown: entry can't be read (RECHECK f 3).
 - An open line whose reservation is in no journal, or whose journal entry names another request (ids repeat after a new
   cost record): not in the spending record, possibly charged, its cost may not count. Beside a damaged journal line: entry
   can't be read, an amount may still count. Its journal can't be read (a folder without access rights included): "The
@@ -345,7 +346,7 @@ owner's list). These answers replace the earlier ones where they differ.
   from a backup." Group (c) adds "Their cost counts against your cost limit." when one of its calls is not a mock. The order
   is a, b, e, e2, f, c, d. Groups (a) and (b) show the reserved amount; (e), (e2) and (f) show ", highest possible cost X USD"
   when the open line has a worst case. A reservation belongs to a call only when its entry also names that call's request (an
-  entry not named "api-call-N", a block's, by its id alone). An open line with an unknown `journal` value is in group (e).
+  entry not named "api-call-N", a block's, by its id alone). An open line with an unknown `journal` value is in group (e2).
   Every group with calls MUST be named with its sentence; at most 20 calls are listed in all, the newest, newest first within
   each group, and a group with calls not listed ends "and N older ones". Requests the song's spending record holds as
   reserved, dispatched or uncertain that no open line lists MUST be named with their number (T065). A call the person sent again stays in its
@@ -380,8 +381,8 @@ owner's list). These answers replace the earlier ones where they differ.
   long send in one window never makes another window's send wait.
 - **FR-009**: No change may resend, settle or close an open call by itself (MG-3655 FR-007, constitution III).
 - **FR-011**: Requests the song's spending record holds as reserved, dispatched or uncertain under an "api-call-N" name that
-  no open line of the song's calls.jsonl lists MUST be named in the notice with their number ("The spending record holds
-  amounts for N request(s) that this record doesn't list. They may have been sent. Check your Claude account."), MUST count
+  no open line of the song's calls.jsonl lists MUST be counted in the notice (the contract's unlisted sentence: the number of
+  them, that they may have been sent, that their amounts still count and that the studio will not send them again), MUST count
   as calls with an unknown outcome, and their numbers MUST never be given to a new request (T065, RECHECK c 6).
 - **FR-010**: Tests MUST use the scripted mock provider only and make no outbound connection; the studio runs offscreen.
 
