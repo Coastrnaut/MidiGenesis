@@ -513,11 +513,12 @@ QStringList boxesIn(const QString& file, QString text) {
     for (QString& line : lines)
         if (const auto at = line.indexOf(QStringLiteral("//")); at >= 0 && !line.contains(QStringLiteral("://"))) line.truncate(at);
     text = lines.join(QLatin1Char('\n'));
+    // Plain strings: moc misreads raw strings with an open bracket and then finds no test class in this file.
     static const QRegularExpression start(QStringLiteral(
-        R"(QMessageBox::(question|warning|information|critical|about)\s*\(|(?:new\s+QMessageBox|make_unique<QMessageBox>|QMessageBox\s+\w+)\s*[({])"));
-    static const QRegularExpression words(QStringLiteral(R"re((?:tr|words)\("([^"]*)")re"));
-    static const QRegularExpression preset(QStringLiteral(R"([.>]setDefaultButton\(([^;]*)\);)"));
-    static const QRegularExpression escape(QStringLiteral(R"([.>]setEscapeButton\(([^;]*)\);)"));
+        "QMessageBox::(question|warning|information|critical|about)\\s*\\(|(?:new\\s+QMessageBox|make_unique<QMessageBox>|QMessageBox\\s+\\w+)\\s*[({]"));
+    static const QRegularExpression words(QStringLiteral("(?:tr|words)\\(\"([^\"]*)\""));
+    static const QRegularExpression preset(QStringLiteral("[.>]setDefaultButton\\(([^;]*)\\);"));
+    static const QRegularExpression escape(QStringLiteral("[.>]setEscapeButton\\(([^;]*)\\);"));
     std::vector<QRegularExpressionMatch> found;
     for (auto it = start.globalMatch(text); it.hasNext();) found.push_back(it.next());
     QStringList out;
