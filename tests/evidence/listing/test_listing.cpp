@@ -8,6 +8,7 @@
 #include "experiments.h"
 #include "files.h"
 #include "journal.h"
+#include "kit/recipes/recipes.h"
 #include "kit/records/record.h"
 #include "kit/run/run.h"
 #include "lineage.h"
@@ -18,6 +19,7 @@
 #include <algorithm>
 #include <functional>
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -128,6 +130,51 @@ void walks(const fs::path& tmp) {
     const Refused r = refusal([&] { (void)sha256OrRefuse(d / "sub", "sub"); });
     check(r.names("evidence.io.read", "sub"), "a listed file that can't be read is refused" + r.shown());
     check(listAll(tmp / "nowhere").empty(), "a folder that is not there lists nothing");
+}
+
+// These two commands list the folder twice, for its hash and for their own list: a fault in either is refused.
+int g_visits = 0, g_failAt = 0;
+bool nthHook(const fs::path& entry) { return pathToUtf8(entry.filename()) == "c.txt" && ++g_visits == g_failAt; }
+
+void twoLists(const fs::path& tmp) {
+    const fs::path d = tmp / "twice", out = tmp / "made";
+    tree(d);
+    const auto run = [](const std::vector<Command>& commands, const std::string& name, const std::map<std::string, std::string>& values) {
+        for (const auto& c : commands)
+            if (c.name == name) {
+                Args a;
+                a.values = values;
+                (void)c.run(a);
+                return;
+            }
+        check(false, "setup: no command " + name);
+    };
+    struct Made {
+        std::string name;
+        std::function<void()> make;
+        fs::path file;
+        std::string holds;
+    };
+    const std::vector<Made> all = {
+        {"kit sanitize", [&] { run(kit::rec::recordCommands(), "kit sanitize", {{"run-dir", pathToUtf8(d)}, {"out", pathToUtf8(out)}}); }, out / "view.json", "sub/deep/c.txt"},
+        {"kit recipe-callers",
+         [&] { run(kit::recipes::recipeCommands(), "kit recipe-callers", {{"root", pathToUtf8(d)}, {"recipe", "r1"}, {"version", "1"}, {"out", pathToUtf8(out)}}); }, out,
+         "\"scanned\": 0"},
+    };
+    std::error_code ec;
+    for (const auto& m : all) {
+        for (g_failAt = 1; g_failAt <= 2; ++g_failAt) {
+            g_visits = 0;
+            setListFaultHook(&nthHook);
+            const Refused r = refusal(m.make);
+            setListFaultHook(nullptr);
+            check(r.names("evidence.io.list", "sub/deep") && !fs::exists(out), m.name + ": a fault in list " + std::to_string(g_failAt) + " is refused and leaves nothing" + r.shown());
+            fs::remove_all(out, ec);
+        }
+        m.make();
+        check(readBytes(m.file).value_or("").find(m.holds) != std::string::npos, m.name + ": written without a fault");
+        fs::remove_all(out, ec);
+    }
 }
 
 void bundle(const fs::path& tmp) {
@@ -289,7 +336,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     try {
-        if (mode == "walks") walks(dir.path());
+        if (mode == "walks") walks(dir.path()), twoLists(dir.path());
         else if (mode == "bundle") bundle(dir.path());
         else if (mode == "lineage" && argc > 2) lineage(dir.path(), pathFromUtf8(argv[2]));
         else if (mode == "zip64") zip64();

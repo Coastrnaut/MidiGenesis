@@ -63,7 +63,7 @@ they must not report that nothing was found.
 
 ### Functional Requirements
 
-- **FR-001**: Every folder walk of the evidence tool whose result is hashed or recorded MUST end with exit 3 and `evidence.io.list` when a folder can't be listed to its end or the kind of an entry can't be read. This covers: the folder hash of a run's inputs, the listing hash of a kit run, the listing hash of a cell's workspace, the outputs of a `run-all` stage, the hash of the experiment scripts and the output list of a release manifest.
+- **FR-001**: Every folder walk of the evidence tool whose result is hashed or recorded MUST end with exit 3 and `evidence.io.list` when a folder can't be listed to its end or the kind of an entry can't be read. This covers: the folder hash of a run's inputs, the listing hash of a kit run, the listing hash of a cell's workspace, the outputs of a `run-all` stage, the hash of the experiment scripts, the output list of a release manifest, the list of left-out files in the published view of a kit run, and the map of the files that use a recipe.
 - **FR-002**: The same MUST hold for the checks of story 2. A command with its own family of codes keeps that family.
 - **FR-003**: The message MUST name the folder or entry with its path below the folder that was walked.
 - **FR-004**: Where the hash of a listed file is recorded and the file can't be read, the command MUST end with exit 3 and `evidence.io.read`, and name the file.
@@ -80,7 +80,7 @@ they must not report that nothing was found.
 ### Measurable Outcomes
 
 - **SC-001**: 0 hashes or lists are recorded from a folder that could not be listed to its end.
-- **SC-002**: All six places of FR-001, the check for stray files and the operator scan are shown by a test that fails without this change. The leak scan of a packet, the count of a marker and the files of an operator session use the same listing and are checked by reading.
+- **SC-002**: All eight places of FR-001, the check for stray files and the operator scan are shown by a test that fails without this change. The leak scan of a packet, the count of a marker and the files of an operator session use the same listing and are checked by reading.
 - **SC-003**: For the made-up folders without a fault, 100% of the hashes are the same as before.
 
 ## Assumptions

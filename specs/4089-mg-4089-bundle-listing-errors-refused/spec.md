@@ -57,6 +57,7 @@ A researcher checks the lineage records of a bundle. If the folder of the record
 - The run folder itself can't be listed: refused, not called "empty".
 - A deep folder (`E-02/logs/raw`) can't be listed: the message names this folder, not only the entry.
 - A link to a file that is gone: its kind can't be read, so it is refused. A file that disappears during the listing (such as a temporary file) is not in the run any more and is left out.
+- A listed file can't be read: refused before anything is written, with `evidence.io.read` and the name of the file.
 - Temporary files (`*.tmp`) and the earlier bundle's own two files are left out, as today.
 - `run-all`: only its bundle step fails. The run's own files stay, and a resumed run tries the bundle again.
 - Folders behind a link are not entered, as today (see Assumptions).

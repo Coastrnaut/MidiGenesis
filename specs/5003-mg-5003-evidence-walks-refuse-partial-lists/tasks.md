@@ -27,6 +27,7 @@
 - [ ] T007 [P] [US1] `filesUnder` and `outputsOf` in `tools/evidence/journal.cpp`
 - [ ] T008 [P] [US1] `scriptsSha256` in `tools/evidence/experiments.cpp`
 - [ ] T009 [P] [US1] `releaseOutputs` in `tools/evidence/release.cpp`
+- [ ] T018 [P] [US1] `kit sanitize` in `tools/evidence/kit/records/sanitize.cpp` and `kit recipe-callers` in `tools/evidence/kit/recipes/recipe_decide.cpp`, with a fault in the first and in the second list tested in `tests/evidence/listing/test_listing.cpp` (mode walks)
 
 ## Phase 4: User Story 2 - A check does not pass on a partial list (P2)
 
@@ -44,7 +45,7 @@
 ## Phase 5: Polish
 
 - [ ] T016 Build, and run the new tests and the tests from before named in `specs/5003-mg-5003-evidence-walks-refuse-partial-lists/quickstart.md`
-- [ ] T017 Run the plants: `P4089-1` (no check after the walk) and `P5003-1` (an unreadable file has an empty hash) turn `evidence.listing_walks` red
+- [ ] T017 Run the plants: `P4089-1` (no check after the walk) and `P5003-1` (an unreadable file has an empty hash) and `P5003-2` (the view lists a part) turn `evidence.listing_walks` red
 
 ## Dependencies & Execution Order
 
@@ -52,7 +53,7 @@ T001 and T002 first, then T003 to T015 in any order, then T016 and T017.
 
 ## Parallel Example
 
-T004 to T009 are in different files.
+T004 to T009 and T018 are in different files.
 
 ## Implementation Strategy
 

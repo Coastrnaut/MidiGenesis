@@ -26,7 +26,7 @@ The walks whose result is hashed, recorded or reported as clean use the listing 
 
 **Constraints**: every hash of a readable folder stays the same
 
-**Scale/Scope**: 11 walks in 10 files
+**Scale/Scope**: 13 walks in 12 files
 
 ## Constitution Check
 
@@ -50,6 +50,8 @@ No violation. Checked again after the design: the same.
 | outputs of a run-all stage | journal.cpp `filesUnder`, `outputsOf` | the same |
 | hash of the experiment scripts | experiments.cpp `scriptsSha256` | the same |
 | outputs of a release | release.cpp `releaseOutputs` (taken out of the assemble step, so that a test can call it) | the same |
+| left-out files of a published view | kit/records/sanitize.cpp, listed before the view is made | the same |
+| map of the files that use a recipe | kit/recipes/recipe_decide.cpp; a file that can't be read is refused too, not passed over | the same |
 | stray files of a kit run | kit/run/run.cpp `filesOutside` | 3 `evidence.io.list` |
 | leak scan of a listening packet | kit/packet/packet.cpp | 3 `evidence.io.list` / `evidence.io.read` |
 | count of a marker in outputs | entries/e15.cpp `outputCount` | the same |
@@ -58,7 +60,6 @@ No violation. Checked again after the design: the same.
 
 **Left as they are, because nothing is hashed or recorded from them, or they are not at risk**: cleanroom.cpp (finds a program), ne6/workspace.cpp (`listingSha256` of a folder made a moment before and empty; read-only
 marks), kit/ops/operations.cpp (cleans its own work folder), runner_commands.cpp (a list on the screen), history.cpp, backup.cpp, cards.cpp, tables.cpp, results.cpp, sources.cpp and the entries that look for one named file.
-kit/records/sanitize.cpp and kit/recipes/recipe_decide.cpp walk a folder a second time; both also make the listing hash of the same folder, which refuses. Research is asked whether any of these belongs to a further id.
 
 **Wording for the owner** (new): the texts of MG-4089's plan, and `cannot read sub/a.txt` (exit 3, `evidence.io.read`).
 

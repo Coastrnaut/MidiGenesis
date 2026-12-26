@@ -287,30 +287,26 @@ Command callersCommand() {
         if (!fs::is_directory(root, ec)) throw EvidenceError(kExitIo, "evidence.io.read", "--root " + pathToUtf8(root) + " is not a folder");
         if (fs::exists(outPath, ec)) refuse("exists", pathToUtf8(outPath) + " already exists; caller maps are never overwritten");
         std::vector<std::string> files;
-        for (fs::recursive_directory_iterator it(root, fs::directory_options::none, ec), end; !ec && it != end; it.increment(ec)) {
-            if (it->is_symlink(ec)) {
-                if (it->is_directory(ec)) it.disable_recursion_pending();
-                continue;
-            }
-            if (!it->is_regular_file(ec)) continue;
-            const std::string ext = it->path().extension().generic_string();
+        for (const auto& f : listAll(root)) {  // MG-5003
+            if (!f.regular || fs::is_symlink(f.path, ec)) continue;
+            const std::string ext = f.path.extension().generic_string();
             if (ext != ".json" && ext != ".mgproj") continue;
-            files.push_back(relativeUtf8(it->path(), root));
+            files.push_back(relativeUtf8(f.path, root));
             if (files.size() > 10000) refuse("bad_request", "more than 10000 files under --root");
         }
         std::sort(files.begin(), files.end());
         mg::Json callers = mg::Json::array();
         for (const auto& f : files) {
             const fs::path p = root / pathFromUtf8(f);
-            if (fs::file_size(p, ec) > 8u * 1024u * 1024u) continue;
-            const auto bytes = readBytes(p);
-            if (!bytes) continue;
-            auto doc = mg::Json::parseStrict(*bytes);
+            const auto size = fs::file_size(p, ec);
+            if (!ec && size > 8u * 1024u * 1024u) continue;
+            const std::string bytes = bytesOrRefuse(p, f);
+            auto doc = mg::Json::parseStrict(bytes);
             std::string kind;
             if (!doc.ok() || !mg::gen::fileReferencesRecipe(doc.value(), recipe, version, &kind)) continue;
             mg::Json e = mg::Json::object();
             e["path"] = mg::Json(f);
-            e["sha256"] = mg::Json(sha256(*bytes));
+            e["sha256"] = mg::Json(sha256(bytes));
             e["kind"] = mg::Json(kind);
             callers.push(std::move(e));
         }

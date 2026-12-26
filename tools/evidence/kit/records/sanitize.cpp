@@ -75,6 +75,7 @@ Command sanitizeCommand() {
         if (fs::exists(view, ec) && !fs::is_empty(view, ec)) refuse7("view_exists", pathToUtf8(view) + " exists and is not empty");
         const Ledger L = readLedger(dir);  // status_unknown refuses before anything is written
         const std::string rawListing = listingSha256(dir);
+        const auto entries = listAll(dir);  // MG-5003: before the view is made, so that a refusal leaves none
         fs::create_directories(view, ec);
         std::set<std::string> dropped, droppedFiles;
         std::string out;
@@ -109,14 +110,14 @@ Command sanitizeCommand() {
         }
         if (!writeBytes(view / "attempts.jsonl", out)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the view");
         // index.csv and the artifacts are copied unchanged (they are hashes and MIDI); every other file is left out
-        for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-            if (!it->is_regular_file(ec)) continue;
-            std::string rel = pathToUtf8(fs::relative(it->path(), dir, ec));
+        for (const auto& f : entries) {
+            if (!f.regular) continue;
+            std::string rel = relativeUtf8(f.path, dir);
             std::replace(rel.begin(), rel.end(), '\\', '/');
             if (rel == "attempts.jsonl") continue;
-            if (rel == "index.csv" || (rel.rfind("artifacts/", 0) == 0 && it->path().extension() != ".part")) {
+            if (rel == "index.csv" || (rel.rfind("artifacts/", 0) == 0 && f.path.extension() != ".part")) {
                 fs::create_directories((view / pathFromUtf8(rel)).parent_path(), ec);
-                const auto b = readBytes(it->path());
+                const auto b = readBytes(f.path);
                 if (!b || !writeBytes(view / pathFromUtf8(rel), *b)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot copy " + rel);
             } else {
                 droppedFiles.insert(rel);
