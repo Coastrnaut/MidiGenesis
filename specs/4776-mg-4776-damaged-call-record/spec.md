@@ -1,0 +1,120 @@
+# Feature Specification: A damaged line in the record of paid requests is named, and nothing is sent twice because of it
+
+**Feature Branch**: `feat/mg-4776-call-log-damage`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4776, from research sweep H, finding H3. The lead confirmed it in the code of main.
+
+## Overview
+
+For each song, the studio keeps a record of its paid Claude API requests. Each request writes a line before it is sent (the open line) and a line when its answer is there (the closing line). A request with an open line and no closing line has no known outcome: it may have been charged. MG-4716 shows such requests when the song is opened. A person may send such a request again, once, with the key saved in its open line; this writes a resend line. No button offers that today.
+
+When the computer stops while a line is being written, or the disk damages one, the line can't be read. Today the studio skips it without a word:
+
+1. If it was an open line, a request that may have been charged disappears.
+2. If it was a resend line, the same request could be sent a second time with the same key.
+3. If a line was cut off, the next line is written right behind it, and both are lost.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The person is told that a request may be missing (Priority: P1)
+
+A person opens a song whose record has a damaged line.
+
+**Why this priority**: the line may stand for money that was spent. Only the person can check their account.
+
+**Independent Test**: put half a line at the end of a song's record, open the song and read the notice.
+
+**Acceptance Scenarios**:
+
+1. **Given** line 4 of a song's record is damaged, **When** the song is opened, **Then** the notice of MG-4716 names line 4, says that one request may be missing, and asks the person to check their Claude account before they send anything again.
+2. **Given** two damaged lines, **When** the song is opened, **Then** the notice names both and says that up to 2 requests may be missing.
+3. **Given** a window that asks no questions, **When** the song is opened, **Then** the status line says the same, also beside the number of requests with no known outcome.
+4. **Given** a record without damage, **When** the song is opened, **Then** the notice is the same as with MG-4716 alone.
+
+---
+
+### User Story 2 - A damaged line never lets a request go twice (Priority: P1)
+
+A request has no known outcome, and a line after its open line is damaged. A later door asks to send the request again.
+
+**Why this priority**: a second send costs money again. This must hold before any button offers it.
+
+**Independent Test**: cut a resend line at every character and try the resend each time.
+
+**Acceptance Scenarios**:
+
+1. **Given** a damaged line after the request's open line, **When** a resend is asked for, **Then** it is refused, the message names the line, and nothing is sent or reserved.
+2. **Given** the request's own open line is damaged, **When** a resend is asked for, **Then** it is refused in the same way.
+3. **Given** the only damaged line stands before the request's open line, **When** a resend is asked for, **Then** it goes, since that line can't be about this request.
+4. **Given** two windows use the same key at nearly the same time, **When** the second one writes its resend line, **Then** it is refused, nothing is sent, and its reserved amount is let go.
+
+---
+
+### User Story 3 - Later records stay readable (Priority: P1)
+
+A line was cut off. The person goes on and sends the next request.
+
+**Why this priority**: otherwise one fault damages the next record too.
+
+**Independent Test**: put half a line at the end of the record, send, and read the record.
+
+**Acceptance Scenarios**:
+
+1. **Given** a cut-off last line, **When** the next request is sent, **Then** its open and closing lines can be read, and the cut-off line is unchanged.
+2. **Given** a damaged line that still shows its request number, **When** the next request is sent, **Then** it gets a higher number.
+
+### Edge Cases
+
+- The last line is whole and only its line end is missing: it counts as a normal line.
+- A line can be read but isn't a record of this kind: it is treated as damaged, since nobody can tell what it was.
+- A closing line is damaged: the request is shown as having no known outcome, and the damaged line is named too. "May be missing" is then too careful, but never wrong in the costly direction.
+- The damaged line doesn't show its request number: a later request can get the same number. The two are never mixed up in the record, because the damaged line is never read as a request.
+- More than five damaged lines: the first five are named, then the number of the others.
+- The record can't be read at all: MG-4716's sentence about that stays, and a resend is refused.
+- The damaged line stays in the record, so the notice comes at each opening of the song.
+- Two windows send at nearly the same time: they never get the same request number.
+- The record is in use elsewhere for more than 10 seconds: the send is refused and its reserved amount is let go, as for any record that can't be written.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A line of the record that can't be read as a record MUST be counted and kept with its line number by every part of the studio that reads this record. It MUST NOT be changed or removed.
+- **FR-002**: The notice of MG-4716 MUST name the damaged lines, say how many requests may be missing, and ask the person to check their Claude account before they send anything again. No second notice may be added.
+- **FR-003**: The status line of a window that asks no questions MUST say the same, also beside a number of open requests.
+- **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read.
+- **FR-005**: The resend checks MUST be made again in the same locked step that writes the resend line. A refusal there MUST send nothing and MUST let the reserved amount go.
+- **FR-006**: Each new line MUST start on a line of its own.
+- **FR-007**: The bytes of a normal line MUST stay as they are, and older records MUST read as before.
+- **FR-008**: A new request MUST get a number higher than every number that the readable and the damaged lines show. Two windows MUST NOT get the same number at the same time.
+- **FR-009**: The lock of the studio-wide cost limit MUST NOT be held while a request is at the provider.
+- **FR-010**: This feature MUST NOT add a button or any other door that resends.
+- **FR-011**: The messages MUST NOT show a key, a folder or any text of a request.
+
+### Key Entities
+
+- **Record of requests**: one line per event of a song's Claude API requests: open, closing or resend.
+- **Damaged line**: a line that isn't a readable record of this kind.
+- **Resend key**: the word saved with an open line that allows one resend of that request.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For every possible cut of a resend line, 0 requests are sent again and 0 is reserved for them.
+- **SC-002**: In every tested case of damage, the notice names the right line numbers and the right count.
+- **SC-003**: After a cut-off line, 100% of the later lines can be read.
+- **SC-004**: Opening a song with a damaged record writes 0 bytes.
+
+## Assumptions
+
+- MG-4716 is there; its notice, status line, groups and limit are used as they are. Its sentence "Some lines could not be read." is replaced by the one that names the lines.
+- MG-4774's shared step is there.
+- The record of the money itself (the budget journal) is another file with its own checks; it isn't changed here.
+- No product code calls the resend today. This was checked by a search on 2026-12-25.
+- An older version of the studio that is open at the same time doesn't know the lock of this record.
+- Tests use a scripted provider; nothing is sent to a real one.
