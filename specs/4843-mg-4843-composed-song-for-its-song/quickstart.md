@@ -11,5 +11,6 @@ Run: `ctest -R "^backlog\.mg_4843\."` and `ctest -R test_song_not_replaced`.
 | `an_edit` | the edit stays |
 | `unchanged_song` | placed as before, also after a save under a name |
 | `classic_layout` | the status line and the menu entry |
+| `same_song_opened_again` | away and back before the end: the text says that the song was opened again |
 
-Planted fault: the comparison always says "same" (today's behaviour): the first five and the last turn red.
+Planted fault: the comparison always says "same" (today's behaviour): all but `unchanged_song` turn red.

@@ -1765,7 +1765,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
 
 MainWindow::ComposePlace MainWindow::composePlace() const {
     const QString version = doc_->revisionToken();  // first: it stores the edits that wait
-    return {doc_->shownSong(), doc_->workspaceFolder(), doc_->activeBranchId(), version, QString::fromStdString(doc_->comp().title), doc_->activeBranch()};
+    return {doc_->shownSong(), doc_->workspaceFolder(), doc_->activeBranchId(), version, QString::fromStdString(doc_->comp().title), doc_->activeBranch(), doc_->path()};
 }
 
 QString MainWindow::otherPlaceText(const ComposePlace& was) const {
@@ -1773,6 +1773,8 @@ QString MainWindow::otherPlaceText(const ComposePlace& was) const {
     const QString title = was.title.isEmpty() ? tr("Untitled") : was.title;
     if (now.folder == was.folder && now.branch != was.branch)  // before the song: another branch can show another song
         return tr("the song was not put in place: it was made for the branch %1 of \"%2\", and another branch is open now.").arg(was.branchName, title);
+    if (now.song != was.song && now.folder == was.folder && (!was.folder.isEmpty() || (!was.project.isEmpty() && now.project == was.project)))
+        return tr("the song was not put in place: \"%1\" was closed and opened again while it was made.").arg(title);
     if (now.folder != was.folder || now.song != was.song)
         return tr("the song was not put in place: it was made for \"%1\", and another song is open now.").arg(title);
     if (now.version != was.version) return tr("the song was not put in place: \"%1\" was changed while it was made.").arg(title);

@@ -133,6 +133,35 @@ private slots:
         QCOMPARE(s.versions(), versions);
     }
 
+    // Away and back again before the job ends: the text doesn't say that another song is open.
+    void sameSongOpenedAgain_data() {
+        QTest::addColumn<bool>("inFolder");
+        QTest::newRow("song folder") << true;
+        QTest::newRow("project") << false;
+    }
+    void sameSongOpenedAgain() {
+        QFETCH(bool, inFolder);
+        Studio s(inFolder);
+        const QString mine = s.d.filePath("mine.mgproj"), other = s.d.filePath("other.mgproj");
+        if (!inFolder) {
+            QVERIFY(s.w->saveProjectAs(mine).ok());
+            QVERIFY(saveProject(other.toStdString(), song("Other", 48)).ok());
+        }
+        s.compose();
+        if (inFolder) {
+            QVERIFY(s.w->openSongWorkspace(s.d.filePath("other.mgworkspace"), "Other").ok());
+            QVERIFY(s.w->openSongWorkspace(s.d.filePath("mine.mgworkspace"), "Mine").ok());
+        } else {
+            QVERIFY(s.w->openProject(other).ok());
+            QVERIFY(s.w->openProject(mine).ok());
+        }
+        const std::string before = s.shown();
+        QVERIFY(s.ends());
+        QCOMPARE(s.shown(), before);
+        const QString why = s.kept("the song was not put in place: \"Mine\" was closed and opened again while it was made.");
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+    }
+
     // The project keeps its file name and its unsaved state; using the kept song asks first (MG-4349).
     void anotherProject() {
         Studio s(false);

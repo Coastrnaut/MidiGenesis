@@ -8,10 +8,10 @@
 | `folder` | the song folder, empty for a project |
 | `branch` | the branch id, empty for a project |
 | `version` | the revision token, after waiting edits were stored |
-| `title`, `branchName` | for the text only |
+| `title`, `branchName`, `project` | for the text only; `project` is the project file |
 
-Order of the reasons: song or folder differs → another song; branch differs → another branch; version differs → changed.
+Order of the reasons: branch differs in the same folder → another branch; number differs, but the same folder or project file → opened again; song or folder differs → another song; version differs → changed.
 
 ## Kept song (MG-3935)
 
-Gets `madeFor` (its place). States: *kept* → *used* or *replaced by the next kept song* or *gone with the window*.
+Gets `madeFor` (its place). States: *kept* → *used* or *replaced by the next composed song* or *gone with the window*.

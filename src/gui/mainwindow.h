@@ -566,6 +566,7 @@ private:
         int song = 0;
         QString folder, branch, version;  // the song folder, the branch id and the exact version, after waiting edits were stored
         QString title, branchName;        // for the text
+        QString project;                  // the project file, "" for a song folder; only for the text
     };
     ComposePlace composePlace() const;
     QString otherPlaceText(const ComposePlace& was) const;  // why the song is not put in place; empty when nothing changed

@@ -74,7 +74,7 @@ The musician learns that the song is ready, which song it was made for and why i
 - Two Compose jobs of the same song: the first one that ends is put in place. The second finds a changed song and is kept.
 - An edit that is undone again: the version differs, so the song is kept. The person can use it with one step.
 - An edit that still waits to be stored when Compose starts belongs to the version at the start.
-- The song folder is closed or opened read-only meanwhile: it is another song or version, so the composed song is kept.
+- The same song is closed and opened again meanwhile, also read-only: what happened in between is not known, so the composed song is kept. The text says that the song was opened again, not that another song is open.
 - A song that is kept because of a lock (MG-3935) follows the same rules, now also in the classic layout.
 - A kept song is replaced by the next kept one, as today; a paid plan then stays available (MG-4802).
 
@@ -85,7 +85,7 @@ The musician learns that the song is ready, which song it was made for and why i
 - **FR-001**: Compose MUST remember, at its start, which song is open, its folder, its branch and its version, for offline Compose, Compose with Claude, with a local model and from a kept plan.
 - **FR-002**: At its end the composed song MUST be put in place only if all four are the same.
 - **FR-003**: Otherwise the studio MUST leave every open and stored song unchanged and keep the composed song.
-- **FR-004**: The notice and the status line MUST name the song it was made for and say which of these changed: another song, another branch, or the song itself.
+- **FR-004**: The notice and the status line MUST name the song it was made for and say which of these happened: another song is open, another branch is open, the same song was closed and opened again, or the song was changed.
 - **FR-005**: "Use the composed song" MUST put the kept song in place without composing or sending again. It is the person's decision, so the four are not compared again.
 - **FR-006**: When it would take the place of another project with unsaved changes, the question of the other ways (Save, Discard, Cancel) MUST come first.
 - **FR-007**: In the classic layout a composed song that is not put in place, also because of a lock, MUST be kept, and Generate > "Use the composed song" MUST offer it in both layouts.
@@ -107,7 +107,7 @@ The musician learns that the song is ready, which song it was made for and why i
 
 ## Assumptions
 
-- A kept song lives until the next song is kept, it is used, or the studio closes, as in MG-3935. Keeping it over a restart is not part of this feature.
+- A kept song lives until the next composed song is kept or put in place, it is used, or the studio closes, as in MG-3935. Keeping it over a restart is not part of this feature.
 - Cancel of a Compose and closing the window stay as they are (MG-4441).
 - The wording is a default that the owner may change.
 - MG-4835 (Generate > Compose and the locks) has no spec of its own (lead, 2026-12-25). This item covers its lost song: a composed song that a lock refuses is kept and can be used later, in the classic window too. MG-4883 checks the locks before the request.

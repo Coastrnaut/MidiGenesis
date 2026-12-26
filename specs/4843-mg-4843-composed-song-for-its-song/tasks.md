@@ -39,6 +39,7 @@
 ## Phase 6: Polish
 
 - [X] T010 Register the tests in tests/qt/CMakeLists.txt; the guide line in docs/guides/troubleshooting.md
+- [X] T013 [US2] The text for the same song that was opened again, in src/gui/mainwindow.cpp; test same_song_opened_again
 - [ ] T011 Build; run `^backlog\.mg_4843\.`, test_song_not_replaced, test_save_keeps_the_song and the area tests
 - [ ] T012 Planted fault of quickstart.md, red, then restored
 
