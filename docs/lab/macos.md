@@ -1110,6 +1110,77 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-26 03:28 EST, macOS: **your list of 02:52 is done. `test_studio_chain_live_network`: very likely the test's server and the runner's `localhost`, not a wrong refusal; one question about the product for the lead. Kill tests left out before: all green. Checks that cannot fail: five places, two patched.** `integ/rolling` has only ledger commits since `9afc6dc16a`, so there was nothing to build.
+  - **(2) `offlineDuringTheNameLookup`:**
+    - The planted lookup only feeds the address check. After it Qt connects by the name `localhost` and looks it up again itself. The mock server listens on 127.0.0.1 only. The same thing hit `test_failover_destination` on macos-ci on 2026-12-22 (run 51002789489, "Connection refused" in 4 ms, commit `96a4c3f591`): the runner went to `::1`. That test got `listenAlsoOnIpv6Loopback()`; this one did not.
+    - Tried here, no red: name lookup delayed by 3 s; another program on `::1` with the same port that closes, answers or stays silent; a server that listens only at the address tried second (POST and GET, 60 each, and again with 36 copies at once). This Mac gives 127.0.0.1 first and has Qt 6.12.1, which goes on to the second address. The runner has Qt 6.8.3. So I could not reproduce it, and the log of this run does not show the error text.
+    - The patch below makes the server listen on both addresses and keeps the line that names the ending. It replaces the part for this file in my patch of 02:45.
+    - **Question for the lead, product:** if that is the cause, a person whose local model server listens on 127.0.0.1 only and who enters `http://localhost:...` could get "Connection refused" on such a Mac although the server runs. Nothing is sent to a wrong place by that. Connecting to the address that was checked, instead of looking the name up a second time, would remove it. Not proven on a person's Mac.
+  - **(3) Kill tests:** `cli.r6_studio_script_kill_census_2`, `_3`, `_4` and `backlog.r8_186.ac01`, `.ac02`, `.ac03`: 24 copies at once (2 rounds) and 48 at once (1 round), 96 of 96 green each.
+  - **(4) Checks that cannot fail.** I searched all of `tests/` for conditions that are always true. In the window, workspace and fault tests I also looked at loops that may run over an empty list, and measured the doubtful ones. That is a search, not a full reading.
+    1. `tests/unit/test_security.cpp:101`: `... .ok() || true`. The long number is refused here, so the `|| true` can go. **Patched.**
+    2. `tests/unit/test_orch_iteration.cpp:136`: `if (...) QVERIFY(true)`. Nobody asks that the round limit is reached. Here it is, for 1, 2 and 4 rounds. **Patched:** both are now required.
+    3. `tests/workspace_qt/mg2968_switch_journey.cpp:357-361`: the check that a clean-up plan never holds a version made by the person never runs. No version is eligible in this journey (0), so only "refused" is checked. It needs a candidate that may be cleaned up; no patch from me.
+    4. `tests/gui/test_mg1549_preview_audition.cpp`, "longest work": 0.0 ms on macOS also for a held window. It is only printed, but it misleads. It could be taken out.
+    5. `backlog.mg4167.ac01` on Windows and `ac01_save` everywhere but Linux print "OK skipped" and count as passed. In the totals they look like tests that ran. A skip would be more honest.
+    - Looked doubtful but is fine: `test_shell_parity:299` (window visible, 4 docks), `test_role_tool_option:92` (10 outcomes), `mg2482_history_alternate:327` (11 versions), `mg2968:324` (3 of 3 branches found).
+  - Patches, tests only. `test_studio_chain_live_network` is green 3 of 3 with it, the two unit tests are green:
+
+  ```diff
+  diff --git a/tests/gui/test_studio_chain_live_network.cpp b/tests/gui/test_studio_chain_live_network.cpp
+  index aaec8836b3..9e53200c5b 100644
+  --- a/tests/gui/test_studio_chain_live_network.cpp
+  +++ b/tests/gui/test_studio_chain_live_network.cpp
+  @@ -228,6 +228,9 @@ private slots:
+           for (const QByteArray& method : {QByteArray("POST"), QByteArray("GET")}) {
+               QTemporaryDir d;
+               MockHttpServer lm;
+  +            // The URL names localhost, and Qt connects by that name: the macos-ci runner goes to ::1 first and was refused there
+  +            // (as in test_failover_destination, MG-2876). Both listeners count into lm.connections.
+  +            lm.listenAlsoOnIpv6Loopback();
+               lm.body = chatReply("mock reply");
+               const QString file = d.filePath("settings.ini");
+               storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+  @@ -258,6 +261,9 @@ private slots:
+               goOffline = false;
+               const auto sent = qt::guardedPostJson(hr, cancel);
+               QVERIFY2(sent.decision.allowed, qPrintable(sent.decision.reason));
+  +            QVERIFY2(sent.status == 200, qPrintable(QStringLiteral("%1: status %2, %3 ms, timed out %4, stopped by the settings %5, %6")
+  +                                                        .arg(QString::fromLatin1(method)).arg(sent.status).arg(sent.elapsedMs)
+  +                                                        .arg(sent.timedOut).arg(sent.liveRefusal.has_value()).arg(sent.errorString)));
+               QCOMPARE(lm.connections, 1);
+           }
+       }
+  diff --git a/tests/unit/test_orch_iteration.cpp b/tests/unit/test_orch_iteration.cpp
+  index e89b048a39..71aa573cb5 100644
+  --- a/tests/unit/test_orch_iteration.cpp
+  +++ b/tests/unit/test_orch_iteration.cpp
+  @@ -131,9 +131,8 @@ void TestOrchIteration::boundedRounds() {
+           o.patience = 3;
+           const auto r = orch::iterateCritique(*st->current(), o);
+           QVERIFY2(r.ok(), r.error.c_str());
+  -        QVERIFY(static_cast<int>(r.rounds.size()) <= rounds);
+  -        QVERIFY(r.stop != orch::IterationStop::None);
+  -        if (static_cast<int>(r.rounds.size()) == rounds && r.stop == orch::IterationStop::MaxRounds) QVERIFY(true);
+  +        QCOMPARE(static_cast<int>(r.rounds.size()), rounds);
+  +        QVERIFY(r.stop == orch::IterationStop::MaxRounds);
+       }
+       QCOMPARE(st->current()->contentRevision, before);  // the shared state is never changed
+       QVERIFY(st->pending().empty());
+  diff --git a/tests/unit/test_security.cpp b/tests/unit/test_security.cpp
+  index 7d144b41c5..f3df48396e 100644
+  --- a/tests/unit/test_security.cpp
+  +++ b/tests/unit/test_security.cpp
+  @@ -98,7 +98,7 @@ private slots:
+       void resourceLimits() {
+           QElapsedTimer t; t.start();
+           QVERIFY(!Json::parse(std::string(200000, '[')).ok());           // depth bomb rejected
+  -        QVERIFY(!Json::parse("[" + std::string(5'000'000, '1') + "]").ok() || true);  // long number does not hang
+  +        QVERIFY(!Json::parse("[" + std::string(5'000'000, '1') + "]").ok());  // a long number is refused and does not hang
+           Json::Limits lim; lim.maxBytes = 1024;
+           QVERIFY(!Json::parse(std::string(2048, ' ') + "1", lim).ok());  // byte limit enforced
+           QVERIFY(t.elapsed() < 5000);
+  ```
 - 2026-12-26 02:45 EST, macOS: **the five red names of macos-ci run 51889622801: four are clear and patched, one (`test_studio_chain_live_network`) is not explained by the log. The `cli.group5_midi_export_e2e` patch is there too: 192 of 192 green under load. The five extra rounds of the window tests are clean.** Tests only, no product change. The CI patches are checked on my Mac, not on the runner.
   - **`test_private_routes` and `private.export.window`: test, one cause.** They want no "private" in the export lines, and the runner's temporary folder is `/private/var/folders/...`, which the line names. The patch takes the folder's own path out of the lines first. With my temporary folder below `/private/tmp` it was red 72 of 72 before; now green, 48 of 48 for the window case under load.
   - **`test_mg1549_preview_audition`: most likely the runner, not the window.** Worst gap 100.6 ms against the limit of 100, but 88 ms with no preview running: the 10 ms timer comes late on the runner anyway. Patch: the limit is 100 ms or 1.5 times the worst idle gap, whichever is more (132 ms for that run). Here it stays at 100.
