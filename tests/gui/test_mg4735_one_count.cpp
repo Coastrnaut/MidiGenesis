@@ -663,7 +663,8 @@ void TestMg4735OneCount::otherPagesSameTime() {
         const auto run = [&] { (void)s.w->composerSession()->startFromPlan(); };
         if (QThread::currentThread() == qApp->thread()) run();
         else QMetaObject::invokeMethod(svc, run, Qt::BlockingQueuedConnection);
-        for (int i = 0; i < 3000 && svc->isRunning(); ++i) {
+        QElapsedTimer waited;
+        for (waited.start(); waited.elapsed() < 60000 && svc->isRunning();) {
             if (QThread::currentThread() == qApp->thread()) QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 10);
             else std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
@@ -895,9 +896,8 @@ void TestMg4735OneCount::batchExactRoom() {
         const double worst = m.captured(1).toDouble();
         QVERIFY(worst > 0);
         const auto room = [&](int batches, bool enough) {  // the flow's request and this many batches fit, or almost
-            Start how;
-            if (kind == Limit::StudioCost) how.maxCost = 0.006 + batches * worst + (enough ? 2e-6 : -2e-6);
-            s.setLimits(how);
+            // typed in the page itself, which keeps its own limits between two looks at the settings
+            if (kind == Limit::StudioCost) QVERIFY(studio->setBudget(0, 0, 0.006 + batches * worst + (enough ? 2e-6 : -2e-6)));
             if (kind == Limit::PageRequests) setPage(s, Way::Claude, 1 + batches - (enough ? 0 : 1), 0);
         };
         for (int batch = 1; batch <= 2; ++batch) {

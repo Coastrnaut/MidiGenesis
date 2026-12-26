@@ -6,6 +6,7 @@
 #include <QCryptographicHash>
 #include <QSettings>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy_summary.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
@@ -252,10 +253,11 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
         if (request_.maxRequestsPerSession > 0 && sent_ >= request_.maxRequestsPerSession)
             return failedResponse(inner_, makeFailure(FailureKind::LimitExceeded, "consent.max_requests", "it could go past your request limit of " + std::to_string(request_.maxRequestsPerSession) + " (used " + std::to_string(sent_) +
                                                                                                   " on this connection, this request up to 1); nothing was sent. The limit "
-                                                                                                  "is set in AI settings (Models panel)"));
+                                                                                                  "is set in " + (request_.requestsPlace.empty() ? std::string("AI settings (Models panel)") : request_.requestsPlace)));
     }
-    ++sent_;
+    ++sent_;  // before the send, so that a second request at the same time sees it
     auto r = inner_.send(req);
+    if (!r.ok && failedBeforeSending(r.failure)) --sent_;  // MG-4735: refused further in; it never left
     if (revoked_ && !r.ok && r.failure.kind == FailureKind::Cancelled) r.failure.message = "cancelled: consent was revoked";
     return r;
 }

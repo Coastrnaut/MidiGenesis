@@ -548,8 +548,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson)
             return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
-                               "no price is configured for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
-                                   "', so its cost is unknown; nothing was sent. Enter its prices in the Provider studio (Cost and budget), or allow "
+                               "no price for the billable model '" + (model.empty() ? std::string("(none)") : model.substr(0, 60)) +
+                                   "'; nothing was sent. Enter its price in the Provider studio (Cost and budget), or allow "
                                    "sending without a price there");  // short: the session's log keeps 300 bytes a line
         *approvedUnpriced = true;
     }
