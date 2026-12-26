@@ -56,7 +56,7 @@ A person copies an example and hears what the page describes.
 
 **Acceptance Scenarios**:
 
-1. **Given** such a plan, **When** it is checked with `--lint`, **Then** one warning `lint.harmony.cadence_not_realised` names the cadence, its bar, the track and a way out. The exit
+1. **Given** such a plan, **When** it is checked with `--lint`, **Then** one warning `lint.harmony.cadence_not_realised` names the cadence, its bar, the reason and a hint. The exit
    code stays 0.
 2. **Given** the same plan with a wider register, **Then** the warning is gone.
 

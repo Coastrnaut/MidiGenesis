@@ -202,6 +202,11 @@ int laneLookup() {
     MS_CHECK(j["absolute"]["silent"].asInt() == 0 && j["absolute"]["unknown"].asInt() == 5 && snd::soundStatus(j) == "pending");
     MS_CHECK(j["keymap_unused"].asString() == "the key map is for the industrial lanes, and this song is funk: no key was checked against it");
     MS_CHECK(!check(R"("GTR":)" + guitar).contains("keymap_unused"));
+    // The check against a parent song finds the lane by the same rule: by code here.
+    const auto chops = [&](int second) { return smf({track("11 Chord chops guitar", {{0, 80}, {480, second}})}); };
+    const auto byCode = snd::readKeymap(R"({"schema":"mg.kit.keymap/1","lanes":{"GTR":)" + guitar + "}}").value();
+    const auto against = snd::silentNew(byCode, chops(81), chops(80), nullptr, {}, false, {});
+    MS_CHECK(against["silent_new"].asInt() == 1 && against["unknown_new"].asInt() == 0);
     // The same words, no number and no code: not the lane.
     const auto km = snd::readKeymap(R"({"schema":"mg.kit.keymap/1","lanes":{"FX":{"keys":[]}}})").value();
     MS_CHECK(snd::absoluteSound(km, smf({track("23 FX hits", {{0, 60}})}))["unknown"].asInt() == 1);

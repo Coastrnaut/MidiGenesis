@@ -48,6 +48,9 @@ struct PostOptions {
     // with an unknown note, sound is pending (never pass); requireSound then holds it (factory.sound_pending).
     std::string keymap;
     bool requireSound = false;
+    // MG-4847: name the rule that finds a track's lane in the key map (sound.lane_rules). Off in a re-proof of a record that has no
+    // such mark, so that the mark itself is no difference.
+    bool laneRulesMark = true;
     // MG-3688: take the key map from the pinned genre table for this dialect's genre (not with keymap). The record carries
     // selection {genre, table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}; a genre
     // without a pinned key map (funk) is refused (factory.genre_no_keymap), never posted with another genre's map.

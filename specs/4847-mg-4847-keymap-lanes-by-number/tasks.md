@@ -36,6 +36,7 @@
 ## Phase 6: Polish
 
 - [ ] T009 [P] Say in `docs/cli/README.md` how a lane is found and what happens with a map of the other dialect
+- [ ] T012 [US2] Name the rule in `sound.lane_rules` (`src/orchestration/factory_post.cpp`), leave it out for an older record and explain a different sound result in `src/orchestration/factory_reprove.cpp`; test both in `tests/core_standalone/factory_reprove_check.cpp` and say it in `docs/cli/README.md`
 - [ ] T010 Build, and run the tests of `quickstart.md` green
 - [ ] T011 Run each planted fault of the specification's table red and take it back
 

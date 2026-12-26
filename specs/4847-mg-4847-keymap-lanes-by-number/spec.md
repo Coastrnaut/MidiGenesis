@@ -30,6 +30,8 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 - Q: Does a map of the other dialect make the sound check fail? → A: No. It makes it "pending", with a reason. A wrong file says nothing about the song.
 - Q: Do the review scripts change too? → A: Yes. They compare themselves with the program on every call, and a difference makes a verdict "inconclusive".
 - Q: How is a map's dialect told? → A: By its exact track names, as in MG-4576. A map with codes only isn't recognised.
+- Q: What does `factory reprove` answer for a song whose first check compared words? → A: It can report another sound result although nobody changed the song. New records name the
+  rule. For a record without that mark the report says beside the differences that the newer rule alone can be the reason. The old rule isn't kept.
 - Q: Does a comparison by words stay as a last step, with a remark? → A: No. It names a wrong lane as easily as the right one.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -81,8 +83,12 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 
 - **FR-001**: Both commands MUST find a track's entry by the exact track name, else by the track's exact lane code, else by the lane number. They MUST NOT compare words.
 - **FR-002**: If more than one entry has the track's number, the track MUST have no entry.
-- **FR-003**: If the song's track names are mostly those of one dialect and the map's names mostly those of the other, no entry may be used, the result MUST be
+- **FR-003**: Names belong to the dialect of which more exact track names occur among them than of the other dialect; with equal counts, or none, no dialect is told. A map with one
+  industrial track name and otherwise codes is therefore industrial. If the song's names and the map's names belong to different dialects, no entry may be used, the result MUST be
   "pending" when nothing else fails, and a reason MUST name both dialects.
+- **FR-007**: The check against a parent song MUST find lanes by the same rule as the check without one.
+- **FR-008**: A factory record that was checked with a key map MUST name the rule for lanes. When a record without that name is checked again and its sound result differs, the report
+  MUST say that the newer rule alone can be the reason. The mark itself MUST NOT count as a difference.
 - **FR-004**: A song whose tracks stand in the map by exact name MUST give the same result as before.
 - **FR-005**: The review scripts MUST use the same rule in all three places where they look for a lane.
 - **FR-006**: No file is written, no note is changed and nothing is sent by this feature.
@@ -102,6 +108,8 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 | FR-002 | the first of two entries with one number is taken |
 | FR-003 | the comparison of dialects is left out |
 | FR-005 | only the program or only the scripts get the new rule |
+| FR-007 | the plants of FR-001, in the check against a parent |
+| FR-008 | the mark is written for an older record too |
 
 ## Success Criteria *(mandatory)*
 
@@ -114,6 +122,8 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 ## Visible wording for the owner (not approved)
 
 `the key map is for the industrial lanes, and this song is funk: no key was checked against it`
+
+`this song was checked before MG-4847, which finds a lane in the key map by its name, code or number and no longer by words; a different sound result can come from that alone`
 
 ## Assumptions
 

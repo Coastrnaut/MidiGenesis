@@ -4190,7 +4190,7 @@ midigenesis factory takes DIR [--json]
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
   (`factory.sound_silent`). A track's lane is the map's entry with exactly its name, else with its lane code (`GTR`),
   else with its lane number (`11 ...` for "11 Chord chops guitar"); words are never compared, and two entries with one
-  number count as none (MG-4847). A map whose names are those of the other dialect judges nothing: sound is `pending` and
+  number count as none (MG-4847); `sound.lane_rules` names this rule. A map whose names are those of the other dialect judges nothing: sound is `pending` and
   `sound.reason` says so (`studio sound check`: `reason` and `keymap_unused`). Without a key map, or with notes on keys the map has not probed, sound is `pending`, never a
   pass; `--require-sound` then holds the song (`factory.sound_pending`).
 - `--genre-keymap` (MG-3688) takes the key map from the pinned genre table (`resources/factory/genre-selection.json`,
@@ -4263,6 +4263,8 @@ midigenesis factory reprove --plan PLAN.json --out DIR [--json]
   below and the step's own re-proof is clean (`parity: proved`); otherwise `not_proved` or `failed`. The named cases
   023-s003, 026-s003 and 131-s003 stay quarantined until then.
 - Numbers that differ but match within the tolerance are disclosed in `drift` (path and both values), never dropped.
+- Key maps (MG-4847): a song record without `sound.lane_rules` was checked when a lane was still found by comparing words. If its `sound` differs
+  now, the song is quarantined as for any other difference, and `lane_rules_note` says that the newer rule alone can be the reason.
 - Rule versions (MG-3676 amendment 001): each step result names the accept.py rule version of its archived and reproved
   verdicts in `rule_versions` {archived, reproved}, read from the verdict's `rule_hashes` (rule 128-142's code hash, and
   chain_revoked's where known): `pre-MG-3678` (851e406c…), `MG-3678` (47f9e17c… with c06bf6c9…), `MG-3676` (6e6dd77c…

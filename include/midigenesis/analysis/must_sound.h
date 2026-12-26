@@ -87,7 +87,9 @@ Json lengthCheck(const std::vector<midi::NoteEvent>& finalEvents, const std::vec
                  bool reportOnly, const std::vector<ProvenCell>& proven, const Keymap* keymap);
 
 // How the guards find a track's lane in the map (MG-4847): the exact track name, else the track's exact lane code, else
-// the lane number in front of the names; never by words. Two entries with one number give no lane.
+// the lane number in front of the names; never by words. Two entries with one number give no lane. A factory record names
+// this rule in sound.lane_rules; a record without the mark was made by the older rule, which compared words.
+inline constexpr const char* kLaneRules = "mg.keymap.lanes/1";
 //
 // A song with no parent (the factory): each note's own key state. A lane the map does not list is unknown.
 // {silent, unknown, lanes {track: {silent, unknown}}, first}.

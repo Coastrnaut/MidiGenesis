@@ -768,6 +768,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     // MG-3678: sound with the key map's hash; pending (never pass) without a key map, a built MIDI or with unknown notes.
     Json sound = Json::object();
     sound["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
+    if (keymap && o.laneRulesMark) sound["lane_rules"] = analysis::sound::kLaneRules;  // MG-4847
     if (!keymap || soundAbs.isNull()) {
         sound["status"] = "pending";
         sound["reason"] = !keymap ? "no keymap" : "no MIDI built";
