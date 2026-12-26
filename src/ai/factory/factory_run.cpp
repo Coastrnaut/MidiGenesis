@@ -1093,6 +1093,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    std::string gateMessage;  // MG-4810: the reason why no next song starts; the songs sent before are put in when the last one has ended
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     res.errorKey = opt.lastErrorKey;  // MG-4047
     // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
@@ -1309,7 +1310,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 std::lock_guard<std::mutex> lock(m);
                 const bool halted = !halt.empty();
                 const int g = gate();
-                if (!halted) haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);  // MG-4810
+                if (!halted) gateMessage = haltMessage;  // MG-4810
                 if (g == kStop) return;
                 waitQuiet = g == kWait;
                 if (!waitQuiet) {
@@ -1855,6 +1856,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i) threads.emplace_back(worker);
         for (auto& t : threads) t.join();
+        // MG-4810: a song still going at the halt may yet turn out not to have left. Another song's own reason keeps its words.
+        if (!halt.empty() && haltMessage == gateMessage) haltMessage = withSongsSent(haltMessage, opt.songsSentBefore + res.songsSent);
     };
 
     // MG-3910: waits until usage is under both limits. True: go on with the unsent cells. False: halt says why not. Only
