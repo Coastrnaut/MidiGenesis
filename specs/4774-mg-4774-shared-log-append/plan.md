@@ -44,7 +44,7 @@ Checked again after the design: no change.
 
 - **FR-001, FR-002** `src/platform/platform_windows.cpp` `appendFileDurably`: `CreateFileW` with `FILE_APPEND_DATA | SYNCHRONIZE` instead of `GENERIC_WRITE`; the seek goes away. Write-through, sharing, codes
   and fault switches stay. The POSIX side already opens with `O_APPEND`.
-- **FR-003 to FR-006** `include/midigenesis/core/record_append.h`, `src/core/record_append.cpp`: `appendRecordLine(file, line or check, options)`. Order: lock (try every 5 ms, at most 10 s), check, last byte, append,
+- **FR-003 to FR-006** `include/midigenesis/core/record_append.h`, `src/core/record_append.cpp`: `appendRecordLine(file, line or check, options)`. Order: lock (try every 5 ms, at most 10 s; `kWindowRecordWait`, 2 s, for the four confirmations and two outcomes of the window), check, last byte, append,
   size, unlock. The check is a function that returns the line, an error, or an empty text for "nothing to write".
 - **FR-007** callers: `src/ai/consent/send_rights.cpp` (both), `src/gui/api_verb_transport.cpp` (outcomes), `src/gui/cli_verb_transport.cpp` (outcomes), `src/qt/cli_studio_route.cpp` (calls, refusals and the usage log; the log of usage starts keeps `appendLine`),
   `src/workspace/revision_store.cpp` (journal, corrections).
@@ -73,6 +73,8 @@ include/midigenesis/core/record_append.h, src/core/record_append.cpp   new
 src/platform/platform_windows.cpp, include/midigenesis/core/platform.h  append access, comment
 src/ai/provider/call_identity.cpp, src/ai/consent/send_rights.cpp, src/workspace/revision_store.cpp
 src/gui/api_verb_transport.cpp, src/gui/cli_verb_transport.cpp, src/qt/cli_studio_route.cpp
+src/gui/composer_session.cpp, src/gui/context_action_dialog.cpp         the 2 s wait of the confirmation
+tests/ai/send_rights_check.cpp, tests/gui/test_send_rights.cpp         a confirmation while another program uses the record
 tests/core_standalone/shared_log_check.cpp                             new, registered in tests/core/CMakeLists.txt
 tests/workspace/experiment/revision_store_check.cpp                    half line, two corrections
 ```
@@ -91,6 +93,7 @@ Patches in `C:/GIT/MidiGenesis-tmp/w-4774/plants/`, each applied once to a build
 - P5: a whole last line without its line end isn't counted. The case `half_line` and the corrections of `revision_store_check` go red.
 - P6: the call and refusal records and the usage log use the old append. `usageLogAfterACutOffLine` of `test_claude_cli_usage_reader` and the half-line cases of `test_claude_cli_studio_route` go red.
 - P7: the readers refuse the whole call record for one damaged line. `test_private_marks_panel` and `cli.proof_d_record` go red.
+- P8: the window waits 10 s for a confirmation. `test_send_rights` (`recordInUseSendsNothing`) goes red.
 
 P1 also turns `api_calls` red by chance only; it depends on timing.
 

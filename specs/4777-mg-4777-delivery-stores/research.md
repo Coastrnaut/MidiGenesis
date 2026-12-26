@@ -25,3 +25,4 @@
 
 - `put back what was missing: print, index row, delivered event`
 - `another delivery is using FILE; deliver the song again`
+- `the lock for FILE could not be made on this computer; nothing was written to it`

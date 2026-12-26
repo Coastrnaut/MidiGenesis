@@ -1119,7 +1119,8 @@ namespace {
 Result<bool> withStoreLock(const std::string& file, const std::function<Result<bool>()>& step) {
     platform::NamedProcessLock lock(recordLockName(pathFromUtf8(file)));
     if (!waitForLock(lock, std::chrono::seconds(10)))
-        return failR<bool>("factory.busy", "another delivery is using " + file + "; deliver the song again");
+        return failR<bool>("factory.busy", lock.createFailed() ? "the lock for " + file + " could not be made on this computer; nothing was written to it"
+                                                              : "another delivery is using " + file + "; deliver the song again");
     return step();
 }
 
@@ -1176,6 +1177,26 @@ Result<bool> addIndexRow(const std::string& file, const std::string& indexPath, 
             return failR<bool>("factory.io", "cannot append to the index: " + st.error().message);
         return true;
     });
+}
+
+// N when `midi` is "... - version N.mid" (N from 2) and no delivery record of the folder names it: a delivery stopped before its
+// record. Else 0. A record that can't be read counts as naming it, so nothing is written on a guess.
+int unfinishedVersion(const fs::path& folder, const fs::path& midi) {
+    const std::string name = pathToUtf8(midi.filename()), mark = " - version ";
+    const auto at = name.rfind(mark);
+    if (at == std::string::npos || name.size() < at + mark.size() + 5) return 0;
+    const std::string number = name.substr(at + mark.size(), name.size() - at - mark.size() - 4);
+    if (number.empty() || number.size() > 6 || number.find_first_not_of("0123456789") != std::string::npos) return 0;
+    std::error_code ec;
+    for (const auto& f : fs::directory_iterator(folder, ec)) {
+        if (pathToUtf8(f.path().filename()).rfind("delivery", 0) != 0 || f.path().extension() != ".json") continue;
+        auto bytes = readFile(pathToUtf8(f.path()));
+        if (!bytes.ok()) return 0;
+        auto j = Json::parse(bytes.value());
+        if (!j.ok() || j.value()["files"].contains(name)) return 0;
+    }
+    const int n = std::stoi(number);
+    return !ec && n >= 2 ? n : 0;
 }
 
 }  // namespace
@@ -1336,6 +1357,11 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
             if (e.path().extension() != ".mid") continue;
             auto h = fileSha256(pathToUtf8(e.path()));
             if (h.ok() && h.value() == midiSha) {
+                if (const int unfinished = unfinishedVersion(folder, e.path()); unfinished > 0) {
+                    version = unfinished;  // MG-4777: finished below; the files that are there already stay
+                    midiName = pathToUtf8(e.path().filename());
+                    break;
+                }
                 auto d = readFile(pathToUtf8(folder / "delivery.json"));
                 DeliverResult r;
                 r.state = "unchanged";
@@ -1379,9 +1405,11 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                 return r;
             }
         }
-        version = 2;
-        while (fs::exists(folder / (title + " - version " + std::to_string(version) + ".mid"), ec)) ++version;
-        midiName = title + " - version " + std::to_string(version) + ".mid";
+        if (version == 1) {
+            version = 2;
+            while (fs::exists(folder / (title + " - version " + std::to_string(version) + ".mid"), ec)) ++version;
+            midiName = title + " - version " + std::to_string(version) + ".mid";
+        }
         sourceName = "source - version " + std::to_string(version) + ".txt";
         recName = "delivery - version " + std::to_string(version) + ".json";
     } else {
@@ -1417,6 +1445,10 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     if (!fs::is_directory(folder, ec)) return R::fail("factory.io", "cannot create " + pathToUtf8(folder));
     Json files = Json::object();
     for (const auto& [n, bytes] : want) {
+        if (auto same = fileSha256(pathToUtf8(folder / n)); version > 1 && same.ok() && same.value() == sha256Hex(bytes)) {
+            files[n] = same.value();  // MG-4777: written by the delivery that stopped
+            continue;
+        }
         if (auto st = writeNew(folder / n, bytes); !st.ok())
             return R::fail(st.error().code == "factory.attempt_exists" ? "factory.io" : st.error().code, st.error().message);
         files[n] = sha256Hex(bytes);
@@ -1429,7 +1461,8 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
     }
     if (!audio.empty()) {
         const std::string dn = version == 1 ? "do-not-commit.txt" : "do-not-commit - version " + std::to_string(version) + ".txt";
-        if (!fs::exists(folder / dn, ec) && writeNew(folder / dn, audio).ok()) files[dn] = sha256Hex(audio);
+        if (!fs::exists(folder / dn, ec)) (void)writeNew(folder / dn, audio);
+        if (auto h = fileSha256(pathToUtf8(folder / dn)); h.ok() && h.value() == sha256Hex(audio)) files[dn] = h.value();
     }
     Json d = Json::object();
     d["schema"] = kDeliverySchema;

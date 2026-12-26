@@ -231,11 +231,6 @@ Status CliStudioRoute::choose(bool on) {
 
 Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
     if (auto v = validateCliRouteSettings(s); !v) return v.error();
-    if (s.personalCallCap != state_.settings.personalCallCap)
-        settingsLog_ << QStringLiteral("%1 personal call cap %2 -> %3")
-                            .arg(QString::fromStdString(isoTime(now())),
-                                 state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
-                                 s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
     if (s.proofRun != ProofRun::None && s.proofRun != state_.settings.proofRun) {
         // Choosing a proof run creates the record once; afterwards a missing record refuses cli.proof.budget_unknown, here
         // too (MG-4775). The settings log tells of a record that was made before the count file existed.
@@ -245,6 +240,11 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
         settingsLog_ << QStringLiteral("%1 proof run %2").arg(QString::fromStdString(isoTime(now())),
                                                               QString::fromStdString(proofRunName(s.proofRun)));
     }
+    if (s.personalCallCap != state_.settings.personalCallCap)  // after the proof run: a refused choice changes nothing, the log included
+        settingsLog_ << QStringLiteral("%1 personal call cap %2 -> %3")
+                            .arg(QString::fromStdString(isoTime(now())),
+                                 state_.settings.personalCallCap ? QString::number(*state_.settings.personalCallCap) : QStringLiteral("none"),
+                                 s.personalCallCap ? QString::number(*s.personalCallCap) : QStringLiteral("none"));
     state_.settings = s;
     return save();
 }
@@ -1270,8 +1270,9 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
-    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added as before MG-4774.
-    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0))) (void)appendLine(usageLogFile(), e.dump());
+    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added without the lock, on a fresh line.
+    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0)))
+        (void)platform::appendDurable(toPath(usageLogFile()), "\n" + e.dump() + "\n");
 }
 
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {

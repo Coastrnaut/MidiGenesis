@@ -52,11 +52,12 @@
 - [ ] T022 [P] [US4] Test: older copy and deleted record through the settings, with a restart and without the count file, in `tests/qt/test_claude_cli_studio_route.cpp` (SC-005)
 - [ ] T023 [US4] `countedRows`, `noteRows` and their use in `readProofBudget`, `initProofBudget` and `appendProofBudgetRow`, in `src/ai/proof_budget.cpp`: "The highest N counts" (FR-008)
 - [ ] T024 [US4] `proofCountFile` and the refusal in `setSettings`, in `src/qt/cli_studio_route.cpp` (FR-008)
+- [ ] T025 [US4] `setSettings` logs a cap change only after the proof run was accepted, in `src/qt/cli_studio_route.cpp`; test in `tests/qt/test_claude_cli_studio_route.cpp` (FR-008)
 
 ## Phase 7: Polish and proof
 
 - [ ] T017 Build and run the tests of quickstart.md; name the logs in the report
-- [ ] T018 Run the plants P1 to P5 of plan.md; each named test must turn red
+- [ ] T018 Run the plants P1 to P6 of plan.md; each named test must turn red
 - [ ] T019 Look through the change for any way to raise, reset or give back a send in `src/ai/proof_budget.cpp` and `src/qt/cli_studio_route.cpp` (FR-008)
 - [ ] T020 List the new wording of research.md R5 for the owner in the report
 

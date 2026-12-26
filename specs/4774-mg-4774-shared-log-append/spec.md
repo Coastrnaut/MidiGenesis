@@ -14,7 +14,7 @@
 
 Autonomous run: reversible defaults recorded by the build agent, not owner approvals.
 
-- Q: Does a writer wait for another program or refuse at once? → A: It waits up to 10 seconds, the limit the AI call log already has, then refuses with nothing written (FR-004).
+- Q: Does a writer wait for another program or refuse at once? → A: It waits up to 10 seconds, the limit the AI call log already has, or 2 seconds in the window's own thread, then refuses with nothing written (FR-004).
 - Q: What happens to a failed confirmation line? → A: As today: the send does not start and the person is told that nothing was sent. A failed outcome or refusal line stays without a message, as today; an outcome waits at most 2 seconds, because the window waits with it.
 - Q: Is a half line cut off after a failed write? → A: No. It stays as evidence and the next line starts on a fresh line (FR-010). Only chained records cut (MG-4757).
 - Q: Does a last line that lacks only its line end count? → A: Yes. When it reads as a whole line, every check counts it, because the next line ends it and makes it readable (FR-003). The outside reader found this gap (B1).
@@ -93,7 +93,7 @@ A line that is only allowed when the log doesn't hold something yet (one correct
 - **FR-002**: The durability of an append, its error codes (`io.open`, `io.write`, `io.flush`, `io.disk_full`) and the test faults MUST stay as they are.
 - **FR-003**: There MUST be one shared step that takes the log's lock, starts on a fresh line when the last line has no line end, runs the caller's check, and appends the line, all before the lock is given back.
   When the last line has no line end but reads as a whole line, a check MUST count it like any other line. A line that was cut off MUST never count as if it weren't there in a log about money: MG-4775 and MG-4776 say how they count it.
-- **FR-004**: The shared step MUST wait at most 10 seconds for the lock. After that it MUST refuse with `io.lock_timeout` and write nothing. A program that ended MUST NOT keep others waiting.
+- **FR-004**: The shared step MUST wait at most 10 seconds for the lock, and at most 2 seconds when the window itself waits with it: send confirmations and outcomes (ruling 368). After that it MUST refuse with `io.lock_timeout` and write nothing. A program that ended MUST NOT keep others waiting.
 - **FR-005**: When the caller's check refuses, the shared step MUST write nothing and return the check's own error.
 - **FR-006**: When the end of an existing log can't be read, the shared step MUST refuse with `io.read` and write nothing.
 - **FR-007**: These writers MUST use the shared step: the send confirmations (both kinds), the outcome lines of the Claude API and Claude Code routes, the Claude Code call and refusal lines, the journal of selected versions and the corrections.
