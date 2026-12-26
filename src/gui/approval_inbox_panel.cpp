@@ -131,6 +131,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
+        sc->setAutoRepeat(false);  // MG-4864: a held key decides about one item, not about one after another
         connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }

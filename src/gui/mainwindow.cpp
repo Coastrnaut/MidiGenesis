@@ -3286,7 +3286,7 @@ bool MainWindow::restoreVersionInteractive(const QString& chosen) {
             statusBar()->showMessage(tr("Cannot restore (%1): %2").arg(doc_->lastErrorCode(), why));
             return false;
         }
-        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary)) != QMessageBox::Yes)
+        if (QMessageBox::question(this, tr("Restore version"), tr("%1\n\nRestore this version?").arg(summary), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)  // MG-4864
             return false;
     }
     QString why;
@@ -3365,7 +3365,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
                                .arg(interferencePlacesText(staged->interference));
         text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
-        if (QMessageBox::question(this, tr("Promote candidate"), text) != QMessageBox::Yes) return false;
+        if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return false;  // MG-4864
     }
     if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));

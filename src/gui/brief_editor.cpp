@@ -804,6 +804,8 @@ bool ProofEPanel::confirmSend() {
                                 .arg(q(run->backend))
                                 .arg(request.size()),
                             QMessageBox::Yes | QMessageBox::No);
+            box.setDefaultButton(QMessageBox::No);  // MG-4864: Enter and Escape send nothing
+            box.setEscapeButton(QMessageBox::No);
             box.setWindowModality(Qt::ApplicationModal);
             box.setInformativeText(self->copyNotice_->textFor(self->runTransport_.get()));  // MG-4260
             box.setDetailedText(text);

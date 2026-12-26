@@ -1763,7 +1763,7 @@ void ComposerSessionPanel::build() {
             return QMessageBox::question(this, tr("Start a new composer session"),
                                          tr("The saved session still has %n change(s) awaiting your decision. Their candidates stay saved "
                                             "in the song workspace. Start a new session anyway?",
-                                            "", open)) == QMessageBox::Yes;
+                                            "", open), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
         });
     connect(svc_, &ComposerSessionService::updated, this, [this] {
         refreshViews();
@@ -1786,7 +1786,9 @@ void ComposerSessionPanel::build() {
                             QMessageBox::NoButton, QApplication::activeWindow());
             auto* retry = box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
             auto* abandon = box.addButton(tr("Abandon"), QMessageBox::DestructiveRole);
-            box.addButton(QMessageBox::Cancel);
+            auto* cancel = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancel);  // MG-4864: Enter and Escape send nothing
+            box.setEscapeButton(cancel);
             box.exec();
             if (box.clickedButton() == retry) return ComposerSessionService::LoopChoice::Retry;
             if (box.clickedButton() == abandon) return ComposerSessionService::LoopChoice::Abandon;

@@ -1528,7 +1528,8 @@ LibraryPanel::LibraryPanel(qt::LibraryDb* db, QWidget* parent) : QWidget(parent)
     lay->addWidget(table_);
     lay->addWidget(open);
     confirm_ = [this](const QString& id) {
-        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id)) == QMessageBox::Yes;
+        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id),
+                                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
     };
     search(QString());
 }

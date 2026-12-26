@@ -592,7 +592,7 @@ bool FactoryRunPage::eventFilter(QObject* watched, QEvent* event) {
         const bool yes = closeAsk_ ? closeAsk_()
                                    : QMessageBox::question(this, tr("A factory run is going"),
                                                            tr("Stop the run and close? Sends already started finish or reach their limit; "
-                                                              "nothing is resent.")) == QMessageBox::Yes;
+                                                              "nothing is resent."), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
         event->ignore();
         if (yes) {
             closeAfterRun_ = true;
