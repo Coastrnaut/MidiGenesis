@@ -90,7 +90,7 @@ A person exports a song, records a vocal into the bundle folder, and exports the
 
 ### Functional Requirements
 
-- **FR-001**: A replace MUST go ahead only when every file in the old folder is `manifest.json`, a file the manifest names or one of the
+- **FR-001**: A replace MUST go ahead only when every entry in the old folder is `manifest.json`, a file the manifest names or one of the
   three system files; otherwise the export MUST refuse with the code `bundle.other_files`.
 - **FR-002**: The check MUST be made before anything is written and again right before the folders are exchanged; a refusal MUST leave every
   file as it was and no working folder behind.
