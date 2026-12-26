@@ -664,7 +664,7 @@ void registerInspectionTools(ToolRegistry& r) {
                                  {"provenance", stringSchema(1, 256, "declared provenance: original or approved:<note> (others are refused)")},
                                  {"notes", std::move(notesArr)},
                                  // MG-4009: wide limits here, so that the refusal with the label comes from the screen (1 to 32767)
-                                 {"ppq", intSchema(-1000000000, 1000000000, "")}},
+                                 {"ppq", intSchema(-1000000000, 1000000000, "ticks per quarter note of start and duration; 480 is assumed when left out")}},
                                 {"label", "provenance", "notes"});
         Json refs = Json::object();
         refs["type"] = Json("array");
@@ -673,13 +673,16 @@ void registerInspectionTools(ToolRegistry& r) {
         refs["items"] = std::move(ref);
         Json thr = numberSchema(0.000001, 1, "hit threshold in (0, 1]; default 0.35, uncalibrated until E04");
         Json mode = enumSchema({"top", "all_voice", "combined"},
-                               "");  // the text for this field and for ppq is on feat/mg-5009-wording until the owner's yes
+                               "which notes are searched: top = the highest line of each pitched track (default); all_voice = also every voice line; "
+                               "combined = all tracks read together, also inner voices");
         addTool(r, "score.screen", "Near-literal originality screen",
                 "Screens an opened project or candidate against reference melodies given inline (label, declared provenance "
                 "original or approved:<note>, notes) with the shipped near-literal n-gram detector (top line of each pitched "
                 "track, intervals and duration ratios, so transposition-invariant). Reports the detector name and version, the "
                 "threshold with its status (0.35 uncalibrated, or caller_set), every source with its label and provenance, every "
-                "match with its overlap, and outcome hit or clear. A near-literal screen, not a judgement of overlap risk or "
+                "match with its overlap, and the outcome: hit, clear (every reference was compared), not_all_compared, not_compared or "
+                "not_screened. mode top searches only the highest line of each pitched track; all_voice and combined also search inner "
+                "voices. Drums are never searched. A near-literal screen, not a judgement of overlap risk or "
                 "merit. Read only.",
                 targetSchema({{"references", std::move(refs)}, {"threshold", std::move(thr)}, {"mode", std::move(mode)}}, {"references"}),
                 parse(R"({"type":"object","required":["revision","screen"],"properties":{"revision":{"type":"string"},
