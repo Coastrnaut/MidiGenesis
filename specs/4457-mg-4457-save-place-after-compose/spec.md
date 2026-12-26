@@ -33,6 +33,21 @@ The first two answers are decisions of the lead; the others are the recommended 
   Otherwise the old song would be written over the composed one (FR-003).
 - Q: Does a composer session that was started from the plan of the open song drop the file? → A: No, it changes the song shown (FR-005).
 
+### Session 2026-12-26
+
+Requirements review of 2026-12-25; answers are the recommended options, taken autonomously under the owner's standing
+rule (decision 449) as reversible decisions.
+
+- Q: Which saves must ask for a place after Compose? → A: Four: File > Save, the Save answer of the question at close,
+  the Save answer of File > New's question, and the Save answer of the question before another song takes the window's
+  place (MG-4349) (FR-001).
+- Q: What does a kill of the studio before a place is chosen promise, and which test shows it? → A: Nothing new: no file
+  is written before the person chooses a place, so old.mgproj stays byte for byte as it was. The user paths' KILL line
+  names this; the tests show that nothing is written before a place is chosen (backlog.mg_4457.ac01) and no test of
+  this feature kills the studio; recovering the composed song after a kill is MG-4434's journal, not part of MG-4457.
+- Q: How do the user paths name their tests? → A: By CTest name and slot only, with no commit, source path or line
+  number (User paths).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My old song keeps its file (Priority: P1)
@@ -98,17 +113,18 @@ Someone who edits a song with a file, or works in a song folder, sees no differe
 
 ### User paths (B13.6)
 
-Added 2026-12-24 by the spec writer (part S); describes the built code of cac1767b43, no requirement changed.
+Added 2026-12-24 by the spec writer (part S); describes the built code, no requirement changed.
 
 ```
 PATH      window: studio (offscreen) > File > Open old.mgproj > Compose > put the composed song in place > File > Save
 INPUT     a song with the file old.mgproj; Compose puts another song in its place
 SEES      Save asks for a place; the suggested name is not old.mgproj
 STORED    old.mgproj byte for byte as before; the composed song only where the person chose
-KILL      close the window before choosing: old.mgproj unchanged; the recovery journal holds the composed song
+KILL      not tested by a kill in this feature: nothing is written before a place is chosen, so old.mgproj stays as it was
+          (backlog.mg_4457.ac01); the composed song after a kill is MG-4434's recovery journal
 NOT       an edit of the old song, then Save: written into old.mgproj (FR-005)
 TEST      backlog.mg_4457.ac01 (slots composedSongAsksForAPlace, composedSongWithoutAPlace) and backlog.mg_4457.ac02 (NOT: editsKeepTheFile,
-          failedComposeKeepsTheFile), both in tests/gui/test_save_keeps_the_song.cpp, registered at tests/qt/CMakeLists.txt:1026-1033; gate tier, offscreen
+          failedComposeKeepsTheFile); gate tier, offscreen
 ```
 ```
 PATH      window: as above > Save As new.mgproj > Edit > Undo (back to the old song) > File > Save
@@ -118,15 +134,16 @@ STORED    new.mgproj byte for byte as saved; old.mgproj unchanged
 KILL      as above
 NOT       Undo of an edit inside one song: the file is kept
 TEST      backlog.mg_4457.ac01 (slot undoneComposeAsksForAPlace), gate tier, offscreen; the composer session's song: backlog.mg_4457.ac03
-          (tests/gui/test_composer_session.cpp, slot sessionFromABriefHasNoFile) and MG-4465
+          (slot sessionFromABriefHasNoFile) and MG-4465
 ```
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: When a composed song has taken the place of a song with a file, the studio MUST treat it as a song without a file: Save, and Save in the
-  question at close, File > New and MG-4349, MUST ask for a place.
+- **FR-001**: When a composed song has taken the place of a song with a file, the studio MUST treat it as a song without a file: File > Save, the
+  Save answer of the question at close, the Save answer of File > New's question and the Save answer of the question before another song (MG-4349)
+  MUST each ask for a place.
 - **FR-002**: The file of the song before it MUST NOT be written, renamed or deleted unless the person chooses that very file.
 - **FR-003**: When Undo or Redo brings another song into the window than the one shown, that song MUST count as a song without a file. This holds for
   Compose, an import, a song text, a library entry of an exported bundle and File > New.
