@@ -50,8 +50,11 @@ std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws:
     std::vector<std::string> out;
     for (const auto& role : roles) {
         const auto task = taskFor(store, role);
-        const auto first = task ? ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1)) : Result<ws::LoopInfo>(Error{"none", ""});
-        if (!first.ok() || first.value().status == ws::LoopStatus::NotStarted) out.push_back(role);
+        const auto known = [&](bool tools) {
+            const auto first = ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1, tools));
+            return first.ok() && first.value().status != ws::LoopStatus::NotStarted;
+        };
+        if (!task || (!known(true) && !known(false))) out.push_back(role);
     }
     return out;
 }
@@ -103,7 +106,7 @@ bool validRoleLoopRunId(std::string_view runId) {
            std::all_of(runId.begin(), runId.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
 }
 
-std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation) {
+std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation, bool tools) {
     std::string r;
     for (char c : role) {
         const char l = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
@@ -114,7 +117,7 @@ std::string roleLoopId(std::string_view runId, std::string_view role, int attemp
     if (generation > 1) tail += "-g" + std::to_string(generation);
     const std::size_t room = ws::kMaxLoopIdBytes - std::min(ws::kMaxLoopIdBytes, runId.size() + 1 + tail.size());
     if (r.size() > room) r.resize(room);
-    return std::string(runId) + "-" + r + tail;
+    return std::string(runId) + (tools ? "-" : "_") + r + tail;
 }
 
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
@@ -156,7 +159,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         o.maxSends = std::clamp(opts.maxIterations, 1, 32);  // earlier runs' sends count against the role's call budget
         o.recordLimit = c.recordLimit;
         for (int generation = 1; generation <= kMaxRoleLoopGenerations; ++generation) {
-            const std::string id = roleLoopId(c.runId, role, attempt, generation);
+            const std::string id = roleLoopId(c.runId, role, attempt, generation, !tools.empty());
             auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
             if (r.ok()) {
                 if (c.observe) c.observe(role, id, r.value());
@@ -221,10 +224,9 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
     if (!validRoleLoopRunId(runId)) return R::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
     auto all = ws::openLoops(store);
     if (!all.ok()) return all.error();
-    const std::string prefix = std::string(runId) + "-";
     std::vector<ws::LoopInfo> out;
     for (auto& l : all.value()) {
-        if (l.loop.rfind(prefix, 0) != 0) continue;
+        if (l.loop.rfind(runId, 0) != 0 || l.loop.size() <= runId.size() || (l.loop[runId.size()] != '-' && l.loop[runId.size()] != '_')) continue;
         // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work.
         std::string next = l.loop + "-g2";
         if (const auto g = l.loop.rfind("-g"); g != std::string::npos && g + 2 < l.loop.size() &&

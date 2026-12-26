@@ -184,6 +184,7 @@ RunOutcome runSession(ai::ModelProvider& provider, std::shared_ptr<RoleToolPolic
 MG_TEST_MAIN(role_loop_resume_check) {
     // ---- ids ----
     check(roleLoopId("c123", "music_theorist", 1) == "c123-music_theorist-1", "stable loop id");
+    check(roleLoopId("c123", "music_theorist", 1, 1, false) == "c123_music_theorist-1", "a request without tools has a name of its own");
     check(roleLoopId("c123", "Music Theorist", 2, 3) == "c123-music_theorist-2-g3", "id sanitised, attempt and generation");
     check(roleLoopId("c1234567890abcde", std::string(80, 'r'), 12, 4).size() <= ws::kMaxLoopIdBytes, "id bounded");
     check(validRoleLoopRunId("c123") && !validRoleLoopRunId("") && !validRoleLoopRunId("C-1") && !validRoleLoopRunId(std::string(17, 'a')),
