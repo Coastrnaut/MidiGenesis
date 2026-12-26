@@ -85,6 +85,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QScrollArea>
+#include <QScopeGuard>
 #include <QScopedValueRollback>
 #include <QStyleFactory>
 #include <QTimer>
@@ -191,6 +192,12 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
     installPanelHelp(*this);  // MG-599: every panel's catalogue help line and guided empty state (all docks exist now)
     dropRetiredDockTabBars();  // the docks were tabified, split and moved above; no stale tab strip is shown with the window
+    // MG-4802: a plan that a stopped program or a failed Compose left behind.
+    QTimer::singleShot(0, this, [this] {
+        auto left = keptPlans(plansFolder());
+        std::erase_if(left, [](const KeptPlan& p) { return p.used; });
+        tellKeptPlans(left, true);
+    });
     // MG-4379: damage that is met while the program runs, on any thread, is told in this window.
     qt::setSettingsDamageListener([w = QPointer<MainWindow>(this)](const qt::SettingsDamage& d) {
         QMetaObject::invokeMethod(qApp, [w, d] { if (w && !w->closed_) w->tellSettingsDamage(d); }, Qt::QueuedConnection);
@@ -1184,6 +1191,8 @@ void MainWindow::buildMenus() {
         auto st = makeVariations(static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch()));
         if (!st) statusBar()->showMessage(QString::fromStdString(st.error().message));
     });
+    act(gen, tr("&Kept AI plans..."), "actionKeptPlans", QKeySequence(), [this] { showKeptPlans(); })
+        ->setStatusTip(tr("Read the AI's plans that were paid for, and make a song from one without asking the AI again"));
     // MG-1544: the pad and bass guard. New songs have it unless it is unticked (kept in the settings). A saved song keeps
     // its own setting until the person ticks or unticks the entry.
     auto* guard = act(gen, tr("&Pad and bass guard"), "actionPadBassGuard", QKeySequence(), [] {});
@@ -1701,10 +1710,13 @@ Status MainWindow::openProject(const QString& path) {
 
 QString MainWindow::statusText() const { return statusBar()->currentMessage(); }
 
-int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
+int MainWindow::startComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs,
+                                std::vector<KeptPlan> plans) {
     auto result = std::make_shared<Composition>();
+    auto answers = std::make_shared<PlanAnswers>(plansFolder());  // MG-4802: only a paid Compose hands it on
     auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
-    int id = jobs_->start(name, [fn = std::move(fn), result, failCode](JobContext ctx) -> QString {
+    int id = jobs_->start(name, [fn = std::move(fn), result, failCode, answers](JobContext ctx) -> QString {
+        ctx.received = [answers](const ai::StructuredResponse& r) { return answers->receive(r); };
         ctx.progress->store(5);
         auto c = fn(ctx);
         if (ctx.cancel->load()) return "cancelled";
@@ -1716,8 +1728,13 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs, answers, plans](int jid, const QString& state) {
         if (jid != id) return;
+        // MG-4802: said after the text of the job's end, which would otherwise hide it.
+        std::vector<KeptPlan> arrived = answers->plans();
+        for (const auto& p : arrived)
+            if (p.file.isEmpty()) unsavedPlans_.push_back(p);
+        const auto tell = qScopeGuard([&] { tellKeptPlans(arrived, false); });
         lastGenerationFailure_.clear();
         fallbackNotices_.clear();
         padBassRepairs_.clear();
@@ -1727,7 +1744,12 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
                 for (const auto& line : *fallbacks) made.fallbacks << QString::fromStdString(line);
             if (repairs)
                 for (const auto& r : *repairs) made.repairs << QString::fromStdString(gen::padBassRepairText(r));
-            (void)placeComposedSong(std::move(made));
+            made.plans = plans.empty() ? arrived : plans;
+            const auto prov = result->metadata.find("planProvenance");
+            const bool fromAi = prov != result->metadata.end() && prov->second != "algorithmic";
+            if (!fromAi) made.plans.clear();  // made offline: the answers stay unused
+            // A song that is in place used its plans; one that is offered itself needs no second offer.
+            if (placeComposedSong(std::move(made)).ok() ? fromAi : fromAi && keptSong_ && keptSong_->job == id) arrived.clear();
             return;
         }
         if (state == QLatin1String("cancelled")) {
@@ -1755,14 +1777,19 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
         }
         statusBar()->showMessage(tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
                                     "\"Use the composed song\" puts it in place.").arg(keptReason_) + made.planFallback);
-        if (keptSong_ && keptSong_->job != made.job) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        if (keptSong_ && keptSong_->job != made.job) {
+            (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+            tellKeptPlans(keptSong_->plans, false);  // MG-4802
+        }
         hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
         keptSong_ = std::move(made);
         emit keptSongChanged();
         return st;
     }
+    plansUsed(made.plans);
     if (keptSong_) {
         if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        if (keptSong_->job != made.job) tellKeptPlans(keptSong_->plans, false);  // MG-4802: another song took its place
         keptSong_.reset();
         keptReason_.clear();
         emit keptSongChanged();
@@ -1787,6 +1814,74 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
     }
     statusBar()->showMessage(msg);
     return okStatus();
+}
+
+// ---- MG-4802: the answers of a paid Compose ----
+std::vector<KeptPlan> MainWindow::allKeptPlans() const {
+    auto all = keptPlans(plansFolder());
+    all.insert(all.end(), unsavedPlans_.begin(), unsavedPlans_.end());
+    std::stable_sort(all.begin(), all.end(), [](const KeptPlan& a, const KeptPlan& b) { return a.when > b.when; });
+    return all;
+}
+
+void MainWindow::plansUsed(const std::vector<KeptPlan>& plans) {
+    if (plans.empty()) return;
+    for (const auto& used : plans) {
+        markPlanUsed(used);
+        if (used.file.isEmpty())
+            std::erase_if(unsavedPlans_, [&](const KeptPlan& p) { return p.when == used.when && p.text == used.text; });
+    }
+    const auto left = allKeptPlans();
+    if (std::all_of(left.begin(), left.end(), [](const KeptPlan& p) { return p.used; }))
+        if (auto* hub = findChild<NotificationHub*>()) (void)hub->center().resolve(mg::shell::kPlanKeptKey);
+    if (keptPlansWindow_) keptPlansWindow_->refresh();
+}
+
+void MainWindow::tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart) {
+    if (plans.empty()) return;
+    const bool saved = std::none_of(plans.begin(), plans.end(), [](const KeptPlan& p) { return p.file.isEmpty(); });
+    const bool makesSong = std::any_of(plans.begin(), plans.end(), [](const KeptPlan& p) { return ai::planFromKeptText(p.text).ok(); });
+    if (atStart && !makesSong) return;  // an answer that no song can be made from is not brought up again
+    if (keptPlansWindow_) keptPlansWindow_->refresh();
+    if (auto* hub = findChild<NotificationHub*>()) {
+        hub->center().replace(mg::shell::planKeptNotice(atStart, saved, makesSong));
+        return;
+    }
+    const QString before = statusBar()->currentMessage();  // the classic window has no notices
+    statusBar()->showMessage((before.isEmpty() ? QString() : before + QLatin1Char(' ')) + tr("The AI's plan is kept: Generate > Kept AI plans..."));
+}
+
+KeptPlansWindow* MainWindow::showKeptPlans() {
+    if (!keptPlansWindow_) {
+        keptPlansWindow_ = new KeptPlansWindow([this] { return allKeptPlans(); },
+                                               [this](const KeptPlan& kept, const ai::SongPlan& plan) { composeFromKeptPlan(kept, plan); }, this);
+        keptPlansWindow_->setAttribute(Qt::WA_DeleteOnClose);
+        connect(keptPlansWindow_, &KeptPlansWindow::removed, this, [this](const KeptPlan& gone) { plansUsed({gone}); });
+    }
+    keptPlansWindow_->refresh();
+    keptPlansWindow_->show();
+    keptPlansWindow_->raise();
+    keptPlansWindow_->activateWindow();
+    return keptPlansWindow_;
+}
+
+int MainWindow::composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& plan) {
+    auto lines = std::make_shared<std::vector<std::string>>();
+    auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
+    auto req = withPadBassGuard(ai::requestFromPlan(plan, static_cast<std::uint64_t>(kept.when)), doc_->newSongGuard());
+    if (req.title.empty()) req.title = "Untitled";
+    return startComposeJob(tr("Compose from a kept plan"), [req, lines, repairs](JobContext) -> Result<Composition> {
+        gen::ComposeReport report;
+        auto song = gen::composeSong(req, &report);
+        if (!song) return song;
+        *lines = shell::fallbackNoticeLines(report);
+        *repairs = report.padBassRepairs;
+        Composition out = song.value();
+        out.metadata["request"] = exporter::requestToJson(req).dump();
+        out.metadata["planProvenance"] = "llm:claude kept plan (nondeterministic)";
+        out.metadata["planNote"] = "made from a kept plan; nothing was sent";
+        return out;
+    }, lines, repairs, {kept});
 }
 
 Status MainWindow::useComposedSong() {
@@ -2226,6 +2321,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
+    if (!canKeepPlans(plansFolder())) {  // MG-4802: a paid answer needs a place first
+        statusBar()->showMessage(tr("Not sent: the AI's plan could not be kept on this computer (%1 cannot be written).").arg(QDir::toNativeSeparators(plansFolder())));
+        return -1;
+    }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
     qt::ConsentRequest request = qt::consentRequestFor(ps);
     // MG-2528: this job's own parts first, from the request the job will send.
@@ -2287,6 +2386,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         ai::StructuredOptions planOptions;
+        planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());

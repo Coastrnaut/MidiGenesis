@@ -84,6 +84,9 @@ Notice saveFailedNotice(std::optional<std::uint64_t> safeRevision, std::string m
 Notice jobNotice(int id, std::string name, std::string state, std::string message);
 // MG-3935: a composed song that was not put in place (the job's key, Warning): takes the place of "<name>: done".
 Notice composedSongKeptNotice(int id, std::string name, std::string reason);
+// MG-4802: an answer of the paid Compose whose song is not in place. `saved`: as a file. `makesSong`: it is a valid plan.
+inline constexpr const char* kPlanKeptKey = "compose:plan_kept";
+Notice planKeptNotice(bool atStart, bool saved, bool makesSong);
 // A status-bar message as a coalesced Info notice (key "status:<text>").
 Notice statusNotice(std::string text);
 

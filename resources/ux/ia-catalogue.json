@@ -4272,6 +4272,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionKeptPlans",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Kept AI plans",
+   "purpose": "Read a paid plan of the AI again and make its song without a new request.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Kept AI plans",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Kept AI plans"
+   ],
+   "keys": "Alt+G, K",
+   "help": "Every answer of the AI for Compose is stored on this computer before it is used. Opening the window and making the song send nothing.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCompose",
    "kind": "action",
    "shells": [
@@ -6343,6 +6374,35 @@
    "keys": "Alt+F, F",
    "help": "Choose the file name for the MIDI export.",
    "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:KeptPlansWindow",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Kept AI plans",
+   "purpose": "Read, copy, save or delete a kept plan, or make its song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Kept AI plans",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+G, K",
+   "help": "Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.",
+   "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
   },
