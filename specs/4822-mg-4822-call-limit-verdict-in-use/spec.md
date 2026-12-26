@@ -14,6 +14,16 @@ MG-1363 built two safeguards: a check that a tool run made exactly the requests 
 and a wait that keeps the next request back after a provider answered "too many requests". Only tests use them. So a hidden extra request in a role task would go
 unnoticed, and a person who chooses Retry this step right after a rate limit sends a request that the provider will probably refuse again.
 
+## Clarifications
+
+### Session 2026-12-25
+
+These are documented, reversible defaults of the builder, not answers of the owner.
+
+- Q: Does a failed call-limit check make the command fail? → A: No. It is shown in the result and as a warning; the outcome and exit code stay as they are.
+- Q: Is a very long wait sat out? → A: No. Above the connection's longest retry wait the request is refused at once and the seconds left are named.
+- Q: What is offered after the person cancelled a running wait? → A: What is offered today after a cancelled request; the rest of the wait still applies.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A role task shows that it stayed within its call limit (Priority: P1)
