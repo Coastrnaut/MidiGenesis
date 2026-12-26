@@ -385,6 +385,54 @@ private slots:
         QVERIFY(!QFile::exists(b.record()));
     }
 
+    // The person changes a Claude Code setting, withdraws the consent or chooses Offline while the last look waits. Planted fault: the
+    // look comes after the settings were read. Claude Code is then started, and the older settings are written over the change.
+    void settingsChangedDuringLook_data() {
+        QTest::addColumn<QString>("change");
+        QTest::newRow("another model") << "model";
+        QTest::newRow("consent withdrawn") << "consent";
+        QTest::newRow("Offline") << "offline";
+    }
+    void settingsChangedDuringLook() {
+        QFETCH(QString, change);
+        Bench b;
+        QVERIFY(b.open());
+        QVERIFY(b.claudeCode([](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> { return std::nullopt; }));
+        std::atomic<bool> offline{false};
+        b.route->setOfflineCheck([&offline] { return NetworkHold(offline.load()); });
+        const std::string song = b.svc->info().id.str();
+        auto p = b.route->prepare(song, b.tmp.filePath("project"), "ask", "", "what is the tempo of this song", ai::SongContent::noSong());
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().message.c_str());
+        int looks = 0;
+        bool changed = false;
+        p.value().lastCheck = [&] {
+            ++looks;
+            if (change == "model") {
+                auto s = b.route->state().settings;
+                s.model = "claude-another-model";
+                changed = b.route->setSettings(s).ok();
+            } else if (change == "consent") {
+                changed = b.route->withdrawAllConsent().ok();
+            } else {
+                changed = offline = true;
+            }
+            return okStatus();
+        };
+        const auto counted = b.route->state().personalCallsStarted;
+        const CliSendOutcome out = b.route->send(p.value(), ai::UsageReading{10, 10, b.route->clockNow(), "entered"});
+        QCOMPARE(looks, 1);
+        QVERIFY(changed);
+        QVERIFY2(!out.started && !out.decision.code.empty(), out.decision.code.c_str());
+        QCOMPARE(b.route->programStarts(), 0);
+        QVERIFY(!QFile::exists(b.record()));
+        const CliStudioRoute stored(b.tmp.filePath("cli-route.json"), b.tmp.filePath("data"));  // as the next start of the studio reads it
+        QCOMPARE(stored.state().personalCallsStarted, counted);
+        QCOMPARE(QString::fromStdString(stored.state().settings.model), QString::fromStdString(change == "model" ? "claude-another-model" : kModel));
+        const auto consent = stored.state().consents.find(song);
+        QVERIFY(consent != stored.state().consents.end());
+        QCOMPARE(consent->second.withdrawn, change == "consent");
+    }
+
     // The song changes while the request waits for its turn: the reservation is given back.
     void lookAfterTheWait() {
         Bench b;
