@@ -49,6 +49,7 @@
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durability.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -80,6 +81,8 @@ bool sameDraft(const Composition& draft, const Composition& shown) {
     const auto a = orch::lockSummaryOf(draft), b = orch::lockSummaryOf(shown);
     return a.tracks == b.tracks && a.notes == b.notes && a.chords == b.chords && a.sections == b.sections && a.regions == b.regions;
 }
+
+std::string songHash(const Composition& c) { return sha256Hex(toJson(c).dump()); }
 
 // The plan and the score that a session starts with, or why it cannot start.
 struct StartingScore {
@@ -240,23 +243,55 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     });
     connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
-    // MG-4749: the run belongs to the song before; its next answers could be kept nowhere, so nothing more is sent.
-    connect(doc_, &StudioDocument::projectOpened, this, [this] {
-        if (!isRunning()) return;
-        otherSongOpened_ = true;
-        cancel();
-        setStatus(tr("Another song was opened, so the run was stopped. ") + status_);
-        emit updated();
-    });
+    // MG-4749: Open, New, Import, Undo and Redo can show another song. In a song folder it is a new version (songLoaded).
+    connect(doc_, &StudioDocument::songLoaded, this, &ComposerSessionService::otherSongShown);
+    connect(doc_, &StudioDocument::projectOpened, this, &ComposerSessionService::otherSongShown);
     watcher_ = new QFutureWatcher<void>(this);
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
         noteUnsavedAnswer();  // MG-4103 (reader K 1)
         settleResumeRecord();  // MG-611 follow-up
+        if (leftSong_) tellLeftSong();
         emit updated();
     });
     setStatus(tr("Offline by default. Start a session from a brief or from the current MGL plan."));
+}
+
+bool ComposerSessionService::awayFromItsSong() const { return songChangedSinceStart() || doc_->activeBranchId() != docBranch_; }
+
+// MG-4749: the changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded
+// again) leaves it going.
+void ComposerSessionService::otherSongShown() {
+    if (isRunning()) {
+        if (leftSong_ || !awayFromItsSong()) return;
+        leftSong_ = true;
+        cancel();
+        setStatus(tr("Another song is open now, so the run was stopped. ") + status_);
+    } else {
+        if (!leftSong_ || awayFromItsSong()) return;
+        tellLeftSong();
+    }
+    emit updated();
+}
+
+// The run has ended. Its answers were stored with its own version of the song, or the person reads that they are not.
+void ComposerSessionService::tellLeftSong() {
+    if (!awayFromItsSong()) {
+        leftSong_ = false;
+        int waiting = 0;
+        for (const auto& r : proposalRows()) waiting += r.approvable ? 1 : 0;
+        setStatus(tr("The song of run %1 is open again. ").arg(q(runId_)) +
+                  (waiting > 0 ? tr("%n change(s) from its answers await your approval. ", nullptr, waiting) : QString()) +
+                  (resumeInfo().available ? tr("Choose Resume interrupted run to go on; answered requests are not sent again.") : QString()));
+        return;
+    }
+    QString kept;
+    if (coordinator_ && coordinator_->usage().providerCalls > 0)
+        kept = persistsHere() && recordSaved_ && waitingUnstored() == 0
+                   ? tr(" Answers that arrived are stored with the song they were made for: open it again with Undo to use them.")
+                   : tr(" Answers that arrived could not be stored in a song folder: they are lost when the studio closes.");
+    setStatus(tr("Another song is open now, so the run was stopped. ") + status_ + kept);
 }
 
 ComposerSessionService::~ComposerSessionService() {
@@ -668,6 +703,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.origin = "plan";
         r.state = "running";
         r.baseToken = docBase_.toStdString();
+        r.baseSong = songHash(doc_->comp());
         r.params = params_;
         r.padBassGuard = planGuard_;
         resume_ = r;
@@ -753,7 +789,7 @@ void ComposerSessionService::runAsync() {
 // MG-4749: the gate reads the session's stored status in the song this run started in, on the run's own thread (SQLite
 // connections belong to one thread).
 void ComposerSessionService::openSendGate() {
-    otherSongOpened_ = showsPause_ = false;
+    leftSong_ = showsPause_ = false;
     runSession_ = doc_->workspaceService() ? durableSession_ : std::nullopt;
     orch::RunSendGate::StatusReader stored;
     if (runSession_)
@@ -810,6 +846,8 @@ bool ComposerSessionService::pause() {
 }
 
 QString ComposerSessionService::resumeRefusal() const {
+    if (doc_->activeBranchId() != docBranch_)
+        return tr("Still paused: another branch is open. Switch back to the run's branch to go on, or cancel the run. Nothing was sent.");
     if (!songChangedSinceStart()) return {};
     return tr("Still paused: the song changed since this run started, so its changes could not be applied. Undo that change to go on, "
               "or cancel the run. Nothing was sent.");
@@ -979,6 +1017,13 @@ bool ComposerSessionService::approveRow(int row) {
     return true;
 }
 
+// MG-4749: the person came back to the version a stored change was made on (Undo makes a new version with the same content).
+std::string ComposerSessionService::tokenNow(const std::string& baseToken) const {
+    const std::string now = doc_->revisionToken().toStdString();
+    const auto made = ws::RevisionToken::parse(baseToken), shown = ws::RevisionToken::parse(now);
+    return made.ok() && shown.ok() && made.value().contentHash == shown.value().contentHash ? now : baseToken;
+}
+
 // MG-330: approval of a proposal restored from the workspace: the stored candidate is committed exactly (hash check)
 // against the base token recorded when the session ran; a changed song is refused as stale.
 bool ComposerSessionService::approveRestored(int row) {
@@ -999,7 +1044,7 @@ bool ComposerSessionService::approveRestored(int row) {
     const std::string aiRole = p.role;
     QString why;
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
-                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
+                                     q(tokenNow(p.baseToken)), tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role)), &why,
                                      docBranch_)) {
         const bool stale = doc_->lastErrorCode() == QStringLiteral("ws.service.stale");
         emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
@@ -1063,6 +1108,13 @@ bool ComposerSessionService::rejectRow(int row) {
     const auto& p = coordinator_->proposals()[static_cast<std::size_t>(row)];
     if (p.pendingId.empty() || !awaiting(p.status)) {
         setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        emit updated();
+        return false;
+    }
+    // MG-4749: without the plan the run would go on with requests whose changes this song could not take.
+    if (provider_ && coordinator_->status() == orch::SessionStatus::AwaitingApproval && awayFromItsSong()) {
+        setStatus(tr("Not rejected: the run would go on, but the song changed since it started or another branch is open, so its changes could "
+                     "not be applied. Go back to that song, or cancel the run. Nothing was sent."));
         emit updated();
         return false;
     }
@@ -1497,7 +1549,7 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
     const std::string aiRole = p.role;
     QString why;
     if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
-                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(id, q(p.role)), &why,
+                                     q(tokenNow(p.baseToken)), tr("Composer session: approve %1 (%2)").arg(id, q(p.role)), &why,
                                      docBranch_)) {
         emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
         setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
@@ -1597,6 +1649,7 @@ void ComposerSessionService::saveResumeRecord() {
     j["origin"] = resume_->origin;
     j["state"] = resume_->state;
     j["base_token"] = resume_->baseToken;
+    j["base_song"] = resume_->baseSong;  // MG-4749: absent in older records
     if (resume_->padBassGuard) j["pad_bass_guard"] = *resume_->padBassGuard;  // MG-1544: absent in older records
     const auto& p = resume_->params;
     Json pj = Json::object();
@@ -1632,6 +1685,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.origin = v["origin"].asString();
     r.state = v["state"].asString();
     r.baseToken = v["base_token"].asString();
+    r.baseSong = v["base_song"].asString();
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
@@ -1652,7 +1706,7 @@ void ComposerSessionService::loadResumeRecord() {
 void ComposerSessionService::settleResumeRecord() {
     if (!resume_ || resume_->run != runId_ || resume_->state == "done") return;
     auto* svc = doc_->workspaceService();
-    if (!svc || otherSongOpened_) return;  // MG-4749: the record belongs to the song before
+    if (!svc || !persistsHere()) return;  // MG-4749: the record belongs to the run's own song folder and branch
     auto open = orch::openRunLoops(svc->store(), runId_);
     const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
     resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
@@ -1696,7 +1750,9 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         i.reason = tr("no song workspace is open");
         return i;
     }
-    if (doc_->revisionToken().toStdString() != resume_->baseToken) {
+    // MG-4749: or the same song again, locks included: a request names them, so with others its recorded answer would not fit.
+    if (doc_->revisionToken().toStdString() != resume_->baseToken &&
+        (!persistsHere() || resume_->baseSong.empty() || songHash(doc_->comp()) != resume_->baseSong)) {
         i.reason = tr("the song changed since the run started; start a new generation instead");
         return i;
     }

@@ -32,6 +32,8 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
@@ -145,9 +147,11 @@ struct Studio {
     QString song;
     std::unique_ptr<MainWindow> w;
     std::shared_ptr<CountingMock> mock;
+    bool allRoles = false;  // the default session, whose plan the person decides
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
-    explicit Studio(const QString& folder) : d(folder), song(d.filePath("song.mgworkspace")) { open(); }
+    // Without a song folder: a classic project window.
+    explicit Studio(const QString& folder, bool songFolder = true) : d(folder), song(songFolder ? d.filePath("song.mgworkspace") : QString()) { open(); }
     ~Studio() { close(); }
     void open() {
         MainWindow::Options o;
@@ -187,7 +191,7 @@ struct Studio {
         p.useProvider = true;
         p.useTools = tools;
         p.providerCalls = 32;
-        p.roles = orch::aiSongSessionRoles();
+        if (!allRoles) p.roles = orch::aiSongSessionRoles();
         if (sid && tools) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
         return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
@@ -282,7 +286,12 @@ private slots:
     void tabBuiltBefore();
     void runWithoutASession();
     void cancelNotStored();
+    void otherSong_data();
     void otherSong();
+    void lateAnswerIsKept_data();
+    void lateAnswerIsKept();
+    void rejectThePlanInAnotherSong();
+    void resumeOnAnotherBranch();
     void noPlanRepairAfterCancel();
 };
 
@@ -766,21 +775,162 @@ void TestRunControlsStopSends::cancelNotStored() {
     QVERIFY(s.stored(*sid) == ws::SessionStatus::Active);
 }
 
-// Another song is opened during the run: the run ends, and the tab of the song before does nothing more.
+void TestRunControlsStopSends::otherSong_data() {
+    QTest::addColumn<QString>("way");
+    QTest::addColumn<bool>("folder");
+    for (const char* way : {"open project", "new", "import", "undo"})
+        for (const bool folder : {true, false}) QTest::addRow("%s, %s", way, folder ? "song folder" : "no folder") << QString(way) << folder;
+}
+
+// Another song is shown during the run, by each way of the window: the run is stopped once and sends nothing more.
 void TestRunControlsStopSends::otherSong() {
+    QFETCH(QString, way);
+    QFETCH(bool, folder);
     QTemporaryDir d;
-    Studio s(d);
-    const auto sid = s.newSession();
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1, true), sid) && s.holding());
-    SessionControlsBar* bar = s.controls();
-    QVERIFY(bar);
-    QVERIFY(s.w->document()->attachWorkspace(d.filePath("other.mgworkspace")).ok());
-    QVERIFY(s.run()->statusText().contains(QStringLiteral("Another song was opened, so the run was stopped.")));
-    SAYS(bar, "Another song is open.");
-    QVERIFY(!button(bar, "sessionCancel")->isEnabled() && !bar->cancel());
+    Studio s(d.path(), folder);
+    auto* doc = s.w->document();
+    Composition other = mgtest::modeSong();
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    if (way == "undo") QVERIFY(doc->loadSong(other, "before").ok() && doc->loadSong(mgtest::modeSong(), "own").ok());
+    const auto sid = folder ? s.newSession() : std::nullopt;
+    QCOMPARE(sid.has_value(), folder);
+    QVERIFY(s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    if (folder) QVERIFY(doc->loadSong(doc->comp(), "the same song").ok());
+    QCOMPARE(s.mock->cancels.load(), 0);  // the same song again leaves the run alone
+    s.w->setNewSongDecider([] { return 1; });  // Discard
+    Presser yes(way == "new" ? QStringLiteral("Empty this song") : QStringLiteral("Discard"));
+    if (way == "open project") {
+        const QString file = d.filePath("other.mgproj");
+        QVERIFY(saveProject(file.toStdString(), other).ok());
+        QVERIFY(s.w->openProject(file).ok());
+    } else if (way == "new") {
+        QVERIFY(s.w->newSongCommand().ok());
+    } else if (way == "import") {
+        const QString file = d.filePath("other.mid");
+        const auto bytes = midi::writeSmf(midi::compositionToSmf(other));
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size()));
+        f.close();
+        QVERIFY(s.w->importMidiFile(file).ok());
+    } else {
+        for (int i = 0; i < 5 && doc->comp().title != other.title; ++i) doc->undo();
+        QCOMPARE(doc->comp().title, other.title);
+    }
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("Another song is open now, so the run was stopped.")), qPrintable(s.run()->statusText()));
+    s.mock->released = true;  // the answer comes after the switch
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), 1);
     QCOMPARE(s.mock->cancels.load(), 1);
+    QVERIFY2(s.run()->statusText().contains(folder ? QStringLiteral("are stored with the song they were made for") : QStringLiteral("they are lost when the studio closes")),
+             qPrintable(s.run()->statusText()));
+}
+
+void TestRunControlsStopSends::lateAnswerIsKept_data() {
+    QTest::addColumn<bool>("restart");
+    QTest::newRow("in the same window") << false;
+    QTest::newRow("after the studio was closed") << true;
+}
+
+// The paid answer comes when another song is open. The first song has it when it is open again, and Resume does not ask twice.
+void TestRunControlsStopSends::lateAnswerIsKept() {
+    QFETCH(bool, restart);
+    int whole = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        const auto sid = s.newSession();
+        QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(), *sid));
+        ENDS(s);
+        whole = s.mock->requests.load();
+        QVERIFY(whole > 1);
+    }
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(1), *sid) && s.holding());
+    const Composition first = s.w->document()->comp();
+    Composition other = first;
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
+    const std::string shown = toJson(s.w->document()->comp()).dump();
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(toJson(s.w->document()->comp()).dump(), shown);  // the other song is as it was
+    QVERIFY(!s.run()->resumeInfo().available);
+    if (restart) {
+        s.close();
+        s.open();
+        s.useOneTask(*sid);
+        s.useMixedRoles();
+        QCOMPARE(toJson(s.w->document()->comp()).dump(), shown);
+        QVERIFY(!s.run()->resumeInfo().available);
+        QVERIFY(s.w->document()->loadSong(first, "Open project").ok());
+    } else {
+        s.w->document()->undo();
+        QVERIFY2(s.run()->statusText().contains(QStringLiteral("is open again.")), qPrintable(s.run()->statusText()));
+        QVERIFY2(s.run()->statusText().contains(QStringLiteral("answered requests are not sent again")), qPrintable(s.run()->statusText()));
+    }
+    const auto info = s.run()->resumeInfo();
+    QVERIFY2(info.available && info.decisions.empty(), qPrintable(info.reason));
+    s.mock = std::make_shared<CountingMock>();
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QCOMPARE(1 + s.mock->requests.load(), whole);
+}
+
+// The run waits for the decision about its plan. In another song Reject would start the other roles.
+void TestRunControlsStopSends::rejectThePlanInAnotherSong() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    s.allRoles = true;
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
+    ENDS(s);
+    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    const int before = s.mock->requests.load();
+    const auto& all = s.run()->coordinator()->proposals();
+    int row = -1;
+    for (std::size_t i = 0; i < all.size(); ++i)
+        if (all[i].status == orch::ProposalStatus::Staged) row = static_cast<int>(i);
+    QVERIFY(row >= 0);
+    Composition other = s.w->document()->comp();
+    other.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
+    QVERIFY(!s.run()->rejectRow(row));
+    QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("Not rejected: the run would go on")), qPrintable(s.run()->statusText()));
+    QTest::qWait(500);
+    QCOMPARE(s.mock->requests.load(), before);
+    s.w->document()->undo();
+    QVERIFY2(s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > before);
+}
+
+// Another branch with the same music: Approve would refuse there, so Resume sends nothing.
+void TestRunControlsStopSends::resumeOnAnotherBranch() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    QVERIFY(s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    button(bar, "sessionPause")->click();
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
+    QVERIFY(s.w->document()->switchBranch("other"));
+    button(bar, "sessionResume")->click();
+    SAYS(bar, "Still paused: another branch is open.");
+    QTest::qWait(1500);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY(s.w->document()->switchBranch("main"));
+    button(bar, "sessionResume")->click();
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 1);
 }
 
 // Cancel during the plan request of Compose with AI: a plan that would need a repair is not asked for again.

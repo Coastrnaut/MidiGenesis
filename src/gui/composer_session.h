@@ -288,7 +288,11 @@ private:
     // MG-4749: the one place each role, tool turn and request of the run asks before it starts; made anew by start().
     std::shared_ptr<orch::RunSendGate> sendGate_;
     std::optional<ws::SessionId> runSession_;
-    bool otherSongOpened_ = false;  // during the run
+    bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
+    bool awayFromItsSong() const;
+    void otherSongShown();
+    void tellLeftSong();
+    std::string tokenNow(const std::string& baseToken) const;
     bool showsPause_ = false;
     void openSendGate();
     void showPause();  // the status text of a paused run
@@ -350,7 +354,7 @@ private:
     std::shared_ptr<const orch::RoleToolPolicy> buildToolPolicy();
     // MG-611 follow-up: resumable runs.
     struct ResumeRecord {
-        std::string run, session, plan, origin, state, baseToken;
+        std::string run, session, plan, origin, state, baseToken, baseSong;
         StartParams params;
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
