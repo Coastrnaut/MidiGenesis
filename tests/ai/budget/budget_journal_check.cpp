@@ -290,6 +290,44 @@ void caseCorruptLine() {
     CHECK(!dup && dup.error().code == "journal.exists");
 }
 
+// MG-4833 (S-6): a damaged amount never makes the spent sum smaller. `damage` changes one line of a journal with 3.00 USD booked before
+// and one request of 0.40 USD that was charged; a second program then asks for the room that is left.
+void caseDamagedAmounts() {
+    struct Row {
+        const char* name;
+        const char* from;
+        const char* to;
+        bool counted;  // else no reservation at all
+    };
+    const Row rows[] = {
+        {"none", "", "", true},
+        {"reserve", R"("amount_micros":400000,"event":"reserve")", R"("amount_micros":"4#0000","event":"reserve")", true},
+        {"reserve cut", R"({"amount_micros":400000,"event":"reserve")", R"(#"event":"reserve")", true},
+        {"opening", R"("amount_micros":3000000)", R"("amount_micros":"3#00000")", false},
+        {"opening pot", R"("pot":"p")", R"("pot":"#")", true},
+    };
+    for (const Row& row : rows) {
+        const fs::path p = freshJournal(std::string("damaged-") + std::to_string(&row - rows));
+        auto j = mustCreate(p, header(10000000, 5000000), {{"p", 3000000}});
+        auto r = j.reserveAndDispatch("p", 400000, stamp());
+        CHECK(r.ok() && j.settle(r.value(), SettleOutcome::Charged, 400000).ok());
+        std::string text = readFile(p);
+        const std::string from = row.from;
+        const auto at = text.find(from, text.find('\n'));  // never the header
+        CHECK(from.empty() || at != std::string::npos);
+        if (!from.empty() && at != std::string::npos) text.replace(at, from.size(), row.to);
+        { std::ofstream(p, std::ios::binary) << text; }
+        const mg::ai::JournalLook l = mg::ai::lookAtJournal(text);
+        auto more = child({"--child", "reserve", p.string(), "1600001"});  // 5.00 - 3.40 = 1.60 USD are left
+        auto rest = child({"--child", "reserve", p.string(), "1600000"});
+        const bool ok = row.counted ? l.problem.empty() && l.bookedMicros == 3400000 && more.exitCode == 7 && rest.exitCode == 0
+                                    : !l.problem.empty() && more.exitCode == 7 && rest.exitCode == 7;
+        if (!ok) std::cout << "  damaged amounts: " << row.name << ": " << l.problem << ", booked " << l.bookedMicros << std::endl;
+        CHECK(ok);
+    }
+    CHECK(mg::ai::lookAtJournal("{\"schema\":\"mg.budget_journal/2\"}\n").problem == "a newer version of MidiGenesis wrote it");
+}
+
 void caseLockHolders() {
     const fs::path p = freshJournal("lock");
     auto j = mustCreate(p, header(1000, 1000));
@@ -544,7 +582,7 @@ int main(int argc, char** argv) {
     fs::create_directories(g_work);
     const std::vector<std::pair<const char*, std::function<void()>>> cases = {
         {"race", caseRace},       {"boundaries", caseBoundaries}, {"write_faults", caseWriteFaults},
-        {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"lock_holders", caseLockHolders},
+        {"crash_points", caseCrashPoints}, {"corrupt_line", caseCorruptLine}, {"damaged_amounts", caseDamagedAmounts}, {"lock_holders", caseLockHolders},
         {"prices", casePrices},   {"rate_limit_vs_refusal", caseRateLimitVersusRefusal}, {"blocks", caseBlocks},
         {"line_fields", caseLineFields}, {"reserve_and_dispatch", caseReserveAndDispatch},
         {"request_names", caseRequestNames}};

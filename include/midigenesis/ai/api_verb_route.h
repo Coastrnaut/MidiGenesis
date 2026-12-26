@@ -109,6 +109,13 @@ public:
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
 
+    // MG-4833 (ruling 294): why the cost record of this route doesn't count (route.api.cost_record: it can't be read, an amount in it
+    // can't be read, or it is missing although calls are recorded), or nothing. send() and resend() refuse with it.
+    std::optional<Error> costRecordProblem() const;
+    // The person's decision to go on: recorded beside the file; an unreadable record is kept under another name; the new one starts
+    // with the earlier calls that are still known, each at its cost or its worst case. Does nothing when the record counts again.
+    Status startNewCostRecord();
+
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
@@ -116,7 +123,7 @@ public:
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
     // route.api.resend_no_key (no key given, a different key, or an old open line without one), route.api.resend_used (a
-    // resend of that call was already recorded). It passes the same checks, consent and reservation as send(), appends a
+    // resend of that call was already recorded), route.api.calls_unreadable (MG-4833: a line of the song's calls.jsonl can't be read). It passes the same checks, consent and reservation as send(), appends a
     // durable `resend` line before its own open line (which names `resend_of`) and is a new call. Every refusal sends nothing.
     SendOutcome resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                        const std::string& text, const SongContent& content);
@@ -142,6 +149,7 @@ private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
+    std::int64_t knownSpendMicros() const;
     struct Resend {
         std::string callId;
         std::string key;

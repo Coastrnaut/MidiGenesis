@@ -13,6 +13,8 @@
 #include <sstream>
 
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -43,6 +45,95 @@ std::vector<Json> readLines(const fs::path& file) {
         if (j.ok() && j.value().isObject()) out.push_back(j.value());  // a torn last line is skipped, never repaired
     }
     return out;
+}
+
+// MG-4833: how many lines of a calls.jsonl don't count: damaged, torn, or written by a newer version; -1 when the file is there but
+// can't be read at all.
+int unreadableCalls(const fs::path& file) {
+    const guard::Look l = guard::look(file, std::size_t{256} << 20);
+    if (!l.usable()) return -1;
+    int n = 0;
+    std::istringstream in(l.text);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        auto j = Json::parse(line);
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kCallSchema || j.value()["event"].asString().empty()) ++n;
+    }
+    return n;
+}
+
+// The largest n of an "api-call-n" anywhere in the text, damaged lines included: a call number is never used twice.
+std::int64_t largestCallName(const fs::path& file) {
+    const guard::Look l = guard::look(file, std::size_t{256} << 20);
+    static const std::string kName = "api-call-";
+    std::int64_t n = 0;
+    for (auto at = l.text.find(kName); at != std::string::npos; at = l.text.find(kName, at + 1)) {
+        std::int64_t v = 0;
+        for (std::size_t i = at + kName.size(), k = 0; i < l.text.size() && k < 15 && l.text[i] >= '0' && l.text[i] <= '9'; ++i, ++k) v = v * 10 + (l.text[i] - '0');
+        n = std::max(n, v);
+    }
+    return n;
+}
+
+fs::path journalFile(const Options& o) { return o.folder / "budget-journal.jsonl"; }
+
+// The calls.jsonl of every song; `listed` is false when the folder is there but can't be listed.
+std::vector<fs::path> callFiles(const fs::path& folder, bool& listed) {
+    std::vector<fs::path> out;
+    std::error_code ec;
+    listed = true;
+    fs::directory_iterator it(folder / "projects", ec), end;
+    if (ec) {
+        listed = ec == std::errc::no_such_file_or_directory;
+        return out;
+    }
+    for (; !ec && it != end; it.increment(ec)) {
+        std::error_code there;
+        if (fs::exists(it->path() / "calls.jsonl", there) || there) out.push_back(it->path() / "calls.jsonl");
+    }
+    listed = !ec;
+    return out;
+}
+
+// Other records that show that there was a cost record: a call of any song, or an earlier decision about it.
+bool costRecordWasThere(const Options& o) {
+    bool listed = true;
+    for (const auto& f : callFiles(o.folder, listed)) {
+        std::error_code ec;
+        if (fs::file_size(f, ec) > 0 || ec) return true;
+    }
+    std::error_code ec;
+    return !listed || fs::exists(guard::decisionsFile(journalFile(o)), ec) || ec;
+}
+
+guard::Look lookAtCostRecord(const Options& o) {
+    return guard::look(journalFile(o), std::size_t{256} << 20, [&o] { return costRecordWasThere(o); },
+                       [](const std::string& text) { return lookAtJournal(text).problem; });
+}
+
+// The earlier calls of every song, each once: its cost when it is known, else its worst case.
+std::int64_t earlierCallsMicros(const Options& o) {
+    std::int64_t sum = 0;
+    bool listed = true;
+    for (const auto& f : callFiles(o.folder, listed)) {
+        std::map<std::string, std::int64_t> calls;
+        for (const auto& j : readLines(f)) {
+            const std::string id = j["id"].asString(), event = j["event"].asString();
+            if (event == "open") calls[id] = std::max<std::int64_t>(0, j["worst_micros"].asInt());
+            else if (event == "close" && j["cost_micros"].isInt()) calls[id] = std::max<std::int64_t>(0, j["cost_micros"].asInt());
+        }
+        for (const auto& [id, micros] : calls) sum += std::min(micros, INT64_C(1000000000000));
+    }
+    return sum;
+}
+
+JournalHeader journalHeader() {
+    JournalHeader h;
+    h.globalCapMicros = INT64_C(1000000000000000);
+    h.pots[kPot] = INT64_C(1000000000000000);
+    return h;
 }
 
 StructuredRequest requestFor(const Options& o, const std::string& text, const SongContent& content) {
@@ -201,7 +292,41 @@ std::int64_t ApiVerbRoute::nextCallNumber() const {
     if (fs::is_directory(projects, ec))
         for (const auto& e : fs::directory_iterator(projects, ec))
             for (const auto& j : readLines(e.path() / "calls.jsonl")) n = std::max(n, j["call"].asInt());
-    return n + 1;
+    bool listed = true;
+    for (const auto& f : callFiles(o_.folder, listed)) n = std::max(n, largestCallName(f));
+    return std::max(n, largestCallName(journalFile(o_))) + 1;
+}
+
+std::optional<Error> ApiVerbRoute::costRecordProblem() const {
+    const guard::Look l = lookAtCostRecord(o_);
+    if (l.usable()) return std::nullopt;
+    return Error{"route.api.cost_record", "The Claude API is not used: " + guard::sentence(l, journalFile(o_), "its cost record") +
+                                              ", so it is not known how much of the cost limit is left. Nothing was sent. Put the file back if you have a "
+                                              "copy, or start a new cost record: the earlier calls that are still known, " +
+                                              usd(knownSpendMicros()) + ", then count against the limit."};
+}
+
+std::int64_t ApiVerbRoute::knownSpendMicros() const {
+    const guard::Look l = guard::look(journalFile(o_), std::size_t{256} << 20);
+    const std::int64_t booked = l.state == guard::State::Readable ? lookAtJournal(l.text).bookedMicros : 0;
+    return std::max(booked, earlierCallsMicros(o_));
+}
+
+Status ApiVerbRoute::startNewCostRecord() {
+    const fs::path file = journalFile(o_);
+    const guard::Look l = lookAtCostRecord(o_);
+    if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
+    const std::int64_t booked = knownSpendMicros();
+    const bool there = l.state != guard::State::Gone;
+    if (auto s = guard::recordDecision(file, "start_new_cost_record",
+                                       Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}, {"reason", l.reason}, {"booked_micros", booked}}), nowMs());
+        !s.ok())
+        return s;
+    if (there)
+        if (auto kept = guard::keepAside(file); !kept.ok()) return kept.error();
+    auto made = BudgetJournal::create(file, journalHeader(), {{kPot, booked}});
+    if (!made.ok() && made.error().code != "journal.exists") return made.error();  // exists: a second program was faster
+    return okStatus();
 }
 
 bool ApiVerbRoute::stopped() const {
@@ -258,6 +383,15 @@ std::string newResendKey() {
 }
 // MG-1364: the refusal of a resend of callId with key, read from the song's calls.jsonl; nothing when it may go.
 std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path& calls, const std::string& callId, const std::string& key) {
+    // MG-4833: a line that can't be read may be the one that says that the call was answered or already resent.
+    if (const int bad = unreadableCalls(calls); bad != 0) {
+        fs::path shown = calls;
+        return std::make_pair(std::string("route.api.calls_unreadable"),
+                              "the list of this song's Claude API calls " + pathToUtf8(shown.make_preferred()) + " can't be read (" +
+                                  (bad < 0 ? std::string("it can't be opened") : bad == 1 ? std::string("1 line is damaged") : std::to_string(bad) + " lines are damaged") +
+                                  "), so " + callId + " may have been answered or resent already. Nothing was sent. Put back a copy of the file, or "
+                                  "prepare the change again as a new request");
+    }
     std::optional<Json> open;
     bool closed = false, used = false;
     for (const auto& j : readLines(calls)) {
@@ -324,13 +458,13 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
 
+    if (const auto no = costRecordProblem()) return refuse(no->code, no->message);  // MG-4833
+
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     std::error_code ec;
     fs::create_directories(projectDir(projectId), ec);
-    JournalHeader h;
-    h.globalCapMicros = INT64_C(1000000000000000);
-    h.pots[kPot] = INT64_C(1000000000000000);
-    auto journal = BudgetJournal::openOrCreate(o_.folder / "budget-journal.jsonl", h);
+    // MG-4833: made only while nothing shows an earlier one; when another program takes it away after the look, this is refused.
+    auto journal = costRecordWasThere(o_) ? BudgetJournal::open(journalFile(o_)) : BudgetJournal::openOrCreate(journalFile(o_), journalHeader());
     if (!journal.ok()) return refuse(journal.error().code, journal.error().message);
     BudgetJournal j = std::move(journal).take();
     PriceStamp stamp;

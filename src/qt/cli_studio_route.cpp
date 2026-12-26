@@ -237,6 +237,8 @@ std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
 
 bool CliStudioRoute::usedBefore() const {
     if (seen_) return true;
+    std::error_code decided;
+    if (std::filesystem::exists(guard::decisionsFile(toPath(settingsFile_)), decided) || decided) return true;
     const QDir data(dataDir_);
     for (const QString& f : {usageLogFile(), proofBudgetFile()})
         if (QFileInfo(f).size() > 0) return true;

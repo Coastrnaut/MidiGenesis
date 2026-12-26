@@ -26,6 +26,11 @@ public:
     using CurrentRoute = std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()>;
     ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {});
 
+    // MG-4833: shows why the cost record doesn't count and asks whether to start a new one; true = the person said yes. GUI thread.
+    // Empty: a modal question box.
+    using CostRecordRunner = std::function<bool(const QString& problem)>;
+    void setCostRecordRunner(CostRecordRunner r) { costRecordRunner_ = std::move(r); }
+
     QString label() const override;
     bool isMock() const override;
     bool keptInSongRecord() const override;
@@ -42,6 +47,7 @@ private:
 
     std::shared_ptr<ai::apiroute::ApiVerbRoute> route_;
     ConsentRunner runner_;
+    CostRecordRunner costRecordRunner_;
     CurrentRoute current_;
     mutable std::mutex m_;
     std::string projectId_;

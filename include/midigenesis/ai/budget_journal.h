@@ -99,6 +99,8 @@ public:
                                               const std::map<std::string, std::int64_t>& openings = {},
                                               const JournalOptions& options = {});
 
+    // MG-4833: a damaged line counts with any amount it still names, once per request. When no amount can be read, every reserve* is
+    // refused with journal.amount_unknown until a person decides.
     // A request's worst case; returns the reservation id. journal.over_pot, journal.over_global, journal.overflow,
     // journal.invalid (unknown pot, negative amount), lock and io codes.
     // `potCapMicros`, when given, is the caller's current cap for this pot; the stricter of it and the header cap
@@ -146,6 +148,14 @@ private:
     int quarantinedAtOpen_ = 0;
     friend struct JournalAccess;
 };
+
+// MG-4833. Pure: whether a journal with these bytes can be counted on. `problem` is "" when it can, else in plain words.
+struct JournalLook {
+    std::string problem;
+    std::int64_t bookedMicros = 0;  // spent, held and reserved, as far as it can be read
+    int damagedLines = 0;
+};
+JournalLook lookAtJournal(std::string_view bytes);
 
 // The lock name for a journal path: `mgjournal-` + 32 hex of sha256 of the canonical, lower-cased path.
 std::string journalLockName(const std::filesystem::path& path);

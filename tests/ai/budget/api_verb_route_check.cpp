@@ -503,6 +503,79 @@ void keyedResendCase() {
     EXPECT(old.failureCode == "route.api.resend_no_key" && p->seen.size() == 2);
 }
 
+// MG-4833 (S-1, S-6): the cost record is gone or can't be read: nothing is sent until the person decides; the decision is recorded and
+// the earlier calls count in the new record. Planted fault: a new record at 0 (today's code).
+void costRecordCase() {
+    for (const std::string how : {"gone", "damaged", "amount"}) {
+        const fs::path d = freshDir("cost_record_" + how);
+        const fs::path journal = d / "budget-journal.jsonl";
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("a"), failReply(FailureKind::ServerError, "http.500", 500), okReply("c"), okReply("d")};
+        auto r = make(p, options(d));
+        EXPECT(!r->costRecordProblem());  // a first start
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome a = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        const SendOutcome b = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(a.ok && !b.ok && p->seen.size() == 2 && a.costMicros && !r->costRecordProblem());
+        std::string text = readAll(journal);
+        if (how == "gone") fs::remove(journal);
+        if (how == "damaged") text = "#" + text;
+        if (how == "amount") text += R"({"amount_micros":"4#0","event":"opening","pot":"create"})" "\n";
+        if (how != "gone") std::ofstream(journal, std::ios::binary) << text;
+
+        auto next = make(p, options(d));  // the next start of the studio
+        const SendOutcome no = next->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.cost_record" && !no.providerCalled && p->seen.size() == 2);
+        EXPECT(no.failureText.find("budget-journal.jsonl") != std::string::npos && no.failureText.find("start a new cost record") != std::string::npos);
+        EXPECT(how == "gone" ? !fs::exists(journal) : readAll(journal) == text);
+
+        EXPECT(next->startNewCostRecord().ok() && !next->costRecordProblem());
+        const std::string decisions = readAll(d / "budget-journal.jsonl.decisions.jsonl");
+        EXPECT(decisions.find("start_new_cost_record") != std::string::npos);
+        EXPECT(how == "gone" || readAll(d / "budget-journal.jsonl.unreadable-1") == text);
+        // The answered call counts at its cost, the failed one at its worst case.
+        const std::int64_t worst = next->preview(kText).value().worstMicros;
+        auto j = BudgetJournal::open(journal);
+        EXPECT(j.ok() && j.value().readOut().value().pots[kPot].settled == *a.costMicros + worst);
+        // Against the cap: no room for one more worst case, then the send that fits.
+        auto tight = make(p, options(d, *a.costMicros + 2 * worst - 1));
+        EXPECT(tight->grantConsent(kProject).ok());
+        EXPECT(tight->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode == "journal.over_pot" && p->seen.size() == 2);
+        auto wide = make(p, options(d, *a.costMicros + 2 * worst));
+        EXPECT(wide->grantConsent(kProject).ok());
+        const SendOutcome c = wide->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(c.ok && p->seen.size() == 3 && c.callRecordId == "api-call-3");
+    }
+}
+
+// MG-4833: a damaged line of the song's call list may say that the call was already resent: no resend, and no call number twice.
+void damagedCallListCase() {
+    const fs::path d = freshDir("damaged_calls");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("first"), okReply("again"), okReply("never"), okReply("new")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
+    r->failNextCloseForTest();
+    const SendOutcome first = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    const std::string key = lines(calls).at(0)["resend_key"].asString();
+    const SendOutcome again = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(again.ok && p->seen.size() == 2);
+    std::string text = readAll(calls);
+    const auto at = text.find("\"event\":\"resend\"");
+    EXPECT(at != std::string::npos);
+    if (at != std::string::npos) text[at] = '#';
+    { std::ofstream(calls, std::ios::binary) << text; }
+    const SendOutcome second = r->resend(kProject, first.callRecordId, key, kText, mg::ai::SongContent::noSong());
+    EXPECT(second.failureCode == "route.api.calls_unreadable" && !second.providerCalled && p->seen.size() == 2);
+    EXPECT(second.failureText.find("calls.jsonl") != std::string::npos && second.failureText.find("1 line is damaged") != std::string::npos);
+    EXPECT(readAll(calls) == text);
+    // A new request goes, under a number of its own, also when no line names the last number any more.
+    { std::ofstream(calls, std::ios::binary) << "#\n"; }
+    const SendOutcome fresh = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(fresh.providerCalled && fresh.callRecordId == "api-call-3");
+}
+
 void poolCase() {
     Json api = Json::object();
     api["schema"] = kCallSchema;
@@ -532,6 +605,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         replyIsNotStoredCase();
         retireCase();
         poolCase();
+        costRecordCase();
+        damagedCallListCase();
     } else if (which == "keyed_resend") {
         keyedResendCase();
     } else {

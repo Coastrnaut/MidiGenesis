@@ -87,6 +87,24 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
+    if (const auto problem = route_->stopped() ? std::nullopt : route_->costRecordProblem()) {  // MG-4833: the person decides, before the consent
+        bool startNew = false;
+        const auto ask = [this, &startNew, &problem] {
+            const QString text = QString::fromStdString(problem->message);
+            startNew = costRecordRunner_ ? costRecordRunner_(text)
+                                         : QMessageBox::question(nullptr, QObject::tr("Cost record of the Claude API"),
+                                                                 text + QStringLiteral("\n\n") + QObject::tr("Start a new cost record?"),
+                                                                 QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        };
+        if (!qApp || QThread::currentThread() == qApp->thread()) ask();
+        else QMetaObject::invokeMethod(qApp, ask, Qt::BlockingQueuedConnection);
+        const Status made = startNew ? route_->startNewCostRecord() : Status(*problem);
+        if (!made.ok()) {
+            out.failureCode = made.error().code;
+            out.failureText = made.error().message;
+            return out;
+        }
+    }
     if (!route_->stopped() && !route_->consentCovers(project)) {
         auto pv = route_->preview(request.text);
         if (!pv.ok()) {
