@@ -27,6 +27,16 @@ first start stays 'nothing spent'." Sources: reading reports SWEEP-S (S-1, S-3, 
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Autonomous run: each question is answered with a documented default (reversible).
+
+- Q: With how much does a new cost record start after the person's decision? → A: With the earlier calls that are still known, each at its cost or its worst case, and never less than the old record still shows. Too much booked is safe; the person can raise the limit.
+- Q: What is the person's decision for a batch with a lost attempt record? → A: Approving the plan again. It is a step the person knows, it is recorded in the approval, and it lists the lost records it covers.
+- Q: Can the person also decide away an unknown safety stop? → A: No. Such a song is never sent again as it is; a new plan with other words is the way out.
+- Q: Does a torn last line stop everything after a computer crash? → A: No for the cost record: the send had not started when its line was torn, and an amount that can be read counts. Yes for a resend, because the lost line may be the answer.
+- Q: Who may decide while a second program works on the same file? → A: Either. The decision is recorded under a lock; the second one finds the new file and uses it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My spending limit survives a lost cost record (Priority: P1)
