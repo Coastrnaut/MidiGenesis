@@ -2477,6 +2477,33 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::fileProblems() {
     return out;
 }
 
+Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormat() {
+    using R = Result<OlderFormat>;
+    auto version = pragmaInt(*impl_, "PRAGMA user_version");
+    if (!version.ok()) return version.error();
+    if (!impl_->schemaPending || version.value() < 1 || version.value() >= kSchemaVersion)
+        return R::fail("ws.store.invalid", "the song file does not have an older format");
+    OlderFormat out;
+    out.schema = static_cast<int>(version.value());
+    auto file = fileProblems();
+    if (!file.ok()) return file.error();
+    out.problems = std::move(file).take();
+    auto song = pragmaInt(*impl_, "SELECT count(*) FROM workspace");
+    if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);
+    else if (song.value() != 1) out.problems.push_back("song record: the file holds " + std::to_string(song.value()) + " song records instead of one");
+    auto steps = runSql(*impl_, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
+    if (!steps.ok()) {
+        out.problems.push_back("upgrade steps: " + steps.error().code + ": " + steps.error().message);
+        return out;
+    }
+    std::vector<std::pair<int, std::string>> recorded, expected;
+    while (steps.value().next()) recorded.emplace_back(steps.value().value(0).toInt(), str(steps.value().value(1)));
+    for (const auto& m : migrations())
+        if (m.version <= out.schema) expected.emplace_back(m.version, std::string(m.sha256));
+    if (recorded != expected) out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema));
+    return out;
+}
+
 // MG-347: consistent snapshot into a new file; the copy alone is scrubbed and compacted.
 Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
     if (auto t = threadCheck(*impl_); !t.ok()) return t;

@@ -148,6 +148,15 @@ public:
     // MG-4049: the checks that need no particular schema: integrity_check, foreign_key_check and, when the file has a
     // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean.
     Result<std::vector<std::string>> fileProblems();
+    // MG-4909: for an integrity-check-only open that found an older format (schemaPending() is true): the format, and
+    // what is damaged. Checks what needs no upgrade: fileProblems(), the one song record and the recorded upgrade steps
+    // (the upgrade would refuse altered ones). The history is checked after the upgrade. Writes nothing.
+    // Errors: ws.store.invalid when the file is not an older format; mapped engine errors.
+    struct OlderFormat {
+        int schema = 0;
+        std::vector<std::string> problems;  // empty: older, not damaged
+    };
+    Result<OlderFormat> olderFormat();
     // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
     // included; the live file is never copied), then on a separate connection to the copy only: delete the rows of
     // `scrubTables` (names from workspaceExportExclusions() only), switch the copy to the rollback journal and compact

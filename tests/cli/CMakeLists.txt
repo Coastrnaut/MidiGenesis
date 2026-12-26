@@ -2311,6 +2311,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4909: a healthy song of an older format is not called damaged by health and validate (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4909_older_format cli/ws_provider/test_mg4909_older_format.cpp)
+    target_link_libraries(mg4909_older_format PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    set_target_properties(mg4909_older_format PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4909_older_format)
+    foreach(_of "ac01_older_format_not_damaged;olderFormatIsNotDamaged" "ac02_upgraded_when_opened;upgradedWhenOpened"
+                "ac03_damaged_still_exits_five;damagedStillExitsFive" "ac04_newer_format_refused;newerFormatIsRefused")
+        list(GET _of 0 _of_name)
+        list(GET _of 1 _of_slot)
+        add_test(NAME backlog.mg_4909.${_of_name} COMMAND mg_qt_tests mg4909_older_format ${_of_slot})
+        set_tests_properties(backlog.mg_4909.${_of_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-4145: a kept candidate edited as a child on the command line (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4145_candidate_edit_cli cli/ws_provider/test_mg4145_candidate_edit_cli.cpp)

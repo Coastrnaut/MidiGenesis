@@ -2,6 +2,7 @@
 // specs/335-mg-335-workspace-health/contracts/health.md.
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/migration_safety.h"
 
 #include <cctype>
 #include <cstdio>
@@ -68,6 +69,7 @@ HealthReport assessHealth(WorkspaceService* svc, const HealthFacts& f) {
     r.freeBytes = f.freeBytes;
     r.minFreeBytes = f.minFreeBytes;
     r.readOnly = f.readOnly;
+    r.olderSchema = f.olderSchema;
     if (svc) {
         auto branches = svc->branches();
         if (branches.ok()) {
@@ -80,6 +82,8 @@ HealthReport assessHealth(WorkspaceService* svc, const HealthFacts& f) {
             }
         }
     }
+    if (f.olderSchema > 0 && f.integrity == IntegrityState::Ok)
+        r.issues.push_back({"ws.health.older_format", olderFormatText(f.olderSchema), olderFormatChecked()});
     if (f.integrity == IntegrityState::Problems) r.issues.push_back(corruptIssue(f.problems));
     if (f.integrity == IntegrityState::Unknown) r.issues.push_back(unknownIssue());
     if (f.freeBytes && *f.freeBytes < f.minFreeBytes) r.issues.push_back(lowSpaceIssue(*f.freeBytes, f.minFreeBytes));
@@ -142,6 +146,7 @@ Json healthToJson(const HealthReport& r) {
         is.push(x);
     }
     j["issues"] = is;
+    if (r.olderSchema > 0) j["olderFormat"] = olderFormatJson(r.olderSchema);
     return j;
 }
 

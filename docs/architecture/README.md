@@ -892,7 +892,7 @@ Use this when `health` or `validate` reports damage, or when you want an earlier
 separate copy. To go back to an earlier version inside a healthy song, use **Edit > Restore version...** instead; it
 adds a new version and removes nothing.
 
-1. Check the song: run `midigenesis_ws health DIR`. Exit 5 means the stored data is damaged; exit 7 means saving is
+1. Check the song: run `midigenesis_ws health DIR`. A song of an older format is not damaged; `health` says so and exits 0. Exit 5 means the stored data is damaged; exit 7 means saving is
    refused for space or read-only reasons (free space or close the other program, then run it again; no restore
    needed).
 2. Keep the damaged folder exactly as it is. Close the song in the studio. Nothing in MidiGenesis repairs a workspace

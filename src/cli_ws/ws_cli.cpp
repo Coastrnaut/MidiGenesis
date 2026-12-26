@@ -265,6 +265,23 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
     return s;
 }
 
+// MG-4909: a song whose read-only open failed only because its format is older. The file is checked as it is: nothing is
+// upgraded or written. nullopt: another reason; the first error stands.
+std::optional<SqliteWorkspaceStore::OlderFormat> olderFormatOf(const std::string& dir, const Error& why) {
+    if (why.code != "ws.store.read_only") return std::nullopt;
+    SqliteOptions o;
+    o.readOnly = true;
+    o.integrityCheckOnly = true;
+    auto store = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+    if (!store.ok() || !store.value()->schemaPending()) return std::nullopt;
+    auto older = store.value()->olderFormat();
+    if (older.ok()) return std::move(older).take();
+    if (older.error().code == "ws.store.invalid") return std::nullopt;
+    SqliteWorkspaceStore::OlderFormat unread;
+    unread.problems.push_back(older.error().code + ": " + older.error().message);
+    return unread;
+}
+
 std::string holderText(const LockHolder& h) { return h.app + " " + h.appVersion + ", started " + formatUtc(h.startedAt); }
 
 Json holderJson(const std::optional<LockHolder>& h) {
@@ -546,23 +563,29 @@ int cmdValidate(Ctx& c, const Args& a) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
         const std::string& code = store.error().code;
         if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, store.error());
-        const std::string problem = code + ": " + store.error().message;
+        // MG-4909: an older format is not damage; what is damaged in such a file is named.
+        const auto older = olderFormatOf(a.positional[0], store.error());
+        const std::vector<std::string> found = older ? older->problems : std::vector<std::string>{code + ": " + store.error().message};
         if (c.json) {
             Json j = Json::object();
-            j["ok"] = false;
+            j["ok"] = found.empty();
             j["branches"] = 0;
             j["versionsChecked"] = 0;
             Json ps = Json::array();
-            ps.push(problem);
+            for (const auto& p : found) ps.push(p);
             j["problems"] = ps;
+            if (found.empty()) j["olderFormat"] = olderFormatJson(older->schema);
             c.out << j.dump(1) << "\n";
+        } else if (found.empty()) {
+            c.out << olderFormatText(older->schema) << "\n" << olderFormatChecked() << "; nothing was changed\n";
         } else {
-            c.out << "problem: " << problem << "\n"
-                  << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
+            for (const auto& p : found) c.out << "problem: " << p << "\n";
+            c.out << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
                      "recover into a new workspace: midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR, or in the "
                      "studio File > Restore Backup as New Workspace (backups are in this workspace's backups folder) or "
                      "File > Import Portable Archive as New Workspace\n";
         }
+        if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;
     }
     std::vector<std::string> problems;
@@ -1141,9 +1164,16 @@ int cmdHealth(Ctx& c, const Args& a) {
     auto store = openReadOnly(dir);
     if (!store.ok()) {
         const std::string& code = store.error().code;
-        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace") return refuse(c, store.error());
-        facts.integrity = IntegrityState::Problems;  // the file exists but cannot be opened: damaged
-        facts.problems.push_back(code + ": " + store.error().message);
+        // MG-4909: a newer format is refused as validate refuses it, and an older one is not damage.
+        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, store.error());
+        if (const auto older = olderFormatOf(dir, store.error())) {
+            facts.integrity = older->problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+            facts.problems = older->problems;
+            facts.olderSchema = older->schema;
+        } else {
+            facts.integrity = IntegrityState::Problems;  // the file exists but cannot be opened: damaged
+            facts.problems.push_back(code + ": " + store.error().message);
+        }
     }
     std::optional<WorkspaceService> svc;
     if (store.ok()) {
