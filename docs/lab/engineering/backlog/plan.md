@@ -16035,3 +16035,51 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5148 — Ruling 394 on MG-1567
 
 **Dependency:** none. **Spec slug:** mg-5148-ruling-394-1567. **Scope:** Ruling 394 on MG-1567 if MG-2728 isn't first. **Acceptance:** AC-1: more versions than read (1000) give "author unknown", never the oldest read.
+
+#### MG-5149 — A missing Claude Code program gets the right reason
+
+**Dependency:** none. **Spec slug:** mg-5149-missing-cli-program-reason. **Scope:** A missing Claude Code program (for example mid-update) gives a wrong reason (cli_studio_route.cpp:368, claude_cli.cpp:95). **Acceptance:** AC-1: the message says the program wasn't found and may be updating | AC-2: test missingProgramStartsNothing passes without its QEXPECT_FAIL.
+
+#### MG-5150 — Section-end panel of MG-1420 per ruling 395
+
+**Dependency:** none. **Spec slug:** mg-5150-section-end-panel-395. **Scope:** The section-end panel of MG-1420 (ruling 395: half cadence = open, plagal = closing). **Acceptance:** AC-1: a half cadence is shown as open and a plagal cadence as closing.
+
+#### MG-5151 — Tempo per section in the offline brief reader
+
+**Dependency:** none. **Spec slug:** mg-5151-brief-tempo-per-section. **Scope:** The offline brief reader takes only the last TEMPO/METER for BAR sections (plan_fields.cpp:143; MG-2684). **Acceptance:** AC-1: each section keeps its own tempo, or the result says which tempo was used.
+
+#### MG-5152 — Judge answers stored before the next request
+
+**Dependency:** none. **Spec slug:** mg-5152-judge-answers-stored-first. **Scope:** Judge answers are not stored before the next request (MG-2600). **Acceptance:** AC-1: each judge answer is stored before the next request | AC-2: one payment per pair.
+
+#### MG-5153 — Reversal rate
+
+**Dependency:** none. **Spec slug:** mg-5153-reversal-rate. **Scope:** Reversal rate (from MG-2594). **Acceptance:** AC-1: as research states for MG-2594.
+
+#### MG-5154 — Localized keyboards
+
+**Dependency:** none. **Spec slug:** mg-5154-localized-keyboards. **Scope:** Localized keyboards (from MG-2559). **Acceptance:** AC-1: shortcuts work on planted localized keyboard layouts.
+
+#### MG-5155 — Drafts overwritten with an empty set are offered back
+
+**Dependency:** none. **Spec slug:** mg-5155-empty-draft-overwrite-recovery. **Scope:** Drafts overwritten with an empty set by an earlier version. **Acceptance:** AC-1: the program looks for them in older saved states and offers them.
+
+#### MG-5156 — Delete a kept AI answer
+
+**Dependency:** none. **Spec slug:** mg-5156-delete-kept-ai-answer. **Scope:** A kept AI answer can't be deleted (MG-4903 AC-2). **Acceptance:** AC-1: as MG-4903's AC-2 states.
+
+#### MG-5157 — A second fullsong run of the same kind doesn't replace the project
+
+**Dependency:** none. **Spec slug:** mg-5157-fullsong-second-run-refused. **Scope:** fullsong: a second run of the same kind replaces the project and study.sqlite. **Acceptance:** AC-1: the second run is refused unless it is the run's own checkpoint.
+
+#### MG-5158 — Request cleaning catches every key form
+
+**Dependency:** none. **Spec slug:** mg-5158-request-cleaning-key-forms. **Scope:** Request cleaning misses "Sk-ant-" with a capital S and "sk-" keys of 16 to 19 characters; correct "wider" in key_text.h:4. **Acceptance:** AC-1: planted keys of both forms are cleaned | AC-2: the comment in key_text.h says what is caught.
+
+#### MG-5159 — Window part of MG-2491 (saved view)
+
+**Dependency:** none. **Spec slug:** mg-5159-saved-view-window. **Scope:** The window part of MG-2491 (saved view). **Acceptance:** AC-1: as MG-2491 states for the window.
+
+#### MG-5160 — Velocity bar click and Esc keep the bars as the newest choice
+
+**Dependency:** none. **Spec slug:** mg-5160-velocity-click-esc. **Scope:** A velocity bar click and Esc don't keep the bars as the newest choice (MG-4079 FR-001). **Acceptance:** AC-1: after a bar click and Esc the bars stay the newest choice.
