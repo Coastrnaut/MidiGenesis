@@ -815,7 +815,8 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
   that keep too little data to tell, and combined-mode results cannot flip.
 - *Parallel perfects, version 2.* `voice.parallel_perfect_rate_v2` depends on track order: when the earlier track is the
   upper part, fifths are missed and fourths count as fifths (MG-4178). Version 1, which CHART, the composite, the locks
-  and the style bands read, is not affected. Two exploratory numbers that use version 2 should be rerun after the fix:
+  and the style bands read, does not depend on track order. It has another limit: it pairs notes by pitch rank, so when
+  parts cross it can count a parallel that no two parts play. How often this happens in our songs was not counted. Two exploratory numbers that use version 2 should be rerun after the fix:
   both stand in other research records, not in this paper, and neither backs a claim.
 - *Direction check of every metric.* On 2026-12-25 we gave each of the 153 catalogue metrics one pair of made-up songs
   that differ in what its description names, and wrote down the expected direction before the run (build c3c9a59fe9).
