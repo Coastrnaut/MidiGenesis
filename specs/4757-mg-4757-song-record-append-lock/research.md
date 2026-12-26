@@ -14,7 +14,7 @@ POSIX lock is released by the kernel.
 
 ## R3. Writing and cutting
 
-**Decision**: `platform::appendDurable`, then `resize_file` on a failure.
+**Decision**: `platform::appendDurable`, which reports how many bytes it wrote and whether it made the file, then `resize_file` on a failure when exactly those bytes are the end of the file.
 **Rationale**: `ofstream` with `flush` hands the bytes to the system but does not tell which part arrived. `appendDurable` reports a full disk and has a test switch for a half write.
 **Cost**: the line goes to the device before the call returns. A post step adds fewer than ten lines.
 **Power loss**: a power cut in the middle of a write can still leave half a line. No program runs then that could cut it; the record is refused as broken, as today. Reported to the owner as a proposal, not repaired.
@@ -25,11 +25,11 @@ A program without this feature takes no lock. The length check just before the w
 
 ## R5. New wording for the owner
 
-1. `another program is writing this record; nothing was written, try again in a moment` (`factory.record_busy`)
-2. `the record changed while this entry was being prepared; nothing was written, try again` (`factory.record_busy`)
+1. `another program is writing this record; this entry was not added, try again in a moment` (`factory.record_busy`)
+2. `the record changed while this entry was being prepared; this entry was not added, try again` (`factory.record_busy`)
 3. `…; the entry was not added` after the reason of the failed write (`io.write`, `io.disk_full`, `io.flush`)
 4. `…; the entry was not added, but an unfinished line could not be removed from <file>`
-5. `this record could not be reserved for writing; nothing was written` (`factory.record_busy`), when the system gives no lock at all
+5. `this record could not be reserved for writing; this entry was not added` (`factory.record_busy`), when the system gives no lock at all
 
 ## R6. The call identity log and MG-4774
 

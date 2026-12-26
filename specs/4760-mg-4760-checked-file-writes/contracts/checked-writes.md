@@ -8,4 +8,5 @@
 | the same, the name is taken | `factory.usage` | 2 | the existing file unchanged |
 | the picks of a batch | `io.write` | 3 | finished files stay, the failed one is missing |
 | `studio theory fixtures generate`, `write-manifest` | `studio.io.output` | 3 | finished files stay, the failed one as before |
-| `studio audibility plan` | `studio.io.audibility` | 3 | no new `plan.json` or `jobs.tsv` |
+| `studio audibility plan` | `studio.io.audibility` | 3 | no new `plan.json` or `jobs.tsv` (earlier ones stay) |
+| any of them, only the folder is not confirmed (`provenance` excepted) | - | 0 | all in place; a `note:` line or the warning `studio.io.folder_flush` |

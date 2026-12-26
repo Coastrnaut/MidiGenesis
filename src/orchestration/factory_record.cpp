@@ -534,6 +534,8 @@ Result<std::string> writeHeader(const std::string& dir, Json header, const platf
     const std::string sha = sha256Hex(header.dump());
     header["sha256"] = sha;
     fs::create_directories(d, ec);
+    RecordLock lock;  // MG-4757: on a disk that can't give a name exclusively, this still keeps two writers of ours apart
+    if (auto st = lock.take(d / kEventsFile, RecordAppendOptions{}.waitMs); !st) return st.error();
     const std::string text = header.dump(1) + "\n";
     if (core::guardWrite("file.save")) return R::fail("gen.not_read_only", "a GEN tool call may not write files");  // as midi::writeFileAtomic
     if (auto st = platform::saveNew(d / kRecordFile, text, save); !st) {

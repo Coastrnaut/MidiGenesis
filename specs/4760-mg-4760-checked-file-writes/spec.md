@@ -19,6 +19,7 @@ Autonomous run: reversible defaults recorded by the build agent, not owner appro
 - Q: What if the mix changes between the check at the start of the plan and the copy? → A: The copied files must have the hash that the cell names; else the command ends with `studio.io.audibility` (FR-005).
 - Q: Does an unplayable plan of an earlier run stay when a copy fails? → A: Yes, the earlier `plan.json` and `jobs.tsv` are not touched; the command ends with an error, so the person knows that no new plan was made.
 - Q: Does the developer's `manifest.json` of the theory fixtures count as well? → A: Yes. `studio theory fixtures write-manifest` writes it with the same kind of step, so FR-001 to FR-003 apply to it.
+- Q: The file is complete and has its name, but the disk doesn't confirm the folder: is that a failure? → A: No. The new file is in place, so "not written" would be untrue. The command succeeds and adds a remark. The provenance record is the exception: it is taken away again and the command fails, because it must never stand unconfirmed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,7 +78,7 @@ A developer writes the theory test values. A failed write is an error, so that n
 
 ### Functional Requirements
 
-- **FR-001**: The five writers MUST report success only after the system has confirmed the whole file.
+- **FR-001**: The five writers MUST report success only after the system has confirmed the whole file. When only the folder of a finished file is not confirmed, the file counts as written and the command MUST add a remark (Clarifications).
 - **FR-002**: When a write fails, no partly written file MUST have the wanted name; a file that was there before MUST be unchanged.
 - **FR-003**: The error MUST name the file and keep the error code and exit code that the command already has for a failed write.
 - **FR-004**: The provenance record MUST never replace a file, also not one that appears during the run.
@@ -99,6 +100,9 @@ A developer writes the theory test values. A failed write is an error, so that n
 
 ## Assumptions
 
+- After a failed `studio audibility plan` an earlier `plan.json` and `jobs.tsv` stay as they were, while the job folders may already hold new files. The next plan that succeeds writes all of them again.
+- The picks of an earlier run are moved to `earlier` before the new ones are written; when a later write fails, they stay there. The copied MIDI files of the picks are outside this feature.
+- FR-004 has the limit of MG-4757: on a disk that can neither rename exclusively nor make a second name for a file, the name is checked and then taken.
 - A power cut is outside the promise beyond what the shared safe write already gives.
 - Writers that the sweep did not name are outside this feature.
 - The failure is injected in the test; no disk is filled.

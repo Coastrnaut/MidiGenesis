@@ -3040,7 +3040,7 @@ A song folder holds `record.json` (`mg.factory.song/1`), written once before the
 
 A send with no result reads as state `uncertain`, never as a failure, and is not resent. `init` refuses an existing record with `factory.record_exists`. `show` lists the events and the chain head. No secret is ever written.
 
-Two programs can add to one record: each waits up to 5 seconds for the other, then refuses with `factory.record_busy` and writes nothing. When a write fails (a full disk, for example), the unfinished line is removed and the log is as it was before. A log that was cut off earlier is refused with `factory.record_chain` and never repaired by the program.
+Two programs can add to one record: each waits up to 5 seconds for the other, then refuses with `factory.record_busy` and doesn't add the entry. When a write fails (a full disk, for example), the unfinished line is removed and the log is as it was before. A log that was cut off earlier is refused with `factory.record_chain` and never repaired by the program.
 
 Version 2 records (`mg.factory.song/2`, MG-3689) add to the header `build.binary_sha256`, `build.gated` (true needs
 `build.gate_ref`, the gate record it claims), `protocol_sha256` (a sha256 or null) and the optional MG-3690 order stamp

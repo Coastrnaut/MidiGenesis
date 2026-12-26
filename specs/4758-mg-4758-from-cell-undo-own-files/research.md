@@ -19,6 +19,6 @@ The comparison and the removal run under the lock of MG-4757, so no entry can be
 ## R4. New wording for the owner
 
 1. `<file> appeared in the song folder in the meantime and was not changed; the record was not made` (`factory.record_exists`)
-2. added to a failure: `; another program added to this record or is writing it, so nothing was removed from <folder>`
+2. added to a failure: `; another program added to this record, so nothing was removed from <folder>`, or `; another program is writing this record, so nothing was removed from <folder>`
 3. added to a failure: `; these files of the unfinished record are still in <folder>: <names>`
-4. `record.json was changed by another program in the meantime; the record was not made` (`factory.record_exists`)
+4. added to a failure: `; nothing was removed from <folder>, because this program's own unfinished entry is still in its event log`

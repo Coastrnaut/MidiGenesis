@@ -18,6 +18,8 @@ Autonomous run: reversible defaults recorded by the build agent, not owner appro
 - Q: What if an own file was changed by somebody after it was written? → A: It stays and is named (FR-004, FR-007). A name alone doesn't prove that the content is ours.
 - Q: What if another program already added an event to the unfinished record? → A: Everything stays (FR-005). An event without its header would be worthless.
 - Q: Is a foreign file that is already there when the command starts treated differently? → A: No change: a folder that holds files is refused before anything is written.
+- Q: What if our own entry fails and its unfinished line can't be removed? → A: Everything stays, and the message says that it is this program's own unfinished entry (FR-007). It blames no other program.
+- Q: What if a foreign event log, also an empty one, appears before our first entry? → A: Refused with `factory.record_exists`, naming it, and nothing is removed (FR-003, FR-005): that log may need the header.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,9 +70,9 @@ The disk fills up after the first files were written. The files of this call are
 - **FR-002**: When a header of another program is there, the command MUST refuse with `factory.record_exists` and leave the folder's files untouched.
 - **FR-003**: The command MUST NOT replace a file that it did not write; a taken name is refused with `factory.record_exists`, naming the file.
 - **FR-004**: After a failure the command MUST remove the files that it wrote and that still have the bytes it wrote, and no others.
-- **FR-005**: When another program added an event to the record in the meantime, the command MUST remove nothing.
+- **FR-005**: When the event log holds anything that this call did not write, the command MUST remove nothing. That covers an event of another program, a foreign log before our first entry, and an own unfinished line that could not be removed.
 - **FR-006**: The command MUST remove the song folder only when it made that folder itself and the folder is empty.
-- **FR-007**: The error MUST keep the code and message of the failure, and add which files of the call are left, if any, or that nothing was removed because of another program.
+- **FR-007**: The error MUST keep the code and message of the failure, and add which files of the call are left, if any, or that nothing was removed and why. The reason MUST be the true one: another program added to the record, another program is writing it, or this program's own unfinished entry is still there.
 - **FR-008**: A record that is made without a failure MUST have the same files and bytes as before this feature.
 
 ### Key Entities
@@ -89,4 +91,6 @@ The disk fills up after the first files were written. The files of this call are
 
 - The cell's own files in the run folder are only read, as today; the record can always be made again.
 - MG-4757 (header placed only when the name is free, lock around an entry) is in the same branch and comes first.
+- A program that is killed in the middle can't clean up. A half-made record stays, and the same command is refused because the folder holds files. The person can remove that folder when `factory record check` shows no reply in it, or name another folder; the reply itself is still in the run folder.
+- FR-003 has the limit of MG-4757: on a disk that can neither rename exclusively nor make a second name for a file, the name is checked and then taken.
 - No connection, provider or secret is involved.
