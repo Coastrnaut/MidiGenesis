@@ -15,5 +15,6 @@ Marks: NotStarted `not started` - "has not run yet"; WaitingApproval `waiting fo
 Interrupted `interrupted` - "stopped before it finished; it runs again from its saved records";
 Uncertain `uncertain` - "its answer may be lost; it is never sent again without your decision".
 
-Bar status texts: no items `Nothing to resume.`; Not now `Nothing was resumed.`; Resume: the existing
+Bar status texts: no items `Nothing to resume.`; the saved session can't be read (no choice opens)
+`Nothing was resumed: the saved session could not be read: <reason>`; Not now `Nothing was resumed.`; Resume: the existing
 `Resumed from the saved records.` or the existing refusal text.

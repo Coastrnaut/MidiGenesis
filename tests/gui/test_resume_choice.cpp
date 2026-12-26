@@ -4,11 +4,17 @@
 #include "mg_test_main.h"
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QFile>
+#include <QGuiApplication>
+#include <QProcess>
 #include <QPushButton>
+#include <QScreen>
+#include <QSignalSpy>
 #include <QTabWidget>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <map>
 
 #include "../core_standalone/session_mode_fixture.h"
@@ -70,6 +76,15 @@ std::map<std::string, std::pair<TaskState, int>> snapshot(orch::SessionService& 
         out[t.key] = {t.state, runs};
     }
     return out;
+}
+
+// Which pixels of the thumbnail's mark are drawn, whatever their colour (the mark's corner only, not its text).
+std::vector<bool> markInk(TaskState s) {
+    const QImage img = drawThumbnail(ResumeItem{"form@song", "form", s, 1}, QSize(160, 90));
+    std::vector<bool> ink;
+    for (int y = 2; y < 30; ++y)
+        for (int x = 2; x < 30; ++x) ink.push_back(img.pixelColor(x, y).lightness() < 200);
+    return ink;
 }
 
 }  // namespace
@@ -144,6 +159,70 @@ private slots:
         }
     }
 
+    // FR-004: the marks differ by shape, not only by colour or text.
+    void marksDifferWithoutColour() {
+        const std::vector<std::vector<bool>> marks = {markInk(TaskState::Queued), markInk(TaskState::WaitingApproval),
+                                                      markInk(TaskState::Interrupted), markInk(TaskState::Uncertain)};
+        for (std::size_t a = 0; a < marks.size(); ++a) {
+            QVERIFY2(std::count(marks[a].begin(), marks[a].end(), true) > 20, qPrintable(QString("mark %1 draws nothing").arg(a)));
+            for (std::size_t b = a + 1; b < marks.size(); ++b) {
+                int differ = 0;
+                for (std::size_t i = 0; i < marks[a].size(); ++i) differ += marks[a][i] != marks[b][i] ? 1 : 0;
+                QVERIFY2(differ > 40, qPrintable(QString("marks %1 and %2 differ in %3 pixels only").arg(a).arg(b).arg(differ)));
+            }
+        }
+    }
+
+    // FR-005: with no screen source set, the bar reads the screen that holds the centre of its window. The offscreen
+    // platform has one screen, so this slot runs itself again in a child process with two screens of its own.
+    void defaultSourceReadsTheWindowsScreen() {
+        if (!qEnvironmentVariableIsSet("MG_3940_TWO_SCREENS")) {
+            QTemporaryDir dir;
+            QFile f(dir.filePath("screens.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(R"({"screens":[{"name":"small","x":0,"y":0,"width":800,"height":600,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1},)"
+                    R"({"name":"large","x":800,"y":0,"width":2560,"height":1440,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1}]})");
+            f.close();
+            QProcess child;
+            auto env = QProcessEnvironment::systemEnvironment();
+            env.insert("MG_3940_TWO_SCREENS", "1");
+            env.insert("QT_QPA_PLATFORM", "offscreen:configfile=screens.json");  // a relative path: a drive's colon ends the option
+            child.setProcessEnvironment(env);
+            child.setWorkingDirectory(dir.path());
+            child.setProcessChannelMode(QProcess::ForwardedChannels);
+            child.start(QCoreApplication::applicationFilePath(), {"test_resume_choice", "defaultSourceReadsTheWindowsScreen"});
+            QVERIFY2(child.waitForStarted(60000), qPrintable(child.errorString()));
+            QVERIFY(child.waitForFinished(240000));
+            QCOMPARE(child.exitStatus(), QProcess::NormalExit);
+            QCOMPARE(child.exitCode(), 0);
+            return;
+        }
+        QCOMPARE(static_cast<int>(QGuiApplication::screens().size()), 2);
+        QTemporaryDir dir;
+        Project p;
+        QVERIFY(p.open(dir.filePath("song.sqlite3"), true));
+        auto s = mgtest::createModeSession(*p.sessions, SessionMode::Guided, "main");
+        QVERIFY(s.ok());
+        QWidget window;
+        SessionControlsBar bar(*p.controls, &window);
+        bar.setSession(s.value());
+        bar.setResumeItemsSource([](const SessionId&) { return std::vector<ResumeItem>{ResumeItem{"form@song", "form", TaskState::Queued, 0}}; });
+        QString line;
+        bar.setResumeChooser([&](ResumeChoiceDialog& c) {
+            line = c.sizeClassText();
+            return false;
+        });
+        window.setGeometry(100, 100, 400, 300);
+        window.show();
+        QVERIFY(!bar.resume());
+        QCOMPARE(line, QString("Thumbnails sized for a compact screen (available 800 x 600 px)"));
+        // Its left edge is still on the small screen; its centre is on the large one.
+        window.setGeometry(700, 100, 1000, 300);
+        QCoreApplication::processEvents();
+        QVERIFY(!bar.resume());
+        QCOMPARE(line, QString("Thumbnails sized for a wide screen (available 2560 x 1440 px)"));
+    }
+
     // US4 and the bar: no items gives no choice; Not now changes nothing; Resume runs the existing path only.
     void resumeSendsNothingAgain() {
         QTemporaryDir dir;
@@ -164,6 +243,10 @@ private slots:
             QVERIFY(bar.start());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Ready, orch::TaskActor::systemActor()).ok());
             QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Running, orch::TaskActor::systemActor()).ok());
+            // The task's request may have been sent when the studio closed: on reopening it is uncertain.
+            const auto running = p.sessions->load(sid).value();
+            const auto* form = running.task("form@song");
+            QVERIFY(p.sessions->markDispatchIntent(form->record.id, form->transitionCount()).ok());
             bar.refresh();
             QVERIFY(bar.saveAndClose());
         }
@@ -186,6 +269,7 @@ private slots:
         bar.setResumeItemsSource([&](const SessionId& s) { return resumableItems(p.sessions->load(s).value()); });
         bar.setAvailableScreenSource([] { return std::optional<QSize>(QSize(1366, 768)); });
         const auto before = snapshot(*p.sessions, sid);
+        QVERIFY(before.at("form@song") == std::make_pair(TaskState::Uncertain, 1));
         const auto transitions = [&] {
             std::size_t n = 0;
             for (const auto& t : p.sessions->load(sid).value().tasks) n += t.history.size();
@@ -210,10 +294,8 @@ private slots:
         QVERIFY(bar.statusText().contains("Resumed from the saved records."));
         QVERIFY(p.controls->admitTask(harmony).ok());
         const auto after = snapshot(*p.sessions, sid);
-        for (const auto& [key, st] : before) {
-            if (st.first == TaskState::Uncertain) QVERIFY(after.at(key).first == TaskState::Uncertain);
-            QCOMPARE(after.at(key).second, st.second);
-        }
+        QVERIFY(after.at("form@song") == std::make_pair(TaskState::Uncertain, 1));  // still uncertain, not started again
+        for (const auto& [key, st] : before) QCOMPARE(after.at(key).second, st.second);
     }
 
     // FR-009 and SC-005: Not now is the default, both buttons take focus; 50 tasks open in under 200 ms.
@@ -229,6 +311,13 @@ private slots:
         QVERIFY(d.notNowButton()->isDefault() && !d.resumeButton()->isDefault());
         QVERIFY(d.notNowButton()->focusPolicy() & Qt::TabFocus);
         QVERIFY(d.resumeButton()->focusPolicy() & Qt::TabFocus);
+        // US1 scenario 4: Enter on the open choice is Not now.
+        QSignalSpy rejected(&d, &QDialog::rejected), accepted(&d, &QDialog::accepted);
+        d.show();
+        QTest::keyClick(&d, Qt::Key_Return);
+        QCOMPARE(static_cast<int>(rejected.count()), 1);
+        QCOMPARE(static_cast<int>(accepted.count()), 0);
+        QVERIFY(!d.isVisible());
     }
     // The person's way (studio window, offscreen): the Create page's Run controls tab of the window, a started and paused
     // session, the Resume button. The choice opens from the window's own source (studio_shell.cpp) with one thumbnail per
@@ -289,6 +378,22 @@ private slots:
         QCOMPARE(shown, expected);
         QCOMPARE(bar->statusText(), QString("Nothing was resumed."));
         QVERIFY(snapshot(sessions, sid.value()) == before);
+
+        // The saved session can't be read any more: the bar says that, not "Nothing to resume.", and shows no choice.
+        shown = -1;
+        {
+            auto rows = svc.store().read().take()->tasks(sid.value()).take();
+            auto tx = svc.store().write().take();
+            auto row = rows.front();
+            row.scope = "{}";
+            QVERIFY(tx->updateTask(row).ok());
+            QVERIFY(tx->commit().ok());
+        }
+        QVERIFY(!sessions.load(sid.value()).ok());
+        QVERIFY(button("sessionResume")->isEnabled());
+        button("sessionResume")->click();
+        QCOMPARE(shown, -1);
+        QCOMPARE(bar->statusText(), QString("Nothing was resumed: the saved session could not be read: task scope is unreadable"));
     }
 };
 

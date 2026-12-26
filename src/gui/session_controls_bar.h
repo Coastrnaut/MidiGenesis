@@ -58,7 +58,8 @@ public:
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).
-    using ResumeItemsSource = std::function<std::vector<ResumeItem>(const mg::ws::SessionId& session)>;
+    // A source that can't read the saved session gives its error: the bar says so and nothing resumes.
+    using ResumeItemsSource = std::function<mg::Result<std::vector<ResumeItem>>(const mg::ws::SessionId& session)>;
     using AvailableScreenSource = std::function<std::optional<QSize>()>;
     using ResumeChooser = std::function<bool(ResumeChoiceDialog& choice)>;
     void setResumeItemsSource(ResumeItemsSource s) { items_ = std::move(s); }

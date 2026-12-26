@@ -56,3 +56,9 @@ MVP is US1 (the choice with thumbnails). US2 and US3 complete the ledger's AC-1/
 ## Phase 8: Convergence
 
 - [X] T018 Prove the window's own Resume source on the person's way: slot `studioWindowResumeShowsTheChoice` in tests/gui/test_resume_choice.cpp (studio window offscreen, Run controls tab, Start, Pause, the Resume button: one thumbnail per resumable task of the saved session, Not now changes nothing); planted C:/GIT/MidiGenesis-tmp/spec-handover/planted-3940-window-no-source.patch must turn it red, per FR-001, FR-003, FR-008 (partial: the studio_shell.cpp source was asserted only by hasResumeItemsSource) (run 2026-12-24, slot-2b at e184ec5595: passes, C:/GIT/MidiGenesis-tmp/group-logs/g3/test-green-1.log; with planted-3940-window-no-source studioWindowResumeShowsTheChoice fails, and so does test_group3_studio_journey, spec-handover/3940-plants-run-2026-12-24/test-plantA.log)
+
+## Phase 9: Outside converge (2026-12-25, research)
+
+- [ ] T019 The window's items source reports a failed `sessions.load` as its own status line, never "Nothing to resume." (src/gui/studio_shell.cpp, src/gui/session_controls_bar.cpp; FR-001); the end of slot studioWindowResumeShowsTheChoice damages the stored session and presses Resume (written 2026-12-25; not built)
+- [ ] T020 [US4] Slot resumeSendsNothingAgain books the running task's request as possibly sent, so the reopened session holds an uncertain task; it is checked before and after Resume (FR-007) (written 2026-12-25; not built)
+- [ ] T021 Slots marksDifferWithoutColour (FR-004), defaultSourceReadsTheWindowsScreen (FR-005, two offscreen screens in a child process) and Enter on the open choice in keyboardAndOpenTime (US1 scenario 4) (written 2026-12-25; not built)

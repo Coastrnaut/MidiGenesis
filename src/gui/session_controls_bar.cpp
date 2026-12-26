@@ -387,7 +387,12 @@ bool SessionControlsBar::resume() {
     if (!session_) return false;
     // MG-3940: the resume choice. Not now changes nothing (no controls call); Resume runs the existing path only.
     if (items_) {
-        std::vector<ResumeItem> items = items_(*session_);
+        auto read = items_(*session_);
+        if (!read.ok()) {
+            setStatus(tr("Nothing was resumed: the saved session could not be read: %1").arg(QString::fromStdString(read.error().message)));
+            return false;
+        }
+        std::vector<ResumeItem> items = std::move(read).take();
         if (items.empty()) {
             setStatus(tr("Nothing to resume."));
             return false;

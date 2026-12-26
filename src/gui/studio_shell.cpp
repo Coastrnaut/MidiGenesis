@@ -1533,9 +1533,10 @@ void StudioShell::consolidateDocks() {
                         b->setRun(composerService, [here, same] { return *here && same(); });
                         b->openedAgain();  // the tab is built once per opened song
                         // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
-                        b->setResumeItemsSource([&s](const ws::SessionId& sid) {
+                        b->setResumeItemsSource([&s](const ws::SessionId& sid) -> Result<std::vector<ResumeItem>> {
                             auto view = s.sessions.load(sid);
-                            return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
+                            if (!view.ok()) return view.error();
+                            return resumableItems(view.value());
                         });
                         // MG-4387: the record of a pause holds what is stored, so what was typed last is stored first.
                         b->setTypedTextKeeper([this]() -> QString {
