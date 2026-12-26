@@ -28,6 +28,7 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;

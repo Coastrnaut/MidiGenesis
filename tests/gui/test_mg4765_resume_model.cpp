@@ -562,17 +562,12 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
         QVERIFY2(service(s)->statusText().startsWith("Not resumed: ") && service(s)->statusText().endsWith("The run is kept. Nothing was sent by this Resume."),
                  qPrintable(service(s)->statusText()));
     }
-    service(s)->setAskAgainPrompter({});  // a window that cannot ask
-    QVERIFY(!service(s)->resumeRun());
-    notResumed(s, before, 2);
-    if (QTest::currentTestFailed()) return;
-    int asked = 0;
-    service(s)->setAskAgainPrompter([&asked](const QStringList& roles, bool mayCharge) { return ++asked == 1 && roles.size() == 1 && mayCharge; });
+    Presser answer(QStringLiteral("Ask again (may charge again)"));
     interruptAt(s, 1);
     pressResume(s);
     interrupted(s, 3);
     if (QTest::currentTestFailed()) return;
-    QCOMPARE(asked, 1);  // not a second time while the run goes on
+    QCOMPARE(answer.asked.size(), 1);  // not a second time while the run goes on
     const auto now = song.loops();
     QVERIFY(std::any_of(now.begin(), now.end(), [](const std::string& l) { return l.ends_with("-g2"); }));
 }
@@ -594,6 +589,11 @@ void TestMg4765ResumeModel::otherAbilitiesAsk() {
     QCOMPARE(answer.asked.size(), 2);
     QVERIFY2(answer.asked.back().contains("would be asked again: ") && answer.asked.back().contains("The model that is chosen now does not charge."),
              qPrintable(answer.asked.back()));
+    notResumed(s, before, 2);
+    if (QTest::currentTestFailed()) return;
+    service(s)->setAskAgainPrompter({});  // a window that cannot ask
+    pressResume(s);
+    QCOMPARE(answer.asked.size(), 3);  // the model only
     notResumed(s, before, 2);
 }
 
