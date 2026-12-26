@@ -91,8 +91,7 @@ instruction model editing a persistent ABC score was admissible to an operation 
 partly through format failures (Fernandes et al. 2026). One pipeline compiles the brief to a structured specification,
 plans, assigns pitch content symbolically and verifies. On 40 twelve-tone briefs with four paired models, it raised
 schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against raw one-shot LLM writing (7.9% to
-35.4% on the stricter blueprint check). It makes many more calls, about 157x the tokens, and its components are not
-isolated (C. Dai et al. 2026).
+35.4% on the stricter blueprint check). It makes many more calls, about 157x the tokens, and its ablations do not show which part causes the gain (C. Dai et al. 2026).
 
 **Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs. A bounded,
 deterministic subset is executed by the pinned official runtime and checked against typed contracts, with
@@ -295,8 +294,7 @@ interpretation of the LLM's text from a generative engine that adds notes. The t
 generative step is seeded and whether a replay test is reported. For notation and pattern code the conversion is
 deterministic by construction ("n/a").
 
-**Table T1.** Closest-work comparison, full version. Table 1 of the old manuscript (Section 1.8) (Section 1.8 (old manuscript Section 2)) is the condensed
-version. The rows come from our novelty matrix, which gives the evidence locations.
+**Table T1.** Closest-work comparison, full version. Table 1 of the old manuscript (Section 1.8) is the condensed version. The rows come from our novelty matrix, which gives the evidence locations.
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Roles | Tool use | Edit transactions / locks | Evaluation | Local model |
 |---|---|---|---|---|---|---|---|---|
@@ -950,7 +948,7 @@ layer was merged after the pin rather than fixed.
 | 6: ranking order | Score-first order inside a front, crowding only for ties (Section 2.9 (old manuscript Section 3.7)) | 6bb94756 (merged 872a6615): the order and the product caps are documented and exposed as `kRankingOrder`; no behaviour change | None |
 | 12: revision loop | Seeded regeneration against the piece's own median; the multi-round loop runs only in tests (Section 6.9) | 184cb886 (merged 872a6615): documentation states this; no behaviour change. The product entry point came later (c6c4fc05, last part of this table) | None |
 | 5: genre tempo ranges | Soft in generation; the genre specialist checked tempo with a 0.01 BPM tolerance; the AI layer warned beyond ±10% (Section 2.9 (old manuscript Section 3.3)) | 4f7b94c6 (merged 872a6615): soft everywhere through a shared penalty; the tempo clamp stays an approval-gated proposal | None |
-| 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Section 9.1.1) | b95cdac8: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; later measured on 26 of our own plans on another build: 22 read as stated (`research-review-audit/rp501-reader-errors.md`), and on 419 later funk songs: 215 read as asked (`research-review-audit/rp452-key-accuracy.md`) | None: X2 scored the declared key |
+| 11 (in part), 22: key estimate | `estimateKey` weighted the chord map's final root by 1.25, and section estimates used the song's final chord (Section 9.1.1) | b95cdac8: a notes-only option (`KeyEvidence::NotesOnly`), used for section estimates and shown by `promptAdherence`, which still scores the declared key; the default keeps the weight; later measured on 26 of our own plans (build a9fe87a1e0, not gated): 22 read as stated (`research-review-audit/rp501-reader-errors.md`), and on 419 later funk songs (build 1996e5c352, not gated): 215 read as asked (`research-review-audit/rp452-key-accuracy.md`) | None: X2 scored the declared key |
 | (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (Section 6.12 (old manuscript Section 5.11)) | 08892d1e: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
 | 1 (not a fix): album layer | No album, setlist or collection layer (Section 2.9 (old manuscript Section 3.9)) | MG-629/630, passed at the batch gate on main ef73eb90: `midigenesis_ws album`; at that gate, palette and harmonic signature stored but never checked; one fixed arc template. The later evidence build 3190b5597 also checks the palette, offers selectable order profiles and has a near-duplicate screen (`evidence/literature/C18.json`) | None: RQ18 not run; the layer is not evaluated (RC1 E31 not estimable, E32 not run). A later build (37b6567bed, not gated; exploratory check) also writes a record of what the album plans and what its songs hold. Of 12 planted cases 10 came out as planted; a wrong tempo and a wrong key were missed, because adding a song replaces the planned value (RP-220). The near-duplicate screen flagged 45 of 276 unrelated pairs, 37 of them without a shared passage, and found 17 of 20 copied 8-bar passages (`research-review-audit/rp581-rp642-rp539-album-errors.md`). |
 | 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only by tests, would retry HTTP 500, 502, 503 and 408 up to twice; Claude connect picked the newest Opus, with no requested-versus-served check; capability checks used declared capabilities (Section 2.9 (old manuscript Section 3.4), Section 2.4) | dde52f17: an uncertain outcome (500, 502, 503, 408, timeouts) is sent once and then held for the person; only rate limits and an unresolved host name before sending (proven unsent) are resent automatically by this policy (Generate > Compose with a local model still asked twice until MG-2570); an optional pinned Claude model is used as is, and connect fails with `connect.pinned_unavailable` instead of falling back; the audit writes `requested_model` when the served id differs; capabilities are labelled declared, not probed | None: no experiment used a provider; X8 replayed recorded answers |
@@ -1701,8 +1699,8 @@ failures follow by elimination (rev04 section 3a). The local provider has 9 reco
 `mgl.parse.unexpected_token` 3 (taxonomy:91-131), and `mgl.sem.unknown_engine` 1, `mgl.sem.unknown_param` 1 and
 `mgl.arr.unknown_instrument` 1 (taxonomy:49-66, 177-215). The two Claude failures are both in Claude direct
 (x8:12-13 shows none in Claude tools). Their codes are `mgl.compile.engine_failed` 1 (taxonomy:68-87) and
-`mgl.patch.overlap` 1 (taxonomy:135-152). All 9 coded failures came at a repair turn, none on the first turn, and none
-had a next turn: each code has an empty `first` field and a `repair` count (taxonomy:72-215). The derivation assumes
+`mgl.patch.overlap` 1 (taxonomy:135-152). All 9 coded failures came at a repair turn, none on the first turn: each code has an empty `first` field and a
+`repair` count (taxonomy:49-215). That none had a next turn holds by construction for these records and shows nothing. The derivation assumes
 one record per code attempt; the totals agree at 13 attempts and 13 records with a diagnostic (taxonomy:381-396). The
 committed codes name an engine, a parameter and an instrument, not a theme. Why the 37 failed, and that the 4 syntax
 failures followed truncated earlier turns, rests only on the lost error strings.
@@ -1916,8 +1914,7 @@ the main branch of the day (inventory and re-reads at commits f008bc68 to b7fdcf
 the literature review rounds and from its own code checks. Each item names the statement, the code locations and the
 fix. The numbered item list is kept in `docs/lab/round6/paper-code-mismatches.md`.
 
-**Result.** The audit found 23 items. Three extend earlier ones, so there are 20 distinct issues. Two further items, 24
-and 25, were added on 2026-12-04 UTC from the X8 analysis (Section 4). The 23 items fall into four groups:
+**Result.** The audit found 23 items. Three extend earlier ones, so there are 20 distinct issues. Two further items, 24 and 25, were added on 2026-12-04 UTC from the X8 analysis, and items 26 to 28 on 2026-12-05 UTC (Section 4). The 23 items fall into four groups:
 - 10 paper statements that the code contradicted (for example, the absence of an album layer; resend only after rate
   limits; pinned model versions; section locks that also protect notes; redaction of every provider-bound text; an
   enumerable list of export differences);
@@ -2425,7 +2422,7 @@ hash column gives the first 16 digits.
 | E60 | by construction | result | 40 of 40 stale edits refused; 40 of 40 controls accepted | 120 cases | - | - | E60-r2 | `b06b736adadfe913` |
 | E63 | contrast | not run | `holdout_sealed`; enters Holm with p = 1 | 0 | - | 52, 54, 66 | - | - |
 | E64 | check | result | 39 metrics moved under the null control; 29 metrics, 3 of them among the 39, also changed through format loss | 24 songs, 240 cells | - | - | E64-r2 | `3d1f30a512d06352` |
-| E65 | check | result | 0 silent fallbacks, a count that could not differ from 0 (the program sets its notice by the same comparison); used = asked in 1,368 of 1,368 cells; adherence passed in 87 of 1,368 cells, in five of 57 presets (in 1,268 the genre plan's sections stayed, with a warning) | 1,344 cells | - | - | E65-r2 | `f189a448b9bf3513` |
+| E65 | check | result | 0 silent fallbacks, a count that could not differ from 0 (the program sets its notice by the same comparison); used = asked in 1,368 of 1,368 cells; adherence passed in 87 of 1,368 cells, in five of 57 presets (in 1,268 the genre plan's sections stayed, with a warning) | 1,344 cells (56 presets x 24 briefs; 1,368 with the default preset) | - | - | E65-r2 | `f189a448b9bf3513` |
 
 *E41, relations that failed.* Under velocity scaling: `rhythm.accent_alignment`, `rhythm.metric_accent_alignment`,
 `expression.dynamic_arc_fit`, `groove.accent_agreement`, `expressive.velocity_contour_correlation` and
