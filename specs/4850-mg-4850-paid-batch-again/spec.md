@@ -16,6 +16,17 @@ its batch is lost when the window goes: after Close, after Stop, when a song has
 24 hours. The messages name commands that the window doesn't have. Close and Esc hide a running batch, which goes on sending, and nothing
 shows it again. MG-4852 made Stop and Pause certain; this feature is about going on.
 
+## Clarifications
+
+### Session 2026-12-25 (defaults of the builder; reversible)
+
+- Q: Does approving again also go on with the batch? → A: No. It records only; the person then presses Resume or Release (FR-006).
+- Q: Does Resume end a Stop, and also a mark that another program set? → A: Yes, both, as the Run page does; a mark that stays is named (FR-005).
+- Q: What does Close do with a batch that isn't running and isn't done? → A: The window hides; "Show the batch" stays, and the list opens it
+  after a restart (FR-008).
+- Q: What happens when a new batch is asked for while an unfinished one is hidden? → A: The new one takes its place as today; the earlier
+  one stays in the list (FR-002). While one runs, a new one is refused as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Go on with an earlier batch (Priority: P1)
