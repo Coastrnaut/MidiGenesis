@@ -25,7 +25,7 @@ Lead, 2026-12-26: every stop that forbids a new paid start gets the second look 
 Autonomous run: each answer is the writer's careful default, not an answer of the owner. "Lead" marks a decision of the engineering lead.
 
 - Q: Which stops get the second look? → A: Every one that forbids a new paid start (lead): what another job's reply brings, the person's STOP and PAUSE files, the
-  Offline choice, a run folder taken over, and the wait for a quiet machine. The list is in "Stops" below.
+  Offline choice, a consent that no longer covers the song, a run folder taken over, and the wait for a quiet machine. The list is in "Stops" below.
 - Q: May a song end that was already booked when the stop came? → A: Yes (lead). It is never cut; its reply is stored as today.
 - Q: Another job's reply has come, but its song is not closed yet (its usage is still being read, its record is not written). May a new song start? → A: No. The
   start waits until that song is closed, because only then is it known whether the run goes on. Today it starts.
@@ -114,6 +114,7 @@ The stops that forbid a new paid start, with the code that each has today:
 | closing another job's song | its record could not be rewritten; its usage could not be settled; the same unknown error twice; another model answered | `factory.io`, `factory.usage_unsettled`, `factory.repeated_error`, the model-changed code |
 | the person | STOP file, PAUSE file | `factory.stop_file`, `factory.pause_file` |
 | the person | Offline or "Local only" chosen | the hold's own code |
+| the person | the consent withdrawn, changed or too old; another login approved | `consent.stale`, `factory.config_dir_changed` |
 | another runner | the run folder was taken over | `factory.runner_superseded` |
 | the machine | QUIET file or a running gate | no stop: the start waits, as today |
 
@@ -138,20 +139,20 @@ The stops that forbid a new paid start, with the code that each has today:
 - **FR-003**: After such a wait the job MUST begin again with its first look, and the usage MUST be read again by the rules of today.
 - **FR-004**: A song that was already booked when the stop came MUST NOT be cut. Its reply is stored as today.
 - **FR-005**: Codes, texts, exit codes, event kinds, record fields and the rule which stop outranks which MUST stay as they are.
-- **FR-009**: FR-001, FR-002 and FR-004 MUST hold on every route, also on one that reads no usage.
 - **FR-006**: The wait MUST end by itself on every path: the other song is closed, fails or is refused, or its record cannot be written. No job waits for itself.
 - **FR-007**: A batch without a stop MUST send every song exactly once, with any number of jobs, also with the wait for a reset.
 - **FR-008**: Nothing is sent twice: a song that was kept from starting MUST have no attempt, so the next run can send it.
+- **FR-009**: FR-001, FR-002 and FR-004 MUST hold on every route, also on one that reads no usage.
 
 ### Tests and planted faults
 
 | Req | Test (where it runs) | Planted fault |
 |-----|------|------|
-| FR-001 (person, machine) | `core.factory_run` (extended): STOP, PAUSE, Offline, taken over, QUIET set during the reading; `cli.factory_stop_during_usage` (new) | A: the second look is missing |
+| FR-001 (person, machine) | `core.factory_run` (extended): STOP, PAUSE, Offline, consent removed, taken over, QUIET set during the reading; `cli.factory_stop_during_usage` (new) | A: the second look is missing |
 | FR-001 | the same | B: the second look comes before the reading |
 | FR-001, FR-002 (each kind of reply) | `core.factory_run` (extended): one run per kind; the reading before song 2 is held until song 1's reply has come | A, B; C: one kind (credit) is left out |
 | FR-002 (closing) | `core.factory_run` (extended): song 2 ends while the usage after song 1 is read; song 1 refused for the weekly limit | D: a start does not wait for a song that is being closed |
-| FR-003, FR-006, FR-007 | `core.factory_run` (extended): the same barrier with a good reply, two and three jobs: 4 sends, one each | E: the wait never ends when a record cannot be written |
+| FR-003, FR-006, FR-007 | `core.factory_run` (extended): the same barrier with a good reply, two and three jobs: 4 sends, one each | E: the waiting job is not told that the song is closed |
 | FR-004 | `core.factory_run` (extended): song 2 already booked when song 1 is refused: song 2 is stored as replied | the existing MG-4562 case |
 | FR-005 | existing `core.factory_run`, `cli.factory_auto_usage` and `cli.factory_unsaved_two_jobs` cases stay unchanged | a changed code or text |
 | FR-009 | `core.factory_run` (extended): the mock route with two jobs; song 1's record cannot be rewritten; no song starts while it is being closed | D |

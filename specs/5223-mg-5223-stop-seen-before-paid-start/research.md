@@ -19,6 +19,7 @@ No open question was left by the spec. The choices, from reading the code at b52
 - **Decision**: the whole look, before and after the reading.
 - **Rationale**: STOP, PAUSE, Offline and a takeover can come during the reading too. MG-3910's wait for the reset already looks at STOP and PAUSE again after its
   reading, so this is the rule used there.
+- **Consent**: checked today only before the reading, so it moves into the look.
 - **Cost**: a few file checks; with a USD cap also the records of the run folder once more.
 
 ## What does the wait cost?

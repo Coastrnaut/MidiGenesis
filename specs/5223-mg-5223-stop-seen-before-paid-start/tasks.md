@@ -1,0 +1,54 @@
+# Tasks: MG-5223, a factory job looks at the stop again before a paid song starts
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/start-rule.md](contracts/start-rule.md)
+
+A box is ticked only from a reader's report or a test log, and the line names it. Stand-in programs only. No code before T001 is done.
+
+## Phase 1: Setup
+
+- [ ] T001 An outside reader reads the specs folder before any code; findings go into spec.md and plan.md, and the ticks of checklists/ come from the report
+
+## Phase 2: Foundational
+
+- [ ] T002 Add the test-only field `onStep` to `RunOptions` in include/midigenesis/ai/factory.h and call it with `"reply"` right after the send returned in src/ai/factory/factory_run.cpp; no change of behaviour (contract, last paragraph)
+- [ ] T003 [P] Add `FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N` with its 60 s end to tests/tools/fake_claude_cli.cpp and its header comment
+
+## Phase 3: User Story 1 - no paid song after a reply that ends the run (P1)
+
+**Goal**: FR-001, FR-002, FR-004, FR-009. **Independent test**: `core.factory_run`, one run per kind of reply, song 2 never starts.
+
+- [ ] T004 [US1] Red first: the barrier and one case for each of the 17 codes that another job's reply can bring (table "Stops") in tests/core_standalone/factory_run_check.cpp; each case names its kind in its message; every one red before T007, log kept
+- [ ] T005 [US1] Red first: song 2 ends while the usage after song 1 is read (weekly), in tests/core_standalone/factory_run_check.cpp
+- [ ] T006 [US1] Red first: the route without a reading, song 1's record cannot be rewritten (`failWriteAt`), in tests/core_standalone/factory_run_check.cpp
+- [ ] T007 [US1] Split `gate()` into `look()` and `readUsage()`, look again after the reading, add `closing`, `closed`, `kClosing` and the wait in src/ai/factory/factory_run.cpp (plan, Design 1 to 6); T004 to T006 turn green
+
+## Phase 4: User Story 2 - a person's STOP or PAUSE counts until the song is booked (P1)
+
+**Goal**: FR-001 for the person, the other runner and the machine. **Independent test**: one job, the file is written during the reading, nothing is sent.
+
+- [ ] T008 [US2] Cases STOP, PAUSE, Offline, consent removed, taken over and QUIET, each set by the reading itself, in tests/core_standalone/factory_run_check.cpp; seen red with T007's second look taken out by hand in the work tree only after the owner's yes to planted faults (fault A)
+- [ ] T009 [US2] New `cli.factory_stop_during_usage` in tests/cli/factory/test_factory_stop_during_usage.cpp (PATH block of spec.md with KILL and NOT), registered in tests/cli/CMakeLists.txt beside `cli.factory_unsaved_two_jobs`; needs T003
+
+## Phase 5: User Story 3 - a batch without a stop runs as before (P2)
+
+**Goal**: FR-003, FR-006, FR-007. **Independent test**: 4 songs, 1, 2 and 3 jobs: 4 sends, each song once.
+
+- [ ] T010 [US3] Good reply behind the same barrier with 2 and 3 jobs; one job; a limit whose reset is waited for, in tests/core_standalone/factory_run_check.cpp
+- [ ] T011 [US3] Run `core.factory_run`, `core.factory_reset_wait`, `core.factory_drills`, `cli.factory_auto_usage`, `cli.factory_unsaved_two_jobs` and the other factory tests; expected texts unchanged (FR-005, SC-005)
+
+## Phase 6: Polish
+
+- [ ] T012 [P] Bring the MG-5223 comment in tests/cli/factory/test_factory_unsaved_two_jobs.cpp up to date
+- [ ] T013 Write planted faults A to E as patches (text, `git apply --check` only) in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T014 After the owner's yes: run each fault; the named tests are red, the program is green before and after (SC-004)
+- [ ] T015 Product guards (`agent-ninja-product`), then the generated lists as a separate last commit
+- [ ] T016 Another agent converges on the last commit: converge.md in this folder
+
+## Dependencies
+
+T001 before all. T002 before T004 to T006; those before T007. T007 before T008 to T011. T003 before T009. T013 after T007. T015 after T012. T016 last.
+Parallel: T003 beside T002; T012 beside T010.
+
+## Strategy
+
+US1 alone already ends the known loss; US2 comes with the same change (T007). All join as one part.
