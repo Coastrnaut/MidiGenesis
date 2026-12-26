@@ -31,6 +31,11 @@ version is the same, as before. The record lives on the run's own branch. Whethe
 Two more optional fields: `base_music`, the hash of the song without its locks, and `base_locks`, the names of its locks. If the music is the
 same and the locks differ, the difference is named. A record without them gives the general reason.
 
+## Which song a version belongs to (in memory, per window)
+
+Each version shown gets the number of its song, by content. An edit keeps the number, a loaded song gets a new one. A version that is read
+from the history and was not shown in this session gets a number of its own that is marked as unsure.
+
 ## Tasks that hold answers
 
 A role without a task in the run's session gets the task `answers@<role>` (kind review, whole song, no prerequisites, queued). A run of the

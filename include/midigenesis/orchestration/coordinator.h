@@ -253,6 +253,7 @@ public:
     bool cancelRequested() const { return cancelRequested_.load(); }
 
     SessionStatus status() const { return status_; }
+    bool planWaits() const;  // MG-4749: the person has not decided the plan yet, and it can still be applied
     const std::string& error() const { return error_; }
     const std::vector<SessionFinding>& findings() const { return findings_; }
     const std::vector<SessionProposal>& proposals() const { return proposals_; }

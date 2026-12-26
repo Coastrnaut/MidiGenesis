@@ -257,20 +257,33 @@ bool startMixedRun(Studio& s, std::shared_ptr<CountingMock> m, const ws::Session
     return s.start(std::move(m), sid, true);
 }
 
-// Holds the third request, pauses, lets its answer arrive, and writes the session's id to `ready`.
-void pauseAfterTheThirdAnswer(Studio& s, const QString& ready) {
+// Holds the fourth request, pauses, lets its answer arrive, and writes the session's id to `ready`.
+void pauseAfterTheFourthAnswer(Studio& s, const QString& ready) {
     const auto sid = s.newSession();
-    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(3), *sid) && s.holding());
+    QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(4), *sid) && s.holding());
     SessionControlsBar* bar = s.controls();
     QVERIFY(bar);
     button(bar, "sessionPause")->click();
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
-    QCOMPARE(s.mock->requests.load(), 3);
+    QCOMPARE(s.mock->requests.load(), 4);
     QSaveFile f(ready);
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.write(QByteArray::fromStdString(sid->str()));
     QVERIFY(f.commit());
+}
+
+// Runs until the plan waits for the person; its row, or -1.
+int stagedPlan(Studio& s) {
+    const auto sid = s.newSession();
+    s.allRoles = true;
+    if (!sid || !s.start(std::make_shared<CountingMock>(), sid) || !QTest::qWaitFor([&] { return !s.run()->isRunning(); }, 60000)) return -1;
+    if (s.run()->coordinator()->status() != orch::SessionStatus::AwaitingApproval) return -1;
+    const auto& all = s.run()->coordinator()->proposals();
+    int row = -1;
+    for (std::size_t i = 0; i < all.size(); ++i)
+        if (all[i].status == orch::ProposalStatus::Staged) row = static_cast<int>(i);
+    return row;
 }
 
 }  // namespace
@@ -315,6 +328,11 @@ private slots:
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
     void lastCheckAfterTheTurn();
+    void planWaitsOnAnotherBranch();
+    void rejectThePlanAfterALock();
+    void answerNotRecorded();
+    void versionFromBeforeTheRestart_data();
+    void versionFromBeforeTheRestart();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -617,7 +635,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
         QVERIFY(sid && startMixedRun(s, std::make_shared<CountingMock>(), *sid));
         ENDS(s);
         whole = s.mock->requests.load();
-        QVERIFY(whole > 3 && s.mock->toolTurns.load() > 0 && s.mock->toolTurns.load() < whole);
+        QVERIFY(whole > 4 && s.mock->toolTurns.load() > 0 && s.mock->toolTurns.load() < whole);
     }
     QTemporaryDir d;
     const QString ready = d.filePath("paused.txt");
@@ -637,11 +655,11 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     } else {
         Studio s(d);
         s.paid = paid;
-        pauseAfterTheThirdAnswer(s, ready);
+        pauseAfterTheFourthAnswer(s, ready);
         if (QTest::currentTestFailed()) return;
         button(s.controls(), "sessionSaveClose")->click();
         QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
-        QCOMPARE(s.mock->requests.load(), 3);
+        QCOMPARE(s.mock->requests.load(), 4);
     }
     QFile f(ready);
     QVERIFY(f.open(QIODevice::ReadOnly));
@@ -650,7 +668,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     Studio s(d);
     if (!paid) s.useOneTask(sid.value());
     s.useMixedRoles();
-    QCOMPARE(s.recorded(sid.value()), 3);
+    QCOMPARE(s.recorded(sid.value()), 4);
     QTest::qWait(300);
     QVERIFY(!s.run()->isRunning());
     SessionControlsBar* bar = s.controls();
@@ -664,7 +682,7 @@ void TestRunControlsStopSends::noAnswerIsPaidTwice() {
     s.mock->paid = paid;
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
-    QCOMPARE(3 + s.mock->requests.load(), whole);
+    QCOMPARE(4 + s.mock->requests.load(), whole);
 }
 
 void TestRunControlsStopSends::childPausesThenWaits() {
@@ -672,7 +690,7 @@ void TestRunControlsStopSends::childPausesThenWaits() {
     if (folder.isEmpty()) QSKIP("started only by noAnswerIsPaidTwice");
     Studio s(folder);
     s.paid = qEnvironmentVariableIsSet("MG_4749_CHILD_PAID");
-    pauseAfterTheThirdAnswer(s, QDir(folder).filePath("paused.txt"));
+    pauseAfterTheFourthAnswer(s, QDir(folder).filePath("paused.txt"));
     if (QTest::currentTestFailed()) return;
     QTest::qWait(120000);
     QFAIL("the child studio was not killed");
@@ -900,6 +918,8 @@ void TestRunControlsStopSends::lateAnswerIsKept() {
         QCOMPARE(toJson(s.w->document()->comp()).dump(), shown);
         QVERIFY(!s.run()->resumeInfo().available);
         QVERIFY(s.w->document()->loadSong(first, "Open project").ok());
+        QVERIFY2(s.run()->statusText().startsWith(QStringLiteral("The song of run %1 is open again.").arg(s.run()->resumeInfo().runId)),
+                 qPrintable(s.run()->statusText()));
     } else {
         s.w->document()->undo();
         QVERIFY2(s.run()->statusText().contains(QStringLiteral("is open again.")), qPrintable(s.run()->statusText()));
@@ -944,6 +964,9 @@ void TestRunControlsStopSends::anotherBranch() {
     QVERIFY2(s.run()->statusText().contains(QStringLiteral("are stored with the song and branch they were made for")), qPrintable(s.run()->statusText()));
     QVERIFY(s.run()->resumeInfo().available);
     QCOMPARE(s.run()->resumeInfo().runId, onOther);
+    QVERIFY(doc->switchBranch("main"));
+    QVERIFY(doc->switchBranch("other"));  // the text names the run that Resume would start here
+    QVERIFY2(s.run()->statusText().contains(onOther) && !s.run()->statusText().contains(onMain), qPrintable(s.run()->statusText()));
     s.close();
     s.open();  // the branch shown last, read from the song folder
     s.useOneTask(*sid);
@@ -953,6 +976,7 @@ void TestRunControlsStopSends::anotherBranch() {
     QCOMPARE(s.run()->resumeInfo().runId, onOther);
     QVERIFY(doc->switchBranch("main"));
     QCOMPARE(s.run()->resumeInfo().runId, onMain);
+    QVERIFY2(s.run()->statusText().contains(onMain), qPrintable(s.run()->statusText()));
     QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
     s.mock = std::make_shared<CountingMock>();
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
@@ -991,17 +1015,9 @@ void TestRunControlsStopSends::songAskedAlone() {
 void TestRunControlsStopSends::rejectThePlanInAnotherSong() {
     QTemporaryDir d;
     Studio s(d);
-    const auto sid = s.newSession();
-    s.allRoles = true;
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(), sid));
-    ENDS(s);
-    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::AwaitingApproval);
-    const int before = s.mock->requests.load();
-    const auto& all = s.run()->coordinator()->proposals();
-    int row = -1;
-    for (std::size_t i = 0; i < all.size(); ++i)
-        if (all[i].status == orch::ProposalStatus::Staged) row = static_cast<int>(i);
+    const int row = stagedPlan(s);
     QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
     Composition other = s.w->document()->comp();
     other.tracks[0].notes[0].pitch += 2;
     QVERIFY(s.w->document()->loadSong(other, "Open project").ok());
@@ -1160,6 +1176,97 @@ void TestRunControlsStopSends::lastCheckAfterTheTurn() {
     QCOMPARE(chain->requests.load(), 1);
     QVERIFY(send({}).get().ok);  // the turn is free again
     QCOMPARE(chain->requests.load(), 2);
+}
+
+// Approve is refused while another branch is shown, and the plan goes on waiting.
+void TestRunControlsStopSends::planWaitsOnAnotherBranch() {
+    QTemporaryDir d;
+    Studio s(d);
+    const int row = stagedPlan(s);
+    QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
+    QVERIFY(s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    QVERIFY(s.w->document()->switchBranch("other"));
+    QVERIFY(!s.run()->approveRow(row));
+    QTest::qWait(500);
+    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    QCOMPARE(s.mock->requests.load(), before);
+    QVERIFY(s.w->document()->switchBranch("main"));
+    QVERIFY2(s.run()->approveRow(row), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > before);
+}
+
+// A lock changes no music, so the run goes on, and its answers are stored with the version it was made from.
+void TestRunControlsStopSends::rejectThePlanAfterALock() {
+    QTemporaryDir d;
+    Studio s(d);
+    const int row = stagedPlan(s);
+    QVERIFY(row >= 0);
+    const int before = s.mock->requests.load();
+    QVERIFY(s.w->document()->apply("lock", [](Composition& c) { c.tracks[0].locked = true; return okStatus(); }));
+    QVERIFY2(s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY2(s.run()->coordinator()->status() == orch::SessionStatus::Completed || s.run()->coordinator()->status() == orch::SessionStatus::BudgetExhausted,
+             qPrintable(s.run()->statusText()));
+    QVERIFY(s.mock->requests.load() > before + 1);
+}
+
+// The song takes no record of the first answer: it stays in the window, and nothing more is sent.
+void TestRunControlsStopSends::answerNotRecorded() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    {
+        OtherProgram other(s.song);
+        QVERIFY(other.run(QStringLiteral("CREATE TRIGGER mg4749 BEFORE INSERT ON events WHEN NEW.kind = 'toolloop.turn_answered' "
+                                         "BEGIN SELECT RAISE(ABORT, 'full'); END")));
+    }
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")),
+             qPrintable(s.run()->statusText()));
+}
+
+void TestRunControlsStopSends::versionFromBeforeTheRestart_data() {
+    QTest::addColumn<bool>("restore");
+    QTest::newRow("Undo") << false;
+    QTest::newRow("Restore version") << true;
+}
+
+// Two songs in one folder. After a restart the studio can't tell whether the older version is another song, so the run waits.
+void TestRunControlsStopSends::versionFromBeforeTheRestart() {
+    QFETCH(bool, restore);
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(s.newSession());
+    const Composition first = s.w->document()->comp();
+    Composition second = first;
+    second.title = "Another song";
+    second.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    s.close();
+    s.open();
+    auto* doc = s.w->document();
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    if (restore) QVERIFY(doc->restoreVersion(doc->historyEntries(0).at(1).revision));
+    else doc->undo();
+    QCOMPARE(QString::fromStdString(doc->comp().title), QString::fromStdString(first.title));
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(!s.run()->requestInFlight(), 30000);
+    QTest::qWait(1500);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY(s.run()->isPaused());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("The version shown now may be of another song.")), qPrintable(s.run()->statusText()));
+    QVERIFY(!s.run()->resumePaused());
+    if (restore) doc->undo();
+    else doc->redo();
+    QVERIFY2(s.run()->resumePaused(), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 1);
 }
 
 // The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.

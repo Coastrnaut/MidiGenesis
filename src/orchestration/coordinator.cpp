@@ -935,6 +935,13 @@ SessionStatus Coordinator::finishCancelled() {
     return finish(SessionStatus::Cancelled);
 }
 
+bool Coordinator::planWaits() const {
+    if (status_ != SessionStatus::AwaitingApproval) return false;
+    for (const auto& p : state_.pending())
+        if (p.id == planPending_) return p.status == PendingStatus::Pending && p.baseSequence == state_.current()->sequence;
+    return false;
+}
+
 SessionStatus Coordinator::run() {
     if (status_ == SessionStatus::Completed || status_ == SessionStatus::BudgetExhausted || status_ == SessionStatus::Cancelled ||
         status_ == SessionStatus::Failed)
@@ -942,11 +949,11 @@ SessionStatus Coordinator::run() {
     if (!error_.empty()) return finish(SessionStatus::Failed);
     // MG-221: cancellation also ends a session that awaits the plan decision (the staged plan stays decidable)
     if (status_ == SessionStatus::AwaitingApproval && cancelled(kCoordinatorRole, SessionStage::Plan)) return finish(SessionStatus::Cancelled);
+    if (planWaits()) return status_;
     if (status_ == SessionStatus::AwaitingApproval) {
         std::optional<PendingInfo> info;
         for (const auto& p : state_.pending())
             if (p.id == planPending_) info = p;
-        if (info && info->status == PendingStatus::Pending && info->baseSequence == state_.current()->sequence) return status_;
         for (auto& p : proposals_)
             if (p.pendingId == planPending_) {
                 p.status = !info ? ProposalStatus::Withdrawn
