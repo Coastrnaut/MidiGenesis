@@ -12,6 +12,15 @@
 
 Compose runs while the person goes on working. When it ends, its song replaces whatever is open at that moment. If the person has opened another song folder, another project or a new song, or has switched the branch, the composed song becomes a new version of the wrong song. An open project is replaced without the question about unsaved changes that every other way asks. The status line says only "Compose done".
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Does an edit of the same song count as a difference? → A: Yes, it is another version (lead, 12-25).
+- Q: Are the four compared again when the person presses "Use the composed song"? → A: No; the person decides, with the open song in view (reversible default).
+- Q: How does the classic layout offer a kept song? → A: Generate > "Use the composed song", present in both layouts and on only while a song is kept (reversible default).
+- Q: Is a project that was only saved under a name another song? → A: No; the music and its version are the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song that is open stays as it is (Priority: P1)
