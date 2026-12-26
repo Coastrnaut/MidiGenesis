@@ -25,9 +25,11 @@ function(find_uses folder out)
             string(REPLACE ";" "" line "${line}")
             string(STRIP "${line}" line)
             # keys_cli_check.cpp shows that the setting beside a test record changes nothing; test_r7_credential_store.cpp
-            # looks only at the type of the default store and asks it nothing.
+            # looks only at the type of the default store and asks it nothing; test_mg4741_credential_guard.cpp puts a stand-in
+            # where the computer's store would be.
             if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND line MATCHES "^setEnv\\(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\"") AND
-               NOT (source STREQUAL "r7/linux_qt/test_r7_credential_store.cpp" AND line STREQUAL "auto store = makePlatformCredentialStore()"))
+               NOT (source STREQUAL "r7/linux_qt/test_r7_credential_store.cpp" AND line STREQUAL "auto store = makePlatformCredentialStore()") AND
+               NOT (source STREQUAL "qt/test_mg4741_credential_guard.cpp" AND line MATCHES "makePlatformCredentialStore\\(\\)"))
                 list(APPEND uses "${source}: ${line}")
             endif()
         endforeach()

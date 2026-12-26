@@ -157,7 +157,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   otherwise by the next run before it starts. Only entries of runs that have ended are removed.
 - **FR-010**: A check MUST fail when any other test source names a Windows credential call, creates the Windows store or the computer's
   default store without a stand-in, or names the setting of FR-007. The paid-run tool may create the real store in one place, for paid runs only;
-  one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks it nothing.
+  one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks it nothing;
+  the test of FR-015 (`test_mg4741_credential_guard`) may create it over a stand-in.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
 - **FR-013**: While a test store is in use, every key command MUST say so in a warning, with the name of the setting to remove, so that a
   made-up key can't pass for a real one.
