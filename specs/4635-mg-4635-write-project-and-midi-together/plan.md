@@ -42,7 +42,9 @@ merges MG-4870's branch (or main once it has joined) before T001.
 4. tests/cli/mgl_pair_together.cmake:118 expected list gains song.mgl.bak, with a comment naming MG-4635 FR-002.
 5. Coordination: MG-4818 (feat/mg-4818-song-data-kept) changes saveWithPlan in cmdPatch and cmdFill and adds a note in
    cmdCompile that checks whether --project is --base before the first write; that note stays before the first write.
-   Whoever joins second resolves.
+   Whoever joins second resolves. MG-4144 (on feat/mg-4868-4870-files-true, 5e45c95d3e) moved the commands into the
+   table `cliCommands()` and the mgl usage into `writeMglUsage` (src/cli/command_usage.h); this feature adds no command and
+   no option, so neither changes. MG-5008 will give each mgl verb its own option set; whoever joins second resolves.
 
 ## Testing
 
