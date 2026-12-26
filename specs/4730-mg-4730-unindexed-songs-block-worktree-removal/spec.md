@@ -66,8 +66,8 @@ Answers 1 to 5 are the lead's rulings on the judge's six blocking points; the re
   else that is neither a file, a folder nor a symbolic link, stops the removal, because Git doesn't take it away; a symbolic link goes as a link. When unsure, refuse.
 - Q: Must the backup hold the file at the same place? → A: yes, the same path below the worktree, with the same SHA-256, as for indexed songs.
 - Q: Why also `.midi` and `.mgproj`? → A: the program reads and writes both as songs (src/cli/ws_cli.cpp). A song workspace (a folder with a database) isn't recognised by its
-- Q: Why also `.mgarchive`? → A: `midigenesis_ws export` writes the whole song into that one file, so losing it can lose the song (outside reader, 2026-12-26).
   ending and stays outside; see Assumptions.
+- Q: Why also `.mgarchive`? → A: `midigenesis_ws export` writes the whole song into that one file, so losing it can lose the song (outside reader, 2026-12-26).
 - Q: What about an index that is in Git? → A: Git keeps it, so its list isn't asked for in the backup. The songs beside it are checked like all others.
 - Q: What do the evidence tools do without a backup folder? → A: every song that isn't in Git is refused. They keep the worktree and name the files.
 
