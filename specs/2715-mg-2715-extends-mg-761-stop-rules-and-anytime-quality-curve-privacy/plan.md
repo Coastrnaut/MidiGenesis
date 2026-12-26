@@ -12,6 +12,16 @@ revisions evaluated in the run; add the fresh-samples phase to `AutonomyLoop::ru
 autonomy_loop.cpp, around the repair loop at ~475); extend `AnytimeRecord` with `phase` and `seed`; parse the new keys in
 the mock-script stop object (autonomy_loop.cpp:924).
 
+Amendment 2026-12-26 (spec Session 2026-12-26, research R1 and R4 amended): when any new option is on, `AutonomyLoop::run`
+keeps a run-best candidate over every evaluated song the run may keep (iteration 0, repair candidates that passed the
+recheck and the recurrence guard, including margin-refused ones, fresh samples); the fresh phase starts from it and it is
+staged as the final revision with a `select` step when it is not the draft head, also when no fresh phase ran. Fresh
+sample k uses seed run seed + last + k. Tests: ac02 gains a margin case (a repair candidate refused only for the margin
+is the run's best and is kept) and the seed case expects the fresh seeds after the repair seeds; plants R-g and R-h live
+outside the repo in C:/GIT/MidiGenesis-tmp/w-2715/. Expected test changes (no golden song changes): ac02's seed
+expectation {2, 3, 4} becomes {5, 6, 7} (run seed 1, revision_cap 3); tests/cli/group4/auto_fresh_end_to_end.cmake is
+checked for seed values.
+
 ## Technical Context
 
 **Language/Version**: C++20. **Primary Dependencies**: mg_core orchestration (autonomy loop, stop policy, greedy
