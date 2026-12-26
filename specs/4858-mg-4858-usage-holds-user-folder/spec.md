@@ -17,6 +17,16 @@ file, a missing file counts as "no hold", and paid sends go on. Two programs wit
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Autonomous run: each answer is the writer's careful default, not an answer of the owner.
+
+- Q: Does a record that exists but can't be read allow a new reading, as a missing one does? → A: No. It keeps refusing readings and sends, as MG-4198 decided: a stop that only a person may clear can be in it. The message names the file.
+- Q: Are figures in the earlier version's place used? → A: Only a refused limit, which holds. An allowed figure is left out, so the usage is read anew once after the update.
+- Q: Is the old record removed after it was taken over? → A: No, it stays as it is, because an earlier version of the program may still use it.
+- Q: What if an earlier version writes a new hold after that? → A: The changed old record is taken over again; the stricter counts.
+- Q: Do typed figures end the need for a reading after the record was lost? → A: No. They can't show whether the login is on extra usage.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A hold outlives the temporary folder (Priority: P1)
