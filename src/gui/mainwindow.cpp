@@ -1798,7 +1798,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             statusBar()->showMessage(tr("Compose %1").arg(state));
             return;
         }
-        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883: its own words name the lock or the private mark, and the way on
+        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883, MG-4707: its own words name the lock, the failing save or the private mark, and the way on
             statusBar()->showMessage(tr("Compose: %1").arg(jobs_->errorText(id)));
             return;
         }
@@ -2427,13 +2427,17 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
 }
 
-// MG-4883: what the person reads when a lock or a private mark stopped a plan's request. `sent`: the requests that left before it.
+static_assert(std::string_view(qt::kPersistencePausedCode) == ai::kSavePausedCode, "MG-4707: the save pause has one code");
+
+// MG-4883: what the person reads when a lock, a failing save (MG-4707) or a private mark stopped a plan's request. `sent`: the requests that left before it.
 Error noPlan(const Error& why, int sent) {
     if (!ai::endsPlanWithoutFallback(why.code)) return why;
     const std::string head = sent > 0 ? "the AI's answer could not be used, and it was not asked again: " : "nothing was sent: ";
     if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
-    const std::string notSent = "Not sent: ";  // MG-4338: a whole sentence of its own, which starts with this
-    return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
+    const std::string notSent = "Not sent: ";  // MG-4338, MG-4707: a whole sentence of its own, which starts with this
+    const std::string said = head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message);
+    if (why.code == ai::kSavePausedCode) return {why.code, said + " No song was made in its place; compose again once the song saves."};  // owner wording, draft
+    return {why.code, said};
 }
 
 // One plan at a time per way: a second job waits instead of being refused for what the first one holds. False: cancelled while waiting.
@@ -2556,7 +2560,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         // MG-4707 FR-001: asked again once the job has its turn, directly before the plan request.
-        if (const auto paused = qt::paidWorkPause()) return Error{"compose.paused", *paused};
+        if (const auto paused = qt::paidWorkPause()) return noPlan(Error{ai::kSavePausedCode, *paused}, 0);
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
         // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.
@@ -2575,7 +2579,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
@@ -2658,7 +2666,11 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         provider.stateContent(content);
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
         noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
         turn.unlock();
