@@ -1,0 +1,99 @@
+# Feature Specification: Record arm and other track actions use the active track of the roll in front
+
+**Feature Branch**: `feat/mg-4479-4635-lock-ref-write-order`
+
+**Created**: 2026-12-26
+
+**Status**: Draft
+
+**Input**: User description: "MG-4986. Record arm, Regenerate selection, Mark hook, the extension command, Private parts and Merge use the single-track roll's track, also when the person works in the layered roll. Track 2 active in the layered roll, Record arm: the take goes to track 1. New rule: commands on the active track use the active track of the roll in front. Source: research JPEND RRR.md, lines 51-53."
+
+## Background
+
+The main window's editor has two tabs, "Layered roll" and "Single-track roll" (studio_shell.cpp:608-611 at 4fd72c77b9).
+Six commands that work on "the active track" ask only the single-track roll which track that is (mainwindow.cpp at
+4fd72c77b9): Record arm (:1259), Regenerate selection (:3031, :3034), Mark hook (:2758), the extension command (:3007),
+Private parts (:1164) and Merge (:1107). After Alt+Up/Down in the layered roll, or a click on a timeline lane, the two rolls
+name different tracks, so these commands act on a track the person is not looking at. Example: track 2 is active in the
+layered roll, Record arm: the take goes to track 1. The status text names the armed track, and Regenerate and the extension
+command only propose, so the fault is visible, but the person has to notice it.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - In the layered roll, track commands take its active track (Priority: P1)
+
+A person works in the layered roll tab with track 2 active and uses one of the six commands.
+
+**Why this priority**: a recording into the wrong track, or a hook or private mark on the wrong track, is the fault.
+
+**Independent Test**: the main window with the layered roll tab in front, track 1 active in the single-track roll and
+track 2 active in the layered roll (made active through the layered roll only); each command is started and the track it
+uses is read from its result.
+
+**Acceptance Scenarios**:
+
+1. **Given** that state, **When** the person uses Record arm, **Then** track 2 is armed and the status text names track 2.
+   [planted: the single-track roll's track]
+2. **Given** that state and a selection of bars, **When** the person uses Regenerate selection, **Then** the proposal is for
+   track 2. [planted]
+3. **Given** that state and a selection of bars, **When** the person uses Mark hook, **Then** the hook is marked on track 2.
+   [planted]
+4. **Given** that state and an enabled extension, **When** the person runs it, **Then** it works on track 2. [planted]
+5. **Given** that state, **When** the person opens Private parts, **Then** the dialog opens on track 2. [planted]
+6. **Given** that state, **When** the person opens Merge, **Then** the dialog's track is track 2. [planted]
+
+---
+
+### User Story 2 - In the single-track roll, they take its track (Priority: P1)
+
+**Why this priority**: the naive fix (always the layered roll) breaks the other tab.
+
+**Independent Test**: the same state with the single-track roll tab in front; each command uses track 1.
+
+**Acceptance Scenarios**:
+
+1. **Given** the single-track roll tab in front with track 1, and track 2 active in the layered roll, **When** each of the six
+   commands is used, **Then** it takes track 1.
+
+### Edge Cases
+
+- No track active in the roll in front: each command behaves as today with no track (Record arm says there is no track to
+  arm; Regenerate selection says to select a track first; the dialogs open with no track).
+- A locked active track: the commands refuse as today (for example "The track is locked: unlock it to record into it.").
+- A main window without the studio shell's editor tabs: the single-track roll is the roll in front, as today.
+- The transport status line and the session view's remembered track keep reading the single-track roll (out of scope).
+- MG-4489 and MG-4519 change the same files and are built first on the same branch.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: "The roll in front" MUST be the roll of the editor tab currently shown: the layered roll for "Layered roll",
+  the single-track roll for "Single-track roll"; without those tabs, the single-track roll.
+- **FR-002**: Record arm, Regenerate selection, Mark hook, the extension command, Private parts and Merge MUST use the active
+  track of the roll in front at the moment they start.
+- **FR-003**: With the single-track roll in front, every one of the six MUST give the same result as today.
+- **FR-004**: With no active track in the roll in front, each MUST behave as today with no track; it MUST NOT fall back to
+  the other roll's track.
+- **FR-005**: Each command's result MUST name or use only that track; the existing texts are kept (no new text).
+- **FR-006**: The test MUST start each command through the main window (its action or its own function) with the track made
+  active only through the layered roll, and one plant per command (that command asks the single-track roll) MUST turn its
+  case red with its own failure and green again after revert.
+
+### Key Entities
+
+- **Roll in front**: the roll of the editor tab currently shown.
+- **Active track of a roll**: the track that roll edits; each roll has its own.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In the layered roll tab, all six commands use the layered roll's active track (6 of 6 cases).
+- **SC-002**: In the single-track roll tab, all six use the single-track roll's track (6 of 6), as today.
+- **SC-003**: Six plants, one per command, each red on its own case and green after revert.
+
+## Assumptions
+
+- The commands' own rules (locks, proposals instead of edits, dialogs) are unchanged.
+- No new text is shown.
