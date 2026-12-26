@@ -1570,7 +1570,7 @@ void StudioShell::consolidateDocks() {
                                        runPage->bringForward();
                                    },
                                    [runPage] { (void)runPage->stop(); }, [runPage] { return runPage->askedNote(); },
-                                   [runPage] { return runPage->runStateText(); }});
+                                   [runPage] { return runPage->runStateText(); }, [] { return QString(); }});
         connect(runPage, &FactoryRunPage::batchChanged, runStrip, &FactoryBatchStrip::refresh);
         connect(runPage, &FactoryRunPage::finished, runStrip, &FactoryBatchStrip::runEnded);
         addTab(factoryPanel, "song_factory", tr("Song factory"));
@@ -2068,8 +2068,8 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         showBatch();
         return tr("A batch is already being made; its window is open. Wait for it, or press Pause or Stop there, before asking for another.");
     }
-    if (askView_ && askView_->unfinished() && !askView_->stopAsked() && askView_->runState() != QLatin1String("stopped")) {
-        showBatch();  // MG-4850: a paid pilot is not lost to a new request; Stop is the person's word that it may go
+    if (askView_ && askView_->waitsForPerson()) {
+        showBatch();  // MG-4850 (ruling 326): a paid pilot is not lost to a new request; Stop is the person's word that it may go
         return tr("An earlier batch still waits for you; its window is open. Go on there, or press Stop there to ask for another.");
     }
     auto env = FactoryAskView::envFor(w_);
@@ -2106,7 +2106,8 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
                                    made->raise();
                                    made->activateWindow();
                                },
-                               [made] { (void)made->stop(); }, [made] { return made->askedNote(); }, [made] { return made->statusText(); }});
+                               [made] { (void)made->stop(); }, [made] { return made->askedNote(); }, [made] { return made->statusText(); },
+                               [made] { return made->stateWords(); }});
     connect(made, &FactoryAskView::batchChanged, batchStrip_, &FactoryBatchStrip::refresh);
     connect(made, &FactoryAskView::runFinished, batchStrip_, &FactoryBatchStrip::runEnded);
     (void)made->plan(request);  // a refusal is shown in the view, with its code

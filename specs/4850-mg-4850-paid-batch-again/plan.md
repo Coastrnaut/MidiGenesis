@@ -52,11 +52,16 @@ Post-design re-check: unchanged, pass.
 - **FR-002**: `earlierAsks(folder)`; `src/gui/factory_batch_list.{h,cpp}`; Tools > Song batches.
 - **FR-003, FR-012**: `readAsk(folder)` compares the song list's sha256 and the arm's label with `run.json`, and the plan's sha256 with
   `ask.json`; `runFactory` keeps its own checks at every start.
-- **FR-004, FR-006**: `approve()` starts the pilot the first time and only records on an opened or stale batch.
+- **FR-004, FR-006**: `approve()` starts the pilot only in the window that planned the batch; on every opened batch it only records.
 - **FR-005**: `resume()` clears both marks through `FactoryRunHold`, then starts, or returns to "waiting for release".
 - **FR-007**: `rerunSong()` with `FactoryRunPage::makeRerunQuestion`, the one existing question.
-- **FR-008**: `FactoryBatchStrip`, two status bar buttons owned by `StudioShell`; the window stays alive while its batch is unfinished.
-- **FR-009**: `MainWindow::closeEvent` asks through `StudioShell`; the pattern of the existing "The AI is still working" question.
+- **FR-008, FR-013**: `src/gui/factory_batch_close.{h,cpp}` holds the numbers and the one question; `FactoryBatchStrip`, two status bar buttons
+  owned by `StudioShell`; the window stays alive while its batch is unfinished.
+- **FR-009, FR-014**: `MainWindow::mayStopBatch` asks once for the batch window and every running Run page, stops them all and closes when they
+  have ended; a second strip follows the Run page, which asks itself only when it is in another window.
+- **FR-015**: the existing session-end handler of `MainWindow` pauses the batches first; both windows' ends keep a Pause a Pause.
+- **FR-016**: `askWaitingBatchClose`; `mayStopBatch` is called last in `closeEvent`, before the song is closed.
+- **FR-017**: MG-4833 (`lastStartedAttempt` in the runner); nothing is built here.
 - **FR-010**: the window replaces the runner's text for the codes that name a command.
 - **FR-011**: `runnerAlive` of the folder's lock.
 
@@ -85,7 +90,8 @@ src/gui/studio_shell.h, studio_shell.cpp, mainwindow.h, mainwindow.cpp
 src/shell/levels.cpp                                  (the new menu entry's level)
 tests/gui/test_mg4850_batch_again.cpp                 (new)
 tests/gui/test_mg4850_close_batch.cpp                 (new; User Story 4)
-src/gui/factory_batch_strip.{h,cpp}                   (new; User Story 4)
+src/gui/factory_batch_strip.{h,cpp}, factory_batch_close.{h,cpp}   (new; User Story 4)
+src/gui/factory_run_page.{h,cpp}                      (User Story 4)
 ```
 
 **Structure Decision**: reading a batch lives beside planning it, so both know the same files; the runner stays the only sender.
@@ -95,4 +101,4 @@ src/gui/factory_batch_strip.{h,cpp}                   (new; User Story 4)
 - MG-4720 changes how a second start of a folder takes its jobs; the window leaves `jobsGiven` and `capCellsGiven` unset, so the folder's
   own numbers hold.
 - MG-4833 changes how guard files are read in the runner; the window reads the approval only to offer buttons, the runner decides.
-- MG-4864 owns the other question boxes. MG-3909 (X-5) names an accepted model change in the approval.
+- MG-4864 owns the other question boxes; the Run page's closing question is here (ruling 319). MG-3909 (X-5) names an accepted model change in the approval.

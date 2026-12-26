@@ -49,11 +49,15 @@ void FactoryBatchStrip::refresh() {
     if (hidden) {
         const auto l = batch_.left();
         const QString count = tr("%1 of %2").arg(l.ended).arg(l.total);
-        if (l.known) setStatusBarTexts(show_, tr("Show the batch (%1 songs)").arg(count), tr("Batch %1").arg(count));
+        const QString state = batch_.state();
+        if (!making && !state.isEmpty()) setStatusBarTexts(show_, tr("Show the batch (%1)").arg(state), tr("Batch: %1").arg(state));
+        else if (l.known) setStatusBarTexts(show_, tr("Show the batch (%1 songs)").arg(count), tr("Batch %1").arg(count));
         else setStatusBarTexts(show_, tr("Show the batch"), tr("Batch"));
         if (shownBefore_ && making)  // said once, when the window goes
             bar_->showMessage(batch_.stopAsked() ? tr("The batch stops. %1").arg(batchStartedText(l.going))
+                              : l.held           ? tr("The batch is paused. %1 Show the batch brings it back.").arg(batchStartedText(l.going))
                                                  : tr("The batch goes on without its window. Show the batch brings it back."));
+        else if (shownBefore_ && !state.isEmpty()) bar_->showMessage(tr("The batch is kept (%1). Show the batch brings it back.").arg(state));
     }
     shownBefore_ = visible;
     show_->setVisible(hidden);

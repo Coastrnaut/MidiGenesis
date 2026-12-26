@@ -4,10 +4,10 @@
 
 | State | Approve | Release | Pause / Resume | Stop | Rerun song |
 |---|---|---|---|---|---|
-| planned | first approval, starts the pilot | - | - | - | - |
+| planned | in the window that planned it: starts the pilot; opened again: records only | - | - | - | - |
 | running | - | - | Pause | yes | - |
 | waiting for release | when the approval doesn't hold | when it holds | - | yes | when it holds |
-| paused | when the approval doesn't hold | - | Resume, when it holds | yes | - when Pause was asked |
+| paused | when the approval doesn't hold | - | Resume, when it holds | yes | when it holds, but not while Pause is asked |
 | stopped | when the approval doesn't hold | - | Resume, when it holds | - | - |
 | incomplete, done | when the approval doesn't hold | - | - | - | when it holds |
 | elsewhere | - | - | - | - | - |
@@ -24,16 +24,30 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
 - "[n] songs have no certain outcome or no song. Choose one and press Rerun song; nothing is sent again by itself."
 - "Another program is making this batch. Nothing can be sent from here until it ends."
 - Close, X or Esc during a run (ruling 315), title "A batch of songs is being made": "[N] songs of this batch are not made yet. They will go on
-  being sent to Claude Code." (none left: "No other song of this batch waits to be sent."), then "[N] songs have already started; they finish
+  being sent to Claude Code." (none left: "No other song of this batch waits to be sent."; during the
+  pilot also "[N] more songs wait for your Release."; not readable: "How many songs of this batch are not made yet can't be read ([code]). They may go
+  on being sent to Claude Code."), then "[N] songs have already started; they finish
   first and can still cost." Answers "Stop after the current song", "Keep going", "Back" (preset, also Esc)
 - After "Keep going", in the status bar: "The batch goes on without its window. Show the batch brings it back."; buttons "Show the batch (12 of
   15 songs)" and "Stop the batch"; after Stop: "The batch stops. [N] songs have already started; ..."
 - When a hidden run ends: "Batch of songs: [the first line of the batch window]"
-- Stop that can't be recorded: "The batch was not stopped: [reason]"
+- Stop that can't be recorded: the text of MG-4852 (it holds in this studio only, with the reason); the window stays open
+- A new request while a batch is being made: "A batch is already being made; its window is open. Wait for it, or press Pause or Stop there, before
+  asking for another."; while one waits: "An earlier batch still waits for you; its window is open. Go on there, or press Stop there to ask for
+  another."
+- The Run page uses the same question and the same status bar words; its old question "A factory run is going" is gone (ruling 319)
 - Menu: Tools > "Song &batches..."; list title "Song batches"; button "Open batch"
 - Closing the studio: the same question without "Keep going", with "If you stop the batch, the studio closes when they have ended."; then in
   the status bar "The studio closes when the batch has stopped. [N] songs have already started; ..." or "Not closed: a batch of songs is being
   made."
+- After Pause was asked: "[N] songs of this batch are not made yet. Pause was asked, so they aren't sent until you press Resume."
+- With Stop as a choice: in the batch window "A stopped batch can go on with Resume, but only until the studio closes."; on closing the studio "After
+  that, this version can't go on with a stopped batch."
+- Closing the studio on a batch that is paused or waits for Release, title "A batch of songs isn't finished": "11 more songs wait for your
+  Release." "If you close the studio now, this version can't go on with this batch. The songs made so far stay in [folder]." Answers "Close
+  the studio", "Back" (preset, also Esc); then "Not closed: a batch of songs waits for you."
+- Status bar of a hidden batch that isn't running: "Show the batch (waits for Release)", "(paused)", "(stopped)", "(done)", "(not finished)";
+  once "The batch is kept (waits for Release). Show the batch brings it back."
 
 ## Consent words (own commit, wait for the owner's yes)
 

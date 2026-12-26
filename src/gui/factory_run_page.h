@@ -82,6 +82,7 @@ public:
     // MG-4850: the run that goes, for the question on closing and the status bar.
     BatchLeft left() const;
     bool stopAsked() const { return hold_.stopAsked(); }
+    bool pauseAsked() const { return hold_.pauseAsked(); }
     QString askedNote() const { return hold_.note(); }
     bool inSight() const { return isVisible() && !visibleRegion().isEmpty(); }  // a tab behind another one is not
     void bringForward();  // every tab that holds this page comes to the front

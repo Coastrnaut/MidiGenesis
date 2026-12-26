@@ -22,7 +22,7 @@ Answered by the builder with documented defaults (reversible; no question to the
   another spelling of the same path or the other factory window changes nothing (FR-011).
 - Q: What ends a Stop in the batch window? → A: Resume, as Continue does on the Run page. It ends the Stop and sends only songs never
   tried; a pilot that waits for Release waits again (FR-005, FR-011).
-- Q: What does Close, X or Esc do during a run? → A: It asks; that is MG-4850, User Story 4, which joins before this feature. This feature
+- Q: What does Close, X or Esc do during a run? → A: It asks; that is MG-4850, User Story 4, which joins together with this feature. This feature
   covers the end of the window itself (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -149,7 +149,7 @@ When a factory window goes away while its batch runs, the run ends after the son
 - "At most the one song in flight" in the assignment means the songs already started; the batch makes up to 8 at once.
 - A song counts as started when its attempt is recorded. Stop never ends a song in flight, because that song is already paid for.
   Between the record and the start of Claude Code the studio may check an updated Claude Code; a Stop in that moment lets this song go.
-- The question the Run page asks on closing belongs to MG-4864 and stays as it is. The question of the batch window, and a hidden,
-  still running one, belong to MG-4850, which joins first.
+- The questions of the Run page and the batch window on closing, and a hidden, still running batch, belong to MG-4850, User Story 4, which
+  joins together with this feature.
 - The command line's own batch, in another program, sees only the marks, as today.
 - Wording is a default for the owner to change.
