@@ -168,7 +168,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1620 (CAP-0225 AC-2, studio window split): the oversized view message in the studio, once per view, song saved.
     if(TEST test_mg1620_view_refusal)
         add_test(NAME backlog.cap_0225.ac02_studio_view_refusal_shown_once COMMAND mg_studio_tests test_mg1620_view_refusal)
-        set_tests_properties(backlog.cap_0225.ac02_studio_view_refusal_shown_once PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300
+        set_tests_properties(backlog.cap_0225.ac02_studio_view_refusal_shown_once PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # test_professional_mode failed under parallel load and passed on the rerun (chore 2026-12-05), so

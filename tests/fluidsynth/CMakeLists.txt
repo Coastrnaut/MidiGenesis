@@ -78,7 +78,7 @@ if(MIDIGENESIS_BUILD_QT)
             list(GET _sf 0 _sf_name)
             list(GET _sf 1 _sf_slot)
             add_test(NAME backlog.mg_4052.${_sf_name} COMMAND mg_studio_tests test_soundfont_check_at_use ${_sf_slot})
-            set_tests_properties(backlog.mg_4052.${_sf_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            set_tests_properties(backlog.mg_4052.${_sf_name} PROPERTIES TIMEOUT 600
                 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
         endforeach()
     endif()

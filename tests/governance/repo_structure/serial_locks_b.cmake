@@ -3,6 +3,9 @@
 # expected RESOURCE_LOCK; "none" needs nothing. A test this build does not register (Qt, Python or platform guard off)
 # is skipped; none registered at all fails. A planted listing, the real one with the lock removed from one multiplicity
 # part, must fail.
+# MG-5205: it also reads the registrations under tests/ and refuses RESOURCE_LOCK qt-offscreen on a test that is not in
+# the short list below. Every QtTest program has its own settings and data folders (tests/support/mg_test_main.h), so a
+# window test with the lock only waits for the others.
 #   cmake -DCTEST=<ctest> -DBUILD_DIR=<build tree> -DCONFIG=<config> -P serial_locks_b.cmake
 # Reads the build's own registry (`ctest --show-only=json-v1`); runs no test.
 cmake_minimum_required(VERSION 3.25)
@@ -127,6 +130,62 @@ check_listing("${planted_serial}" sproblems schecked sskipped)
 if(NOT sproblems STREQUAL "")
     message("FAIL a converted test back on RUN_SERIAL was refused (${sproblems})")
     math(EXPR fails "${fails} + 1")
+endif()
+
+# MG-5205: the only registrations that may hold qt-offscreen, as written in the CMake files.
+set(window_lock_allowed release.offline_pre_acceptance studio.startup_workspace gui.studio_missing_runtime
+    ux.usability_baseline ux.studio2_first_song test_dpi_scaling_ext "backlog.r8_285.\${_ds_name}")
+# window_lock_misuse(<text of a CMake file> <out names>): the first name of each set_tests_properties call that sets the lock.
+function(window_lock_misuse text out)
+    set(bad "")
+    string(REGEX REPLACE "#[^\n]*" "" text "${text}")
+    string(REPLACE ";" " " text "${text}")
+    string(REGEX REPLACE "[[\\]" " " text "${text}")
+    string(REPLACE "]" " " text "${text}")
+    string(REPLACE "set_tests_properties(" ";" calls "${text}")
+    list(POP_FRONT calls)
+    foreach(call IN LISTS calls)
+        string(REGEX MATCH "^[^\"]*" head "${call}")  # the properties before the first quoted value
+        if(head MATCHES "RESOURCE_LOCK[ \r\n]+qt-offscreen")
+            string(REGEX MATCH "[^ \r\n]+" name "${head}")
+            if(NOT name IN_LIST window_lock_allowed)
+                list(APPEND bad "${name}")
+            endif()
+        endif()
+    endforeach()
+    set(${out} "${bad}" PARENT_SCOPE)
+endfunction()
+get_filename_component(tests_dir "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+file(GLOB_RECURSE registrations "${tests_dir}/CMakeLists.txt" "${tests_dir}/*.cmake")
+list(REMOVE_ITEM registrations "${CMAKE_CURRENT_LIST_FILE}")
+set(lock_files 0)
+foreach(f IN LISTS registrations)
+    file(STRINGS "${f}" hit REGEX "qt-offscreen" LIMIT_COUNT 1)
+    if(hit STREQUAL "")
+        continue()
+    endif()
+    math(EXPR lock_files "${lock_files} + 1")
+    file(READ "${f}" text)
+    window_lock_misuse("${text}" bad)
+    foreach(name IN LISTS bad)
+        message("FAIL ${name} in ${f} takes RESOURCE_LOCK qt-offscreen; it has its own settings and data folders, so remove the lock")
+        math(EXPR fails "${fails} + 1")
+    endforeach()
+endforeach()
+if(lock_files EQUAL 0)
+    message("FAIL no registration file under ${tests_dir} names qt-offscreen; the check read nothing")
+    math(EXPR fails "${fails} + 1")
+endif()
+# Planted: a new window test that copies the lock is refused, an allowed one and a comment are not.
+window_lock_misuse("# set_tests_properties(in_a_comment PROPERTIES RESOURCE_LOCK qt-offscreen)
+set_tests_properties(ux.studio2_first_song PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
+set_tests_properties(gui.planted PROPERTIES TIMEOUT 300
+    RESOURCE_LOCK qt-offscreen ENVIRONMENT \"A=1;B=2\")" bad)
+if(NOT bad STREQUAL "gui.planted")
+    message("FAIL the planted window test with the lock was not the one refused (${bad})")
+    math(EXPR fails "${fails} + 1")
+else()
+    message("planted window lock refused: ${bad}")
 endif()
 
 if(fails EQUAL 0)

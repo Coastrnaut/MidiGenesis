@@ -56,7 +56,7 @@ endif()
 # machine and writes those times into its report (studio_baseline also records how busy the machine was), so other
 # tests running beside it would distort what it measures. Their own files are separate (one report per test, a fresh
 # QTemporaryDir per run) and the --smoke checks have no speed limit; if noisy smoke numbers are acceptable, the
-# studio-window ones could take RESOURCE_LOCK qt-offscreen instead.
+# studio-window ones could run beside other tests instead.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_test_program(mg_studio_tests studio_baseline tools/studio_baseline.cpp)
     target_link_libraries(studio_baseline PRIVATE mg_gui Qt6::Widgets)  # memory counters through mg_platform (chore C47a)

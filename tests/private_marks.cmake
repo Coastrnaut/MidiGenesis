@@ -81,7 +81,7 @@ mg_private_file_test(private.docs private_docs_check pages "${PROJECT_SOURCE_DIR
 # name: the test; runner and program: the Qt program; slot: its test function.
 function(mg_private_qtest name runner program slot)
     add_test(NAME ${name} COMMAND ${runner} ${program} ${slot})
-    set_tests_properties(${name} PROPERTIES LABELS "private" RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(${name} PROPERTIES LABELS "private" TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endfunction()
 if(MIDIGENESIS_BUILD_QT)
