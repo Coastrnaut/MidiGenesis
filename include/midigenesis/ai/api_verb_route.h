@@ -126,6 +126,7 @@ struct OpenCallsRead {
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
     std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     std::string missingRecord;              // MG-4776: the path of calls.jsonl when it is gone although the budget journal shows requests
+    bool missingRecordCostUnreadable = false;  // RECHECK c 3: ... or the budget journal is damaged or can't be read
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
 };
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
@@ -136,7 +137,8 @@ std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.
 std::string newerLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the missing record and what the person can do. Empty for an empty path.
-std::string missingRecordText(const std::string& file);
+// RECHECK c 3: costUnreadable when the cost record is damaged or can't be read (earlier requests can't be checked).
+std::string missingRecordText(const std::string& file, bool costUnreadable = false);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
 std::string reopenNoticeText(const OpenCallsRead& read);

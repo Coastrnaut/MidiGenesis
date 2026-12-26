@@ -218,25 +218,36 @@ std::string utcMinute(std::int64_t ms) {
 
 namespace {
 // Ruling 367: a song without its record of requests, although its own budget journal holds a reservation or a charge.
-bool recordMissing(const fs::path& project) {
+// 0: not missing; 1: calls.jsonl gone, the cost record shows requests; 2: calls.jsonl gone, the cost record is damaged or
+// can't be read (RECHECK c 3: a send is refused then too, and the notice says so).
+int recordMissing(const fs::path& project) {
     std::error_code ec;
-    if (fs::exists(project / "calls.jsonl", ec) || ec) return false;
-    std::ifstream in(project / "budget-journal.jsonl", std::ios::binary);
-    if (!in) return false;  // no journal: nothing was sent; one that can't be read stops the send on its own
+    if (fs::exists(project / "calls.jsonl", ec) || ec) return 0;
+    const fs::path journal = project / "budget-journal.jsonl";
+    const bool journalThere = fs::exists(journal, ec);
+    if (ec) return 2;
+    if (!journalThere) return 0;  // no journal: nothing was sent
+    std::ifstream in(journal, std::ios::binary);
+    if (!in) return 2;
     std::stringstream bytes;
     bytes << in.rdbuf();
     const auto details = journalRequestDetails(bytes.str());
-    return details.ok() && std::any_of(details.value().requests.begin(), details.value().requests.end(), [](const JournalRequestDetail& d) {
+    if (!details.ok() || details.value().damaged) return 2;
+    return std::any_of(details.value().requests.begin(), details.value().requests.end(), [](const JournalRequestDetail& d) {
                return d.state == JournalRequestState::Reserved || d.state == JournalRequestState::Dispatched || d.state == JournalRequestState::Uncertain ||
                       d.state == JournalRequestState::Charged;
-           });
+           })
+               ? 1
+               : 0;
 }
 }  // namespace
 
-std::string missingRecordText(const std::string& file) {
-    return file.empty() ? file
-                        : "This song's record of Claude API requests is missing, but the record of its costs shows earlier requests. Nothing is sent for this song "
-                          "until you decide. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
+std::string missingRecordText(const std::string& file, bool costUnreadable) {
+    if (file.empty()) return file;
+    return (costUnreadable ? std::string("This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be read, so "
+                                         "earlier requests can't be checked.")
+                           : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
+           " Nothing is sent for this song until you decide. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
                           "requests, then make an empty file with this name: the studio can send again, and it no longer lists the earlier requests.";
 }
 
@@ -256,7 +267,7 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
     const bool there = fs::exists(file, ec);
     if (ec || (there && !fs::is_regular_file(file, ec))) return out.folderUnreadable = true, out;
     if (!there) {
-        if (recordMissing(dir)) out.missingRecord = pathToUtf8(file);  // ruling 367
+        if (const int m = recordMissing(dir); m != 0) out.missingRecord = pathToUtf8(file), out.missingRecordCostUnreadable = m == 2;  // ruling 367, RECHECK c 3
         return out;
     }
     const auto log = readCalls(file);
@@ -421,7 +432,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
-    if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord));
+    if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable));
     if (read.folderUnreadable) add("The record of earlier Claude API requests can't be read.");
     if (!tail.empty()) text += "\n\n" + tail;
     return text;
@@ -686,7 +697,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
     // MG-1364: the resend checks read the record while this route is busy, so two resends of one key cannot both pass.
     const fs::path calls = projectDir(projectId) / "calls.jsonl";
-    if (recordMissing(projectDir(projectId))) return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls)));
+    if (const int m = recordMissing(projectDir(projectId)); m != 0) return refuse("route.api.record_missing", missingRecordText(pathToUtf8(calls), m == 2));
     if (resend)
         if (const auto no = resendRefusal(calls, resend->callId, resend->key)) return refuse(no->first, no->second);
 

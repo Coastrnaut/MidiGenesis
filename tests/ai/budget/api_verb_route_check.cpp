@@ -689,6 +689,30 @@ void damagedRecordCase() {
             EXPECT(openCallsOf(d, kProject).missingRecord.empty());
             EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 2);
         }
+        // RECHECK c 3: the record is gone and the budget journal is unreadable ("{}") or its reserve line is cut in half:
+        // the notice says so and nothing is sent.
+        for (const bool cut : {false, true}) {
+            const fs::path d = start(cut ? "record_missing_cut_line" : "record_missing_bad_costs");
+            p->script = {okReply("a"), okReply("b")};
+            auto r = make(p, options(d));
+            EXPECT(r->grantConsent(kProject).ok() && r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);
+            const std::size_t sent = p->seen.size();
+            const fs::path journal = d / "projects" / projectKey(kProject) / "budget-journal.jsonl";
+            std::error_code ec;
+            fs::remove(file(d), ec);
+            if (cut) {
+                const std::string all = readAll(journal);
+                const std::size_t at = all.find("\n");
+                std::ofstream(journal, std::ios::binary | std::ios::trunc) << all.substr(0, at == std::string::npos ? all.size() / 2 : at + 1 + (all.size() - at - 1) / 2);
+            } else {
+                std::ofstream(journal, std::ios::binary | std::ios::trunc) << "{}";
+            }
+            const std::string notice = reopenNoticeText(openCallsOf(d, kProject));
+            std::printf("missing record, %s: %s\n", cut ? "cut line" : "bad costs", notice.c_str());
+            EXPECT(notice.find("the record of its costs is damaged or can't be read, so earlier requests can't be checked.") != std::string::npos);
+            const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
+        }
         // A first send: the record is there before the reservation is made.
         const fs::path d = start("record_before_reservation");
         auto o = options(d);

@@ -1980,7 +1980,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
         else if (read.folderUnreadable)
             add = tr("The record of earlier Claude API requests can't be read.");
         for (const std::string& lines : {ai::apiroute::damagedLinesText(read.damagedLines), ai::apiroute::newerLinesText(read.newerLines),
-                                         ai::apiroute::missingRecordText(read.missingRecord)})
+                                         ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable)})
             if (!lines.empty())  // MG-4776: also beside a count
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
         if (!add.isEmpty()) {
