@@ -30,10 +30,10 @@
 **Goal**: only additions. **Independent test**: kept songs before and after.
 
 - [ ] T006 [US3] Test `analysis.mg4577.old_fields_same` in tests/analysis/mg4577_judge_places_check.cpp: today's fields of all kept songs, the hash of the rules, a record without places (FR-005, FR-006, SC-003) [planted: the place in the sentence; a record without places refused]
-- [ ] T007 [US3] Write the fields in `judgementJson` in src/analysis/factory_judge.cpp and `where` beside the reasons in src/orchestration/factory_post.cpp; test it beside the factory post tests in tests/core/ and send an unreadable line and a warning with and without a line through the post step (FR-003, FR-006, FR-012) [planted: an unreadable line has no field `line`; the reason lacks the place; the line isn't found behind the code]
+- [ ] T007 [US3] Write the fields in `judgementJson` in src/analysis/factory_judge.cpp and `where` beside the reasons in src/orchestration/factory_post.cpp; test `core.mg4577.record` in tests/core_standalone/mg4577_places_in_record_check.cpp: send an unreadable line and a warning with and without a line through the post step (FR-003, FR-006, FR-012) [planted: an unreadable line has no field `line`; the reason lacks the place; the line isn't found behind the code]
 
-- [ ] T010 [US3] Write the mark in src/orchestration/factory_post.cpp and read it in src/orchestration/factory_reprove.cpp; test in tests/core_standalone/factory_reprove_check.cpp with a record made before the feature (written by the older program and kept as a small test file, not a new record with fields taken out), one made after it, and an unknown mark (FR-008, SC-004) [planted: always with places]
-- [ ] T011 [US3] Test beside tests/core/test_factory_prompt.cpp that the requests to an AI for a song whose record has places are the same bytes as without them, for every route that T001 found (FR-011) [planted: `where` gets into the request]
+- [ ] T010 [US3] Write the mark in src/orchestration/factory_post.cpp and read it in src/orchestration/factory_reprove.cpp; test `core.mg4577.proved_again` in tests/core_standalone/mg4577_places_in_record_check.cpp with a record made before the feature (written by the older program and kept as a small test file, not a new record with fields taken out), one made after it, and an unknown mark (FR-008, SC-004) [planted: always with places]
+- [ ] T011 [US3] T001 found no route to an AI, so test `core.mg4577.not_for_ai` in tests/core_standalone/mg4577_places_in_record_check.cpp keeps the list of all source files that read the judge's result or a song's record, and turns red for a new one (FR-011) [planted: the text of an AI request reads the record]
 
 ## Phase 6: Polish
 

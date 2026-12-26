@@ -596,6 +596,15 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         } else {
             o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
         }
+        // MG-4577: the places of the judge's findings, by the record's own mark
+        if (const Json& judged = post["judge"]; judged.isObject()) {
+            o.judgePlaces = judged.contains("places_rules");
+            if (const std::string mark = judged["places_rules"].asString(); o.judgePlaces && mark != judge::kPlacesRules) {
+                addCode(r, "reprove.input_mismatch", "post.json names the place rules '" + mark + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+        }
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;

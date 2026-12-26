@@ -58,8 +58,8 @@ Checked again after the design: no violation to justify.
    the check (MG-4187, MG-4221): no mark, then `computeAttempt` gets the option "no places" and the new record has none of the new fields. A mark
    that this build doesn't know is refused by name.
 7. **AI.** T001 lists every reader of the result and the reasons. Research found no way to an AI in what it could read; not proven for the whole program. A
-   test builds the factory's requests with a song that has places and looks for the new fields. If T001 finds another route, the route gets a copy
-   without them.
+   test keeps the list of the source files that read the result or a song's record; a new reader turns it red until somebody has looked whether it writes a
+   text for an AI. Such a text gets a copy without the new fields.
 8. **Guard.** The test lists all codes that `judgeSong` returns for both profiles and asks for a case each.
 
 ## Project Structure

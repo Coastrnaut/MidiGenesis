@@ -44,6 +44,10 @@ private:
     double least_ = 12;
 };
 
+// The first and the last bar, from 1, of which [from, to) covers more than `least` ticks; {0, 0} when there is none. `starts` are the
+// bars' first ticks. One rule for a chart's warnings and the judge of finished songs (MG-4577).
+std::pair<int, int> touchedBars(const std::vector<double>& starts, double end, double least, double from, double to);
+
 // {"lane", "section", "section_bar", "song_bar", "places"}, the same fields in every check; the line is a field beside it.
 Json placeJson(const ChartPlace& p);
 // VIBES, section "A" bar 1 (song bar 1)

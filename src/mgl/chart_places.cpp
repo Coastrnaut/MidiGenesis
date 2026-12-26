@@ -29,14 +29,21 @@ ChartPlace ChartBars::bar(int songBar) const {
 }
 
 std::pair<int, int> ChartBars::touched(double from, double to) const {
+    std::vector<double> starts;
+    for (const auto& b : bars_) starts.push_back(b.start);
+    const auto t = touchedBars(starts, end_, least_, from, to);
+    return t.first ? t : std::pair{at(from).songBar, at(from).songBar};
+}
+
+std::pair<int, int> touchedBars(const std::vector<double>& starts, double end, double least, double from, double to) {
     int first = 0, last = 0;
-    for (std::size_t i = 0; i < bars_.size(); ++i) {
-        const double stop = i + 1 < bars_.size() ? bars_[i + 1].start : std::max(end_, to);
-        if (std::min(stop, to) - std::max(bars_[i].start, from) <= least_) continue;
+    for (std::size_t i = 0; i < starts.size(); ++i) {
+        const double stop = i + 1 < starts.size() ? starts[i + 1] : std::max(end, to);
+        if (std::min(stop, to) - std::max(starts[i], from) <= least) continue;
         last = static_cast<int>(i) + 1;
         if (!first) first = last;
     }
-    return first ? std::pair{first, last} : std::pair{at(from).songBar, at(from).songBar};
+    return {first, last};
 }
 
 ChartPlace ChartBars::at(double tick) const {

@@ -3233,6 +3233,15 @@ foreach(_mg4575 control_place bend_falls_back mute_more_lanes)
     set_tests_properties(core.mg4575.${_mg4575} PROPERTIES PASS_REGULAR_EXPRESSION "mg4575_chart_places_check ${_mg4575}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-4577: the places in a song's record, the proof of records from before them, and that no text for an AI reads them.
+mg_test_program(mg_core_tests mg4577_places_in_record_check core_standalone/mg4577_places_in_record_check.cpp)
+target_link_libraries(mg4577_places_in_record_check PRIVATE mg_core)
+mg_apply_flags(mg4577_places_in_record_check)
+foreach(_mg4577 record proved_again not_for_ai)
+    add_test(NAME core.mg4577.${_mg4577} COMMAND mg_core_tests mg4577_places_in_record_check ${_mg4577} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.mg4577.${_mg4577} PROPERTIES PASS_REGULAR_EXPRESSION "mg4577_places_in_record_check ${_mg4577}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-4024: every warning of a plan check gives bar, tick and source line, or says why there is none.
 mg_test_program(mg_core_tests mg4024_warning_place_check core_standalone/mg4024_warning_place_check.cpp)
 target_link_libraries(mg4024_warning_place_check PRIVATE mg_core)

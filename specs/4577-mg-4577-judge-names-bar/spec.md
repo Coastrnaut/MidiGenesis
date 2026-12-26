@@ -196,9 +196,10 @@ None changes. The judge writes no notes. The expected judge results of the kept 
 1. `bars 9, 20`; for a silence over a bar line `bars 2 to 3`
 2. `bars 41 to 48 equal bars 17 to 24; 14 copied bars in all`
 3. `bar 12 BASS and GTR, bar 13 BASS and EP, and 5 more`
-4. `whole song`
+4. `whole song`; with lines of the chart `chart line 9, and the whole song`
 5. `whole song, SNARE`
-6. `chart lines 14, 22`
+6. `chart lines 14, 22`; `chart line 14`; more than six `..., and 1 more`
+7. For one copied bar `bar 2 equals bar 1; 1 copied bar in all`
 
 ## Assumptions
 

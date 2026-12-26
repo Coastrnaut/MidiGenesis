@@ -40,3 +40,17 @@
 
 - Research read the factory's prompts, briefs, cells, notes and review scripts and found no judge sentence in them. Open: studio windows, MCP tools and the
   rest of `src/ai`. **Decision**: a requirement with a test, and T001 stays.
+- **T001, by reading at f385cfb5a1**: no sentence of a finding names a bar; the five that give a place give clock times.
+- Readers of the judge's result, a song's record and the stored reasons:
+
+| Reader | What it takes | For whom |
+|---|---|---|
+| `orchestration/factory_post.cpp` | writes the record; the song's state and check pass the reasons on; delivery copies the record beside the song; the index takes the facts | program, person |
+| `orchestration/factory_reprove.cpp`, `factory_parity.cpp`, `factory_rebuild.cpp`, `factory_takes.cpp` | the whole record, codes, hashes, codes | program |
+| `orchestration/factory_notes.cpp`, `gui/factory_panel.cpp` | codes, remarks and facts from the song's log, not from the record | person |
+| `cli/factory_post_cli.cpp` | the codes of the reasons; the whole record with `--json` | person |
+| `analysis/song_silence.cpp` | the song as the judge sees it, no finding | chart check |
+
+- None of them writes a text for an AI. `src/ai`, `src/mcp`, `factory_prompt.cpp`, `factory_ask_plan.cpp` and the studio's ask window don't read the record or the
+  judge; no script in `scripts/` does. "(fed back to the writer)" in a sentence of the judge is only its wording.
+- So there is no request to compare. **Decision**: the test `core.mg4577.not_for_ai` holds the list of readers; a new one turns it red until somebody has looked at it.

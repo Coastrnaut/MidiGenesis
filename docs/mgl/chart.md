@@ -398,6 +398,27 @@ to standard error and are **warnings only**, like those of the section above: no
   their text: `LEAD, pattern used at section "A" bar 1 (song bar 1), 2 places: BEND is never played: ...`. They still count, and
   `--strict-warnings` still refuses them.
 
+## Where a finding of the judge is
+
+`midigenesis factory post` judges the finished song and writes the result into `attempt-N/post.json`. Each hold, each remark and each read-back value
+to inspect says where it is (MG-4577). The sentence is the same as before; the place stands beside it in `where`:
+
+| `where` | Meaning |
+|---|---|
+| `bars 9, 20` | two bars of the song, counted from 1 with the metre |
+| `bars 2 to 3` | one place that covers both bars, such as a silence |
+| `bar 12 BASS and GTR, bar 13 BASS and EP, and 5 more` | the first six places with their lanes, and how many more there are |
+| `bars 41 to 48 equal bars 17 to 24; 14 copied bars in all` | the longest run of copied bars and the bars that it repeats |
+| `chart lines 14, 22` | lines of the chart text |
+| `whole song, SNARE` | a value of the whole song; it has no bar |
+
+- For a program, `kind` is `bars`, `chart_lines` or `whole_song`, `at` lists up to six places (`lane`, `lanes`, `section`, `section_bar`, `song_bar`,
+  `last_song_bar`, `equals_song_bar`; for a line of the chart only `line`), and `places` is the number of all places.
+- A note that sounds up to 12 ticks before a bar line counts for the next bar. `chart lint` names the bar of the written step, so the two can differ by one bar.
+- A passed rule and a value that was not measured have no place. The reason of a hold has the same `where`.
+- `"places_rules": "mg.factory.places/1"` marks a result with places. `factory reprove` makes a record without the mark again without places, so an older
+  song shows no difference.
+
 ## Header directives
 
 ### `header.chart`

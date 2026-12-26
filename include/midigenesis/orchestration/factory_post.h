@@ -69,6 +69,9 @@ struct PostOptions {
     // MG-4221: check and read as before it (chart::CheckOptions::hits, chart::ReadOptions::hitsLine), as the check rules /3 to
     // /15 did. Set by a re-proof of a record made under those rules.
     bool checkHits = true;
+    // MG-4577: write the places of the judge's findings and their mark (judge::kPlacesRules). Off in a re-proof of a record that
+    // has no mark, so a song from before that feature shows no difference.
+    bool judgePlaces = true;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;

@@ -125,21 +125,75 @@ struct Look {
         }
         return out;
     }
-    double copies() const {
-        std::set<std::vector<std::tuple<std::string, long long, int>>> seen;
-        int c = 0;
+    // MG-4577: the bar of the song, from 1, that a note at `t` was sorted into; 0 without bars.
+    int barOf(long long t) const {
+        std::size_t i = 0;
+        while (i + 1 < grid.size() && t + tick(12) >= grid[i].b) ++i;
+        return grid.empty() ? 0 : static_cast<int>(i) + 1;
+    }
+    std::vector<std::string> inTrackOrder(const std::set<std::string>& lanes) const {
+        std::vector<std::string> out;
+        for (const auto& c : s.laneCodes)
+            if (lanes.count(c)) out.push_back(c);
+        return out;
+    }
+    FindingSpot spot(int first, int last, const std::vector<std::string>& lanes) const {
+        FindingSpot x;
+        x.lanes = lanes;
+        x.songBar = first;
+        x.lastSongBar = last;
+        const long long a = grid[static_cast<std::size_t>(first) - 1].a;
+        for (const auto& sec : s.sections) {
+            if (a < sec.start || a >= sec.end) continue;
+            x.section = sec.name;
+            for (int i = 0; i < first; ++i) x.sectionBar += grid[static_cast<std::size_t>(i)].a >= sec.start;
+            break;
+        }
+        return x;
+    }
+    // The copied bars and the longest run of them: bars that each equal the bar `distance` earlier, at most `distance` long, so that
+    // the run and its model do not overlap. Of equally long runs the first in the song.
+    struct Copies {
+        int count = 0;
+        std::size_t from = 0, length = 0, distance = 0;  // `from` counts from 0
+        double share = 0;
+    };
+    Copies copies() const {
+        std::map<std::vector<std::tuple<std::string, long long, int>>, int> seen;
+        std::vector<int> same;  // equal bars have the same number; 0: an empty bar, equal to nothing
+        Copies out;
         for (const auto& g : grid) {
             std::vector<std::tuple<std::string, long long, int>> key;
             for (const auto& [l, ns] : g.lanes)
                 for (const auto& x : ns) key.emplace_back(l, x.step, x.pitch);
             std::sort(key.begin(), key.end());
-            if (!key.empty() && seen.count(key)) ++c;
-            seen.insert(key);
+            const auto [it, first] = seen.emplace(key, static_cast<int>(seen.size()) + 1);
+            if (!key.empty() && !first) ++out.count;
+            same.push_back(key.empty() ? 0 : it->second);
         }
-        return static_cast<double>(c) / static_cast<double>(std::max<std::size_t>(1, grid.size()));
+        for (std::size_t d = 1; d < same.size(); ++d) {
+            std::size_t length = 0;
+            for (std::size_t i = d; i < same.size(); ++i) {
+                const bool copy = same[i] && same[i] == same[i - d];
+                length = !copy ? 0 : length < d ? length + 1 : 1;
+                const std::size_t from = i + 1 - length;
+                if (length > out.length || (length && length == out.length && from < out.from)) {
+                    out.from = from;
+                    out.length = length;
+                    out.distance = d;
+                }
+            }
+        }
+        out.share = static_cast<double>(out.count) / static_cast<double>(std::max<std::size_t>(1, grid.size()));
+        return out;
     }
-    int run(const std::vector<std::size_t>& block, const std::vector<std::string>& lanes) const {
-        int best = 0, k = 0;
+    struct Run {
+        int bars = 0;
+        std::size_t last = 0;  // the last bar, from 0
+    };
+    Run run(const std::vector<std::size_t>& block, const std::vector<std::string>& lanes) const {
+        Run best;
+        int k = 0;
         std::optional<std::vector<std::vector<long long>>> old;
         for (auto i : block) {
             std::vector<std::vector<long long>> now;
@@ -154,19 +208,19 @@ struct Look {
             }
             k = (old && now == *old && any) ? k + 1 : 1;
             old = now;
-            best = std::max(best, k);
+            if (k > best.bars) best = {k, i};
         }
         return best;
     }
-    int longestEqualChorus(const std::vector<std::string>& lanes) const {
-        int best = 0;
+    Run longestEqualChorus(const std::vector<std::string>& lanes) const {
+        Run best;
         std::vector<std::size_t> joined;
         for (const auto& block : chorusBars()) {
             if (!joined.empty() && !block.empty() && block.front() == joined.back() + 1)
                 joined.insert(joined.end(), block.begin(), block.end());
             else
                 joined = block;
-            best = std::max(best, run(joined, lanes));
+            if (const Run r = run(joined, lanes); r.bars > best.bars) best = r;
         }
         return best;
     }
@@ -289,8 +343,90 @@ struct Look {
     }
 };
 
-void guard(Judgement& j, const std::string& code, const std::string& verdict, double value, const std::string& message) {
-    j.guards.push_back({code, verdict, value, message});
+// ---------------- places (MG-4577) ----------------
+
+std::string laneWords(const std::vector<std::string>& lanes) {
+    std::string out;
+    for (std::size_t i = 0; i < lanes.size(); ++i) out += (i == 0 ? "" : i + 1 == lanes.size() ? " and " : ", ") + lanes[i];
+    return out;
+}
+std::string barNumbers(int first, int last) { return std::to_string(first) + (first == last ? "" : " to " + std::to_string(last)); }
+std::string barWords(int first, int last) { return (first == last ? "bar " : "bars ") + barNumbers(first, last); }
+
+FindingPlace wholeSong(const std::vector<std::string>& lanes = {}) {
+    return {"whole_song", {}, 0, "whole song" + (lanes.empty() ? "" : ", " + laneWords(lanes))};
+}
+
+// The lines of the chart, each once; "whole song" when no text has a line.
+FindingPlace chartLines(const std::vector<int>& lines, std::size_t texts) {
+    std::set<int> found(lines.begin(), lines.end());
+    const bool without = found.erase(0) > 0 || lines.size() < texts;
+    if (found.empty()) return wholeSong();
+    FindingPlace p{"chart_lines", {}, static_cast<int>(found.size()), found.size() == 1 ? "chart line " : "chart lines "};
+    for (int line : found) {
+        if (p.at.size() == kPlacesListed) break;
+        p.where += (p.at.empty() ? "" : ", ") + std::to_string(line);
+        p.at.emplace_back().line = line;
+    }
+    if (found.size() > kPlacesListed) p.where += ", and " + std::to_string(found.size() - kPlacesListed) + " more";
+    if (without) p.where += ", and the whole song";
+    return p;
+}
+
+// The bars that a check finds, each once with its lanes, in song order.
+class BarsFound {
+public:
+    explicit BarsFound(const Look& k) : k_(k) {}
+    void add(long long tick, const std::set<std::string>& lanes) {
+        const int bar = k_.barOf(tick);
+        found_.emplace(bar, bar, k_.inTrackOrder(lanes));
+    }
+    void addBars(int first, int last, const std::vector<std::string>& lanes) { found_.emplace(first, last, lanes); }
+    FindingPlace place() const {
+        if (found_.empty() || k_.grid.empty()) return wholeSong();
+        FindingPlace p{"bars", {}, static_cast<int>(found_.size()), {}};
+        bool named = false, plural = found_.size() > 1;
+        for (const auto& [first, last, lanes] : found_) {
+            if (p.at.size() == kPlacesListed) break;
+            p.at.push_back(k_.spot(first, last, lanes));
+            named = named || (!lanes.empty() && lanes.front() != "ALL");
+            plural = plural || first != last;
+        }
+        if (!named) p.where = plural ? "bars " : "bar ";
+        for (std::size_t i = 0; i < p.at.size(); ++i) {
+            const auto& x = p.at[i];
+            p.where += (i ? ", " : "") + (named ? barWords(x.songBar, x.lastSongBar) + " " + laneWords(x.lanes) : barNumbers(x.songBar, x.lastSongBar));
+        }
+        if (found_.size() > p.at.size()) p.where += ", and " + std::to_string(found_.size() - p.at.size()) + " more";
+        return p;
+    }
+
+private:
+    const Look& k_;
+    std::set<std::tuple<int, int, std::vector<std::string>>> found_;
+};
+
+// One place for each bar, with all lanes that its moments (tick -> lanes) name.
+FindingPlace barsWithLanes(const Look& k, const std::map<long long, std::set<std::string>>& moments) {
+    std::map<int, std::set<std::string>> bars;
+    for (const auto& [tick, lanes] : moments) bars[k.barOf(tick)].insert(lanes.begin(), lanes.end());
+    BarsFound found(k);
+    for (const auto& [bar, lanes] : bars) found.addBars(bar, bar, k.inTrackOrder(lanes));
+    return found.place();
+}
+
+FindingPlace copiedPlace(const Look& k, const Look::Copies& c) {
+    if (!c.length) return wholeSong();
+    const int first = static_cast<int>(c.from) + 1, last = first + static_cast<int>(c.length) - 1, back = static_cast<int>(c.distance);
+    FindingPlace p{"bars", {k.spot(first, last, {})}, c.count, {}};
+    p.at.front().equalsSongBar = first - back;
+    p.where = barWords(first, last) + (first == last ? " equals " : " equal ") + barWords(first - back, last - back) + "; " + std::to_string(c.count) +
+              (c.count == 1 ? " copied bar in all" : " copied bars in all");
+    return p;
+}
+
+void guard(Judgement& j, const std::string& code, const std::string& verdict, double value, const std::string& message, const FindingPlace& place) {
+    j.guards.push_back({code, verdict, value, message, verdict == "hold" || verdict == "remark" ? place : FindingPlace{}});
 }
 
 void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
@@ -311,8 +447,8 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
         const long long size = i + 1 < k.bars.size() ? k.bars[i + 1] - k.bars[i] : 0;
         return Pos{i, n.start - k.bars[i], size, m.den == 8 && m.num % 3 == 0};
     };
-    auto rb = [&](const char* code, bool measured, bool ok, const std::string& msg) {
-        j.readback.push_back({code, !measured ? "not_measured" : ok ? "pass" : "inspect", msg});
+    auto rb = [&](const char* code, bool measured, bool ok, const std::string& msg, const FindingPlace& place = {}) {
+        j.readback.push_back({code, !measured ? "not_measured" : ok ? "pass" : "inspect", msg, measured && !ok ? place : FindingPlace{}});
     };
     auto median = [](const std::vector<int>& v) { return pct(v, 0.5); };
     if (k.bars.size() < 2) {
@@ -334,7 +470,7 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
     if (ghosts.size() >= 8 && back.size() >= 8) {
         const int g = median(back) - median(ghosts);
         rb("readback.ghost_gap", true, g >= 32,
-           fmt("median backbeat %.0f minus median ghost %.0f = %.0f (want >= 32)", median(back), median(ghosts), g));
+           fmt("median backbeat %.0f minus median ghost %.0f = %.0f (want >= 32)", median(back), median(ghosts), g), wholeSong({"SNARE"}));
     } else {
         rb("readback.ghost_gap", false, false, fmt("too few to measure: %.0f snare ghosts (<= 55), %.0f firm backbeats on beats 2 and 4",
                                                    static_cast<double>(ghosts.size()), static_cast<double>(back.size())));
@@ -344,44 +480,59 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
     for (const auto& n : k.by("HATS")) h.push_back(n.vel);
     if (h.size() >= 16) {
         const int sp = pct(h, 0.9) - pct(h, 0.1);
-        rb("readback.hat_spread", true, sp >= 18, fmt("P90-P10 = %.0f over %.0f hits (want >= 18)", sp, static_cast<double>(h.size())));
+        rb("readback.hat_spread", true, sp >= 18, fmt("P90-P10 = %.0f over %.0f hits (want >= 18)", sp, static_cast<double>(h.size())),
+           wholeSong({"HATS"}));
     } else {
         rb("readback.hat_spread", false, false, fmt("%.0f hat hits, too few", static_cast<double>(h.size())));
     }
     // chop lengths
     std::vector<double> shortNotes;
+    std::set<std::string> measured;  // MG-4577: the lanes that a value is taken from
     for (const char* c : {"GTL", "GTR", "CLAV"})
         for (const auto& n : k.by(c))
-            if (static_cast<double>(n.dur) <= static_cast<double>(six) * 1.05) shortNotes.push_back(static_cast<double>(n.dur) / static_cast<double>(six));
+            if (static_cast<double>(n.dur) <= static_cast<double>(six) * 1.05) {
+                shortNotes.push_back(static_cast<double>(n.dur) / static_cast<double>(six));
+                measured.insert(c);
+            }
     if (shortNotes.size() >= 16) {
         const double ok = static_cast<double>(std::count_if(shortNotes.begin(), shortNotes.end(), [](double d) { return 0.25 <= d && d <= 0.65; })) /
                           static_cast<double>(shortNotes.size());
         rb("readback.chop_lengths", true, ok >= 0.75,
-           fmt("%.0f%% of %.0f short scratch/chop/clav notes last 0.25-0.65 sixteenths (want >= 75%%)", std::floor(100 * ok), static_cast<double>(shortNotes.size())));
+           fmt("%.0f%% of %.0f short scratch/chop/clav notes last 0.25-0.65 sixteenths (want >= 75%%)", std::floor(100 * ok), static_cast<double>(shortNotes.size())),
+           wholeSong(k.inTrackOrder(measured)));
     } else {
         rb("readback.chop_lengths", false, false, fmt("%.0f short scratch/chop/clav notes, too few", static_cast<double>(shortNotes.size())));
     }
     // horn stabs
     std::vector<double> stabs;
+    measured.clear();
     for (const char* c : {"TPT", "SAX", "BONE"})
         for (const auto& n : k.by(c))
-            if (static_cast<double>(n.dur) <= static_cast<double>(six) * 2.05) stabs.push_back(static_cast<double>(n.dur) / static_cast<double>(six));
+            if (static_cast<double>(n.dur) <= static_cast<double>(six) * 2.05) {
+                stabs.push_back(static_cast<double>(n.dur) / static_cast<double>(six));
+                measured.insert(c);
+            }
     if (stabs.size() >= 8) {
         const double ok = static_cast<double>(std::count_if(stabs.begin(), stabs.end(), [](double d) { return 0.5 <= d && d <= 1.5; })) /
                           static_cast<double>(stabs.size());
         rb("readback.horn_stabs", true, ok >= 0.75,
-           fmt("%.0f%% of %.0f horn notes up to 2 sixteenths last 0.5-1.5 (want >= 75%%)", std::floor(100 * ok), static_cast<double>(stabs.size())));
+           fmt("%.0f%% of %.0f horn notes up to 2 sixteenths last 0.5-1.5 (want >= 75%%)", std::floor(100 * ok), static_cast<double>(stabs.size())),
+           wholeSong(k.inTrackOrder(measured)));
     } else {
         rb("readback.horn_stabs", false, false, fmt("%.0f short horn notes, too few", static_cast<double>(stabs.size())));
     }
     // swing
     std::vector<double> offs;
+    measured.clear();
     for (const char* c : {"HATS", "SNARE", "GTL", "BASS", "PERC", "CONGA", "CLAV", "GTR"})
         for (const auto& n : k.by(c)) {
             const auto ps = pos(n);
             if (ps.compound) continue;
             const long long f = floorDiv(ps.inBar, 2 * six) == 0 ? ps.inBar : ps.inBar - floorDiv(ps.inBar, 2 * six) * 2 * six;
-            if (k.tick(96) <= f && f <= k.tick(168)) offs.push_back(100.0 * static_cast<double>(f) / static_cast<double>(2 * six));
+            if (k.tick(96) <= f && f <= k.tick(168)) {
+                offs.push_back(100.0 * static_cast<double>(f) / static_cast<double>(2 * six));
+                measured.insert(c);
+            }
         }
     if (offs.size() >= 8) {
         const double m = pctD(offs, 0.5);
@@ -389,7 +540,8 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
                                  static_cast<double>(offs.size());
         rb("readback.swing", true, std::abs(m - s.swing) <= 3 && nearShare >= 0.8,
            fmt("target %g; median of %.0f offbeat sixteenths %.1f, %.0f%% within 5 points (want median within 3, >= 80%%)", s.swing,
-               static_cast<double>(offs.size()), m, std::floor(100 * nearShare)));
+               static_cast<double>(offs.size()), m, std::floor(100 * nearShare)),
+           wholeSong(k.inTrackOrder(measured)));
     } else {
         rb("readback.swing", false, false, fmt("target %g; %.0f offbeat sixteenths, too few (or a compound metre)", s.swing, static_cast<double>(offs.size())));
     }
@@ -399,28 +551,41 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
         for (const auto& n : k.by(c)) bass.push_back(n.start);
     std::sort(bass.begin(), bass.end());
     std::vector<double> pairs;
+    std::map<long long, std::set<std::string>> apart;  // MG-4577: kick -> the lanes of a pair more than 15 ms apart
     for (const auto& kick : k.by("KICK")) {
         if (bass.empty()) break;
         long long best = bass.front();
         for (auto b : bass)
             if (std::llabs(b - kick.start) < std::llabs(best - kick.start)) best = b;
-        if (std::llabs(best - kick.start) <= k.tick(30)) pairs.push_back(std::abs(s.seconds(best) - s.seconds(kick.start)) * 1000.0);
+        if (std::llabs(best - kick.start) > k.tick(30)) continue;
+        pairs.push_back(std::abs(s.seconds(best) - s.seconds(kick.start)) * 1000.0);
+        if (pairs.back() <= 15) continue;
+        auto& lanes = apart[kick.start];
+        lanes.insert("KICK");
+        for (const char* c : {"BASS", "SYNB", "SUB"})
+            for (const auto& n : k.by(c))
+                if (n.start == best) lanes.insert(c);
     }
     if (pairs.size() >= 8) {
         const double ok = static_cast<double>(std::count_if(pairs.begin(), pairs.end(), [](double x) { return x <= 15; })) / static_cast<double>(pairs.size());
         rb("readback.kick_bass_lock", true, ok >= 0.9,
-           fmt("%.0f%% of %.0f written unisons within 15 ms (want >= 90%%)", std::floor(100 * ok), static_cast<double>(pairs.size())));
+           fmt("%.0f%% of %.0f written unisons within 15 ms (want >= 90%%)", std::floor(100 * ok), static_cast<double>(pairs.size())), barsWithLanes(k, apart));
     } else {
         rb("readback.kick_bass_lock", false, false, fmt("%.0f kick/bass unisons, too few", static_cast<double>(pairs.size())));
     }
     // stuck notes (over 4 bars of sixteenths)
     std::size_t stuck = 0;
+    BarsFound stuckAt(k), lowAt(k);
     for (const auto& [c, ns] : s.lanes) {
         if (in(p.pads, c) || in(p.drumLanes, c)) continue;
         for (const auto& n : ns)
-            if (n.dur > 64 * six) ++stuck;
+            if (n.dur > 64 * six) {
+                ++stuck;
+                stuckAt.add(n.start, {c});
+            }
     }
-    rb("readback.stuck_notes", true, stuck == 0, stuck == 0 ? std::string("none") : fmt("%.0f notes over 4 bars", static_cast<double>(stuck)));
+    rb("readback.stuck_notes", true, stuck == 0, stuck == 0 ? std::string("none") : fmt("%.0f notes over 4 bars", static_cast<double>(stuck)),
+       stuckAt.place());
     // keyswitches: notes an octave or more under a lane's range
     if (p.ranges.empty()) {
         rb("readback.keyswitches", false, false, "no playable ranges for this profile");
@@ -428,8 +593,12 @@ void readback(Judgement& j, const Look& k, const JudgeProfile& p) {
         std::size_t low = 0;
         for (const auto& [c, r] : p.ranges)
             for (const auto& n : k.by(c))
-                if (n.pitch < r.first - 12) ++low;
-        rb("readback.keyswitches", true, low == 0, fmt("none written (the format has none); %.0f notes an octave or more under a lane's range", static_cast<double>(low)));
+                if (n.pitch < r.first - 12) {
+                    ++low;
+                    lowAt.add(n.start, {c});
+                }
+        rb("readback.keyswitches", true, low == 0, fmt("none written (the format has none); %.0f notes an octave or more under a lane's range", static_cast<double>(low)),
+           lowAt.place());
     }
 }
 
@@ -567,11 +736,13 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
         const bool hold = rules == RuleSet::Strict ? n > 0 : n > 4;
         std::string list;
         for (std::size_t i = 0; i < findings.errors.size() && i < 4; ++i) list += (i ? "; " : ": ") + findings.errors[i];
-        guard(j, "factory.judge.unreadable", hold ? "hold" : n > 0 ? "remark" : "pass", n, fmt("%.0f unreadable or uneven lines", n) + list);
+        guard(j, "factory.judge.unreadable", hold ? "hold" : n > 0 ? "remark" : "pass", n, fmt("%.0f unreadable or uneven lines", n) + list,
+              chartLines(findings.errorLines, findings.errors.size()));
         const double w = static_cast<double>(findings.warnings.size());
         std::string wl;
         for (std::size_t i = 0; i < findings.warnings.size() && i < 4; ++i) wl += (i ? "; " : ": ") + findings.warnings[i];
-        guard(j, "factory.judge.warnings", w > 0 ? "remark" : "pass", w, fmt("%.0f checker warnings (fed back to the writer)", w) + wl);
+        guard(j, "factory.judge.warnings", w > 0 ? "remark" : "pass", w, fmt("%.0f checker warnings (fed back to the writer)", w) + wl,
+              chartLines(findings.warningLines, findings.warnings.size()));
     }
     const Look k(s);
     j.bars = static_cast<int>(k.grid.size());
@@ -580,15 +751,16 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
         if (!k.by(c).empty()) ++j.lanesUsed;
     const double total = static_cast<double>(s.laneCodes.size());
 
-    guard(j, "factory.judge.no_end", s.finished ? "pass" : "hold", s.finished ? 1 : 0, s.finished ? "END OF SONG written" : "no END OF SONG");
+    guard(j, "factory.judge.no_end", s.finished ? "pass" : "hold", s.finished ? 1 : 0, s.finished ? "END OF SONG written" : "no END OF SONG",
+          wholeSong());
     const bool layout = s.trackNames == s.expectedNames;
     guard(j, "factory.judge.track_layout", layout ? "pass" : "hold", layout ? 1 : 0,
-          layout ? fmt("%.0f named tracks in order", total) : fmt("track names or order wrong (%.0f lanes expected)", total));
+          layout ? fmt("%.0f named tracks in order", total) : fmt("track names or order wrong (%.0f lanes expected)", total), wholeSong());
     guard(j, "factory.judge.few_lanes", j.lanesUsed < p.minLanes ? "hold" : "pass", j.lanesUsed,
-          fmt("%.0f of %.0f tracks used (want at least %.0f)", j.lanesUsed, total, p.minLanes));
+          fmt("%.0f of %.0f tracks used (want at least %.0f)", j.lanesUsed, total, p.minLanes), wholeSong());
     const bool lengthOk = p.minSeconds <= j.seconds && j.seconds <= p.maxSeconds;
     guard(j, "factory.judge.length", lengthOk ? "pass" : "hold", j.seconds,
-          "length " + clockText(j.seconds) + fmt(" (want %.0f-%.0f seconds)", p.minSeconds, p.maxSeconds));
+          "length " + clockText(j.seconds) + fmt(" (want %.0f-%.0f seconds)", p.minSeconds, p.maxSeconds), wholeSong());
 
     // silences over 2 seconds
     {
@@ -598,7 +770,14 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
         int held = 0, planned = 0;
         std::string first;
         double longest = 0;
+        BarsFound heldAt(k), plannedAt(k);
+        std::vector<double> starts;
+        for (const auto& b : k.grid) starts.push_back(static_cast<double>(b.a));
         for (const auto& hole : longSilences(std::move(all), [&s](long long tick) { return s.seconds(tick); }, s.comments)) {  // MG-4575
+            auto touched = chart::touchedBars(starts, static_cast<double>(k.bars.back()), 12.0 * s.ppq / 480, static_cast<double>(hole.from),
+                                              static_cast<double>(hole.to));
+            if (!touched.first) touched = {k.barOf(hole.from), k.barOf(hole.from)};
+            (hole.planned ? plannedAt : heldAt).addBars(touched.first, touched.second, {"ALL"});
             if (hole.planned) {
                 ++planned;
                 continue;
@@ -606,21 +785,27 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
             if (held++ == 0) first = fmt("silence of %.0f seconds at ", hole.seconds) + k.at(hole.from) + " not written as a stop";
             longest = std::max(longest, hole.seconds);
         }
-        if (held) guard(j, "factory.judge.silence", "hold", longest, first + (held > 1 ? fmt(" (%.0f such silences)", held) : ""));
-        else if (planned) guard(j, "factory.judge.silence", "remark", 0, fmt("%.0f holes in the music on purpose (the chart's plan names them)", planned));
-        else guard(j, "factory.judge.silence", "pass", 0, "no silence over 2 seconds");
+        if (held) guard(j, "factory.judge.silence", "hold", longest, first + (held > 1 ? fmt(" (%.0f such silences)", held) : ""), heldAt.place());
+        else if (planned) guard(j, "factory.judge.silence", "remark", 0, fmt("%.0f holes in the music on purpose (the chart's plan names them)", planned), plannedAt.place());
+        else guard(j, "factory.judge.silence", "pass", 0, "no silence over 2 seconds", {});
     }
     // copied bars
     {
-        const double c = k.copies();
+        const auto copied = k.copies();
+        const double c = copied.share;
         const std::string v = c > p.copiedHold ? "hold" : c > p.copiedRemark ? "remark" : "pass";
-        guard(j, "factory.judge.copied_bars", v, c, fmt("%.0f%% copied bars (hold over %.0f%%, remark over %.0f%%)", std::floor(100 * c), 100 * p.copiedHold, 100 * p.copiedRemark));
+        guard(j, "factory.judge.copied_bars", v, c, fmt("%.0f%% copied bars (hold over %.0f%%, remark over %.0f%%)", std::floor(100 * c), 100 * p.copiedHold, 100 * p.copiedRemark),
+              copiedPlace(k, copied));
     }
     // equal chorus bars
     {
-        const int e = k.longestEqualChorus(p.chorusLanes);
+        const auto run = k.longestEqualChorus(p.chorusLanes);
+        const int e = run.bars, last = static_cast<int>(run.last) + 1;
+        BarsFound at(k);
+        if (e) at.addBars(last - e + 1, last, {});
         const std::string v = e > p.chorusHold ? "hold" : e > p.chorusRemark ? "remark" : "pass";
-        guard(j, "factory.judge.equal_chorus", v, e, fmt("%.0f equal chorus bars in a row (hold over %.0f, remark over %.0f)", e, p.chorusHold, p.chorusRemark));
+        guard(j, "factory.judge.equal_chorus", v, e, fmt("%.0f equal chorus bars in a row (hold over %.0f, remark over %.0f)", e, p.chorusHold, p.chorusRemark),
+              at.place());
     }
     // held half-step clashes
     {
@@ -628,21 +813,26 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
         const double n = static_cast<double>(x.size());
         std::string where;
         std::set<std::string> said;
+        BarsFound at(k);
         for (const auto& c : x) {
+            at.add(c.t, {c.a, c.b});
             const std::string w = k.at(c.t) + " " + c.a + "+" + c.b;
             if (said.size() < 6 && said.insert(w).second) where += (where.empty() ? "" : ", ") + w;
         }
         const std::string v = p.clashHold && n > *p.clashHold ? "hold" : n > p.clashRemark ? "remark" : "pass";
-        guard(j, "factory.judge.clashes", v, n, fmt("%.0f held half-step clashes", n) + (where.empty() ? "" : " (" + where + ")"));
+        guard(j, "factory.judge.clashes", v, n, fmt("%.0f held half-step clashes", n) + (where.empty() ? "" : " (" + where + ")"), at.place());
     }
     // sequencer or arpeggio off the chord (industrial)
     if (p.machineOff) {
         const auto m = k.machineOff();
+        BarsFound at(k);
+        for (const auto& [tick, lane] : m) at.add(tick, {lane});
         const double n = static_cast<double>(m.size());
         const std::string v = n > 0.12 * 2 * static_cast<double>(k.grid.size()) ? "hold" : n > 3 ? "remark" : "pass";
-        guard(j, "factory.judge.machine_off", v, n, fmt("sequencer or arpeggio off the chord in %.0f half bars", n) + (m.empty() ? "" : " (from " + k.at(m.front().first) + ")"));
+        guard(j, "factory.judge.machine_off", v, n, fmt("sequencer or arpeggio off the chord in %.0f half bars", n) + (m.empty() ? "" : " (from " + k.at(m.front().first) + ")"),
+              at.place());
     } else {
-        guard(j, "factory.judge.machine_off", "not_applicable", 0, "not a rule of this profile");
+        guard(j, "factory.judge.machine_off", "not_applicable", 0, "not a rule of this profile", {});
     }
     // own parts and doubles
     j.roles = k.roles(p);
@@ -657,17 +847,18 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
             v = "hold";
             msg = fmt("reaches %.0f tracks mainly by %.0f doubles", j.lanesUsed, j.doubles);
         }
-        guard(j, "factory.judge.own_parts", v, j.own, msg);
+        guard(j, "factory.judge.own_parts", v, j.own, msg, wholeSong());
     } else {
-        guard(j, "factory.judge.own_parts", "not_applicable", j.own, fmt("%.0f own parts, %.0f doubles (reported only)", j.own, j.doubles));
+        guard(j, "factory.judge.own_parts", "not_applicable", j.own, fmt("%.0f own parts, %.0f doubles (reported only)", j.own, j.doubles), {});
     }
     // flat loudness
     if (p.flatHold.empty() && p.flatRemark.empty()) {
-        guard(j, "factory.judge.flat_loudness", "not_applicable", 0, "not a rule of this profile");
+        guard(j, "factory.judge.flat_loudness", "not_applicable", 0, "not a rule of this profile", {});
     } else {
         std::vector<std::string> lanes = p.flatHold;
         lanes.insert(lanes.end(), p.flatRemark.begin(), p.flatRemark.end());
         std::string verdict = "pass", msg;
+        std::set<std::string> flat;
         double worst = 0;
         for (const auto& c : lanes) {
             std::vector<int> v;
@@ -675,19 +866,21 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
             if (v.size() < 16) continue;
             const int sp = pct(v, 0.9) - pct(v, 0.1);
             if (sp >= 10) continue;
+            flat.insert(c);
             msg += (msg.empty() ? "" : "; ") + std::string("flat loudness on ") + c + " (P90-P10 = " + std::to_string(sp) + ")";
             if (in(p.flatHold, c)) { verdict = "hold"; worst = sp; }
             else if (verdict == "pass") { verdict = "remark"; worst = sp; }
         }
         if (msg.empty()) msg = "loudness varies on every measured lane (P90-P10 >= 10)";
-        guard(j, "factory.judge.flat_loudness", verdict, worst, msg);
+        guard(j, "factory.judge.flat_loudness", verdict, worst, msg, wholeSong(k.inTrackOrder(flat)));
     }
     // playable ranges
     if (p.ranges.empty()) {
-        guard(j, "factory.judge.range", "not_applicable", 0, "no playable ranges for this profile");
+        guard(j, "factory.judge.range", "not_applicable", 0, "no playable ranges for this profile", {});
     } else {
         std::string verdict = "pass", msg;
         double outside = 0;
+        BarsFound at(k);
         for (const auto& c : s.laneCodes) {
             auto r = p.ranges.find(c);
             if (r == p.ranges.end()) continue;
@@ -698,6 +891,7 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
                 if (n.pitch < r->second.first || n.pitch > r->second.second) {
                     if (firstAt < 0) firstAt = n.start;
                     ++out;
+                    at.add(n.start, {c});
                 }
             if (!out) continue;
             outside += static_cast<double>(out);
@@ -706,32 +900,50 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
             if (hold) verdict = "hold";
             else if (verdict == "pass") verdict = "remark";
         }
-        guard(j, "factory.judge.range", verdict, outside, msg.empty() ? "every note in its lane's playable range" : msg);
+        guard(j, "factory.judge.range", verdict, outside, msg.empty() ? "every note in its lane's playable range" : msg, at.place());
     }
     // stuck note over 8 bars
     if (p.stuckGuard) {
         long long longest = 0;
         std::string where;
+        BarsFound at(k);
         for (const auto& [c, ns] : s.lanes) {
             if (in(p.pads, c) || in(p.drumLanes, c)) continue;
             for (const auto& n : ns)
                 if (n.dur > longest) { longest = n.dur; where = c + " " + k.at(n.start); }
+            for (const auto& n : ns)
+                if (n.dur > 128 * k.six) at.add(n.start, {c});
         }
         const bool stuck = longest > 128 * k.six;
         guard(j, "factory.judge.stuck_note", stuck ? "hold" : "pass", static_cast<double>(longest) / static_cast<double>(16 * k.six),
-              stuck ? "stuck note over 8 bars (" + where + ")" : "no non-pad note over 8 bars");
+              stuck ? "stuck note over 8 bars (" + where + ")" : "no non-pad note over 8 bars", at.place());
     } else {
-        guard(j, "factory.judge.stuck_note", "not_applicable", 0, "not a rule of this profile");
+        guard(j, "factory.judge.stuck_note", "not_applicable", 0, "not a rule of this profile", {});
     }
     // drum moments that need three hands (remark)
     {
-        std::map<long long, int> hit;
+        struct Moment {
+            int hits = 0;
+            long long tick = 0;
+            std::set<std::string> lanes;
+        };
+        std::map<long long, Moment> hit;
         for (const char* c : {"SNARE", "HATS", "CYM", "TOMS"})
-            for (const auto& n : k.by(c))
-                if (n.pitch != 44) ++hit[pyRound(static_cast<double>(n.start) / static_cast<double>(k.tick(30)))];
+            for (const auto& n : k.by(c)) {
+                if (n.pitch == 44) continue;
+                auto& m = hit[pyRound(static_cast<double>(n.start) / static_cast<double>(k.tick(30)))];
+                m.tick = m.hits++ ? std::min(m.tick, n.start) : n.start;
+                m.lanes.insert(c);
+            }
         int three = 0;
-        for (const auto& [t, v] : hit) three += v > 2;
-        guard(j, "factory.judge.three_hands", three > 4 ? "remark" : "pass", three, fmt("%.0f drum moments need three hands", three));
+        std::map<long long, std::set<std::string>> moments;
+        for (const auto& [t, m] : hit) {
+            if (m.hits <= 2) continue;
+            ++three;
+            moments[m.tick] = m.lanes;
+        }
+        guard(j, "factory.judge.three_hands", three > 4 ? "remark" : "pass", three, fmt("%.0f drum moments need three hands", three),
+              barsWithLanes(k, moments));
     }
     if (p.name == "industrial") {
         int low = 1000;
@@ -743,8 +955,45 @@ Judgement judgeSong(const SongView& s, const JudgeProfile& p, RuleSet rules, con
     return j;
 }
 
-Json judgementJson(const Judgement& j) {
+namespace {
+
+// MG-4577: the place beside today's fields; nothing for a pass or a value that was not measured.
+void putPlace(Json& e, const FindingPlace& p) {
+    if (p.kind.empty()) return;
+    e["kind"] = p.kind;
+    e["where"] = p.where;
+    if (p.at.empty()) return;
+    Json at = Json::array();
+    for (const auto& x : p.at) {
+        Json one = Json::object();
+        if (x.line) {
+            one["line"] = x.line;
+        } else {
+            if (!x.lanes.empty()) one["lane"] = x.lanes.front();
+            if (x.lanes.size() > 1) {
+                Json lanes = Json::array();
+                for (const auto& c : x.lanes) lanes.push(c);
+                one["lanes"] = lanes;
+            }
+            if (x.sectionBar) {
+                one["section"] = x.section;
+                one["section_bar"] = x.sectionBar;
+            }
+            one["song_bar"] = x.songBar;
+            one["last_song_bar"] = x.lastSongBar;
+            if (x.equalsSongBar) one["equals_song_bar"] = x.equalsSongBar;
+        }
+        at.push(one);
+    }
+    e["at"] = at;
+    e["places"] = p.places;
+}
+
+}  // namespace
+
+Json judgementJson(const Judgement& j, bool places) {
     Json o = Json::object();
+    if (places) o["places_rules"] = kPlacesRules;
     o["rules"] = kJudgeRules;
     o["profile"] = j.profile;
     o["rule_set"] = ruleSetName(j.ruleSet);
@@ -757,6 +1006,7 @@ Json judgementJson(const Judgement& j) {
         e["verdict"] = x.verdict;
         e["value"] = std::round(x.value * 1000.0) / 1000.0;
         e["message"] = x.message;
+        if (places) putPlace(e, x.place);
         g.push(e);
     }
     o["guards"] = g;
@@ -766,6 +1016,7 @@ Json judgementJson(const Judgement& j) {
         e["code"] = x.code;
         e["verdict"] = x.verdict;
         e["message"] = x.message;
+        if (places) putPlace(e, x.place);
         r.push(e);
     }
     o["readback"] = r;
