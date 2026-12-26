@@ -16,7 +16,7 @@
 
 **Goal**: a place for the old warning. **Independent test**: a pattern in two sections.
 
-- [ ] T003 [US1] Test `core.mg4575.control_place` in tests/core_standalone/mg4575_chart_places_check.cpp: two sections, an unused pattern, a second bar, `1-2 a loop` in a section of four bars with a pattern of one bar (2 places), each of the five warnings of unplayed controls; the old text unchanged (FR-001, FR-002) [planted: only the pattern; section bar as song bar; place inside the text; the pass that starts after the use is counted]
+- [ ] T003 [US1] Test `core.mg4575.control_place` in tests/core_standalone/mg4575_chart_places_check.cpp: two sections, an unused pattern, a second bar, `1-2 a loop` in a section of four bars with a pattern of one bar (2 places), each of the five warnings of unplayed controls; the old text unchanged (FR-001, FR-002) [planted: only the pattern; section bar as song bar; place inside the text; the pass that starts after the use is counted]; a chart with a pickup, a metre change, two empty bars and two sections of one name [planted: every bar counts as 4/4]
 - [ ] T004 [US1] Fill the place in src/mgl/chart_places.cpp
 
 ## Phase 4: User Story 2 - I hear about a bend that falls back (P1)
@@ -37,7 +37,7 @@
 
 **Goal**: the judge's rule, earlier. **Independent test**: notes in bars 1 and 4.
 
-- [ ] T009 [US4] Test `core.mg4575.silence_as_judge` in tests/analysis/ beside factory_judge_check.cpp: 2 seconds and one tick more, 4 seconds planned and not, a ringing note, a first note after 2 seconds, tempo change, a silence inside one bar, one over two bar lines, one that touches a bar for 12 and for 13 ticks; judge and check agree on all charts of this feature (FR-005, SC-003) [planted: measured from starts; another limit; the bar of the next note is named too; a silence before the first note is passed over]
+- [ ] T009 [US4] Test `core.mg4575.silence_as_judge` in tests/analysis/ beside factory_judge_check.cpp: 2 seconds and one tick more, 4 seconds planned and not, a ringing note, a first note after 2 seconds, tempo change, a silence inside one bar, one over two bar lines, one that touches a bar for 12 and for 13 ticks; judge and check agree on all charts of this feature (FR-005, SC-003) [planted: measured from starts; another limit; the bar of the next note is named too; a silence before the first note is passed over]; a chart with a pickup, a metre change, two empty bars and two sections of one name [planted: every bar counts as 4/4]
 - [ ] T010 [US4] Move the rule to src/analysis/song_silence.cpp and call it from src/analysis/factory_judge.cpp and the two commands; the judge's results stay
 
 ## Phase 7: Polish

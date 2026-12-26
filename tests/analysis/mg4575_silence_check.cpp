@@ -81,6 +81,8 @@ int silenceAsJudge() {
     const auto warnings = analysis::songWarnings(built.value().song, built.value().doc);
     for (const auto& w : warnings) std::printf("  %s\n", chart::warningLine(w).c_str());
     SC_CHECK(warnings.size() == 1 && warnings[0].where == "song bars 4 to 5, section \"S\"" && warnings[0].place.bar == 1 && warnings[0].place.songBar == 4);
+    for (const auto& g : fj::judgeSong(fj::songViewFromChart(built.value().song, built.value().doc), fj::profileFor(chart::Dialect::Funk)).guards)
+        if (g.code == "factory.judge.silence") SC_CHECK(g.verdict == "hold");
     return 0;
 }
 
