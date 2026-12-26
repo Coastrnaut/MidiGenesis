@@ -83,7 +83,7 @@ A builder who copies an old registration with the lock is told so.
 - **FR-003**: The lock MUST stay, with the reason beside the registration, on release.offline_pre_acceptance, studio.startup_workspace, gui.studio_missing_runtime, ux.usability_baseline, ux.studio2_first_song, test_dpi_scaling_ext and the backlog.r8_285 tests.
 - **FR-004**: No test, assertion, test size, time limit or run-alone setting may change.
 - **FR-005**: governance.r8_serial_locks_b MUST fail when a registration outside the list of FR-003 holds the lock, and MUST name the test and the file. It MUST show with a planted case that it can fail.
-- **FR-006**: Each changed test MUST pass five of five runs beside other tests on a busy machine with reruns off. One failure MUST put its lock back with the failure as its reason.
+- **FR-006**: Each changed test MUST pass five of five runs beside other tests on a busy machine with reruns off. One failure MUST put its lock back with the failure as its reason. That test then joins the list of FR-003, so the guard accepts it.
 
 ## Success Criteria *(mandatory)*
 
