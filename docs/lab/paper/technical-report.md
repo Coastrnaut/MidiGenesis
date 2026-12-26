@@ -3744,7 +3744,8 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 17. **The X8 inputs are lost in part.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07; of it, a committed copy of the Claude cell file remains.
    X8's committed counts stand as recorded but cannot be recomputed. The Claude part of the repair-turn split and of the
    tool-call counts was re-checked from a committed copy. The Qwen part, and the reasons for the 37 Qwen
-   failures without a diagnostic, cannot be re-verified. A regenerated
+   failures without a diagnostic, cannot be re-verified. The effort and limits
+   of that benchmark were saved once per run, in a record that is also lost, so we cannot show that every cell ran with them. A regenerated
    corpus (X38) is a new sample, not a restore (Section 5.8, deviations 23-25).
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 distinct cached PDFs (868 files) in full (REV-11 register item
@@ -3851,7 +3852,10 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    several settings at once and cannot isolate one cause, and the song context in role turns can differ between O and
    O-min.
 6. **One model id, one effort per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
-   2026-12-09), effort medium unless a line says low or high, and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G). Results may not hold for other models, versions, routes or
+   2026-12-09), effort medium unless a line says low or high, and one route and template per line; arm C's template differs from that of arms A, B and D (Section 6, Slot G).
+   The plan benchmark (`real_validation bench`) saved effort and tool limit once per run, not with each cell, and a restart
+   overwrote that record. R-1, the T1b lines L2 to L6, the T1b add-on and P3 seeds 33 and 34 ran in more than one start. Our
+   protocols and run notes give the same settings for every start of a line, but the cell records cannot confirm this. Results may not hold for other models, versions, routes or
    effort settings, or for another wording of the same instruction: in a study of 20 models, most of them small open ones, rewording changed both scores and rankings (Mizrahi et al. 2024).
 7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm

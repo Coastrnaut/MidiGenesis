@@ -708,14 +708,17 @@ limitations (Sections 9.8 and 9.9) and the earlier version of this section (Sect
 5. **Order and load confounds.** In RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2
    and var-A ran last. A change at the provider over those hours cannot be told apart from a difference between arms.
 6. **One model id, one effort per line.** Every result holds only for the model id and effort its line names
-   (`claude-opus-5-5`, effort medium unless a line says low or high). Results may not hold for other models, versions, routes or effort settings,
+   (`claude-opus-5-5`, effort medium unless a line says low or high). The plan benchmark saved effort and tool limit once per run,
+   not with each cell. Some of its runs were restarted. Our protocols and run notes give the same settings for each restart,
+   but the cell records cannot confirm this. Results may not hold for other models, versions, routes or effort settings,
    or for another wording of the same instruction (Mizrahi et al. 2024).
 7. **Metrics.** No metric has listener evidence, and construct sensitivity is untested for most of them. On the pinned and the RC1 build, our MIDI export does not write the chord map, motif records, planned section energy and tension, or track roles, so metrics that read
    them lose or change their input after export and re-import.
 8. **X4** has one principal, sequential command-line edits and no AI actor; **X5 and X8 roundtrips** use compile,
    decompile and compile only, and MIDI export and re-import was not run.
 9. **The X8 inputs are lost in part.** The raw MG-286 record was found missing on 2026-12-07; of it, a committed copy of the Claude cell file remains. X8's committed counts stand as
-   recorded but cannot be recomputed; the Qwen repair-turn counts cannot be re-verified.
+   recorded but cannot be recomputed; the Qwen repair-turn counts cannot be re-verified. The effort and limits
+   of that benchmark were saved once per run, in a record that is also lost, so we cannot show that every cell ran with them.
 10. **Who wrote the notes.** In the songs of arm C and its repeats, the model wrote the plan and, at most, short
     comments; all note edits after the plan came from offline rules. So arm C is "a model-written plan with model
     comments, edited by offline rules". In 128 of its 146 songs at least one role answer was cut at the token limit and
