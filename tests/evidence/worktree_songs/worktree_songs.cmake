@@ -11,6 +11,8 @@ foreach(v EXE PYTHON ROOT WORK)
         message(FATAL_ERROR "temporary_worktree_songs: -D${v} is required")
     endif()
 endforeach()
+cmake_path(GET EXE PARENT_PATH EXE_DIR)
+cmake_path(GET EXE FILENAME EXE_NAME)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/bin")
 set(failures "")
@@ -125,6 +127,21 @@ list(LENGTH songs n)
 expect("n EQUAL 1" "clean room with a song: the song is still there (${n})")
 take_away()
 file(REMOVE "${WORK}/plant")
+
+# Without mg_repo_check beside it nobody can tell, so the worktree stays, also without a song.
+file(GLOB helpers "${EXE}" "${EXE_DIR}/mg_evidence_poll*" "${EXE_DIR}/*.dll")
+file(COPY ${helpers} DESTINATION "${WORK}/alone-tool")
+execute_process(COMMAND "${WORK}/alone-tool/${EXE_NAME}" cleanroom --root "${R}" --reference "${WORK}/reference.zip" --commit HEAD
+                        --dev-bin "${WORK}/bin" --report-dir "${WORK}/report-alone"
+    OUTPUT_QUIET ERROR_VARIABLE err WORKING_DIRECTORY "${WORK}")
+worktrees(n)
+has(ok "${err}" "REFUSED check_failed (mg_repo_check is missing beside mg_evidence)")
+expect("ok AND n EQUAL 1" "clean room without mg_repo_check: kept and said (${n} left: ${err})")
+file(GLOB left LIST_DIRECTORIES true "${R}/out/cleanroom/*/src")
+if(left)
+    file(REMOVE_RECURSE ${left})
+endif()
+execute_process(COMMAND ${G} -C "${R}" worktree prune)
 
 # --- 2. mg_evidence equiv run ----------------------------------------------------------------------------------------
 foreach(kind clean song)
