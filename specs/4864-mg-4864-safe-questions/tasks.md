@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the four answers (Enter, Escape, No, Yes) on the real modal window and the stand-in that counts as paid in tests/gui/test_safe_questions.cpp
+- [ ] T002 Write the five answers (Enter, Escape, close button, No, Yes) on the real modal window and the stand-in that counts as paid in tests/gui/test_safe_questions.cpp
 
 ## Phase 3: User Story 1 - A key pressed by habit costs nothing and gives no consent (P1)
 
@@ -21,8 +21,6 @@
 - [ ] T005 [US1] Test both paid consent boxes (US1.3) in tests/gui/test_safe_questions.cpp
 - [ ] T006 [US1] Test the consent dialog in its three places (FR-008, US1.4) in tests/gui/test_safe_questions.cpp
 - [ ] T007 [US1] Test "Answer lost", the repair question and the rerun of an uncertain cell (US1.5 to US1.7) in tests/gui/test_safe_questions.cpp
-- [ ] T023 [US1] Test the factory's Ask window, the resume choice and the offer of a model on this computer (FR-012, US1.8 to US1.10) in tests/gui/test_safe_questions.cpp
-- [ ] T024 [P] [US1] Preset Cancel in the offer of a model on this computer (FR-012) in src/gui/ai_connection.cpp
 - [ ] T008 [P] [US1] Preset Cancel in "Answer lost" and No in "Start a new composer session" (FR-002, FR-005) in src/gui/composer_session.cpp
 - [ ] T009 [P] [US1] Preset No in "Send a repair request?" (FR-002) in src/gui/brief_editor.cpp
 
@@ -52,10 +50,19 @@
 - [ ] T021 Run the tests of the touched areas, and check that no consent wording changed (FR-010) in src/gui
 - [ ] T022 Name the findings that were harmless on the real box for the report, from the log of T020
 
+## Phase 7: Added after the first review
+
+- [ ] T023 [US1] Test the factory's Ask window, the resume choice and the offer of a model on this computer (FR-012, US1.8 to US1.10) in tests/gui/test_safe_questions.cpp
+- [ ] T024 [P] [US1] Preset Cancel in the offer of a model on this computer (FR-012) in src/gui/ai_connection.cpp
+- [ ] T025 [US1] Test "Send again" and a role's consent (FR-001) in tests/gui/test_safe_questions.cpp
+- [ ] T026 [US2] Test an answer that would be lost, "Delete the reply" and "Cancel run" (FR-001) in tests/gui/test_safe_questions.cpp
+- [ ] T027 [US2] Test a held approve key and a held decision key of a candidate (FR-004) in tests/gui/test_safe_questions.cpp
+- [ ] T028 [P] [US1] Never make Send the button that Enter presses in the New song with AI window (FR-001) in src/gui/ai_verb_panel.cpp and src/gui/brief_editor.cpp
+
 ## Dependencies
 
 T001 and T002 come first. T003 to T007, T010 and T017 share one file and are done in order. T008, T009, T011 to T016 and T018 touch different
-files and can be done side by side. T019 needs all of them; T020 to T022 need T019.
+files and can be done side by side. T023 to T028 come before T019, which needs all of them; T020 to T022 need T019.
 
 ## Strategy
 

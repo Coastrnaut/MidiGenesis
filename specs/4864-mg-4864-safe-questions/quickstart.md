@@ -21,6 +21,8 @@ Expected: all pass, 0 requests at a real provider.
 | US1.9 | the resume choice counts any answer as Resume | `resumeChoice` |
 | US1.10 | the offer presets the model | `localModelOffer` |
 | US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
-| US2.5 | key repeat on | `heldRejectKey` |
+| US2.5 | key repeat on in the approval inbox (reject, approve) | `heldRejectKey` |
+| FR-004 | key repeat on in the candidate decisions | `heldKeepKeyOfACandidate` |
+| FR-001 | the Escape answer is the other one, in the boxes about a paid answer, a second send, a role's consent and the end of a run | `answerThatWouldBeLost`, `deleteTheReply`, `sendAgain`, `consentOfARole`, `cancelRun` |
 | US3.1 to US3.3 | a box without a row; a changed preset; a row without a box | `listMatchesSource` |
 | US3.4 | the count looks for records that nobody writes, as before | `test_private_routes` |

@@ -27,7 +27,7 @@
 
 Autonomous run: each question is answered with the recommended option (reversible, for the lead to see).
 
-- Q: Which question boxes does the test open, and which does it only list? → A: It opens each one that can send, spend, allow, delete a paid or irreplaceable thing, or stop paid work. The others are on the list with their preset read from the source.
+- Q: Which question boxes does the test open, and which does it only list? → A: It opens each one that can send, spend, allow, delete a paid or irreplaceable thing, or stop paid work, unless another test already answers the real box; the row then names that test. The others are on the list as "source only" with the reason, and their preset and Escape answer are read from the source.
 - Q: May Enter act in a question whose first answer keeps the person's work (save, retry, recover)? → A: Yes. The row gives the reason, and Escape changes nothing.
 - Q: Does the Remove button of the keys window ask too, or only the Delete key? → A: Both ask; the button and the key are one command.
 - Q: Which decision keys must not repeat while held? → A: All decision keys of the approval inbox and of the candidate decisions, so that no later key is forgotten.
@@ -132,15 +132,15 @@ A person who presses Enter or Escape at a question about a paid request, a conse
   dialog in each place.
 - **FR-009**: The private-song test MUST count the kind of record that a plan request writes and the budget attempts, and MUST show
   that the count rises for the same song without the mark.
-- **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
-  offer MUST preset Cancel.
 - **FR-010**: The wording of every consent question MUST stay as it is.
 - **FR-011**: No test of this feature may reach a real provider, the real key store or the person's own folders.
+- **FR-012**: The test MUST open the resume choice, the factory's Ask window and the offer of a model on this computer directly. The
+  offer MUST preset Cancel.
 
 ### Key Entities
 
 - **Question box**: a window that waits for an answer; it has a title, a preset answer and an answer for Escape.
-- **Harmless answer**: the answer after which nothing was sent, spent, allowed, deleted or stopped.
+- **Harmless answer**: the answer after which nothing was sent, spent, allowed, deleted, replaced or stopped.
 - **List of questions**: one row for each question box in the program.
 
 ## Success Criteria *(mandatory)*
@@ -156,15 +156,18 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 
 ## Assumptions
 
-- "Opens every real question box" is met by opening those that can send, spend, allow, delete or stop paid work. The remaining boxes
-  are on the list, with the preset read from the source, and are not opened here. The rows say which is which.
-- The list holds the program's message boxes. The comparison doesn't find question windows of another kind. Five of those can lead to
-  a send, and the test opens each one directly: the consent dialog, the preview before a Claude Code send, the resume choice, the
-  factory's Ask window and the offer of a model on this computer. A new window of that kind needs its own test; nothing reports it.
+- "Opens every real question box" is met by answering the real box wherever it can send, spend, allow, stop paid work, or lose a paid
+  answer, a stored request, a candidate or a key: here, or in the test that the row names. The remaining boxes replace or delete parts
+  of a song or a local file. They are "source only": their row gives the reason, and preset and Escape answer are compared with the source.
+- The list holds the program's message boxes. The comparison doesn't find question windows of another kind. This test opens five of
+  those directly: the consent dialog, the preview before a Claude Code send, the resume choice, the factory's Ask window and the offer
+  of a model on this computer. Others can lead to a send or to a consent too, and are not opened here as questions: the window that
+  connects Claude, the view of the outbound content, the handoff to another provider, the AI action window and the New song with AI
+  window. A new window of that kind needs its own test; nothing reports it.
 - The Remove button of the keys window asks too, since it does the same as the key.
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
 - In Regenerate, Vary and Revise, Enter in a number field starts the request. The code says this is meant; it is a choice for the
   owner and stays as it is.
-- Closing during a paid Claude Code send is MG-4865; announcements and the meaning of Alt+R are MG-4866.
+- Closing during a paid Claude Code send is MG-4936, the words about a stopped call are MG-4865; announcements and the meaning of Alt+R are MG-4866.
 - The new words "Remove key", "Remove key %1 and its stored secret? Its spend stays in the ledger.", "Remove the key", "Keep the key"
   and "Key %1 was not removed." are defaults for the owner to see.
