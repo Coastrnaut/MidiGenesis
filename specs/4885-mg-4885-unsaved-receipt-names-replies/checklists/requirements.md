@@ -35,3 +35,6 @@
   product-facing files (reply.txt, reply-N.txt, recovery.json) and commands (factory rerun, factory status), which CLAUDE.md counts
   as product names, not implementation details.
 - The words are MG-4725's owner-pending defaults; the owner's answer replaces them in one place (FR-005).
+- 2026-12-25, after the outside judge: all 16 items reopened and read again against the repaired spec (the first ticks were made
+  in the commit that wrote the spec). Repaired before ticking: "may be incomplete" (MG-4725 0df7e2e60d), the unmatched sentence for
+  a refused receipt (FR-007, US1-5), file names only (FR-008), old notes (Edge Cases), and which words win (Words, Dependencies).

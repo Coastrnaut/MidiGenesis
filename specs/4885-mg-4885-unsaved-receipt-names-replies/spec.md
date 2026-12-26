@@ -8,8 +8,9 @@
 
 **Input**: MG-4885 (money, lost work; Music's item 1 on MG-1373). When the runner ends after it has saved a reply but before it
 wrote the reply receipt, the song is uncertain and the only advice is to rerun it. The person is not told that text came and was
-kept, nor that a rerun is a new paid send. The answer must name each kept reply file and call it incomplete before it mentions a
-rerun, and must say that a rerun can cost again.
+kept, nor that a rerun is a new paid send. The answer must name each kept reply file and say that it may be incomplete before it
+mentions a rerun, and must say that a rerun can cost again. A kept file that a refused receipt does not match must not be offered as
+this song's reply.
 
 ## Words
 
@@ -18,7 +19,8 @@ rerun, and must say that a rerun can cost again.
   files `reply-1.txt`, `reply-2.txt`, ... that it stores for a continued or limited answer.
 - **Recovery note**: `recovery.json`, written when a runner takes over a folder whose record still says "sending" (MG-3675, MG-1373).
 - **Common sentences**: the owner-pending defaults of MG-4725 ("Visible wording", specs/4725-mg-4725-no-result-is-uncertain on
-  spec/uncertain-sends), used here unchanged.
+  spec/uncertain-sends), in their present form (0df7e2e60d: "This answer may be incomplete."). MG-4725 owns these words; when it
+  lands or the owner changes them, its words win and this feature's one copy is changed to match.
 
 ## Facts at 038b917b2c
 
@@ -47,7 +49,13 @@ Writer's defaults, reversible.
 - Q: Where is it shown? → A: in the recovery note's next action, so `factory status`, status.tsv and the Run page show it as they
   show the note today; and in status before any runner took the folder, which reads the same files.
 - Q: Does the next action of a refused receipt also give the refusal reason in words? → A: no. The reason stays in the note's
-  `receipt_refused` field (MG-1373 FR-004); the three sentences are the same for every reason, so one table of words covers all.
+  `receipt_refused` field (MG-1373 FR-004). But the kept file is not offered as this song's reply: the kept sentence is the
+  unmatched one ("Kept: reply.txt. It could not be matched to this request, so it is not used."), the same for every reason
+  (outside judge, 2026-12-25: a reply of another run, song or request, or changed bytes, must not read as this song's).
+- Q: Is the whole answer perhaps there? → A: yes, the main case is a stop after the whole reply was saved and before its receipt, so
+  the words say "may be incomplete", never "is incomplete" (MG-4725 0df7e2e60d; outside judge, 2026-12-25).
+- Q: Does status before any runner check the receipt? → A: yes, with the same check as the recovery, so status and the later note
+  give the same sentence.
 - Q: Are kept files named with their folder? → A: by file name only; they are always in the attempt folder that the status line names.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -55,19 +63,19 @@ Writer's defaults, reversible.
 ### User Story 1 - Kept replies are named before a rerun (Priority: P1)
 
 A factory run is killed after song 1's reply is saved but before its receipt. When the folder is opened again, the person reads
-that the request may have been sent and charged, which reply files were kept and that the answer is incomplete, and only then that
+that the request may have been sent and charged, which reply files were kept and that the answer may be incomplete, and only then that
 a rerun can cost again.
 
 **Why this priority**: "check the account, then rerun" invites paying twice and hides text that already came.
 
 **Independent Test**: a planted route answers song 1, the receipt write fails and the final record write fails (MG-1373's crash
-seams); the folder is opened again; the note and status of song 1 read the common sentence, "Kept: reply.txt. This answer is
+seams); the folder is opened again; the note and status of song 1 read the common sentence, "Kept: reply.txt. This answer may be
 incomplete." and the next step with its cost, in that order; the route counted one send for song 1.
 
 **Acceptance Scenarios**:
 
 1. **Given** song 1's record says "sending", no receipt and `reply-1.txt` and `reply-2.txt` on disk, **When** the folder is opened,
-   **Then** the note's next action is the common sentence, then "Kept: reply-1.txt, reply-2.txt. This answer is incomplete.", then
+   **Then** the note's next action is the common sentence, then "Kept: reply-1.txt, reply-2.txt. This answer may be incomplete.", then
    "Check your account first, then: factory rerun --cell 1 (this can cost again)."; the note lists both files; song 1 is uncertain
    with `factory.runner_gone` and `unknown_at_bound`, and is not sent again.
 2. **Given** only `reply.txt`, **When** opened, **Then** the kept sentence names `reply.txt` only.
@@ -75,6 +83,9 @@ incomplete." and the next step with its cost, in that order; the route counted o
    as scenario 2.
 4. **Given** the same folder before any runner took it, **When** status is read, **Then** the next action reads the same three
    sentences.
+5. **Given** a receipt on disk that MG-1373 refuses (another run, song, attempt or request, changed bytes, another route, or
+   unreadable), **When** the folder is opened or status is read, **Then** the kept sentence is "Kept: reply.txt. It could not be
+   matched to this request, so it is not used.", the reason stays in `receipt_refused`, and nothing is adopted or sent.
 
 ---
 
@@ -94,10 +105,12 @@ next step with its cost; no "Kept:" and no file name.
 
 - A receipt that checks out: MG-1373 adopts the reply; this feature changes nothing there.
 - A refused receipt (any MG-1373 FR-004 reason): the song stays uncertain with its reason in `receipt_refused`; the next action is the
-  same three sentences, with the kept files named the same way.
+  common sentence, the unmatched kept sentence naming the files, and the next step (FR-007).
 - A kept file that cannot be read (removed between the look and the read, no permission) is not named.
 - `reply-N.txt` numbers with gaps (reply-1.txt and reply-3.txt): each existing file is named in number order.
 - A live runner holds the folder: no note is written (MG-1373 FR-009); status says the live runner is sending it, as today.
+- A recovery note written before this feature keeps its old words and has no `kept_files`; notes are written once and never
+  rewritten (MG-3675 FR-005). A person sees the new words on the next crash.
 
 ## Requirements *(mandatory)*
 
@@ -113,9 +126,12 @@ next step with its cost; no "Kept:" and no file name.
 - **FR-004**: State, class, code, spend booking, the event and the record file MUST stay as MG-1373 FR-007 leaves them: uncertain,
   `factory.runner_gone`, `unknown_at_bound`, one event, the record never rewritten. Nothing is adopted, sent, resent or retried, and
   no route, provider or key is switched.
-- **FR-005**: The words are the MG-4725 defaults in "Visible wording" below. Each is one string in the product, so the owner's later
+- **FR-005**: The words are the MG-4725 defaults (present form) in "Visible wording" below. Each is one string in the product, so the owner's later
   words change it in one place.
 - **FR-006**: Tests use planted routes and planted folders only: no program started, no model called, no connection opened.
+- **FR-007**: When a receipt is on disk and refused (MG-1373 FR-004), the kept sentence MUST be the unmatched one, so no kept file
+  is offered as this song's reply; status before any runner MUST use the same check and give the same words.
+- **FR-008**: The note and the words MUST name file names only, never any reply text.
 
 ### Key Entities
 
@@ -127,7 +143,8 @@ next step with its cost; no "Kept:" and no file name.
 | Where | Words |
 |---|---|
 | Common sentence | The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again. |
-| Kept sentence | Kept: reply-1.txt, reply-2.txt. This answer is incomplete. |
+| Kept sentence | Kept: reply-1.txt, reply-2.txt. This answer may be incomplete. |
+| Kept, unmatched (refused receipt) | Kept: reply.txt. It could not be matched to this request, so it is not used. (new; not in MG-4725) |
 | Next step | Check your account first, then: factory rerun --cell N (this can cost again). |
 
 ## Success Criteria *(mandatory)*
@@ -135,7 +152,7 @@ next step with its cost; no "Kept:" and no file name.
 ### Measurable Outcomes
 
 - **SC-001**: In the crash-before-receipt drill with kept replies, 100% of runs name every kept reply file and call the answer
-  incomplete before the rerun advice, with 0 extra sends.
+  possibly incomplete before the rerun advice, with 0 extra sends.
 - **SC-002**: In every planted folder without kept text, 0 file names are given.
 - **SC-003**: Every rerun advice of a recovered-uncertain song says that it can cost again.
 - **SC-004**: State, code and spend of every such song are the same as before this feature (0 changed outcomes).
@@ -147,6 +164,7 @@ next step with its cost; no "Kept:" and no file name.
 | US1-1..3, FR-001, FR-002, FR-004 | backlog.cap_0087.ac01 (factory_reply_recovery_check, new part) | today's next action restored |
 | US1-4, FR-003 | the same check, status before reopening | today's status words restored |
 | US2-1, FR-002 | the same check, no kept text | the kept sentence always given |
+| FR-007 | the same check, refused receipt (k5) and status before reopening | the plain kept sentence for a refused receipt |
 
 ## Assumptions
 
@@ -159,4 +177,4 @@ next step with its cost; no "Kept:" and no file name.
 | Id | Why |
 |---|---|
 | MG-1373 | the receipt, the recovery note and its crash seams |
-| MG-4725 | the common sentences (owner-pending) |
+| MG-4725 | owns the common sentences (owner-pending); whichever lands second takes the other's present words, and MG-4725's words win |
