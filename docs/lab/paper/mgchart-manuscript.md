@@ -1,6 +1,6 @@
 # MGChart: a translation layer between a language model and MIDI, and an audit of the score that steered its edit loop
 
-**Status: working draft, unfrozen (2026-12-17).** The scope is a table of claims in three columns: defensible today, waiting for a gated
+**Status: working draft, unfrozen (begun 2026-12-17, last changed 2026-12-25).** The scope is a table of claims in three columns: defensible today, waiting for a gated
 build, and waiting for new experiments. Nothing here is a result of record. A *gated* build is one that passed the project's test gate; a *prototype* build did not go
 through it. Every number that comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
 parity proof on a gated build that holds the guard E1 (section 4.5). That build passed its gate on 2026-12-18, and the proof has not been run yet. Every number from the parity run over the 400 songs
@@ -480,7 +480,7 @@ borrowed from another lane counts as new. The project therefore uses two differe
 **Secondary set and deviations.** On 56 titles whose best witness is not O, C1 still rose on 17.9-33.9% per seed and C3
 on only 1.8-3.6%, because those witnesses already have a wide velocity span. The plan did not say how to combine seeds,
 so verdicts are per seed; the any-seed and majority readings agree for C1 and C3 and are descriptive. CHART v2 was not
-run. The report lists six numbered deviations and interpretations.
+run. The report lists seven numbered deviations, interpretations and notes.
 <!-- CT-B6; src: research-r/r7/report.md §5-6 -->
 
 **Afterwards.** A later chart-write fix lets the 5 refused no-op rows and 23 of 29 rows refused for overlapping takes
@@ -558,8 +558,8 @@ Catching that failure afterwards is regression evidence, not prospective protect
 Three dated cohorts show what the guards did:
 
 - **Register lever.** Before RG7, strict crossings earned role separation through octave moves of whole lanes. RG7
-  cut strict crossings from 33 to 5 at its date. A later timeline from another agent session gives other
-  counts at other cut-offs, and the two are not yet reconciled, so 33 and 5 are one dated reading, not a settled effect.
+  cut strict crossings from 38 to 5 at its date (33 failed it). A later timeline from another agent session gives other
+  counts at other cut-offs, and the two are not yet reconciled, so 38 and 5 are one dated reading, not a settled effect.
 - **Silent notes.** On a 275-step snapshot, 59 steps made 1,192 notes newly silent in the kit then
   used; 10 of 14 credited crossings at that time carried them, and the new rule suspended those 10. Silent here means
   silent in one kit only.
@@ -744,13 +744,13 @@ and "Final - Engineering (part 1)" (frozen rules 57a2c2e7…, report target-prot
 / 18,337 all; fold 0 unread); DIALOGUE-2.md carry-over ("F (the fault rules) has 0 headroom"). Not in the brief's source
 list; numbers taken from engineering's table, not recomputed by research. -->
 
-**CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The current candidate draws on 41 screened metrics in all, a subset of them in each genre,
-within the human range for the song's genre, in six musical families, with no velocity or loudness term. It multiplies a
+**CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The locked version draws on 40 screened metrics, 36 to 40 of them in use in each genre (6 to 8 graded, the rest gates),
+within the human range for the song's genre, in six musical families, of which form and contrast holds only gates, so the graded mean covers five (four in Electronic), with no velocity or loudness term. It multiplies a
 gate by the graded mean, and a song passes at 0.90. This is not the O-relative CHART v2 of sections 2.4
 and 4.3, which is a different score with the same name. The edits C1, C6, C7 and C8 below are those of section 4.1, applied to the lead; C10 moves the lead half of the way to the genre's median pitch. Before it may be targeted, it must pass the frozen gameability
 check: on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
 operators on none. Attempt 1 failed. The main run over 1,013 files passed when pooled, but failed C7 in 4 of 8 genres; its noise limit came from 77 files with zero-length notes. On a sensitivity run over the other 936 files, a four-bar deletion (C7) raised it on 10.9%,
-operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. All 8 genres failed on C7. The main cause
+operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. C6 failed its bar as well: 67.1% of the files stayed within the noise, against 95%, though none rose. For attempt 2 the C6 bar became "the onset gate refuses at least 95%", and later "at least 95% show no gain". All 8 genres failed on C7. The main cause
 was a design error: an absolute song-level gate zeroed about two thirds of real corpus songs and 32.7% of v1 before any
 edit, so a damaging edit that moved a term back inside its range could lift the score from 0 to about 0.45. Attempt 2
 makes the gates relative to the parent and removes terms that damage raises. Its rules were written after attempt 1's
@@ -758,7 +758,7 @@ result was seen, which we disclose, and the owner approved it.
 
 Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it on 2.2% of its files in the sensitivity run (0% in the main run).
 
-A six-title exploratory pilot then edited against the locked score. No title passed, and the pilot found a defect in the edit gates: the onset check paired notes by pitch, so a re-pitched note read as a moved one. That defect had also refused most one-tick jitter edits (C6) in the lock's own check.
+A six-title exploratory pilot then edited against the locked score. No title passed, and the pilot found a defect in the edit gates: the onset check paired notes by pitch, so a re-pitched note read as a moved one. In the lock's own check the onset check had refused all 1,013 one-tick jitter edits (C6), and this refusal was what the C6 bar asked for.
 
 On the corrected gate, the check fails pooled:
 - **C10:** five rises, all in the hook-development family.
@@ -783,8 +783,8 @@ The acceptance rule said that any failure meant no re-lock.
 The second rerun kept the 165 originals equal to the lock and passed every bar except one cell: Jazz C6 on the smaller eligible set, where 2 of 31 titles rose (by 0.003 and 0.005, in groove lock), so 93.5% showed no gain against the 95% bar. With 31 titles this is a weak test: the rate of rises is 6.5%, with an exact 95% interval of 0.8 to 21.4%. After seeing this, the owner re-locked every genre except Jazz, which is reported but not locked. We record that lock as a post hoc exception to the pre-declared rule.
 
 Three limits remain. All five checks used the same held-out part of the corpus, and the rules or a gate were changed after each of the first four, so these files were truly held out only for the first check. Also:
-- one-tick jitter can still raise groove lock slightly in every genre;
-- under the cap, only 65 of the 165 original titles can reach 0.90 through edits.
+- one-tick jitter can still raise groove lock slightly, because that family is not capped in any genre (in the last check the score rose on 11 of 936 files, in five of the eight genres);
+- under the cap, at most 65 of the 165 original titles can reach 0.90, and 51 of these already do without an edit. This is arithmetic, with every uncapped family at 1; it does not show that a route exists.
 <!-- src: research-chart2.md (eb471d31…; §1 families, §2 grading, §4 CHART = GATE × GRADED, §5 bars, §9 attempt 1
 failure (definition ad26e01f, s9.json 028b0c9c) and amendment 3, §10 decision 274); research-lakh.md amendment 20
 (decision 271), §9 (gate); amendment 14 (one CHART, latest lock). Operators C8 and C10 are not described in the sources
@@ -793,16 +793,21 @@ ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range bre
 decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1… when written, a8502697… since 2026-12-19 20:44 EST, the ten listed files unchanged). -->
 
 **Unmeasured terms and other scorer faults found on second reading.** A second reading of the scorer code
-(2026-12-25) found the following. None changes a recorded CHART result except the two songs named in the second item.
+(2026-12-25) found the following. None changes a recorded CHART result except the 15 songs of the second item.
 - *Two rules for unmeasured terms.* The range scores score an unmeasured term as 0 and keep it in the divisor; this is
   by design, so that making a metric unmeasurable can never raise the score. The graded CHART (corpus-graded v2 above)
-  instead drops unmeasured terms and averages only the families it could score. Every recorded graded value uses the
-  drop rule: we recomputed 1,013 locked rows and the 165 original funk titles, and all matched.
+  instead drops unmeasured terms and averages only the families it could score. Every recorded single-song value that we could
+  check follows the drop rule: all 165 original funk titles match term by term, and 1,013 corpus rows match at family
+  level (their terms were not recorded). When an edit is compared with its parent, a family that the edit makes
+  unscored counts as 0 instead.
 - *A wholly unmeasured family.* Under the drop rule, a song whose whole family is unmeasured is scored without it, so
   making a family unmeasurable removes its penalty. Two original titles (042 and 105) score 1.000 with the whole hook
   family unmeasured. Research ruling 275 closes this before any optimisation against the score: such a song is reported
   "incomplete" and never counts as a pass at 0.90 (engineering item MG-4718). Partly unmeasured families keep the drop
-  rule, so no other recorded result moves; 042 and 105 become incomplete.
+  rule, so songs with only partly unmeasured families
+  do not move. Under the ruling 15 of the 165 original titles become incomplete: four lack the whole hook family and
+  eleven the whole voice-leading family. Four of the 15 had scored 0.90 or more (042, 073, 081 and 105), so 47 instead
+  of 51 titles pass.
 - *Form balance.* `longform.form_balance` reads a measured 0, not "unmeasured", on songs with fewer than two sections,
   so both rules score it as a real 0 (MG-4711 makes it unmeasured, as a new metric version).
 - *Originality screen.* The screen keeps only the longest exact shared run by note count, so a shorter run that spans
@@ -832,8 +837,7 @@ decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… rule
 - *Corpus bass reading.* Corpus files and our own songs get their bass part in different ways. In 1,230 sampled corpus
   files from the five largest genres, the bass came from a track named bass in 46%, from the low-register guess alone
   in 22%, from an unnamed track in 15%, and 17% had no bass, so `groove.kick_bass_alignment` is unknown there. The
-  alignment averages 0.620 when the bass is named and 0.569 when it is only guessed. All 183 of our delivered songs name
-  their bass parts, and marking or unmarking the bass changed none of their values. The cause is in the import: it takes
+  alignment averages 0.620 when the bass is named and 0.569 when it is only guessed. All 183 delivered songs of our later factory name their bass parts, and marking or unmarking the bass changed none of their values. The cause is in the import: it takes
   a track's instrument only from a program change at the very start of the same track as the notes, so a later program
   change, or one on a separate set-up track, reads as program 0 and the bass program is missed. Engineering adds a new
   reading beside the current one (MG-4724). Under research ruling 277 the CHART does not switch in place: genre ranges
@@ -1000,7 +1004,7 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference now exists. On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (eleven differences are shown with charts). Its
+denominator is defined ids only, stated in every table. A normative format reference now exists. On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (all 30 differences found between the texts and the program were tried with charts and came out as read). Its
 acceptance test is that research can re-derive the oracle from that document alone. Research did
 so on 2026-12-18; the oracle is still to be frozen.
 The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
@@ -1240,7 +1244,7 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
 3. **No revised-dialect data.** Every CHART 2 and CHART 3 cell is "no data", never 0%.
 4. **Metric, not music.** CHART is our own score, made for this project, and we audit it ourselves; what we found need not hold for other scores. No result links CHART to sound or preference. The listening plan is a one-listener case study
    and is not used here.
-5. **Prototype scorer.** Every scorer value except the R7 verdicts is provisional until parity on the gated build.
+5. **Prototype scorer.** Every CHART v1 and O-relative v2 value except the R7 verdicts is provisional until parity on the gated build.
 6. **Evolving rules and selection.** Guards changed during the run and were set after the failures they catch; the
    record is shaped by revocation.
 7. **Reference and provenance.** O is a V2 revision by Codex sessions
@@ -1288,7 +1292,7 @@ revisers.
 | 0/97 hook occurrences | hookmaps/index.tsv 72313570; Codex R8-13 | Music's figure, checked by Codex and by research (2026-12-23) |
 | 17 of 50 ids undefined | research-r/nollm-oracle via reframe §49 | settled |
 | 23 steps / 21 titles ablations; 141/141 v1 and v2 velocity; E1 drops; margins; v2 bound values; the 8 under v2 | controls-8-14; v2run numbers.txt; reachability.tsv; threshold-margins.tsv | [after parity] |
-| RG7 33 to 5 | decision 147, reframe s41 | dated history; reconciliation with Music's timeline open |
+| RG7 38 to 5 (33 failed) | decision 147, reframe s41 | dated history; reconciliation with Music's timeline open |
 | 1,192 silent notes in 59 steps | pressure snapshot 328b259a | dated cohort (12-16) |
 | 34/193, 179/193; 7 V3s | Fixed timing limits.csv 56fe4361 | history |
 | 48/80 mixed-step bound | corrected ceiling-vs-measured | optimistic bound only |
