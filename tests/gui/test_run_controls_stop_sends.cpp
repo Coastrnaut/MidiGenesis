@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <memory>
 #include <set>
 #include <thread>
@@ -313,6 +314,7 @@ private slots:
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
+    void lastCheckAfterTheTurn();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1126,6 +1128,38 @@ void TestRunControlsStopSends::noPlaceNoPaidRequest() {
     QVERIFY2(s.start(std::make_shared<CountingMock>(), std::nullopt), qPrintable(s.run()->statusText()));
     ENDS(s);
     QVERIFY(s.mock->requests.load() > 0);
+}
+
+// A request waits behind another one. What its last question finds then ends it, and the next one gets the turn.
+void TestRunControlsStopSends::lastCheckAfterTheTurn() {
+    QTemporaryDir d;
+    Studio s(d);
+    auto chain = std::make_shared<CountingMock>(1);
+    auto* connection = s.w->studioShell()->aiConnection();
+    QVERIFY(connection);
+    const auto send = [connection, chain](std::function<Status()> lastCheck) {
+        return std::async(std::launch::async, [one = connection->oneAtATime(chain), lastCheck] {
+            ai::StructuredRequest r;
+            r.turns = {{"user", "another action", {}, {}}};
+            r.lastCheck = lastCheck;
+            return one->send(r);
+        });
+    };
+    auto first = send({});
+    const auto end = qScopeGuard([&] { chain->released = true; });
+    QTRY_VERIFY_WITH_TIMEOUT(chain->held.load(), 20000);
+    std::atomic<bool> locked{false};
+    auto second = send([&] { return locked ? Status::fail("x.locked", "LEAD is locked") : okStatus(); });
+    QTest::qWait(300);
+    locked = true;
+    chain->released = true;
+    const auto refused = second.get();
+    QVERIFY(first.get().ok);
+    QCOMPARE(QString::fromStdString(refused.failure.code), QStringLiteral("x.locked"));
+    QVERIFY(ai::failedBeforeSending(refused.failure));
+    QCOMPARE(chain->requests.load(), 1);
+    QVERIFY(send({}).get().ok);  // the turn is free again
+    QCOMPARE(chain->requests.load(), 2);
 }
 
 // The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.

@@ -68,6 +68,19 @@ All from the code at integ/rolling 9c3edf840f. No outside source was needed.
 - Decision: write on the run's own branch, through a second checkpoint writer for that branch.
 - Alternatives: keeping late answers in memory until the person goes back (lost when the studio closes).
 
+## R12 A place for each paid answer (ruling 300)
+
+- Fact: `planSongDag` makes tasks for eight roles only. The AI song flow also runs the music theorist, the transition specialist and others.
+  Their loops ran in memory, so a paid answer was not recorded. This happened in the real flow. A run of the Session tab had no session at all.
+- Decision: the tasks are made before the consent question; the runner and the gate refuse a paid request that has no record.
+- Alternatives: recording on another role's task (the question about a lost answer would name the wrong role), or refusing the role only
+  (the song would silently lack its work).
+- Not chosen: a session per Session tab run. The list of sessions would grow with every run.
+
+## R13 Changed locks (answer on Resume)
+
+- Decision: the record keeps the names of the locks and the hash of the music without them, so the text needs no old version of the song.
+
 ## R8 Same fault elsewhere
 
 - `AiSongFlow::cancel` during the plan request: an invalid answer that arrives all the same starts the paid repair. Fixed here (small).

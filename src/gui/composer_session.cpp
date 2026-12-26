@@ -180,6 +180,7 @@ public:
         if (one.ask(ai::SendAsk::WhenAllowed) != ai::SendAnswer::Yes)
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
+        if (auto f = ai::refusedAtLast(req)) return ai::failedResponse(*this, std::move(*f));
         ai::StructuredRequest asked = req;
         asked.askToSend = [&one](ai::SendAsk a) { return one.ask(a); };  // the layers inside answer before send() returns
         ai::StructuredResponse r = inner_->send(asked);
@@ -321,20 +322,8 @@ void ComposerSessionService::tellLeftSong() {
     setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_ + kept);
 }
 
-// The run's thread: runs `f` in the window's thread and waits for its answer; `closed` when the session closes first. `f` then
-// never runs: the destructor waits for the run and the call is dropped with this object.
-template <class T>
-T ComposerSessionService::inWindowThread(std::function<T()> f, T closed) {
-    auto done = std::make_shared<std::promise<T>>();
-    auto answer = done->get_future();
-    QMetaObject::invokeMethod(this, [done, f = std::move(f)] { done->set_value(f()); }, Qt::QueuedConnection);
-    while (answer.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
-        if (closing_) return closed;
-    return answer.get();
-}
-
 ComposerSessionService::~ComposerSessionService() {
-    closing_ = true;  // MG-4103: a run waiting for its answer to be stored stops instead of waiting for this thread
+    *closing_ = true;  // MG-4103: a run waiting for its answer to be stored stops instead of waiting for this thread
     if (sendGate_) sendGate_->stop();  // MG-4749: a paused run ends too
     if (coordinator_) coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: closing stops the provider request in flight instead of waiting for it
@@ -894,7 +883,7 @@ void ComposerSessionService::openSendGate() {
         if (stored)
             if (Status st = stored(); !st.ok()) return st;
         if (!provider_) return okStatus();
-        return inWindowThread<Status>([this] { return awayFromItsSong() ? Status::fail(kLeftSongCode, "another song or branch is open") : okStatus(); },
+        return inWindowThread<Status>(closing_, [this] { return awayFromItsSong() ? Status::fail(kLeftSongCode, "another song or branch is open") : okStatus(); },
                                       Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(
@@ -1524,7 +1513,7 @@ bool ComposerSessionService::saveUnsavedAnswers() {
 // ends the wait at once with a reason, so the run sends nothing more.
 std::optional<std::string> ComposerSessionService::keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
                                                                      const std::vector<orch::SessionProposal>& answer) {
-    return inWindowThread<std::optional<std::string>>([&, this] { return keepAnswerNow(role, base, answer); },
+    return inWindowThread<std::optional<std::string>>(closing_, [&, this] { return keepAnswerNow(role, base, answer); },
                                                       std::string("the session closed before the answer was stored"));
 }
 

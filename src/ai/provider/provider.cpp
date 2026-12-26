@@ -7,6 +7,12 @@
 
 namespace mg::ai {
 
+std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req) {
+    if (const Status st = req.lastCheck ? req.lastCheck() : okStatus(); !st.ok())
+        return makeFailure(FailureKind::PolicyRefused, st.error().code, st.error().message);
+    return std::nullopt;
+}
+
 std::string providerKindName(ProviderKind k) {
     switch (k) {
         case ProviderKind::LocalCompatible: return "local-compatible";

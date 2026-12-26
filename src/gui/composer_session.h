@@ -295,8 +295,6 @@ private:
     void followRecord();
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     QString recordBranch_;  // the branch of resume_
-    template <class T>
-    T inWindowThread(std::function<T()> f, T closed);
     void tellLeftSong();
     std::string tokenNow(const std::string& baseToken) const;
     bool showsPause_ = false;
@@ -351,7 +349,7 @@ private:
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
-    std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
     bool songChangedSinceStart() const;  // MG-327, MG-4044: other music than the run was made from; locks don't count

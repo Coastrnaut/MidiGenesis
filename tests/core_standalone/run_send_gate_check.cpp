@@ -197,6 +197,43 @@ std::string lateSends() {
     return {};
 }
 
+// The last question: after stop and pause, before every send, and its refusal keeps its own code.
+std::string lastCheck() {
+    ai::StructuredResponse limited;
+    limited.failure = ai::makeFailure(ai::FailureKind::RateLimited, "http.429", "HTTP 429", 429, 0);
+    ai::StructuredRequest req;
+    req.system = "s";
+    req.turns = {{"user", "u", {}, {}}};
+    const std::string hash = ai::requestSchemaHash(req);
+    std::string order;
+    bool locked = false;
+    req.askToSend = [&](ai::SendAsk) { order += 'p'; return ai::SendAnswer::Yes; };
+    req.lastCheck = [&] { order += 'l'; return locked ? Status::fail("x.locked", "LEAD is locked") : okStatus(); };
+    SG_CHECK(ai::requestSchemaHash(req) == hash);
+    ai::ScriptedModelProvider inner("scripted", ai::localCompatibleCapabilities(false), {limited});
+    // The lock is set while the budget layer waits after the rate limit.
+    struct Clock : NoSleepClock {
+        bool* locked;
+        bool sleepMs(std::int64_t ms, const std::atomic<bool>& cancel) override { *locked = true; return NoSleepClock::sleepMs(ms, cancel); }
+    } clock;
+    clock.locked = &locked;
+    limited.failure.retryAfterMs = 1000;
+    ai::ScriptedModelProvider waits("scripted", ai::localCompatibleCapabilities(false), {limited});
+    ai::BudgetedProvider b(waits, {}, {}, {}, &clock);
+    auto r = b.send(req);
+    SG_CHECK(!r.ok && r.failure.code == "x.locked" && r.failure.message == "LEAD is locked" && ai::failedBeforeSending(r.failure));
+    SG_CHECK(waits.calls() == 1 && order == "lpl");
+    SG_CHECK(!b.ledger().attempts().back().sent);
+    // Stopped wins over locked: the lock isn't asked.
+    order.clear();
+    locked = false;  // set again during the wait
+    req.askToSend = [&](ai::SendAsk) { order += 'p'; return ai::SendAnswer::No; };
+    ai::BudgetedProvider stopped(inner, {}, {}, {}, &clock);
+    r = stopped.send(req);
+    SG_CHECK(r.failure.code == "budget.cancelled" && inner.calls() == 1 && order == "lp");
+    return {};
+}
+
 // Counts what the loop records; saves nothing.
 struct Journal : ai::ToolLoopJournal {
     int sends = 0;
@@ -301,7 +338,7 @@ std::string lockText() {
 int main() {
     const std::pair<const char*, std::string (*)()> steps[] = {
         {"gate", gateGoesWaitsStops}, {"stored status", storedStatuses}, {"late sends", lateSends}, {"tool turns", toolTurns},
-        {"stored place", storedPlace}, {"lock text", lockText}};
+        {"last check", lastCheck}, {"stored place", storedPlace}, {"lock text", lockText}};
     for (const auto& [name, step] : steps)
         if (const std::string why = step(); !why.empty()) {
             std::printf("run_send_gate_check: %s: %s\n", name, why.c_str());

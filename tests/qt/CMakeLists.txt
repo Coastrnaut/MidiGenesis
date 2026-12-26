@@ -2261,7 +2261,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "reject_in_another_song;rejectThePlanInAnotherSong" "resume_on_another_branch;resumeOnAnotherBranch"
                 "another_branch;anotherBranch" "song_asked_alone;songAskedAlone"
                 "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "no_place_no_paid_request;noPlaceNoPaidRequest"
-                "lock_after_the_run_started;lockAfterTheRunStarted")
+                "lock_after_the_run_started;lockAfterTheRunStarted"
+                "last_check_after_the_turn;lastCheckAfterTheTurn")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})
