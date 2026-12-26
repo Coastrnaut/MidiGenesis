@@ -10040,6 +10040,11 @@ int run(const QStringList& args) {
     // it: "--preflight Yes" would otherwise count as "no" and start the real run.
     for (const char* k : {"dry-run", "mock", "preflight", "require-authorization", "claude", "local"})
         if (!strictYesNo(a, k, false)) return 2;
+    static const std::set<QString> kVariants = {"plan_only", "plan_feedback", "tool_use", "offline"};
+    if (a.v.count("variant") && !kVariants.count(a.get("variant"))) {  // "Offline" is not "offline"
+        std::fprintf(stderr, "usage: --variant must be one of plan_only, plan_feedback, tool_use, offline; nothing was done\n");
+        return 2;
+    }
     resetSpy();
     {
         std::lock_guard<std::mutex> rl(g_runSpend.m);

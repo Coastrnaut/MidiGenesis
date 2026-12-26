@@ -41,6 +41,9 @@
 - [ ] T021 [US3] Test switchesTakeYesOrNoOnly in tests/qt/test_real_validation_authz.cpp and the yes-or-no check in tests/tools/real_validation.cpp (FR-007)
 - [ ] T022 [US1] Test everyCommandOfTheProgramIsKnownHere in tests/qt/test_real_validation_authz.cpp and the list of commands that contact nobody in tests/tools/real_validation.cpp (FR-016)
 
+- [ ] T023 [US3] Every command and every spelling: switchesTakeYesOrNoOnly (seven commands), cliRunRefusesAMisspelledSwitch in tests/qt/test_real_validation_cli.cpp (--cli-program), thePracticeOptionsOfTheOtherToolAreRefused in tests/qt/test_provider_smoke.cpp; the check of --variant in tests/tools/real_validation.cpp (FR-007, FR-017)
+- [ ] T024 The rule of FR-018 stands in contracts/approval-question.md; MG-4538 is not recorded while T023 or T024 is open (FR-018)
+
 ## Phase 7: Proof
 
 Only test_real_validation_connect covers the parts below, and it runs only in the gate, because it writes invented keys to the Windows
@@ -51,7 +54,7 @@ credential store. T020 is ticked with the gate log, not before.
   table)
 
 - [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
-- [ ] T011 Seventeen planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-dryrun (T019), pl4538-askfullsong (T019), pl4538-word (T021), pl4538-newcommand (T022), pl4538-nobody (T022); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T011 Eighteen planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-dryrun (T019), pl4538-askfullsong (T019), pl4538-word (T021), pl4538-newcommand (T022), pl4538-nobody (T022), pl4538-variant (T023); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
 - [ ] T012 The suites of quickstart.md and the product guards
 
 ## Dependencies

@@ -51,6 +51,28 @@ bool spyZero() {
     return s.chainBuilds == 0 && s.adapterSends == 0 && s.wireSends == 0 && s.transportAttempts == 0 && s.hostLookups == 0 &&
            s.networkObjects == 0;
 }
+// A server on this computer that counts who connects and closes at once.
+class CountingServer {
+public:
+    CountingServer() {
+        QObject::connect(&server_, &QTcpServer::newConnection, &server_, [this] {
+            while (auto* s = server_.nextPendingConnection()) {
+                ++count_;
+                s->abort();
+            }
+        });
+    }
+    bool start() { return server_.listen(QHostAddress::LocalHost); }
+    QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(server_.serverPort()); }
+    int connections() {
+        QCoreApplication::processEvents();
+        return count_;
+    }
+
+private:
+    QTcpServer server_;
+    int count_ = 0;
+};
 }  // namespace
 
 class TestRealValidationAuthz : public QObject {
@@ -80,6 +102,7 @@ private slots:
     void mockOnlyOptionsNeedMock();
     void resolveAsksByItsChoice();
     void everyCommandAsksAndNoDryRunSends();
+    void switchesTakeYesOrNoOnly_data();
     void switchesTakeYesOrNoOnly();
     void everyCommandOfTheProgramIsKnownHere();
 
@@ -647,14 +670,9 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
     // Every command that can send, once per provider: without an approval it stops, and its dry run sends nothing. Stand-ins
     // everywhere; where a command takes a local address, it leads to a server of this test, on this computer only, that
     // counts who connects.
-    QTcpServer counter;
-    QVERIFY(counter.listen(QHostAddress::LocalHost));
-    std::atomic<int> connections{0};
-    QObject::connect(&counter, &QTcpServer::newConnection, &counter, [&] {
-        ++connections;
-        while (auto* s = counter.nextPendingConnection()) s->abort();
-    });
-    const QString url = QStringLiteral("http://127.0.0.1:%1").arg(counter.serverPort()), repo = mockRepo();
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString url = server.url(), repo = mockRepo();
     QVERIFY(!repo.isEmpty());
     struct Row { const char* cmd; QStringList args; };
     const std::vector<Row> rows = {
@@ -684,8 +702,7 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
         if (takes.count("local-url")) base << "--local-url" << url;
         if (takes.count("windows")) base << "--windows" << "first-window-per-track";
         auto nothingSent = [&](const QString& out) {
-            QCoreApplication::processEvents();
-            return spyZero() && connections == 0 && !QFileInfo::exists(QDir(out).filePath("wire.jsonl"));
+            return spyZero() && server.connections() == 0 && !QFileInfo::exists(QDir(out).filePath("wire.jsonl"));
         };
         const QString out = path(QString("every-%1").arg(++i));
         QStringList ask = base + QStringList{"--require-authorization", "yes", "--out", out};
@@ -701,30 +718,46 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
         QVERIFY2(nothingSent(dry) && !QFileInfo::exists(dry + "-spend.jsonl"), qPrintable(name + " (dry run)"));
         ++dryRuns;
     }
-    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, connections.load());
+    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, server.connections());
     QCOMPARE(i, int(rows.size()));
     QCOMPARE(dryRuns, 11);
 }
 
+void TestRealValidationAuthz::switchesTakeYesOrNoOnly_data() {
+    QTest::addColumn<QString>("cmd");
+    QTest::addColumn<QString>("option");
+    for (const char* cmd : {"resume", "production", "bench", "aisong", "connect", "fullsong", "resolve"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant", "require-authorization", "claude", "local"})
+            QTest::newRow(qPrintable(QString("%1 --%2").arg(cmd, option))) << QString(cmd) << QString(option);
+}
+
 void TestRealValidationAuthz::switchesTakeYesOrNoOnly() {
-    // "--preflight Yes" was read as "no". Stand-ins where the command has them; no row has an approval, so none could send.
-    int rows = 0;
-    for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect", "resume", "resolve"}) {
-        const std::set<std::string> takes = mgrv::optionNamesFor(cmd);
-        for (const char* option : {"preflight", "mock", "dry-run", "require-authorization", "claude", "local"}) {
-            if (!takes.count(option)) continue;
-            for (const char* word : {"Yes", "true", "1", ""}) {
-                const QString out = path(QString("switch-%1").arg(++rows)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
-                QStringList args{"--out", out, QString("--") + option, word};
-                if (takes.count("mock") && QString(option) != "mock") args << "--mock" << "yes";
-                if (QString(cmd) == "connect" && QString(option) != "claude") args << "--claude" << "no";
-                if (QString(cmd) == "connect" && QString(option) != "local") args << "--local" << "no";
-                QVERIFY2(run(cmd, args) == 2, qPrintable(name));
-                QVERIFY2(spyZero() && !QFileInfo::exists(out), qPrintable(name));
-            }
-        }
+    // "--preflight Yes" was read as "no". Only the exact word counts; every other spelling, and an option the command does not
+    // have, is refused. Stand-ins where the command has them; no row has an approval, so none could send.
+    QFETCH(QString, cmd);
+    QFETCH(QString, option);
+    CountingServer server;
+    QVERIFY(server.start());
+    const std::set<std::string> takes = mgrv::optionNamesFor(cmd.toStdString());
+    const bool has = takes.count(option.toStdString()) != 0;
+    const QString good = option == "variant" ? "offline" : "yes";
+    QStringList words{"yes", "Yes", "YES", "true", "1", "", "maybe"};
+    if (option == "variant") words << "offline" << "Offline" << "OFFLINE";
+    int n = 0;
+    for (const QString& word : words) {
+        const QString out = path(QString("switch-%1-%2-%3").arg(cmd, option).arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+        QStringList args{"--out", out, "--" + option, word};
+        if (takes.count("mock") && option != "mock") args << "--mock" << "yes";
+        if (option != "require-authorization") args << "--require-authorization" << "yes";
+        if (takes.count("local-url")) args << "--local-url" << server.url();
+        // The exact word: the run goes on to the approval, which is missing (3). resume and resolve have no stand-ins; there
+        // "--preflight yes" asks for no approval and stops because no share is named (2).
+        const bool stopsAtProbe = option == "preflight" && !takes.count("mock");
+        const int want = has && word == good && !stopsAtProbe ? 3 : 2;
+        QVERIFY2(run(cmd, args) == want, qPrintable(name));
+        QVERIFY2(spyZero() && server.connections() == 0, qPrintable(name));
+        if (want == 2) QVERIFY2(!QFileInfo::exists(out), qPrintable(name));
     }
-    QVERIFY(rows >= 80);
 }
 
 void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
@@ -738,8 +771,13 @@ void TestRealValidationAuthz::everyCommandOfTheProgramIsKnownHere() {
     const qsizetype at = src.indexOf(QStringLiteral("\nint run(const QStringList& args) {")), end = src.indexOf(QStringLiteral("\n}\n"), at);
     QVERIFY(at >= 0 && end > at);
     const QString body = src.mid(at, end - at);
+    // The switches are checked before anything of the command runs: no key, file or provider is touched for a wrong word.
+    const qsizetype check = body.indexOf(QStringLiteral("strictYesNo(a, k, false)")), variant = body.indexOf(QStringLiteral("a.v.count(\"variant\")"));
+    QVERIFY(check >= 0 && variant > check);
+    for (const char* first : {"cmdSpendTotal(", "parseBackend(", "paidCheckpointGate(", "authorizationGate(", "resolveShare("})
+        QVERIFY2(body.indexOf(QLatin1String(first)) > variant, first);
     std::set<QString> found;
-    const QRegularExpression re(QStringLiteral(R"re(\b(?:cmd|command) == "([^"]+)")re"));
+    const QRegularExpression re("\\b(?:cmd|command) == \"([^\"]+)\"");
     for (auto it = re.globalMatch(body); it.hasNext();) found.insert(it.next().captured(1));
     std::set<QString> known = asks;
     known.insert(nobody.begin(), nobody.end());

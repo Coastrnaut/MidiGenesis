@@ -10,6 +10,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTcpServer>
 #include <QDateTime>
 #include <QtTest/QtTest>
 #include <algorithm>
@@ -167,6 +170,7 @@ private slots:
     void noFittingApprovalNothingIsReadOrSent();
     void anotherSnapshotIsNotTheApprovedModel();
     void anApprovalIsGoodForOneStart();
+    void thePracticeOptionsOfTheOtherToolAreRefused();
     void endpointGateRefusesBeforeAnyRequest();
     void modelOutsideScopeIsRefused();
     void scopeGuardRefusesExtraRequests();
@@ -233,6 +237,26 @@ void TestProviderSmoke::anotherSnapshotIsNotTheApprovedModel() {
     QVERIFY(r.ok());
     QCOMPARE(r.value().evidence.claude.status, QString("blocked"));
     QCOMPARE(claude.requests.size(), 1);  // the model list only, no plan request
+}
+
+void TestProviderSmoke::thePracticeOptionsOfTheOtherToolAreRefused() {
+    // The program itself, started with an approval and a key file that do not exist: a word that looks like a practice run is
+    // refused in every spelling. The local address is a server of this test; nobody connects.
+    QTemporaryDir dir;
+    QTcpServer server;
+    QVERIFY(dir.isValid() && server.listen(QHostAddress::LocalHost));
+    const QString out = dir.filePath("out");
+    for (const char* option : {"--dry-run", "--mock", "--preflight", "--variant"})
+        for (const char* word : {"yes", "Yes", "YES", "true", "1", "", "maybe", "offline"}) {
+            QProcess p;
+            p.start(QStringLiteral(MG_QT_TESTS_EXE), {"provider_smoke", "--authorization", dir.filePath("none.json"), "--share", "engineering", "--key-file",
+                                                      dir.filePath("none.txt"), "--out-root", out, "--local-endpoint",
+                                                      QStringLiteral("http://127.0.0.1:%1").arg(server.serverPort()), option, word});
+            const QString name = QString("%1 '%2'").arg(option, word);
+            QVERIFY2(p.waitForFinished(60000) && p.exitStatus() == QProcess::NormalExit, qPrintable(name));
+            QVERIFY2(p.exitCode() == 2 && p.readAllStandardError().contains("usage: provider_smoke"), qPrintable(name));
+            QVERIFY2(!server.waitForNewConnection(0) && !QFileInfo::exists(out), qPrintable(name));
+        }
 }
 
 void TestProviderSmoke::anApprovalIsGoodForOneStart() {

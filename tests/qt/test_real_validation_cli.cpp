@@ -89,6 +89,7 @@ private slots:
     void dryPlansNameTheBackend();
     void optionRefusals();
     void mockRunStartsOnlyTheStandIn();
+    void cliRunRefusesAMisspelledSwitch();
     void apiKeyVariableRefuses();
     void toolBridgeArguments();
     void planOnlyRunsOnTheSingleTurnFake();
@@ -181,6 +182,24 @@ void TestRealValidationCli::mockRunStartsOnlyTheStandIn() {
     }
     // A dry run starts nothing, so it may name the real program.
     QCOMPARE(run("aisong", base + QStringList{"--dry-run", "yes", "--cli-program", other, "--out", path("real-dry")}), 0);
+}
+
+void TestRealValidationCli::cliRunRefusesAMisspelledSwitch() {
+    // With --cli-program too, only the exact word counts. Stand-in program; no row has an approval, so none could start it.
+    int n = 0;
+    for (const char* cmd : {"fullsong", "aisong"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant"})
+            for (const char* word : {"yes", "Yes", "YES", "true", "1", "", "maybe", "Offline"}) {
+                const bool isVariant = QString(option) == "variant";
+                const QString out = path(QString("cli-switch-%1").arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args = QStringList{"--provider", "claude", "--backend", "cli", "--require-authorization", "yes", "--out", out, "--work",
+                                               out + "-work", QString("--") + option, word} + fakeSingle();
+                if (QString(option) != "mock") args << "--mock" << "yes";
+                QVERIFY2(run(cmd, args) == (QString(word) == "yes" && !isVariant ? 3 : 2), qPrintable(name));  // 3: the approval is missing
+                const auto spy = mgrv::transportSpy();
+                QVERIFY2(spy.chainBuilds == 0 && spy.adapterSends == 0 && spy.transportAttempts == 0, qPrintable(name));
+                QVERIFY2(!QFileInfo::exists(out + "-work"), qPrintable(name));
+            }
 }
 
 void TestRealValidationCli::apiKeyVariableRefuses() {

@@ -146,7 +146,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-007**: An option that a command does not read MUST NOT switch the approval off: `--dry-run` on `resume`, `resolve` and `connect`,
   `--mock` on `resume` (it has no stand-ins), and `--variant` on every command except `fullsong`, are usage errors. A value of
   `--dry-run`, `--mock`, `--preflight`, `--require-authorization`, `--claude` or `--local` other than yes or no MUST be a usage error
-  (exit 2) on every command that takes the option, before anything reads it.
+  (exit 2) on every command that takes the option, before anything reads it. The same holds for a `--variant` that is not one of the four
+  names. A word that is not recognised is never read as "no" and never as "yes".
 - **FR-010**: Each command MUST accept exactly the options it reads and refuse every other one (exit 2) before a key, a file or a
   provider is touched.
 - **FR-011**: `resolve` MUST need the approval for `--choice retry` (its default) and MUST NOT need it for `--choice abandon`.
@@ -160,6 +161,11 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-016**: Every command that can send MUST be in one test that proves 0 requests and 0 connections without an approval and in its dry
   run; `fullsong` in each variant that sends. The check MUST apply to every command that is not on the short list of commands that
   contact nobody. A test MUST read the command names from the program and fail for a name it does not know.
+- **FR-017** (ruling 372): There MUST be a test for each of resume, production, bench, aisong, connect, fullsong, resolve, provider_smoke
+  and a run with `--cli-program`, and in each for `--dry-run`, `--mock`, `--preflight` and `--variant`, with yes, Yes, YES, true, 1, an empty
+  value and an unknown word. A word that is not recognised is refused before a key is read, and the counting server sees 0 connections.
+- **FR-018** (ruling 372): Programs built before this change stay forbidden for good. With a program built from main after this change,
+  only the runs that send nothing are free; a paid run needs the owner's approval and its record.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
 
@@ -174,7 +180,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 17 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 18 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions

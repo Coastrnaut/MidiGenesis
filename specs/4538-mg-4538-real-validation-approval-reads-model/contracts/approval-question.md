@@ -42,3 +42,9 @@ Unknown option for the command: `real.unknown_option`, exit 2, nothing written.
 | `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary` | no: they contact nobody | - | authz sharedOptionsPerCommand |
 | `tool-bridge` | no: it serves one local pipe | - | test_real_validation_cli |
 | `provider_smoke` (own program) | yes, one start per record; `--skip-claude` needs a record for the local model | none | test_provider_smoke |
+
+## Who may start these programs (ruling 372)
+
+- A program built before this change stays forbidden for good.
+- With a program built from main after this change, only the runs that send nothing are free: `--dry-run yes`, `--mock yes`, `--preflight yes`.
+- A paid run needs the owner's approval and a record for exactly that run.
