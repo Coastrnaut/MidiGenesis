@@ -8,6 +8,7 @@
 #include <QWidget>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 
@@ -34,6 +35,8 @@ public:
     VerbSendResult send(const ai::verbs::VerbRequest& request) override;
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
+    void answerKept(const std::string& callRecordId, const std::string& way) override;
+    void setSongInMemory(bool on) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
 
     std::string projectId() const;
@@ -46,6 +49,8 @@ private:
     CurrentRoute current_;
     mutable std::mutex m_;
     std::string projectId_;
+    bool songInMemory_ = false;                 // MG-4803
+    std::map<std::string, std::string> sentFor_;  // MG-4803: call record id -> the key of the song it was sent for
 };
 
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.

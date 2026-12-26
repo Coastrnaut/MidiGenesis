@@ -110,15 +110,40 @@ struct OpenCall {
 // route never resends them.
 std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
 
+// MG-4803: a call that was answered (`answer: arrived` in its closing line) and has no `answer` line that says that the answer
+// was kept. Paid, not open, and never sent again.
+struct AnswerNotKept {
+    std::string id;
+    std::string project;  // the project key (the folder's name)
+    std::string model;
+    std::string keyLabel;
+    std::int64_t at = 0;
+    std::optional<std::int64_t> costMicros;  // nothing: unknown
+    bool mock = false;
+};
+
+// MG-4803: how an answer was kept: in the song, in a file that the person saved, dropped by the person's choice, or told as not
+// kept in the reopen notice. An encrypted transcript doesn't count: the studio can't show its text.
+inline constexpr const char* kInSong = "in_song";
+inline constexpr const char* kInFile = "file";
+inline constexpr const char* kDropped = "dropped";
+inline constexpr const char* kTold = "told";
+// Appends one durable `answer` line (call, way and time; never a text or a path). Call it only after the answer was kept.
+Status recordAnswer(const std::filesystem::path& folder, const std::string& projectKey, const std::string& callId, const std::string& way);
+
 // MG-4716: the open calls of one song's project, as read at reopen.
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
+    std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
+    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept
     int unreadableLines = 0;      // lines of calls.jsonl that could not be parsed: skipped, never repaired
     bool folderUnreadable = false;  // the claude-api folder or the project folder exists but cannot be read
 };
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Reads only.
+OpenCallsRead newSongAnswersNotKept(const std::filesystem::path& folder);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
 std::string reopenNoticeText(const OpenCallsRead& read);
@@ -150,7 +175,8 @@ public:
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
-    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
+    // MG-4803: `songInMemory`: the song has no folder yet; the open line says so.
+    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, bool songInMemory = false);
     // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
@@ -185,7 +211,7 @@ private:
         std::string callId;
         std::string key;
     };
-    SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend);
+    SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend, bool songInMemory);
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;

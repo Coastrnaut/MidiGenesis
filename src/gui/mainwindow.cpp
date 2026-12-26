@@ -1968,7 +1968,7 @@ std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
-    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    // No route is built, no settings or key are read, nothing is sent (constitution III). Written is only MG-4803's "told" line.
     lastOpenApiCallsProject_ = projectId;
     const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
     openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
@@ -1981,14 +1981,34 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
             add = tr("The record of earlier Claude API requests can't be read.");
         else if (read.unreadableLines > 0)
             add = tr("Some lines could not be read.");
-        if (!add.isEmpty()) {
-            const QString now = statusBar()->currentMessage();
-            statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
-        }
+        if (!read.answersNotKept.empty())
+            add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song were not kept.").arg(read.answersNotKept.size())).trimmed();
+        addToStatus(add);
         return openApiCalls_;
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
     return openApiCalls_;
+}
+
+void MainWindow::addToStatus(const QString& add) {
+    if (add.isEmpty()) return;
+    const QString now = statusBar()->currentMessage();
+    statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
+}
+
+// MG-4803: the person closed the notice that named these answers. A line that can't be written names them once more.
+void MainWindow::answersTold(const ai::apiroute::OpenCallsRead& read) {
+    for (const auto& a : read.answersNotKept)
+        (void)ai::apiroute::recordAnswer(verbApiFolder(opt_.settingsFile), a.project, a.id, ai::apiroute::kTold);
+}
+
+void MainWindow::showNewSongAnswersNotKept() {
+    const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
+    if (read.answersNotKept.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt) return addToStatus(tr("%1 answer(s) of the Claude API for a new song were not kept.").arg(read.answersNotKept.size()));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
 }
 
 void MainWindow::offerKeptEdits() {

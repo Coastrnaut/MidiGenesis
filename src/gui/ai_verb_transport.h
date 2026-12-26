@@ -58,6 +58,11 @@ public:
     virtual void cancel() = 0;  // from the GUI thread while send() runs
     // FR-014: the outcome of the verb with the call record id (the route writes it beside its call record).
     virtual void recordOutcome(const ai::verbs::VerbOutcome& outcome) { (void)outcome; }
+    // MG-4803: the answer of this call was kept, or the person let it go (`way`: ai::apiroute's in_song, file, dropped).
+    // Goes to the transport that sent the call, also when another one is in use now.
+    virtual void answerKept(const std::string& callRecordId, const std::string& way) { (void)callRecordId, (void)way; }
+    // MG-4803: the song of the next send is only in memory (the New song with AI window).
+    virtual void setSongInMemory(bool on) { (void)on; }
     // The song the next send is for (the panel names it before each send; the MG-3588 route keeps consent and records
     // per project). projectDir empty: the transport's own default folder for that project.
     virtual void setProject(const std::string& projectId, const QString& projectDir) {

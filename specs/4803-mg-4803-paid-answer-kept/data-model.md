@@ -8,11 +8,10 @@ Record: `claude-api/projects/<project key>/calls.jsonl`, schema `mg.studio_api_c
 | close | `answer` | `arrived`, `none` | `arrived` when any text came (FR-001); absent = earlier version (FR-009) |
 | answer (new) | `schema`, `event` = `answer` | | |
 | | `call`, `id` | as in the open line | |
-| | `arm` | as in the open line's form | so that arms are never pooled |
-| | `way` | `in_song`, `file`, `transcript`, `dropped`, `told` | FR-002, FR-006 |
+| | `way` | `in_song`, `file`, `dropped`, `told` | FR-002, FR-006 |
 | | `at` | milliseconds since 1970 | |
 
 **Answer not kept** = a call with an open line, a closing line with `answer` = `arrived`, and no answer line. Order in the file
 does not matter. Shown fields: open line's `at`, `model`, `key_label`, `mock`; closing line's `cost_micros` (null = unknown).
 
-States of one answer: arrived → (`in_song` | `file` | `transcript` | `dropped`) → never named; arrived → stop → named → OK → `told`.
+States of one answer: arrived → (`in_song` | `file` | `dropped`) → never named; arrived → stop → named → OK → `told`.

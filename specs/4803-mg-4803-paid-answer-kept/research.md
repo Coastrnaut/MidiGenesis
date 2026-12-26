@@ -20,7 +20,8 @@ All points come from reading the code at 3f3c5a8f05; no outside source was neede
 ## R3 The text is not stored
 
 - Decision: no copy of the text.
-- Rationale: MG-3655 and MG-4260 promise that the route stores no text; the encrypted transcripts are the opt-in way.
+- Rationale: MG-3655 and MG-4260 promise that the route stores no text; the encrypted transcripts are the opt-in way. They do
+  not count as kept, because the studio can't show their text.
 - Alternatives considered: a plain file as the Claude Code route writes (privacy change, owner's decision).
 
 ## R4 Which record the line goes to

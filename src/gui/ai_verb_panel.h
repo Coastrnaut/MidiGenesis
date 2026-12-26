@@ -150,6 +150,8 @@ private:
     ws::WorkspaceService* song_;
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
+    std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
+    bool songInMemory_ = false;
     std::function<QString()> beforeWrite_;
     ai::verbs::VerbInput input_;
     ai::verbs::VerbScope selection_;

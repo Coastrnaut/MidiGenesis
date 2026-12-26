@@ -705,6 +705,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338
         t->setProject(projectId, QString());
+        t->setSongInMemory(self->songInMemory_);  // MG-4803
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
         while (!future.isFinished()) {
@@ -841,6 +842,9 @@ AiAnswerBox* ProofEPanel::addBox(const SavedReply& reply, const QString& name) {
     answers_->addWidget(box);
     box->setQuestionRunner(replyQuestion_);
     box->setSongInMemory(songInMemory_);
+    connect(box, &AiAnswerBox::kept, this, [t = runTransport_](const std::string& call, const std::string& way) {
+        if (t) t->answerKept(call, way);  // MG-4803
+    });
     const bool whole = reply.complete && QFileInfo(reply.file).isFile();
     box->setAnswer({reply.text, reply.callId, runTransport_ && !runTransport_->isMock(), whole ? reply.file : QString()});
     box->setVisible(!whole);  // the status names the file; the box asks when it is gone
@@ -891,12 +895,16 @@ QString ProofEPanel::draftText() const {
 void ProofEPanel::resultStored(bool briefToo) {
     std::vector<AiAnswerBox*> open;
     for (AiAnswerBox* box : answerBoxes_) {
-        if (box && box->applied()) delete box;
+        if (box && box->applied()) {
+            box->songStored();  // MG-4803
+            delete box;
+        }
         else if (box) open.push_back(box);
     }
     answerBoxes_ = std::move(open);
     if (!briefBox_ || !briefBox_->applied()) return;
     if (!briefToo) return briefBox_->setApplied(false);
+    briefBox_->songStored();
     delete briefBox_;
     briefBox_ = nullptr;
 }

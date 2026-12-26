@@ -46,11 +46,12 @@ public:
     QString privateText() const;  // whether it holds e-mail addresses, file paths or keys; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
-    void setApplied(bool on) { applied_ = on; }
+    void setApplied(bool on);
     bool applied() const { return applied_; }
-    void setKeptInSong(bool on) { keptInSong_ = on; }  // its edit is a kept candidate of the song
+    void setKeptInSong(bool on);  // its edit is a kept candidate of the song
     // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
     void setSongInMemory(bool on) { songInMemory_ = on; }
+    void songStored();  // MG-4803: the song in memory that this answer was applied to has its folder now
     // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
     void setDraftLine(const QString& line);
     void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
@@ -65,11 +66,15 @@ public:
 
 signals:
     void said(const QString& status);  // what Copy and Delete did
+    // MG-4803: once per answer: it is safe now, or the person let it go. `way` is one of ai::apiroute's (in_song, file, ...).
+    void kept(const std::string& callId, const std::string& way);
 
 private:
     void updateWhere();
     void updateControls();
     bool onDisk() const;  // a file holds all of it now
+    void tellKept(const char* way);
+    bool toldKept_ = false;
     void remove();        // the person's Delete: the text here and the route's file
     Choice ask();
 

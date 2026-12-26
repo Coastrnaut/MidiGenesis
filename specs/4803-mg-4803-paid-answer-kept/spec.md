@@ -28,6 +28,7 @@ Answered with the recommended default (lead rule: reversible choices are not ask
 - Q: Does an answer to a question count as kept once it was shown? → A: no; the window itself says that it is only there, and asks before it drops it.
 - Q: How often is a lost answer named? → A: until the person closed the notice with OK once (FR-006).
 - Q: Should the studio save the answer's text in the record's folder? → A: no; the Claude API route keeps no text, and that is the owner's to change (Assumptions).
+- Q: Does an encrypted copy in the song's transcripts count as kept? → A: no; the studio can't show its text (the user guide says so), so the person can't get it back today.
 - Q: Is anything said when the "kept" line can't be written? → A: not at that moment; the call is named at the next opening (FR-010).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -71,8 +72,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 3. **Given** a new song made by the AI, not applied, **When** the program is killed at the preview, **Then** the request is named.
 4. **Given** an answer to a question that the person saved as a file, or dropped in the "isn't saved" question, or deleted,
    **When** the song opens later, **Then** nothing is named.
-5. **Given** transcripts are on for the song and the encrypted copy was stored, **When** the program is killed, **Then**
-   nothing is named: the text is in the transcripts.
+5. **Given** transcripts are on for the song and the answer was not kept otherwise, **When** the program is killed, **Then**
+   the request is named: the song holds an encrypted copy, but the studio can't show its text, and the notice says so.
 6. **Given** a song that the new-song window holds in memory only, **When** the AI's song is applied to it and the program is
    killed before it was stored in a folder, **Then** the answer does not count as kept.
 
@@ -105,8 +106,6 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - The answer is still on screen in another studio window, or in this one: the notice says to save it there if so.
 - A stand-in's answer (never charged): recorded in the same way and named as "mock, never charged".
 - More requests than fit: at most 20 are listed, then "and N more"; OK marks all of them.
-- An answer held in the encrypted transcripts, with a stop before the "kept" line was written: it is named; the notice says
-  that the transcripts may hold the text.
 - A damaged "kept" line: the request is named (the safe side).
 
 ## Requirements *(mandatory)*
@@ -117,8 +116,7 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   (whole, cut off, refused, or with a failure or a cancel), else `none`. The line is still written as soon as the call ends,
   with the money booked as before; it never says that the answer was kept.
 - **FR-002**: A separate line MUST record that the answer was kept, and how: `in_song` (kept candidate, applied song, a song
-  on the draft line of the open song, or a brief in the song's record), `file` (the person saved all of it), `transcript` (the
-  song's encrypted transcripts hold it) or `dropped` (the person discarded or deleted it, or let it go where the studio asks
+  on the draft line of the open song, or a brief in the song's record), `file` (the person saved all of it) or `dropped` (the person discarded or deleted it, or let it go where the studio asks
   no question). It MUST be written only after that storing succeeded or that choice was made.
 - **FR-003**: `in_song` MUST NOT be written while the song itself is only in memory (the new-song window before its folder is
   stored).
@@ -134,7 +132,7 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - **FR-007**: Nothing in this feature may send, resend, book, settle or close a call. A call with an answer that was not kept
   is not an uncertain call: MG-1364's resend stays refused for it.
 - **FR-008**: The record MUST NOT hold any text of the request or the answer, nor a file path: only the call's number and id,
-  the arm label, the way and the time.
+  the way and the time.
 - **FR-009**: A closing line without the statement of FR-001 (earlier versions) MUST NOT be named.
 - **FR-010**: A "kept" or `told` line that can't be written MUST change nothing for the person at that moment; the call is named at the
   next opening.
@@ -148,7 +146,7 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 ### Key Entities
 
 - **Closing line**: as before, with the statement whether an answer arrived.
-- **Answer line**: call, id, arm, the way (`in_song`, `file`, `transcript`, `dropped`, `told`), time.
+- **Answer line**: call, id, the way (`in_song`, `file`, `dropped`, `told`), time.
 - **Answer not kept**: a closed call with an arrived answer and no answer line.
 
 ## Success Criteria *(mandatory)*

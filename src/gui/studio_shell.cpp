@@ -1350,6 +1350,7 @@ void StudioShell::consolidateDocks() {
                 // MG-3660: no song open -> the new-song window (an in-memory song until the AI's reply is applied).
                 if (!w_->document()->workspaceService()) {
                     if (!newSong_) {
+                        w_->showNewSongAnswersNotKept();  // MG-4803: before this window's own first call
                         newSong_ = new AiNewSongWindow(w_->document(), newSongFolder(), w_);
                         // Forget the window at once when it finishes, so a Create right after Close opens a fresh one
                         // instead of reusing a window whose deletion is already queued.

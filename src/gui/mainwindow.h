@@ -177,7 +177,9 @@ public:
     // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
     // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
     // for MG-4666's indicator.
+    // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
+    void showNewSongAnswersNotKept();  // MG-4803: the same for songs that never had a folder; for the New song with AI window
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-4716: the project id the AI panel sends with: the workspace's id, "studio-song" when no workspace is attached.
     std::string verbApiProjectId() const;
@@ -451,6 +453,8 @@ private:
                        const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
+    void addToStatus(const QString& add);  // after the message already there
+    void answersTold(const ai::apiroute::OpenCallsRead& read);  // MG-4803
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;

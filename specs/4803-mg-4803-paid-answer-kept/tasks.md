@@ -13,7 +13,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Write the closing line's `answer` = `arrived` | `none` and the opening line's `unsaved_song` in src/ai/api_verb_route.cpp (FR-001, FR-013)
-- [ ] T003 Add `recordAnswer` (one durable line: schema, event `answer`, call, id, arm, way, at; refuses an unknown way or a malformed id) in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h (FR-002, FR-008)
+- [ ] T003 Add `recordAnswer` (one durable line: schema, event `answer`, call, id, way, at; refuses an unknown way or a malformed id) in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h (FR-002, FR-008)
 - [ ] T004 Read `answersNotKept` in `openCallsOf`, and `newSongAnswersNotKept` over all projects, in src/ai/api_verb_route.cpp (FR-005, FR-009, FR-013)
 
 ## Phase 3: User Story 1 - A lost paid answer is named (P1)
@@ -31,11 +31,11 @@
 
 **Goal**: no false alarm. **Independent test**: each way to keep an answer, then open.
 
-- [ ] T011 [US2] Window cases `keptAnswersNotNamed` in tests/gui/test_api_verb_route.cpp: edit kept as a candidate, Create applied, saved as a file, discarded, deleted, transcript; each gives one line with its way and nothing is named (plant 5: the box tells nobody)
+- [ ] T011 [US2] Window cases `keptAnswersNotNamed` in tests/gui/test_api_verb_route.cpp: edit kept as a candidate, Create applied, saved as a file, discarded, deleted; each gives one line with its way and nothing is named (plant 5: the box tells nobody)
 - [ ] T012 [US2] `AiAnswerBox` tells its owner once (signal `kept(callId, way)`) in src/gui/ai_answer_box.h and src/gui/ai_answer_box.cpp (FR-002, FR-003)
 - [ ] T013 [US2] `VerbTransport::answerKept` and `setSongInMemory` in src/gui/ai_verb_transport.h; the API transport remembers each call's song and writes the line, src/gui/api_verb_transport.h and src/gui/api_verb_transport.cpp (FR-004)
 - [ ] T014 [US2] The panel passes the signal to the transport that sent the answer, and says when the song is in memory, src/gui/ai_verb_panel.h and src/gui/ai_verb_panel.cpp
-- [ ] T015 [US2] The same for the boxes of the brief part, with the transcript's copy, src/gui/brief_editor.h and src/gui/brief_editor.cpp
+- [ ] T015 [US2] The same for the boxes of the brief part, src/gui/brief_editor.h and src/gui/brief_editor.cpp
 
 ## Phase 5: User Story 3 - The record stays truthful when something fails (P2)
 

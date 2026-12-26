@@ -141,7 +141,16 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
+    bool inMemory = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        inMemory = songInMemory_;
+    }
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, inMemory);
+    if (!o.callRecordId.empty()) {
+        std::lock_guard<std::mutex> l(m_);
+        sentFor_[o.callRecordId] = ai::apiroute::projectKey(project);
+    }
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;
@@ -155,6 +164,23 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
 }
 
 void ApiRouteVerbTransport::cancel() { route_->cancel(); }
+
+void ApiRouteVerbTransport::setSongInMemory(bool on) {
+    std::lock_guard<std::mutex> l(m_);
+    songInMemory_ = on;
+}
+
+void ApiRouteVerbTransport::answerKept(const std::string& callRecordId, const std::string& way) {
+    std::string key;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        const auto sent = sentFor_.find(callRecordId);
+        if (sent == sentFor_.end()) return;
+        key = sent->second;
+    }
+    // A line that can't be written leaves the call to be named at the next opening: once too often, never silently lost.
+    (void)ai::apiroute::recordAnswer(route_->options().folder, key, callRecordId, way);
+}
 
 void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     // Beside the call records (FR-014 of MG-3589): one line per verb outcome, names and codes only.
