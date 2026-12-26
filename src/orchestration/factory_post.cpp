@@ -588,6 +588,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     std::string midiSha;
     Json filledRows = Json::array();  // MG-4253: remarks
     Json unplayed = Json::array();    // MG-4188: remarks after those
+    std::string keymapUnused;  // MG-4847: why the key map judges nothing here
     Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
@@ -612,8 +613,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         record["check"] = c;
         judge::ChartFindings findings;
         for (const auto& d : check.findings) {
-            if (d.severity == chart::Severity::Error) findings.errors.push_back(d.code + ": " + d.text());
-            else if (d.severity == chart::Severity::Warning) findings.warnings.push_back(d.code + ": " + d.text());
+            const bool error = d.severity == chart::Severity::Error;
+            if (!error && d.severity != chart::Severity::Warning) continue;
+            (error ? findings.errors : findings.warnings).push_back(d.code + ": " + d.text());
+            (error ? findings.errorLines : findings.warningLines).push_back(d.songLevel ? 0 : d.span.line);  // MG-4577
         }
         // judge-400 builds a chart with 1-4 unreadable lines, as the 400 were delivered (MG-3670 FR-004).
         const bool tolerated = *ruleSet == judge::RuleSet::Judge400 && !findings.errors.empty() && findings.errors.size() <= 4;
@@ -654,13 +657,20 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
                 const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);
-                Json jj = judge::judgementJson(jd);
+                Json jj = judge::judgementJson(jd, o.judgePlaces);
                 jj["midi_sha256"] = midiSha;
                 record["judge"] = jj;
-                for (const auto* g : jd.holds()) reasons.push(reason(g->code, g->message));
+                for (const auto* g : jd.holds()) {
+                    Json r = reason(g->code, g->message);
+                    if (o.judgePlaces) r["where"] = g->place.where;  // MG-4577
+                    reasons.push(r);
+                }
                 if (keymap) {  // MG-3678: each note's own key state under the render setup's kit (no parent: absolute)
                     auto ev = midi::noteEvents(out.smf);
-                    if (ev.ok()) soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());
+                    if (ev.ok()) {
+                        soundAbs = analysis::sound::absoluteSound(*keymap, ev.value());
+                        keymapUnused = analysis::sound::keymapUnused(*keymap, ev.value());
+                    }
                 }
                 // MG-3671: unisons (written grid against the delivered build), answers, bend reset on the delivered bytes.
                 Json extras = Json::object();
@@ -766,6 +776,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     // MG-3678: sound with the key map's hash; pending (never pass) without a key map, a built MIDI or with unknown notes.
     Json sound = Json::object();
     sound["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
+    if (keymap && o.laneRulesMark) sound["lane_rules"] = analysis::sound::kLaneRules;  // MG-4847
     if (!keymap || soundAbs.isNull()) {
         sound["status"] = "pending";
         sound["reason"] = !keymap ? "no keymap" : "no MIDI built";
@@ -773,6 +784,10 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         Json check = Json::object();
         check["keymap_sha256"] = keymap->sha256;
         check["absolute"] = soundAbs;
+        if (!keymapUnused.empty()) {
+            check["keymap_unused"] = keymapUnused;
+            sound["reason"] = keymapUnused;
+        }
         sound["status"] = analysis::sound::soundStatus(check);
         sound["silent"] = soundAbs["silent"];
         sound["unknown"] = soundAbs["unknown"];

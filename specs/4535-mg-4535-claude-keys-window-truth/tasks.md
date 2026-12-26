@@ -34,11 +34,15 @@ MVP: both stories (small). Lands with part M on one gate.
 
 ## Phase 5: Convergence
 
-- [ ] T009 CRITICAL: stop printing the last four key characters in studio keys import (src/cli/studio/studio_keys.cpp:308 maskedLast4, :390 r["masked"]) and drop masked from the import JSON schema (:533), per FR-004, FR-007, SC-001 (contradicts)
-- [ ] T010 Add keyRingGovernanceFacts and render the governed lanes, the stop date wording and the studio budget sentence in the Claude keys window, per FR-001, FR-002, FR-003, SC-002 (missing)
-- [ ] T011 Register backlog.mg_4535.ac01 (keysPanelSaysWhatGoverns, three ledger states, before and after the stop date) and backlog.mg_4535.ac02 (4-character windows over every keys output, ledger and log), per SC-001, SC-002 (missing)
-- [ ] T012 Remove "masked last 4" from docs/cli/README.md and the command catalog and add docs.mg_4535_keys_text, per FR-008 (missing)
+- [X] T009 CRITICAL: stop printing the last four key characters in studio keys import (src/cli/studio/studio_keys.cpp:308 maskedLast4, :390 r["masked"]) and drop masked from the import JSON schema (:533), per FR-004, FR-007, SC-001 (contradicts) (in the tree at 755f93ebdc: src/cli/studio/studio_keys.cpp:355-386 and :528-529, no maskedLast4; backlog.mg_4535.ac02 Passed in gate 5, run 20261225T090138Z)
+- [X] T010 Add keyRingGovernanceFacts and render the governed lanes, the stop date wording and the studio budget sentence in the Claude keys window, per FR-001, FR-002, FR-003, SC-002 (missing) (in the tree at 755f93ebdc: src/gui/keys_panel.cpp:133-146, src/ai/keys/key_ring.cpp:404; backlog.mg_4535.ac01 and core.r6_multikey_hard_stop Passed in gate 5)
+- [X] T011 Register backlog.mg_4535.ac01 (keysPanelSaysWhatGoverns, three ledger states, before and after the stop date) and backlog.mg_4535.ac02 (4-character windows over every keys output, ledger and log), per SC-001, SC-002 (missing) (both registered and Passed in gate 5, run 20261225T090138Z)
+- [X] T012 Remove "masked last 4" from docs/cli/README.md and the command catalog and add docs.mg_4535_keys_text, per FR-008 (missing) (docs.mg_4535_keys_text Passed in windows-ci run 51773044665 at c7c7887b3e)
+
+## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
+
+- [ ] T014 [US1] keys_panel.cpp refresh(): with an unreadable ledger, still add the studio-sends sentence (account key, Provider studio > Cost and budget); add the unreadable state to keysPanelSaysWhatGoverns (FR-001)
 
 ## Gate 4c review (2026-12-25)
 
-- T001-T008 stay open: not implemented; converge (2026-12-25) appended T009-T012, including the key-text leak in studio keys import.
+- This review read gate 4c's revision, before the build of 755f93ebdc joined: T001-T008 were not implemented there. They are since gate 5 (run 20261225T090138Z), and T009-T012 with them.

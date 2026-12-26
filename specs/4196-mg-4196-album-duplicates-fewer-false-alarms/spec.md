@@ -30,6 +30,14 @@ of 15 cases: FOLLOW HARMONY moves some theme notes onto chord tones, the motif d
 - Q: Does the motif map change? → A: no; the bent rule is applied by the guard to the motif map's fragmented
   occurrences, and the map's own output and coverage stay as they are.
 
+### Session 2026-12-25
+
+Checklist repair (requirements review of 2026-12-25, gate 6), wording only; a reversible lead decision, no one asked.
+
+- Q: What does User Story 4 say to a person, and why is it P2? → A: Its narrative and "Why this priority" are written: old
+  and unchanged reports read as before and new hint reports name their rule version; it protects the record rather than
+  showing anything new. The folders of the E31 and E32 results move from its scenario 2 to plan.md. No requirement changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A contour-only match is a hint (Priority: P1)
@@ -89,13 +97,20 @@ same pair is not `clear`.
 
 ### User Story 4 - Values unchanged, output versioned (Priority: P2)
 
+A person or a study that kept earlier duplicate-check reports reads them, and new ones, as before: an album without a
+contour-only pair and without a bent reprise gives exactly today's report, earlier recorded results stay as they are, and a
+report that holds the new hints says which version of the hint rules made it.
+
+**Why this priority**: it protects what is already recorded and what the studies read, but it gives the person nothing new
+to see; the hints and the bent mask (P1) come first.
+
 **Independent Test**: on an album with no bent reprise and no contour-only pair, the output is byte for byte today's.
 
 **Acceptance Scenarios**:
 
 1. **Given** the recorded report of the guard's own test album and its recorded checksum, **Then** the new program writes the same bytes (that album has no
    worth-a-look pair; should a bent use be found there, it is reported, not re-recorded silently).
-2. **Given** the recorded results of earlier runs (tests/evidence/entries/e31 and e32), **Then** they are not changed and
+2. **Given** the recorded results of the earlier E31 and E32 runs (their folders are named in plan.md), **Then** they are not changed and
    still read.
 3. **Given** a report with a worth-a-look pair or a bent use, **Then** its detector block names `hints_version`
    `mg-4196/1`; schema and guard version stay `mg.album.duplicates/1` and `mg-746/1`.

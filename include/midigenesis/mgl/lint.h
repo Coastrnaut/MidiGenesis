@@ -47,6 +47,7 @@ struct LintFinding {
     std::string track, section, theme;    // subjects (empty when not applicable)
     bool tooLow = false;                  // lint.range.role_gate: the part goes below the lower end of the range
     std::string cause;                    // MG-1976: lint.engine.precondition only: section_length | chords | other
+    std::optional<WarningPlace> place;    // MG-4024: see diagnostic.h
     bool operator==(const LintFinding&) const = default;
 };
 
@@ -65,6 +66,7 @@ struct LintOptions {
     // lint.engine.precondition. Compiles the plan once (seed 1, engine fallback on) when the generator-free stages pass
     // within the compile limits; nothing of that compile is kept. Off by default: only the CLI `mgl validate --lint` and
     // MCP `mgl.lint` ask for it. The rule is listed in rulesRun only when it reports (lintRules() is unchanged).
+    // MG-4837: the same compile also gives a warning lint.harmony.cadence_not_realised for each CADENCE no track realises.
     bool engineCells = false;
 };
 
@@ -74,7 +76,7 @@ LintReport lintPlan(const Document& doc, const LintOptions& options = {});
 
 // "<line>:<col>: warning lint.theme.bar_sum: message (fix: hint)".
 std::string formatLintFinding(const LintFinding& f);
-// {"ok","errors","warnings","findings":[{rule,severity,line,column,path,message,hint,track,section,theme}],
+// {"ok","errors","warnings","findings":[{rule,severity,line,column,path,message,hint,track,section,theme[,place]}],
 //  "rulesRun":[...],"rulesSkipped":[{rule,reason}]}
 Json lintReportJson(const LintReport& r);
 

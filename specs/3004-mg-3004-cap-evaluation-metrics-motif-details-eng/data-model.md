@@ -11,5 +11,5 @@
 - **Chosen motif** (`chosen`, present only when `start` is given): `track`, `start` ("BAR:BEAT" as given), `notes`, `pitches`,
   `static`, `places` (literal occurrences, the chosen one first, may be 1), `relatives`, `relatives_truncated`.
 - **Validation**: `start` needs `track` (else studio.usage.params); `start` must be "BAR:BEAT" with BAR >= 1 and BEAT >= 1 in halves
-  (else studio.usage.params); no note of the part's melody line starts at that tick → studio.usage.start; `start_notes` 4..8 and
-  not more than the notes left → studio.usage.start with the count available. Default `start_notes` when absent: 4.
+  (else studio.usage.params); no note of the part's melody line starts at that tick → studio.usage.start; `start_notes` outside 4..8
+  → studio.usage.params; more than the notes left → studio.usage.start with the count available. Default `start_notes` when absent: 4.

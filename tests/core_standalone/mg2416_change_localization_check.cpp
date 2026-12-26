@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -133,7 +135,7 @@ std::vector<Note> motifOf(const Composition& c) {
     return m;
 }
 
-int ac02() {
+int ac02(const std::string& fixtures) {
     // 3 + 17 = 20 distinct pitches at one onset of the piano: 4 beyond the 8 top and 8 bottom voices.
     const auto c = innerVoiceSong(20);
     const auto rep = searchMotifAllVoices(c, motifOf(c)).value();
@@ -144,10 +146,16 @@ int ac02() {
     CL_CHECK(pianoSkipped);
     const Json with = motifSearchReportJson(c, rep, true);
     CL_CHECK(with.contains("limits") && with["limits"]["limitReached"].asBool() && with["limits"]["onsetToleranceTicks"].asInt() == rep.onsetToleranceTicks);
-    // Without the option: the MG-687 report, byte for byte; a stored report re-read and re-emitted is unchanged.
+    // Without the option: the MG-687 report, byte for byte.
     const std::string plain = motifSearchReportJson(c, rep, false).dump();
     CL_CHECK(plain == motifSearchReportJson(rep).dump() && plain.find("limits") == std::string::npos);
-    CL_CHECK(Json::parse(plain).value().dump() == plain);
+    // FR-007: a report stored before this feature (tests/fixtures/mg2416) is read and written back unchanged, and has no
+    // limits: a reader finds the field missing, never a made-up limit.
+    std::ifstream f(fixtures + "/motif-report-mg687.json", std::ios::binary);
+    const std::string stored((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    const auto old = Json::parse(stored);
+    CL_CHECK(!stored.empty() && old.ok() && old.value().dump(1) + "\n" == stored);
+    CL_CHECK(!old.value().contains("limits") && old.value()["schema"].asString() == kMotifSearchReportSchema);
     // Within the limit: not reached.
     const auto ok = innerVoiceSong(3);
     CL_CHECK(!motifSearchLimits(ok, searchMotifAllVoices(ok, motifOf(ok)).value()).limitReached);
@@ -190,6 +198,29 @@ int ac04() {
     // FR-009: refusals.
     const auto unknown = localizeChange(before.c, after.c, "no.such_metric");
     CL_CHECK(!unknown.ok() && unknown.error().code == "localization.unknown_metric");
+    int audio = 0;
+    for (const auto& spec : metricRegistry()) {
+        if (spec.family != "audio") continue;
+        const auto refused = localizeChange(before.c, after.c, spec.id);
+        CL_CHECK(!refused.ok() && refused.error().code == "localization.unsupported_family");
+        ++audio;
+    }
+    CL_CHECK(audio > 0);
+    // US2 scenario 2: a bar whose metric is unknown in one version (every note of bar 4 gone) or that only one version has
+    // (bar 8) is listed with its reason and is never ranked, nor part of a region.
+    auto hole = song({}, 9).c;
+    for (auto& t : hole.tracks)
+        t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.start >= 4 * kBar && n.start < 5 * kBar; }), t.notes.end());
+    const auto gap = localizeChange(before.c, hole, kDiss).value();
+    CL_CHECK(gap.changedBars == (std::vector<int>{4, 8}) && gap.bars.size() == 9 && gap.ranked.size() == 7);
+    for (int b : {4, 8}) {
+        const auto* row = barRow(gap, b);
+        CL_CHECK(row && !row->change && row->after.has_value() == (b == 8) && row->before.has_value() == (b == 4) && !row->unknownReason.empty());
+        for (std::size_t i : gap.ranked) CL_CHECK(gap.bars[i].bar != b);
+        for (const auto& g : gap.regions) CL_CHECK(b < g.startBar || b >= g.endBar);
+        const Json listed = changeLocalizationJson(gap)["bars"].asArray()[static_cast<std::size_t>(b)];
+        CL_CHECK(listed["change"].isNull() && listed["unknownReason"].asString() == row->unknownReason);
+    }
     LocalizationOptions zero;
     zero.flagThreshold = 0;
     const auto bad = localizeChange(before.c, after.c, kDiss, zero);
@@ -239,7 +270,7 @@ MG_TEST_MAIN_ARGS(mg2416_change_localization_check, int argc, char** argv) {
     const std::string c = argc > 1 ? argv[1] : "";
     int rc = 2;
     if (c == "ac01") rc = ac01();
-    if (c == "ac02") rc = ac02();
+    if (c == "ac02") rc = ac02(argc > 2 ? argv[2] : "");
     if (c == "ac03") rc = ac03();
     if (c == "ac04") rc = ac04();
     if (c == "ac05") rc = ac05();

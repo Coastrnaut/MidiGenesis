@@ -218,6 +218,11 @@ int ac02() {
     auto damaged = svc.verifyGraph(true);
     CHECK(damaged.ok() && damaged->has("ws.graph.content", victim->id.str()));
     CHECK(!damaged->has("ws.graph.content", done->revision.str()));
+    // MG-4050 T016 (judge 2026-12-26): records that can't be read right now (here every subject read refuses with
+    // ws.store.io) are passed on as an error, "can't be checked now", never named as a damaged version.
+    store.failSubjectReadsForTest();
+    auto notNow = svc.verifyGraph(true);
+    CHECK(!notNow.ok() && notNow.error().code == "ws.store.io");
     return 0;
 }
 

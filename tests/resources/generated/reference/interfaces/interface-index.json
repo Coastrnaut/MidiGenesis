@@ -5597,6 +5597,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.places/1",
+      "owner": "MG-3657",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3657-mg-3657-factory-post",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.pool/1",
       "owner": "MG-3653",
       "owner_source": "source-header",
@@ -5908,6 +5917,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2696-mg-2696-extends-mg-736-single-key-estimate-module-with-shipped-and-n",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.keymap.lanes/1",
+      "owner": "MG-3678",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3678-mg-3678-core-must-sound",
       "support": "supported"
     },
     {
@@ -9244,10 +9262,10 @@
     {
       "kind": "studio",
       "name": "mgl validate",
-      "owner": "MG-751",
+      "owner": "MG-4024",
       "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/751-mg-751-agent-facing-mgl-studio-commands-and-grammar-bun",
+      "spec_path": "specs/4024-mg-4024-validate-warning-location",
       "support": "supported"
     },
     {

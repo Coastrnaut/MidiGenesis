@@ -303,8 +303,12 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
                 const std::string message = "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " +
                                             cadencePairText(prev, last, got);
                 const std::string hint = "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)";
-                if (named) sink.warning("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
-                else sink.error("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
+                Diagnostic d{named ? Severity::Warning : Severity::Error, "mgl.harm.cadence_mismatch", message, cp, h.loc, hint};
+                d.place = WarningPlace{};  // MG-4024: the message counts the harmony's bars
+                d.place->namesKind = "harmony";
+                d.place->namesName = h.name;
+                d.place->namesBar = bar;
+                sink.report(std::move(d));
             }
         }
     }

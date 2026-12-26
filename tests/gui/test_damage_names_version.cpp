@@ -4,6 +4,7 @@
 // Planted: hash only (no words); this check fails.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QFile>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStatusBar>
@@ -125,6 +126,37 @@ private slots:
         }
         // either way the words name the version beside the hash
         QVERIFY2(shown.contains(QString::fromStdString(m->music)) && shown.contains(QString::fromStdString("; " + m->words)), qPrintable(shown));
+    }
+    // MG-4050: the song's own record can't be read, so its history can't be checked. The window's check names that as a problem of the
+    // song (it passed the song as sound before), whatever the open then does, and nothing is written into the song.
+    void windowNamesUnreadableHistory() {
+        QTemporaryDir d;
+        const QString folder = d.filePath("song"), db = QDir(folder).filePath(QString::fromLatin1(ws::kDatabaseFileName));
+        {
+            StudioDocument made;
+            QVERIFY(made.attachWorkspace(folder).ok() && made.shutdown().ok());
+        }
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4050_window"));
+            c.setDatabaseName(db);
+            QVERIFY(c.open());
+            QSqlQuery q(c);
+            QVERIFY(q.exec(QStringLiteral("UPDATE workspace SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx' WHERE singleton = 1")) && q.numRowsAffected() == 1);
+            c.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4050_window"));
+        const auto bytes = [&] {
+            QFile f(db);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const QByteArray before = bytes();
+        StudioDocument doc;
+        const Status opened = doc.attachWorkspace(folder);
+        QStringList problems = doc.songDamage().problems;
+        QVERIFY2(problems.join('\n').contains(QStringLiteral("history: ws.store.corrupt: the history cannot be read (")), qPrintable(problems.join('\n')));
+        QVERIFY(!opened.ok() || doc.workspaceReadOnly());
+        QVERIFY(!before.isEmpty());
+        QCOMPARE(bytes(), before);
     }
 };
 

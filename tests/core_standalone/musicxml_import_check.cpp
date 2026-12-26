@@ -205,7 +205,7 @@ int badFiles() {
     for (int i = 0; i < 100; ++i) deep += "<a>";
     const std::string huge = good + std::string(64u * 1024u * 1024u, ' ');
     const struct { std::string text, code, line; } bad[] = {
-        {huge, "musicxml.too_large", "64 MB"},
+        {huge, "musicxml.too_large", "bytes, limit 67108864 bytes"},  // MG-1607: the value and the limit
         {"", "musicxml.syntax", "line 1"},
         {std::string("PK\x03\x04 an archive"), "musicxml.compressed", "save it as .musicxml"},
         {good.substr(0, good.size() / 2), "musicxml.syntax", "line"},
@@ -383,7 +383,17 @@ int emptyParts() {
     CHECK(tacetFirst.value().song.tracks.size() == 1 && tacetFirst.value().song.tracks[0].notes.size() == 1 &&
           tacetFirst.value().song.tracks[0].notes[0].pitch == 74);
     CHECK(noEmptyTrack(tacetFirst.value().song));
-    std::printf("musicxml_import_check round_trip: 0 tracks without notes in 3 songs read (MG-1618)\n");
+    // (d) a rest-only part between two parts with notes: the other two stay, in the score's order.
+    std::string three = twoPartScore(note("C5", 4), rest);
+    const auto put = [&](const std::string& before, const std::string& text) { three.insert(three.find(before), text); };
+    put("</part-list>", "<score-part id=\"P3\"><part-name>Cello</part-name></score-part>");
+    put("</score-partwise>", "<part id=\"P3\"><measure number=\"1\"><attributes><divisions>1</divisions></attributes>" + note("E3", 4) + "</measure></part>\n");
+    const auto tacetMiddle = readMusicXml(three);
+    CHECK(tacetMiddle.ok());
+    const auto& kept = tacetMiddle.value().song.tracks;
+    CHECK(kept.size() == 2 && kept[0].name == "Horn" && kept[1].name == "Cello");
+    CHECK(kept[0].notes.size() == 1 && kept[0].notes[0].pitch == 72 && kept[1].notes.size() == 1 && kept[1].notes[0].pitch == 52);
+    std::printf("musicxml_import_check round_trip: 0 tracks without notes in 4 songs read (MG-1618)\n");
     return 0;
 }
 }  // namespace

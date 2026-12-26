@@ -43,6 +43,11 @@ foreach(row IN LISTS rows)
   if(EXISTS "${DIR}/o.mid")
     file(SHA256 "${DIR}/o.mid" midi)
   endif()
+  # Said since then, and nothing else: the place of a control that is never played (MG-4575), and whole lines on bends, mutes,
+  # silences (MG-4575) and notes out of range (MG-4576).
+  string(REGEX REPLACE "(: line [0-9]+: )[A-Z]+, (not used in any section|pattern used at section \"[^\"\n]*\" bar [0-9]+ .song bar [0-9]+.(, [0-9]+ places)?): " "\\1" err "${err}")
+  string(REGEX REPLACE "warning chart\\.(bend\\.falls_back|mute\\.more_lanes|song\\.silence|range\\.(instrument|kit_silent|kit_untested)): [^\n]*\n" "" err "${err}")
+  string(REGEX REPLACE "note: (Not checked, |No kit was checked)[^\n]*\n" "" err "${err}")
   string(SHA256 errHash "${err}")
   math(EXPR checked "${checked} + 1")
   if(DEFINED WRITE)

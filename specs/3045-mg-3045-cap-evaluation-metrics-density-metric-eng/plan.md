@@ -9,7 +9,9 @@ A new Qt-free core report `densityReport(song)` (mg.density_report/1) gives per 
 ## Technical Context
 
 **Language/Version**: C++20
-**Primary Dependencies**: mg_core score model (`Composition::totalBars`, `TimeMap::barToTick`, `TimeMap::ppq`), core JSON
+**Primary Dependencies**: mg_core score model (`Composition::totalBars`, `TimeMap::barToTick`, `TimeMap::ppq`), core JSON.
+The song-end rule of spec Clarification 2026-12-24 and FR-004 (moved here from the spec on 2026-12-25): the bar count is
+`Composition::totalBars()` and the song's end tick is `barToTick(bar count)`.
 **Storage**: none (read-only)
 **Testing**: new `density_report_check` program (pattern tests/analysis/CMakeLists.txt:3-10); new CLI script `cli.analyze_density`; existing analyze goldens
 **Target Platform**: Windows x64 of record; Linux and macOS development

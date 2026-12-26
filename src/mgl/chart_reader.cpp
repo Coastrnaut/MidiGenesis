@@ -1363,7 +1363,7 @@ void Reader::sectionLine(int n, const std::string& word, const std::string& rest
         const auto w = py::split(rest);
         if (w.empty()) bad("nothing to play");
         if (w[0] == "mute") {
-            Mute m{pl.a, pl.b, pl.s, pl.end, {}};
+            Mute m{pl.a, pl.b, pl.s, pl.end, {}, n};
             for (std::size_t i = 1; i < w.size(); ++i) m.who.push_back(d_.aliasOf(w[i]).value_or(w[i]));  // alias.get(x, x)
             for (const auto& x : m.who)
                 if (!isKind(x) && x != "ALL" && x != "ring") bad("unknown lane " + x);

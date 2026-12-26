@@ -504,6 +504,19 @@ add_test(NAME cli.chart_louder_hit
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_louder_hit.cmake")
 set_tests_properties(cli.chart_louder_hit PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_louder_hit: OK"
                      ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+# MG-4576: notes out of range and silent keys of a kit are named by `chart lint` and `midi-export`; exit codes, counts, MIDI bytes
+# and stored records stay.
+add_test(NAME cli.mg4576.range_before_render
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4576_range_before_render"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/range_before_render.cmake")
+set_tests_properties(cli.mg4576.range_before_render PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg4576.range_before_render: OK" TIMEOUT 300)
+# MG-4575: `chart lint` and `midi-export` name bends that fall back, lanes that a mute takes along, silences, and the place of an
+# unplayed control; exit codes, counts, MIDI bytes and stored records stay.
+add_test(NAME cli.mg4575.lint_and_export_agree
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4575_chart_warnings_place"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_warnings_place.cmake")
+set_tests_properties(cli.mg4575.lint_and_export_agree PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg4575.lint_and_export_agree: OK" TIMEOUT 300)
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -1094,8 +1107,12 @@ endif()
 # studio command writing into a closed pipe ends with exit 3 and its sentence, not by SIGPIPE. The script's exit code
 # is the verdict (no pass pattern).
 if(TARGET midigenesis_ws AND NOT WIN32)
+    set(_mg4363_mcp "")
+    if(TARGET midigenesis_ws_mcp)  # its client goes away while it is answered
+        set(_mg4363_mcp "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4363_closed_pipe")
+    endif()
     add_test(NAME cli.mg4363.stdout_closed_pipe
-        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" ${_mg4363_mcp} -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
     set_tests_properties(cli.mg4363.stdout_closed_pipe PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
@@ -1143,6 +1160,30 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/group2_song_folder_e2e.cmake")
     set_tests_properties(cli.group2_song_folder_e2e PROPERTIES PASS_REGULAR_EXPRESSION "group2_song_folder_e2e: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# Group 16 part A (MIDI import: MG-1606, MG-4264): the import of made-up MIDI files through midigenesis_ws, the visible
+# warnings, and a compose of the imported song killed and the song checked after the restart.
+if(TARGET midigenesis_ws)  # mg_core_tests is made later in tests/CMakeLists.txt; its file is read at generate time
+    add_test(NAME cli.g16_midi_import_e2e
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_midi_import_e2e" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/midi_import_part_e2e.cmake")
+    set_tests_properties(cli.g16_midi_import_e2e PROPERTIES PASS_REGULAR_EXPRESSION "midi_import_part_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    # MG-1607 US1: a zip archive is refused on the import with what to do; nothing is created or changed.
+    add_test(NAME backlog.cap_0222.ac01_unsupported_zip_actionable
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_import_zip" -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/import_zip_refused.cmake")
+    set_tests_properties(backlog.cap_0222.ac01_unsupported_zip_actionable PROPERTIES PASS_REGULAR_EXPRESSION "import_zip_refused: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# Group 16 part B (generate and export: MG-2116, ...): generate through midigenesis, the visible answer, the written files
+# against the bytes of before, and a generate killed while it writes over an earlier file.
+if(TARGET midigenesis)
+    add_test(NAME cli.g16_generate_export_e2e
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/g16_generate_export_e2e"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/generate_export_part_e2e.cmake")
+    set_tests_properties(cli.g16_generate_export_e2e PROPERTIES PASS_REGULAR_EXPRESSION "generate_export_part_e2e: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
 # planted runs must fail.
@@ -1730,6 +1771,17 @@ add_test(NAME backlog.cap_0172.ac01_studio_export_production_midi
 set_tests_properties(backlog.cap_0172.ac01_studio_export_production_midi PROPERTIES PASS_REGULAR_EXPRESSION "export_studio_production: OK"
     TIMEOUT 300)
 
+# MG-1786: the headless production export of an older revision equals the studio window's (the shared default), file for
+# file; a test-only planted fault that drops the tempo map track must be caught.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.cap_0299.ac02_cli_production_midi_equals_studio
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_cli_production_revision"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_cli_production_revision.cmake")
+    set_tests_properties(backlog.cap_0299.ac02_cli_production_midi_equals_studio PROPERTIES PASS_REGULAR_EXPRESSION "export_cli_production_revision: OK"
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-2112: the production export keeps locked tracks unchanged or refuses naming the track (ac01), and ends a pitch bend
 # lane at centre in the song file and stem, read back by the independent reader and the product import (ac03).
 foreach(_mg_case locked:ac01_export_locked_track_unchanged_refuse bend:ac03_export_pitch_bend_centre_exactly)
@@ -2073,6 +2125,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
     set_tests_properties(cli.r6_ws_promote_merge PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-1618: a score with a rest-only part brought back into a song by the released midigenesis_ws: one version with one track of
+# notes, also when the program is ended right after the write (offline, own scratch folders).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests reimport_score_check cli/reimport_score_check.cpp)
+    target_link_libraries(reimport_score_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(reimport_score_check)
+    add_test(NAME cli.mg1618_reimport_rest_only_part COMMAND mg_qt_tests reimport_score_check "$<TARGET_FILE:midigenesis_ws>"
+             "${CMAKE_CURRENT_BINARY_DIR}/mg1618_reimport")
+    set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
 # against `midigenesis_ws merge|promote` and the studio path on byte-identical copies, plus the real executable
 # for the stale-base exit code; writes the evidence transcript r6_studio_branch_transcript.txt (Qt builds only).
@@ -2303,8 +2366,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     target_link_libraries(mg4050_history_damage PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
     set_target_properties(mg4050_history_damage PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4050_history_damage)
+    target_compile_definitions(mg4050_history_damage PRIVATE MG_FIXTURES_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures")
     foreach(_hd "ac01_validate_and_health_name_history;validateAndHealthNameHistory" "ac02_guard_refuses_history_damage;guardRefusesHistoryDamage"
-                "fr003_studio_command;studioWriteRefused" "fr002_health_history_unreadable;healthHistoryUnreadable")
+                "fr003_studio_command;studioWriteRefused" "fr002_health_history_unreadable;healthHistoryUnreadable"
+                "fr001_validate_history_unreadable;validateHistoryUnreadable" "fr005_fixtures_stay_healthy;fixturesStayHealthy"
+                "t016_event_id_damage_named;eventIdDamageNamed")
         list(GET _hd 0 _hd_name)
         list(GET _hd 1 _hd_slot)
         add_test(NAME backlog.mg_4050.${_hd_name} COMMAND mg_qt_tests mg4050_history_damage ${_hd_slot})
@@ -2349,7 +2415,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
         add_dependencies(mg4114_damage_cli midigenesis_ws_mcp)
     endif()
     foreach(_dm "ac01_command_line;commandLineNamesVersion" "ac03_codes_and_exits;codesAndExitsKept" "ac01_studio_command;studioCommandNamesVersion"
-                "ac01_mcp;mcpServerNamesVersion" "ac01_mcp_confirmed;mcpToolNamesVersion" "fr001_command_route;commandRouteNamesVersion")
+                "ac01_mcp;mcpServerNamesVersion" "ac01_mcp_confirmed;mcpToolNamesVersion" "ac01_mcp_withheld;mcpToolsWithholdDamage" "fr001_command_route;commandRouteNamesVersion")
         list(GET _dm 0 _dm_name)
         list(GET _dm 1 _dm_slot)
         add_test(NAME backlog.mg_4114.${_dm_name} COMMAND mg_qt_tests mg4114_damage_cli ${_dm_slot})
@@ -2757,7 +2823,7 @@ if(TARGET midigenesis_ws)
     # MG-4264: five replies name what is missing (left-out tracks, a silent listed part, unused words, a plan without its fill, a part without music).
     add_test(NAME cli.small_messages
         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWRITER=$<TARGET_FILE:mg_core_tests>"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_messages" -P "${PROJECT_SOURCE_DIR}/tests/cli/small_messages.cmake")
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/small_messages" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/cli/small_messages.cmake")
     set_tests_properties(cli.small_messages PROPERTIES PASS_REGULAR_EXPRESSION "small_messages: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1111: `studio auto album` stores its album (revision 1, then 2 on the same project; album check, duplicates and
@@ -3183,7 +3249,7 @@ endif()
 # MG-2416: where a change between two compiled versions lands, through metric_tool localize-change.
 if(TARGET midigenesis)  # mg_core_tests is declared later; the generator expression resolves it at build time
     add_test(NAME cli.localize_change_mg2416
-        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool"
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DTOOL=$<TARGET_FILE:mg_core_tests>;metric_tool" "-DFIX=${MG_FIXTURE_DIR}/mg2416"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/localize_change_mg2416" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/localize_change_mg2416.cmake")
     set_tests_properties(cli.localize_change_mg2416 PROPERTIES PASS_REGULAR_EXPRESSION "cli.localize_change_mg2416: OK" TIMEOUT 300)
 endif()

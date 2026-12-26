@@ -46,7 +46,7 @@ jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
     runs-on: windows-2022
-    timeout-minutes: 180  # a build with few cache hits takes over 120 (run 50768785789: 38 % hits after a large batch)
+    timeout-minutes: 240  # a build with few cache hits needs most of 180 (run 51911835119: 168 min at 42 % hits after header changes)
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'
@@ -290,6 +290,27 @@ jobs:
           $shardArgs = $env:MG_SHARD_ARGS -split ' ', 2
           ctest --preset windows-msvc-ci-ninja-release --output-on-failure -LE "^registered_run$" -j 4 --timeout 900 $shardArgs[0] $shardArgs[1] --output-junit $junit
           exit $LASTEXITCODE
+      # CTest prints the output of failed tests only. These 8 checks (MG-1204) end with one line that holds their case counts, or
+      # "skipped"; this step copies it from CTest's own log, so a passed check shows what it checked. It fails nothing.
+      - name: Show the case counts of the client and replay checks
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $log = "build/windows-msvc-ci-ninja/Testing/Temporary/LastTest.log"
+          if (-not (Test-Path $log)) { "no LastTest.log"; exit 0 }
+          $names = "r6_studio_client_cli_parity", "studio_client_cli_parity.shard2", "studio_client_cli_parity.shard3",
+                   "studio_client_cli_parity.shard4", "r6_operator_authored_replay", "operator_authored_replay.shard2",
+                   "operator_authored_replay.shard3", "operator_authored_replay.shard4"
+          $name = ""; $last = ""; $reading = $false; $found = 0
+          foreach ($line in Get-Content $log) {
+            if ($line -match '^\d+/\d+ Testing: cli\.(\S+)$') { $name = $Matches[1]; $last = ""; $reading = $false; continue }
+            if ($names -notcontains $name) { continue }
+            if ($line -eq "Output:") { $reading = $true; continue }
+            if ($line -eq "<end of output>") { "cli.$($name): $last"; $found++; $name = ""; continue }
+            if ($reading -and $line.Trim() -and $line -notmatch '^-+$') { $last = $line.Trim() }
+          }
+          "$found of the 8 client and replay checks ran in this shard"
+          exit 0
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
@@ -453,7 +474,7 @@ jobs:
   # The Qt-free core Debug compile check follows in the same job.
   build-debug:
     runs-on: windows-2022
-    timeout-minutes: 120
+    timeout-minutes: 240  # run 51911835119 was cut off at 120, 17 steps before the end of the first of two builds (42 % cache hits)
     env:
       MIDIGENESIS_SCCACHE: 'ON'
       SCCACHE_GHA_ENABLED: 'true'

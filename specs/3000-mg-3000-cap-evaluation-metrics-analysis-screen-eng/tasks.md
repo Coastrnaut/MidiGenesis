@@ -67,3 +67,10 @@ T003 [P-able] and T004 beside T002 (different files).
 ## Implementation strategy
 
 MVP = US1 (accents with coverage) plus T011-T012; then US2, US3, then the planted case. Estimated 2-3 h in total. Split proposed outside this list: MG-3000-gui (Quality panel, studio window slot).
+
+## Convergence (outside read, gate 6, 2026-12-25)
+
+- [x] T017 (t1.log: analysis.song_context_accents and _keys passed) The four shares are rounded to 4 decimals in the JSON only (contract); tested with 0.3333 and 0.4286 in `analysis.song_context_accents` and `analysis.song_context_keys`
+- [x] T018 (t1.log: analysis.song_context_accents, _keys, _metres and _planted passed) Two guitar tracks read as one role with both names, drums counted for accents, a drums-only stretch "no notes", section A's key equal to the section-cadence local key, in tests/analysis/song_context_check.cpp
+- [x] T019 (t1.log: analysis.song_context_keys and _metres passed) `roles` in order of the first track, and a bar held by two sections counted in the first stretch that holds it (data-model.md), in src/analysis/song_context.cpp, both tested
+- [x] T020 (t1.log: the three tests passed; compare-localize.log: 24 frozen songs, every older key equal, playing (MG-3378) and hardGate* (MG-4139) left out) SC-003: `cli.analyze_all_metrics`, `core.metrics_identity_w1` and `cli.r6_studio_analyze_seeds` hold the older `analyze` values; `analyze` and `analyze --all` compared with a binary from before the feature on the frozen songs

@@ -15,7 +15,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 | planted-4287-check-not-entered.patch (the status check adds no entry) | `status_check_entered`, `status_check_unwritable` |
 | planted-4287-test-unlimited.patch (the connection test without limits and entry) | `connection_test_limited`, `connection_test_entered`, `connection_test_unwritable` |
 
-Neighbours that must stay green: `test_mg4280_compose_limits`, `test_spend_safety`, `test_provider_studio`, `test_provider_entrypoints`,
+Neighbours that must stay green: `test_mg4280_compose_limits`, `gui.r6_composer_respects_session_limits`, `gui.r6_cost_panel_shows_spend` (program `test_r6_spend_safety`), `test_provider_studio`, `test_provider_entrypoints`,
 `test_composer_session*`, `test_cost_token_panel`, `test_batch_*`, `test_studio`, `test_shell_parity`, `backlog.mg_4286.*`.
 
 See [contracts/limits-and-record.md](contracts/limits-and-record.md) for the texts.

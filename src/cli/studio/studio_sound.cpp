@@ -87,6 +87,8 @@ R cmdSoundCheck(Invocation& inv) {
     out["keymap_sha256"] = keymap ? Json(keymap->sha256) : Json();
     out["keymap_sources"] = keymap ? keymap->sources : Json();
     if (!profile.empty()) out["keymap_profile"] = profile;
+    const std::string unused = keymap ? snd::keymapUnused(*keymap, cand.value()) : std::string();  // MG-4847
+    if (!unused.empty()) out["keymap_unused"] = unused;
     if (parentPath.empty()) {
         out["mode"] = "absolute";
         out["absolute"] = keymap ? snd::absoluteSound(*keymap, cand.value()) : Json();
@@ -117,10 +119,11 @@ R cmdSoundCheck(Invocation& inv) {
     out["status"] = status;
     out["outcome"] = status;
     if (!keymap) out["reason"] = "no keymap";
+    else if (!unused.empty()) out["reason"] = unused;
     out["report_only"] = reportOnly;
     if (enforce && status != "pass") {
         inv.errorResult = Json(out);
-        return R::fail("studio.refused.sound", "sound check " + status + (keymap ? "" : " (no keymap)"));
+        return R::fail("studio.refused.sound", "sound check " + status + (!keymap ? " (no keymap)" : unused.empty() ? "" : " (" + unused + ")"));
     }
     return Json(out);
 }

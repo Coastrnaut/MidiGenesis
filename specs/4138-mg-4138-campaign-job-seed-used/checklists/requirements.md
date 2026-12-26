@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Boxes stay open for a reader (lead rule, 2026-12-22).
+- Each box carries the reader who judged it. On 2026-12-25 the requirements review of gate 6 reopened three (code places in the Input and Assumptions, now in plan.md; User Stories 3 and 4 had no "Why this priority" and US3 no narrative, now written) for a new reader.

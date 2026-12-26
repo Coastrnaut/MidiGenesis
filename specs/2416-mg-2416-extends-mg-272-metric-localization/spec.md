@@ -17,7 +17,7 @@ Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible 
 - Q: How are bars of the two versions aligned when their meter maps differ? → A: Each version's bars come from its own meter map; when the meter maps differ, every bar from the first differing meter event onward counts as changed (no realignment is attempted).
 - Q: When exactly is a finding "stable"? → A: A flagged slice of the same kind and index exists in both versions, it lies wholly outside the changed bars, and its value and deviation agree within 1e-9 and its note identities are equal; otherwise "changed" if it exists in both, "new" if only after, "gone" if only before.
 - Q: How are changed passages ordered when changes tie? → A: By absolute change descending, then bar index ascending; unknown bars are listed after ranked bars and never ranked.
-- Q: Which route prints the reports for the checks? → A: The existing test tool route (metric tool, new `localize-change` sub-command, and an opt-in limits flag on the motif search report); no new public CLI command, MCP tool or schema literal in this feature, so the interface index is unchanged. A public CLI or MCP route, if wanted, goes with the studio split.
+- Q: Which route prints the reports for the checks? → A: The existing test tool route (metric tool, new `localize-change` sub-command, and an opt-in limits flag on the motif search report); `motif-search <project> <track> <bar> <bars> [--limits]` prints the motif report, with the limits only when asked; no new public CLI command, MCP tool or schema literal in this feature, so the interface index is unchanged. A public CLI or MCP route, if wanted, goes with the studio split.
 - Q: Is the motif limit block on by default? → A: No. It is emitted only when the new opt-in option is set; the default motif search report stays byte-identical to MG-687.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -169,4 +169,4 @@ the rank limit is reported with the limit marked as reached.
 
 ## Notes
 
-- **Split (studio window slot)**: the display in the A/B audition panel, motif lane details, metric details, analysis screen and critique findings panel (src/gui) is proposed as a separate split id for the studio window slot. This feature's checks run against the reports the panels will read.
+- **Split (studio window slot)**: the display in the A/B audition panel, motif lane details, metric details, analysis screen and critique findings panel (src/gui) is split MG-4728 (reserved, studio window slot). This feature's checks run against the reports the panels will read.
