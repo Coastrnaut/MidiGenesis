@@ -147,7 +147,8 @@ void TestMg4823KeyRemovalSaysTrue::oldMessageGoesWhenAFileIsChosen() {
     QVERIFY(stopOffered(page));
 }
 
-// Claude Code needs no key: the page does not say that Claude is off while it is switched on.
+// Claude Code needs no key: the page does not say that Claude is off while it is switched on. Without a consent it says that
+// Claude Code asks first; after a withdrawn consent too. Planted faults: 4823-claude-code-forgotten, 4823-consent-not-looked-at.
 void TestMg4823KeyRemovalSaysTrue::claudeCodeStaysOn() {
     QTemporaryDir dir;
     AiSettingsDeps deps;
@@ -162,9 +163,13 @@ void TestMg4823KeyRemovalSaysTrue::claudeCodeStaysOn() {
     deps.cliRoute->setProgram(none);
     QVERIFY(deps.cliRoute->choose(true).ok());
     AiSettingsPage page(deps);
-    const QString said = press(&page, "aiKeyRemove");
-    QVERIFY2(!said.contains(kOff) && said.contains("The Claude API stays off") && said.contains("Claude Code (subscription) stays switched on."),
-             qPrintable(said));
+    const QString api = QStringLiteral("The Claude API stays off until you add a key. Claude Code (subscription) ");
+    const QString asks = api + "stays available, and asks before the first call.", on = api + "stays switched on.";
+    QCOMPARE(press(&page, "aiKeyRemove"), QString("The key was deleted from memory (test). " + asks));
+    QVERIFY(deps.cliRoute->recordConsent("song-1").ok());
+    QCOMPARE(press(&page, "aiKeyRemove"), QString("No key was stored; nothing to remove. " + on));
+    QVERIFY(deps.cliRoute->withdrawAllConsent().ok());
+    QCOMPARE(press(&page, "aiKeyRemove"), QString("No key was stored; nothing to remove. " + asks));
 }
 
 MG_QTEST_MAIN(test_mg4823_key_removal_says_true, TestMg4823KeyRemovalSaysTrue)

@@ -2,6 +2,8 @@
 #include "ai_settings_page.h"
 #include "cli_route_settings_panel.h"
 
+#include <algorithm>
+
 #include <QCheckBox>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -261,8 +263,12 @@ QString AiSettingsPage::keyFileInUse() const {
 QString AiSettingsPage::claudeWithoutStoredKey() const {
     const QString file = keyFileInUse();
     if (!file.isEmpty()) return tr("Claude can still use the key file you chose: %1.").arg(file);
-    if (deps_.cliRoute && deps_.cliRoute->state().chosen)
-        return tr("The Claude API stays off until you add a key. Claude Code (subscription) stays switched on.");
+    if (deps_.cliRoute && deps_.cliRoute->state().chosen) {
+        const auto& given = deps_.cliRoute->state().consents;
+        const bool agreed = std::any_of(given.begin(), given.end(), [](const auto& c) { return !c.second.withdrawn; });
+        return agreed ? tr("The Claude API stays off until you add a key. Claude Code (subscription) stays switched on.")
+                      : tr("The Claude API stays off until you add a key. Claude Code (subscription) stays available, and asks before the first call.");
+    }
     return tr("Claude stays off until you add a key.");
 }
 
