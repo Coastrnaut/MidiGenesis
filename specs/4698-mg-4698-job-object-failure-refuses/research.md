@@ -14,7 +14,7 @@ Facts at integ/rolling c4f3744e99. Source sentence: `C:/GIT/MidiGenesis-tmp/rese
 
 ## R2. Program ended by itself vs job failure
 
-- **Decision**: On a failed job step, `p.state() == QProcess::NotRunning` or `p.waitForFinished(0)` (no wait) tells that
+- **Decision**: On a failed job step, `p.state() == QProcess::NotRunning || p.waitForFinished(0)` (no wait) tells that
   the program has ended; then the normal read path runs and keeps its own exit result.
 - **Rationale**: Joining a job fails for a process that has already exited, and that is no job fault: its own error is
   the useful one (research DD.md section 4, "program had already ended by itself").
@@ -61,7 +61,8 @@ Facts at integ/rolling c4f3744e99. Source sentence: `C:/GIT/MidiGenesis-tmp/rese
 
 - **Decision**: The fake program appends one line per start to `FAKE_CLAUDE_COUNT` before reading standard input and
   writes `FAKE_CLAUDE_RECORD` (with `stdin_bytes`) only after standard input has ended (fake_claude_cli.cpp:317-345).
-  A refused call leaves one count line and no record file. A new mode `FAKE_CLAUDE_MODE=exit_now:N` exits with N before
+  The host passes `FAKE_CLAUDE_COUNT` on (it does not today, factory_host.cpp:61-63), and a new `FAKE_CLAUDE_REQUESTS`
+  file gets one line per request read to its end, so a refused call leaves one send line and no request line. A new mode `FAKE_CLAUDE_MODE=exit_now:N` exits with N before
   reading standard input, for the "ended by itself" case.
 - **Rationale**: Tests use only the fake program, never Claude Code (lead's brief).
 
