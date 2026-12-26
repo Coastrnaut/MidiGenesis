@@ -2047,7 +2047,8 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     panel.proofE()->setSentence(kBand);
     QVERIFY(panel.proofE()->prepareAiBrief() && !panel.proofE()->confirmSend());
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));
-    QVERIFY2(panel.proofE()->statusText().contains(" Call 1 had been sent to Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));  // MG-4865
+    // MG-4865: the call comes first, before "nothing is resent". Planted fault: the reason comes first.
+    QVERIFY2(panel.proofE()->statusText().startsWith("Call 1 had been sent to Claude Code and counts as a call. "), qPrintable(panel.proofE()->statusText()));
     QCOMPARE(panel.proofE()->findChild<AiAnswerBox*>("proofEAnswerBox1")->shownText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
 }

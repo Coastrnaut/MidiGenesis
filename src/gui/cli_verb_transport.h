@@ -7,6 +7,7 @@
 // (outcomes.jsonl beside calls.jsonl, the --outcomes input of `studio proof-d record`).
 #include <QPointer>
 #include <QString>
+#include <QWidget>
 
 #include <functional>
 #include <memory>
@@ -36,6 +37,7 @@ public:
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
+    void setAskingWindow(QWidget* window) override { asking_ = window; }
 
     QString projectDir() const;
     std::string projectId() const;
@@ -49,6 +51,7 @@ private:
     mutable std::mutex m_;
     std::string projectId_;
     QString projectDir_;
+    QPointer<QWidget> asking_;               // GUI thread
     QPointer<CliSendPreviewDialog> dialog_;  // while a preview is open (GUI thread)
 };
 

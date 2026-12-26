@@ -65,6 +65,9 @@ public:
         (void)projectId;
         (void)projectDir;
     }
+    // MG-4936: the window that asks for the next send (from the GUI thread). A route that opens a window of its own makes it
+    // the parent, so that closing the studio finds a running send whichever window is active.
+    virtual void setAskingWindow(QWidget* window) { (void)window; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

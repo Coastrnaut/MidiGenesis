@@ -1,6 +1,6 @@
 # Data model
 
-No stored data changes. The test holds one table.
+No stored data changes. The test holds two tables.
 
 ## Question (row of the test's list)
 
@@ -15,3 +15,12 @@ No stored data changes. The test holds one table.
 
 Rules: one row per box in the source and one box per row; a `risky` row's preset and Escape answer are the refusing answer, and its
 `opened` field is never empty.
+
+## Dialog (row of the second list)
+
+| Field | Meaning |
+|---|---|
+| name | the class of the window, or the source file that builds a plain one |
+| proof | the test that presses Enter in it, as in `opened` above, or `source only:` and the reason why Enter is harmless |
+
+Rules: one row per dialog class (and per file with plain ones) in the source, and no row without one.

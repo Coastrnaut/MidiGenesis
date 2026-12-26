@@ -29,6 +29,7 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -136,6 +137,14 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(QString(), llm_);
     form_ = form;
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    ok_ = buttons->button(QDialogButtonBox::Ok);
+    connect(llm_, &QCheckBox::toggled, this, [this](bool asksAi) {
+        ok_->setAutoDefault(!asksAi);
+        ok_->setDefault(!asksAi);
+        const QString keys = asksAi ? tr("Press Space to start it. Enter doesn't start it.") : QString();
+        ok_->setToolTip(keys);
+        ok_->setAccessibleDescription(keys);
+    });
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* lay = new QVBoxLayout(this);
@@ -145,6 +154,11 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     updateEstimate();
     FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
     exposeLabelTextTree(this);              // MG-529: status labels speak their live text
+}
+
+void CompositionWizard::keyPressEvent(QKeyEvent* event) {
+    if (planWithLlm() && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) return;
+    QDialog::keyPressEvent(event);
 }
 
 void CompositionWizard::showPrivateLine(std::function<PrivateMarks()> marks) { form_->addRow(QString(), new PrivateLine(std::move(marks), this)); }

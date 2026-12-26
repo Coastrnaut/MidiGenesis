@@ -384,10 +384,12 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     send_->setAutoDefault(false);  // MG-4864: Enter elsewhere in the New song window never sends
     send_->setAccessibleName(tr("Send the text shown above, once"));
     stop_ = new QPushButton(tr("Stop the send"), this);
+    stop_->setAutoDefault(false);
     stop_->setObjectName("proofEStop");
     stop_->setAccessibleName(tr("Stop the running send; nothing is resent"));
     srow->addWidget(send_);
     closeSend_ = new QPushButton(tr("Close the open send"), this);
+    closeSend_->setAutoDefault(false);
     closeSend_->setObjectName("proofECloseSend");
     closeSend_->setAccessibleName(tr("Close a send with no known outcome; it is never resent"));
     srow->addWidget(stop_);
@@ -404,6 +406,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     apply_->setObjectName("proofEApply");
     apply_->setAccessibleName(tr("Apply the song to the main line"));
     cancel_ = new QPushButton(tr("Discard the result"), this);
+    cancel_->setAutoDefault(false);
     cancel_->setObjectName("proofECancel");
     cancel_->setAccessibleName(tr("Discard the result; the main line is unchanged"));
     arow->addWidget(apply_);
@@ -707,6 +710,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338
         t->setProject(projectId, QString());
+        t->setAskingWindow(self->window());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
         while (!future.isFinished()) {
@@ -999,8 +1003,8 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
     }
     if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));
     openReplyFolder_->setVisible(!replyFolder_.isEmpty());
-    QStringList said{reason};
-    for (const QString& s : {callNote_, last})
+    QStringList said;
+    for (const QString& s : {callNote_, reason, last})  // MG-4865: the call comes before any word about not sending again
         if (!s.isEmpty()) said << s;
     setStatus(said.join(QLatin1Char(' ')));
 }

@@ -595,6 +595,26 @@ private slots:
         QCOMPARE(route->programStarts(), 1);
         QVERIFY(!route->sending());
     }
+    // MG-4936: the asking window owns the send window, also while another window is the active one; so closing the studio finds
+    // a running send. Planted fault: the active window becomes the parent.
+    void askingWindowOwnsTheSendWindow() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "slow:50"}});
+        QVERIFY(route);
+        CliRouteVerbTransport transport(route, tmp.filePath("data"));
+        transport.setProject("proj-1", tmp.filePath("project"));
+        QWidget asking, other;
+        asking.show();
+        other.show();
+        other.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&other));
+        transport.setAskingWindow(&asking);
+        QWidget* owner = nullptr;
+        AtTheSendWindow person(tmp, [&](CliSendPreviewDialog& dlg) { owner = dlg.parentWidget(); });
+        const VerbSendResult r = transport.send(askRequest());
+        QVERIFY(person.acted && r.ok);
+        QCOMPARE(owner, &asking);
+    }
     // The window is closed before Send: the result says that nothing was sent.
     void closedBeforeSendSaysSo() {
         QTemporaryDir tmp;
