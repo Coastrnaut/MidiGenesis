@@ -12,8 +12,8 @@
 
 - `midigenesis_ws health` and `midigenesis_ws validate` open a song for reading only. A song written by an older program version
   needs a file upgrade first, which a reading open cannot make, so that open fails.
-- `health` counts every failed open as damage (`src/cli_ws/ws_cli.cpp`, cmdHealth) and `validate` lists it as a problem and tells
-  the person to recover from a backup (cmdValidate). Both exit 5. R291 saw it on every older format it tried (1 to 10).
+- `health` counts every failed open as damage and `validate` lists it as a problem and tells
+  the person to recover from a backup. Both exit 5. R291 saw it on every older format it tried (1 to 10).
 - `health` calls a song of a newer program version damaged too; `validate` names that case correctly.
 - Someone could give up a healthy song, and the next change of the file format would do it to every song.
 
@@ -154,7 +154,7 @@ A person checks a song that is really damaged, in the current or an older format
 
 - **SC-001**: For every older format, 4 of 4 runs (two commands, with and without `--json`) exit 0 and name what was not checked.
 - **SC-002**: 0 bytes of the song's folder change through these runs.
-- **SC-003**: 100% of the planted damages, in the current and in older formats, still exit 5.
+- **SC-003**: 100% of the damages planted in the parts that are checked (FR-004), in the current and in older formats, exit 5.
 - **SC-004**: Each planted fault (listed in quickstart.md) turns its named test red.
 
 ## Known limit
