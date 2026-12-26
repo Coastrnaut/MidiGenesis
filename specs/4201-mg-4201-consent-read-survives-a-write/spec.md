@@ -4,8 +4,8 @@
 **Created**: 2026-12-22
 **Status**: Draft
 **Input**: Batch P's follow-up found that recording consent for several songs at once sometimes fails with
-`ws.consent.store_io` "the consent store cannot be opened" (consent_single_store.cpp:220, `songFailures` not 0; it passes
-alone). The cause was proven on 2026-12-22 at 22:45 EST. A run with many writers at once refused one song for every failed
+`ws.consent.store_io` "the consent store cannot be opened" (the test that records consent for several songs reports failed
+songs; it passes alone). The cause was proven on 2026-12-22 at 22:45 EST. A run with many writers at once refused one song for every failed
 run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 
 ## Clarifications
@@ -71,6 +71,9 @@ counts as consent.
 
 A consent that was recorded stays recorded, however many programs write at the same time (limits: the two older cases in
 the AC-4 section).
+
+**Why this priority**: a consent the person gave must not have to be given again; it comes after the fault itself (User
+Story 1) and the refusals that must stay (User Story 2).
 
 **Independent Test**: after the shared-store run (T009), every song that passed has its consent in the store.
 
