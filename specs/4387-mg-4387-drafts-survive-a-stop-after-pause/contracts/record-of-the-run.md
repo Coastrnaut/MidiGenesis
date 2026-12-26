@@ -4,11 +4,22 @@
 
 | Case | Result |
 |---|---|
-| newest record of the branch has a text | the new record names the same text |
-| newest record has none, or there is no record | the new record has none |
+| the branch has a record with a text, newest or older | the new record names the text of the newest one that has one |
+| no record of the branch has a text | the new record has none |
 | the text is damaged | the record is written all the same; reading it later says what it says today |
 | read-only song, or the caller is an agent | the errors of `checkpoint` (`ws.service.read_only`, `ws.service.not_permitted`) |
 | unknown branch | the error of `checkpoint` |
+
+`storedDrafts(branch)`, and `latestDrafts(branch)`, which gives only its text
+
+| Case | Result |
+|---|---|
+| records without a text, newer than one with a text | passed over |
+| an emptied text | is the text; nothing older is looked at |
+| a text that is missing, damaged or of another kind | passed over and listed as unreadable; the record stays |
+| only unreadable texts, or none | an empty text, and the list |
+| another read error of the song file | that error |
+| the same text in several records in a row | the newest one, and the first one of the row (when and by whom it was stored first) |
 
 Texts of Run controls when the window could not store the typed text at the press:
 

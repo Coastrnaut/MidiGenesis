@@ -46,6 +46,15 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: What about text of the last seconds before Pause? → A: The window stores it at the press, before the pause.
 - Q: Does Pause stop when that fails? → A: No. Pausing protects the person's money and song; the text is still in the window, and Run controls say that it isn't kept yet.
 
+### Session 2026-12-25
+
+From research's review (JPEND/HH.md); reversible defaults.
+
+- Q: Is Resume a record of the run, too? → A: Yes. Since MG-2454 it writes one. It carries the text in the same step, and it must not fail because of that text, since the run goes on already.
+- Q: The newest record has no text, but an older one has. Which one counts? → A: The newest one that holds a text record, for the open and for carrying. A song that an older version left like this gets its text back. This replaces the first answer above: the text is carried and also looked up.
+- Q: Does an emptied text count as a text record? → A: Yes. Nothing older comes back.
+- Q: Does typed text that can't be read stop the open of the song? → A: No. It is passed over, the song opens with the newest text that can be read, and the damaged record stays in the file. MG-4555 names it to the person.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pause, and nothing typed is lost (Priority: P1)
@@ -63,6 +72,8 @@ A person has described a song and chosen a provider. An AI session works on it. 
 3. **Given** text typed right before Pause, **Then** it is there, too.
 4. **Given** that notes were changed after the brief was typed, **Then** the brief is still there.
 5. **Given** a paused run, **When** the person shows another branch and comes back, without any stop of the program, **Then** the brief and the provider are there.
+6. **Given** a paused run, **When** the person presses Resume and the program is killed, **Then** the text is there, also when it was stored at the moment of Resume.
+7. **Given** a song in which an older version left a record without text after the text, **When** it is opened, **Then** the text is there.
 
 ---
 
@@ -99,27 +110,29 @@ An autonomous session works on its draft branch. The person looks at this branch
 
 - No typed text at all: the record holds none, as today.
 - The person emptied the brief: the empty brief is the newest text, and an older one doesn't come back.
-- The typed text of the last record is damaged: Pause works; the next start says or skips it as today. Pause must never fail because of a text that it only carries along.
+- The typed text of the last record is damaged: Pause and Resume work. They must never fail because of a text that they only carry along.
+- Typed text that can't be read never stops the open: the song opens with the newest text that can be read, and the record stays in the file. The sentence that names it is MG-4555's.
 - The typed text can't be stored at Pause (a full disk): the run is paused if that is possible, Run controls say that the text isn't kept yet, and the window tries again as today.
 - The person types on after Pause: the window's own record follows, as today.
-- A song that has lost its text in this way before: the window has written a new record since, so nothing can be brought back. This feature only prevents it.
+- A song that an older version left with an empty newest record gets its text back at the next open (FR-012), unless a window has written since.
 - A record that another program writes by command without a text stays as it is asked for: a record without text.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A record of the run MUST hold the typed text of the newest record of the same branch, unchanged and complete.
-- **FR-002**: This MUST hold for Pause, also when the pause comes into force later; for "Save and close"; and for each result that an autonomous session stores.
+- **FR-001**: A record of the run MUST hold the typed text of the newest record of the same branch that has a text record, unchanged and complete.
+- **FR-002**: This MUST hold for Pause, also when the pause comes into force later; for Resume; for "Save and close"; and for each result that an autonomous session stores.
 - **FR-003**: It MUST hold no matter whether the song has got a new version since the text was recorded.
 - **FR-004**: Finding the newest text and writing the record MUST be one step, so that a record of the window in between is never hidden.
 - **FR-005**: When the person presses Pause or "Save and close", the window MUST first store typed text that is in no record yet.
 - **FR-006**: When FR-005 fails, the pause MUST go on, and Run controls MUST say that the typed text isn't kept yet, with the reason.
 - **FR-007**: Typed text of one branch MUST NOT get to another one.
-- **FR-008**: Text that can't be read MUST NOT stop Pause, "Save and close" or an AI session.
+- **FR-008**: Text that can't be read MUST NOT stop Pause, Resume, "Save and close", an AI session or the open of the song. The record that holds it MUST stay in the file.
 - **FR-009**: The window's own records, the record of a normal close and the question at the next start MUST stay as they are. A record of the run MUST NOT count as a normal close.
 - **FR-010**: Nothing may be sent to an AI because of this feature.
 - **FR-011**: The user guide MUST say that Pause keeps what was typed.
+- **FR-012** (AC-4): When the newest record of a branch has no text record, everything that reads the typed text of the branch MUST use the newest older one of that branch that has one and can be read. An emptied text counts as a text record.
 
 ### Which test shows each requirement as broken
 
@@ -136,6 +149,9 @@ An autonomous session works on its draft branch. The person looks at this branch
 | FR-005 | `backlog.mg_4387.ac01_typed_just_before`: type, Pause at once, killed; the last word is there | Pause doesn't ask the window |
 | FR-006 | `backlog.mg_4387.ac01_text_not_stored`: storing the text fails once; paused, the sentence is shown, and the next record has the text | The failure is swallowed |
 | FR-008 | `backlog.mg_4387.ac01_damaged_text`: the stored text is damaged; Pause and "Save and close" work | The text is read and checked before it is carried |
+| FR-002, FR-004, FR-008 | `backlog.mg_4387.ac01_resume`: the window stores new text before every write of Resume; no write hides it. Damaged text at Resume: `ac01_damaged_text` | Resume reads the text and writes it later (the code of main since MG-2454) |
+| FR-008 (open) | `backlog.mg_4387.ac01_damaged_text`: the open and the recovery check go on | The open reads the newest text and gives its error back |
+| FR-012 | `backlog.mg_4387.ac04_empty_newest`: a text, then two records without one; the open and the next record of a run have the text; an emptied text stays empty; the other branch has its own | Only the newest record is read |
 | FR-009 | `backlog.mg_4387.ac03_normal_close`: a normal close and a next start without a question, the text is there; after a kill the question comes | The record of the run is written as a normal close |
 | FR-010 | `backlog.mg_4387.ac01_nothing_sent`: a counting stand-in sees no call at Pause and "Save and close" | The provider is asked for its state |
 | FR-011 | `backlog.mg_4387.ac01_page`: the sentence is in the guide | The sentence is missing |
@@ -152,13 +168,15 @@ A fault at the place that all these ways share (the record of the pause) also tu
 
 - **SC-001**: In every tested order of Pause, "Save and close" and a new version, 100% of the typed text is there after a kill.
 - **SC-002**: Text typed one second before Pause is there after a kill right after it.
-- **SC-003**: Pause works in all tests in which the typed text is damaged or can't be stored.
+- **SC-003**: Pause, Resume and the open work in all tests in which the typed text is damaged; Pause also when the text can't be stored.
 - **SC-004**: The tests of MG-343, MG-345, MG-370 and MG-4405 pass unchanged.
 
 ## Assumptions
 
 - The text of an older version is carried, too. MG-4405 didn't do so, because the text might already be part of the newer version. The window itself always carries it (`checkpoint_scheduler.cpp:53`), so after a normal close it is there in both cases.
   Losing it is worse than seeing it twice.
+- FR-012 comes from MG-4555 (AC-2 there), which builds on this feature and keeps the sentences about the origin of the text. MG-2454 and MG-326 (passed) said that a record without text, or with text of another kind, hides the older one; the tests that said so are changed and named in tasks.md.
+- The repair of the Brief tab is MG-4942's (agreed on 2026-12-25), not MG-4467's.
 - MG-370 (passed) and MG-4405 (built, not recorded yet) describe the old record. Their specs aren't edited; each gets an amendment at the build.
 - **The Brief tab doesn't show a stored brief by itself.** The song keeps it, but nothing fills the tab again after an open or a change of the branch (`BriefPanel::reload` is called only when the tab is built, `src/gui/brief_panel.cpp:162`). The first letter
   typed into the empty tab then replaces the stored brief. Found while writing the tests; it needs an id of its own. The tests here read the song's stored text, and the plan text in its editor.
