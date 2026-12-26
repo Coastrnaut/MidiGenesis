@@ -15,8 +15,8 @@
 ## Requirement Clarity
 
 - [ ] CHK004 Is it clear when a change counts as replaced, and by what mark the two are matched? [Clarity, Spec §FR-004, §Assumptions]
-- [ ] CHK005 Is it clear when earlier changes are kept in the record but not offered? [Clarity, Spec §FR-006]
-- [ ] CHK006 Are the two counts, in the end text and while the run goes on, told apart? [Clarity, Spec §FR-008]
+- [ ] CHK005 Is it stated why a resumed run never waits for the decision on a plan? [Clarity, Spec §Clarifications, §Assumptions]
+- [ ] CHK006 Are the two counts, in the end text and while the run goes on, told apart? [Clarity, Spec §FR-007]
 
 ## Requirement Consistency
 

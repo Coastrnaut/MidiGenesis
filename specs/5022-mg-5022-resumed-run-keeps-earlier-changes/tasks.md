@@ -22,8 +22,8 @@
 
 - [ ] T003 [US1] Test resumedRunKeepsEarlierChanges with its first two rows in tests/gui/test_run_controls_stop_sends.cpp, red on the code before this feature (SC-001, SC-002)
 - [ ] T004 [US1] `start` fills the kept changes from the earlier run and marks them, in src/gui/composer_session.cpp (FR-001, FR-002)
-- [ ] T005 [US1] `finishRefresh` counts them in the end text, and the running status leaves them out, in src/gui/composer_session.cpp (FR-008)
-- [ ] T006 [US1] `approveRow` withdraws the undecided ones, and `waitingUnstored` doesn't count them, in src/gui/composer_session.cpp (FR-007, FR-009)
+- [ ] T005 [US1] `finishRefresh` counts them in the end text, and the running status leaves them out, in src/gui/composer_session.cpp (FR-007)
+- [ ] T006 [US1] `approveRow` withdraws the undecided ones, and `waitingUnstored` doesn't count them, in src/gui/composer_session.cpp (FR-006, FR-008)
 
 ## Phase 4: User Story 2 - The program stops during a resumed run (P1)
 
@@ -40,12 +40,12 @@
 **Independent Test**: the row "the resumed run finishes"
 
 - [ ] T008 [US3] The row "the resumed run finishes" in tests/gui/test_run_controls_stop_sends.cpp (SC-003)
-- [ ] T009 [US3] `keepAnswerNow` replaces in place, `finishRefresh` drops the rest after a completed run, and `keptOnly` leaves them out while the plan waits, in src/gui/composer_session.cpp (FR-004, FR-005, FR-006)
+- [ ] T009 [US3] `keepAnswerNow` replaces in place and `finishRefresh` drops the rest after a completed run, in src/gui/composer_session.cpp (FR-004, FR-005)
 
 ## Phase 6: Polish
 
 - [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, in src/gui/composer_session.cpp (SC-004)
-- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: none (FR-010)
+- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: none (FR-009)
 - [ ] T012 The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
 
 ## Dependencies

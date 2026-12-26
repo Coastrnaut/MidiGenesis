@@ -28,7 +28,7 @@ are changes of this run, and offers no approve or reject for them. The approval 
 Decided by the author with the recommended answer; the owner was not asked.
 
 - Q: Does a change that was rejected before the resume come back? → A: It stays listed as rejected until the run gives it again.
-- Q: Are earlier changes offered while the plan waits for its decision? → A: No. The run may still replace them; the record keeps them.
+- Q: Can a resumed run wait for the decision on a plan? → A: No. Only a run from a brief has that step, and such a run can't be resumed.
 - Q: What happens to the rest when one change is approved? → A: It is withdrawn, as in a run without an interruption.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,8 +76,6 @@ The person lets the resumed run go on to the end.
 
 1. **Given** a resumed run reached every role, **When** it has finished, **Then** the list holds this run's changes only, each once.
 2. **Given** the resumed run gives a change again, **When** its answer is stored, **Then** it takes the place of the earlier one, never a second row.
-3. **Given** the resumed run waits for the decision on the plan, **When** the person looks at the list, **Then** only the plan is offered; the earlier
-   changes stay in the song's record.
 
 ### Edge Cases
 
@@ -100,12 +98,11 @@ The person lets the resumed run go on to the end.
 - **FR-003**: The same MUST hold after closing and opening the studio, and after the program ended during the run.
 - **FR-004**: A change that the resumed run gives again MUST take the place of the earlier one: one row for each change.
 - **FR-005**: When every role was reached, the list MUST hold only the changes of the resumed run.
-- **FR-006**: While the run waits for the plan's decision, earlier changes MUST NOT be offered; the record keeps them.
-- **FR-007**: Approving one change MUST withdraw the undecided earlier ones, since they were made for the version before.
-- **FR-008**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
+- **FR-006**: Approving one change MUST withdraw the undecided earlier ones, since they were made for the version before.
+- **FR-007**: The number of changes in the end text MUST include the earlier ones. While the run goes on, "stored so far" MUST count only what
   this run stored.
-- **FR-009**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
-- **FR-010**: No new visible wording is added.
+- **FR-008**: Listing, approving and rejecting MUST send nothing. When an answer couldn't be saved, the warning MUST NOT count the earlier changes, which are saved.
+- **FR-009**: No new visible wording is added.
 
 ### Key Entities
 
@@ -125,5 +122,6 @@ The person lets the resumed run go on to the end.
 
 - MG-4749 and MG-4319 are joined first: Resume is offered only for the same music, and a stored draft stands only for its own change.
 - The "session/" branches stay in the branch list as they are; naming them better there or adding them to the inbox is not part of this feature.
+- A run from a brief, the only one that waits for a decision on its plan, can't be resumed (MG-4749). So no resumed run waits.
 - One row for each change is told by the change's short id, which a resumed run gives in the same order: a role
   is reached only when the roles before it were answered, and their recorded answers are read again (MG-4749).

@@ -1762,12 +1762,9 @@ std::vector<std::size_t> ComposerSessionService::keptOnly() const {
     std::vector<std::size_t> out;
     if (!coordinator_ || isRunning()) return out;
     const auto& listed = coordinator_->proposals();
-    const bool goesOn = coordinator_->status() == orch::SessionStatus::AwaitingApproval;  // the run waits only for the plan's decision
-    for (std::size_t i = 0; i < runKept_.size(); ++i) {
-        if (goesOn && carried_.count(runKept_[i].id)) continue;  // MG-5022: the run may still replace it
+    for (std::size_t i = 0; i < runKept_.size(); ++i)
         if (std::none_of(listed.begin(), listed.end(), [&](const orch::SessionProposal& p) { return p.id == runKept_[i].id; }))
             out.push_back(i);
-    }
     return out;
 }
 

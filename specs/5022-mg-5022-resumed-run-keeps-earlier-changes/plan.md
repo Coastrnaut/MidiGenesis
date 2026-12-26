@@ -45,7 +45,7 @@ All of it in `ComposerSessionService` (src/gui/composer_session.cpp).
 - **Every save** (`buildRecord`, unchanged): writes the entries of `runKept_` that the run's own list lacks, so the earlier ones are named.
 - **The end** (`finishRefresh`): after a completed run the entries still carried are dropped. After a cancelled, failed or used-up run they stay and
   count in the end text.
-- **The list** (`keptOnly`): leaves carried entries out only while the plan waits for its decision.
+- **The list** (`keptOnly`, unchanged): shows them once the run has ended.
 - **Decisions**: `decideKept` and `approveRestored` handle them as they do for changes kept since MG-4103. `approveRow` now withdraws the undecided
   ones as `decideKept` did already.
 - **The warning about unsaved answers** (`waitingUnstored`): leaves carried entries out, because the song's older record and drafts hold them.
