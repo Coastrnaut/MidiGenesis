@@ -38,6 +38,7 @@
 - [ ] T010 Run `^(backlog\.mg_4965\..*|test_provider_studio)$` green on the final commit
 - [ ] T011 Put the row of contracts/question.md into the list of tests/gui/test_safe_questions.cpp where this branch and MG-4864 meet, and run `test_safe_questions` there
 - [ ] T012 Outside reader: checklists/requirements.md and checklists/deletion.md
+- [ ] T013 FR-008: the owner's word on the wording; then merge feat/mg-4965-wording and run T010 again
 
 ## Dependencies
 

@@ -26,6 +26,8 @@ No one was asked; each answer is the writer's default and can be changed later.
   since. The number can be higher than the number of kept entries in the note (FR-002).
 - Q: Are transcripts that can't be read part of the question? → A: No. They aren't deleted today either. The note names them after a Yes (FR-002).
 - Q: Does the question appear when nothing would be deleted? → A: No (FR-006).
+- Q: May the question use new wording now? → A: No (lead's decision, 2026-12-25). The question is asked now with sentences the program already has. The
+  full wording of FR-008 is a commit of its own on another branch and waits for the owner.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,8 +41,8 @@ A person presses "Delete all transcripts", on purpose or by mistake.
 
 **Acceptance Scenarios**:
 
-1. **Given** two stored transcripts with three entries, **When** the person presses the button, **Then** a question names 2 files, 3 entries, the oldest and
-   the newest date and the folder, says that they can't be brought back, and nothing has been deleted yet.
+1. **Given** two stored transcripts with three entries, **When** the person presses the button, **Then** a question says that all 3 stored entries are to be deleted and
+   what is kept, and nothing has been deleted yet. With the wording of FR-008 it also names 2 files, the dates and the folder, and says that they can't be brought back.
 2. **Given** that question, **When** the person presses Enter or Escape, closes the question or chooses No, **Then** every file is unchanged and the note
    says that nothing was deleted.
 3. **Given** that question, **When** the person chooses Yes, **Then** the named transcripts are deleted and the note says how many, as before.
@@ -82,13 +84,14 @@ A person said no earlier to deleting older transcripts. The button removes these
 ### Functional Requirements
 
 - **FR-001**: Both buttons MUST ask before anything is deleted.
-- **FR-002**: The question MUST name what goes (number of entries, number of files, oldest and newest date, folder) and MUST say that it can't be
-  brought back and that musical work is not touched.
+- **FR-002**: The question MUST say what is deleted and how many entries, and MUST say that the music is kept. For the kept transcripts it MUST also name the
+  files, the dates and the folder.
 - **FR-003**: No MUST be the preset answer. Enter, Escape, closing the question and No MUST delete nothing and change no stored setting.
 - **FR-004**: After a refusal the note MUST say that nothing was deleted.
 - **FR-005**: Yes MUST delete only what the question named. If that has changed in the meantime, the program MUST ask again.
 - **FR-006**: With nothing to delete there MUST be no question.
 - **FR-007**: The question MUST have its row in the list of question boxes of MG-4864, with the test that opens it.
+- **FR-008** (waits for the owner's word on the wording): both questions MUST name entries, files, dates and folder, and MUST say that they can't be brought back.
 
 ## Success Criteria *(mandatory)*
 
@@ -102,6 +105,7 @@ A person said no earlier to deleting older transcripts. The button removes these
 ## Assumptions
 
 - Deleting from the song's own window "Transcripts" already asks (MG-492) and is not changed.
+- "Delete all transcripts" counts stored entries, not files; the program calls them transcripts.
 - The question for a lower retention time and the question at the first start (MG-4173) are not changed.
 - Transcripts are not moved to a bin: deletion stays final, as the guides say. The guides' text stays true and is not changed.
 - MG-4864 owns the list of question boxes. It is on another branch, so the row is handed over and added where both meet.
