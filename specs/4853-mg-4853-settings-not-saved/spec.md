@@ -14,6 +14,18 @@ new value. After a restart the value stored before applies again, for example on
 
 **Words**: *stored value* = what the next start reads. *Value in force* = what the running program uses. *Stricter* = lets out less, or costs less.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Answered with careful defaults by the builder (autonomous run); each can be changed by the owner.
+
+- Q: One save holds several settings and fails; does each one count on its own? → A: Yes: each stricter one holds, each looser one has no effect.
+- Q: What holds when the mode was never chosen and "Local only" can't be saved? → A: Offline, because "Local only" would open servers nobody recorded a choice for.
+- Q: May an unsaved shorter retention time delete transcripts? → A: No. Nothing is deleted because of an unsaved value; an unsaved "Off" only stops new transcripts.
+- Q: Does the program try again by itself to save? → A: No. The next change of the person on that page saves the stricter values too.
+- Q: Does an unsaved value reach the command line? → A: No, that is another program; the message names the stored value it reads.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tightened setting that was not saved holds and says so (Priority: P1)
