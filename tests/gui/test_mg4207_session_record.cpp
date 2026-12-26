@@ -248,6 +248,7 @@ struct Studio {
         lm->body = "{}";
         StudioAiConnection* conn = findStudioAiConnection(w.get());
         if (!conn) return false;
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectPorts({static_cast<int>(lm->server.serverPort())});
         auto models = std::make_shared<MockModels>();
         conn->setModelsPortFactory([models] { return models; });

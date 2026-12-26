@@ -2,9 +2,11 @@
 // No network objects are created here.
 #include "midigenesis/qt/providersettings.h"
 
+#include <QDateTime>
 #include <QHostAddress>
 #include <QRegularExpression>
 #include <QUrl>
+#include <atomic>
 
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/key_ring.h"
@@ -298,9 +300,22 @@ mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p) {
     return c;
 }
 
+namespace {
+std::atomic<std::int64_t> g_savedModelClock{0};  // 0 = the real time
+}
+std::int64_t savedModelClock() {
+    const std::int64_t t = g_savedModelClock.load();
+    return t > 0 ? t : QDateTime::currentSecsSinceEpoch();
+}
+void setSavedModelClockForTests(std::optional<std::int64_t> epochSeconds) { g_savedModelClock = epochSeconds.value_or(0); }
+
+void saveKeptModelList(QSettings& s, const std::vector<mg::ai::ListedClaudeModel>& models) {
+    s.setValue(kClaudeKeptList, QString::fromStdString(mg::ai::keptModelsToJson(models).dump()));
+}
+
 QString savedModelHold(const ProviderSettings& p) {
     if (p.provider != ProviderChoice::Claude) return {};
-    const mg::ai::NextStepModel n = mg::ai::nextStepModel(savedConnectionOf(p));
+    const mg::ai::NextStepModel n = mg::ai::nextStepModel(savedConnectionOf(p), savedModelClock());
     if (n.allowed) return {};
     return QStringLiteral("%1 (%2)").arg(QString::fromStdString(n.message), QString::fromStdString(n.reason));
 }

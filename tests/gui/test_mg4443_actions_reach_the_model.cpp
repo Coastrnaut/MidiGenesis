@@ -150,6 +150,7 @@ struct Studio {
         if (standIn) w->providerFactory().setAdapterBuilder(standIn);
         auto* connection = findStudioAiConnection(w.get());
         QVERIFY(connection);
+        connection->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         connection->setDetectPorts({int(model.port())});
         w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         w->show();

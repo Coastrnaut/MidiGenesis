@@ -214,6 +214,7 @@ void TestMg4400EarlierAnswersListed::openVary() {
     w_ = std::make_unique<MainWindow>(options);
     StudioAiConnection* conn = findStudioAiConnection(w_.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({static_cast<int>(noLocal_->server.serverPort())});
     conn->setModelsPortFactory([] { return std::make_shared<MockModels>(); });
     w_->providerFactory().setAdapterBuilder(

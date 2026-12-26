@@ -119,6 +119,10 @@ public:
     // The person's answer to the reopen question: Yes stores the offered model (pinned when the retired one was pinned) and
     // its MG-588 parameters; No changes nothing and the next AI step stays held (connect.saved_model_retired).
     Result<qt::ProviderSettings> answerSavedModelCheck(const mg::ai::ReopenCheck& check, bool accept);
+    // MG-2576 (T014): asks whether the studio may look for a model server on this computer (objectName localLookQuestion:
+    // Allow, Do not allow; the default and Escape are Do not allow). Nothing is contacted before the answer; nothing is stored.
+    void askLocalLook(QWidget* parent, std::function<void(bool)> answered);
+    void setLocalLookAsk(std::function<bool()> a) { localLookAsk_ = std::move(a); }  // test seam: answers without the question
     // Shows the announcement (objectName savedModelRetiredQuestion; Yes/No with an offer, OK without) when the check finds a
     // retired saved model; called once when the studio opens.
     void askSavedModelOnReopen();
@@ -241,6 +245,7 @@ private:
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
     mg::ai::ConnectFlow lastConnectFlow_;
+    std::function<bool()> localLookAsk_;  // MG-2576 (T014)
 };
 
 // "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says

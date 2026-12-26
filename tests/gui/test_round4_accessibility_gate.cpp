@@ -323,6 +323,7 @@ struct Studio {
         o.credentialStore = store;
         w = std::make_unique<MainWindow>(o);
         if (auto* conn = findStudioAiConnection(w.get())) {
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
             conn->setDetectPorts({static_cast<int>(local.server.serverPort())});
             auto m = models;
             conn->setModelsPortFactory([m] { return m; });

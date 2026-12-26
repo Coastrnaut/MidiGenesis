@@ -100,6 +100,7 @@ struct Studio {
         StudioAiConnection* conn = findStudioAiConnection(w.get());
         AiConnectionWiring* wire = wiring();
         if (!conn || !wire) return false;
+        conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         conn->setDetectRunner(runner);
         wire->setDetectRunner(runner);
         w->show();

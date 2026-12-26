@@ -19,6 +19,9 @@ using namespace mg;
 using namespace mg::ai;
 
 int failures = 0;
+constexpr std::int64_t kNow = 1798156800;  // 2026-12-25T00:00:00Z
+ReopenCheck checkNow(const SavedConnection& s) { return checkSavedModelOnReopen(s, kNow); }
+NextStepModel nextNow(const SavedConnection& s) { return nextStepModel(s, kNow); }
 void check(bool ok, const std::string& what) {
     if (!ok) {
         std::printf("FAIL %s\n", what.c_str());
@@ -70,15 +73,15 @@ bool reopenHolds(const std::function<ReopenCheck(const SavedConnection&)>& check
 
 int reopenMode() {
     // AS1 + AS2: announced, 0 requests, offer accepted, the next step uses it.
-    check(reopenHolds(checkSavedModelOnReopen, nextStepModel), "AC-1 retired saved model announced, offer applied");
+    check(reopenHolds(checkNow, nextNow), "AC-1 retired saved model announced, offer applied");
     const SavedConnection s = savedRetired();
-    const ReopenCheck c = checkSavedModelOnReopen(s);
+    const ReopenCheck c = checkNow(s);
     check(c.announcement == "The saved Claude model claude-opus-old is retired. Nothing was sent. Use claude-opus-new instead?",
           "announcement wording");
     // AS3: declining keeps the setting and holds the next step.
     const SavedConnection declined = applyReopenAnswer(s, c, false);
     check(declined.model == "claude-opus-old", "decline keeps the saved model");
-    const NextStepModel held = nextStepModel(declined);
+    const NextStepModel held = nextNow(declined);
     check(!held.allowed && held.reason == kSavedModelRetired, "decline holds the next step with connect.saved_model_retired");
     check(held.message == "The saved Claude model claude-opus-old is retired. Nothing was sent. Connect again to choose a model.",
           "hold text is the existing no-offer announcement");
@@ -95,25 +98,48 @@ int reopenMode() {
     SavedConnection legacy = s;
     legacy.hasKeptList = false;
     legacy.keptModels.clear();
-    const ReopenCheck lc = checkSavedModelOnReopen(legacy);
+    const ReopenCheck lc = checkNow(legacy);
     check(lc.state == ReopenState::OldRoute && lc.announcement.empty() && lc.requestsSent == 0, "old route without a kept list");
-    check(nextStepModel(legacy).allowed && nextStepModel(legacy).model == "claude-opus-old", "old route next step unchanged");
+    check(nextNow(legacy).allowed && nextNow(legacy).model == "claude-opus-old", "old route next step unchanged");
     SavedConnection unnamed = s;
     unnamed.model = "claude-opus-unlisted";
-    check(checkSavedModelOnReopen(unnamed).state == ReopenState::OldRoute, "old route when the kept list does not name it");
+    check(checkNow(unnamed).state == ReopenState::OldRoute, "old route when the kept list does not name it");
     // Current model: no announcement. Unknown lifecycle reads as active (MG-587's parser default).
     SavedConnection current = s;
     current.model = "claude-opus-new";
-    check(checkSavedModelOnReopen(current).state == ReopenState::Current && checkSavedModelOnReopen(current).announcement.empty(),
+    check(checkNow(current).state == ReopenState::Current && checkNow(current).announcement.empty(),
           "current model not announced");
     // AS5: no non-retired Opus left.
     SavedConnection noOpus = s;
     noOpus.keptModels = {model("claude-opus-old", "opus", "retired", 100, 0), model("claude-sonnet-x", "sonnet", "active", 290, 1)};
-    const ReopenCheck nc = checkSavedModelOnReopen(noOpus);
+    const ReopenCheck nc = checkNow(noOpus);
     check(nc.state == ReopenState::RetiredNoOffer && nc.offeredModel.empty() &&
               nc.announcement == "The saved Claude model claude-opus-old is retired. Nothing was sent. Connect again to choose a model.",
           "retired with no replacement offered");
     check(applyReopenAnswer(noOpus, nc, true).model == "claude-opus-old", "accept without an offer changes nothing");
+    // A date in the kept list: retired from the day after it (UTC), also without the word; the date survives the settings.
+    auto dated = [](ListedClaudeModel m, const std::string& at) {
+        m.retiresAt = at;
+        m.retiresEpoch = parseRfc3339(at);
+        return m;
+    };
+    SavedConnection d;
+    d.model = "claude-opus-a";
+    d.hasKeptList = true;
+    auto withDate = [&](const std::string& a, const std::string& b) {
+        d.keptModels = keptModelsFromJson(Json::parse(keptModelsToJson({dated(model("claude-opus-a", "opus", "active", 300, 0), a),
+                                                                        dated(model("claude-opus-b", "opus", "active", 200, 1), b),
+                                                                        model("claude-opus-c", "opus", "active", 100, 2)}).dump()).value());
+        return checkNow(d);
+    };
+    const ReopenCheck past = withDate("2026-12-20T00:00:00Z", "");
+    check(past.state == ReopenState::RetiredOffer && past.requestsSent == 0 &&
+              past.announcement == "The saved Claude model claude-opus-a was due to retire on 2026-12-20. Nothing was sent. Use claude-opus-b instead?",
+          "passed date announced: " + past.announcement);
+    check(!nextNow(d).allowed && nextNow(d).message.find("was due to retire on 2026-12-20") != std::string::npos, "passed date holds the next step");
+    check(withDate("2026-12-20T00:00:00Z", "2026-12-24T23:59:59Z").offeredModel == "claude-opus-c", "a model whose own date has passed is not offered");
+    for (const char* at : {"2026-12-25T00:00:00Z", "2027-06-01T00:00:00Z", "", "soon"})
+        check(withDate(at, "").state == ReopenState::Current && nextNow(d).allowed, std::string("no warning for the date '") + at + "'");
     // No key or account text in the output.
     const std::string dumped = reopenCheckToJson(c).dump();
     check(dumped.find("sk-") == std::string::npos && dumped.find("Bearer") == std::string::npos, "no key text in the output");

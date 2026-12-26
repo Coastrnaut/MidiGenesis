@@ -9,6 +9,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "midigenesis/ai/claude_connect.h"
@@ -125,6 +127,11 @@ mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p);
 // MG-2576 (T011): empty when the next Claude step may use the saved model; otherwise the hold text and its reason
 // (connect.saved_model_retired) while the kept list marks the saved model retired. Offline and local settings: empty.
 QString savedModelHold(const ProviderSettings& p);
+// The time (UTC seconds) the two checks above compare retirement dates with; tests set a later one.
+std::int64_t savedModelClock();
+void setSavedModelClockForTests(std::optional<std::int64_t> epochSeconds);
+// Replaces only the kept model list (a check of the key read a new one). The saved model and every other setting stay.
+void saveKeptModelList(QSettings& s, const std::vector<mg::ai::ListedClaudeModel>& models);
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p);
 QString describeCapabilities(const mg::ai::ProviderCapabilities& c);  // human-readable summary

@@ -2,6 +2,9 @@
 #include "midigenesis/ai/connect_reopen.h"
 
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/ai/model_parameters.h"
+
+#include <algorithm>
 
 namespace mg::ai {
 
@@ -22,19 +25,26 @@ const ListedClaudeModel* findKept(const SavedConnection& saved) {
         if (m.id == saved.model) return &m;
     return nullptr;
 }
-std::string retiredHead(const std::string& model) { return "The saved Claude model " + model + " is retired. Nothing was sent. "; }
+bool datePassed(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.retiresEpoch > 0 && m.retiresEpoch / 86400 < nowEpoch / 86400; }
+bool isRetired(const ListedClaudeModel& m, std::int64_t nowEpoch) { return m.lifecycle == "retired" || datePassed(m, nowEpoch); }
+std::string retiredHead(const ListedClaudeModel& m) {
+    const std::string what = m.lifecycle == "retired" ? " is retired" : " was due to retire on " + utcDateOf(m.retiresEpoch);
+    return "The saved Claude model " + m.id + what + ". Nothing was sent. ";
+}
 }  // namespace
 
-ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved) {
+ReopenCheck checkSavedModelOnReopen(const SavedConnection& saved, std::int64_t nowEpoch) {
     ReopenCheck c;  // requestsSent stays 0: nothing here can send
     const ListedClaudeModel* kept = findKept(saved);
     if (!kept) return c;  // old route
-    if (kept->lifecycle != "retired") {
+    if (!isRetired(*kept, nowEpoch)) {
         c.state = ReopenState::Current;
         return c;
     }
-    const ModelSelection offer = selectNewestOpus(saved.keptModels);
-    const std::string head = retiredHead(saved.model);
+    std::vector<ListedClaudeModel> usable = saved.keptModels;
+    usable.erase(std::remove_if(usable.begin(), usable.end(), [&](const auto& m) { return isRetired(m, nowEpoch); }), usable.end());
+    const ModelSelection offer = selectNewestOpus(usable);
+    const std::string head = retiredHead(*kept);
     if (offer.found) {
         c.state = ReopenState::RetiredOffer;
         c.offeredModel = offer.model.id;
@@ -51,13 +61,13 @@ SavedConnection applyReopenAnswer(SavedConnection saved, const ReopenCheck& chec
     return saved;
 }
 
-NextStepModel nextStepModel(const SavedConnection& saved) {
+NextStepModel nextStepModel(const SavedConnection& saved, std::int64_t nowEpoch) {
     NextStepModel n;
     n.model = saved.model;
     const ListedClaudeModel* kept = findKept(saved);
-    if (kept && kept->lifecycle == "retired") {
+    if (kept && isRetired(*kept, nowEpoch)) {
         n.reason = kSavedModelRetired;
-        n.message = retiredHead(saved.model) + "Connect again to choose a model.";
+        n.message = retiredHead(*kept) + "Connect again to choose a model.";
         return n;
     }
     n.allowed = true;
@@ -88,6 +98,7 @@ Json keptModelsToJson(const std::vector<ListedClaudeModel>& models) {
         o["display_name"] = m.displayName;
         o["created_epoch"] = m.createdEpoch;
         o["lifecycle"] = m.lifecycle;
+        if (!m.retiresAt.empty()) o["retires_at"] = m.retiresAt;
         o["line"] = m.line;
         o["line_known"] = m.lineKnown;
         o["list_index"] = m.listIndex;
@@ -108,6 +119,10 @@ std::vector<ListedClaudeModel> keptModelsFromJson(const Json& j) {
         m.createdEpoch = e["created_epoch"].asInt();
         m.lifecycle = e["lifecycle"].asString("active");
         if (m.lifecycle.empty()) m.lifecycle = "active";
+        if (const std::string at = e["retires_at"].asString(); at.size() <= 64) {
+            m.retiresAt = at;
+            m.retiresEpoch = parseRfc3339(at);  // 0 when unreadable: not stated
+        }
         m.line = e["line"].asString();
         m.lineKnown = e["line_known"].asBool();
         m.listIndex = static_cast<int>(e["list_index"].asInt());

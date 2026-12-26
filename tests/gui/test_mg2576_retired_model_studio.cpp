@@ -3,10 +3,16 @@
 //   reopenAnnounces - a reopened studio announces a saved model that the kept list marks retired, sends nothing, and on
 //                    No holds the real next AI step (route, Models panel gate) with connect.saved_model_retired; on Yes the
 //                    next step uses the offered model (T010, T011).
+//   datedModel     - a normal connect with a model whose list entry has a retirement date, and a later day: the warning comes
+//                    without the word "retired"; on that day itself it does not (MG-4587 is covered here).
+//   answerNotSaved - a Yes that cannot be written is said, with the model that is still saved.
+//   retryRefreshes - a check of the key replaces the kept list, never the saved model.
 //   oldRoute       - settings without a kept list: no question, the next step is not held.
 //   entries        - File > Connect AI plans its steps with connectFlowSteps; a found model is offered only on a loopback
 //                    host (T012); the settings AI section has no "Connect AI..." button until T014 is settled.
-// Offscreen; synthetic model lists, an in-memory key store and a scripted detection: nothing is sent.
+//   asksBeforeTheLook - File > Connect AI and the start screen's Compose with AI ask before they look for a model server on
+//                    this computer: a listener counts 0 connections before the answer and after No, at least 1 after Yes (T014).
+// Offscreen; synthetic model lists, an in-memory key store and a scripted detection; asksBeforeTheLook uses a listener on 127.0.0.1.
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
@@ -23,6 +29,7 @@
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
 #include "connect_claude_dialog.h"
+#include "connection_status_indicator.h"
 #include "mainwindow.h"
 #include "panels.h"
 #include "midigenesis/ai/claude_connect.h"
@@ -32,6 +39,8 @@
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transport_counters.h"
+#include "../support/mock_http_server.h"
+#include "start_screen.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -83,6 +92,19 @@ std::vector<ai::ListedClaudeModel> keptWithRetiredOld() {
             listed("claude-opus-old", "opus", "retired", 100, 2)};
 }
 
+// Two Opus models; the newer one gets `retiresAt` (empty = the list states no date).
+std::string listWithDate(const std::string& retiresAt) {
+    const std::string date = retiresAt.empty() ? "null" : "\"" + retiresAt + "\"";
+    return R"({"data":[{"id":"claude-opus-dated","display_name":"Dated","created_at":"2026-11-01T00:00:00Z","line":"opus","lifecycle":"active","retires_at":)" + date +
+           R"(,"type":"model"},{"id":"claude-opus-next","display_name":"Next","created_at":"2026-05-01T00:00:00Z","line":"opus","lifecycle":"active","type":"model"}],)"
+           R"("has_more":false,"first_id":"claude-opus-dated","last_id":"claude-opus-next"})";
+}
+constexpr const char* kRetires = "2031-03-01T00:00:00Z";
+std::int64_t at(const char* utc) { return ai::parseRfc3339(utc); }
+struct ClockGuard {  // the real time again after each test
+    ~ClockGuard() { qt::setSavedModelClockForTests(std::nullopt); }
+};
+
 struct Folder {
     QTemporaryDir dir;
     std::shared_ptr<MemoryStore> store = std::make_shared<MemoryStore>();
@@ -106,6 +128,16 @@ struct Folder {
         if (keptList) ps.claudeKeptModels = keptWithRetiredOld();
         save(ps);
         store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = QStringLiteral("test-key-not-real-0000-mg2576-check");
+    }
+    // A normal connect through the studio's commit port with this scripted list; the kept list and the model come from it.
+    bool connect(const std::string& body) {
+        ScriptedModels models;
+        models.body = body;
+        auto consent = std::make_shared<qt::ConsentStore>(settingsFile());
+        qt::StudioConnectCommitPort commit(store, consent, settingsFile());
+        ai::ClaudeConnector connector(models, commit);
+        std::atomic<bool> cancel{false};
+        return connector.connect("test-key-not-real-0000-mg2576-check", true, cancel).connected;
     }
     std::unique_ptr<MainWindow> open() {
         MainWindow::Options o;
@@ -154,8 +186,12 @@ class TestMg2576RetiredModelStudio : public QObject {
 private slots:
     void keptAtConnect();
     void reopenAnnounces();
+    void datedModel();
+    void answerNotSaved();
+    void retryRefreshes();
     void oldRoute();
     void entries();
+    void asksBeforeTheLook();
 };
 
 // T012 (data): a connect through the studio's commit port keeps the provider's model list with the saved settings.
@@ -181,7 +217,7 @@ void TestMg2576RetiredModelStudio::keptAtConnect() {
     QSettings raw(f.settingsFile(), QSettings::IniFormat);
     QVERIFY(!raw.value("providers/claude/keptModelList").toString().contains("test-key-not-real"));  // never key text
     // The kept list is what the studio's reopen check reads: the connected model is current, nothing is announced.
-    QVERIFY(ai::checkSavedModelOnReopen(qt::savedConnectionOf(ps)).state == ai::ReopenState::Current);
+    QVERIFY(ai::checkSavedModelOnReopen(qt::savedConnectionOf(ps), qt::savedModelClock()).state == ai::ReopenState::Current);
     std::printf("keptAtConnect: kept %d models\n", int(ps.claudeKeptModels.size()));
 }
 
@@ -239,6 +275,94 @@ void TestMg2576RetiredModelStudio::reopenAnnounces() {
     QVERIFY(!retiredQuestion(w.get(), 500));
 }
 
+// The state is reached by a connect and the passing of time, not by writing the settings.
+void TestMg2576RetiredModelStudio::datedModel() {
+    ClockGuard clock;
+    Folder f;
+    QVERIFY(f.connect(listWithDate(kRetires)));
+    QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+    qt::setSavedModelClockForTests(at("2031-03-01T23:00:00Z"));  // its last day: no warning
+    {
+        auto w = f.open();
+        QVERIFY(w);
+        QVERIFY(!retiredQuestion(w.get(), 500));
+        QVERIFY(qt::savedModelHold(f.load()).isEmpty());
+        QVERIFY(w->close());
+    }
+    qt::setSavedModelClockForTests(at("2031-03-02T00:00:00Z"));
+    const auto t0 = qt::transportCounters();
+    auto w = f.open();
+    QVERIFY(w);
+    QMessageBox* q = retiredQuestion(w.get());
+    QVERIFY2(q, "no warning although the model's date has passed");
+    QCOMPARE(q->text(), QStringLiteral("The saved Claude model claude-opus-dated was due to retire on 2031-03-01. Nothing was sent. Use claude-opus-next instead?"));
+    q->button(QMessageBox::No)->click();
+    QTest::qWait(50);
+    QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+    const auto next = findStudioAiConnection(w.get())->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    QVERIFY2(next.unavailable.contains(kHeld), qPrintable(next.unavailable));
+    QCOMPARE(f.chains.load(), 0);
+    QVERIFY(sameTransport(t0, qt::transportCounters()));
+    QVERIFY(w->close());
+    auto again = f.open();
+    QVERIFY(again);
+    q = retiredQuestion(again.get());
+    QVERIFY(q);
+    q->button(QMessageBox::Yes)->click();
+    QTest::qWait(50);
+    QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-next"));
+    QVERIFY(qt::savedModelHold(f.load()).isEmpty());
+}
+
+void TestMg2576RetiredModelStudio::answerNotSaved() {
+    ClockGuard clock;
+    Folder f;
+    QVERIFY(f.connect(listWithDate(kRetires)));
+    qt::setSavedModelClockForTests(at("2031-03-02T00:00:00Z"));
+    auto w = f.open();
+    QVERIFY(w);
+    QMessageBox* q = retiredQuestion(w.get());
+    QVERIFY(q);
+    const auto before = QFile::permissions(f.settingsFile());
+    QVERIFY(QFile::setPermissions(f.settingsFile(), QFileDevice::ReadOwner | QFileDevice::ReadUser));
+    q->button(QMessageBox::Yes)->click();
+    QTest::qWait(100);
+    auto* said = w->findChild<QMessageBox*>(QStringLiteral("savedModelNotSaved"));
+    const QString text = said ? said->text() : QString();
+    if (said) said->accept();
+    QVERIFY(QFile::setPermissions(f.settingsFile(), before));
+    QCOMPARE(text, QStringLiteral("Your answer could not be saved. The saved Claude model is claude-opus-dated. Nothing was sent."));
+    QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+}
+
+void TestMg2576RetiredModelStudio::retryRefreshes() {
+    ClockGuard clock;
+    Folder f;
+    QVERIFY(f.connect(listWithDate("")));  // no date known at the connect
+    auto models = std::make_shared<ScriptedModels>();
+    models->body = listWithDate(kRetires);
+    {
+        auto w = f.open();
+        QVERIFY(w);
+        StudioAiConnection* c = findStudioAiConnection(w.get());
+        c->setModelsPortFactory([models] { return models; });
+        c->noteClaudeAccepted();
+        auto* wiring = w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"));
+        QVERIFY(wiring && wiring->indicator());
+        emit wiring->indicator()->retryRequested(static_cast<int>(ai::ProviderKind::Claude));
+        QTRY_COMPARE(models->calls.load(), 1);
+        QTRY_VERIFY(!f.load().claudeKeptModels.empty() && f.load().claudeKeptModels[0].retiresAt == kRetires);
+        QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+        // A list that no longer names the saved model does not call it retired.
+        models->body = R"({"data":[{"id":"claude-opus-next","display_name":"Next","created_at":"2026-05-01T00:00:00Z","line":"opus","lifecycle":"active","type":"model"}],"has_more":false,"first_id":"claude-opus-next","last_id":"claude-opus-next"})";
+        emit wiring->indicator()->retryRequested(static_cast<int>(ai::ProviderKind::Claude));
+        QTRY_COMPARE(int(f.load().claudeKeptModels.size()), 1);
+        QCOMPARE(f.load().claudeModel, QStringLiteral("claude-opus-dated"));
+        QVERIFY(qt::savedModelHold(f.load()).isEmpty());
+        QVERIFY(w->close());
+    }
+}
+
 // FR-002: settings from before MG-2576 (no kept list) take the old route.
 void TestMg2576RetiredModelStudio::oldRoute() {
     Folder f;
@@ -249,6 +373,68 @@ void TestMg2576RetiredModelStudio::oldRoute() {
     StudioAiConnection* c = findStudioAiConnection(w.get());
     QVERIFY(!c->peek(qt::ProviderEntryPoint::StudioComposeClaude).unavailable.contains(kHeld));
     QVERIFY(!w->models()->providerGateReason().contains(kHeld));
+}
+
+// T014: nothing goes out, not even to 127.0.0.1, before the person allows the look in this flow.
+void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
+    enum class Answer { No, Escape, Yes };
+    for (const bool startScreen : {false, true})
+        for (const bool requireSetting : {false, true})
+            for (const Answer answer : {Answer::No, Answer::Escape, Answer::Yes}) {
+                Folder f;
+                if (requireSetting) {
+                    qt::ProviderSettings ps;
+                    ps.loopbackConsent = ai::LoopbackConsent::Require;
+                    f.save(ps);
+                }
+                mgtest::MockHttpServer listener;
+                listener.body = R"({"models":[{"type":"llm","key":"test/mock-local","display_name":"Mock Local",
+                    "loaded_instances":[{"id":"test/mock-local","config":{"context_length":32768}}]}]})";
+                auto w = f.open();
+                QVERIFY(w);
+                StudioAiConnection* c = findStudioAiConnection(w.get());
+                QVERIFY(c);
+                c->setDetectPorts({static_cast<int>(listener.server.serverPort())});
+                auto models = std::make_shared<ScriptedModels>();
+                c->setModelsPortFactory([models] { return models; });
+                if (startScreen) {
+                    StartScreenDialog* s = w->studioShell()->openStartScreen();
+                    QVERIFY(s);
+                    s->composeAiButton()->click();
+                } else {
+                    auto* action = w->findChild<QAction*>(QStringLiteral("actionConnectAi"));
+                    QVERIFY(action);
+                    action->trigger();
+                }
+                QTest::qWait(400);
+                QCOMPARE(listener.connections, 0);  // before the answer
+                QMessageBox* box = nullptr;
+                for (auto* b : w->findChildren<QMessageBox*>(QStringLiteral("localLookQuestion")))
+                    if (b->isVisible()) box = b;
+                QVERIFY2(box, "the person is not asked before the look");
+                QVERIFY(box->text().contains(QStringLiteral("127.0.0.1")));
+                auto* allow = box->findChild<QPushButton*>(QStringLiteral("localLookAllow"));
+                auto* deny = box->findChild<QPushButton*>(QStringLiteral("localLookDeny"));
+                QVERIFY(allow && deny);
+                QVERIFY(box->defaultButton() == deny && !allow->autoDefault());
+                if (answer == Answer::Yes) {
+                    allow->click();
+                    QTRY_VERIFY(listener.connections >= 1);
+                    QTRY_VERIFY(w->findChild<LocalModelOfferDialog*>() && w->findChild<LocalModelOfferDialog*>()->isVisible());
+                    QVERIFY((c->lastConnectFlow().steps == std::vector<std::string>{"consent_statement", "local_offer", "connect"}));
+                } else {
+                    if (answer == Answer::No) deny->click();
+                    else QTest::keyClick(box, Qt::Key_Escape);
+                    QTRY_VERIFY(w->findChild<ConnectClaudeDialog*>() && w->findChild<ConnectClaudeDialog*>()->isVisible());
+                    QTest::qWait(400);
+                    QCOMPARE(listener.connections, 0);  // after No
+                }
+                QCOMPARE(models->calls.load(), 0);
+                QVERIFY(f.load().loopbackConsent == (requireSetting ? ai::LoopbackConsent::Require : ai::LoopbackConsent::Exempt));  // nothing stored
+                std::printf("asksBeforeTheLook %s%s answer %d: %d connections\n", startScreen ? "start screen" : "Connect AI",
+                            requireSetting ? " (ask setting on)" : "", static_cast<int>(answer), listener.connections);
+                closeDialogs();
+            }
 }
 
 // T012: File > Connect AI runs the connect flow built from connectFlowSteps.
@@ -274,6 +460,7 @@ void TestMg2576RetiredModelStudio::entries() {
             r.offer = offer;
             return r;
         };
+        c->setLocalLookAsk([] { return true; });
         c->setDetectRunner(runner);
         auto models = std::make_shared<ScriptedModels>();
         c->setModelsPortFactory([models] { return models; });
