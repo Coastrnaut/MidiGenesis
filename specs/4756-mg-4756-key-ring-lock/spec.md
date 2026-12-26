@@ -230,6 +230,8 @@ or refused, the table shows the ring as it is now.
 
 ## Assumptions
 
+- MG-4756 and MG-4683 join together. MG-4756 alone can still say "nothing was changed" after a key was deleted, because it doesn't ask the
+  key store again when the store reports a fault (lead's ruling, 2026-12-26).
 - Every program that writes the record on this computer is of this version. An older program does not take the lock.
 - All programs run as the same user in one sign-in session on one computer, with the same temporary folder on Linux and macOS. A second
   session of that user (remote desktop, a background task) and a record on a network share used from two computers have another lock and
