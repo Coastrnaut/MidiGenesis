@@ -595,6 +595,13 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
             if (limits_.maxDurationMs > 0 && now - startMs_ + hold > limits_.maxDurationMs)
                 return makeFailure(FailureKind::LimitExceeded, "budget.pace",
                                    "the provider's rate limit asks for a wait of " + seconds(hold) + ", longer than the remaining session time; nothing was sent");
+            // MG-4822: a wait longer than the policy's longest retry wait is not sat out; the hold stays for the send after it.
+            const int longest = policy_ ? policy_->maxRetryWaitMs : limits_.maxRetryWaitMs;
+            if (hold > longest)
+                return makeFailure(FailureKind::LimitExceeded, kRateLimitWaitCode,
+                                   "the provider asked to wait after too many requests; " + seconds(hold) + " are left, longer than the longest wait for a request (" +
+                                       seconds(longest) + "); nothing was sent",
+                                   0, static_cast<int>(std::min<std::int64_t>(hold, 2147483647)));
             // A cancelled wait keeps the hold: the next send waits out what is left of it.
             if (!clock_.sleepMs(hold, cancelled_))
                 return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting out a rate limit; nothing was sent");

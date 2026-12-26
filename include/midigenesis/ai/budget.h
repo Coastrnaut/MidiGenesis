@@ -133,6 +133,10 @@ struct OverCapRequest {
 // Returns true to allow this one attempt. An empty approver means "never" (fail closed).
 using OverCapApprover = std::function<bool(const OverCapRequest&)>;
 
+// MG-4822: the wait a provider asked for with a rate limit is longer than the connection's longest retry wait: refused before sending
+// (kind LimitExceeded; retryAfterMs = what is left of the wait).
+inline constexpr const char* kRateLimitWaitCode = "budget.rate_limit_wait";
+
 // ---------------- clock ----------------
 class BudgetClock {
 public:

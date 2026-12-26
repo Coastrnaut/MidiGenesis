@@ -280,7 +280,7 @@ void AiSongFlow::onReply() {
     // a text that is too long, with what to do.
     const std::string& code = reply.failure.code;
     // MG-4379: and so is a lost limit, with the way to confirm it.
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode || code == ai::kRateLimitWaitCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
@@ -334,6 +334,10 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
                 setStatus(tr("The plan request was rate limited by %1. Nothing is sent automatically. Retry this step sends the same "
                              "request once; Continue offline uses the built-in planner.")
                               .arg(qs(out.provenance.provider.empty() ? (ask_ ? ask_->who.provider : std::string()) : out.provenance.provider)));
+            else if (out.failureCode == ai::kRateLimitWaitCode)  // MG-4822: held back; the retry stays
+                setStatus(tr("The plan request to %1 was held back: %2. Retry this step sends the same request once when the wait is over; "
+                             "Continue offline uses the built-in planner.")
+                              .arg(qs(out.provenance.provider), detail));
             break;
         default: break;
     }
@@ -398,8 +402,7 @@ bool AiSongFlow::retryAvailable() const {
     if (!svc || isBusy()) return false;
     orch::SongSessionPlanner planner(*svc);
     auto h = planner.history();
-    return h.ok() && !h.value().empty() && h.value().back().status == orch::LlmPlanStatus::ProviderFailed &&
-           h.value().back().failureKind == ai::failureKindName(ai::FailureKind::RateLimited);
+    return h.ok() && !h.value().empty() && orch::planAttemptRateLimited(h.value().back());
 }
 
 bool AiSongFlow::retryPlanStep() {

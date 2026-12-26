@@ -713,6 +713,17 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME test_ai_song_flow_retry_rate_limited COMMAND mg_studio_tests test_ai_song_flow retryRateLimitedPlanStep)
     set_tests_properties(test_ai_song_flow_retry_rate_limited PROPERTIES TIMEOUT 300 RESOURCE_LOCK qt-offscreen ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4822: after a rate limit the studio's next request waits as long as the provider asked (offscreen window, its own AI
+    # connection, a stand-in server on this computer, no real model).
+    foreach(_wait "ac03_retry_waits;retryWaits" "ac04_cancel_ends_the_wait;cancelEndsTheWait" "ac05_long_wait_keeps_the_retry;longWaitKeepsTheRetry"
+                  "ac06_no_named_wait;noNamedWait")
+        list(GET _wait 0 _wait_name)
+        list(GET _wait 1 _wait_slot)
+        add_test(NAME backlog.mg_4822.${_wait_name} COMMAND mg_studio_tests test_mg4822_rate_limit_wait ${_wait_slot})
+        set_tests_properties(backlog.mg_4822.${_wait_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    set_tests_properties(test_mg4822_rate_limit_wait PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600)
     # MG-3852: the variant window's Read context and Context section controls (offscreen, offline engine, no provider).
     add_test(NAME gui.variant_context_section COMMAND mg_studio_tests test_variant_generation_panel contextSectionControls)
     set_tests_properties(gui.variant_context_section PROPERTIES TIMEOUT 300 ENVIRONMENT

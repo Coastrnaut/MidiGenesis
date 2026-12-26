@@ -450,6 +450,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
             none.maxRetries = 0;
             b->setRetryPolicy(none);
         }
+        if (o.holdNextAfterRateLimit) {  // MG-4822: the policy this chain has anyway, with MG-1363's hold
+            RetryPolicy hold = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
+            hold.holdNextAfterRateLimit = true;
+            b->setRetryPolicy(hold);
+        }
         chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");

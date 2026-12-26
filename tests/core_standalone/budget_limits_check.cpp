@@ -366,7 +366,8 @@ struct ArmRun {
 };
 
 // No automatic resend (maxRetries 0); `hold` sets the MG-1363 option. Two sends: the 429 and the arm's next send.
-ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPlant plant = ArmPlant::None, std::int64_t maxDurationMs = 0) {
+ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPlant plant = ArmPlant::None, std::int64_t maxDurationMs = 0,
+              std::int64_t laterMs = 0) {
     Loopback wire(retryAfterMs);
     ai::KeyRingSession session(twoKeys(), [](const ai::KeyRingLedger&) { return okStatus(); }, {}, {}, [] { return std::string("2026-12-06T00:00:00.000Z"); });
     session.setCredentialCheck([](const std::string&) { return true; });
@@ -398,6 +399,11 @@ ArmRun runArm(bool hold, int retryAfterMs, bool cancelDuringHold = false, ArmPla
     if (cancelDuringHold) {  // the person sends again after the cancel
         clock.cancelOnSleep = false;
         out.thirdOk = arm.send(armRequest()).ok;
+    }
+    if (laterMs > 0) {  // MG-4822: time passes, then the person sends again
+        clock.now += laterMs;
+        out.thirdOk = arm.send(armRequest()).ok;
+        out.requests = wire.requests;
     }
     out.attempts = arm.ledger().attempts();
     out.summary = arm.ledger().summary();
@@ -465,6 +471,19 @@ void rateLimitArmWaitCase() {
         expect(r.attempts.size() == 2 && !r.attempts[1].sent, "hold past the session time: recorded as not sent");
         const auto fits = runArm(true, 1500, false, ArmPlant::None, 2000);
         expect(fits.secondOk && fits.clockAfter == 1500, "hold within the session time: waited and sent");
+    }
+    // MG-4822: a wait above the policy's longest retry wait (60 s) is refused at once; the hold stays until its time has passed.
+    {
+        const auto r = runArm(true, 90'000);
+        expect(r.requests == 1 && !r.secondOk && r.secondCode == ai::kRateLimitWaitCode && r.clockAfter == 0,
+               "long wait: refused at once, nothing sent (got " + r.secondCode + ", clock moved " + std::to_string(r.clockAfter) + ")");
+        expect(r.attempts.size() == 2 && !r.attempts[1].sent, "long wait: recorded as not sent");
+        const auto passed = runArm(true, 90'000, false, ArmPlant::None, 0, 90'000);
+        expect(!passed.secondOk && passed.thirdOk && passed.requests == 2, "long wait: sent after the time has passed");
+        const auto rest = runArm(true, 90'000, false, ArmPlant::None, 0, 40'000);
+        expect(rest.thirdOk && rest.clockAfter == 90'000, "long wait: what is left (50 s) is waited out, not forgotten");
+        const auto exact = runArm(true, 60'000);
+        expect(exact.secondOk && exact.clockAfter == 60'000, "a wait of exactly 60 s is waited out");
     }
     // PF-3 and PF-4 (plants): the counts checked above see a resend after the 429 and a rollover on it.
     {

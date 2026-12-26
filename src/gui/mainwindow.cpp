@@ -238,6 +238,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     o.budget = qt::studioChainLimits(prefs, derived);
+    o.holdNextAfterRateLimit = true;  // MG-4822: the next request waits as long as the provider asked
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     enterInSongRecord(o, role);

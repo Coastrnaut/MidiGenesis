@@ -3942,6 +3942,10 @@ line names the version its result came from (`read_from`). An unknown branch is 
 before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
 warning (also in a dry run), that it can stage nothing on a draft.
 
+The result of a run names its `call_limit`: the requests counted at the provider, the run's own count, the reserved requests and
+the limit (`--max-turns` plus one final request without tools). When they do not fit, `ok` is false, `reasons` names why, and a
+warning says it; the run's outcome and exit code stay the same.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
