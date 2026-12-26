@@ -105,7 +105,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
 // MG-4749: one request without tools through `runner`, so that its answer is recorded like a tool turn. A request that was
 // answered before in this run is not sent: its recorded answer is returned. `mayGoOn` as SessionConfig::mayGoOn.
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
-                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> sendsAllowed = std::nullopt);
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit = std::nullopt);
 
 // The roles of `roles` for which the song holds no record of this run: a program before MG-4749 kept the answers of some roles only
 // in memory, so asking them again may be paid again. Read-only.

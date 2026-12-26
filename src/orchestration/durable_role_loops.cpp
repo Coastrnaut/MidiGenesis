@@ -121,10 +121,22 @@ std::string roleLoopId(std::string_view runId, std::string_view role, int attemp
     return std::string(runId) + "-" + r + tail;
 }
 
+namespace {
+// Where the "-gN" of a later generation starts; npos: a first generation (a role's own name may hold "-g").
+std::size_t generationAt(const std::string& loop) {
+    const auto g = loop.rfind("-g");
+    return g != std::string::npos && g + 2 < loop.size() &&
+                   std::all_of(loop.begin() + static_cast<std::ptrdiff_t>(g + 2), loop.end(), [](char c) { return c >= '0' && c <= '9'; })
+               ? g
+               : std::string::npos;
+}
+}  // namespace
+
 ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
     struct Counters {
         std::mutex mutex;
         std::map<std::string, int, std::less<>> byRole;
+        int notRecorded = 0;  // requests of a model that doesn't charge, in a song without a place for its answers
     };
     auto counters = std::make_shared<Counters>();
     if (!cfg.recompute) {
@@ -144,8 +156,13 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         auto inMemory = [&] {
             if (ai::mayCharge(provider))  // MG-4749
                 return loopFailure(kNoPlaceCode, "the song has no place to keep this answer, so nothing was sent");
-            if (opts.sendsAllowed && *opts.sendsAllowed <= 0) return noneLeft();
-            return ai::runToolLoop(provider, req, tools, opts);
+            std::unique_lock<std::mutex> lock(counters->mutex);
+            if (opts.runCallLimit && *opts.runCallLimit <= counters->notRecorded) return noneLeft();
+            lock.unlock();
+            auto r = ai::runToolLoop(provider, req, tools, opts);
+            lock.lock();
+            counters->notRecorded += r.providerCalls;
+            return r;
         };
         if (!c.openStore || !c.taskFor || !validRoleLoopRunId(c.runId)) return inMemory();
         auto opened = c.openStore();  // this loop's thread gets its own connection
@@ -198,12 +215,19 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         if (isNew && static_cast<int>(had.size()) == kMaxRoleLoopGenerations)
             return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
         const int own = isNew ? 0 : fit->countedSends;
-        const bool runSpent = opts.sendsAllowed && *opts.sendsAllowed - used - own <= 0;  // the run's limit, also when the role has calls left
+        // The run's limit, also when the role has calls left. Counted from the records: they hold the requests of the roles that come later, too.
+        int free = 0;
+        if (opts.runCallLimit && !complete) {
+            const auto sent = runSends(store, c.runId);
+            if (!sent.ok()) return loopFailure(sent.error().code, sent.error().message);
+            free = std::max(0, *opts.runCallLimit - sent.value().counted);
+        }
+        const bool runSpent = opts.runCallLimit && free == 0;
         if (isNew && runSpent) return noneLeft();
-        const int most = opts.sendsAllowed && !had.empty() ? std::clamp(std::max(asksNow, had.front().maxIterations), 1, 32) : asksNow;
-        if (opts.sendsAllowed) {  // every stored answer is used, however few requests the run has left; only new ones are limited
+        const int most = opts.runCallLimit && !had.empty() ? std::clamp(std::max(asksNow, had.front().maxIterations), 1, 32) : asksNow;
+        if (opts.runCallLimit) {  // every stored answer is used, however few requests the run has left; only new ones are limited
             if (!isNew) o.loop.maxIterations = most;
-            o.maxSends = std::clamp(*opts.sendsAllowed - used, 0, most);
+            o.maxSends = std::clamp(own + free, 0, most);
         }
         o.beforeNewSend = [&noneLeft, runSpent]() { return runSpent ? std::optional(noneLeft().failure) : std::nullopt; };
         if (had.size() > (isNew ? 0u : 1u)) {
@@ -240,7 +264,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
 }
 
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
-                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> sendsAllowed) {
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit) {
     // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
     class KeepsAnswer final : public ai::ModelProvider {
     public:
@@ -267,7 +291,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     ai::ToolLoopOptions opts;
     opts.maxIterations = 2;  // one request, and one more only when the person decides to repeat a lost one
     opts.mayTakeTurn = std::move(mayGoOn);
-    opts.sendsAllowed = sendsAllowed;
+    opts.runCallLimit = runCallLimit;
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
     if (once.answer) {
         once.answer->earlierCalls = r.earlierCalls;
@@ -313,10 +337,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
         if (!all.ok()) return all.error();
         for (const auto& l : all.value()) {
             if (l.countedSends == 0) continue;
-            const auto g = l.loop.rfind("-g");
-            const bool later = g != std::string::npos && g + 2 < l.loop.size() &&
-                               std::all_of(l.loop.begin() + static_cast<std::ptrdiff_t>(g + 2), l.loop.end(), [](char c) { return c >= '0' && c <= '9'; });
-            left->insert(later ? l.loop.substr(0, g) : l.loop);
+            left->insert(l.loop.substr(0, generationAt(l.loop)));
         }
     }
     if (left->empty()) return R(std::vector<RoleAskedAgain>{});
@@ -374,8 +395,7 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
         // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work, unless it waits for the
         // person: the settings went back to it (MG-4765, ruling 412).
         std::string next = l.loop + "-g2";
-        if (const auto g = l.loop.rfind("-g"); g != std::string::npos && g + 2 < l.loop.size() &&
-                                              std::all_of(l.loop.begin() + static_cast<std::ptrdiff_t>(g + 2), l.loop.end(), [](char c) { return c >= '0' && c <= '9'; }))
+        if (const auto g = generationAt(l.loop); g != std::string::npos)
             next = l.loop.substr(0, g) + "-g" + std::to_string(std::stoi(l.loop.substr(g + 2)) + 1);
         if (next.size() <= ws::kMaxLoopIdBytes && l.status != ws::LoopStatus::DecisionNeeded) {
             auto later = ws::loopStatus(store, l.task, next);
@@ -387,7 +407,7 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
     if (alsoFailed) {
         const auto every = ws::recordedLoops(store, prefix);
         if (!every.ok()) return every.error();
-        const auto first = [](const std::string& loop) { return loop.substr(0, loop.rfind("-g")); };  // without "-g": the whole id
+        const auto first = [](const std::string& loop) { return loop.substr(0, generationAt(loop)); };
         for (const auto& l : every.value()) {
             if (!l.failedTurn || l.status == ws::LoopStatus::DecisionNeeded) continue;
             // Another request of the role that was sent later: the person was asked about this one then.

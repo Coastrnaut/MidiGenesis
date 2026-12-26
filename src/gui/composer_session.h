@@ -153,6 +153,7 @@ public:
         int turn = 0;
         ws::TaskId task;
         bool noAnswer = false;  // MG-4765: the request ended without an answer (time, a server fault, a stop); else the answer was not saved
+        bool noCallsLeft = false;  // the run may send nothing more: Retry isn't offered
     };
     struct ResumeInfo {
         bool available = false;

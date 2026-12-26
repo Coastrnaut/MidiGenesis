@@ -2180,10 +2180,15 @@ QString ComposerSessionService::withoutAnswerText() const {
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
     const QString at = roleTitle(coordinator_->stoppedAt());
-    if (no->code == "budget.calls" && coordinator_->usage().providerCalls < params_.providerCalls)
+    // Counted from the records: they hold the requests of the roles that this Resume did not come to, too.
+    const auto sent = orch::runSends(doc_->workspaceService()->store(), runId_);
+    const bool noneLeft = std::max(sent.ok() ? sent.value().counted : 0, coordinator_->usage().providerCalls) >= params_.providerCalls;
+    if (no->code == "ws.toolloop.changed")
+        return tr("Stopped at %1: its settings changed too often in this run, so it can't be asked again. Nothing more was sent and the run is kept.").arg(at);
+    if (no->code == "budget.calls" && !noneLeft)
         return tr("Stopped at %1: its calls for this run are used up. Nothing more was sent and the run is kept.").arg(at);
     if (no->code == orch::kRunLimitCode || no->code == "budget.calls" || no->code == "tool.budget_exhausted")  // ruling 412: the run's own limit
-        return coordinator_->usage().providerCalls >= params_.providerCalls
+        return noneLeft
                    ? tr("Stopped at %1: this run has no calls left. Nothing more was sent and the run is kept.").arg(at)
                    : tr("Stopped at %1: this run's limit of output tokens is used up. Nothing more was sent and the run is kept.").arg(at);
     const bool limit = (no->kind == ai::FailureKind::LimitExceeded && no->code != ai::kPriceMissingCode) || no->kind == ai::FailureKind::SpendLimit;
@@ -2392,10 +2397,20 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                          "asked and paid for again. Nothing was sent.")
                           .arg(again.join(QStringLiteral(", "))));
     decided_.clear();
-    for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend. start() stores it once the run goes on
+    int callsLeft = 0;  // MG-4765: no question about a repetition that the run's limit doesn't allow
+    if (!info.decisions.empty()) {
+        const auto sent = orch::runSends(doc_->workspaceService()->store(), resume_->run);
+        if (!sent.ok()) return refuse(tr("Not resumed: the run's records can't be read (%1). Nothing was sent by this Resume.").arg(q(sent.error().code)));
+        callsLeft = resume_->params.providerCalls - sent.value().counted;
+    }
+    for (auto d : info.decisions) {  // the person's decision; never an automatic resend. start() stores it once the run goes on
+        d.noCallsLeft = callsLeft <= 0;
         const LoopChoice choice = loopPrompter_(d);
         if (choice == LoopChoice::Cancel)
             return refuse(tr("Not resumed: the decision about turn %1 of %2 is still open; nothing was sent.").arg(d.turn).arg(d.role));
+        if (choice == LoopChoice::Retry && callsLeft-- <= 0)
+            return refuse(tr("Not resumed: this run has no calls left, so turn %1 of %2 can't be sent again. The run is kept. Nothing was sent by this "
+                             "Resume.").arg(d.turn).arg(d.role));
         decided_.emplace_back(d, choice);
     }
     auto compiled = compilePlan(q(resume_->plan),
@@ -2643,16 +2658,17 @@ void ComposerSessionPanel::build() {
                                         : tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged.\n\n"))
                                     .arg(d.turn)
                                     .arg(d.role.isEmpty() ? tr("a role") : d.role) +
-                            tr("Retry sends that turn again (it may be charged again and the new answer can differ). "
-                               "Abandon stops this role's loop; nothing more is sent for it."),
+                            (d.noCallsLeft ? tr("This run has no calls left, so the turn can't be sent again. ")
+                                           : tr("If the run still needs that answer, Retry sends the turn again (it may be charged again and the new answer can differ). ")) +
+                            tr("Abandon stops this role's loop; nothing more is sent for it."),
                             QMessageBox::NoButton, QApplication::activeWindow());
-            auto* retry = box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
+            auto* retry = d.noCallsLeft ? nullptr : box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
             auto* abandon = box.addButton(tr("Abandon"), QMessageBox::DestructiveRole);
             auto* cancel = box.addButton(QMessageBox::Cancel);  // MG-4765: Enter never pays, and Escape decides nothing
             box.setDefaultButton(cancel);
             box.setEscapeButton(cancel);
             box.exec();
-            if (box.clickedButton() == retry) return ComposerSessionService::LoopChoice::Retry;
+            if (retry && box.clickedButton() == retry) return ComposerSessionService::LoopChoice::Retry;
             if (box.clickedButton() == abandon) return ComposerSessionService::LoopChoice::Abandon;
             return ComposerSessionService::LoopChoice::Cancel;
         });

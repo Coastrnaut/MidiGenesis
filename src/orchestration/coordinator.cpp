@@ -113,7 +113,6 @@ RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
         }
     }
     if (c.budget.maxCalls == 0) c.provider = nullptr;
-    if (c.budget.sendsAllowed) *c.budget.sendsAllowed -= used.calls;
     return c;
 }
 
@@ -534,7 +533,6 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const auto& b = config_.budget;
     const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
-    const int left = b.providerCallsPerSession - usage_.providerCalls;
     const bool earlier = config_.resumed || config_.looksOnly;  // MG-4765: answers of an earlier part may be stored
     if ((calls <= 0 || tokens <= 0) && !(earlier && (config_.recorder || (config_.tools && config_.tools->runner)))) {
         logProviderSpent(role, *coordinatorStage(role));
@@ -542,13 +540,13 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     }
     ctx.provider = config_.provider;
     ctx.budget.maxCalls = std::max(1, calls);
-    if (config_.resumed) ctx.budget.sendsAllowed = tokens > 0 ? std::max(0, left) : 0;
+    if (config_.resumed) ctx.budget.runCallLimit = tokens > 0 ? b.providerCallsPerSession : 0;
     const int most = ctx.budget.maxOutputTokens;
     ctx.budget.maxOutputTokens = tokens > 0 ? static_cast<int>(std::min<std::int64_t>(most, tokens)) : most;
     if (earlier && config_.storedRequest && tokens < most)  // the stored answer fits only the request as it was
         if (const auto was = config_.storedRequest(role, most); was && was->maxTokens > tokens) {
             ctx.budget.maxOutputTokens = was->maxTokens;
-            if (config_.resumed) ctx.budget.sendsAllowed = 0;
+            if (config_.resumed) ctx.budget.runCallLimit = 0;
         }
     ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
     const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
@@ -596,7 +594,7 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
                           std::max(kMinRoleToolTurns, fairCallShare())});
     if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
         const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens) : std::nullopt;
-        if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // `sendsAllowed` still holds
+        if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // the run's limit still holds
     }
     if (calls < kMinRoleToolTurns) {
         log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");

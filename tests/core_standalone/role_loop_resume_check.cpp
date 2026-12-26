@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
@@ -649,6 +650,79 @@ MG_TEST_MAIN(role_loop_resume_check) {
         ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), turns(3, 4));
         run("cp", rest, 8, 0);
         check(rest.calls() == 2 && f.loop("cp").status == ws::LoopStatus::FinishedOk, "with calls left it goes on at turn 3");
+    }
+
+    // ---- MG-4765 (ruling 412): the run's limit counts every request in the records, also those of roles that come later ----
+    for (const bool changed : {true, false}) {
+        Fixture f;
+        check(f.setup(), "fixture (whole run)");
+        const std::string id = changed ? "da" : "db";
+        const auto records = [&] {
+            auto c = f.records(id);
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+            c.mayAskAgain = [](const RoleAskedAgain&) { return true; };  // the person agreed
+            return c;
+        };
+        // One request per role, without tools. The run may send four.
+        const auto run = [&](ai::ModelProvider& p, bool resume, const std::string& model, std::function<bool()> mayGoOn) {
+            auto c = records();
+            c.resumed = resume;
+            SessionConfig cfg;
+            cfg.roles = aiSongSessionRoles();
+            cfg.provider = &p;
+            cfg.model = model;
+            cfg.recorder = durableRoleLoopRunner(std::move(c));
+            cfg.budget.providerCallsPerSession = 4;
+            cfg.budget.providerCallsPerRole = 1;
+            cfg.resumed = resume;
+            cfg.mayGoOn = std::move(mayGoOn);
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            return coord.noAnswer();
+        };
+        std::vector<ai::StructuredResponse> script(8, endTurn("{}"));
+        if (!changed) script.front() = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), script);
+        const int sent = changed ? 3 : 4;
+        run(first, false, "", [&] { return first.calls() < sent; });
+        check(first.calls() == sent && runSends(f.store, id).value().counted == sent, "the first part sent what this case needs");
+        if (!changed) {
+            const auto open = openRunLoops(f.store, id, true);
+            check(open.ok() && open.value().size() == 1 && ws::resolveUnknownTurn(f.store, f.task, open.value().front().loop, ws::Resolution::Retry, ws::Actor::user(), true).ok(),
+                  "the person wants the lost request again");
+        }
+        ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(8, endTurn("{}")));
+        const auto stopped = run(second, true, changed ? "another-model" : "", {});
+        if (second.calls() != 4 - sent) std::printf("sent %d more request(s)\n", second.calls());
+        check(second.calls() == 4 - sent, changed ? "three were sent before: exactly one more" : "four were sent before: none");
+        check(runSends(f.store, id).value().counted == 4, "the run never sends more than its limit");
+        check(stopped && stopped->code == kRunLimitCode, "and the run stops because of it");
+    }
+
+    // ---- MG-4765: a role whose own name holds "-g" (genre_specialist) is recognised in a later generation too ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (role name)");
+        const auto ask = [&](ai::StructuredResponse r, bool resume) {
+            auto c = f.records("dc");
+            c.resumed = resume;
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
+            c.retryChosen = [](std::string_view) { return true; };
+            c.mayAskAgain = [](const RoleAskedAgain&) { return true; };
+            ai::ScriptedModelProvider p("qwen-mock", ai::localCompatibleCapabilities(false), {std::move(r)});
+            ai::StructuredRequest req;
+            req.system = "s";
+            req.turns = {ai::ChatTurn{"user", "u"}};
+            req.model = resume ? "model-b" : "model-a";
+            sendRecorded(durableRoleLoopRunner(std::move(c)), "genre_specialist", p, req, {});
+            return p.calls();
+        };
+        auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
+        check(ask(lost, false) == 1 && openRunLoops(f.store, "dc", true).value().size() == 1, "the lost request waits for the person");
+        check(ask(endTurn("{}"), true) == 1 && ws::loopStatus(f.store, f.task, roleLoopId("dc", "genre_specialist", 1, 2)).value().turnsAnswered == 1,
+              "a changed request took its place");
+        check(openRunLoops(f.store, "dc", true).value().empty(), "the replaced request is not asked about again");
     }
 
     // ---- MG-4765 (ruling 412): a request of the first part that ended without an answer is asked about, not replaced offline ----

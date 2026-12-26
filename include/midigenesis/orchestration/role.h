@@ -62,10 +62,10 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
-    // MG-4765: what the run's limit leaves for the role in a resumed run, its earlier requests included (ToolLoopOptions::sendsAllowed).
-    std::optional<int> sendsAllowed;
+    // MG-4765: the limit of the whole run in a resumed run (ToolLoopOptions::runCallLimit).
+    std::optional<int> runCallLimit;
     // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
-    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, std::optional<int> sendsAllowed)> sendSingle;
+    std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, std::optional<int> runCallLimit)> sendSingle;
 };
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h

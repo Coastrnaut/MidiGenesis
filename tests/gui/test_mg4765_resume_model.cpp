@@ -236,6 +236,8 @@ private slots:
     void goingBackToTheSettingsAsks();
     void runLimitStopsByName();
     void noRunCallsLeftIsNotResumed();
+    void fewerCallsThanRolesIsSaid();
+    void lostAnswerWithoutCallsHasNoRetry();
     void noCallsLeftIsNotResumed();
     void otherAbilitiesAsk();
     void toolsOffKeepsAnswersAndPlan();
@@ -732,6 +734,68 @@ void TestMg4765ResumeModel::noRunCallsLeftIsNotResumed() {
     QVERIFY2(said.startsWith("Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: ") &&
                  said.endsWith("The run is kept. Nothing was sent by this Resume."),
              qPrintable(said));
+}
+
+// Ruling 412: three roles would be asked again and the run may send one more request. The question says so, and one is sent.
+void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        if (s.requests.count() > 2) return tools(req, r);
+        r.text = "{}";  // the first two roles are done after one request each
+    };
+    song.run(3, 4);
+    if (QTest::currentTestFailed()) return;
+    service(s)->setRoleToolsDisabled([] {
+        const auto all = orch::aiSongSessionRoles();
+        return std::set<std::string>(all.begin(), all.end());
+    });
+    Presser answer(QStringLiteral("Ask again"));
+    pressResume(s);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(answer.asked.size(), 1);
+    QVERIFY2(answer.asked.front().contains("3 role(s) that already answered would be asked again: ") &&
+                 answer.asked.front().contains("This run may send only 1 more request(s), so it stops before all of them are asked."),
+             qPrintable(answer.asked.front()));
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
+}
+
+// Ruling 412: the first role's answer was lost and the run has sent all that it may. Retry isn't offered; nothing is sent.
+void TestMg4765ResumeModel::lostAnswerWithoutCallsHasNoRetry() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.shape = [tools = s.requests.shape, &s](const ai::StructuredRequest& req, ai::StructuredResponse& r) {
+        if (s.requests.count() != 1) return tools(req, r);
+        r.ok = false;
+        r.text.clear();
+        r.stopReason = ai::StopReason::None;
+        r.failure = ai::makeFailure(ai::FailureKind::Timeout, "net.uncertain_delivery", "no answer came (test)");
+        r.failure.held = true;
+    };
+    song.run(2, 2);
+    if (QTest::currentTestFailed()) return;
+    {
+        const QString before = record(s);
+        Presser answer(QStringLiteral("Retry"));  // no such button: Escape
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.front().contains("This run has no calls left, so the turn can't be sent again.") && !answer.asked.front().contains("Retry"),
+                 qPrintable(answer.asked.front()));
+        notResumed(s, before, 2);
+        if (QTest::currentTestFailed()) return;
+    }
+    Presser answer(QStringLiteral("Abandon"));
+    pressResume(s);
+    interrupted(s, 2);
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left."), qPrintable(said));
 }
 
 // The first role has used its four calls. With other settings it can't be asked again: no question, and nothing is sent.
