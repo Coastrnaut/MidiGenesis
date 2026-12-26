@@ -220,3 +220,10 @@ mg_apply_flags(mg1367_timing_terms_check)
 add_test(NAME backlog.cap_0081.ac02_keep_timing_allowance_out_request COMMAND mg_core_tests mg1367_timing_terms_check)
 set_tests_properties(backlog.cap_0081.ac02_keep_timing_allowance_out_request PROPERTIES PASS_REGULAR_EXPRESSION "mg1367_timing_terms_check: OK"
     TIMEOUT 300)
+
+# MG-1367 AC-2: the tools that the roles offer to a model hold none of the three words either. Links mg_mcp.
+mg_test_program(mg_core_tests mg1367_role_tools_timing_check ai/privacy/mg1367_role_tools_timing_check.cpp)
+target_link_libraries(mg1367_role_tools_timing_check PRIVATE mg_mcp)
+mg_apply_flags(mg1367_role_tools_timing_check)
+add_test(NAME core.mg1367_role_tools_timing COMMAND mg_core_tests mg1367_role_tools_timing_check)
+set_tests_properties(core.mg1367_role_tools_timing PROPERTIES PASS_REGULAR_EXPRESSION "mg1367_role_tools_timing_check: OK" TIMEOUT 300)

@@ -33,6 +33,9 @@
 #include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -291,6 +294,57 @@ private slots:
         auto head = s.svc->snapshot("main");
         QCOMPARE(ws::chartproj::chartSourceOf(head.value().envelope.score).value(), chart);
         QVERIFY(!panel.applyButton()->isEnabled());
+    }
+
+    // MG-1365 FR-003, the person's way in the studio window: Ask the AI for the brief, then Send once. The preview writes
+    // nothing; the send writes one mg.local_share/1 line, before the record of the send, with counts and no words.
+    // Planted faults: the local reading left out (the send is refused), the line left out.
+    void localReadingIsLoggedBeforeTheBriefSend() {
+        Studio st;
+        QVERIFY(st.open());
+        ProofEPanel* panel = st.verbs->proofE();
+        QVERIFY(panel);
+        st.verbs->setTransport(scripted({fixture("brief_funk.json")}));
+        panel->setSentence(kFunk);
+        // The stored events, newest first: how many local-share lines and sends, and where the first of each is.
+        struct Seen {
+            int lines = 0, sends = 0;
+            std::size_t lineAt = 0, sendAt = 0;
+            std::string line;
+        };
+        const auto seen = [&st] {
+            Seen out;
+            auto reader = st.song().store().read();
+            const auto events = reader.value()->events(100000).value();
+            for (std::size_t i = 0; i < events.size(); ++i) {
+                if (events[i].kind == orch::sentence::kLocalShareEvent) ++out.lines, out.lineAt = i, out.line = events[i].payload;
+                if (events[i].kind == orch::chartpatch::kRepairSentEvent) ++out.sends, out.sendAt = i;
+            }
+            return out;
+        };
+        auto* ask = panel->findChild<QPushButton*>("proofEAiBrief");
+        QVERIFY(ask && ask->isEnabled());
+        ask->click();
+        QVERIFY2(panel->sendButton()->isEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(seen().lines, 0);  // the preview alone sends and writes nothing
+        QCOMPARE(seen().sends, 0);
+        panel->sendButton()->click();
+        QVERIFY2(panel->editor()->hasBrief(), qPrintable(panel->statusText()));
+        const Seen after = seen();
+        QCOMPARE(after.lines, 1);
+        QCOMPARE(after.sends, 1);
+        QVERIFY(after.lineAt > after.sendAt);  // newest first: the line is the older of the two
+        const auto line = Json::parse(after.line);
+        QVERIFY(line.ok());
+        const auto local = br::localBrief(kFunk.toStdString());
+        QVERIFY(local.ok() && !local.value().explicitFields.empty());
+        QCOMPARE(line.value()["schema"].asString(), std::string(orch::sentence::kLocalShareSchema));
+        QCOMPARE(line.value()["run"].asString(), panel->run()->id);
+        QCOMPARE(line.value()["explicit_fields"].asInt(), static_cast<std::int64_t>(local.value().explicitFields.size()));
+        QCOMPARE(line.value()["total_fields"].asInt(), static_cast<std::int64_t>(br::briefFields().size()));
+        QCOMPARE(line.value()["sentence_chars"].asInt(), static_cast<std::int64_t>(kFunk.size()));
+        QVERIFY(line.value()["share"].asDouble() > 0.0 && line.value()["share"].asDouble() < 1.0);
+        for (const char* word : {"funk", "slap", "bass", "horn"}) QVERIFY2(after.line.find(word) == std::string::npos, word);
     }
 
     // MG-4253: the window names a drum row that was filled with rests before the person decides to keep the song.

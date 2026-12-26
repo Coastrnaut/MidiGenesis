@@ -4,15 +4,11 @@
 
 ## Summary
 
-- **AC-1 (Qt transport, `src/qt`)**: `AllowlistEntry` (`include/midigenesis/qt/netpolicy.h:23-28`) gains
-  `bool useSystemProxy = false`, saved by `src/qt/netpolicy.cpp:205-215` as `"use_system_proxy"` only when true (old
-  settings unchanged, missing = false). `PolicyDecision` (`netpolicy.h:44`) gains `useSystemProxy`, set when the
-  admitted entry has it. In `guardedPostJson` (`src/qt/llm.cpp:310-350`) the line at :348 becomes: NoProxy unless
-  `decision.useSystemProxy` (loopback always NoProxy). `GuardedHttpResult` (`include/midigenesis/qt/llm.h:80`) gains
-  `viaSystemProxy`; `StructuredResponse` (`include/midigenesis/ai/provider.h:157`) gains `viaSystemProxy` (not
-  serialised to providers), copied by the Claude and compatible adapters, and `AuditRecord`
-  (`include/midigenesis/ai/audit.h:91`) writes `"via_system_proxy": true` only when set. The redirect rule
-  (`ManualRedirectPolicy`, llm.cpp:345) is unchanged. `plainHttpGet` (llm.cpp:200-213) is already NoProxy.
+- **AC-1 (Qt transport, `src/qt`)**: no product change (lead ruling 2026-12-24 for research R161, spec FR-001). The passed rule
+  is `requestGoesDirect` (`src/qt/netpolicy.cpp`), read by `guardedPostJson` (`src/qt/llm.cpp`): this computer and an approved
+  LAN server go direct; an approved remote host keeps this computer's proxy settings. This feature adds the tests, with
+  HTTPS_PROXY and HTTP_PROXY pointing at a stand-in proxy on this computer. Redirects are still never followed. A per-provider
+  proxy option is not built; it is parked for the owner.
 - **AC-2 (mg_core)**: `prepareBrief` (`src/orchestration/sentence_song.cpp:155-167`) calls `br::localBrief(sentence)`
   (`include/midigenesis/ai/brief.h:129`) first and fills a new `PreparedSend::localShare` {explicit fields, total
   fields = `briefFields().size()`, sentence chars}. `sendBrief` (sentence_song.cpp:169) refuses `proof_e.no_local_read`
@@ -25,7 +21,7 @@
 ## Technical Context
 
 **Language/Version**: C++20. **Primary Dependencies**: mg_core (AC-2, AC-3); mg_qt transport (AC-1). **Storage**: one
-optional settings key; one new log line kind. **Testing**: Qt test `test_redirect_allowlist` family
+new log line kind. **Testing**: Qt test `test_redirect_allowlist` family
 (`tests/qt/CMakeLists.txt:680-686`) gains a proxy case with a fake proxy on 127.0.0.1; `proof_e_flow_check`
 (`tests/core/test_proof_e_flow.cpp`, `tests/core/CMakeLists.txt:2347-2351`); `final_turn_check` for the budget
 (`tests/core_standalone/final_turn_check.cpp`). **Constraints**: loopback fakes only; `MG_NO_LIVE_CALLS` stays on.
@@ -34,17 +30,16 @@ optional settings key; one new log line kind. **Testing**: Qt test `test_redirec
 ## Constitution Check
 
 - Qt-free core: AC-2/AC-3 in mg_core; AC-1 in the Qt transport only. PASS.
-- Offline and egress: tightens egress (fewer paths); no new host. PASS.
-- Replay: interpreter text unchanged; old settings read as off; budget off by default. PASS.
-- No metric rows; GUI toggle is a split. PASS.
+- Offline and egress: egress unchanged; no new host. PASS.
+- Replay: interpreter text unchanged; no settings change; budget off by default. PASS.
+- No metric rows; no GUI part. PASS.
 
 Post-design: PASS.
 
 ## Project Structure
 
 ```text
-include/midigenesis/qt/netpolicy.h, src/qt/netpolicy.cpp, include/midigenesis/qt/llm.h, src/qt/llm.cpp   (AC-1)
-include/midigenesis/ai/provider.h, include/midigenesis/ai/audit.h, src/ai/... audit writer                (AC-1 record)
+tests/qt/test_local_compatible.cpp                                                                       (AC-1, tests only)
 src/orchestration/sentence_song.cpp (+ its header)                                                       (AC-2)
 src/mcp/studio/studio_roles.cpp                                                                          (AC-3)
 tests/qt/..., tests/core/test_proof_e_flow.cpp, tests/core_standalone/final_turn_check.cpp
@@ -52,5 +47,4 @@ tests/qt/..., tests/core/test_proof_e_flow.cpp, tests/core_standalone/final_turn
 
 ## Complexity Tracking
 
-GUI split: the "use this computer's proxy" checkbox on the AI settings page (`src/gui/ai_settings_page.h`) goes to the
-studio window slot.
+None. A per-provider proxy option and its settings control are parked for the owner.

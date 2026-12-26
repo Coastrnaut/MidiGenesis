@@ -216,7 +216,7 @@ void ConnectClaudeDialog::onChecked() {
         useOffered_->setText(tr("Use %1").arg(QString::fromStdString(v.selection.model.displayName)));
         useOffered_->setAccessibleName(tr("Connect with %1 instead (not an Opus model)").arg(QString::fromStdString(v.selection.model.displayName)));
         useOffered_->setVisible(true);
-        useOffered_->setFocus();
+        close_->setFocus();  // MG-1320: using another model is a consent too; Space and Enter never press it unasked
         emit attemptFinished(false);
         return;
     }
