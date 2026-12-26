@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QLabel>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <algorithm>
@@ -92,6 +93,27 @@ private slots:
             QVERIFY(w.close());
         }
         QCOMPARE(read(routeFile(d)), kNewer);
+    }
+    // MG-4833: in the Claude Code settings the first press says what is lost and changes nothing; the second one starts new settings.
+    void startWithNewSettings() {
+        QTemporaryDir d;
+        QVERIFY(put(routeFile(d), kNewer));
+        MainWindow w(opts(d));
+        auto* wiring = w.findChild<AiConnectionWiring*>("aiConnectionWiring", Qt::FindDirectChildrenOnly);
+        QVERIFY(wiring && wiring->cliRoute()->settingsProblem());
+        CliRouteSettingsPanel panel(wiring->cliRoute(), [](const QString&) -> std::optional<qt::CliProgram> { return std::nullopt; });
+        auto* button = panel.findChild<QPushButton*>("cliRouteStartNew");
+        QVERIFY(button && !button->isHidden());
+        button->click();
+        QCOMPARE(read(routeFile(d)), kNewer);
+        QVERIFY2(panel.statusText().contains("call count starts at 0") && button->text().startsWith("Yes"), qPrintable(panel.statusText()));
+        (void)panel.applySettings();  // anything else takes the question back
+        QVERIFY(!button->text().startsWith("Yes"));
+        button->click();
+        button->click();
+        QVERIFY(!wiring->cliRoute()->settingsProblem() && button->isHidden());
+        QCOMPARE(read(routeFile(d) + ".unreadable-1"), kNewer);
+        QVERIFY(read(routeFile(d) + ".decisions.jsonl").contains("start_new_settings"));
     }
     void nothingIsSaidWithoutAProblem() {
         QTemporaryDir d;

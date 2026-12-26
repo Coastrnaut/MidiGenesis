@@ -9,6 +9,13 @@
 #include <functional>
 #include <mutex>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/cli_studio_route.h"
@@ -270,9 +277,23 @@ private slots:
         const Status read = r.start();
         QCOMPARE(codeOf(read), kUnreadable);
         const QString text = QString::fromStdString(read.error().message);
-        QVERIFY2(text.contains("it can't be opened") && text.contains("Close other programs"), qPrintable(text));
+        QVERIFY2(text.contains("it is not a file"), qPrintable(text));
         QCOMPARE(codeOf(r.route->choose(true)), kUnreadable);
         QVERIFY(QFileInfo(r.file()).isDir());
+#ifdef _WIN32
+        Rig held;  // another program holds the file and lets nobody read it
+        QVERIFY(held.setUp(5));
+        const HANDLE h = CreateFileW(reinterpret_cast<const wchar_t*>(held.file().utf16()), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+        QVERIFY(h != INVALID_HANDLE_VALUE);
+        const Status locked = held.start();
+        const QString why = locked.ok() ? QString() : QString::fromStdString(locked.error().message);
+        const QString chosen = codeOf(held.route->choose(true));
+        CloseHandle(h);
+        QVERIFY2(why.contains("it can't be opened") && why.contains("Close other programs"), qPrintable(why));
+        QCOMPARE(chosen, kUnreadable);
+        QCOMPARE(codeOf(held.route->choose(true)), QString("ok"));  // it counts again as soon as the other program lets go
+        QCOMPARE(held.route->state().settings.personalCallCap.value_or(-1), 5);
+#endif
     }
     // The values the person sees while the file cannot be read are defaults: Apply never writes them into the repaired file.
     void applyAfterARepairAsksAgain() {
@@ -288,16 +309,87 @@ private slots:
         QCOMPARE(readAll(r.file()), good);
         QCOMPARE(r.route->state().settings.personalCallCap.value_or(-1), 5);
     }
-    // The way out the message names: the person renames the file and starts with new settings.
-    void renamedFileStartsNew() {
+    // MG-4833: the way out the message names. The decision is recorded, the unreadable file is kept, and new settings count.
+    void newSettingsOnlyByTheDecision() {
+        for (const bool gone : {false, true}) {
+            Rig r;
+            QVERIFY(r.setUp(5));
+            QVERIFY(gone ? QFile::remove(r.file()) : r.write("{"));
+            // Nothing else than the decision makes new settings: the file was seen in this window.
+            QCOMPARE(codeOf(r.route->choose(true)), kUnreadable);
+            QCOMPARE(codeOf(r.route->recordConsent("proj-1")), kUnreadable);
+            QCOMPARE(QFile::exists(r.file()), !gone);
+            QCOMPARE(codeOf(r.route->startNewSettings()), QString("ok"));
+            QVERIFY(!r.route->settingsProblem() && !r.route->state().chosen);
+            QVERIFY(!r.route->state().settings.personalCallCap && r.route->state().consents.empty());
+            QCOMPARE(readAll(r.file() + ".unreadable-1"), gone ? QByteArray() : QByteArray("{"));
+            const QByteArray decisions = readAll(r.file() + ".decisions.jsonl");
+            QVERIFY2(decisions.count('\n') == 1 && decisions.contains("start_new_settings") && decisions.contains(gone ? "missing" : "unreadable"),
+                     decisions.constData());
+            QCOMPARE(codeOf(r.start()), QString("ok"));  // the next start has no problem
+            QCOMPARE(codeOf(r.route->choose(true)), QString("ok"));
+        }
+    }
+    // MG-4833: a file that can be read after all is never replaced by the decision.
+    void theDecisionReadsAgain() {
         Rig r;
         QVERIFY(r.setUp(5));
+        const QByteArray good = readAll(r.file());
         QVERIFY(r.write("{"));
         QCOMPARE(codeOf(r.start()), kUnreadable);
-        QVERIFY(QFile::rename(r.file(), r.tmp.filePath("settings/old.json")));
-        QCOMPARE(codeOf(r.route->choose(true)), QString("ok"));
-        QVERIFY(!r.route->state().settings.personalCallCap && r.route->state().consents.empty());
-        QCOMPARE(readAll(r.tmp.filePath("settings/old.json")), QByteArray("{"));
+        QVERIFY(r.write(good));
+        QCOMPARE(codeOf(r.route->startNewSettings()), QString("cli.settings.read_again"));
+        QCOMPARE(readAll(r.file()), good);
+        QVERIFY(!QFile::exists(r.file() + ".decisions.jsonl"));
+    }
+    // MG-4833: at a start, a file that is gone counts as gone when any record of the studio shows an earlier use.
+    void goneWithEarlierRecords_data() {
+        QTest::addColumn<QString>("record");
+        QTest::addColumn<bool>("used");
+        QTest::newRow("usage log") << "data/usage-log.jsonl" << true;
+        QTest::newRow("proof budget") << "data/proof-budget.jsonl" << true;
+        QTest::newRow("a call of a song") << "data/projects/song-1/provider/claude-cli/calls.jsonl" << true;
+        QTest::newRow("another file") << "data/projects/song-1/notes.txt" << false;
+        QTest::newRow("nothing") << "" << false;
+    }
+    void goneWithEarlierRecords() {
+        QFETCH(QString, record);
+        QFETCH(bool, used);
+        Rig r;
+        if (!record.isEmpty()) {
+            const QString path = r.tmp.filePath(record);
+            QVERIFY(QDir().mkpath(QFileInfo(path).absolutePath()));
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{}\n") == 3);
+        }
+        const Status read = r.start();
+        QCOMPARE(codeOf(read), used ? kUnreadable : QString("ok"));
+        if (used) {
+            const QString text = QString::fromStdString(read.error().message);
+            QVERIFY2(text.contains("is missing, although earlier records show that it was there") && text.contains("Start with new settings"), qPrintable(text));
+            QVERIFY(r.route->chosenOrUnknown());
+        }
+        QCOMPARE(codeOf(r.route->choose(true)), used ? kUnreadable : QString("ok"));
+        QCOMPARE(QFile::exists(r.file()), !used);
+    }
+    // MG-4833: another program takes the file away after Send was pressed: nothing starts and no new file with a count of 1 appears.
+    void goneBetweenSendAndStart() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const auto p = r.prepare();
+        QVERIFY(p.ok());
+        std::mutex m;
+        int asked = 0;
+        r.route->setOfflineCheck([&] {
+            const std::lock_guard lock(m);
+            if (++asked == 2) (void)QFile::remove(r.file());
+            return NetworkHold();
+        });
+        const auto out = r.send(p.value());
+        r.route->setOfflineCheck({});
+        QCOMPARE(QString::fromStdString(out.decision.code), kUnreadable);
+        QVERIFY(!out.started && r.route->programStarts() == 0);
+        QVERIFY(!QFile::exists(r.file()));
     }
     // No other AI takes the place of a Claude Code that may be chosen. "Off" counts in a file of this version with one bad value; in
     // a newer version's file it is not known what the word means, so it holds the others back too.

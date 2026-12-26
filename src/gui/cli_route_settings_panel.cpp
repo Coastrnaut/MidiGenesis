@@ -102,6 +102,10 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     form->addRow(status_);
+    startNew_ = new QPushButton(box);
+    startNew_->setObjectName(QStringLiteral("cliRouteStartNew"));
+    form->addRow(startNew_);
+    connect(startNew_, &QPushButton::clicked, this, [this] { (void)startNewSettings(); });
     openNetworkMode_ = new NetworkModeButton(box);
     openNetworkMode_->setObjectName(QStringLiteral("cliRouteOpenNetworkMode"));
     form->addRow(openNetworkMode_);
@@ -129,9 +133,12 @@ void CliRouteSettingsPanel::refresh() {
     if (!problem.isEmpty() && !status_->text().contains(problem)) announcement_->setText(problem);
     else announcement_->setText(st.chosen ? tr("Connected AI: %1").arg(route_->announcement())
                                      : tr("Claude Code is not used. Turn it on above to choose it."));
+    startNew_->setVisible(!problem.isEmpty());
+    startNew_->setText(askedNew_ ? tr("Yes, start with new settings") : tr("Start with new settings"));
 }
 
-QString CliRouteSettingsPanel::show(const QString& text) {
+QString CliRouteSettingsPanel::show(const QString& text, bool askedNew) {
+    askedNew_ = askedNew;
     status_->setText(text);
     openNetworkMode_->follow(text);
     refresh();
@@ -195,6 +202,15 @@ QString CliRouteSettingsPanel::applySettings() {
     s.proofRun = mg::ai::parseProofRun(proof_->currentData().toString().toStdString()).value_or(mg::ai::ProofRun::None);
     if (auto r = route_->setSettings(s); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
     return show(tr("Claude Code settings saved."));
+}
+
+QString CliRouteSettingsPanel::startNewSettings() {
+    if (route_->settingsProblem() && !askedNew_)
+        return show(tr("Your call cap and the consents are then gone and the call count starts at 0. A file that can't be read is kept under "
+                       "another name. Press the button again to do it."),
+                    true);
+    if (auto r = route_->startNewSettings(); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
+    return show(tr("New Claude Code settings saved. Claude Code is off; turn it on above to use it."));
 }
 
 QString CliRouteSettingsPanel::withdrawConsent() {

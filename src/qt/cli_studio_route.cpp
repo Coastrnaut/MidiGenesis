@@ -29,6 +29,7 @@
 #endif
 
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/core/guard_file.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
@@ -182,20 +183,29 @@ std::string wrongRouteValue(const Json& o) {
 }  // namespace
 
 std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
-    QFile f(settingsFile_);
-    out.missing = !f.exists();
+    out.missing = settingsFile_.isEmpty();  // the command line: this route keeps nothing
     if (out.missing) return std::nullopt;
-    auto unreadable = [this](const std::string& why, const char* wayOut = "Put back a copy of the file if you have one.") {
-        return Error{"cli.settings.unreadable",
-                     "Claude Code stays off: its settings file " + QDir::toNativeSeparators(settingsFile_).toStdString() + " can't be read (" + why +
-                         "). The file was not changed. " + wayOut +
-                         " To start with new settings, rename the file: your call cap is then gone and the call count starts at 0."};
+    // MG-4833 (ruling 294): a file that is gone although it was used is no first start.
+    const std::filesystem::path file = toPath(settingsFile_);
+    guard::Look look = guard::look(file, std::size_t{16} << 20, [this] { return usedBefore(); });
+    out.missing = look.state == guard::State::Never;
+    if (out.missing) return std::nullopt;
+    seen_ = true;
+    auto stays = [&](const std::string& wayOut) {
+        return Error{"cli.settings.unreadable", "Claude Code stays off: " + guard::sentence(look, file, "its settings file") + ". " + wayOut +
+                                                    " To start with new settings, press Start with new settings in AI settings > Claude Code: your "
+                                                    "call cap is then gone and the call count starts at 0."};
     };
-    constexpr const char* kClosed = "Close other programs that may be using it and try again.";
-    if (!f.open(QIODevice::ReadOnly)) return unreadable("it can't be opened", kClosed);
-    const QByteArray text = f.readAll();
-    if (f.error() != QFileDevice::NoError) return unreadable("it can't be opened", kClosed);
-    auto j = Json::parse(text.toStdString());
+    auto unreadable = [&](const std::string& why, const char* wayOut = "Put back a copy of the file if you have one.") {
+        look.state = guard::State::Unreadable;
+        look.reason = why;
+        return stays(std::string("The file was not changed. ") + wayOut);
+    };
+    if (look.state == guard::State::Gone) return stays("Put it back if you have a copy.");
+    if (!look.usable() && look.reason == "it can't be opened")
+        return unreadable(look.reason, "Close other programs that may be using it and try again.");
+    if (!look.usable()) return unreadable(look.reason);
+    auto j = Json::parse(look.text);
     if (!j || !j.value().isObject()) return unreadable("it is damaged");
     const Json& o = j.value();
     const std::string schema = o["schema"].asString(), known = std::string(kRouteSchema) + "1";
@@ -223,6 +233,60 @@ std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
         for (const auto& l : o["settings_log"].asArray()) out.log << QString::fromStdString(l.asString());
     if (auto v = validateCliRouteSettings(s.settings); !v) return unreadable(v.error().message);
     return std::nullopt;
+}
+
+bool CliStudioRoute::usedBefore() const {
+    if (seen_) return true;
+    const QDir data(dataDir_);
+    for (const QString& f : {usageLogFile(), proofBudgetFile()})
+        if (QFileInfo(f).size() > 0) return true;
+    // The studio's own call records: <data folder>/projects/<song>/provider/claude-cli/calls.jsonl.
+    const QFileInfo projects(data.filePath(QStringLiteral("projects")));
+    if (!projects.exists()) return false;
+    std::error_code ec;
+    std::filesystem::directory_iterator it(toPath(projects.filePath()), ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+        std::error_code sizeError;
+        if (std::filesystem::file_size(it->path() / "provider" / "claude-cli" / "calls.jsonl", sizeError) > 0 && !sizeError) return true;
+        if (sizeError && sizeError != std::errc::no_such_file_or_directory && sizeError != std::errc::not_a_directory) return true;
+    }
+    return bool(ec);  // the folder cannot be listed: it is not known, so not "never"
+}
+
+Status CliStudioRoute::startNewSettings() {
+    Stored stored;
+    const auto e = readStored(stored);
+    if (!e) {
+        const bool wasProblem = problem_.has_value();
+        if (auto r = load(); !r) return r;
+        if (!wasProblem) return Unit{};
+        return Error{"cli.settings.read_again", "Claude Code's settings can be read again and are shown now. Nothing was changed."};
+    }
+    const std::filesystem::path file = toPath(settingsFile_);
+    const guard::Look look = guard::look(file, std::size_t{16} << 20, [] { return true; });
+    const bool there = look.state != guard::State::Gone;
+    if (auto r = guard::recordDecision(file, "start_new_settings", Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}}), now()); !r) return r;
+    std::string kept;
+    if (there) {
+        auto aside = guard::keepAside(file);
+        if (!aside) return aside.error();
+        kept = pathToUtf8(aside.value().filename());
+    }
+    {
+        const std::lock_guard lock(stateMutex_);
+        problem_.reset();
+        problemSaysOff_ = false;
+        shownIsOld_ = false;
+        state_ = CliRouteState{};
+        settingsLog_ = QStringList{QStringLiteral("%1 new settings started by the person; %2")
+                            .arg(QString::fromStdString(isoTime(now())),
+                                 there ? QStringLiteral("the old file is kept as %1").arg(QString::fromStdString(kept)) : QStringLiteral("the old file was missing"))};
+    }
+    if (auto s = write(state_, settingsLog_); !s) {
+        (void)load();  // no file now: the route stays off and says so
+        return s;
+    }
+    return Unit{};
 }
 
 Status CliStudioRoute::load() {
@@ -301,6 +365,7 @@ Status CliStudioRoute::write(const CliRouteState& state, const QStringList& sett
     if (!f.open(QIODevice::WriteOnly)) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
     f.write(QByteArray::fromStdString(o.dump(2) + "\n"));
     if (!f.commit()) return Error{"cli.settings.write", "the Claude Code route settings cannot be saved"};
+    seen_ = true;
     return Unit{};
 }
 
