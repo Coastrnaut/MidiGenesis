@@ -31,14 +31,17 @@ with that sign needs a successful reading before the next send.
    the real program refuses while it is set, as for the two existing variables).
 3. **Taking over**: `takeOverOldUsage()`, asked first by `storedUsageHold()` and `prepareUsageState()`, so by every look, reading and clearing. It reads the old record
    and its notes, hashes them, compares the hash with the taken-over mark, and only then locks, merges with `ai::stricterUsage` and writes: used mark, record, taken-over mark last. Without a v4 record it reads the oldest (v3)
-   one if that names this login. A refused limit goes into `SharedUsage::refused` and is asked by `ai::refusedLimit`.
+   one if that names this login.
+   **Refused limit**: `ai::noteRefusedLimit` sets `SharedUsage::refused` per window (from a refused reading, a reply, or an earlier version's record), `ai::mergeSharedReading`
+   ends it, `ai::refusedLimit` asks it.
 4. **Lost record**: `usedBefore()`; `storedUsageHold()` refuses with `kUsageStateMissingCode`; a new record made in that situation carries `read_anew`, cleared by a
    successful reading or a reply's own figures.
 5. **Every start**: `CliStudioRoute::recordStart()`, called last in `beforeStart` of `send()` and of the factory's route (`FactoryCliRouteFacts::usageStart`, set by
    the command line, the Run page and the Ask view): `storedUsageHold()`, the write lock, the hold in the record once more, the used mark, the record.
+   It comes last, so MG-4805's last look (`CliSendPreview::lastCheck`, Stop) stands before it when both are merged.
    `unreadableState()` makes every refusal about an unreadable file and writes the used mark. `usageHoldsFolder()` is the folder's one rule, tested with a planted root.
-6. **Send window**: a refusal with the new code reads the usage at that press.
-7. **Factory**: `usageHoldCode` knows the new code (pause). The stand-in is set when the reader is made, so a planted reply never goes to the person's record.
+6. **Send window**: a refusal with the new code, or by a refused limit with typed figures, reads the usage at that press.
+7. **Factory**: `usageHoldCode` knows the new code (pause). A refused limit from the hold ends the run or, with `--wait-for-reset`, is waited for; the wait asks the hold again after each reading. The stand-in is set when the reader is made, so a planted reply never goes to the person's record.
 8. **Help texts**: `storedHelpPath` uses `userClaudeFolder("claude-help")`.
 9. docs/cli/README.md: the folder, the takeover and the new code.
 

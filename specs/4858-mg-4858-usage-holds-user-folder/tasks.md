@@ -46,7 +46,11 @@ A box is ticked from a build or test log only.
 - [ ] T021 [US1] `usageHoldsFolder()` with a planted data root: `theHoldsFolderIsTheUsersData` in tests/qt/test_claude_cli_usage_reader.cpp [temp-folder]
 - [ ] T022 [US3] Texts of an unreadable and of a lost record in src/qt/cli_studio_route.cpp, their words checked in tests/qt/test_claude_cli_usage_reader.cpp [old-words]
 
-- [ ] T023 [US2] Ruling 320: `SharedUsage::refused` and `refusedLimit()` in src/ai/cli_usage_reader.cpp, asked in src/qt/cli_studio_route.cpp, known to src/ai/factory/factory_run.cpp; rule test in tests/ai/cli_usage_reader_check.cpp, `aRefusedLimitHoldsUntilItsReset` in tests/qt/test_claude_cli_usage_reader.cpp [newer-figures-win]
+- [ ] T023 [US2] Ruling 332, the rule: `SharedUsage::refused`, `noteRefusedLimit()`, `refusedLimit()`, `mergeSharedReading()` and `stricterUsage()` in src/ai/cli_usage_reader.cpp; tested in tests/ai/cli_usage_reader_check.cpp [one-reset-time, unknown-time-ignored, old-reading-ends-it, merge-drops-refused, one-window-length, stored-end-moves]
+- [ ] T025 [US2] Ruling 332, the studio: src/qt/cli_studio_route.cpp; `aRefusedLimitHoldsUntilItsReset` [newer-figures-win, takeover-time-not-kept], `bothLimitsKeepTheirOwnReset` [five-hour-time-for-both] and `aRefusedLimitWithoutAResetNeedsAReading` in tests/qt/test_claude_cli_usage_reader.cpp
+- [ ] T026 [US2] Ruling 332, the batch: src/ai/factory/factory_run.cpp; tests/cli/factory/test_factory_reset_wait.cpp and tests/cli/factory/test_factory_hold_before_start.cpp [limit-marks-a-song]
+- [ ] T027 [US2] Ruling 332, the send window: src/gui/cli_send_preview.cpp; `aRefusedLimitIsReadAtThePress` in tests/gui/test_cli_send_preview.cpp [limit-press-refused]
+- [ ] T028 [US3] The record comes after every other last look: `aSendStoppedByTheLastLookLeavesNoTrace` in tests/qt/test_claude_cli_usage_reader.cpp, with MG-4805's look once both are merged [recorded-too-early]
 - [ ] T024 [US3] `withoutTheUsedMarkNothingStarts` in tests/qt/test_claude_cli_usage_reader.cpp [mark-failure-ignored]; an old hold during the check of the program in tests/cli/factory/test_factory_hold_before_start.cpp
 
 ## Phase 6: Polish

@@ -939,7 +939,10 @@ extra-usage hold, so look at the usage page at Claude before removing it; the us
 and the factory. Earlier versions kept them in the temporary folder: a record there is taken over at the first look, of each
 value the stricter one counts, and the old file is left as it is. When a login's file is missing although earlier calls were
 made, nothing is sent until a usage reading succeeds (`cli.usage.state_missing`, exit 4); typed figures do not replace that
-reading, `--auto-usage` or the studio's send window makes it. A build before MG-4108 uses
+reading, `--auto-usage` or the studio's send window makes it. When Claude Code refused a send for the weekly or the five-hour
+limit, that limit holds until its own reset time (`cli.usage.weekly_stop`, exit 5; `cli.usage.five_hour_pause`, exit 4), or
+until a later usage reading by the program shows it below 100%; if the reset time is not known, only such a reading ends it.
+Typed figures never do. No song is marked, and `--wait-for-reset` waits for it. A build before MG-4108 uses
 `midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
 stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
 login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another
@@ -1028,6 +1031,8 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
 (`cli.usage.five_hour_pause`). With it the run stays alive and `paused`, with code `cli.usage.weekly_full` or
 `cli.usage.five_hour_pause`:
 
+- It waits in the same way for a limit that Claude Code refused earlier and that the login's usage file still holds
+  (MG-4858; `cli.usage.weekly_stop` or `cli.usage.five_hour_pause`), also when the figures no longer show it.
 - It reads Claude Code's usage report (`-p /usage`, no model call) every 10 minutes; `--reset-poll-minutes` takes 5 to
   120. Each reading is a `reset_poll` line in `events.log` and a line in `usage-log.jsonl`. A reading is never a cell, an
   attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
