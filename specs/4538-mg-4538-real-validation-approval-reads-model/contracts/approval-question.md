@@ -17,7 +17,8 @@ Order in every command: usage errors (exit 2), then consent.denied (exit 3), the
 recorded, 3 when the work folder has no campaign or the request cannot be given up.
 
 `provider_smoke`: record command `provider-smoke`, cap at least 0.50 USD (`auth.cap_too_low`), exit 3 before the key file is read. A used
-record is refused with `auth.already_used` (file `<record>.used` beside it).
+record is refused with `auth.already_used` (file `<authorization_id>.used` in the used-approvals folder), a missing folder
+with `auth.used_folder`.
 
 `--mock yes --backend cli` with a program that lacks the stand-in mark: `real.cli_program`, exit 2, nothing started.
 

@@ -209,7 +209,7 @@ mg::ai::SessionAudit newAudit(const QString& id) {
     return a;
 }
 
-void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSection& sec, QStringList& secrets) {
+void runClaudeSection(const SmokeConfig& cfg, const QString& usedMarker, const QString& runDir, ProviderSection& sec, QStringList& secrets) {
     sec.provider = "claude";
     sec.run = true;
     sec.endpoint = cfg.claudeBase;
@@ -247,7 +247,7 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSec
     }
     // MG-4538: the tool books no spend, so an approval is good for one start. The marker is made before the first request, and
     // without it nothing is sent.
-    QFile used(usedMarkerOf(cfg.authorizationFile));
+    QFile used(usedMarker);
     if (!used.open(QIODevice::WriteOnly | QIODevice::NewOnly) || used.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8() + '\n') < 0 ||
         !used.flush()) {
         sec.status = "blocked";
@@ -743,12 +743,14 @@ Status writeEvidence(const SmokeEvidence& e, const QString& dir, const QStringLi
 namespace {
 // MG-4538: the check real_validation makes (src/ai/authorization.cpp), for the provider and model this run uses. The local model
 // is covered by the paid record of a run that asks both, as in real_validation production.
-Status checkApproval(const SmokeConfig& cfg) {
-    if (!cfg.runClaude && !cfg.runLocal) return mg::okStatus();
+// Gives the file that marks a paid record as used; empty when Claude is not asked.
+Result<QString> checkApproval(const SmokeConfig& cfg) {
+    using R = Result<QString>;
+    if (!cfg.runClaude && !cfg.runLocal) return QString();
     if (cfg.authorizationFile.isEmpty())
-        return Status::fail("auth.missing", "this run needs --authorization FILE (mg.auth/1); nothing was sent");
+        return R::fail("auth.missing", "this run needs --authorization FILE (mg.auth/1); nothing was sent");
     QFile f(cfg.authorizationFile);
-    if (!f.open(QIODevice::ReadOnly)) return Status::fail("auth.malformed", "the approval record could not be read; nothing was sent");
+    if (!f.open(QIODevice::ReadOnly)) return R::fail("auth.malformed", "the approval record could not be read; nothing was sent");
     const QByteArray bytes = f.read(static_cast<qint64>(mg::ai::kAuthMaxBytes) + 1);
     const auto rec = mg::ai::parseAuthorization(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
     if (!rec) return rec.error();
@@ -760,18 +762,23 @@ Status checkApproval(const SmokeConfig& cfg) {
     q.command = kSmokeCommand;
     const double shareCap = q.share == "research" ? mgrv::kShareResearchUsd : q.share == "engineering" ? mgrv::kShareEngineeringUsd : 0.0;
     const auto v = mg::ai::checkAuthorization(rec.value(), q, QDateTime::currentMSecsSinceEpoch(), static_cast<std::int64_t>(shareCap * 1e6));
-    if (!v.ok) return Status::fail(v.code, (v.field.empty() ? "" : v.field + ": ") + v.message + "; nothing was sent");
+    if (!v.ok) return R::fail(v.code, (v.field.empty() ? "" : v.field + ": ") + v.message + "; nothing was sent");
     if (cfg.runClaude && rec.value().capMicros < kSmokeMinCapMicros)
-        return Status::fail("auth.cap_too_low", "cap_usd: this run can cost up to 0.50 USD; nothing was sent");
-    if (cfg.runClaude && QFileInfo::exists(usedMarkerOf(cfg.authorizationFile)))
-        return Status::fail("auth.already_used", "this approval record was used for an earlier start; nothing was sent");
-    return mg::okStatus();
+        return R::fail("auth.cap_too_low", "cap_usd: this run can cost up to 0.50 USD; nothing was sent");
+    if (!cfg.runClaude) return QString();
+    if (cfg.usedDir.isEmpty() || !QDir().mkpath(cfg.usedDir))
+        return R::fail("auth.used_folder", "the folder that remembers used approvals is not available; nothing was sent");
+    const QString marker = QDir(cfg.usedDir).filePath(QString::fromStdString(rec.value().authorizationId) + ".used");
+    if (QFileInfo::exists(marker))
+        return R::fail("auth.already_used", "this approval was used for an earlier start; nothing was sent");
+    return marker;
 }
 }  // namespace
 
 Result<SmokeOutput> runSmoke(const SmokeConfig& cfg, const QString& outRoot) {
     using R = Result<SmokeOutput>;
-    if (auto st = checkApproval(cfg); !st) return st.error();
+    const auto approved = checkApproval(cfg);
+    if (!approved.ok()) return approved.error();
     // Refusals before any directory or request.
     if (cfg.runClaude) {
         if (auto u = validateClaudeBase(cfg.claudeBase, cfg.allowLoopbackClaudeForTests); !u) return u.error();
@@ -819,7 +826,7 @@ Result<SmokeOutput> runSmoke(const SmokeConfig& cfg, const QString& outRoot) {
             e.baseline.error = q(plan.error().code + ": " + plan.error().message);
         }
     }
-    if (cfg.runClaude) runClaudeSection(cfg, out.runDir, e.claude, secrets);
+    if (cfg.runClaude) runClaudeSection(cfg, approved.value(), out.runDir, e.claude, secrets);
     if (auto st = writeEvidence(e, out.runDir, secrets); !st) return st.error();
     if (cfg.runLocal) runLocalSection(cfg, out.runDir, e.local, secrets);
 

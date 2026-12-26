@@ -117,7 +117,6 @@ QString writeApproval(const QString& path, const std::function<void(QJsonObject&
                   {"commands", QJsonArray{mgsmoke::kSmokeCommand}}, {"not_before_utc", utc(-1)}, {"not_after_utc", utc(1)},
                   {"approved_by", "owner"}, {"approval_quote", "FAKE quote for a test"}, {"approved_utc", utc(-2)}};
     if (edit) edit(o);
-    QFile::remove(mgsmoke::usedMarkerOf(path));  // a new record
     QFile f(path);
     if (f.open(QIODevice::WriteOnly)) f.write(QJsonDocument(o).toJson());
     return path;
@@ -128,6 +127,7 @@ mgsmoke::SmokeConfig configFor(const MockHttpServer& claude, const MockHttpServe
     c.keyFilePath = keyFile;
     c.authorizationFile = writeApproval(QFileInfo(keyFile).dir().filePath("approval.json"));
     c.share = "engineering";
+    c.usedDir = QFileInfo(keyFile).dir().filePath("used-approvals");  // never the person's own folder
     c.claudeBase = QString("http://127.0.0.1:%1").arg(claude.port());
     c.allowLoopbackClaudeForTests = true;
     c.claudeTimeoutSeconds = 30;
@@ -248,6 +248,17 @@ void TestProviderSmoke::anApprovalIsGoodForOneStart() {
     QVERIFY2(again.error().code == "auth.already_used", again.error().code.c_str());
     QCOMPARE(claude.requests.size(), 1);
     QCOMPARE(topLevelDirs(root.path()), dirs);
+    // A copy under another name is the same approval.
+    auto copied = cfg;
+    copied.authorizationFile = keys.filePath("copy-of-the-approval.json");
+    QVERIFY(QFile::copy(cfg.authorizationFile, copied.authorizationFile));
+    const auto copy = mgsmoke::runSmoke(copied, root.path());
+    QVERIFY(!copy.ok() && copy.error().code == "auth.already_used");
+    // Without a folder that remembers, nothing is sent.
+    copied.usedDir.clear();
+    const auto noFolder = mgsmoke::runSmoke(copied, root.path());
+    QVERIFY(!noFolder.ok() && noFolder.error().code == "auth.used_folder");
+    QCOMPARE(claude.requests.size(), 1);
 }
 
 void TestProviderSmoke::endpointGateRefusesBeforeAnyRequest() {

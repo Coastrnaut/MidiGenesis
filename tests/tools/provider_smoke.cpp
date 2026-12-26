@@ -12,6 +12,8 @@
 // Exit codes: 0 completed, 2 usage, 3 no fitting approval or a section blocked (see the evidence), 4 tool error.
 #include "mg_test_main.h"
 #include <QCoreApplication>
+#include <QDir>
+#include <QStandardPaths>
 #include <QStringList>
 #include <cstdio>
 
@@ -38,6 +40,7 @@ MG_TEST_MAIN_ARGS(provider_smoke, int argc, char** argv) {
             return 2;
         }
     }
+    cfg.usedDir = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)).filePath("MidiGenesis/MidiGenesis Studio/used-approvals");
     if (outRoot.isEmpty() || (cfg.runClaude && cfg.keyFilePath.isEmpty())) {
         std::fprintf(stderr, "provider_smoke: --out-root and (unless --skip-claude) --key-file are required\n");
         return 2;

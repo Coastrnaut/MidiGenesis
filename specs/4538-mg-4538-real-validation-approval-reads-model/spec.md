@@ -151,7 +151,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   before any start.
 - **FR-014**: `provider_smoke` MUST check an approval record for command provider-smoke, exactly the model it uses, the given share and a cap of
   at least 0.50 USD before it reads the key file or sends anything.
-- **FR-015**: `provider_smoke` MUST mark a paid record as used before its first request and refuse it at the next start (auth.already_used).
+- **FR-015**: `provider_smoke` MUST mark a paid approval as used, by its id, before its first request and refuse it at the next
+  start, also as a copy under another file name (auth.already_used).
 - **FR-016**: Every command that can send MUST be in one test that proves 0 requests and 0 connections without an approval and in its dry
   run; `fullsong` in each variant that sends.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
@@ -183,6 +184,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - docs/lab/engineering/runs/o-wrap.sh is unchanged: o-run.sh and the records of lane O name its hash. The warning is in
   docs/lab/engineering/runs/cli-backend-runbook.md.
 - `mg_real_run` calls the same entry point as `real_validation`, so the one check covers both.
-- A copy of a `provider_smoke` record under another file name is not recognised as used; the marker stands beside the file.
+- `provider_smoke` remembers used approvals by their id in one folder of the Windows user. Another user, another computer or a deleted
+  folder does not know them.
 - `provider_smoke` books nothing in the spend ledger; 0.50 USD is above the cost of its two requests at the present price.
 - Messages, codes and the record's format stay as MG-1078 defined them.
