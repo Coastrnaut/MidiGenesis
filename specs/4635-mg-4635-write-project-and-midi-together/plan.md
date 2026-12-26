@@ -54,8 +54,8 @@ tests/cli/write_order.cmake (`cli.write_order_mg4635`), for each command with ex
   project beside old plan, project backup present; stop 2 → song.mgl.bak holds the old plan. export → routing file still old
   until the last rename.
 - second path unwritable (a folder in its place): refused naming it; no new file.
-- song create with D/song.mgl present, no --overwrite, provider set to the offline mock: refused before the request (the
-  mock's request log stays empty).
+- song create with D/song.mgl present, no --overwrite, a provider set: refused before the request (the run's log shows no
+  request line and no spend is booked; nothing is sent).
 - success: bytes and stdout equal to a recorded run of the base (AC-3).
 Plants (C:/GIT/MidiGenesis-tmp/spec-handover/mg-4635-plant-0N-*.patch): 01 today's order (MIDI first); 02 the first file
 renamed before the second is written; 03 only the first target checked; 04 the plan without a backup; 05 song create's check

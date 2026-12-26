@@ -15,4 +15,4 @@
   pattern. Alternative: the in-process `ReplaceFault` hook (kept for put-back tests; it fails a rename, it does not stop).
 
 ## R4 Song create and the paid request
-- Decision: all output checks before the first request; the offline mock's request log shows no request was made.
+- Decision: all output checks before the first request; the run's log shows no request line and no spend is booked.
