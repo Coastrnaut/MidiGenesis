@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <atomic>
 #include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -138,6 +139,45 @@ std::vector<std::size_t> stagedRows(const ComposerSessionPanel& p) {
     for (std::size_t i = 0; i < ps.size(); ++i)
         if (ps[i].status == orch::ProposalStatus::Staged) rows.push_back(i);
     return rows;
+}
+// MG-4554: a stored session with one task, on which the tool loops of every role are recorded (as the AI song flow does).
+struct StoredTask {
+    ws::SessionId session;
+    ws::TaskId task;
+};
+std::optional<StoredTask> storedTask(ws::WorkspaceService& svc) {
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return std::nullopt;
+    ws::IdGenerator& g = ws::processIdGenerator();
+    auto tx = svc.store().write();
+    if (!tx.ok()) return std::nullopt;
+    const ws::UtcTime t = ws::utcNow();
+    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+                                 ws::SessionStatus::Active, t, t};
+    ws::TaskRecord tr;
+    tr.id = g.next<ws::IdKind::Task>().value();
+    tr.session = s.id;
+    tr.role = "composer";
+    tr.baseRevision = head->revision.id;
+    tr.providerProfile = "pp_00112233aabbccdd";
+    tr.createdAt = tr.updatedAt = t;
+    if (!tx.value()->insertSession(s).ok() || !tx.value()->insertTask(tr).ok() || !tx.value()->commit().ok()) return std::nullopt;
+    return StoredTask{s.id, tr.id};
+}
+// The stored sends of the task's tool loops: all of them, and those whose request went without tools after a tool round.
+std::pair<int, int> storedSends(ws::WorkspaceService& svc, const ws::TaskId& task) {
+    std::pair<int, int> n{0, 0};
+    auto rd = svc.store().read();
+    if (!rd.ok()) return n;
+    auto events = rd.value()->eventsFor(task.str());
+    if (!events.ok()) return n;
+    for (const auto& e : events.value()) {
+        if (e.kind != "toolloop.turn_dispatched") continue;
+        ++n.first;
+        const auto p = Json::parse(e.payload);
+        if (p.ok() && p.value()["turn"].asInt() == 2 && p.value()["without_tools"].asBool(false)) ++n.second;
+    }
+    return n;
 }
 // The song of kPlan, changed by hand in bar 1 of LEAD, so that the plan alone does not make it again.
 Composition planSong() {
@@ -1329,6 +1369,47 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QVERIFY(inRecord);
     QVERIFY(p.logView()->toPlainText().contains("tools withheld"));
     QCOMPARE(p.coordinator()->usage().providerCalls, mock->requests->load());
+
+    // KILL: the same in a song folder; the studio closes after the answer and the song is opened again. The stored sends still say
+    // that the request went without tools, and nothing is sent, prepared or offered again.
+    QTemporaryDir folder;
+    auto kept = std::make_shared<ToolRoundRemote>();
+    std::optional<StoredTask> task;
+    std::pair<int, int> stored;
+    {
+        StudioDocument song;
+        QVERIFY(song.attachWorkspace(folder.path(), "Little budget").ok());
+        task = storedTask(*song.workspaceService());
+        QVERIFY(task.has_value());
+        ComposerSessionPanel q(&song);
+        q.service()->setDurableLoopTaskResolver([id = task->task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
+        q.service()->setDurableLoopSession(task->session);
+        q.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+        q.setProviderSupplier([kept] { return ComposerSessionPanel::ProviderAccess{kept, consentRequest(), {}}; });
+        q.setConsent(&store, [](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        q.providerCheck()->setChecked(true);
+        q.toolsCheck()->setChecked(true);
+        q.callsBox()->setValue(8);
+        QVERIFY(q.startFromPlan());
+        WAIT_IDLE(q);
+        stored = storedSends(*song.workspaceService(), task->task);
+        QVERIFY2(stored.first >= 2 && stored.second == 1, qPrintable(QString("%1 stored sends, %2 without tools").arg(stored.first).arg(stored.second)));
+    }
+    const int sentBefore = kept->requests->load();
+    StudioDocument again;
+    QVERIFY(again.attachWorkspace(folder.path()).ok());
+    ComposerSessionPanel r(&again);
+    int prepared = 0;
+    r.setProviderSupplier([&] {
+        ++prepared;
+        return ComposerSessionPanel::ProviderAccess{kept, consentRequest(), {}};
+    });
+    QVERIFY(r.service()->restoreFromWorkspace());
+    WAIT_IDLE(r);
+    QCOMPARE(kept->requests->load(), sentBefore);
+    QCOMPARE(prepared, 0);
+    QVERIFY(!r.service()->resumeInfo().available);  // the run has ended: there is nothing to send again
+    QCOMPARE(storedSends(*again.workspaceService(), task->task), stored);
 }
 
 // MG-4558 (backlog.mg_4558.ac02): the song folder holds a stored session draft per provider role: the first made by the mock
