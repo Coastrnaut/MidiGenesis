@@ -340,6 +340,7 @@ private:
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
     bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
+    std::vector<ws::SessionOfflineRole> runOffline_;  // MG-4735: offlineRoles() while the run goes on
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list

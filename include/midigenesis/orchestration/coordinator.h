@@ -162,6 +162,7 @@ struct SessionProposal {
     ProposalStatus status = ProposalStatus::NotStaged;
     ProposalAuthor author;  // MG-834
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: of the staged notes, set with pendingId; beside `summary`, not in it
+    std::string limitText;  // MG-4735: an offline engine made it because this limit stopped the role's request ("" = no)
 };
 // Deterministic merge (FR-004): stable order by (stage, order); invalid -> Invalid; overlapping an earlier Kept
 // footprint -> Conflict ("conflicts with <id> on <cells>; first wins"); else Kept. Proposals already decided

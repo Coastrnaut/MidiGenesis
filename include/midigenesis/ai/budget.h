@@ -114,6 +114,11 @@ struct BudgetLimits {
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
 // MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
+// MG-4735: OverCapRequest::reason when a cost limit cannot be checked.
+inline constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
+inline constexpr const char* kOpenBatchCostUnknown = "cost unknown: an open batch has no price";
+inline constexpr const char* kEarlierCostUnknown = "cost unknown: earlier attempts in this session have no price";
+inline constexpr const char* kBatchStillOpen = "a batch that is still open";
 inline constexpr const char* kParametersUnreadable = "the limits in AI settings (Provider parameters)";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
@@ -313,11 +318,13 @@ public:
     std::optional<OverCapRequest> holdBatch(const BudgetLimits& limits, const BudgetTotals& worst);
     void setBatches(const BudgetTotals& used, const BudgetTotals& open);  // in place of everything held or set for batches before
     BudgetLedger booked() const;  // without batches
+    std::string including() const;  // what is held of other work, for limitReachedText(); "" = nothing
     BudgetTotals totalsWithoutBatches() const;
 
 private:
     friend class BudgetedProvider;
     BudgetTotals totalsLocked() const;
+    std::string includingLocked() const;
     mutable std::mutex m_;
     BudgetLedger booked_;
     BudgetTotals reserved_;

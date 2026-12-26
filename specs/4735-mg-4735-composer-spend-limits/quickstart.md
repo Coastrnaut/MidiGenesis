@@ -15,7 +15,7 @@ cmake -DPOOL=test -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_to
 | both at the same time | N requests in all; the sentence says that a request is still on its way |
 | any other page after N requests, or while one is on its way | nothing is sent; the page shows the sentence |
 | a run that a limit stops | before the approval: how many roles were done offline, which and why |
-| the same after closing and opening, and after Cancel | the same text, and the changes are marked in their rows |
+| the same after closing and opening, after Cancel, and after a kill during the run | the same text, and the changes are marked in their rows |
 | a batch with exactly enough room; one unit too little | sent; not sent |
 | a new window | a new count (a batch still open counts there too) |
 

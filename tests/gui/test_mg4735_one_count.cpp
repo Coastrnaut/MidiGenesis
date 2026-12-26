@@ -3,6 +3,7 @@
 // own connection, the Composer session's buttons and its log. Invented keys and a MOCK adapter behind the window's real
 // provider chain; nothing reaches a provider. Protocol evidence only, never a real model run.
 #include "mg_test_main.h"
+#include <QDirIterator>
 #include <QDockWidget>
 #include <QLabel>
 #include <QPushButton>
@@ -23,6 +24,7 @@
 #include "midigenesis/shell/notifications.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "notification_area.h"
 #include "provider_parameters_panel.h"
 #include "studio_shell.h"
@@ -251,6 +253,7 @@ private slots:
     void offlineRolesTold();
     void offlineRolesAfterRestart();
     void offlineRolesAfterCancel();
+    void offlineRolesAfterKill();
     void modelsPanelLimitTold();
     void parametersPageUnreadable();
     void goingRunKeepsLimits();
@@ -750,6 +753,58 @@ void TestMg4735OneCount::offlineRolesAfterCancel() {
     QCOMPARE(s.requests.count(), 1);
 }
 
+// The program ends while the run is going: the song's files are taken as they are then, the state that a killed program leaves.
+// The changes that were stored until then are marked, and approving one names no model as its maker.
+void TestMg4735OneCount::offlineRolesAfterKill() {
+    StudioWindow s;
+    open(s);
+    if (QTest::currentTestFailed()) return;
+    setLimit(s, Limit::StudioRequests, 1);
+    StudioWindow after;
+    const QString from = s.d.filePath("song.mgworkspace"), to = after.d.filePath("song.mgworkspace");
+    bool taken = false;
+    QTimer watch;
+    connect(&watch, &QTimer::timeout, &watch, [&] {
+        if (taken || !service(s)->isRunning()) return;
+        const auto draft = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));
+        if (!draft) return;
+        const auto rec = ws::parseSessionRecord(draft->toStdString());
+        if (!rec.ok() || rec.value().status != "running" ||
+            std::none_of(rec.value().proposals.begin(), rec.value().proposals.end(), [](const auto& p) { return p.offlineByLimit; }))
+            return;
+        QDirIterator files(from, QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            const QString file = files.next(), target = to + file.mid(from.size());
+            QDir().mkpath(QFileInfo(target).path());
+            QFile::copy(file, target);
+        }
+        taken = true;
+    });
+    watch.start(0);
+    s.runSession(6);
+    if (QTest::currentTestFailed()) return;
+    watch.stop();
+    QVERIFY2(taken, "no offline change was stored with its mark while the run was going");
+    const int sent = s.requests.count();
+    s.w.reset();
+
+    open(after);
+    if (QTest::currentTestFailed()) return;
+    const QString said = after.w->composerSession()->statusText();
+    QVERIFY2(said.contains("were done offline") && said.contains("your request limit of 1") && said.contains("nothing was sent"), qPrintable(said));
+    QVERIFY(markedRows(after) > 0);
+    QCOMPARE(after.requests.count() + sent, 1);
+    QStringList announced;
+    connect(service(after), &ComposerSessionService::aiChangeDecided, after.w.get(), [&](bool, const QString& text) { announced << text; });
+    const auto rows = service(after)->proposalRows();
+    int row = -1;
+    for (int i = 0; i < int(rows.size()) && row < 0; ++i)
+        if (rows[std::size_t(i)].approvable && rows[std::size_t(i)].summary.contains("made offline")) row = i;
+    QVERIFY(row >= 0);
+    QVERIFY2(service(after)->approveRow(row), qPrintable(after.w->composerSession()->statusText()));
+    QVERIFY2(announced.size() == 1 && announced[0].contains("offline engines") && !announced[0].contains("Claude"), qPrintable(announced.join(" / ")));
+}
+
 // The Models panel's own request limit holds for each connection. A role that it stops is announced in the same way.
 void TestMg4735OneCount::modelsPanelLimitTold() {
     StudioWindow s;
@@ -846,6 +901,7 @@ void TestMg4735OneCount::batchExactRoom() {
             accept(batch == 1 ? "msgbatch_W1" : "msgbatch_W2");
             room(batch, false);
             const QString refused = studio->offerBatch() + " " + studio->sendBatch();
+            QVERIFY2(refused.contains("with a batch that is still open") == (batch == 2), qPrintable(refused));
             QVERIFY2(s.server.connections == batch - 1 && refused.contains(kind == Limit::StudioCost ? "your cost limit of" : "your request limit of"), qPrintable(refused));
             room(batch, true);
             const QString shown = studio->offerBatch();
@@ -870,6 +926,7 @@ void TestMg4735OneCount::pagesSayWhatCounts() {
     QVERIFY(says(page.findChild<QLabel*>("paramsLimitScope")->text()));
     s.w->providerStudio()->refresh();
     QVERIFY2(s.w->providerStudio()->costText().contains("on all pages: 2 requests sent, 280000 tokens"), qPrintable(s.w->providerStudio()->costText()));
+    QVERIFY2(s.w->providerStudio()->costText().contains("Limits: 5 requests"), qPrintable(s.w->providerStudio()->costText()));  // the parameters page's
 }
 
 MG_QTEST_MAIN(test_mg4735_one_count, TestMg4735OneCount)

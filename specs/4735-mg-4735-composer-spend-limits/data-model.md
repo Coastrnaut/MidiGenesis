@@ -33,6 +33,11 @@ Rules: never negative; a lock is not held while a request is on its way or a per
 
 `limitText`: the sentence of the limit that stopped the role's request; empty otherwise.
 
+## A change of a session
+
+`limitText`: the same sentence, on each change that an offline engine made for a role that a limit stopped; empty otherwise. It is there as soon as the change is stored, also
+while the run is going.
+
 ## The stored composer session (additions)
 
 | Field | Meaning | When absent |

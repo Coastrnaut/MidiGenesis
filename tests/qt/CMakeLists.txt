@@ -2026,6 +2026,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "other_pages_refused;otherPagesRefused" "other_pages_same_time;otherPagesSameTime" "batch_counts;batchCounts" "lost_limit_refuses;lostLimitRefuses"
                 "failure_not_repeated;failureNotRepeated" "offline_roles_told;offlineRolesTold"
                 "offline_roles_after_restart;offlineRolesAfterRestart" "offline_roles_after_cancel;offlineRolesAfterCancel"
+                "offline_roles_after_kill;offlineRolesAfterKill"
                 "models_panel_limit_told;modelsPanelLimitTold" "parameters_page_unreadable;parametersPageUnreadable"
                 "going_run_keeps_limits;goingRunKeepsLimits" "batch_exact_room;batchExactRoom" "pages_say_what_counts;pagesSayWhatCounts")
         list(GET _oc 0 _oc_name)
