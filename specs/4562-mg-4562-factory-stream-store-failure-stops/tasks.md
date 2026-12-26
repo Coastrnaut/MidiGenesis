@@ -35,3 +35,16 @@ T001-T002, then the red tests T003-T004 (and T003a) before T005 and T005b; T006 
 ## Implementation strategy
 
 MVP: US1. Lands with part F (MG-4573, MG-4574, MG-4462) on one gate.
+
+## Phase 5: Convergence
+
+The code and the tests are written (fdbc28a4eb, a99e09ae8e, fc94127a2c, 3d869669f9, 446a2734cb); no build or run of them has a log yet. The plants are
+in C:/GIT/MidiGenesis-tmp/closeout-usage/plants/.
+
+- [ ] T010 Build and run core.factory_run, core.factory_model_alias, core.factory_reset_wait, cli.factory_hold_before_start and cli.factory_unsaved_two_jobs with a saved log per FR-008, FR-009, SC-004 (partial)
+- [ ] T011 Show that 4562-today, 4562-no-stop-file, 4562-no-consent-look and 4562-model-after-lock turn the usage-reading cases of core.factory_run or core.factory_model_alias red, one saved log per plant per FR-008 (partial)
+- [ ] T012 Show that 4562-no-look-after-wait and 4562-today turn the cases of core.factory_reset_wait red, one saved log per plant per FR-008 (partial)
+- [ ] T013 Show that 4562-no-last-look, 4562-no-pause-before-start and 4562-route-no-look turn the cases of the check of the program red (core.factory_run, core.factory_model_alias, cli.factory_hold_before_start), one saved log per plant per FR-008, FR-009 (partial)
+- [ ] T014 Show that 4562-weekly-waits turns the unsaved-and-weekly case of core.factory_run red, with a saved log per FR-005 (partial)
+- [ ] T015 Check in cli.factory_unsaved_two_jobs that cell 1 is shown as uncertain (exit 3) after the kill and the second start, with a saved log per US1 KILL (partial)
+- [ ] T016 Name the second look and its places (gate, last look of the runner and of the route) in plan.md, "Design", and correct converge.md's note that the test removes the folder per plan: Design (partial)
