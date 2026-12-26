@@ -39,6 +39,7 @@
 
 #include "consentdialog.h"
 #include "private_line.h"
+#include "window_thread.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
