@@ -1,0 +1,86 @@
+# Tasks: A factory call whose job object cannot be made is refused before anything is sent
+
+**Input**: Design documents from `specs/4698-mg-4698-job-object-failure-refuses/` (plan.md, spec.md, research.md,
+data-model.md, contracts/job-object-refusal.md, quickstart.md)
+
+**Tests**: Requested (spec FR-007, SC-001..SC-005): tests first, then the code. The fake program only, never Claude Code.
+
+**Build rule (lead, 2026-12-25)**: no build until the lead names a slot. Every task marked **(slot)** waits for it;
+code and test text can be written before.
+
+**Ticks**: a task is ticked only from its own evidence (a log named in the tick); the checklists stay for a second reader.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the test program `factory_job_object` in tests/cli/CMakeLists.txt beside MG-4574's `factory_plan_argv` (mg_qt_tests, links Qt6::Core and mg_core, MG_WS_EXE and the fake's target as for factory_plan_argv, `add_dependencies(... midigenesis_ws)`), with tests `cli.factory_job_object_refused`, `cli.factory_job_object_ended_itself` and `cli.factory_job_object_unchanged`, each `PASS_REGULAR_EXPRESSION "factory_job_object: OK <mode>"`, TIMEOUT 600, registered only `if(WIN32)` (research R8)
+
+## Phase 2: Foundational (seams, before any story)
+
+- [ ] T002 [P] Add `FAKE_CLAUDE_MODE=exit_now:N` (0..255) to tests/tools/fake_claude_cli.cpp: after the `FAKE_CLAUDE_COUNT` line and before standard input is read, exit with N and write no record; document it in the header comment and in specs/1205-mg-1205-cli-fake-and-flags/contracts/fake-claude.md only through an amendment file of that folder if the folder is gated (research R7)
+- [ ] T003 Add `int testJobFail = 0;` to `ClaudeCliConfig` in include/midigenesis/qt/claude_cli.h with the comment "MG-4698 test seam (the factory sets it only for its fake program): 0 none, 1 the job step reports failure while the program runs, 2 the runner first waits up to 5 s for the program to end by itself, then the job step reports failure" (data-model.md, seam table)
+- [ ] T004 Add `int testJobFailCell = 0; int testJobFailMode = 0;` to `FactoryCliRouteFacts` in include/midigenesis/qt/factory_cli_route.h, and in src/qt/factory_cli_route.cpp set `cfg.run.testJobFail = f_.testJobFailMode` only when `f_.program.fake` and the attempt folder's cell folder name equals the three-digit cell number `testJobFailCell` (research R6)
+- [ ] T005 In src/cli_ws/factory_host.cpp, inside the `--fake-claude` branch beside `--fake-extra-arg`, read `--fake-job-fail N` (mode 1) and `--fake-job-fail-after-exit N` (mode 2), N a whole number from 1; anything else is `cli.usage` "--fake-job-fail is a song number" (contract, test seams)
+
+## Phase 3: User Story 1 - refused, nothing sent, the run pauses (Priority: P1) MVP
+
+**Goal**: A failed job step ends the program before the request, refuses with `cli.job_object` (not started), and the
+factory pauses with the other songs untouched.
+
+**Independent test**: `cli.factory_job_object_refused`.
+
+### Tests for User Story 1 (write first; red before T008-T009)
+
+- [ ] T006 [US1] Write mode `refused` in tests/cli/factory/test_factory_job_object.cpp (modelled on tests/cli/factory/test_factory_plan_argv.cpp: `midigenesis_ws factory plan|consent|run` with `--fake-claude` only, a temporary run folder, the fake's `FAKE_CLAUDE_COUNT` and `FAKE_CLAUDE_RECORD` per call): 10 cells, `--fake-job-fail 3`. Check: cells 1-2 replied; cell 3's attempt record has outcome `refused`, category `job_object`, action `pause`, reached model false, failure code `cli.job_object`, a message and next step containing "nothing was sent", the next step naming the rerun command; the fake's count file has exactly 3 lines and cell 3 left no fake record (nothing written to it); cells 4-10 have no attempt folder; the run's state is paused. Then `factory run` again without the seam: the count file unchanged (0 sends) and cell 3 unchanged; then `factory rerun` of cell 3 without the seam: exactly 1 more count line and cell 3 replied (SC-001, SC-003). Prints `factory_job_object: OK refused` only when every check holds.
+
+### Implementation for User Story 1
+
+- [ ] T007 [US1] In src/qt/claude_cli.cpp job block (after `p.start()`, before the first `p.write`): compute `joined` as today; apply the seam (`testJobFail == 1`: treat as not joined and close the handle; `testJobFail == 2`: first `p.waitForFinished(5000)`, then treat as not joined); when not joined: if `p.state() == QProcess::NotRunning` go on to the normal read path (User Story 2); else `p.kill()`, `const bool gone = p.waitForFinished(5000)`, set `r.started = false`, and `return refused(std::move(r), FailureKind::Unsupported, "cli.job_object", "the program could not be put into a job that can end it, so it was ended before the request was written; nothing was sent" + (gone ? "" : " (the program could not be ended)"))`. The request is never written on this path (contract, research R1-R4)
+- [ ] T008 [US1] In src/ai/factory/factory_run.cpp, next to the `factory.argv_mismatch` line (:319), add `if (f.code == "cli.job_object") return {"job_object", "refused", "pause", "nothing was sent: this computer could not put Claude Code into a job that can end it; " + again};` with the comment "MG-4698: the program was ended before the request; the run pauses and the cells not sent wait" (research R5)
+- [ ] T009 [US1] **(slot)** Build `midigenesis_ws mg_qt_tests mg_core_tests` through the build token at -j 5 and run `ctest -R "^cli\.factory_job_object_refused$"` through the test token; record the log path here
+
+## Phase 4: User Story 2 - a program that ended by itself keeps its result (Priority: P2)
+
+**Goal**: A job step that fails because the program has already ended is not a refusal.
+
+**Independent test**: `cli.factory_job_object_ended_itself`.
+
+- [ ] T010 [US2] Write mode `ended_itself` in tests/cli/factory/test_factory_job_object.cpp: 1 cell, `FAKE_CLAUDE_MODE=exit_now:7`, `--fake-job-fail-after-exit 1`. Check: cell 1's record has the fake's exit code 7 and the existing failure code for an exit without a reply, never `cli.job_object`; reached model as today for a started program (SC-002). Prints `factory_job_object: OK ended_itself`.
+- [ ] T011 [US2] **(slot)** Run `ctest -R "^cli\.factory_job_object_ended_itself$"`; record the log path here
+
+## Phase 5: User Story 3 - everything else unchanged (Priority: P3)
+
+**Goal**: Calls with a made job, the studio route and runs off Windows behave as before.
+
+**Independent test**: `cli.factory_job_object_unchanged` and the area tests.
+
+- [ ] T012 [US3] Write mode `unchanged` in tests/cli/factory/test_factory_job_object.cpp: the same 10 cells without a seam; every cell replied, the count file has 10 lines, no record has category `job_object` (SC-004). Prints `factory_job_object: OK unchanged`.
+- [ ] T013 [US3] **(slot)** Run `ctest -R "^cli\.factory_job_object_unchanged$"` and the area tests `ctest -R "^(test_claude_cli_|cli\.factory|test_factory_cli_route)"`; record the log paths here
+
+## Phase 6: Plants and polish
+
+- [ ] T014 Write the five plants as product patches (each a `git diff` of one change against this branch's tip) and name the test each must turn red:
+  - `C:/GIT/MidiGenesis-tmp/spec-handover/planted-MG-4698-go-on-without-job.patch`: the old path (forget the job and go on) → `cli.factory_job_object_refused` red
+  - `planted-MG-4698-refused-as-started.patch`: the refusal keeps `r.started = true` → `cli.factory_job_object_refused` red (reached model)
+  - `planted-MG-4698-refused-after-write.patch`: the refusal comes after `p.write` and `closeWriteChannel` → `cli.factory_job_object_refused` red (the fake wrote a record)
+  - `planted-MG-4698-ended-refused.patch`: no look for the ended program → `cli.factory_job_object_ended_itself` red
+  - `planted-MG-4698-no-pause.patch`: the factory mapping line removed → `cli.factory_job_object_refused` red (not paused, cells 4-10 tried)
+- [ ] T015 **(slot)** Run each plant with one union ctest of the three tests per plant (applied, built, run, reverted; after each revert `git hash-object` of each touched file equals `git rev-parse HEAD:<file>`, else `git checkout -- <file>`); record each plant's red tests and the log here
+- [ ] T016 Recheck the agreement: `git merge-tree --write-tree --name-only HEAD <branch>` against `feat/mg-4848-cli-loops-stop`, `feat/mg-4562-early-unsaved-stop` and `feat/mg-4749-cancel-stops-sends` at their tips; record each result here, and for any conflict in src/qt/claude_cli.cpp or src/ai/factory/factory_run.cpp write the resolution that keeps both sides (plan.md "Agreement with related branches")
+- [ ] T017 Converge: a table of FR-001..FR-007 and SC-001..SC-005 to the code line and the test assertion, by hand, in converge.md
+
+## Dependencies
+
+T001 first. T002-T005 before the stories (T004 needs T003). Tests before code within each story: T006 before T007-T008;
+T010 after T007; T012 any time after T001. Every **(slot)** task waits for the lead's slot. T014 after T007-T008;
+T015 after T014 and the slot; T016 after T007-T008; T017 last.
+
+## Parallel opportunities
+
+- T002 (fake program) in parallel with T003-T005 (different files).
+- T006, T010 and T012 are one file: in sequence.
+- T008 (factory_run.cpp) in parallel with T007 (claude_cli.cpp).
+
+## Implementation strategy
+
+MVP is User Story 1 (T001-T009): it closes the money fault. User Story 2 keeps the honest error of a program that
+crashes at once. User Story 3 and the plants prove nothing else moved.

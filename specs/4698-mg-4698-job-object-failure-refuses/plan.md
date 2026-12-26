@@ -21,8 +21,8 @@ the fake program's route plants the failure for one chosen call; tests use only 
 
 **Storage**: The factory's existing run folder (cell attempt records); no new file.
 
-**Testing**: CTest. A Qt test of the runner (`tests/qt/`), a factory command test through `midigenesis_ws` with the
-fake program (`tests/cli/factory/`), and the existing runner, factory and studio route tests unchanged.
+**Testing**: CTest. One test program through `midigenesis_ws factory` with the fake program
+(`tests/cli/factory/test_factory_job_object.cpp`, three modes), and the existing runner, factory and studio route tests unchanged.
 
 **Target Platform**: Windows x64 (the job object exists only there). Linux and macOS: no change (the child sets its own
 process group before the program runs).
@@ -35,7 +35,7 @@ process group before the program runs).
 test seam reaches only the fake program (as MG-4574's `testExtraArgs`). `mg_core` stays Qt-free: the factory mapping is
 plain C++ in `src/ai/factory/factory_run.cpp`.
 
-**Scale/Scope**: One code path in the runner, one mapping line in the factory, one seam, two test files and the
+**Scale/Scope**: One code path in the runner, one mapping line in the factory, one seam, one test program (three modes) and the
 fake program's one new mode.
 
 ## Constitution Check
@@ -82,8 +82,8 @@ src/qt/factory_cli_route.cpp               # sets cfg.run.testJobFail for the se
 src/cli_ws/factory_host.cpp                # --fake-job-fail N and --fake-job-fail-after-exit N: song N (fake only)
 src/ai/factory/factory_run.cpp             # cli.job_object -> {job_object, refused, pause, "nothing was sent; ..."}
 tests/tools/fake_claude_cli.cpp            # FAKE_CLAUDE_MODE=exit_now:N: exits before reading standard input
-tests/qt/test_claude_cli_job_object.cpp    # runner: refusal, nothing written, program ended; ended-by-itself kept
-tests/cli/factory/job_object_pause.cmake   # factory run of 10 songs, failure on song 3, pause, restart sends nothing, rerun sends
+tests/cli/factory/test_factory_job_object.cpp  # through midigenesis_ws factory with the fake only; modes refused, ended_itself,
+                                            # unchanged (CTest cli.factory_job_object_<mode>, Windows only; tests/cli/CMakeLists.txt)
 ```
 
 **Structure Decision**: The change stays in the existing runner, factory route and factory mapping. The seams follow the
