@@ -478,8 +478,12 @@ void TestMg4103ComposerKeepsEach::editDuringRun() {
     }, &why), qPrintable(why));
     QVERIFY(doc.flushAutosave(&why));
     QVERIFY(doc.revisionToken() != runBase);
+    const auto asked = roles().size();
     model->release = true;
     waitIdle(svc);
+    // MG-4749: the answer was stored when it came, so the edit does not end the run: the other roles are asked too.
+    QVERIFY2(svc.coordinator()->status() == orch::SessionStatus::Completed, qPrintable(svc.statusText()));
+    QVERIFY2(roles().size() > asked, qPrintable(svc.statusText()));
     const auto rec = record(doc);
     QVERIFY(rec.has_value());
     std::string id, branch;
