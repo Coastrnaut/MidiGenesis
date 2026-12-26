@@ -54,9 +54,10 @@ until that log exists.
 - [ ] T025 [US2] Say "nothing was sent" and the reason for an interrupted run without Resume, in src/gui/composer_session.cpp, with briefBeforeTheFirstRequest in tests/gui/test_mg4783_crash_says_sent.cpp (FR-002, FR-005)
 - [ ] T026 [US3] Treat a send record that names no loop as unreadable in src/workspace/durable_tool_loop.cpp, with its case in tests/core_standalone/role_loop_resume_check.cpp, and promise nothing about answers while records can't be read, with the second round of recordsUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-004, FR-011)
 
-- [ ] T027 [US3] Keep a run record that can't be read when a new run can't be stored, in src/gui/composer_session.cpp, with damagedRecordKept in tests/gui/test_mg4783_crash_says_sent.cpp (FR-012, FR-014)
+- [ ] T027 [US3] Refuse a new paid run while the run record can't be read, and keep that record, in src/gui/composer_session.cpp and src/gui/composer_session.h, with damagedRecordKept in tests/gui/test_mg4783_crash_says_sent.cpp (FR-014, FR-016)
 - [ ] T028 [US1] Don't go on with a resumed run of a model that does not charge when its record can't be stored, in src/gui/composer_session.cpp, with freeResumeNotStored in tests/gui/test_mg4783_crash_says_sent.cpp (FR-012)
 - [ ] T029 [US3] Promise "not sent again without asking you" in every line that offers Resume, in src/gui/composer_session.cpp, with the whole texts in tests/gui/test_mg4783_crash_says_sent.cpp (FR-011)
+- [ ] T030 [US3] Refuse a new paid run while a send record in the song can't be read, in src/gui/composer_session.cpp, with sendRecordsUnreadableAtStart in tests/gui/test_mg4783_crash_says_sent.cpp (FR-016)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
@@ -66,7 +67,7 @@ until that log exists.
 
 ## Dependencies & Execution Order
 
-T001, then T002 → T003 → T004. The stories follow in order, because T007, T009 and T012 edit the same function. T021 to T029 come after T020. T014 needs all code; T015 needs T014.
+T001, then T002 → T003 → T004. The stories follow in order, because T007, T009 and T012 edit the same function. T021 to T030 come after T020. T014 needs all code; T015 needs T014.
 
 ### Parallel Opportunities
 

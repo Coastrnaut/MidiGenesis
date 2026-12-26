@@ -41,6 +41,8 @@ Answered by the lead's rulings 343, 348 and 366 and research's second reading.
   no longer fit the settings of now; then Resume asks first ([MG-4765](../4765-mg-4765-resume-same-model/spec.md), FR-013).
 - Q: Does the rule about a record that can't be stored also hold for a resumed run of a model that does not charge? → A: Yes. Otherwise the record would still name the
   model before.
+- Q: May a new paid run start while the run record or a send record in the song can't be read? → A: No (rulings 294 and 367). It would replace the record that may
+  name charged requests, or store its answers among damaged ones. The text names the file. A run without a model that charges is not held back.
 - Q: What does a resumed run do when its model gives no answer? → A: It stops and is kept; nothing is made offline in its place.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -109,6 +111,8 @@ answer and may have been charged, so that they can check the bill and decide whe
    say "nothing was sent".
 6. **Given** a run of a model that does not charge, started in the Session tab, that ended while a request was on its way, **When** the song is opened, **Then** the
    status says that requests may have been sent, that the model does not charge and that the run has no Resume.
+7. **Given** a run record or a send record that can't be read, **When** the person starts a paid run, **Then** no request leaves, the record is unchanged, and the
+   status says why and names the file.
 
 ### User path
 
@@ -119,7 +123,7 @@ SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it
 STORED    nothing new: opening the song writes nothing
 KILL      the case itself; opening twice shows the same text, and no request leaves
 NOT       an offline run: today's text
-TEST      backlog.mg_4783.ac01 to ac21, gate tier, offscreen
+TEST      backlog.mg_4783.ac01 to ac22, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -159,12 +163,14 @@ TEST      backlog.mg_4783.ac01 to ac21, gate tier, offscreen
 - **FR-011**: The text MUST promise that answered requests are not sent again without asking the person only for a run whose records are complete. For another run with a model that costs
   money it MUST say that answers that the song does not hold may be asked and paid for again.
 - **FR-012**: A run that can cost money MUST NOT start when its record can't be stored, and MUST send nothing more when that fails before it goes on after a
-  decision. The status MUST name the reason. The record of an earlier run MUST stay the one that is named, also when that record can't be read.
+  decision. The status MUST name the reason. The record of an earlier run MUST stay the one that is named.
   A resumed run MUST NOT go on when its record can't be stored, with a model that does not charge either.
 - **FR-013**: Resume interrupted run MUST NOT go on offline for a run that used an AI model. When its model can't be used it MUST send nothing, name the model and
   the reason, and leave the run's record as it is. When the model gives no answer after the run went on, MG-4765 FR-007 holds: the run stops and stays resumable.
 - **FR-014**: When the run's own record can't be read, the text MUST say so and that requests may have been sent and charged, also after a restored session.
 - **FR-015**: Every run with an AI model in a song folder MUST have a run record from before its first request, also one that can't be resumed.
+- **FR-016**: A new run that can cost money MUST NOT start while the run record of the shown branch or any send record in the song can't be read. This is checked before
+  the consent question. Nothing is sent, the records stay as they are, and the text says why and names the file.
 
 ### Key Entities
 

@@ -32,6 +32,9 @@ HINT: "Choose Resume interrupted run to continue it", then for complete and read
 complete ". Answers that the song does not hold may be asked and paid for again.", and for a model that does not charge only the full stop. The same three
 endings follow "The AI run did not finish; choose Resume interrupted run to continue it" and "Choose Resume interrupted run to go on".
 
+Records that can't be read, at the start of a paid run: "Not started: the records of an earlier AI run in this song can't be read (CODE), and that run may have sent
+requests that were charged. The file is FILE. Nothing was sent by this start. You can still start offline." CODE is "composer.resume" for the run record.
+
 Not stored: "Not started: the song could not store that this run starts: MESSAGE (CODE). Nothing was sent."; after a decision "The song could not store that the
 run goes on (CODE), so nothing more was sent." and the line of a cancelled run.
 
