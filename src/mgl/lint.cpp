@@ -486,12 +486,12 @@ void checkThemeBars(Collector& c, const Document& doc, const MotifResolution& m)
                       "split it at the bar line (" + ratText(first) + " then " + ratText(n.length - first) + ") or shorten it to " + ratText(first), {}, {}, name,
                       name + "|" + std::to_string(k));
                 // MG-4024: the message counts the theme's bars; the place finds the song bar in which this note first sounds.
-                WarningPlace own;
-                own.namesKind = "theme";
-                own.namesName = name;
-                own.namesBar = static_cast<int>(barIndex + 1 - barsBefore);
-                own.themeItem = k;
-                c.out.back().place = std::move(own);
+                WarningPlace noteAt;
+                noteAt.namesKind = "theme";
+                noteAt.namesName = name;
+                noteAt.namesBar = static_cast<int>(barIndex + 1 - barsBefore);
+                noteAt.themeItem = k;
+                c.out.back().place = std::move(noteAt);
             }
             pos = pos + n.length;
         }

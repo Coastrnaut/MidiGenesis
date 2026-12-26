@@ -145,7 +145,8 @@ A composer gets a warning and wants to hear the bar.
 ### Functional Requirements
 
 - **FR-001**: Every warning of a plan check MUST give the bar and the tick of the first place in the song where its construct holds. This
-  covers `mgl validate` alone and with `--brief`, `--lint`, `--json` and both, and the MCP tools `mgl.validate`, `mgl.lint` and `mgl.format`.
+  covers `mgl validate` alone and with `--brief`, `--lint`, `--json` and both, and the MCP tools `mgl.validate`, `mgl.lint` and `mgl.format`. It
+  doesn't cover the studio's windows (see Assumptions).
 - **FR-009**: When a message names a bar of the song, the place MUST be that bar. When it names a bar of a theme or a
   harmony, the place MUST be the song bar in which that bar first sounds, and it MUST name the theme or harmony and its bar. A message that counts the bars of a harmony which never sound gets
   "never played".
@@ -225,6 +226,8 @@ None changes. The feature adds words to messages and writes no notes.
 - MG-4560 and MG-4569 bring new warnings. Their lines stand in the tables from the start, and a line without a code does no harm, so the order of
   joining doesn't matter: unheard harmony (a plan check gives it), a note that can't be kept in its register and a lost chord tone (only a full
   build), an anchor that is left out (only with a base song). When the first of them is in the program, its case is tested.
+- The studio's editor, and the studio's window for composing with an AI, show the messages of the same check, but no place: they print each message in the
+  short form, as today. Showing the place there isn't part of this feature.
 - `mgl compile` isn't a plan check; its extra messages about the finished notes aren't covered.
 - MG-1405, the predecessor, has passed. MG-4024 does not depend on MG-4586.
 - Nobody was asked; the choices are the recommended, reversible defaults.
