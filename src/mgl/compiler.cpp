@@ -1269,6 +1269,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         note(ds, kNoEffectCode, cadenceAbout(cp, c) + ": " + fault, idx("harmonies", hi) + "/cadences", doc.harmonies[hi].loc,
              "give a pitched ENGINE track notes in the cadence bar and a register that holds the cadence target");
         ds.back().severity = Severity::Warning;
+        ds.back().place = WarningPlace{};  // MG-4024: this cadence, not every cadence of the harmony; shown by the plan checks only
+        ds.back().place->tick = cp.start;
     }
     bool voicingHeard = false;  // MG-1518: one mgl.compile.voicing_heard for the song
     for (const auto& [hi, chords] : voicedChords)

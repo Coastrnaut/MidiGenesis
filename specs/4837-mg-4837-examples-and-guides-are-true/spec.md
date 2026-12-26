@@ -90,8 +90,8 @@ A person copies an example and hears what the page describes.
 - **FR-004**: The pages and grammar files MUST say what VOICING and GENRE change, and the real repeat limit. The error hint MUST give the same limit.
 - **FR-005**: The new finding MUST be in the program's list of messages.
 - **FR-006**: No song MAY change: compile's own message and every note stay as they are.
-- **FR-007**: The reference for AI models MUST keep its bytes. Its two untrue examples MUST be corrected in a new version that stays unused until the owner says yes. Until
-  then a test names exactly these two.
+- **FR-007**: The reference for AI models MUST keep its bytes, and a test MUST name exactly its two untrue examples. Their corrected text is MG-4867's: a new version that
+  stays unused until the owner says yes.
 
 ### Acceptance points and planted faults
 

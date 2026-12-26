@@ -869,7 +869,8 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
             const std::size_t before = c.out.size();
             for (const auto& d : cr.diagnostics)
                 if (d.message.rfind("CADENCE ", 0) == 0 && d.message.find(kCadenceNotRealised) != std::string::npos)
-                    c.add(kCadence, Severity::Warning, d.location, d.path, d.message + " (compiled with seed 1)", d.hint);
+                    c.add(kCadence, Severity::Warning, d.location, d.path, d.message + " (compiled with seed 1)", d.hint, {}, {}, {}, {},
+                          d.place ? d.place->tick : std::optional<Tick>{});
             if (c.out.size() > before) report.rulesRun.emplace_back(kCadence);
         }
     }

@@ -105,6 +105,7 @@ No person was asked: this was an unattended run. Each answer is the recommended 
 | FR-001 code | the step by lane code is left out (GTR is missed) |
 | FR-001 words | the old word step is put back (synth bass gets BASS) |
 | FR-001 number | the step by number is left out |
+| FR-001 order, FR-004 | the number is tried before the exact name |
 | FR-002 | the first of two entries with one number is taken |
 | FR-003 | the comparison of dialects is left out |
 | FR-005 | only the program or only the scripts get the new rule |

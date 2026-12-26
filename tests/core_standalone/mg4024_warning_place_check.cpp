@@ -43,6 +43,12 @@ const std::string kLead = "TRACK LEAD { ROLE LEAD; ENGINE contour_arch; REGISTER
 const std::string kLeadB = "TRACK LEAD { ROLE LEAD; ENGINE contour_arch; REGISTER C4..C6; SECTIONS B";
 const std::string kThemeB = "TRACK LEAD { ROLE LEAD; THEME T; SECTIONS B }\n";
 
+// A pad whose register holds no G on top of the last chord: no track realises a cadence there (MG-4837).
+std::string narrowPad(const std::string& chordsAndCadences) {
+    return "MGL 1\nTEMPO 120\nMETER 4/4\nKEY G_MAJOR\nSECTION A 8 BARS { HARMONY walk }\nHARMONY walk { " + chordsAndCadences +
+           " }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..F4 }\n";
+}
+
 // One message of a run: a validation diagnostic or a lint finding.
 struct Message {
     std::string code, text, formatted;
@@ -128,6 +134,7 @@ const std::vector<Row>& firstTable() {
              kSong + "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4; PROGRAM 89 }\n"
                      "TRACK KEYS { ENGINE comp_comping; ROLE PIANO; REGISTER C3..G4; PROGRAM 0; SECTIONS B }\n", five},
             {"lint.directive.no_effect", kSong + "TRACK LEAD { ROLE LEAD; ENGINE contour_arch; REGISTER C4..C6; IN B { VARIATION 0 } }\n", five},
+            {"lint.harmony.cadence_not_realised", narrowPad("I | vi | ii | V7 | I | IV | V7 | I; CADENCE AUTHENTIC"), "(bar 8, tick 13440)"},
             {"lint.register.missing", kSong + "TRACK LEAD { ROLE LEAD; ENGINE contour_arch; SECTIONS B }\n", whole},
             {"lint.theme.bar_sum", kSong + "THEME T { MOTIF C5 E5 G5; RHYTHM 1/2 1/2 1/4 }\n" + kThemeB, five},
             {"lint.theme.barline_crossing", kSong + "THEME T { MOTIF C5 E5 G5 A5 C5 E5; RHYTHM 1/1 1/1 1/2 3/4 1/4 1/2 }\n" + kThemeB,
@@ -265,6 +272,14 @@ void caseNamed() {
     cadence = find(cut, "mgl.harm.cadence_mismatch");
     check(cadence && cadence->shown() == "(never played, no bar; the message means bar 4 of harmony h)",
           "a cadence bar that no section reaches: " + (cadence ? cadence->shown() : std::string("none")));
+
+    // Two cadences of one harmony that no track realises: each message has the bar of its own cadence.
+    const auto pair = run(narrowPad("I | IV | V7 | I | vi | IV | V7 | I; CADENCE AUTHENTIC AT BAR 4; CADENCE AUTHENTIC AT BAR 8"));
+    const std::vector<std::pair<std::string, std::string>> bars = {{"at score bar 4 ", "(bar 4, tick 5760)"}, {"at score bar 8 ", "(bar 8, tick 13440)"}};
+    for (const auto& [about, place] : bars) {
+        const Message* own = find(pair, "lint.harmony.cadence_not_realised", about);
+        check(own && own->shown() == place, "a cadence not realised " + about + ": " + (own ? own->shown() : std::string("none")));
+    }
 
     // SC-002: with a pickup and a change of metre, the place is where the song that is written has the note.
     const std::string metre = "MGL 1\nTEMPO 120\nMETER 4/4\nMETER 3/4 AT BAR 3\nPICKUP 1/4\nKEY C_MAJOR\nSECTION A 2 BARS { HARMONY h }\n"
