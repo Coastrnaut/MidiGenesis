@@ -28,7 +28,7 @@ text with [MG-4765](../../4765-mg-4765-resume-same-model/contracts/resume-questi
 
 No saved session: "AI run RUN was interrupted before its first save." + sentence + HINT or "It can't be resumed: REASON."
 
-HINT: "Choose Resume interrupted run to continue it", then for complete and readable records "; answered requests are not sent again.", for records not known to be
+HINT: "Choose Resume interrupted run to continue it", then for complete and readable records "; answered requests are not sent again without asking you.", for records not known to be
 complete ". Answers that the song does not hold may be asked and paid for again.", and for a model that does not charge only the full stop. The same three
 endings follow "The AI run did not finish; choose Resume interrupted run to continue it" and "Choose Resume interrupted run to go on".
 

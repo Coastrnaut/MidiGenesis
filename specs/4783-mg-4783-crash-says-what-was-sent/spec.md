@@ -33,6 +33,16 @@ These are documented, reversible defaults of the builder, not answers of the own
 - Q: What does Resume promise when the records are incomplete? → A: Nothing about answers that the song doesn't hold: they may be asked and paid for again.
 - Q: What if the song can't store the run's own record? → A: By ruling 300 a paid run doesn't start, and one that goes on after a decision sends nothing more.
 
+### Session 2026-12-26
+
+Answered by the lead's rulings 343, 348 and 366 and research's second reading.
+
+- Q: What does Resume promise about answered requests when the records are complete? → A: That they are not sent again without asking the person. A stored answer may
+  no longer fit the settings of now; then Resume asks first ([MG-4765](../4765-mg-4765-resume-same-model/spec.md), FR-013).
+- Q: Does the rule about a record that can't be stored also hold for a resumed run of a model that does not charge? → A: Yes. Otherwise the record would still name the
+  model before.
+- Q: What does a resumed run do when its model gives no answer? → A: It stops and is kept; nothing is made offline in its place.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns that requests went out before the crash (Priority: P1)
@@ -51,7 +61,7 @@ answer and may have been charged, so that they can check the bill and decide whe
 2. **Given** a run that ended after an answer was stored, **When** the song is opened, **Then** the status names the answered requests and those without a saved
    answer, each with its count.
 3. **Given** either case, complete records and a run that can be resumed, **When** the status is read, **Then** it also says how to continue and that answered
-   requests are not sent again.
+   requests are not sent again without asking the person.
 4. **Given** either case and a run that can't be resumed (the song was changed since), **When** the song is opened, **Then** the counts are still named,
    with the reason why the run can't be resumed.
 5. **Given** a run that ended after an answer was stored and before the next request left, **When** the song is opened, **Then** the answered requests are named,
@@ -109,7 +119,7 @@ SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it
 STORED    nothing new: opening the song writes nothing
 KILL      the case itself; opening twice shows the same text, and no request leaves
 NOT       an offline run: today's text
-TEST      backlog.mg_4783.ac01 to ac19, gate tier, offscreen
+TEST      backlog.mg_4783.ac01 to ac21, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -146,12 +156,13 @@ TEST      backlog.mg_4783.ac01 to ac19, gate tier, offscreen
 - **FR-009**: The text MUST name the run (as MG-4749 FR-020 asks), and MUST say what it sent also when the saved session can't be read.
 - **FR-010**: An older program MUST still be able to read the run record: its format name and the fields known before stay as they were, and a field
   that a program does not know is passed over.
-- **FR-011**: The text MUST promise that answered requests are not sent again only for a run whose records are complete. For another run with a model that costs
+- **FR-011**: The text MUST promise that answered requests are not sent again without asking the person only for a run whose records are complete. For another run with a model that costs
   money it MUST say that answers that the song does not hold may be asked and paid for again.
 - **FR-012**: A run that can cost money MUST NOT start when its record can't be stored, and MUST send nothing more when that fails before it goes on after a
-  decision. The status MUST name the reason. The record of an earlier run MUST stay the one that is named.
+  decision. The status MUST name the reason. The record of an earlier run MUST stay the one that is named, also when that record can't be read.
+  A resumed run MUST NOT go on when its record can't be stored, with a model that does not charge either.
 - **FR-013**: Resume interrupted run MUST NOT go on offline for a run that used an AI model. When its model can't be used it MUST send nothing, name the model and
-  the reason, and leave the run's record as it is.
+  the reason, and leave the run's record as it is. When the model gives no answer after the run went on, MG-4765 FR-007 holds: the run stops and stays resumable.
 - **FR-014**: When the run's own record can't be read, the text MUST say so and that requests may have been sent and charged, also after a restored session.
 - **FR-015**: Every run with an AI model in a song folder MUST have a run record from before its first request, also one that can't be resumed.
 
