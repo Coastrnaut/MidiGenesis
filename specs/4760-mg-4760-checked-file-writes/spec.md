@@ -39,6 +39,9 @@ A person writes seam previews, metric cards, a provenance record or the picks of
 1. **Given** a disk that takes no more bytes, **When** `seam-preview`, `studio metrics card --all --markdown`, `factory provenance step` or the picks of a batch write a file, **Then** the command ends with an error that names the file, and no cut-off file has the wanted name.
 2. **Given** an older file with the same name that may be replaced, **When** the write fails, **Then** the older file is unchanged.
 3. **Given** a provenance record at the wanted place, **When** the command runs, **Then** it is refused as today and never replaced, also when the file appears during the run.
+4. **Given** a disk that confirms the file but not its folder, **When** one of the commands of FR-001 other than `factory provenance` writes it, **Then** the command succeeds, the complete file is there and a remark says that the folder was not confirmed.
+5. **Given** the same disk, **When** `factory provenance` writes its record, **Then** the command ends with an error and no record is left.
+6. **Given** no connection and a write that fails, **When** the error is shown, **Then** it names no path other than the one the person gave and the file's name, and nothing was sent.
 
 ---
 
@@ -54,6 +57,7 @@ A person writes seam previews, metric cards, a provenance record or the picks of
 
 1. **Given** a mix file that can't be copied, **When** the plan is made, **Then** the command ends with `studio.io.audibility`, naming the file, and the job is not in a plan.
 2. **Given** an old file of an earlier plan that the mix no longer has, **When** it can't be removed, **Then** the command ends with the same error.
+3. **Given** a mix that changes after the plan has checked it and before it is copied, **When** the copies are compared with the hash that the cell names, **Then** the command ends with `studio.io.audibility`, says that the mix changed, and writes no plan.
 
 ---
 
@@ -78,7 +82,7 @@ A developer writes the theory test values. A failed write is an error, so that n
 
 ### Functional Requirements
 
-- **FR-001**: The five writers MUST report success only after the system has confirmed the whole file. When only the folder of a finished file is not confirmed, the file counts as written and the command MUST add a remark (Clarifications).
+- **FR-001**: These writers MUST report success only after the system has confirmed the whole file: `midigenesis seam-preview`; `studio metrics card --all --markdown`; `factory provenance step` and `factory provenance historical`; the picks that a factory batch puts into `0 Play first`; `studio theory fixtures`; and `studio audibility plan`. When only the folder of a finished file is not confirmed, the file counts as written and the command MUST add a remark. The provenance record is the exception: it MUST be taken away again and the command MUST fail.
 - **FR-002**: When a write fails, no partly written file MUST have the wanted name; a file that was there before MUST be unchanged.
 - **FR-003**: The error MUST name the file and keep the error code and exit code that the command already has for a failed write.
 - **FR-004**: The provenance record MUST never replace a file, also not one that appears during the run.

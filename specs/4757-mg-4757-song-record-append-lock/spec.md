@@ -40,6 +40,7 @@ A person writes a listening note in the Factory panel while a command in a termi
 1. **Given** a clean song record, **When** a second entry is added after the first program has read the log and before it writes, **Then** both succeed, both lines are in the log with different numbers, and the record checks clean.
 2. **Given** a clean song record, **When** two programs each add many entries at the same time, **Then** every entry that was reported as added is in the log once and the record checks clean.
 3. **Given** a run folder, **When** two decisions are recorded at the same time, **Then** both are in the decision log and it checks clean.
+4. **Given** a song record that another program holds, **When** a person adds an entry with any factory command or in the Factory panel, **Then** each of them waits and then refuses with `factory.record_busy` in the same way.
 
 ---
 
@@ -109,6 +110,7 @@ Another program holds the record for longer than a few seconds. The person gets 
 - **SC-002**: After a write that failed halfway, the log is byte for byte the same as before, and the next entry succeeds.
 - **SC-003**: A record that stays in use is refused within 6 seconds.
 - **SC-004**: A log made with fixed times has exactly the bytes that the program wrote before this feature.
+- **SC-005**: 0 places in the program, the Factory panel included, add a line to a song record or a run decision log without this rule.
 
 ## Assumptions
 
