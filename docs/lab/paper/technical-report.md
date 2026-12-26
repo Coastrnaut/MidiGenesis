@@ -3284,7 +3284,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   final root by 1.25, and per section it used the song's final chord (`estimateKey` in `src/analysis/analysis.cpp`;
   `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). A later notes-only option is listed in
   Section 4. In an exploratory check on a later build (a9fe87a1e0, not gated) it named the stated key in 22 of 26 of our own plans (95% interval 0.651 to 0.956;
-  `research-review-audit/rp501-reader-errors.md`), and the asked key in 215 of 419 later funk songs (0.513, 0.464 to 0.562; `research-review-audit/rp452-key-accuracy.md`), so the scored key remains the declared key.
+  `research-review-audit/rp501-reader-errors.md`), and, on another build (1996e5c352, not gated), the asked key in 215 of 419 later funk songs (0.513, 0.464 to 0.562; `research-review-audit/rp452-key-accuracy.md`), so the scored key remains the declared key.
   On 480 made-up passages with a known key, this notes-only estimate failed a rule fixed before the run (420 right, 444 needed; build c3c9a59fe9, not gated).
   In 50 of its 60 errors it named the major key a fifth above. The other profile in the product (Temperley) got all 480 right, a comparison that was not planned as a test
   (`research-review-audit/rp403-key-accuracy-plan.md`). That advantage does not carry over to our songs (exploratory, chosen after that
@@ -3465,7 +3465,7 @@ The notes below give the evidence behind some of these items. They are kept from
 - **Not that "compiles" means correct, or that models write valid MGL unaided.** MGL validation is an admission check
   (compare StruSpec's 81.03% compiled and 15.98% correct; Ding 2026); X8's 79 plans with unrealised constructs show
   that accepted is not realised, and its inputs were accepted after up to two repair turns.
-- **Not that roles or tools help, or how models compare.** The registered arms are blocked; later exploratory studies tested only whether the validator accepts more plans with tools (Sections 7.3 and 7.4). X8 contrasts no models.
+- **Not that roles or tools help, or how models compare.** The registered arms are blocked; later exploratory studies measured whether the validator accepts more plans with tools, how many songs were completed with and without tools for the roles (no difference shown), and, in 6 blocks of T2, the limits and proposals of the role tool loops (Sections 7.3 and 7.4). None measured the music. X8 contrasts no models.
 - **Not that metrics measure quality,** or that Pareto selection picks better pieces (X6, X7, the earlier metric
   study).
 - **Not cross-machine or LLM-level determinism** (X1, X8: one machine).
@@ -3530,7 +3530,7 @@ hypothesis (MG-286). An adversarial review found several of these points after o
 corrections.
 
 The paper does not test the questions that matter most for an LLM-first composition tool: whether plans beat notes,
-whether roles or tools help, and how models compare. Those registered arms are blocked; later exploratory tool studies covered plan acceptance only (Sections 7.3 and 7.4). When they run, replay
+whether roles or tools help, and how models compare. Those registered arms are blocked; later exploratory tool studies covered plan acceptance, completed songs and the limits of the role tool loops, not the music (Sections 7.3 and 7.4). When they run, replay
 can remove engine variance from those comparisons on the same build and machine. The compile step after an accepted plan can be re-executed on the same
 build and machine (X1, X8). Pinning and archiving a complete environment is expected to address a leading cause of failed
 re-execution. It is not expected to address data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et
@@ -3603,7 +3603,7 @@ consistent with most candidates being non-dominated, as chance predicts. *Untest
 what listeners hear is untested; no listening study was run, and the owner's one blind session would only describe
 agreement with one listener, never validate a metric (Section 6.4; Section 8.2, item 16). *RC1 narrowing:* after E59
 the weight-profile composite is removed from quality wording, C13-R1 is limited to metrics whose declared relations hold (E41), and the 39
-metrics named by E64 are marked invalid until fixed, although a later check found the cause in the MIDI file, which loses the track roles (Section 6.2, Slots D and E; exploratory).
+metrics named by E64 are marked invalid until fixed, although a later check on other builds traced the moves to what the first MIDI file loses, mostly the track roles, and in two songs to notes shortened where one pitch overlaps (Section 6.2, Slots D and E; exploratory).
 
 **Re-execution (C20).** *Observed:* repeated runs gave byte-identical MIDI in 72 of 72 `generate` pairs and 60 of 60
 `mgl compile` pairs (Section 5.1), and all 183 X8 realisations were byte-identical on rerun and identical to the hash
@@ -3774,7 +3774,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     counts. Research ruled that the results stand (rulings §173); the tool's fault remains.
     (i) Withdrawn 2026-12-12: an earlier version said the song indexes of seven offline entries were missing and E02's
     was partial. The originals were kept in another folder, and each matches its entry's manifest (rulings §203).
-    (j) For keys 2 to 5 the spend ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
+    (j) For keys 2 to 5 the key ledger is below the wire total by 11.906370, 2.232813, 1.962229 and 4.608128 USD.
     Of these, 0.439325 USD (key 3) and 0.118805 USD (key 4) were booked but not billed. One cause is known: the key
     ledger books an answer that was cut off at the length limit before any text as free, although the provider bills
     it. Over the evidence lines, 39 such answers and two requests booked at their
@@ -4013,7 +4013,7 @@ compiler validates but does not generate, both shown in the examples we sent (Se
 accepted plan or song (Slot C); 119 of them stopped at our own tool limit, and most of the others broke rules that our language reference leaves out or shows in no example, so this is no rate of the product, the model or the language. The experiments also show the limits of our own plan: a
 ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches.
 
-**Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later exploratory studies say only how many plans were accepted: one attempt with the plan checker as a tool gave an accepted plan more often than one direct attempt did, at about three times the cost per attempt. At equal cost no gain was seen (post hoc, P3 only; Section 7.2). If those
+**Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later exploratory studies say how many plans were accepted and songs completed, and how often the role tool loops hit their limits, not how the music sounds. One attempt with the plan checker as a tool gave an accepted plan more often than one direct attempt did, at about three times the cost per attempt. At equal cost no gain was seen (post hoc, P3 only; Section 7.2). If those
 arms are run in later work, replay lets the engine stage be re-executed exactly for each plan and seed on the same
 binary and runtime library, so engine output can be held fixed or sampled deliberately. Recorded trails make inspection
 possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
