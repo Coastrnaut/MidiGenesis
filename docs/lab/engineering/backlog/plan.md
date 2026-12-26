@@ -15095,3 +15095,75 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4913 — The budget journal counts the price factor after sending and returns unspent block money
 
 **Dependency:** none. **Spec slug:** mg-4913-budget-journal-factor-refund. **Scope:** Before the parked study restarts: the budget journal doesn't count the price factor after sending, a block doesn't get its unspent money back, and a changed price doesn't stop the lane (RP-202 review; near MG-1150). No money is lost today, because both senders use factor 1 and no blocks. **Acceptance:** AC-1: the factor is counted after sending [planted factor] | AC-2: a block gets its unspent money back | AC-3: a changed price stops the lane.
+
+#### MG-4914 — MGL 2: plans in 6/8, 9/8 and 12/8 play at the written speed in every engine
+
+**Dependency:** none. **Spec slug:** mg-4914-mgl2-dotted-beat-all-engines. **Scope:** MGL 2: MG-1645's dotted beat is one line for a version 2 plan but reaches only about 22 of the 146 engines (drum styles, bass_*, arp_*, comp_*); about 120 others count the time map's beat, so switching only the 22 would mix both speeds in one song. All engines or none. **Acceptance:** AC-1: under MGL 2 a 6/8, 9/8 or 12/8 plan plays at the written speed in every engine | AC-2: MGL 1 songs keep their bytes.
+
+#### MG-4915 — A repeated bundle or package export never overwrites a file the person edited
+
+**Dependency:** none. **Spec slug:** mg-4915-export-keeps-edited-files. **Scope:** A repeated bundle or package export can overwrite a file the person edited; only files that still equal the manifest's SHA-256 may be replaced (the rule of MG-4721 FR-013; MG-4876 covers only files the export didn't make). **Acceptance:** AC-1: a planted edited file survives a repeated export and is named | AC-2: unedited files are replaced.
+
+#### MG-4916 — Three more shared files with a second writer keep every line
+
+**Dependency:** none. **Spec slug:** mg-4916-second-writer-files-kept. **Scope:** events.log (factory watch and re-plan), progress.tsv (interleaved runs) and the older result folder of the experiment monitor (MG-4777 research.md) can lose lines to a second writer. **Acceptance:** AC-1: with two planted writers each of the three files keeps every line.
+
+#### MG-4917 — The open rows of MG-4755's command table
+
+**Dependency:** none. **Spec slug:** mg-4917-mg4755-open-rows. **Scope:** The open rows of MG-4755's command table: --overwrite naming an input, listening results, audibility job folders, range variants. An input is never replaced by its own output. **Acceptance:** AC-1: each open row refuses to replace an input with its own output [planted].
+
+#### MG-4918 — studio part alternatives takes --motif and register options with --context
+
+**Dependency:** none. **Spec slug:** mg-4918-part-alternatives-motif. **Scope:** studio part alternatives has no --motif (or --register-low and --register-high); they work only together with --context, and the same bars and seed give the same pairs as the comparison window's bars-and-motif side (MG-1062's spec doesn't promise it; studio_part.cpp 111-131, part_proposals.h 38, fair_ab.cpp 294). **Acceptance:** AC-1: the same bars and seed give the same pairs from the command and the window | AC-2: the options without --context are refused.
+
+#### MG-4919 — A person can settle a damaged line of the Claude API call record
+
+**Dependency:** none. **Spec slug:** mg-4919-api-call-record-settle. **Scope:** A person can't settle a damaged line of the Claude API call record or reach the refusals of MG-4776: recordCorrection, ApiVerbRoute::resend and openCalls have no product caller. **Acceptance:** AC-1: a person settles a planted damaged line through the product | AC-2: MG-4776's refusals are reachable.
+
+#### MG-4920 — A brief in another mode is never called a missed key
+
+**Dependency:** none. **Spec slug:** mg-4920-mode-brief-not-missed-key. **Scope:** keyVerdictNotesOnly (adherence_instrument.cpp ~707-730) compares a brief in another mode, e.g. D dorian, with an answer that is only major or minor and calls it a missed key. Own version; recorded values stay. **Acceptance:** AC-1: a modal brief says "can't be judged for this mode" or is judged properly [planted: today's rule] | AC-2: recorded values of the old version stay.
+
+#### MG-4921 — An archive never says it is complete while something is left out
+
+**Dependency:** none. **Spec slug:** mg-4921-archive-names-left-out. **Scope:** With more than 64 branches the readable copies of main are missing from an archive, yet it says "exported the whole song" (R292 1; restore still returns every version). **Acceptance:** AC-1: an archive with more than 64 branches names what is left out, or keeps main first.
+
+#### MG-4922 — An archive of a very big song works or says its limit
+
+**Dependency:** none. **Spec slug:** mg-4922-archive-big-song. **Scope:** An archive of 542,968 notes fails with "notes.json cannot be read" (likely the 64 MiB JSON read limit), while a song folder takes 999,999 (R292 2). **Acceptance:** AC-1: a very big song archives and restores, or the limit is named before writing.
+
+#### MG-4923 — No silent cut in chart-import and mgl decompile
+
+**Dependency:** none. **Spec slug:** mg-4923-no-silent-cut-import. **Scope:** chart-import cuts part names at 200 bytes with "losses":[]; mgl decompile writes plans its own reader refuses (5,000 notes validate, 17,500 compile) (R292 3). **Acceptance:** AC-1: a cut part name is listed in losses | AC-2: decompile writes only plans its reader accepts, or names the limit.
+
+#### MG-4924 — Two notes 30 days apart don't make analyze --all and critique run seem to hang
+
+**Dependency:** none. **Spec slug:** mg-4924-far-apart-notes-no-hang. **Scope:** Two notes 30 days apart make analyze --all and critique run seem to hang (R292 4). **Acceptance:** AC-1: a planted song with notes 30 days apart finishes in bounded time or names the limit.
+
+#### MG-4925 — Long work shows progress and can be cancelled
+
+**Dependency:** none. **Spec slug:** mg-4925-long-work-progress-cancel. **Scope:** Long work doesn't show progress or allow cancel: at 100,000 notes critique takes about 4 min and merge over 1 min (tracksSounding in metric_voice_findings.cpp) (R292 5; measured beside a gate). **Acceptance:** AC-1: long critique and merge show progress | AC-2: cancel stops them and writes nothing.
+
+#### MG-4926 — With Claude Code switched on, Regenerate, Vary and Revise can use it
+
+**Dependency:** none. **Spec slug:** mg-4926-cli-route-regenerate-vary. **Scope:** With Claude Code switched on, Regenerate, Vary and Revise can't really use it (ruling 317 covers only the truthful line, in MG-4844). **Acceptance:** AC-1: with Claude Code on, each of the three uses it, announced, with consent.
+
+#### MG-4927 — A lock wait that fails writes nothing
+
+**Dependency:** none. **Spec slug:** mg-4927-failed-lock-writes-nothing. **Scope:** Seven ignored tryLock results in cli_studio_route.cpp (1189, 1249, 1308, 1454, 1475, 1579, 1716 at 04e0bea34f) can put back an older usage state, so extra usage or a rejection disappears. **Acceptance:** AC-1: a planted failed lock wait writes nothing | AC-2: a rejection is noted beside the file too.
+
+#### MG-4928 — Controller events stored out of time order are read in time order everywhere
+
+**Dependency:** none. **Spec slug:** mg-4928-controllers-read-in-order. **Scope:** A stored project keeps controller events in file order; MG-3042 and MG-3023 handle it, the other readers aren't checked. **Acceptance:** AC-1: every reader reads planted out-of-order controller events in time order.
+
+#### MG-4929 — song.merge and a draft merge name newer notes they take out
+
+**Dependency:** none. **Spec slug:** mg-4929-merge-names-removed-notes. **Scope:** song.merge and merging a draft in the window don't name newer notes that they take out, as promote does (MG-4737); also the gap after the second head reading (AI panel create, studio run --atomic). **Acceptance:** AC-1: a merge that takes out newer notes names them [planted] | AC-2: the gap after the second head reading is closed.
+
+#### MG-4930 — An unreadable older version doesn't silently end the search for what changed
+
+**Dependency:** none. **Spec slug:** mg-4930-unreadable-version-named. **Scope:** An unreadable older version silently ends the search for what changed. **Acceptance:** AC-1: a planted unreadable version is named and the search goes on or stops with that reason.
+
+#### MG-4931 — Answering No to the promote question changes nothing
+
+**Dependency:** none. **Spec slug:** mg-4931-promote-no-changes-nothing. **Scope:** Answering No to the promote question can change something. **Acceptance:** AC-1: No changes nothing, or the question says what is stored.
