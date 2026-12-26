@@ -36,3 +36,12 @@ and requires them equal):
 keep their SHA-256; the packet's manifest equals the run without them. In the failed-render case (`listen.render_failed`) a
 planted `staging/marker.txt` in that key folder keeps its SHA-256 and no `staging-*` folder is left (a guard: the old code
 passed it too).
+
+### J4721d (FR-015, FR-013 .DS_Store)
+
+| Case | Setup | Expected |
+|---|---|---|
+| ALB-069 | Windows: an unchanged old album; the test holds one old file open without share-delete during `--overwrite` | exit 0; album in place; `old_folder_kept` named; no `old_files_removed`; every old file with its bytes under the kept name |
+| ALB-070 | Windows: `icacls` denies delete on one old file and delete-child on the folder | as ALB-069; the test removes its deny entries before cleaning up |
+| ALB-071 | macOS: one old file locked with `chflags uchg` (Linux: printed skip) | as ALB-069 (the Mac's 8-of-9 case); the test unlocks the file before cleaning up |
+| ALB-072 | a top-level `.DS_Store` beside an unchanged old album; and beside `mix.wav` | replaced; refused with the `.DS_Store` and `mix.wav` unchanged |

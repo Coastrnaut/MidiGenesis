@@ -170,3 +170,35 @@ All facts at main b75329331c. Updated after the re-check J4721b (MidiGenesis-tmp
 - **Decision**: since T may hold only exported files, ALB-057 removes owner-write from T itself. A rename within the same
   parent needs write permission on the parent only, so step 2 and 3 succeed; the best-effort pre-check sees T unwritable and
   keeps the copy whole, so every old file keeps its bytes under the named folder. Linux and macOS only (T029).
+
+## R11 - Removing the set-aside copy all or nothing (FR-015, J4721d)
+
+- Decision: one platform-seam call, `mg::platform::removeFolderWhole(folder)`, replaces the owner-write pre-check
+  (`looksRemovable`) and `remove_all`. It removes only a folder whose entries are all regular files (FR-013 guarantees that
+  for an unchanged export; anything else keeps the folder whole) and returns which names were removed and which are kept.
+  - Windows: each file is opened with `DELETE` access (`FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE`,
+    `FILE_FLAG_OPEN_REPARSE_POINT`), then marked with `SetFileInformationByHandle(FileDispositionInfo, DeleteFile = TRUE)`.
+    The open fails for a file another program holds without share-delete (sharing violation) and for a deletion an ACL
+    denies; the mark fails for a read-only file. On any failure every mark already set is cleared (`DeleteFile = FALSE`)
+    and every handle closed: nothing is removed. When all are marked, closing the handles removes them, then
+    `RemoveDirectoryW` removes the folder. A file another program had open with share-delete stays until that program
+    closes it; the folder is then kept and the call reports exactly which names are still present.
+  - macOS: `lstat` of every file and of the folder; any of `UF_IMMUTABLE`, `SF_IMMUTABLE`, `UF_APPEND`, `SF_APPEND` in
+    `st_flags` keeps the folder whole. Linux: `ioctl(FS_IOC_GETFLAGS)` on each file and the folder (opened `O_RDONLY |
+    O_NOFOLLOW | O_NONBLOCK`); `FS_IMMUTABLE_FL` or `FS_APPEND_FL` keeps it whole; a file system without the call (`ENOTTY`,
+    `EOPNOTSUPP`) counts as "no flags". Both: `access(folder, W_OK | X_OK)` must hold. Then the files are unlinked in name
+    order; at the first failure the call stops and reports the removed and the kept names; then `rmdir`.
+- Rationale: on Windows the marks make the removal all or nothing without a race between a check and the removal. POSIX
+  has no such transaction, so the flags are checked first and a later failure is named exactly, never reported as a whole
+  copy kept.
+- Alternatives: moving files one by one into a second folder and back (more renames that can fail); checking only and then
+  `remove_all` (the Mac's 8-of-9 case: a check that misses a reason removes part); asking the person (the export is done).
+- Tests: ALB-069 (Windows, a file held open by the test without share-delete), ALB-070 (Windows, `icacls` deny delete on
+  one file and delete-child on the folder), ALB-071 (macOS `chflags uchg`; Linux prints a skip because `chattr +i` needs
+  root), ALB-072 (`.DS_Store`). A failure part way after a passing check cannot be planted without a product hook; it is
+  covered by review (the stop-and-name path).
+
+## R12 - .DS_Store (FR-013, J4721d)
+
+- Decision: a regular file named `.DS_Store` at the top level of T is skipped by the FR-013 walk. Elsewhere it counts like
+  any other entry. A refused T is never touched. Rationale: the Finder writes it when the folder is shown; it holds no music.

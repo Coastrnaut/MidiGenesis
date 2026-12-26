@@ -25,8 +25,9 @@
 2. Rename T to `<T>.mgold-<16 hex>` (a fresh name checked absent just before; not claimed exclusively, FR-004).
 3. Rename the temporary folder to T.
 4. Check again, both ways, that `<T>.mgold-<16 hex>` is not DIR, a folder above DIR or a folder inside DIR (folder
-   identity), and that everything in it may be changed by its owner (owner-write permission: a best-effort pre-check, not a
-   promise that the removal cannot stop part way, J4721b N3); then remove it.
+   identity); then remove it through the platform seam, all or nothing (FR-015, research R11): Windows marks every file for
+   deletion first and clears the marks on any failure; macOS and Linux check the immutable and append-only flags and the
+   folder's write access first.
 
 - Failure at 1 or 2: remove only the temporary folder; existing text "...; nothing was changed" (unchanged codes).
 - Failure at 3: rename the set-aside folder back to T, remove only the temporary folder; text unchanged. If the rename back
@@ -34,7 +35,11 @@
   it is now '<set-aside name>' and the new album is in '<temporary name>'; nothing was deleted".
 - Failure at 4, or the check of step 4 fails: exit 0; stderr notice, **owner wording**: "warning: the album is exported; the
   old folder could not be removed and is kept as '<set-aside name>'". JSON adds `"old_folder_kept": "<name>"`. The named
-  folder holds what is left of the old copy; after a failed removal some old files may already be gone (FR-005).
+  folder then holds the whole old copy.
+- A removal at 4 that stops part way (only possible on macOS and Linux after the flags check passed): exit 0; stderr notice,
+  **owner wording**: "warning: the album is exported; the old folder could not be removed whole and is kept as
+  '<set-aside name>': <N> of its files were removed (<up to three names> and <M> more) and <K> are kept". JSON adds
+  `"old_folder_kept"` and `"old_files_removed": [<every removed name>]` (FR-005).
 - Never removed or renamed: DIR, any folder that existed before the run other than T itself when it is an unchanged
   earlier export (FR-013), and never a link or the folder
   it points to (FR-012 refuses a link target first).
@@ -48,4 +53,9 @@ changed", "the folder that should hold the export does not exist; create it firs
 
 ## Planted tests (workspace.album_cli)
 
-ALB-047..ALB-062, listed with their expected results in [quickstart.md](../quickstart.md).
+ALB-047..ALB-072, listed with their expected results in [quickstart.md](../quickstart.md).
+
+## The FR-013 walk and .DS_Store (J4721d)
+
+A regular file named `.DS_Store` at the top level of T is ignored by the FR-013 check (research R12); it is removed with the
+old copy when T is replaced and kept when T is refused.

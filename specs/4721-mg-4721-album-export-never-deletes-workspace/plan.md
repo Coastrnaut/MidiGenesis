@@ -132,3 +132,15 @@ None.
   export" and "no readable manifest" refusals, and the listen "no free name" text (contracts).
 - ALB-057 write-protects T itself; ALB-063..ALB-068 cover FR-013/FR-014 (quickstart). The test-only pause
   `MG_TEST_ALBUM_EXPORT_GATE` is read only when set (research R9).
+
+## Revision after the Mac run at 7d4177fc14 (J4721d, 2026-12-25)
+
+- FR-015: the set-aside copy is removed through a new platform-seam call (research R11): declared in
+  `include/midigenesis/core/platform.h`, built in `src/platform/platform_windows.cpp` (marks for deletion, cleared on any
+  failure) and `src/platform/platform_posix.cpp` (flags check, stop-and-name). `src/cli_ws/ws_cli.cpp` drops
+  `looksRemovable` and `removeTree(old)` for that call and reports `old_files_removed`. mg_core stays Qt-free; the seam
+  uses only the operating system's own calls. Platform constants use `if constexpr` or the existing per-platform sources.
+- FR-013: a top-level `.DS_Store` is skipped (research R12). New owner wording: the part-removed notice (contracts).
+- Tests ALB-069..ALB-072 in `tests/scripts/album_cli_check.cpp` (quickstart); ALB-071 runs on the Mac with ALB-057.
+- Research J.md: the stop between the two moves and leftover set-aside copies go to MG-4458 (its own spec folder, next on
+  this branch), then MG-4478 (`studio album export`).
