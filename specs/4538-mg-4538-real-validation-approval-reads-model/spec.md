@@ -38,6 +38,10 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
 - Q: What if a later command forgets the approval check? → A: It asks by itself: only the four commands named as contacting nobody do not.
 - Q: Is a new sentence shown to a person in the studio? → A: No. This is a developer tool; its messages keep their present form.
 
+### Session 2026-12-26
+
+- Q: Do the new tests also run on the program as it was before this change? → A: No (ruling 372). An older program is never compiled or started; the planted faults alone show that the tests turn red.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No paid run on a free approval (Priority: P1)
@@ -171,6 +175,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   only the runs that send nothing are free; a paid run needs the owner's approval and its record.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
+  No test and no proof compiles or starts an older version of these programs. With a planted fault in place, nothing may leave the
+  computer and no real key may be read.
 
 ### Key Entities
 

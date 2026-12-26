@@ -54,10 +54,9 @@ credential store. T020 is ticked with the gate log, not before.
   key ring options of `connect`, `bench` and `aisong` in the new option lists (T014), and `--preflight yes` stopping before any request (T019's
   table)
 
-- [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
 - [ ] T011 Nineteen planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-dryrun (T019), pl4538-askfullsong (T019), pl4538-word (T021), pl4538-newcommand (T022), pl4538-nobody (T022), pl4538-variant (T023), pl4538-keyread (T025); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
 - [ ] T012 The suites of quickstart.md and the product guards
 
 ## Dependencies
 
-T003 before T005 and T009; the tests of a story before its change. T010 before T011. US1 alone is the smallest useful part.
+T003 before T005 and T009; the tests of a story before its change. T010 is dropped (ruling 372: no older program is compiled or started). US1 alone is the smallest useful part.

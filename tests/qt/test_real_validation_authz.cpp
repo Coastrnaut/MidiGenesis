@@ -753,8 +753,10 @@ void TestRealValidationAuthz::theCountingKeyStoreIsTheOneThatIsRead() {
     QVERIFY(QDir().mkpath(path("count-ring")) && ai::saveKeyRingLedger(ledger.toStdString(), l).ok());
     for (const char* cmd : {"fullsong", "bench", "aisong", "production", "connect"}) {
         auto probe = [&](const char* word) {
-            return run(cmd, {"--preflight", word, "--mock", "yes", "--share", "research", "--key-ring-ledger", ledger, "--vault-prefix",
-                             "MidiGenesis/test/mg-4538/", "--now-utc", "2026-12-08T00:00:00.000Z", "--out", path(QString("count-") + cmd)});
+            QStringList args{"--preflight", word, "--mock", "yes", "--share", "research", "--key-ring-ledger", ledger, "--vault-prefix",
+                             "MidiGenesis/test/mg-4538/", "--now-utc", "2026-12-08T00:00:00.000Z", "--out", path(QString("count-") + cmd)};
+            if (QString(cmd) == "connect") args << "--local" << "no";  // else it asks 127.0.0.1:1234 for its model list
+            return run(cmd, args);
         };
         int before = keys_->reads;
         QVERIFY2(probe("Yes") == 2 && keys_->reads == before, cmd);
