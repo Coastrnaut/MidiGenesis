@@ -61,7 +61,8 @@ struct UsageReading {
     // "rejected" for the weekly window is the weekly stop, for the five-hour window the five-hour pause until resetsAt.
     bool weeklyRejected = false;
     bool fiveHourRejected = false;
-    std::int64_t resetsAt = 0;  // the rejected window's reset (seconds since the epoch; 0 unknown)
+    std::int64_t resetsAt = 0;  // the rejected window's reset (seconds since the epoch; 0 unknown); both rejected: the weekly one
+    std::int64_t fiveHourResetsAt = 0;  // MG-4858: the five-hour window's own reset, from a reply; in memory only
     // MG-3929 FR-014: a reply's event said isUsingOverage true: further sends could cost money; the run stops
     // (cli.usage.extra_usage). The reading's figures may be absent then; this is checked before anything else.
     bool usingOverage = false;

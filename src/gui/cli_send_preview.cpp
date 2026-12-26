@@ -319,6 +319,9 @@ QString CliSendPreviewDialog::pressSend() {
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
     // MG-4858: the record of the holds was lost and figures were typed in: this press reads the usage, as without figures.
     if (d.code == mg::ai::kUsageStateMissingCode && autoRead_) return readUsage(true);
+    // The same for a refused limit in the record: only a reading ends it early.
+    if (autoRead_ && reading_ && reading_->source == "entered" && (d.code == "cli.usage.weekly_stop" || d.code == "cli.usage.five_hour_pause"))
+        if (const auto hold = route_.storedUsageHold(); hold && hold->code == d.code) return readUsage(true);
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);

@@ -270,6 +270,9 @@ bool usageHoldCode(const std::string& code) {
 // Extra usage and the weekly limit stop the run (exit 5); every other hold pauses it (exit 4).
 static bool usageHoldStops(const std::string& code) { return code == "cli.usage.extra_usage" || code == "cli.usage.weekly_stop"; }
 
+// MG-4858: a refused limit that the login's record still holds; it ends by itself, so --wait-for-reset waits for it.
+static bool refusedLimitCode(const std::string& code) { return code == "cli.usage.weekly_stop" || code == "cli.usage.five_hour_pause"; }
+
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {
     return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
@@ -1112,6 +1115,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         halt = "paused"; haltCode = waitCause = reachedLimit(r, arm);
         haltMessage = haltCode == "cli.usage.weekly_full" ? "weekly usage is at 100%" : "five-hour usage is at or above the pause limit";
     };
+    // MG-4858: the same for a refused limit in the login's record; the figures may be missing or below the limits.
+    auto reachRefusedLimit = [&](const Error& h, const std::optional<UsageReading>& r) {
+        limitReading = r && validateUsageReading(*r).ok() ? r : std::nullopt;
+        askAgainAt = r ? r->askAgainAt : 0;
+        halt = "paused"; haltCode = waitCause = h.code; haltMessage = h.message;
+    };
     // MG-4573: a headroom refusal waits like a limit (with --wait-for-reset); its code stays the headroom code.
     auto reachHeadroom = [&](const UsageReading& r, const HeadroomRefusal& h) {
         limitReading = r;
@@ -1248,6 +1257,25 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 std::optional<Error> hold;
                 try { hold = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) {
                     halt = "paused"; haltCode = "factory.usage_unknown"; haltMessage = "the usage hold could not be checked; nothing was sent";
+                    return kStop;
+                }
+                // MG-4858: a refused limit marks no song, as a reached one. With --wait-for-reset it is waited for, and so is the
+                // reading that a lost record needs.
+                const bool asks = canWait && !(reading && reading->neverAskAgain);
+                if (hold && refusedLimitCode(hold->code)) {
+                    const bool byFigures = u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause";
+                    if (asks && !byFigures) {
+                        reachRefusedLimit(*hold, reading);
+                        return kStop;
+                    }
+                    if (!asks && !byFigures) {
+                        halt = usageHoldStops(hold->code) ? "stopped" : "paused"; haltCode = hold->code; haltMessage = hold->message;
+                        return kStop;
+                    }
+                    hold.reset();  // the figures say it too: below, as before
+                }
+                if (hold && asks && hold->code == kUsageStateMissingCode && u.code == "factory.usage_unknown") {
+                    figuresMissing(reading);
                     return kStop;
                 }
                 if (hold) {
@@ -1768,6 +1796,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
+                } else if (canWait && more && refusedLimitCode(code)) {  // MG-4858: at the last look; the wait is for the other songs
+                    if (halt.empty()) reachRefusedLimit(Error{code, resp.failure.message}, std::nullopt);
                 } else if (usageHoldCode(code)) {  // MG-4462: the stored usage hold, at either look; nothing was started
                     halt = usageHoldStops(code) ? "stopped" : "paused"; haltCode = code;
                     haltMessage = at + stays;
@@ -1936,7 +1966,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const HeadroomRefusal room = reachedLimit(*last, arm).empty() && next < work.size()
                                                  ? usageHeadroom(*last, usageEstimate(run, arm), arm, 0, work[next]->number)
                                                  : HeadroomRefusal{};  // MG-4573: under both limits, yet no room for one song
-                if (reachedLimit(*last, arm).empty() && room.code.empty()) {
+                std::optional<Error> kept;  // MG-4858: a refused limit that this reading did not end; the gate asks every hold again
+                try { kept = opt.usageHold ? opt.usageHold() : rt.usageHold(); } catch (...) { kept.reset(); }
+                if (kept && !refusedLimitCode(kept->code)) kept.reset();
+                if (reachedLimit(*last, arm).empty() && room.code.empty() && !kept) {
                     if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
@@ -1970,7 +2003,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     waitCause.clear();
                     return true;
                 }
-                if (!room.code.empty()) reachHeadroom(*last, room);
+                if (kept && reachedLimit(*last, arm).empty()) reachRefusedLimit(*kept, last);
+                else if (!room.code.empty()) reachHeadroom(*last, room);
                 else reachLimit(*last);
                 show();
             }

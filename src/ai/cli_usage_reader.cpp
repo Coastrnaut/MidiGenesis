@@ -249,6 +249,36 @@ std::optional<std::int64_t> utcSeconds(const std::string& t) {
 }
 }  // namespace
 
+namespace {
+std::int64_t windowSeconds(bool weekly) { return weekly ? 7 * 86400 : 5 * 3600; }
+
+// MG-4858: a reading made by the program ends a limit when it shows the window below 100%, or when it names no figure for the window
+// and the whole window has passed since.
+void endLimits(SharedUsage& s, const UsageReading& r) {
+    const auto look = [&r](SharedUsage::Limit& l, bool weekly, bool rejected, bool reported, double percent) {
+        if (l.from <= 0 || rejected || r.readAt < l.from) return;
+        if (reported ? percent < 100 : r.readAt >= l.from + windowSeconds(weekly)) l = {};
+    };
+    look(s.refused.weekly, true, r.weeklyRejected, r.weeklyReported, r.weeklyPercent);
+    look(s.refused.fiveHour, false, r.fiveHourRejected, r.fiveHourReported, r.fiveHourPercent);
+}
+
+// The limits a reading names. The record of an earlier version has one reset time: with both limits refused, whose time it is can't be told.
+void noteRefusals(SharedUsage& s, const UsageReading& r, std::int64_t latest) {
+    const std::int64_t at = std::min(r.readAt, latest);
+    const bool both = r.weeklyRejected && r.fiveHourRejected;
+    if (r.weeklyRejected) noteRefusedLimit(s, true, at, both && r.fiveHourResetsAt == 0 ? 0 : r.resetsAt);
+    if (r.fiveHourRejected) noteRefusedLimit(s, false, at, both ? r.fiveHourResetsAt : r.resetsAt);
+}
+}  // namespace
+
+void noteRefusedLimit(SharedUsage& s, bool weekly, std::int64_t at, std::int64_t resetsAt) {
+    SharedUsage::Limit& l = weekly ? s.refused.weekly : s.refused.fiveHour;
+    // A known time replaces an unknown one: it is that of the same window or of a later one.
+    l.until = resetsAt > 0 ? std::max(l.until, std::min(resetsAt, at + windowSeconds(weekly))) : 0;
+    l.from = std::max(l.from, at + 1);
+}
+
 std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now,
                                             std::int64_t holdSeconds) {
     auto pj = Json::parse(text);
@@ -276,11 +306,7 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         const bool valid = okSource && r["read_at"].isInt() && u.readAt > 0 && percentOk(u.weeklyPercent) &&
                            (u.weeklyReported || u.weeklyRejected || u.fiveHourRejected) &&
                            (!u.fiveHourReported || percentOk(u.fiveHourPercent));
-        if (valid && u.resetsAt > now) {  // never longer than the window itself, so a wrong time does not hold for ever
-            const std::int64_t from = std::min(u.readAt, now);
-            if (u.weeklyRejected) s.rejection.weeklyUntil = std::min<std::int64_t>(u.resetsAt, from + 7 * 86400);
-            else if (u.fiveHourRejected) s.rejection.fiveHourUntil = std::min<std::int64_t>(u.resetsAt, from + 5 * 3600);
-        }
+        if (valid && !j["refused"].isObject()) noteRefusals(s, u, now);  // the record of an earlier version
         if (valid && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds) {
             s.reading = u;
         } else if (valid && u.readAt - now > 60 && (u.weeklyRejected || u.fiveHourRejected)) {
@@ -334,9 +360,23 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
     }
     s.readAnew = j["read_anew"].asBool(false);
     if (j["refused"].isObject()) {
-        s.refused.weeklyUntil = std::min<std::int64_t>(j["refused"]["weekly_until"].asInt(0), now + 7 * 86400);
-        s.refused.fiveHourUntil = std::min<std::int64_t>(j["refused"]["five_hour_until"].asInt(0), now + 5 * 3600);
+        for (const bool weekly : {true, false}) {
+            const Json& o = j["refused"][weekly ? "weekly" : "five_hour"];
+            if (o.isNull()) continue;
+            SharedUsage::Limit& l = weekly ? s.refused.weekly : s.refused.fiveHour;
+            l.from = o["from"].asInt(0);
+            l.until = std::max<std::int64_t>(0, o["until"].asInt(0));
+            if (l.from <= 0 || l.from - now > 60) {  // damaged, or ahead of this clock: held from now
+                l.from = now;
+                s.clamped.push_back("refused");
+            }
+            if (l.until > 0) l.until = std::min(l.until, l.from + windowSeconds(weekly));  // never longer than the window itself
+        }
     }
+    // Allowed figures from before a limit was refused or taken over send nothing; the usage is read anew.
+    if (s.reading && !s.reading->weeklyRejected && !s.reading->fiveHourRejected)
+        for (const SharedUsage::Limit& l : {s.refused.weekly, s.refused.fiveHour})
+            if (s.reading && l.holds(now) && s.reading->readAt < l.from) s.reading.reset();
     // FR-009: no lane uses a reading older than an open start record (that read was started because none was valid).
     if (s.reading && s.openStart && s.reading->readAt < s.openStart->at) s.reading.reset();
     return s;
@@ -370,18 +410,27 @@ SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old) {
         own.extraUsageNote = old.extraUsageNote;
     }
     own.readAnew = own.readAnew || old.readAnew;
-    for (const auto until : {&SharedUsage::Refused::weeklyUntil, &SharedUsage::Refused::fiveHourUntil})
-        own.refused.*until = std::max({own.refused.*until, own.rejection.*until, old.refused.*until, old.rejection.*until});
+    for (const auto window : {&SharedUsage::Refused::weekly, &SharedUsage::Refused::fiveHour}) {
+        SharedUsage::Limit& a = own.refused.*window;
+        const SharedUsage::Limit& b = old.refused.*window;
+        if (b.from <= 0) continue;
+        a.until = a.from > 0 && (a.until == 0 || b.until == 0) ? 0 : std::max(a.until, b.until);
+        a.from = std::max(a.from, b.from);
+    }
     return own;
 }
 
 std::optional<Error> refusedLimit(const SharedUsage& s, std::int64_t now) {
-    const bool weekly = s.refused.weeklyUntil > now;
-    if (!weekly && s.refused.fiveHourUntil <= now) return std::nullopt;
+    const bool weekly = s.refused.weekly.holds(now);
+    if (!weekly && !s.refused.fiveHour.holds(now)) return std::nullopt;
+    const std::int64_t until = weekly ? s.refused.weekly.until : s.refused.fiveHour.until;
     return Error{weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause",
-                 std::string("Claude Code refused a send of this login for the ") + (weekly ? "weekly" : "five-hour") + " limit, which is reset at " +
-                     usageTimeText(weekly ? s.refused.weeklyUntil : s.refused.fiveHourUntil) +
-                     "; until then nothing is sent. Newer figures, read or typed in, do not end this; nothing was started"};
+                 std::string("Claude Code refused a send of this login for the ") + (weekly ? "weekly" : "five-hour") + " limit, " +
+                     (until > 0 ? "which is reset at " + usageTimeText(until) + ". Until then nothing is sent, unless Claude Code's own usage report shows "
+                                                                               "this limit below 100% earlier"
+                                : std::string("and its reset time is not known. Nothing is sent until Claude Code's own usage report shows this limit below 100%")) +
+                     ". Figures you type in do not end this. Press Send in the send window to read the report, or run the batch with --auto-usage; "
+                     "nothing was started"};
 }
 
 UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds) {
@@ -453,8 +502,8 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
                                           {"lane", Json(s.openStart->lane)}, {"pid", Json(s.openStart->pid)}});
     if (s.modelReplyStop) j["model_reply_stop"] = Json(JsonObject{{"at", Json(s.modelReplyStop->at)}, {"lane", Json(s.modelReplyStop->lane)}});
     if (s.readAnew) j["read_anew"] = Json(true);
-    if (s.refused.weeklyUntil > 0 || s.refused.fiveHourUntil > 0)
-        j["refused"] = Json(JsonObject{{"weekly_until", Json(s.refused.weeklyUntil)}, {"five_hour_until", Json(s.refused.fiveHourUntil)}});
+    if (s.refused.weekly.from > 0) j["refused"]["weekly"] = Json(JsonObject{{"from", Json(s.refused.weekly.from)}, {"until", Json(s.refused.weekly.until)}});
+    if (s.refused.fiveHour.from > 0) j["refused"]["five_hour"] = Json(JsonObject{{"from", Json(s.refused.fiveHour.from)}, {"until", Json(s.refused.fiveHour.until)}});
     if (s.extraUsageAt > 0 && s.extraUsageNote.empty()) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);
@@ -467,7 +516,10 @@ SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const Usag
     SharedUsage out = old.value_or(SharedUsage{});
     UsageReading in = incoming;
     in.shared = false;
+    noteRefusals(out, in, in.readAt);
+    endLimits(out, in);
     if (out.reading) {
+        endLimits(out, *out.reading);  // it can be newer than the refusal that comes in
         const UsageReading& o = *out.reading;
         if (o.readAt > in.readAt) return out;                                       // an older figure never replaces
         // Same time: the higher counts, and a rejection is never lost to a higher allowed figure.
@@ -541,6 +593,8 @@ std::optional<StreamUsage> readingFromStream(std::string_view raw) {
         r.source = kUsageStreamSource;
         r.weeklyRejected = weeklyRejected;
         if (weeklyRejected && week["resetsAt"].isNumber()) r.resetsAt = static_cast<std::int64_t>(week["resetsAt"].asDouble(0));
+        else if (weeklyRejected && type == "seven_day" && info["resetsAt"].isNumber())  // MG-4858: the event's own time of the same window
+            r.resetsAt = static_cast<std::int64_t>(info["resetsAt"].asDouble(0));
         out->reading = r;
         out->status = status;
     }
@@ -550,6 +604,7 @@ std::optional<StreamUsage> readingFromStream(std::string_view raw) {
             out->status.clear();
         } else if (out->reading) {
             out->reading->fiveHourRejected = out->fiveHourRejected;
+            out->reading->fiveHourResetsAt = out->fiveHourResetsAt;
             if (out->fiveHourRejected && !out->reading->weeklyRejected) out->reading->resetsAt = out->fiveHourResetsAt;
         }
         if (out->reading) out->reading->usingOverage = out->usingOverage;

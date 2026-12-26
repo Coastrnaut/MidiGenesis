@@ -1209,8 +1209,10 @@ bool CliStudioRoute::noteUsed() const {
 }
 
 Error CliStudioRoute::unreadableState(const QString& file, const std::string& why) const {
-    (void)noteUsed();
-    return Error{ai::kUsageStateUnreadableCode, unreadableStateText(file, why)};
+    std::string text = unreadableStateText(file, why);
+    if (!noteUsed())  // without the note a removed file would look like a login that never sent anything
+        text += ". Do not remove it yet: the note " + usedMark().toStdString() + " cannot be written, and without it the usage is not read first";
+    return Error{ai::kUsageStateUnreadableCode, text};
 }
 
 bool CliStudioRoute::usedBefore() const {
@@ -1287,6 +1289,9 @@ std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
     const bool lost = !known.state && (taken || QFileInfo(usedMark()).isFile());
     ai::SharedUsage m = ai::stricterUsage(known.state.value_or(ai::SharedUsage{}), old.state);
     m.readAnew = m.readAnew || lost;
+    // Ruling 332: only a reading made after this takeover ends a limit that came from the old record.
+    if (old.state.refused.weekly.from > 0) m.refused.weekly.from = std::max(m.refused.weekly.from, now());
+    if (old.state.refused.fiveHour.from > 0) m.refused.fiveHour.from = std::max(m.refused.fiveHour.from, now());
     if (old.unreadableExtra && !writeWhole(extraUsageMark(own), "0 0\n")) return notStored("its note of extra usage cannot be written");
     if (!noteUsed()) return notStored("the note that this login had a record cannot be written");
     if (const std::string e = writeShared(own, ai::sharedUsageText(m, key), false, key); !e.empty()) return notStored(e);
@@ -1331,6 +1336,18 @@ std::optional<Error> CliStudioRoute::recordStart() const {
 std::optional<Error> CliStudioRoute::storedUsageHold() const {
     if (!usageSharing()) return std::nullopt;
     if (auto refused = takeOverOldUsage()) return refused;  // MG-4858: at the first look, before the temporary folder is cleaned
+    // Times ahead of this clock are written back once, as a usage read does, so that they run out.
+    const auto ahead = [&]() -> std::optional<ai::SharedUsage> {
+        auto s = readShared(usageStatePath(), usageLoginKeyNow(), now(), holdSeconds_);
+        return s && !s->clamped.empty() ? s : std::nullopt;
+    };
+    if (ahead()) {
+        const UsageStateLock write(usageShareFolder());
+        if (write.held())
+            if (const auto s = ahead())
+                if (const std::string e = writeShared(usageStatePath(), ai::sharedUsageText(*s, usageLoginKeyNow()), false, usageLoginKeyNow()); !e.empty())
+                    logShareWriteFailure(e, now());
+    }
     return holdInRecord();
 }
 
@@ -1591,15 +1608,16 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
         }
         // A five-hour rejection in this reply holds the login's shared reading too (the pause until the reset).
         if (got->fiveHourRejected) {
-            if (!merged.reading) {
-                UsageReading f;
-                f.readAt = got->eventAt > 0 ? got->eventAt : at;
-                f.source = ai::kUsageStreamSource;
-                f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
-                merged.reading = f;
-            }
+            UsageReading f;
+            f.readAt = got->eventAt > 0 ? got->eventAt : at;
+            f.source = ai::kUsageStreamSource;
+            f.fiveHourReported = f.weeklyReported = false;  // MG-3910 FR-015: the reply named the limit, no figure
+            f.fiveHourRejected = true;
+            f.resetsAt = got->fiveHourResetsAt;
+            if (!got->reading) merged.refused = ai::mergeSharedReading(merged, f, std::string()).refused;  // MG-4858
+            if (!merged.reading) merged.reading = f;
             merged.reading->fiveHourRejected = true;
-            merged.reading->resetsAt = got->fiveHourResetsAt;
+            if (!merged.reading->weeklyRejected) merged.reading->resetsAt = got->fiveHourResetsAt;  // MG-4858: the weekly time stays
         }
         writeError = writeShared(path, ai::sharedUsageText(merged, key), true, key);
         if (writeError.empty()) noteUsed();
