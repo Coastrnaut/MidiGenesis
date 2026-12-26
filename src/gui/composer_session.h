@@ -309,10 +309,11 @@ private:
     int waitingUnstored() const;     // MG-4399: after a run: unsavedAnswers() for every session, offline ones included
     bool recordSaved_ = true;        // MG-4399: the last write of this session's record succeeded
     bool savingAnswers_ = false, retryQueued_ = false;  // MG-4399: a try is under way or comes from the event loop
+    std::vector<std::pair<ws::RevisionId, std::string>> unstoredRejections_;  // MG-2900: version and content hash
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
-    bool storeRejection(const std::optional<ws::RevisionId>& version, const std::string& hash);  // MG-2900
+    Status storeRejections();                          // MG-2900: writes unstoredRejections_
     bool decideKept(int keptRow, bool approve);        // MG-4103: approve or reject one of those (its stored candidate)
     std::atomic<bool> closing_{false};                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use

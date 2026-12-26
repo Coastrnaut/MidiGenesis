@@ -29,4 +29,4 @@ check (`ws.promote.rejected`), the clean-up's mark, and `studio proposals`.
 
 ## Text
 
-Composer session, when the record can't be stored: "Not rejected: %1. The change still waits." with the code.
+No new sentence. When the composer session can't store the record, the sentences of MG-1590 stand ("could not be saved").

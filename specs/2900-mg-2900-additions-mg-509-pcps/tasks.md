@@ -20,9 +20,9 @@
 **Independent Test**: reject in each place, reopen, restore, promote.
 
 - [ ] T004 [US1] Core test of the 4 places and the 3 older forms: listed, refused, restored, promoted; damaged records; second restore; in tests/core_standalone/rejection_sources_check.cpp
-- [ ] T005 [US1] Window test: reject a row of the running, the reopened and the stored-during-run session, restore in Candidate decisions; a store that can't write leaves the change waiting; in tests/gui/test_mg2900_restore_every_rejection.cpp
+- [ ] T005 [US1] Window test: reject a row of the running, the reopened and the stored-during-run session, restore in Candidate decisions; a rejection made while the song can't be written is stored by the next save; in tests/gui/test_mg2900_restore_every_rejection.cpp
 - [ ] T006 [US1] Write the shared record with the inbox's rejection in the same transaction in src/orchestration/guided_mode.cpp
-- [ ] T007 [US1] Store the shared record before the row changes in the three ways to reject in src/gui/composer_session.cpp, with the refusal text of the contract
+- [ ] T007 [US1] Store the shared record before the session state for the three ways to reject in src/gui/composer_session.cpp; a record that couldn't be stored is tried again at each save
 - [ ] T008 [US1] Read the rejected versions once for a refresh in src/gui/candidate_decisions_panel.cpp
 
 ## Phase 4: User Story 2 - The restored proposal is the same proposal (P1)

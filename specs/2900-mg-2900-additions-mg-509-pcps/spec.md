@@ -16,7 +16,7 @@ No person was asked; each answer is the recommended one, recorded as a reversibl
 
 - Q: Does the composer session's own row become open again after Restore? → A: No. The row keeps "rejected", the finished task isn't started again, and the restored proposal is used from Candidate decisions.
 - Q: Which older rejections of the composer session can still be found? → A: Those in the saved session state of each branch. A state that a later session replaced is gone, and the proposal shows as open, as today.
-- Q: What if the composer session can't store the rejection? → A: Nothing is decided: the change still waits, and the person reads why.
+- Q: What if the composer session can't store the rejection? → A: As today (MG-1590): the person reads that the decision could not be saved and is lost unless a later save succeeds. The next save that works stores it.
 - Q: What does a damaged restoration do at promotion? → A: It opens nothing, as in the lists. The person can press Restore again.
 - Q: Who may restore? → A: Only the person, in Candidate decisions, as today. The command line gets no new restore command.
 
@@ -82,7 +82,7 @@ After Restore in the window, `studio proposals` lists the proposal as staged and
 - The record of a rejection or of a restoration is damaged. A damaged rejection counts as a rejection; a damaged restoration opens nothing, at promotion and in every list alike, and Restore can be pressed again.
 - The rejected music was removed by an explicit clean-up: Restore stays refused.
 - The composer session rejected something that has no stored version (its save failed earlier): the session behaves as today and there is nothing to list.
-- The rejection can't be stored: the person is told, and the change still waits.
+- The composer session's rejection can't be stored: the person is told, and the next save that works stores it.
 - A task was sent back for revision: that isn't a rejection.
 - A later composer session replaced the saved state that held an older rejection: that rejection can't be found and the proposal shows as open, as today.
 
@@ -91,7 +91,7 @@ After Restore in the window, `studio proposals` lists the proposal as staged and
 ### Functional Requirements
 
 - **FR-001**: A rejection in the approval inbox MUST be stored together with the rejection record that Candidate decisions writes, both or neither.
-- **FR-002**: A rejection in the composer session of a proposal that has a stored version MUST store that rejection record. When it can't be stored, the proposal MUST still wait and the person MUST be told.
+- **FR-002**: A rejection in the composer session of a proposal that has a stored version MUST store that rejection record. When it can't be stored, the person MUST be told as today, and the next save that works MUST store it.
 - **FR-003**: Rejections of older programs MUST be read as rejections: the inbox's decision, the composer session's saved state, and the command line's own record.
 - **FR-004**: There MUST be one reader of rejections. Candidate decisions, the promotion check of MG-4888, the approval inbox and the storage clean-up MUST use it; `studio proposals` MUST give the same state in every tested case.
 - **FR-005**: The newest readable decision MUST count. A rejection saved only by the composer session has no time of its own and MUST count as the oldest one.
@@ -122,4 +122,4 @@ After Restore in the window, `studio proposals` lists the proposal as staged and
 - This feature joins together with MG-4888 and builds on its branch.
 - The composer session keeps its own row as "rejected" after a restore; the proposal is used from Candidate decisions. Nothing in the task is started again.
 - Version and decision in one write for approvals is MG-2901, not this feature.
-- No new visible sentence is needed except for a rejection in the composer session that can't be stored.
+- No new visible sentence is needed.

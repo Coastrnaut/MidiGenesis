@@ -26,10 +26,10 @@
 - **Decision**: A damaged rejection counts, a damaged restoration doesn't. An inbox decision that can't be read, or whose candidate record is missing, names no version and can't count.
 - **Rationale**: The safe side is "rejected": the person can press Restore again and lose nothing. It ends the difference found in MG-4888, where the promotion check accepted a damaged restoration by its kind.
 
-## Decision: the composer session stores the record before it changes its row
+## Decision: the composer session stores the record before its state
 
-- **Decision**: First the shared record, then the row and the session state. If the record can't be stored, nothing changes and the reason is shown.
-- **Rationale**: A stop between the two leaves the version rejected everywhere it can be promoted. The other order can leave a row that says "rejected" for a version that another place offers.
+- **Decision**: First the shared record, then the session state. A record that can't be stored stays in a list, and each later save tries it again before the state.
+- **Rationale**: A stop between the two leaves the version rejected everywhere it can be promoted. The other order can leave a row that says "rejected" for a version that another place offers. Refusing the rejection instead would break MG-1590, whose sentences tell the person that a later save keeps the decision.
 - **Alternatives considered**: One transaction for both: MG-2901 brings that for approvals; the session state is saved through another path today.
 
 ## Decision: one read for a refresh
