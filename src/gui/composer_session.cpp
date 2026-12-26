@@ -840,6 +840,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
+        releaseRunProvider();
         setStatus(tr("Cannot start: %1").arg(q(*bad)));
         emit updated();
         return false;
