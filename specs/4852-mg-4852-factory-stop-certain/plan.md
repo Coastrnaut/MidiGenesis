@@ -91,5 +91,7 @@ tests/gui/test_mg4852_stop_is_certain.cpp          (new)
 
 - MG-4720 changes `factory_run_page.cpp` (`options()`, `launch()`), `RunOptions` and the runner's plan part. No shared function body
   except `launch()`; both sides only add lines.
+- MG-4850, User Story 4 (the batch window's question, the status bar) changes the same two batch window files and joins first.
+- MG-4566 adds Release to the Run page (`factory_run_page.cpp`): keep both sides.
 - MG-4864 owns the question boxes, the Run page's closing question included.
 - MG-4833 changes `spendSoFar`, `sessionLimitUntil`, `writeConsent` and `releaseRun`, not the gate.

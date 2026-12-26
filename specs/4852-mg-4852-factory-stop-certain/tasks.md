@@ -39,7 +39,15 @@
 - [ ] T011 [US3] Both destructors ask through the helper before they wait, in `src/gui/factory_ask_view.cpp` and `src/gui/factory_run_page.cpp` (FR-006)
 - [ ] T012 [US3] Test slots endOfTheBatchWindowStops, endOfTheRunPageStops, runPageStopsItsOwnRun in `tests/gui/test_mg4852_stop_is_certain.cpp`
 
-## Phase 6: Polish
+## Phase 6: Repairs after the review J4852
+
+- [ ] T016 One request per run folder for the life of the studio, known by the tidied path, in `src/gui/factory_run_hold.h` and `src/gui/factory_run_hold.cpp` (FR-011)
+- [ ] T017 Resume ends a Stop, Stop wins over an ended round with its code, and the words come before the file, in `src/gui/factory_ask_view.cpp` and `src/gui/factory_run_page.cpp` (FR-003, FR-005, FR-011, FR-012)
+- [ ] T018 The full path when the run folder is gone, and unexaminable marks in the wait for a reset, in `src/ai/factory/factory_run.cpp` (FR-003, FR-007)
+- [ ] T019 Test slots stopWhileNothingRuns (changed), stopAfterPause, folderThatIsGoneIsNamed, stopSurvivesAnotherFolder, continueDuringARunIsTrue and killedAfterStop in `tests/gui/test_mg4852_stop_is_certain.cpp`
+- [ ] T020 Stop, Pause and closing in `docs/guides/privacy-security.md` (Batches), on a commit of its own that waits for the owner's yes
+
+## Phase 7: Polish
 
 - [ ] T013 Plants outside the repository, each turning its named slot red; the log is kept outside the repository
 - [ ] T014 Regression run of quickstart.md
