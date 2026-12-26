@@ -38,7 +38,18 @@
 - [ ] CHK019 Are the limits of the measured numbers stated, so that nothing is claimed beyond them? [Assumption, Spec §Background, §Assumptions]
 - [ ] CHK020 Is it said which test runs are still missing? [Completeness, quickstart.md]
 
+## After the repair at 206f9ed506
+
+- [ ] CHK021 Is it stated which of the three faults (unknown name, failed renewal, no entry can be written) ends the line for a caller, and what happens in the other two? [Clarity, Spec §FR-008, §Edge Cases]
+- [ ] CHK022 Are FR-004 and FR-005 consistent about a killed caller: 120 seconds for other folders, its place back at once for its own folder? [Consistency, Spec §FR-004, §FR-005, §Clarifications]
+- [ ] CHK023 Is it defined what a second call gets while the first call of the same folder still runs? [Coverage, Spec §FR-005, §User Story 2]
+- [ ] CHK024 Does the spec say what a clock jump of more than 10 minutes does to waiting callers and to kept places? [Edge Case, Spec §Edge Cases]
+- [ ] CHK025 Do FR-010 and the kept place after a kill each have a named case, and is every behavior without a case named with the reason? [Traceability, tasks.md]
+
 ## Notes
+
+- CHK021 to CHK025 were added for the repaired behavior. They take the place of CHK004 (nobody has to remove an unknown entry any
+  more), CHK010 (its last half describes the first version), CHK016 and CHK017 (both now have cases); those four stay for the record.
 
 - `/speckit-implement` reads these boxes and doesn't change them.
 - An outside judge ticks them (lead, 2026-12-25).
