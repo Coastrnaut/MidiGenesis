@@ -174,3 +174,11 @@ per new behaviour go to `C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716-P*.patch`;
 - [ ] T040 Renew the generated lists (tests/test-audit.tsv via `mg_repo_check test-census` and `test-audit --write`) in a separate last commit
 
 **Dependencies (Phase 8)**: T028-T033 first (T028-T031 and T033 in one file, T032 in another). T034 after T030; T035 after T031 and T034; T036 after T032 and T035; T037 after T029. T038 after T034-T037; T039 after T038; T040 last.
+
+## Phase 9: Convergence
+
+- [ ] T041 Extend the no-question window case of `openCallsShownAtReopen` in tests/gui/test_api_verb_route.cpp with a no-known-outcome call (cancelled send) and a no-charge call (429) beside the held and booked ones (count = held + no known outcome), and a song with 0 such calls whose journal cannot be read (the unreadable sentence appended, no box) per FR-001 (partial)
+- [ ] T042 In `MainWindow::showOpenApiCalls` (src/gui/mainwindow.cpp) append the contract's own sentence "Some lines could not be read." for unreadable lines in a window that asks no questions per FR-001 (contradicts)
+- [ ] T043 In `ApiVerbRoute::sendImpl` (src/ai/api_verb_route.cpp) create the project folder only after the room check and the reservation decision, so that a refused send leaves no empty folder, with an assertion in `limitOverAllJournalsCase` per FR-008 (partial)
+- [ ] T044 Name in src/ai/api_verb_route.cpp that the other journals' settled + held + reserved equals their kappa sum only because the route's header has kappa 1, and refuse `route.api.limit_unreadable` for a journal whose header says otherwise, per FR-008 (partial)
+- [X] T045 Remove the hand-written specs/4716-mg-4716-open-paid-calls-shown-on-reopen/converge.md (d0bd9fd54a, with its wording marks); the convergence record is the Convergence phases this Skill appends to tasks.md, per T035 and T039 (contradicts)

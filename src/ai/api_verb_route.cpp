@@ -507,8 +507,6 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
     // studio-wide (OD-1): under one named lock, what every other journal holds and spent is taken off the cap first.
-    std::error_code ec;
-    fs::create_directories(projectDir(projectId), ec);
     JournalHeader h;
     h.globalCapMicros = INT64_C(1000000000000000);
     h.pots[kPot] = INT64_C(1000000000000000);
@@ -540,6 +538,17 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         if (!t.ok())
             return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() + " cannot be read (" +
                                                             t.error().code + "), so the cost limit cannot be checked; nothing was sent");
+        // FR-008: settled + held + reserved is the journal's own kappa(S + H) + R only because the route's header has kappa 1
+        // (h above, JournalHeader's default). A journal with another kappa is not summed as if it had 1: refused.
+        {
+            std::ifstream in(path, std::ios::binary);
+            std::stringstream bytes;
+            if (in) bytes << in.rdbuf();
+            auto details = journalRequestDetails(bytes.str());
+            if (!in || !details.ok() || details.value().header.kappa.num != details.value().header.kappa.den)
+                return refuse("route.api.limit_unreadable", "the budget journal of " + path.parent_path().filename().generic_string() +
+                                                                " is not one the studio's cost limit can count; nothing was sent");
+        }
         const JournalTotals& g = t.value().global;
         for (const std::int64_t part : {g.settled, g.held, g.reserved}) {
             if (part < 0 || part > INT64_C(4000000000000000000) - spentElsewhere)
@@ -547,6 +556,11 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             spentElsewhere += part;
         }
     }
+    // A request that cannot fit the room left by the other journals is refused before this project's journal is made.
+    if (pv.value().worstMicros > std::max<std::int64_t>(0, o_.capMicros - spentElsewhere))
+        return refuse("journal.over_pot", "this request does not fit the cost limit left by the other songs' budget journals; nothing was sent");
+    std::error_code ec;
+    fs::create_directories(projectDir(projectId), ec);
     auto journal = BudgetJournal::openOrCreate(projectDir(projectId) / "budget-journal.jsonl", h);
     if (!journal.ok()) return refuse(journal.error().code, journal.error().message);
     BudgetJournal j = std::move(journal).take();

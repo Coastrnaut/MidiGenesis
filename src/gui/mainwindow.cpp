@@ -1980,7 +1980,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
         else if (read.folderUnreadable)
             add = tr("The record of earlier Claude API requests can't be read.");
         else if (read.unreadableLines > 0)
-            add = tr("Some lines of the Claude API record could not be read.");
+            add = tr("Some lines could not be read.");
         if (!add.isEmpty()) {
             const QString now = statusBar()->currentMessage();
             statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);

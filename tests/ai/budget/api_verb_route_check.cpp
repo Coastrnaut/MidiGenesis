@@ -729,6 +729,7 @@ void limitOverAllJournalsCase() {
     const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o.ok && o.failureCode == "journal.over_pot" && !o.providerCalled && p->seen.empty());
     EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "calls.jsonl"));
+    EXPECT(!fs::exists(d / "projects" / projectKey(kProject) / "budget-journal.jsonl"));  // converge T043: no journal made for a refused send
     EXPECT(readAll(d / "budget-journal.jsonl") == sharedBefore);
     // Another project's journal counts too.
     const fs::path d2 = freshDir("limit_other_project");
@@ -749,6 +750,23 @@ void limitOverAllJournalsCase() {
     const SendOutcome o3 = r3->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o3.ok && o3.failureCode == "route.api.limit_unreadable" && !o3.providerCalled && p3->seen.empty());
     EXPECT(!fs::exists(d3 / "projects" / projectKey(kProject) / "calls.jsonl"));
+    // converge T044: another journal with a kappa other than 1 is not summed as if it had 1: refused, nothing sent.
+    const fs::path d5 = freshDir("limit_other_kappa");
+    {
+        JournalHeader h;
+        h.kappa = mg::ai::Rational{2, 1};
+        h.globalCapMicros = INT64_C(1000000000000000);
+        h.pots[kPot] = INT64_C(1000000000000000);
+        fs::create_directories(d5 / "projects" / projectKey("project-B"));
+        EXPECT(BudgetJournal::create(d5 / "projects" / projectKey("project-B") / "budget-journal.jsonl", h).ok());
+    }
+    auto p5 = std::make_shared<ScriptProvider>();
+    p5->script = {okReply("never")};
+    auto r5 = make(p5, options(d5));
+    EXPECT(r5->grantConsent(kProject).ok());
+    const SendOutcome o5 = r5->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!o5.ok && o5.failureCode == "route.api.limit_unreadable" && !o5.providerCalled && p5->seen.empty());
+    EXPECT(!fs::exists(d5 / "projects" / projectKey(kProject) / "calls.jsonl"));
     // journalPathFor: project, shared (no field), none (another value).
     Json line = Json::object();
     line["project"] = projectKey(kProject);
