@@ -90,6 +90,7 @@ A failure comes back that the program has no rule for. It does not send the next
 ## Assumptions
 
 - An answer from another model than the plan names is taken as a fault of the login or the plan, not of the song: the next song asks for the same model. Before, the batch went on; this is a changed behaviour of a passed feature (MG-3909, MG-1329 keep how such an answer is recorded).
+- One rule for a change of model, in two parts that never both apply to one answer. **This feature** owns the answer that is refused (`cli.model_swap`): a model other than the fixed one of the plan, or two models in one answer, also under a short name such as "opus". The batch stops, the text is kept, the song failed; `factory run` goes on with the songs that were not sent, `factory rerun` sends this one again. **MG-3909** owns the answer that is accepted under a short name while the model behind that name changed since the song before (`factory.model.resolved_changed`): the song counts, the batch pauses, and it goes on only after a new `factory consent`; MG-3909 also owns `model-resolved.json` and its two codes. An answer that is refused never changes that record.
 - The studio's own send window sends one request at a time and shows its refusal itself; it is not changed here.
 - Stopping the batch loses nothing: songs that were not sent stay open, and starting it again goes on with them.
 - The new wording is a default for the owner to confirm. It asks for no consent.
