@@ -3,6 +3,8 @@
 #      and the summary counts the delayed notes (AC-1);
 #   2. --regions prints one line per region, done or not done (AC-5); --swing with --regions, a malformed number and an
 #      unknown track are refused (exit 2, 2, 5);
+#      2b: a delay on beat 2 together with --swing on straight eighths delays the beat-2 notes only and swings the off-beat
+#      eighths only, no note both (US1 AC-2, AC-4);
 #   3. bass-lag prints the matched notes and a constant lag line (AC-6);
 #   4. generate --kick-bass --bass-budget 4 names the kicks the budget dropped (AC-2); --bass-budget alone exits 5;
 #      --kick-bass with --drums-follow-bass exits 5; the help names --kick-bass [--bass-budget N].
@@ -83,6 +85,45 @@ execute_process(COMMAND "${EXE}" beat-feel "${SRC}" --track nobody --delay-beats
                 OUTPUT_QUIET ERROR_QUIET RESULT_VARIABLE _r2c)
 if(NOT _r2a EQUAL 2 OR NOT _r2b EQUAL 2 OR NOT _r2c EQUAL 5)
     fail("2: refusals exit ${_r2a}/${_r2b}/${_r2c} (want 2/2/5)")
+endif()
+
+# 2b. delay and swing together: four bars of straight eighths (tick i * 240 at 480 ticks per quarter, 120 bpm)
+file(WRITE "${WORK}/eighths.mgl" "MGL 1
+COMPOSITION \"Eighths\"
+KEY C_MAJOR
+TEMPO 120
+SECTION A 4 BARS
+HARMONY main { C | F | G | C }
+THEME RUN { MOTIF C4 D4 E4 F4 G4 F4 E4 D4; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8 }
+TRACK LEAD { ROLE LEAD; THEME RUN }
+")
+execute_process(COMMAND "${EXE}" mgl compile "${WORK}/eighths.mgl" --out "${WORK}/eighths.mid" OUTPUT_QUIET ERROR_VARIABLE _e2d RESULT_VARIABLE _r2d)
+execute_process(COMMAND "${EXE}" beat-feel "${WORK}/eighths.mid" --track LEAD --delay-beats 2 --delay-ms 20 --swing 0.66 --out "${WORK}/both.mgproj"
+                OUTPUT_VARIABLE _o2e ERROR_VARIABLE _e2e RESULT_VARIABLE _r2e)
+if(NOT _r2d EQUAL 0 OR NOT _r2e EQUAL 0 OR NOT _o2e MATCHES "beat_feel track=[^ ]+ delayed=4 swung=16 unchanged=12 ")
+    fail("2b: compile exit ${_r2d}, beat-feel exit ${_r2e}: ${_o2e}${_e2d}${_e2e}")
+else()
+    track_notes(_both "${WORK}/both.mgproj" LEAD)
+    set(_got "")
+    foreach(_note ${_both})
+        string(REGEX REPLACE ":.*" "" _start "${_note}")
+        list(APPEND _got ${_start})
+    endforeach()
+    set(_want "")
+    foreach(_i RANGE 31)
+        math(EXPR _tick "${_i} * 240")
+        math(EXPR _half "${_i} % 2")
+        math(EXPR _beat "${_i} % 8")
+        if(_half EQUAL 1)
+            math(EXPR _tick "${_tick} + 77")  # 0.66 of the beat instead of 0.5, and nothing of the delay
+        elseif(_beat EQUAL 2)
+            math(EXPR _tick "${_tick} + 19")  # 20 ms at 120 bpm
+        endif()
+        list(APPEND _want ${_tick})
+    endforeach()
+    if(NOT "${_got}" STREQUAL "${_want}")
+        fail("2b: the starts are ${_got}, want ${_want}")
+    endif()
 endif()
 
 # 3. bass lag
