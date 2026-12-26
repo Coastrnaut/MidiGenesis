@@ -53,7 +53,7 @@ private:
     using Ticks = std::set<std::pair<QString, QString>>;  // key and sentence: the key of a chord fit drop does not hold its amount
     std::vector<ws::ConflictResolution> choices() const;
     void dropPrepared();  // another source or scope is another merge; it is prepared again
-    void showFindings(const Ticks& ticks);  // of the song that the current choices would store
+    void showFindings(const Ticks& ticks);  // and the newer notes that go (MG-4929), of the song that the current choices would store
     Ticks tickedFindings() const;
     int openFindings() const;
     bool askChangedBranch();  // true: unchanged since the person saw it, or a yes to the changes
@@ -67,6 +67,7 @@ private:
     QLabel* status_ = nullptr;
     QLabel* findingsText_ = nullptr;
     QListWidget* findings_ = nullptr;
+    QLabel* newerNotes_ = nullptr;
     QPushButton* prepare_ = nullptr;
     QPushButton* merge_ = nullptr;
     std::optional<ws::StagedMerge> staged_;

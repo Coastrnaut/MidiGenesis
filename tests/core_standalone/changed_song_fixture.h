@@ -25,6 +25,10 @@ inline std::string newerNotes(std::uint64_t version) {
     return "This draft takes out newer notes of the song: Lead, bars 3-4 (2 notes). It has none of the changes made to the song's notes since version " +
            std::to_string(version) + ".";
 }
+inline std::string newerNotesOfMerge(std::uint64_t version, const std::string& parts = "Lead, bars 3-4 (2 notes)") {
+    return "This merge takes out newer notes of the song: " + parts +
+           ". What it brings has none of the changes made to the song's notes since version " + std::to_string(version) + ".";
+}
 // No sentence of this feature.
 inline bool silent(const std::string& text) {
     for (const char* part : {"since this draft was written", "takes out newer notes", "Look at these parts again"})
@@ -115,6 +119,28 @@ inline ws::RevisionEnvelope draft() {
     for (Note& n : e.score.tracks[1].notes)
         if (const int bar = e.score.timeMap.tickToBar(n.start).bar; bar == 2 || bar == 3) n.pitch += 5;
     return e;
+}
+// MG-4929: the song with two newest lead notes and the branch "idea" that moves the bass of bars 3-4. `old`: the idea was made from the score
+// before those notes. The bass is on drums, so that the merge has no musical finding to accept. Returns the number of the version before them.
+inline std::uint64_t beforeMerge(ws::WorkspaceService& s, bool old) {
+    const auto drums = [](ws::RevisionEnvelope e) {
+        e.score.tracks[1].role = TrackRole::Drums;
+        e.score.tracks[1].channel = kPercussionChannel;
+        return e;
+    };
+    const std::uint64_t version = save(s, "main", drums(envelope(song(), plan(110, 4))), "the song");
+    ws::RevisionEnvelope now = head(s);
+    addNote(now.score, 0, 2, 2, 79);
+    addNote(now.score, 0, 3, 2, 81);
+    save(s, "main", now, "two lead notes");
+    if (!s.createBranch("idea", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok()) throw std::runtime_error("no branch");
+    ws::RevisionEnvelope idea = drums(draft());
+    if (!old) {
+        idea = now;
+        idea.score.tracks[1].notes = draft().score.tracks[1].notes;
+    }
+    save(s, "idea", idea, "the idea");
+    return version;
 }
 // What happens to the song while the draft waits.
 inline void after(ws::WorkspaceService& s, Case which) {

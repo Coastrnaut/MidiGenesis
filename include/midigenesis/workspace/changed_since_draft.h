@@ -29,11 +29,14 @@ struct ChangedSinceDraft {
     std::vector<StalePart> parts;              // MG-3050: the draft's parts over another key or metre, or over chords and not in `chords`
     std::vector<std::string> plan;             // "tempo", "section Chorus", "track Bass (removed)", "plan added"
     std::optional<NewerNotesGone> newer;
+    bool merge = false;                        // MG-4929: found for a merge; the sentence speaks of what the merge brings, not of a draft
     bool empty() const { return chords.empty() && parts.empty() && plan.empty() && !newer; }
 };
 
 // Reads only. Looks at all of the last kMaxOlderVersions versions, because an undo can bring an older one back. An older version that cannot be read ends the search for newer notes.
 ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge& merge);
+// MG-4929: only the newer notes that this merge takes out. A merge names its other findings itself (staleParts, semanticFindings).
+ChangedSinceDraft newerNotesOfMerge(WorkspaceService& service, const StagedMerge& merge);
 // The contract's sentences, newer notes first; none when nothing was found.
 std::vector<std::string> changedSinceDraftSentences(const ChangedSinceDraft& changed);
 // Adds interference, stale_parts, plan_changes, newer_notes and changed_since_draft to the report, each only when it has content.

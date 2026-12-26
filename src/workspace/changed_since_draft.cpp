@@ -121,11 +121,19 @@ ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge
     return out;
 }
 
+ChangedSinceDraft newerNotesOfMerge(WorkspaceService& service, const StagedMerge& merge) {
+    ChangedSinceDraft out;
+    out.merge = true;
+    out.newer = newerNotes(service, merge);
+    return out;
+}
+
 std::vector<std::string> changedSinceDraftSentences(const ChangedSinceDraft& changed) {
     std::vector<std::string> out;
     if (changed.newer)
-        out.push_back("This draft takes out newer notes of the song: " + describeNotesGone(changed.newer->parts) +
-                      ". It has none of the changes made to the song's notes since version " + std::to_string(changed.newer->sinceVersion) + ".");
+        out.push_back((changed.merge ? "This merge takes out newer notes of the song: " : "This draft takes out newer notes of the song: ") +
+                      describeNotesGone(changed.newer->parts) + (changed.merge ? ". What it brings has none" : ". It has none") +
+                      " of the changes made to the song's notes since version " + std::to_string(changed.newer->sinceVersion) + ".");
     if (!changed.chords.empty())
         out.push_back("The song's chords have changed since this draft was written; its notes may not fit in: " +
                       harmonicInterferencePlaces(changed.chords) + ".");

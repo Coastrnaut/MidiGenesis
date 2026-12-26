@@ -137,14 +137,14 @@ Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, c
 
 Result<CommitResult> importChart(WorkspaceService& service, std::string_view branch, std::string_view text, Dialect dialect,
                                  const std::string& writer, const Actor& caller, const chart::ExpandOptions& options,
-                                 const std::optional<ProviderRef>& provider) {
+                                 const std::optional<ProviderRef>& provider, const std::string& baseToken) {
     auto env = chartEnvelope(text, dialect, writer, options);
     if (!env.ok()) return env.error();
     auto head = service.snapshot(branch);
     if (!head.ok()) return head.error();
     ChangeRequest req;
     req.branch = std::string(branch);
-    req.baseToken = head.value().token.str();
+    req.baseToken = baseToken.empty() ? head.value().token.str() : baseToken;
     req.proposed = std::move(env).take();
     req.kind = ChangeKind::ManualEdit;
     req.reason = "MG Chart import";

@@ -1383,7 +1383,8 @@ bool AiVerbPanel::applyResult() {
             announce(this, AlertLevel::Assertive, statusText());
             return false;
         }
-        auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
+        auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model,
+                                            preparedToken_);  // MG-4929: a change stored since the check above is refused too
         if (!r.ok()) {
             answerBox_->giveBackUse();
             record("refused", r.error().code);

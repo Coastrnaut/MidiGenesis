@@ -50,7 +50,9 @@ QString changedSinceDraftText(const ws::ChangedSinceDraft& changed) {
     if (changed.newer) {
         QStringList parts;
         for (const auto& p : changed.newer->parts) parts << QString::fromStdString(ws::describeNotesGone({p}));
-        lines << PromotionNotice::tr("This draft takes out newer notes of the song: %1. It has none of the changes made to the song's notes since version %2.")
+        lines << (changed.merge ? PromotionNotice::tr("This merge takes out newer notes of the song: %1. What it brings has none of the changes made to "
+                                                      "the song's notes since version %2.")
+                                : PromotionNotice::tr("This draft takes out newer notes of the song: %1. It has none of the changes made to the song's notes since version %2."))
                      .arg(shortened(parts, QStringLiteral("; ")), QString::number(changed.newer->sinceVersion));
     }
     if (!changed.chords.empty())

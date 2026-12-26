@@ -31,7 +31,7 @@ A task is ticked only from a build or test log. Nothing is built on this branch 
 
 **Independent test**: `cli.mg4929.stale_writers`
 
-- [ ] T008 [US3] Mode `stale_writers` in `tests/cli/studio/reports/changed_since_draft_check.cpp`: an import on a version that is no longer the newest
+- [ ] T008 [US3] Mode `stale_writers` in `tests/cli/studio/reports/changed_since_draft_check.cpp`: an import on a version that is no longer the newest; case A6 of `tests/cli/studio/script/studio_script_core_check.cpp` also at the last moment
 - [ ] T009 [US3] `baseToken` of `importChart` in `src/workspace/chart_project.cpp`, given by `src/gui/ai_verb_panel.cpp`; the script stores through the bridge it checked in `src/cli/studio/studio_script.cpp`
 
 ## Phase 6: Polish

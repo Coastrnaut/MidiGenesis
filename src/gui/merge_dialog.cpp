@@ -20,7 +20,9 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/workspace/changed_since_draft.h"
 #include "midigenesis/workspace/stale_parts.h"
+#include "promotion_notice.h"
 
 namespace mg::gui {
 
@@ -86,6 +88,11 @@ MergeDialog::MergeDialog(StudioDocument* doc, StableId activeTrack, QWidget* par
     findings_->setObjectName("mergeFindings");
     findings_->setAccessibleName(tr("Problems of the merged song to accept"));
     lay->addWidget(findings_);
+    newerNotes_ = new QLabel(this);
+    newerNotes_->setObjectName("mergeNewerNotes");
+    newerNotes_->setWordWrap(true);
+    newerNotes_->setFocusPolicy(Qt::TabFocus);
+    lay->addWidget(newerNotes_);
     status_ = new QLabel(this);
     status_->setObjectName("mergeStatus");
     status_->setWordWrap(true);
@@ -245,11 +252,18 @@ MergeDialog::Ticks MergeDialog::tickedFindings() const {
 void MergeDialog::showFindings(const Ticks& ticks) {
     findings_->clear();
     std::vector<ws::SemanticFinding> found;
+    QString newer;
+    const auto look = [&](const ws::StagedMerge& ready) {
+        found = ws::semanticFindings(ready);
+        if (auto* service = doc_->workspaceService()) newer = changedSinceDraftText(ws::newerNotesOfMerge(*service, ready));
+    };
     if (staged_ && staged_->clean()) {
-        found = ws::semanticFindings(*staged_);
+        look(*staged_);
     } else if (staged_) {  // choices that cannot be combined are refused by Merge, with the reason
-        if (const auto ready = ws::resolveConflicts(*staged_, choices()); ready.ok()) found = ws::semanticFindings(ready.value());
+        if (const auto ready = ws::resolveConflicts(*staged_, choices()); ready.ok()) look(ready.value());
     }
+    newerNotes_->setText(newer);
+    newerNotes_->setVisible(!newer.isEmpty());
     for (const auto& f : found) {
         auto* line = new QListWidgetItem(q(ws::semanticFindingText(f)), findings_);
         line->setData(Qt::UserRole, q(f.key));
@@ -335,6 +349,7 @@ bool MergeDialog::mergeNow() {
     }
     status_->setText(tr("Merged into %1.").arg(doc_->activeBranch()));
     if (!numbers.isEmpty()) status_->setText(status_->text() + tr(" New numbers: %1.").arg(numbers));  // MG-5351
+    if (!newerNotes_->text().isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + newerNotes_->text());  // MG-4929
     return true;
 }
 

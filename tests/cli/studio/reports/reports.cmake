@@ -37,6 +37,10 @@ mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_che
 foreach(_changed IN ITEMS mcp_promote branch_promote proposals_accept quiet)
     mg_reports_test(cli.mg4737.${_changed} changed_since_draft_check ${_changed})
 endforeach()
+# MG-4929: a merge names the newer notes that it takes out; a new song is stored only on the version that was checked.
+foreach(_merged IN ITEMS mcp_merge branch_merge stale_writers)
+    mg_reports_test(cli.mg4929.${_merged} changed_since_draft_check ${_merged})
+endforeach()
 mg_reports_test(backlog.mg_3038.ac01_same_album_id album_record_check record "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/album_record")
 mg_reports_test(backlog.mg_3038.ac01_other_album_id_refused album_record_check other_id)
 mg_reports_test(backlog.mg_3823.ac01_album_stage_command album_stage_command_check command "${CMAKE_CURRENT_BINARY_DIR}/album_stage_command")

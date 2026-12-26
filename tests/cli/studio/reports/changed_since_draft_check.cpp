@@ -1,5 +1,6 @@
 // MG-4737: MCP song.promote, `studio branch promote` and `studio proposals accept` name what changed in the song since the draft and the
 // newer notes that would go, before and after promoting; and what must stay silent.
+// MG-4929: MCP song.merge and `studio branch merge` name the newer notes too; a new song is stored only on the version that was checked.
 #include "mg_test_main.h"
 
 #include <optional>
@@ -10,6 +11,7 @@
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "reports_common.h"
 #include "studio_proposal_records.h"
@@ -55,8 +57,9 @@ struct Planted {
     std::string head() { return song.head().revision.id.str(); }
 };
 
-Json mcpPromote(Planted& p, bool apply) {
-    auto s = p.song.service();
+// Calls song.promote or song.merge into main; `args` says what.
+Json mcpInto(Song& song, const char* tool, Json args, bool apply) {
+    auto s = song.service();
     mcp::ToolRegistry tools;
     mcp::registerSongMergeTools(tools);
     mcp::ServerOptions options;
@@ -64,9 +67,7 @@ Json mcpPromote(Planted& p, bool apply) {
     (void)options.permissions.grant("project.mutate");
     options.songMergeTarget = std::string("main");
     mcp::McpServer server(std::move(tools), std::move(options));
-    Json args = Json::object(), meta = Json::object(), params = Json::object(), message = Json::object();
-    args["candidate_revision"] = Json(p.draft.revision.str());
-    args["candidate_hash"] = Json(p.draft.hash);
+    Json meta = Json::object(), params = Json::object(), message = Json::object();
     args["into"] = Json("main");
     if (apply) {
         args["base_revision"] = Json(s.snapshot("main").value().token.str());
@@ -74,7 +75,7 @@ Json mcpPromote(Planted& p, bool apply) {
     }
     meta[mcp::kMetaProtocolVersion] = Json(mcp::kModernRevision);
     meta[mcp::kMetaClientCapabilities] = Json::object();
-    params["name"] = Json("song.promote");
+    params["name"] = Json(tool);
     params["arguments"] = args;
     params["_meta"] = meta;
     message["jsonrpc"] = Json("2.0");
@@ -82,22 +83,36 @@ Json mcpPromote(Planted& p, bool apply) {
     message["method"] = Json("tools/call");
     message["params"] = params;
     const Json answer = *server.handle(message);
-    EXPECT(!answer["result"]["isError"].asBool(false), "song.promote answers: " + answer.dump().substr(0, 600));
+    EXPECT(!answer["result"]["isError"].asBool(false), std::string(tool) + " answers: " + answer.dump().substr(0, 600));
     return answer["result"]["structuredContent"];
 }
+Json mcpPromote(Planted& p, bool apply) {
+    Json args = Json::object();
+    args["candidate_revision"] = Json(p.draft.revision.str());
+    args["candidate_hash"] = Json(p.draft.hash);
+    return mcpInto(p.song, "song.promote", args, apply);
+}
+Json mcpMerge(Song& song, bool apply) {
+    Json args = Json::object();
+    args["from"] = Json("idea");
+    return mcpInto(song, "song.merge", args, apply);
+}
 
-Json studioReport(Planted& p, bool apply, std::vector<std::string> args, bool nested) {
+Json studioReport(Song& song, bool apply, std::vector<std::string> args, bool nested) {
     if (!apply) args.push_back("--dry-run");
-    const Answer a = p.song.studio(args);
-    EXPECT(a.code == 0, "the promotion is possible: " + a.text());
+    const Answer a = song.studio(args);
+    EXPECT(a.code == 0, "it is possible: " + a.text());
     return nested ? a.result()["report"] : a.result();
 }
+Json branchMerge(Song& song, bool apply) {
+    return studioReport(song, apply, {"branch", "merge", "--branch", "main", "--from", "idea", "--base-revision", song.head().revision.id.str()}, false);
+}
 Json branchPromote(Planted& p, bool apply) {
-    return studioReport(p, apply, {"branch", "promote", "--promote", "--branch", "main", "--candidate", p.draft.revision.str(), "--hash", p.draft.hash,
+    return studioReport(p.song, apply, {"branch", "promote", "--promote", "--branch", "main", "--candidate", p.draft.revision.str(), "--hash", p.draft.hash,
                                    "--base-revision", p.head()}, false);
 }
 Json proposalsAccept(Planted& p, bool apply) {
-    return studioReport(p, apply, {"proposals", "accept", p.draft.revision.str(), "--base", p.head()}, true);
+    return studioReport(p.song, apply, {"proposals", "accept", p.draft.revision.str(), "--base", p.head()}, true);
 }
 
 // `dryRunApplies`: a dry run of this command applies to a copy of the song and reports `applied` as the real run would.
@@ -133,6 +148,53 @@ void route(Json (*promote)(Planted&, bool), bool dryRunApplies = false) {
             EXPECT(changed_song::silent(r) && r["applied"].asBool() == applied, "an unchanged song is silent" + when + ": " + r.dump().substr(0, 900));
         }
     }
+}
+
+void mergeRoute(Json (*merge)(Song&, bool)) {
+    for (const bool apply : {false, true}) {
+        const std::string when = apply ? " after merging" : " before merging";
+        for (const bool old : {true, false}) {
+            Song song{blank()};
+            auto s = song.service();
+            const std::uint64_t version = changed_song::beforeMerge(s, old);
+            const std::string before = song.head().revision.id.str();
+            const Json r = merge(song, apply);
+            EXPECT(r["operation"].asString() == "merge" && r["applied"].asBool() == apply && r["conflicts"].size() == 0,
+                   "it is a merge" + when + ": " + r.dump().substr(0, 900));
+            EXPECT((song.head().revision.id.str() != before) == apply, "the song is written only when asked" + when);
+            EXPECT(song.notes().tracks[0].notes.size() == (old && apply ? 8u : 10u), "the lead notes" + when);
+            if (!old) {
+                EXPECT(changed_song::silent(r), "a draft of the newest song is silent" + when + ": " + r.dump().substr(0, 900));
+                continue;
+            }
+            EXPECT(r["changed_since_draft"].asString() == changed_song::newerNotesOfMerge(version), "the words" + when + ": " + r.dump().substr(0, 900));
+            const Json& newer = r["newer_notes"];
+            EXPECT(newer["since_version"].asInt() == static_cast<std::int64_t>(version) && newer["parts"].size() == 1 &&
+                       newer["parts"].asArray()[0]["notes"].asInt() == 2,
+                   "the version and the number of notes" + when + ": " + newer.dump());
+            EXPECT(!r.contains("plan_changes") && !r.contains("interference"), "the rest of a promotion's report is not added" + when);
+        }
+    }
+}
+
+// The AI panel stores its new song on the version it checked; a change that was stored since stays.
+void staleWriters() {
+    Song song{changed_song::song()};
+    auto s = song.service();
+    const std::string chart = "SONG \"Open\"\nTEMPO 100\nMETRE 4/4\nKEY C D E F G A B\nPAT p BASS\nG X... : C2\nSECTION \"A\" bars=1\n1 p\nEND OF SONG\n";
+    const std::string checked = song.head().token.str();
+    const std::string theirs = song.edit("another change", [](Composition& c) { changed_song::addNote(c, 0, 2, 2, 79); });
+    const auto store = [&](const std::string& token) {
+        return ws::chartproj::importChart(s, "main", chart, chart::Dialect::Industrial, "test-writer", ws::Actor::user(), {}, {}, token);
+    };
+    const auto late = store(checked);
+    EXPECT(!late.ok() && late.error().code == "ws.service.stale", "a new song on an older version is refused: " + (late.ok() ? std::string("stored") : late.error().code));
+    EXPECT(song.head().revision.id.str() == theirs, "the other change stays");
+    EXPECT(store(song.head().token.str()).ok(), "on the newest version it is stored");
+    Song other{changed_song::song()};
+    auto o = other.service();
+    EXPECT(ws::chartproj::importChart(o, "main", chart, chart::Dialect::Industrial, "test-writer", ws::Actor::user()).ok(),
+           "without a version it is stored on the newest one, as before");
 }
 
 // What a promotion of `made` says after `song` moved to `now` from `base`.
@@ -224,6 +286,9 @@ MG_TEST_MAIN_ARGS(changed_since_draft_check, int argc, char** argv) {
         if (mode == "mcp_promote") route(mcpPromote);
         else if (mode == "branch_promote") route(branchPromote, true);
         else if (mode == "proposals_accept") route(proposalsAccept);
+        else if (mode == "mcp_merge") mergeRoute(mcpMerge);
+        else if (mode == "branch_merge") mergeRoute(branchMerge);
+        else if (mode == "stale_writers") staleWriters();
         else if (mode == "quiet") quiet();
         else return 2;
     } catch (const std::exception& e) {

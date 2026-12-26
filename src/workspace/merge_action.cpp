@@ -263,6 +263,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
     } else {
         out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
     }
+    if (!promotion) addChangedSinceDraft(*out.report, newerNotesOfMerge(svc, staged));  // MG-4929: advice, never a refusal
     const bool nothingTaken = !promotion && staged.applied.empty() && staged.clean() && !answeredAny;
     if (out.report) (*out.report)["nothing_taken"] = Json(nothingTaken);
     if (!r.apply) return out;
