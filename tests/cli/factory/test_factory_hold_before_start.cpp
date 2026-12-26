@@ -19,6 +19,8 @@
 #include <QTemporaryDir>
 #include <cstdio>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/live_call_guard.h"
@@ -228,6 +230,18 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         Out two = run(ws, withFake(c.args, fake), c.env);
         check(two.code == 5 && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
               "typed figures: the note refuses cell 2 (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- MG-5006 (ruling 360): the first reply shows an API key, or a session with a plugin: no second start, with figures that would allow it ----
+    for (const auto& [fixture, code] : std::vector<std::pair<QString, QString>>{{"api_key_source.jsonl", "factory.api_key_source"}, {"void_plugins.jsonl", "factory.isolation_void"},
+            {"model_swap.jsonl", "factory.model_swap"}}) {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/" + fixture);
+        check(one.code == 5 && one.out.contains(code) && started(c, 1) && !QFileInfo::exists(cell(c, 2)) && !QFileInfo::exists(cell(c, 3)),
+              "MG-5006: " + code.toStdString() + " stops the batch after song 1: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        check(!read(cell(c, 1) + "/reply-1.txt").isEmpty() && one.out.contains("reply-1.txt") && one.out.contains("factory rerun --cell 1"),
+              "MG-5006: the answer is kept and the message names it: " + one.out.toStdString());
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        check(started(c, 2) && started(c, 3) && !QFileInfo::exists(cell(c, 1, 2)), "MG-5006: started again, songs 2 and 3 are sent and song 1 is not: " + two.out.toStdString());
     }
     // ---- MG-4858: a hold that an earlier version left in the temporary folder, typed figures; that folder is emptied after the look ----
     {

@@ -699,6 +699,92 @@ MG_TEST_MAIN(factory_run_check) {
         check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
+    // --- MG-5006 (ruling 360): a wrong login or session, another model or an unknown failure stops the batch; the answer is kept
+    {
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n";
+        const std::string said = R"({"type":"assistant","message":{"id":"a","model":"m","content":[{"type":"text","text":"SONG \"kept\""}],"stop_reason":"end_turn"}})" "\n";
+        RunOptions o;
+        o.jobs = 1;
+        struct Case {
+            const char* name;
+            FailureKind kind;
+            const char* code;
+            const char* runCode;
+            const char* words;
+        };
+        for (const Case& c : {Case{"key", FailureKind::PolicyRefused, "cli.api_key_source", "factory.api_key_source", "may have been charged to the account of that API key"},
+                              Case{"open", FailureKind::PolicyRefused, "cli.isolation_void", "factory.isolation_void", "switch off in Claude Code"},
+                              Case{"model", FailureKind::PolicyRefused, "cli.model_swap", "factory.model_swap", "another model is a new plan"},
+                              Case{"new", FailureKind::Unsupported, "cli.not_known_here", "factory.unknown_failure", "no rule knows this failure (cli.not_known_here)"},
+                              Case{"server", FailureKind::ServerError, "http.500", "factory.unknown_failure", "no rule knows this failure (http.500)"}}) {
+            Runner r;
+            r.run = root / ("stops-" + std::string(c.name));
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(c.kind, c.code, "planted reason");
+                x.rawStream = init + said;
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            const std::string tag = std::string("MG-5006 (") + c.name + "): ";
+            check(res.ok() && res.value().code == c.runCode && res.value().exitCode == 5 && r.planted.sends == 1, tag + "one send, exit 5: " + (res.ok() ? res.value().code : res.error().code));
+            const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+            const Json rec = readJson(attempt / "record.json");
+            check(rec["state"].asString() == "failed" && rec["code"].asString() == c.code && rec["reply_sha256"].asString().empty(), tag + "failed under its own code, no song");
+            check(rec["stopped_text"]["files"].asArray().size() == 1 && readFile(attempt / "reply-1.txt") == "SONG \"kept\"", tag + "the text is kept and named");
+            const std::string m = res.ok() ? res.value().message : std::string();
+            for (const std::string& w : {std::string("cell 1: planted reason"), std::string(c.words), std::string("cells/001/attempt-1 (reply-1.txt)"),
+                                         std::string("start the run again"), std::string("factory rerun --cell 1")})
+                check(m.find(w) != std::string::npos, tag + "the message says \"" + w + "\": " + m);
+            const auto again = r.go(arm, pool(2), o);
+            check(again.ok() && r.planted.sends == 2 && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  tag + "started again, only song 2 is sent");
+        }
+        {  // nothing came: the message says so
+            Runner r;
+            r.run = root / "stops-empty";
+            r.planted.answer = [](int) { return failed(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started"); };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 1 && res.value().message.find("no text came") != std::string::npos && res.value().message.find("is kept") == std::string::npos,
+                  "MG-5006: a failure without an answer claims none");
+        }
+        // a call that ended early, or that the model's safety check stopped, still shows which login it had
+        const std::string stop = R"({"type":"result","subtype":"success","is_error":true,"stop_reason":"refusal","terminal_reason":"api_error","session_id":"s"})" "\n";
+        for (const bool late : {true, false}) {
+            Runner r;
+            r.run = root / (late ? "stops-late" : "stops-safety");
+            r.planted.answer = [&](int) {
+                SendOutcome x = late ? failed(FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit") : failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+                x.rawStream = init + said + (late ? std::string() : stop);
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.api_key_source")}, {"void_rule", Json("")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 1 &&
+                      (!late || res.value().message.find("the call also ended with cli.timeout") != std::string::npos),
+                  std::string("MG-5006: the login decides after ") + (late ? "a time limit: " : "a safety stop: ") + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+        }
+        {  // two at a time: the song that already runs ends and is recorded, no third one starts
+            Runner r;
+            r.run = root / "stops-two";
+            r.planted.gather = 2;
+            r.planted.answer = [](int n) { return n == 1 ? failed(FailureKind::PolicyRefused, "cli.isolation_void", "planted reason") : ok("x"); };
+            RunOptions two;
+            two.jobs = 2;
+            const auto res = r.go(arm, pool(2), two);
+            check(res.ok() && res.value().code == "factory.isolation_void" && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  "MG-5006: a song that already ran is recorded, and the batch is stopped");
+        }
+        {  // failures of one song: the batch goes on
+            Runner r;
+            r.run = root / "goes-on";
+            const std::vector<const char*> codes = {"cli.max_turns", "cli.execution_error", "cli.output_too_large", "cli.prompt_too_long", "cli.continued"};
+            r.planted.answer = [&](int n) { return n <= 5 ? failed(FailureKind::LimitExceeded, codes[static_cast<std::size_t>(n - 1)], "planted") : ok("x"); };
+            const auto res = r.go(arm, pool(6), o);
+            check(res.ok() && r.planted.sends == 6 && res.value().state == "incomplete", "MG-5006: failures of one song stop nothing");
+        }
+    }
+
     // --- MG-4369 T036 (SC-005): an old record without `repeats` reads as before (not measured, no note); one with it says so
     {
         Runner r;

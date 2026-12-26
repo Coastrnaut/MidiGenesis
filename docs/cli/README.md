@@ -797,6 +797,19 @@ Two other endings also end the run: a login that has ended or is refused stops i
 servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error that no rule knows fails its cell and
 the run goes on; when the next cell ends with the same unknown error, the run stops (`factory.repeated_error`, exit 5).
 
+A failure that the next song would meet too stops the run (exit 5, MG-5006). No further song is sent; the text that came is
+kept in the attempt's folder as `reply-1.txt` and so on, is named in the record (`stopped_text`) and is never used as a song:
+
+| What the reply shows | Record code | Run code |
+| --- | --- | --- |
+| a plugin, hook, MCP server or tool that the plan does not allow | `cli.isolation_void` | `factory.isolation_void` |
+| an API key instead of the subscription; the answer may have been charged to that key | `cli.api_key_source` | `factory.api_key_source` |
+| another model than the plan names | `cli.model_swap` | `factory.model_swap` |
+| a failure that no rule names | its own code | `factory.unknown_failure` |
+
+Starting the run again goes on with the songs that were not sent; `factory rerun --cell N` sends the stopped one again and is
+paid again.
+
 Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
 open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
 A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names

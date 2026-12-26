@@ -5,6 +5,15 @@
 **Status**: Draft
 **Input**: MG-5006, ruling 360: a song batch stops after a reply that shows that the session was not isolated, or that Claude Code used an API key instead of the subscription. Lead, 2026-12-25: the reply is kept, the message says why and what the person can do, and a failure that the program does not know stops the batch too.
 
+## Clarifications
+
+### Session 2026-12-26 (autonomous run, careful defaults)
+
+- Q: Does an answer from another model than the plan names stop the batch? → A: Yes. The next song asks for the same model of the same login.
+- Q: Is the failed song sent again by itself when the batch is started again? → A: No. It was paid for or may have been; only `factory rerun` sends it.
+- Q: A call that ended for another reason (time limit, continued answer, safety stop) also shows an API key or an open session. Which counts? → A: The login or session. Only a pause because the network mode was changed keeps its own code.
+- Q: Where is the text of the answer kept? → A: In the attempt's folder as `reply-1.txt` and so on, named in the record, never as a song.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Today such a song is marked as failed and the next one is sent. Whatever caused it is still there, so every further song can meet the same fault: paid from an API key the person did not choose, or made with plugins, hooks or tools that the plan excludes.
@@ -41,6 +50,7 @@ A failure comes back that the program has no rule for. It does not send the next
 
 ### Edge Cases
 
+- The call passed its time limit, or was ended because the answer was continued, or the model's safety check stopped it, and the output shows an API key or an open session: the login or session counts, and the message names both.
 - Several songs at a time: those already started run to their end and are recorded; no new one starts.
 - The answer holds no text: the message says that no text came; nothing is invented.
 - The run folder does not take a file: the stop for an unsaved reply (`factory.reply_unsaved`) keeps its own code; both stop the batch.
@@ -57,7 +67,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - **FR-001**: After a reply that shows that the session was not isolated (`cli.isolation_void`, every rule of it), the batch MUST NOT start another song.
 - **FR-002**: After a reply that shows that Claude Code used an API key source (`cli.api_key_source`), the batch MUST NOT start another song.
 - **FR-003**: After any other failure, the batch MUST NOT start another song unless a rule names that failure as one that pauses, is waited for, or concerns one song only.
-- **FR-004**: The failures that concern one song only are: a refusal by the model or its safety check; an answer that is cut off, continued, empty or not readable; a call that passed its time limit; the turn limit; an output that is too large; a request that is too long; and Claude Code's own error result or error during the run (with the rule for the same error twice in a row). They MUST be handled as before.
+- **FR-004**: The failures that concern one song only are: a refusal by the model or its safety check; an answer that is cut off, continued, empty or not readable; a call that passed its time limit; the turn limit; an output that is too large; a request that is too long; and Claude Code's own error result or error during the run (with the rule for the same error twice in a row). They MUST be handled as before, unless the same output shows a fault of FR-001 or FR-002.
 - **FR-005**: The complete output MUST stay in the attempt's folder. Each text of the answer MUST be stored there as a readable file that the record names (`stopped_text`). It MUST NOT be stored or offered as a song: the record gets no reply checksum, and no command accepts it.
 - **FR-006**: The message MUST name the song, what was found, what the person can do and how to go on, by contracts/stop-messages.md. After an API key was used it MUST say that the answer may have been charged to that key. It MUST NOT show a key or any part of one.
 - **FR-007**: The song keeps the state "failed" and its own code. It is never sent again by itself.
