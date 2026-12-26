@@ -5,7 +5,6 @@
 // summary table for docs/lab/engineering/reports/proof-d-record.md. Reads names and hashes only: replies, transcripts,
 // credentials, keys and request logs are never read or copied. Offline; starts nothing.
 // Contract: specs/3592-mg-3592-proof-d-cases/contracts/proof-d.md.
-#include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
@@ -16,6 +15,7 @@
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::studio {
 
@@ -28,21 +28,18 @@ Json schemaOf(const char* text) {
     return j.ok() ? j.value() : Json();
 }
 
-// One JSON object per line; a line that does not read is an error (never skipped silently).
-Result<std::vector<Json>> readJsonLines(const fs::path& file, const char* what) {
-    std::ifstream in(file, std::ios::binary);
-    if (!in) return Error{"studio.io.proofd", std::string("cannot read ") + what};
+// One JSON object per line. MG-4774: a line that does not read (cut off, for example) doesn't hide the others; it is named in
+// `damaged`, so the record is never called complete.
+Result<std::vector<Json>> readJsonLines(const fs::path& file, const char* what, JsonArray& damaged) {
+    std::error_code ec;
+    if (!fs::exists(file, ec)) return Error{"studio.io.proofd", std::string("cannot read ") + what};
+    const auto lines = readRecordLines(file);
+    if (!lines.ok()) return Error{"studio.io.proofd", std::string("cannot read ") + what};
     std::vector<Json> out;
-    std::string line;
-    int n = 0;
-    while (std::getline(in, line)) {
-        ++n;
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty()) continue;
-        auto j = Json::parse(line);
-        if (!j || !j.value().isObject())
-            return Error{"studio.parse.proofd", std::string(what) + " line " + std::to_string(n) + " does not read"};
-        out.push_back(std::move(j).take());
+    for (const auto& line : lines.value()) {
+        auto j = Json::parse(line.text);
+        if (j.ok() && j.value().isObject()) out.push_back(std::move(j).take());
+        else damaged.push_back(Json(JsonObject{{"file", Json(std::string(what))}, {"line", Json(static_cast<std::int64_t>(line.number))}}));
     }
     return out;
 }
@@ -77,18 +74,19 @@ Result<Json> cmdRecord(Invocation& inv) {
         return R::fail("studio.refused.proofd.no_budget", "the proof budget record is missing: give --budget <proof-budget.jsonl>");
     auto budget = ai::readProofBudget(pathFromUtf8(budgetPath), false);
     if (!budget) return R::fail("studio.refused.proofd.no_budget", budget.error().message);
-    auto calls = readJsonLines(provider / "calls.jsonl", "calls.jsonl");
+    JsonArray damaged;
+    auto calls = readJsonLines(provider / "calls.jsonl", "calls.jsonl", damaged);
     if (!calls) return R(calls.error());
     std::vector<Json> refusals;
     if (fs::exists(provider / "refusals.jsonl", ec)) {
-        auto r = readJsonLines(provider / "refusals.jsonl", "refusals.jsonl");
+        auto r = readJsonLines(provider / "refusals.jsonl", "refusals.jsonl", damaged);
         if (!r) return R(r.error());
         refusals = std::move(r).take();
     }
     // Optional verb outcomes (MG-3589/3590): one object per line {call_number, outcome, delta, scope_leak}.
     std::map<std::int64_t, Json> outcomes;
     if (const std::string o = inv.params["outcomes"].asString(); !o.empty()) {
-        auto r = readJsonLines(pathFromUtf8(o), "the outcomes file");
+        auto r = readJsonLines(pathFromUtf8(o), "the outcomes file", damaged);
         if (!r) return R(r.error());
         for (auto& j : r.value()) outcomes[j["call_number"].asInt()] = j;
     }
@@ -153,6 +151,10 @@ Result<Json> cmdRecord(Invocation& inv) {
           << (overCap ? " (OVER CAP)" : "")
           << (cutOff ? ". Lines cut off while they were written: " + std::to_string(cutOff) + "; each counts as one used send of every proof" : std::string())
           << ". Stop rule: " << (firstStop.empty() ? "none" : firstStop) << ".\n";
+    std::string damagedText;
+    for (const Json& d : damaged) damagedText += (damagedText.empty() ? "" : ", ") + d["file"].asString() + " line " + std::to_string(d["line"].asInt());
+    if (!damaged.empty()) table << "Not complete, these lines can't be read: " << damagedText << ".\n";
+    const bool complete = damaged.empty();
 
     Json rec = Json::object();
     rec["schema"] = "mg.proofd.record/1";
@@ -165,6 +167,7 @@ Result<Json> cmdRecord(Invocation& inv) {
     rec["budget_cap"] = Json(ai::kProofBudgetTotal);
     rec["over_cap"] = overCap;
     if (cutOff) rec["budget_cut_off_lines"] = Json(cutOff);
+    if (!complete) rec["damaged_lines"] = Json(std::move(damaged));
     rec["sent_preview_mismatches"] = Json(mismatched);
     rec["scope_leaks"] = Json(leaks);
     rec["stop_rule"] = firstStop.empty() ? Json(nullptr) : Json(firstStop);
@@ -179,7 +182,7 @@ Result<Json> cmdRecord(Invocation& inv) {
 
     Json j = Json::object();
     j["schema"] = "mg.proofd.record/1";
-    j["outcome"] = overCap ? "over_cap" : (mismatched || leaks ? "mismatch" : "ok");
+    j["outcome"] = overCap ? "over_cap" : (mismatched || leaks || !complete ? "mismatch" : "ok");
     j["attempts"] = Json(static_cast<std::int64_t>(rec["rows"].size()));
     j["d_sends"] = Json(dSends);
     j["budget_total"] = Json(total);
@@ -188,6 +191,7 @@ Result<Json> cmdRecord(Invocation& inv) {
     j["summary"] = table.str();
     j["written"] = w.value();
     if (overCap) inv.warnings.push_back("proofd.over_cap: the proof budget shows more than 4 D sends or more than 24 in total");
+    if (!complete) inv.warnings.push_back("proofd.damaged_lines: these lines can't be read, so the record isn't complete: " + damagedText);
     return j;
 }
 

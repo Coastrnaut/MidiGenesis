@@ -3,7 +3,6 @@
 
 #include <algorithm>
 #include <filesystem>
-#include <fstream>
 #include <map>
 #include <mutex>
 #include <set>
@@ -11,6 +10,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/workspace/envelope.h"
 
 namespace mg::ws {
@@ -152,8 +152,9 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
     return song;
 }
 
-Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::string& folder) {
-    std::vector<EarlierSend> out;
+Result<EarlierSends> earlierSends(WorkspaceStore& store, const std::string& folder) {
+    EarlierSends all;
+    std::vector<EarlierSend>& out = all.sends;
     const auto toTheSecond = [](std::string at) {  // the two records keep the time with and without a fraction
         if (const auto dot = at.find('.'); dot != std::string::npos && at.ends_with('Z')) at.replace(dot, std::string::npos, "Z");
         return at;
@@ -169,24 +170,31 @@ Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::
     const auto calls = pathFromUtf8(folder) / "provider" / "claude-cli" / "calls.jsonl";
     std::error_code ec;
     if (!folder.empty() && std::filesystem::exists(calls, ec)) {
-        std::ifstream in(calls, std::ios::binary);
-        if (!in) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
-        for (std::string line; std::getline(in, line);) {
-            const auto j = Json::parse(line);
-            if (!j.ok() || !j.value().isObject()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
+        const auto lines = readRecordLines(calls);
+        if (!lines.ok()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
+        for (const auto& line : lines.value()) {
+            const auto j = Json::parse(line.text);
+            if (!j.ok() || !j.value().isObject()) {
+                ++all.damagedLines;  // MG-4774: one damaged line doesn't hide the others, and it is told
+                continue;
+            }
             if (!j.value()["mock"].asBool(false)) out.push_back({toTheSecond(j.value()["started_at"].asString()), "Claude Code " + j.value()["model"].asString()});
         }
     }
     std::stable_sort(out.begin(), out.end(), [](const EarlierSend& a, const EarlierSend& b) { return a.at < b.at; });
-    return out;
+    return all;
 }
 
-std::string privateMarkNotice(const Result<std::vector<EarlierSend>>& sends) {
+std::string privateMarkNotice(const Result<EarlierSends>& sends) {
     std::string text = "AI features and connected assistants of MidiGenesis no longer get this part. For now they don't get the rest of this song either. "
                        "The file isn't encrypted: an assistant that can read your files can still read it. What was sent earlier can't be called back. ";
     if (!sends.ok()) return text + "The record of earlier sends can't be read.";
-    const auto& all = sends.value();
-    if (all.empty()) return text + "No earlier send of this song is recorded.";
+    const auto& all = sends.value().sends;
+    const std::size_t damaged = sends.value().damagedLines;
+    const std::string missing = damaged == 0   ? std::string()
+                                : damaged == 1 ? " 1 line of the record of earlier sends can't be read, so a send may be missing here."
+                                               : " " + std::to_string(damaged) + " lines of the record of earlier sends can't be read, so sends may be missing here.";
+    if (all.empty()) return text + (damaged ? missing.substr(1) : "No earlier send of this song is recorded.");
     constexpr std::size_t kShown = 5;
     text += "Sent earlier: ";
     for (std::size_t i = 0; i < std::min(all.size(), kShown); ++i) {
@@ -194,7 +202,7 @@ std::string privateMarkNotice(const Result<std::vector<EarlierSend>>& sends) {
         text += (i ? "; " : "") + s.at + " to " + s.to;
     }
     if (all.size() > kShown) text += "; and " + std::to_string(all.size() - kShown) + " more";
-    return text + ".";
+    return text + "." + missing;
 }
 
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) {

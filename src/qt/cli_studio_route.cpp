@@ -95,12 +95,15 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
-// MG-4774: for the call and refusal records of a song: locked, and never glued to a cut-off line. The usage logs keep
-// appendLine: they are written while the login's usage lock is held, which must not wait for another lock.
-bool appendSharedLine(const QString& file, const std::string& line) {
+// MG-4774: for the call and refusal records of a song and the usage log: locked, and never glued to a cut-off line. The log of
+// usage starts keeps appendLine: it is written while the login's usage lock is held, which must not wait for another lock.
+bool appendSharedLine(const QString& file, const std::string& line, std::chrono::milliseconds wait = std::chrono::seconds(10)) {
     QDir().mkpath(QFileInfo(file).absolutePath());
-    return appendRecordLine(toPath(file), line).ok();
+    RecordAppendOptions options;
+    options.lockWait = wait;
+    return appendRecordLine(toPath(file), line, options).ok();
 }
+constexpr std::chrono::seconds kUsageLogWait{2};  // for the lines that are written without the login's usage lock
 
 // MG-4067: a started send that returned no usable reply keeps what arrived in the data folder, under the song's id (local, never
 // in the song or the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
@@ -1267,7 +1270,8 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});
-    (void)appendLine(usageLogFile(), e.dump());
+    // Some callers hold the login's usage lock, so this line never waits: when the log is in use, it is added as before MG-4774.
+    if (!appendSharedLine(usageLogFile(), e.dump(), std::chrono::milliseconds(0))) (void)appendLine(usageLogFile(), e.dump());
 }
 
 std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string& rawStream) {
@@ -1366,7 +1370,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     e["shared"] = Json(r.shared);
     e["from_reply"] = Json(true);
     if (r.usingOverage) e["extra_usage"] = Json(true);  // FR-014
-    if (!appendLine(usageLogFile(), e.dump())) return std::nullopt;
+    if (!appendSharedLine(usageLogFile(), e.dump(), kUsageLogWait)) return std::nullopt;
     return r;
 }
 
@@ -1379,7 +1383,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         std::optional<Error> end = offlineRefusal(offline_);
         if (!end && stopped()) end = stoppedWaiting;
         if (!end) continue;
-        (void)appendLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump());
+        (void)appendSharedLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump(), kUsageLogWait);
         return *end;
     }
     std::int64_t at = now();
@@ -1804,7 +1808,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
         entry["source_read_at"] = Json(sharedUse->readAt);
         if (sharedUse->source == ai::kUsageStreamSource) entry["source_documented"] = Json(false);
     }
-    if (!appendLine(usageLogFile(), entry.dump())) {
+    if (!appendSharedLine(usageLogFile(), entry.dump(), kUsageLogWait)) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;
