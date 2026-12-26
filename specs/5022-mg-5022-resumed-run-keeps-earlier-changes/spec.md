@@ -21,6 +21,16 @@ cancelled run isn't offered for resuming again, so the paid work of B and C coul
 The work itself was still in the song, as draft branches named "session/" and a number. The branch list shows these names, but not that they
 are changes of this run, and offers no approve or reject for them. The approval inbox doesn't show them at all.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Decided by the author with the recommended answer; the owner was not asked.
+
+- Q: Does a change that was rejected before the resume come back? → A: It stays listed as rejected until the run gives it again.
+- Q: Are earlier changes offered while the plan waits for its decision? → A: No. The run may still replace them; the record keeps them.
+- Q: What happens to the rest when one change is approved? → A: It is withdrawn, as in a run without an interruption.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel a resumed run and still decide everything (Priority: P1)
@@ -115,4 +125,5 @@ The person lets the resumed run go on to the end.
 
 - MG-4749 and MG-4319 are joined first: Resume is offered only for the same music, and a stored draft stands only for its own change.
 - The "session/" branches stay in the branch list as they are; naming them better there or adding them to the inbox is not part of this feature.
-- One row for each change is told by the change's short id, which a resumed run gives in the same order.
+- One row for each change is told by the change's short id, which a resumed run gives in the same order: a role
+  is reached only when the roles before it were answered, and their recorded answers are read again (MG-4749).
