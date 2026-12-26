@@ -150,6 +150,9 @@ A person who presses Enter or Escape at a question about a paid request, a conse
 
 - "Opens every real question box" is met by opening those that can send, spend, allow, delete or stop paid work. The remaining boxes
   are on the list, with the preset read from the source, and are not opened here. The rows say which is which.
+- The list holds the program's message boxes. Question windows of another kind (the consent dialog, the last look before a Claude Code
+  send, the choice at resuming, the factory's Ask window, the offer of a model on this computer) are not found by the comparison; the
+  first two are opened by the test.
 - The Remove button of the keys window asks too, since it does the same as the key.
 - "Remove key" in the AI settings has no key of its own and needs its own button press; it stays as it is.
 - In Regenerate, Vary and Revise, Enter in a number field starts the request. The code says this is meant; it is a choice for the
