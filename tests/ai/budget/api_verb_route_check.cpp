@@ -1273,6 +1273,36 @@ void openCallStatesCase() {
         const OpenCallsRead other = openCallsOf(d8, kProject);
         EXPECT(other.calls.size() == 1 && other.calls[0].group == OpenCallGroup::NotInRecord && unknownOutcomeCount(other) == 1);
     }
+    // Ruling 450: a request sent for a song with no stored folder (the new-song window) is marked on its open line and listed
+    // at the opening of every other song, with its own tag, while it stays open; one closed later is not listed; a stored
+    // song's open call in another folder is never listed.
+    {
+        const fs::path d11 = freshDir("open_call_no_stored_song");
+        auto p11 = std::make_shared<ScriptProvider>();
+        p11->script = {okReply("a"), okReply("b")};
+        auto r11 = make(p11, options(d11));
+        EXPECT(r11->grantConsent("new-song-in-memory").ok() && r11->grantConsent("stored-song").ok());
+        for (const auto& [song, stored] : {std::make_pair(std::string("new-song-in-memory"), false), std::make_pair(std::string("stored-song"), true)}) {
+            r11->failNextCloseForTest();
+            p11->during = [&] { r11->cancel(); };
+            (void)r11->send(song, kText, mg::ai::SongContent::noSong(), stored);
+            p11->during = nullptr;
+        }
+        EXPECT(readAll(d11 / "projects" / projectKey("new-song-in-memory") / "calls.jsonl").find("\"no_stored_song\":true") != std::string::npos);
+        EXPECT(readAll(d11 / "projects" / projectKey("stored-song") / "calls.jsonl").find("no_stored_song") == std::string::npos);
+        const OpenCallsRead ns = openCallsOf(d11, kProject);
+        const std::string nsText = reopenNoticeText(ns);
+        std::printf("no stored song: %s\n", nsText.c_str());
+        EXPECT(ns.calls.size() == 1 && ns.calls[0].noStoredSong && ns.calls[0].group == OpenCallGroup::NoKnownOutcome && unknownOutcomeCount(ns) == 1);
+        EXPECT(nsText.find(", for a new song that wasn't stored") != std::string::npos);
+        EXPECT(p11->seen.size() == 2);  // listed, never sent again
+        EXPECT(openCallsOf(d11, "another-song").calls.size() == 1);  // at every opening
+        // Settled: a closing line for it, and it is listed no more.
+        std::ofstream(d11 / "projects" / projectKey("new-song-in-memory") / "calls.jsonl", std::ios::binary | std::ios::app)
+            << (R"({"schema":"mg.studio_api_call/1","event":"close","call":)" + std::to_string(ns.calls[0].call) + R"(,"id":")" + ns.calls[0].id +
+                       R"(","outcome":"cancelled","at":2})") << "\n";
+        EXPECT(openCallsOf(d11, kProject).calls.empty());
+    }
     // Reader 4: the journal's name comes from the paths alone: a folder whose real path can't be resolved (a name with "?"),
     // and a journal on another drive, give a name and never throw at the opening of a song.
     {
@@ -1475,7 +1505,7 @@ void limitLockScopeCase() {
 // MG-4716: the child of the studio's reopen test (tests/gui/test_api_verb_route.cpp): it books one send and writes its open
 // line, then waits inside the scripted provider until the test kills the process (a studio stopped while a paid request was on
 // its way). Nothing reaches a model; the provider is the scripted mock.
-int holdOpenChild(const fs::path& folder, const std::string& projectId) {
+int holdOpenChild(const fs::path& folder, const std::string& projectId, bool songStored = true) {
     auto p = std::make_shared<ScriptProvider>();
     p->script = {okReply("never answered")};
     p->during = [] {
@@ -1485,7 +1515,7 @@ int holdOpenChild(const fs::path& folder, const std::string& projectId) {
     };
     auto r = make(p, options(folder));
     if (!r || !r->grantConsent(projectId).ok()) return 3;
-    (void)r->send(projectId, kText, mg::ai::SongContent::noSong());
+    (void)r->send(projectId, kText, mg::ai::SongContent::noSong(), songStored);
     return 4;  // only when nobody killed it
 }
 
@@ -1592,6 +1622,8 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         damagedRecordCase();
     } else if (which == "hold_open" && argc > 3) {
         return holdOpenChild(fs::path(argv[2]), argv[3]);
+    } else if (which == "hold_open_no_stored_song" && argc > 3) {  // ruling 450: a send of the new-song window, killed
+        return holdOpenChild(fs::path(argv[2]), argv[3], false);
     } else if (which == "mg4716") {
         mg4716Cases();
     } else if (which == "open_calls_of") {

@@ -38,6 +38,11 @@ void ApiRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectId_ = projectId;
 }
 
+void ApiRouteVerbTransport::setSongStored(bool stored) {
+    std::lock_guard<std::mutex> l(m_);
+    songStored_ = stored;
+}
+
 void ApiRouteVerbTransport::setSongTitle(const std::string& title) {
     std::lock_guard<std::mutex> l(m_);
     songTitle_ = title;
@@ -98,6 +103,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         }
     }
     const std::string project = projectId();
+    bool stored = true;  // ruling 450: read with the project, at the start of this send
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stored = songStored_;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -154,7 +164,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;

@@ -28,6 +28,7 @@
 
 #include "ai_answer_box.h"
 #include "ai_connection.h"
+#include "ai_new_song_window.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "ai_verb_panel.h"
@@ -652,6 +653,78 @@ private slots:
         clearVerbRoute("api");
         qInfo("mg4716 reopen: shown %d times (4 song openings, one read-only, and 1 song file; none in the window that asks no questions), provider calls after the restart 0",
               int(shown.size()));
+    }
+
+    // Ruling 450 (reader 1): a paid request of the new-song window (the song only in memory) is marked "no stored song". When
+    // the studio is killed during it, the song is gone, yet every later opening of any song lists the request with its tag,
+    // a New Song opening too (T032), until it is settled; nothing is sent again and nothing is written at any opening.
+    void noStoredSongCallShownAtEveryOpening() {
+        QTemporaryDir d;
+        std::vector<std::pair<QString, QString>> shown;
+        setOpenCallsNoticeSink([&](const QString& t, const QString& b) { shown.emplace_back(t, b); });
+        struct Unset {
+            ~Unset() { setOpenCallsNoticeSink({}); }
+        } unset;
+        const QString apiFolder = d.filePath("claude-api");
+        const QString tag = QStringLiteral(", for a new song that wasn't stored");
+        // The new-song window's panel marks its send (answered here: its record is closed, so it is never listed).
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), d.filePath("songs"));
+            auto p1 = provider(fixture("replies/create_valid.txt"));
+            QVERIFY(ask(*win.panel(), p1, apiFolder));
+            QCOMPARE(p1->calls(), 1);
+            QVERIFY(textInFiles(apiFolder, "\"no_stored_song\":true"));
+            win.close();
+            w.close();
+        }
+        QCOMPARE(int(shown.size()), 0);
+        // The crash: a send of a song with no stored folder, killed while the request is on its way.
+        QProcess child;
+        child.setProcessChannelMode(QProcess::MergedChannels);
+        child.start(QStringLiteral(MG_CORE_TESTS_EXE),
+                    {QStringLiteral("api_verb_route_check"), QStringLiteral("hold_open_no_stored_song"), apiFolder, QStringLiteral("new-song-in-memory-1")});
+        QVERIFY(child.waitForStarted(30000));
+        QByteArray said;
+        QVERIFY(QTest::qWaitFor([&] { said += child.readAll(); return said.contains("holding"); }, 60000));
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        auto p = provider("CHART v1");  // the restarted studio's scripted route: never called at any opening
+        installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
+        const auto before = filesUnder(apiFolder);
+        const auto asking = [&d] {
+            MainWindow::Options o = windowOptions(d);
+            o.workspaceRecoveryPrompt = true;
+            return o;
+        };
+        const auto answerRecovery = [](MainWindow& w) {
+            w.document()->setRecoveryDecider([](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}}; });
+        };
+        // Another song, opened twice: listed at every opening, as a request with no known outcome.
+        for (int i : {1, 2}) {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.openSongWorkspace(d.filePath("other.mgworkspace"), QStringLiteral("Other")).ok());
+            QCOMPARE(int(shown.size()), i);
+            QCOMPARE(w.openApiCallCount(), std::size_t(1));
+            QVERIFY2(shown.back().second.contains(QStringLiteral(" - claude-test-model (key studio), reserved ")) && shown.back().second.contains(tag),
+                     qPrintable(shown.back().second));
+            w.close();
+        }
+        // T032: New Song (a workspace attached outside openSongWorkspace) lists it too.
+        {
+            MainWindow w(asking());
+            answerRecovery(w);
+            QVERIFY(w.document()->attachWorkspace(d.filePath("new.mgworkspace"), QStringLiteral("New")).ok());
+            QCOMPARE(int(shown.size()), 3);
+            QVERIFY2(shown.back().second.contains(tag), qPrintable(shown.back().second));
+            QCOMPARE(w.openApiCallCount(), std::size_t(1));
+            w.close();
+        }
+        QCOMPARE(p->calls(), 0);
+        QVERIFY(filesUnder(apiFolder) == before);
+        clearVerbRoute("api");
+        qInfo("ruling 450: the new-song window's killed request shown at %d openings, provider calls after the restart 0", int(shown.size()));
     }
 
     void chosenCliNeverFallsToApi() {

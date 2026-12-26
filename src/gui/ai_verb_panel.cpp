@@ -627,6 +627,7 @@ bool AiVerbPanel::confirmSend() {
     copyNotice_->sending();
     if (song_) {
         t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+        t->setSongStored(songStored_);                      // ruling 450
         t->setSongTitle(song_->info().title);
     }
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
@@ -634,6 +635,11 @@ bool AiVerbPanel::confirmSend() {
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();
     return true;
+}
+
+void AiVerbPanel::setSongStored(bool stored) {
+    songStored_ = stored;
+    if (proofE_) proofE_->setSongStored(stored);
 }
 
 void AiVerbPanel::cancel() {

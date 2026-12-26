@@ -36,6 +36,7 @@ public:
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;
     void setProject(const std::string& projectId, const QString& projectDir = {}) override;
     void setSongTitle(const std::string& title) override;
+    void setSongStored(bool stored) override;  // ruling 450
 
     std::string projectId() const;
 
@@ -48,6 +49,7 @@ private:
     mutable std::mutex m_;
     std::string projectId_;
     std::string songTitle_;  // MG-4776
+    bool songStored_ = true;  // ruling 450
 };
 
 // The default consent question (modal, GUI thread): model, key label, cap and this request's worst case; true = allowed.

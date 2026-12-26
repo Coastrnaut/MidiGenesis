@@ -195,6 +195,7 @@ OpenCall openCallOf(const Json& j) {
     c.worstMicros = j["worst_micros"].isInt() && j["worst_micros"].asInt() >= 0 ? j["worst_micros"].asInt() : -1;  // unknown, never 0
     c.mock = j["mock"].asBool(false);
     c.journal = j["journal"].asString();
+    c.noStoredSong = j["no_stored_song"].asBool(false);  // ruling 450
     return c;
 }
 
@@ -283,12 +284,14 @@ std::string journalNameUnder(const fs::path& folder, const fs::path& path) {
     return rel.empty() || *rel.begin() == ".." ? path.generic_string() : rel.generic_string();
 }
 
-OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+namespace {
+// The open calls of one project folder (folder/projects/<key>), as openCallsOf reads them for the opened song.
+OpenCallsRead openCallsInKey(const fs::path& folder, const std::string& key) {
     OpenCallsRead out;
     std::error_code ec;
     // Every step only looks: a missing folder or file is no error and nothing is made; one that is there but is not what it
     // should be (or cannot be looked at) is reported as unreadable.
-    const fs::path dir = folder / "projects" / projectKey(projectId);
+    const fs::path dir = folder / "projects" / key;
     for (const fs::path& step : {folder, folder / "projects", dir}) {
         const bool there = fs::exists(step, ec);
         if (ec) return out.folderUnreadable = true, out;
@@ -383,6 +386,31 @@ OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) 
             if (entry.second.rfind("api-call-", 0) == 0 && listed.count(entry.second) == 0 &&
                 (entry.first == JournalRequestState::Reserved || entry.first == JournalRequestState::Dispatched || entry.first == JournalRequestState::Uncertain))
                 ++out.unlistedHeld;
+    std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
+    return out;
+}
+}  // namespace
+
+OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
+    const std::string own = projectKey(projectId);
+    OpenCallsRead out = openCallsInKey(folder, own);
+    // Ruling 450: a request sent for a song that had no stored folder (the new-song window) keeps the key of a song that is gone
+    // once the studio stops. Its open line carries "no_stored_song"; every opening of any song lists it, until the person settles
+    // it. Only its open calls are taken from that folder; never sent again by itself.
+    std::error_code ec;
+    const fs::path projects = folder / "projects";
+    if (out.folderUnreadable || !fs::is_directory(projects, ec)) return out;
+    for (fs::directory_iterator it(projects, ec), end; !ec && it != end; it.increment(ec)) {
+        const std::string key = pathToUtf8(it->path().filename());
+        if (key == own) continue;
+        std::ifstream in(it->path() / "calls.jsonl", std::ios::binary);
+        if (!in) continue;
+        std::stringstream bytes;
+        bytes << in.rdbuf();
+        if (bytes.str().find("\"no_stored_song\":true") == std::string::npos) continue;  // most folders: one look, nothing more
+        for (OpenCall& c : openCallsInKey(folder, key).calls)
+            if (c.noStoredSong) out.calls.push_back(std::move(c));
+    }
     std::stable_sort(out.calls.begin(), out.calls.end(), [](const OpenCall& a, const OpenCall& b) { return a.at < b.at || (a.at == b.at && a.call < b.call); });
     return out;
 }
@@ -483,6 +511,7 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             if (unknownCost && c->worstMicros >= 0) text += ", highest possible cost " + usd(c->worstMicros);  // RECHECK c 7
             if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
             if (c->mock) text += ", mock, never charged";
+            if (c->noStoredSong) text += ", for a new song that wasn't stored";  // ruling 450 (owner's list)
         }
         if (older > 0) text += "\nand " + std::to_string(older) + (older == 1 ? " older one" : " older ones");
     }
@@ -675,14 +704,14 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
-    return sendImpl(projectId, text, content, nullptr);
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored) {
+    return sendImpl(projectId, text, content, nullptr, songStored);
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
-    return sendImpl(projectId, text, content, &r);
+    return sendImpl(projectId, text, content, &r, true);
 }
 
 namespace {
@@ -761,7 +790,8 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }
 }  // namespace
 
-SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend) {
+SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
+                                   bool songStored) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -925,6 +955,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     open["reservation"] = reservation.value();
     open["worst_micros"] = Json(pv.value().worstMicros);
     open["journal"] = "project";  // MG-4716: the reservation is in this project's journal (no field: the shared journal)
+    if (!songStored) open["no_stored_song"] = true;  // ruling 450: listed at every opening of any song until settled
     open["at"] = Json(nowMs());
     if (auto s = appendRecordLine(calls, open.dump()); !s.ok()) {  // MG-4776: on a fresh line after a cut-off one
         (void)j.settle(reservation.value(), SettleOutcome::NotSent);

@@ -66,6 +66,8 @@ public:
     }
     // MG-4776: the title of that song, for messages about its records.
     virtual void setSongTitle(const std::string& title) { (void)title; }
+    // Ruling 450: false while the song has no stored folder (the new-song window); set with setProject before each send.
+    virtual void setSongStored(bool stored) { (void)stored; }
 };
 
 // Any ai::ModelProvider as a transport: the request text is the one user turn; the response's request id is the call

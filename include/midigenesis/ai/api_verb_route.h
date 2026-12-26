@@ -115,6 +115,7 @@ struct OpenCall {
     OpenCallGroup group = OpenCallGroup::Held;  // MG-4716: from the state of its reservation in its journal
     std::int64_t resentAt = -1;     // MG-4716: `at` of a later resend line naming this call, only when the new call's open line exists; -1 otherwise
     std::string journalFile;        // MG-4716: its journal, relative to the claude-api folder (named when it can't be read)
+    bool noStoredSong = false;      // ruling 450: sent for a song with no stored folder (its open line's `no_stored_song`)
 };
 // Open lines without a closing line under folder/projects/*/calls.jsonl, oldest first. These are uncertain calls; the
 // route never resends them.
@@ -136,8 +137,8 @@ struct OpenCallsRead {
 // MG-4716 (reader 4): the name of a journal file for the notice, relative to the claude-api folder; read from the paths alone
 // (never the disk, never throws); a path outside the folder is named in full.
 std::string journalNameUnder(const std::filesystem::path& folder, const std::filesystem::path& path);
-// Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
-// an empty result.
+// Reads folder/projects/<projectKey(projectId)>/calls.jsonl, and (ruling 450) the open calls marked `no_stored_song` of every
+// other project folder. Never writes or creates; a missing folder or file gives an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
@@ -178,7 +179,9 @@ public:
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
-    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
+    // Ruling 450: songStored false for a song that has no stored folder (the new-song window): its open line carries
+    // `no_stored_song`, so that every opening of any song lists it while it stays open.
+    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, bool songStored = true);
     // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
     // that key and only once per key: route.api.resend_not_uncertain (no such open call, or it closed),
@@ -214,7 +217,8 @@ private:
         std::string callId;
         std::string key;
     };
-    SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend);
+    SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
+                         bool songStored);
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;
