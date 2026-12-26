@@ -15,6 +15,12 @@ target_link_libraries(plan_ai_source_check PRIVATE mg_core)
 mg_apply_flags(plan_ai_source_check)
 add_test(NAME orch.plan_ai_source COMMAND mg_core_tests plan_ai_source_check)
 set_tests_properties(orch.plan_ai_source PROPERTIES PASS_REGULAR_EXPRESSION "plan_ai_source_check: OK" TIMEOUT 300)
+# MG-3988: the value of tempo, metre and key where brief and AI plan differ (Qt-free, scripted planner).
+mg_test_program(mg_core_tests plan_third_value_check core_standalone/plan_third_value_check.cpp)
+target_link_libraries(plan_third_value_check PRIVATE mg_core)
+mg_apply_flags(plan_third_value_check)
+add_test(NAME orch.plan_third_value COMMAND mg_core_tests plan_third_value_check)
+set_tests_properties(orch.plan_third_value PROPERTIES PASS_REGULAR_EXPRESSION "plan_third_value_check: OK" TIMEOUT 300)
 
 # MG-453: region instructions - scope oracle (ticks across a metre change, in-scope/sounding/omitted notes, locks,
 # chords), payload holds exactly the scoped notes, field diagnostics, result patch matrix (boundary ticks, chosen notes,

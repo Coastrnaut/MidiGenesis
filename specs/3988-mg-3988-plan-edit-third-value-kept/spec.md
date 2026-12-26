@@ -141,6 +141,7 @@ Before the press the page says, for each field in which brief and plan differ, w
 ## Assumptions
 
 - MG-3985 is in: approval reads the editor's content, and the line before approval exists.
+- The Brief tab has no key field, so in the window brief and plan can differ in key only when the plan was asked for with a key on the command line (`studio song create --key`) and is then opened in the window.
 - MG-3986 is in: the key reader and its refusal text exist.
 - On the command line the reviewed plan always carries the brief's values, so a third value can't arise there today. The rule is shared, so that it holds if that changes.
 - The wording is a default for the owner. No consent or privacy text changes, and nothing is sent by this change.
