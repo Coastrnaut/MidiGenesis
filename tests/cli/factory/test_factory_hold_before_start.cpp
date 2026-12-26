@@ -243,6 +243,57 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         Out two = run(ws, withFake(c.args, fake), c.env);
         check(started(c, 2) && started(c, 3) && !QFileInfo::exists(cell(c, 1, 2)), "MG-5006: started again, songs 2 and 3 are sent and song 1 is not: " + two.out.toStdString());
     }
+    // ---- MG-5006 FR-009: Claude Code's own error text ("<synthetic>") and helper models of the result are not another model ----
+    const QByteArray init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none","claude_code_version":"0.0.0-fake"})" "\n";
+    const QByteArray said = R"({"type":"assistant","message":{"id":"a","model":"claude-opus-5-5","content":[{"type":"text","text":"half a song"}]}})" "\n";
+    auto cut = [&](const QByteArray& error) {  // an invented answer that breaks off with Claude Code's own error text
+        return init + said + R"({"type":"assistant","error":"invalid_request","message":{"id":"b","model":"<synthetic>","content":[{"type":"text","text":")" + error + R"("}]}})" "\n" +
+               R"({"type":"result","subtype":"success","is_error":true,"num_turns":1,"result":")" + error +
+               R"(","session_id":"s","modelUsage":{"claude-opus-5-5":{"inputTokens":2,"outputTokens":3},"claude-haiku-5-5":{"inputTokens":1,"outputTokens":1}}})" "\n";
+    };
+    {
+        Case c = fresh(false);
+        write(c.share + "/cut.jsonl", cut("Planted trouble."));
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/cut.jsonl");
+        check(started(c, 1) && started(c, 2) && read(cell(c, 1) + "/record.json").contains("\"cli.error_result\"") && !one.out.contains("model_swap"),
+              "MG-5006: an answer cut by Claude Code's own error text is that song's failure, the batch goes on: " + one.out.toStdString());
+        check(read(cell(c, 1) + "/record.json").contains("claude-haiku-5-5"), "MG-5006: a helper model of the result stays a note in the record");
+    }
+    {
+        Case c = fresh(false);
+        write(c.share + "/helper.jsonl", init + said + R"({"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"half a song","stop_reason":"end_turn","session_id":"s",)"
+                                         R"("modelUsage":{"claude-opus-5-5":{"inputTokens":2,"outputTokens":3},"claude-haiku-5-5":{"inputTokens":1,"outputTokens":1}}})" "\n");
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/helper.jsonl");
+        check(one.code == 0 && started(c, 3) && read(cell(c, 1) + "/record.json").contains("claude-haiku-5-5"),
+              "MG-5006: a helper model beside a whole answer stops nothing and is noted: " + one.out.toStdString());
+    }
+    {
+        Case c = fresh(false);
+        write(c.share + "/limit.jsonl", cut("You've hit your weekly limit"));
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/limit.jsonl");
+        check(one.code == 5 && one.out.contains("factory.weekly_limit") && !one.out.contains("model_swap") && started(c, 1) && !started(c, 2),
+              "MG-5006: a usage limit in that text is a usage limit: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+    }
+    // ---- MG-5006 FR-009: a mixed batch: each song is compared with the model of its own plan; every answer here comes from Opus ----
+    {
+        write(d + "/sonnet.json", R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-sonnet-5","max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
+        write(d + "/one.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+        write(d + "/mix.json", R"({"schema":"mg.factory.interleave/1","order_seed":7,"runs":[)"
+                               R"({"name":"a","arm":"arm.json","pool":"one.json","run":"mixA"},{"name":"b","arm":"sonnet.json","pool":"one.json","run":"mixB"}]})");
+        const QString share = d + "/shareMix";
+        write(share + "/report.txt", report(10, 20));
+        const QStringList env = {"MG_TEST_USAGE_SHARE_DIR=" + share, "FAKE_CLAUDE_USAGE_FIXTURE=" + share + "/report.txt"};
+        const QStringList mix = {"factory", "interleave", "--plan", d + "/mix.json", "--out", d + "/mixOut", "--fake-claude", fake, "--auto-usage"};
+        const Out dry = run(ws, QStringList(mix) << "--dry-run", env);
+        for (const QString& line : dry.out.split('\n'))
+            if (line.startsWith("run "))
+                (void)run(ws, {"factory", "consent", "--run", d + "/mix" + line.section(' ', 1, 1).toUpper(), "--plan-sha256", planSha(line)});
+        QString said2 = run(ws, mix, env).out;  // either song can be first; the second start sends the one that is left
+        said2 += run(ws, mix, env).out;
+        const QByteArray a = read(d + "/mixA/cells/001/attempt-1/record.json"), b = read(d + "/mixB/cells/001/attempt-1/record.json");
+        check(a.contains("\"replied\"") && !a.contains("cli.model_swap"), "MG-5006: the song planned for Opus counts: " + said2.toStdString());
+        check(b.contains("\"cli.model_swap\"") && said2.contains("factory.model_swap"), "MG-5006: the song planned for Sonnet is refused: " + said2.toStdString());
+    }
     // ---- MG-4858: a hold that an earlier version left in the temporary folder, typed figures; that folder is emptied after the look ----
     {
         Case c = fresh(true);

@@ -71,6 +71,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - **FR-005**: The complete output MUST stay in the attempt's folder. Each text of the answer MUST be stored there as a readable file that the record names (`stopped_text`). It MUST NOT be stored or offered as a song: the record gets no reply checksum, and no command accepts it.
 - **FR-006**: The message MUST name the song, what was found, what the person can do and how to go on, by contracts/stop-messages.md. After an API key was used it MUST say that the answer may have been charged to that key. It MUST NOT show a key or any part of one.
 - **FR-007**: The song keeps the state "failed" and its own code. It is never sent again by itself.
+- **FR-009**: "Another model" MUST mean an answer of a model other than the one approved for that song; in a mixed batch each song is compared with its own plan. These are not another model: Claude Code's own error text inside an answer (it names no real model), which is that song's failure, or a usage limit when the text names one; and a model that only the usage summary of the result lists, which stays a note in the record. A record of an earlier version that carries the label "another model" MUST NOT stop reading the run, starting it again or a rerun, and is not rewritten.
 - **FR-008**: Every other pause, stop and wait keeps its code, exit and wording.
 
 ### Key Entities

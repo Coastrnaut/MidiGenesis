@@ -775,6 +775,30 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && res.value().code == "factory.isolation_void" && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
                   "MG-5006: a song that already ran is recorded, and the batch is stopped");
         }
+        {  // FR-009: a record of an earlier version with the label "another model" stops no later start; it is not rewritten
+            Runner r;
+            r.run = root / "old-label";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "cli.model_swap", "invented older reading");
+                x.rawStream = init + said + R"({"type":"assistant","message":{"id":"b","model":"<synthetic>","content":[{"type":"text","text":"Planted trouble."}]}})" "\n";
+                return x;
+            };
+            (void)r.go(arm, pool(3), o);
+            const fs::path file = r.run / "cells" / "001" / "attempt-1" / "record.json";
+            JsonObject old = readJson(file).asObject();  // as an earlier version wrote it
+            old.erase("stopped_text");
+            writeFile(file, Json(old).dump() + "\n");
+            const std::string before = readFile(file);
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 3 && res.value().state != "stopped" && res.value().state != "paused" && readFile(file) == before,
+                  "MG-5006: an old label stops nothing: " + (res.ok() ? res.value().code : res.error().code));
+            check(runStatus(r.run).ok(), "MG-5006: a run with an old label can be read");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            const auto rerun = r.go(arm, pool(3), again);
+            check(rerun.ok() && r.planted.sends == 4, "MG-5006: a song with an old label can be sent again by the person: " + (rerun.ok() ? rerun.value().code : rerun.error().code));
+        }
         // a failure of one song only: the next song is sent, for every such code
         const std::vector<std::pair<FailureKind, const char*>> alone = {
             {FailureKind::Refusal, "cli.safety_stop"},          {FailureKind::MalformedResponse, "cli.malformed"},   {FailureKind::MalformedResponse, "cli.uncertain"},

@@ -29,7 +29,12 @@ A box is ticked from a build or test log only.
 - [ ] T008 [US2] A code that no rule names, a server error of another route and a program that can't be started stop the batch, in tests/core_standalone/factory_run_check.cpp [unknown-goes-on]
 - [ ] T009 [US2] Each failure of one song (refusal, malformed, timeout and the rest of FR-004, one case per code): the next song is sent, in tests/core_standalone/factory_run_check.cpp [every-failure-stops]
 
-## Phase 5: Polish
+## Phase 5: What is not another model (FR-009)
+
+- [ ] T012 [US1] Claude Code's own error text, the same text with a usage limit, a helper model in the result's usage summary, and a mixed batch, in tests/cli/factory/test_factory_hold_before_start.cpp (the reader in src/ai/provider/claude_cli_stream.cpp already does this) [own-text-is-a-model, helper-is-a-model]
+- [ ] T013 [US1] A record of an earlier version with the label, in tests/core_standalone/factory_run_check.cpp [old-label-stops]
+
+## Phase 6: Polish
 
 - [ ] T010 docs/cli/README.md: the table of these stops
 - [ ] T011 Run quickstart.md and every plant; keep the logs outside the repository
