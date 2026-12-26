@@ -210,6 +210,7 @@ private:
     };
     std::optional<Offline> offline_;
     bool sending_ = false, stopped_ = false;
+    bool personStopped_ = false;  // MG-4866: the send ended by Cancel or Stop, not by a setting
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;

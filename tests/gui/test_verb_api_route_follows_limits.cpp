@@ -25,12 +25,14 @@
 #include <mutex>
 #include <vector>
 
+#include "accessible_alerts.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
 #include "brief_editor.h"
+#include "connection_status_indicator.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "panels.h"
@@ -454,6 +456,26 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     const ar::SendOutcome refused = low->send(kProject, kText, mg::ai::SongContent::noSong());
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
+    QCOMPARE(adapter->calls(), 0);
+
+    // MG-4866: the same refusal in the AI panel's way sets the status bar's state for a reached limit, said once.
+    auto* status = w.findChild<ConnectionStatusIndicator*>();
+    QVERIFY(status);
+    const QString paused = QStringLiteral("AI: paused (budget limit), working offline");
+    QVERIFY2(!status->text().contains(paused), qPrintable(status->text()));
+    const auto panelsWay = currentVerbTransport();
+    QVERIFY(panelsWay);
+    panelsWay->setProject(kProject, {});
+    mg::ai::verbs::VerbRequest ask;
+    ask.verb = mg::ai::verbs::Verb::Ask;
+    ask.text = kText;
+    ask.content = mg::ai::SongContent::noSong();
+    const VerbSendResult stopped = panelsWay->send(ask);
+    QVERIFY2(!stopped.ok && stopped.failureCode.rfind("journal.over", 0) == 0, stopped.failureCode.c_str());
+    QTRY_VERIFY2(status->text().contains(paused), qPrintable(status->text()));
+    int said = 0;
+    for (const Alert& a : w.alertCenter()->history()) said += a.text.startsWith(QStringLiteral("The AI request was stopped at your cost limit.")) ? 1 : 0;
+    QCOMPARE(said, 1);
     QCOMPARE(adapter->calls(), 0);
 }
 

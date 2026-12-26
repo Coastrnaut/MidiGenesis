@@ -725,6 +725,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
         if (r.cancelled || cancelled) {
             const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
+            if (self) self->personStopped_ = !bySetting;
             return {cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
         }
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
@@ -772,7 +773,7 @@ bool ProofEPanel::confirmSend() {
     }
     replyFolder_.clear();
     openReplyFolder_->hide();
-    stopped_ = false;
+    stopped_ = personStopped_ = false;
     sending_ = true;
     modelNote_->clear();
     modelNote_->hide();
@@ -833,7 +834,7 @@ bool ProofEPanel::confirmSend() {
     if (!repeatsNotes_.isEmpty()) setStatus(statusText() + QLatin1Char(' ') + repeatsNotes_.join(QLatin1Char(' ')));
     sending_ = false;
     updateButtons();
-    announce(this, ok || stopped_ ? AlertLevel::Polite : AlertLevel::Assertive, statusText());  // MG-4866: once, at the end of the send
+    announce(this, ok || personStopped_ ? AlertLevel::Polite : AlertLevel::Assertive, statusText());  // MG-4866: once, at the end of the send
     emit sendEnded();
     return ok;
 }
