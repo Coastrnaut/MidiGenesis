@@ -65,6 +65,10 @@ the ring. When the paste arrives, the new key is added to the ring as it is now.
    **Then** it waits for the other to finish and both changes are in the record.
 5. **Given** several separate programs that each make many changes to one record at the same time, **When** all have ended,
    **Then** every change that was reported as made is in the record.
+6. **Given** a paid session is waiting for the answer to a request it sent, **When** another command changes the ring, **Then** that
+   command does not have to wait for the answer, and its change is in the record.
+7. **Given** a record written by the version before this feature, **When** it is saved again with the same content, **Then** the file is
+   the same byte for byte.
 
 ---
 
@@ -89,6 +93,10 @@ A paid session reserves and books cost on the ring while a person changes the ri
 
 ### User Story 3 - A refused change is said and leaves the two halves together (Priority: P1)
 
+A person adds, imports, changes or removes a key, and it can't be done: the label was taken meanwhile, the file can't be written, or
+the secure store refuses. They read why, and what is true now. Entry and credential still belong together; where that could not be
+kept, the message names the label.
+
 **Why this priority**: a credential nobody knows about is a security fault; an entry without its credential stops paid work.
 
 **Independent Test**: take the label, remove the key or make the record unwritable while a command waits, then finish it.
@@ -110,12 +118,19 @@ A paid session reserves and books cost on the ring while a person changes the ri
 8. **Given** a program was killed between saving the record and storing or deleting the credential, **When** the keys are listed by
    command or panel, **Then** the entry is shown as "credential missing" (add, import), or the list says that a key is still stored
    under the removed entry (removal).
-9. **Given** a paid session, **When** the disk does not confirm a booked cost, **Then** the session says that the cost is booked and
+9. **Given** a change that is refused or fails for any reason above, **When** its message, the record and the names of the locks are
+   read, **Then** none of them holds any part of a key.
+10. **Given** a paid session, **When** the disk does not confirm a booked cost, **Then** the session says that the cost is booked and
    stops; **When** it does not confirm a reservation, **Then** nothing is sent and the message names the amount that stays reserved.
 
 ---
 
 ### User Story 4 - The Keys panel shows what is there now (Priority: P2)
+
+A person leaves the Keys panel open while a command or a paid session changes the ring. After their next action in the panel, done
+or refused, the table shows the ring as it is now.
+
+**Why this priority**: an old table misleads, but it can't undo anything: story 1 already makes each change on the fresh record.
 
 **Independent Test**: open the panel, change the record from outside, then act in the panel.
 
@@ -150,9 +165,8 @@ A paid session reserves and books cost on the ring while a person changes the ri
 - **FR-002**: The lock MUST NOT be held while a person types, pastes or is asked something, nor while a request is sent.
 - **FR-003**: A change MUST be refused, with the record unchanged, when it would lower a key's recorded spend, drop a key or a
   rollover entry, or make a removed key live again. A key's reservation may only go down when a cost is settled.
-- **FR-004**: A paid session MUST decide on the fresh record which key a request uses and whether it fits the caps.
-  In memory it may keep only the record as it was at its last change, for the label of the request now being sent and for display, and
-  the fact that it has stopped.
+- **FR-004**: Before each request a paid session MUST decide on the fresh record which key the request uses and whether it fits the caps,
+  never on what it read earlier. Once a session has stopped, it MUST send nothing more.
 - **FR-005**: When the change no longer applies (label taken, key removed, ring full), it MUST be refused with the reason before the
   secure store is touched. `keys add` and the panel's add MUST then also say that the given key was not stored.
 - **FR-006**: The credential MUST be stored or deleted while the lock is held, after the changed record was saved. When that fails, the
