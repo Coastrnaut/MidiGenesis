@@ -131,6 +131,11 @@ int accents() {
     DY_CHECK(analysis::dynamicsReport(songOf({chord})).parts[0].accentSteps == 1);
     std::reverse(chord.notes.begin() + 1, chord.notes.end());  // the order inside the chord does not matter
     DY_CHECK(analysis::dynamicsReport(songOf({chord})).parts[0].accentSteps == 1);
+    // 60, 75, 90 at one start: counted note by note it would be two steps, as one onset it is one.
+    chord.notes[1].velocity = 60, chord.notes[2].velocity = 75, chord.notes[3].velocity = 90;
+    std::sort(chord.notes.begin() + 1, chord.notes.end(), [](const Note& x, const Note& y) { return x.velocity < y.velocity; });
+    for (std::size_t i = 1; i < chord.notes.size(); ++i) chord.notes[i].pitch = 60 + static_cast<int>(i);
+    DY_CHECK(analysis::dynamicsReport(songOf({chord})).parts[0].accentSteps == 1);
     return 0;
 }
 
