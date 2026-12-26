@@ -15067,3 +15067,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4906 — The build token queue serves waiters in order of arrival
 
 **Dependency:** none. **Spec slug:** mg-4906-build-token-fifo. **Scope:** The build token queue doesn't serve waiters in order of arrival (build session's proposal 12-25). **Acceptance:** AC-1: waiters get tokens in arrival order, checked by a test.
+
+#### MG-4907 — A person can run MG-2871's diagnosis of cut-off replies
+
+**Dependency:** none. **Spec slug:** mg-4907-mg2871-diagnosis-reachable. **Scope:** MG-2871's diagnosis of cut-off replies can't be run by a person; run records feed it, with its six splits. Until then MG-2871 is not recorded. **Acceptance:** AC-1: a person runs the diagnosis on run records and sees its six splits.
+
+#### MG-4908 — A person can reach MG-2415's reference comparison
+
+**Dependency:** none. **Spec slug:** mg-4908-mg2415-comparison-reachable. **Scope:** MG-2415's reference comparison can't be reached by a person. **Acceptance:** AC-1: a person reaches the comparison from the product, or it is recorded as library-only.
+
+#### MG-4909 — A healthy song from an older program version is never called damaged
+
+**Dependency:** none. **Spec slug:** mg-4909-older-format-not-damaged. **Scope:** health and validate call a healthy song from an older program version damaged (R291 1; src/cli_ws/ws_cli.cpp cmdValidate ~545 and cmdHealth ~1144 at c4f3744e99, confirmed by the lead). They give a third answer: "older format, not damaged; it is upgraded when you next open it, and a safety copy is made first". **Acceptance:** AC-1: one song of each schema 1 to 10 gets the third answer from health and validate | AC-2: a really damaged song still exits 5.
+
+#### MG-4910 — Launch the installed program once on a clean Windows machine
+
+**Dependency:** none. **Spec slug:** mg-4910-clean-machine-launch. **Scope:** MG-123's acceptance asks for a launch of the installed program on a clean Windows machine without the developer's Qt path, before any release; its record is reported to say that the run was never made. MG-123 stays pass and unchanged. **Acceptance:** AC-1: the installed program starts on a clean Windows machine or VM without the developer's Qt path, and the run is recorded.
+
+#### MG-4911 — The command line says a song was upgraded and where the safety copy is
+
+**Dependency:** none. **Spec slug:** mg-4911-upgrade-and-copy-named. **Scope:** The command line doesn't say that a song was upgraded or where the safety copy is; importing a version-0 file says that the tempo wasn't imported (R291 small). The hidden .staging-* folder of a killed upgrade copy goes to MG-4905. **Acceptance:** AC-1: an upgrade names itself and the safety copy | AC-2: a version-0 import no longer says the tempo wasn't imported.
+
+#### MG-4912 — The key estimate names the right key on clear passages
+
+**Dependency:** none. **Spec slug:** mg-4912-key-estimate-clear-passages. **Scope:** The key estimate names the wrong key on clear passages: 420 of 480 right where 444 are needed, and 50 of the 60 errors name the major key a fifth above (notes only, default profile Kk; the Temperley profile already in the product got 480 of 480, not planned as a test). Callers: adherence_instrument.cpp 407, chart_analysis.cpp 449, critique_counterfactual_checks.cpp 150. The default is not switched, because recorded values would change; a new version beside the old one is likely. **Acceptance:** AC-1: on the clear-passage set at least 444 of 480 keys are right | AC-2: recorded values of the old version are unchanged.
+
+#### MG-4913 — The budget journal counts the price factor after sending and returns unspent block money
+
+**Dependency:** none. **Spec slug:** mg-4913-budget-journal-factor-refund. **Scope:** Before the parked study restarts: the budget journal doesn't count the price factor after sending, a block doesn't get its unspent money back, and a changed price doesn't stop the lane (RP-202 review; near MG-1150). No money is lost today, because both senders use factor 1 and no blocks. **Acceptance:** AC-1: the factor is counted after sending [planted factor] | AC-2: a block gets its unspent money back | AC-3: a changed price stops the lane.

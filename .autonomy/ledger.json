@@ -102335,7 +102335,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": "2026-12-10T10:54:41+00:00",
-      "updated_utc": "2026-12-25T05:17:05+00:00",
+      "updated_utc": "2026-12-26T02:00:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": "",
@@ -102345,7 +102345,8 @@
         "full review 2026-12-12: full review b_id CX012-0104 (full-review-b-verify:243; full-review-b:124): fits; covered by MG-1062 tests/core_standalone/motif_continuity_check.cpp (hook offsets/steps, planted conflicts refused) ; add_test tests/regen_scope.cmake:49 core.motif_continuity || full review pending_amend CX014-0224 (full-review-b:813): amend_ac; added AC: each constraint reported; attempts retained",
         "decision 210 park 2026-12-17",
         "unparked by owner decision 290 (decision-210 park released; relayed by PM 2026-12-18)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "Note 2026-12-25: studio part alternatives has no option for the motif, though the comparison window has one."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -174982,14 +174983,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: a RR14-0012; a RR15-0028",
-        "[on MG-1139] full review 2026-12-12: full review a RR14-0012 (codex-handoff-2-review:203): partial; residual allocated as a new id: Existing export regression lacks target long-path fixture.; e057 run from a long worktree path not tested || full review a RR15-0028 (codex-handoff-2-review:222): partial; residual allocated as a new id: Archive tests alone do not prove long-path equivalence.; no re-import and no short-path vs long-path byte comparison || full review a RR22-0027 (codex-handoff-3-review:25): partial; residual allocated as a new id: Compare both exits and complete archive bytes. Portability copy/reopen is different from constructing the long path and comparing short-path bytes.; short-path byte identity not directly compared || full review research_a R-IDEA-42375:res1 (research-a-review-05:67): delivered; covered by MG-1139 tests/workspace_qt/test_workspace_archive.cpp:381-390 (longFolderExport)"
+        "[on MG-1139] full review 2026-12-12: full review a RR14-0012 (codex-handoff-2-review:203): partial; residual allocated as a new id: Existing export regression lacks target long-path fixture.; e057 run from a long worktree path not tested || full review a RR15-0028 (codex-handoff-2-review:222): partial; residual allocated as a new id: Archive tests alone do not prove long-path equivalence.; no re-import and no short-path vs long-path byte comparison || full review a RR22-0027 (codex-handoff-3-review:25): partial; residual allocated as a new id: Compare both exits and complete archive bytes. Portability copy/reopen is different from constructing the long path and comparing short-path bytes.; short-path byte identity not directly compared || full review research_a R-IDEA-42375:res1 (research-a-review-05:67): delivered; covered by MG-1139 tests/workspace_qt/test_workspace_archive.cpp:381-390 (longFolderExport)",
+        "Addition 2026-12-25: it also covers the package export, which failed from 180 characters of folder path on 12-23 (not repeated since)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222622,14 +222624,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-26T02:00:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 4 (RP-602), rp-loop-b.md T3 (RP-655) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
-        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-602, RP-655 in page b, RP-364 in page d)."
+        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-602, RP-655 in page b, RP-364 in page d).",
+        "Addition 2026-12-25: a metric card says whether its value rests on estimated chords or keys (more important since MG-4912)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222763,7 +222766,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T02:11:04+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -222771,7 +222774,8 @@
       "notes": [
         "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E2 (RP-407, RP-770, RP-771) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
         "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae).",
-        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-771 in page b, RP-770 in page d)."
+        "Lead note 2026-12-23: Added after research read the text against its own item (needs-engineering-today-b.md on research/paper, RP-771 in page b, RP-770 in page d).",
+        "Two acceptance points 2026-12-25: the verdict on the hypothesis stands in its scope with the reviewer's label in report.md [planted: the verdict missing]; a cycle whose question is about melody marks every strategy that sets rhythm only, in plan and report, with the number of candidates spent [planted: the mark removed; the mark on both]."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -243212,13 +243216,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:30:01+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-321 and R239 mapping (A1-A6), reserved 2026-12-24"
+        "research RP-321 and R239 mapping (A1-A6), reserved 2026-12-24",
+        "Addition 2026-12-25: it also covers three counterpoint checks (length, voice crossing, range) and two false alarms about the leading tone (MV10, MV11)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -243238,13 +243243,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:30:01+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-318 R184 and R239 (eight asks), reserved 2026-12-24"
+        "research RP-318 R184 and R239 (eight asks), reserved 2026-12-24",
+        "Addition 2026-12-25: it also names the silent MIDI losses of research R290, findings 2 to 7, or points to MG-4868 or MG-4869 where they cover them."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -247558,14 +247564,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:57:29+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "sweep K-3 and ruling 287, reserved 2026-12-25; lost work",
-        "Reproduced and widened to the command line 2026-12-25 (research R281): every such command except compile drops the stored plan, even kick-lock that moved no note; the promised note mgl.decompile.plan_not_used is missing (docs/mgl/README.md ~286)."
+        "Reproduced and widened to the command line 2026-12-25 (research R281): every such command except compile drops the stored plan, even kick-lock that moved no note; the promised note mgl.decompile.plan_not_used is missing (docs/mgl/README.md ~286).",
+        "Addition 2026-12-25 (research R291 2): the MGL plan is dropped silently between .mgproj and a song folder, in both directions (legacy_import.cpp ~194; ws_cli.cpp ~777)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -249751,13 +249758,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:33:43+00:00",
+      "updated_utc": "2026-12-26T02:00:31+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-25"
+        "reserved 2026-12-25",
+        "Note 2026-12-25: the Mac ran 360 of 360 at -j 24, auto_fresh_end_to_end included, and works on it next. Mac full suite at c4f3744e99: core 3125/3125, full 5293/5294 (research.r6_e34 known)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250531,13 +250539,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T01:51:01+00:00",
+      "updated_utc": "2026-12-26T01:56:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R280, reserved 2026-12-25"
+        "research R280, reserved 2026-12-25",
+        "Addition 2026-12-25: .staging-* folders too (44 of 44 kills), including the hidden one of a killed upgrade copy (MG-4911)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250569,9 +250578,191 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4907",
+      "name": "A person can run MG-2871's diagnosis of cut-off replies",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4907-mg2871-diagnosis-reachable",
+      "spec_path": "specs/4907-mg-4907-mg2871-diagnosis-reachable",
+      "scope": "MG-2871's diagnosis of cut-off replies can't be run by a person; run records feed it, with its six splits. Until then MG-2871 is not recorded",
+      "acceptance": "AC-1: a person runs the diagnosis on run records and sees its six splits",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T01:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "for MG-2871, reserved 2026-12-25; MG-2871 is not recorded before this"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4908",
+      "name": "A person can reach MG-2415's reference comparison",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4908-mg2415-comparison-reachable",
+      "spec_path": "specs/4908-mg-4908-mg2415-comparison-reachable",
+      "scope": "MG-2415's reference comparison can't be reached by a person",
+      "acceptance": "AC-1: a person reaches the comparison from the product, or it is recorded as library-only",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T01:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "for MG-2415, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4909",
+      "name": "A healthy song from an older program version is never called damaged",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4909-older-format-not-damaged",
+      "spec_path": "specs/4909-mg-4909-older-format-not-damaged",
+      "scope": "health and validate call a healthy song from an older program version damaged (R291 1; src/cli_ws/ws_cli.cpp cmdValidate ~545 and cmdHealth ~1144 at c4f3744e99, confirmed by the lead). They give a third answer: \"older format, not damaged; it is upgraded when you next open it, and a safety copy is made first\"",
+      "acceptance": "AC-1: one song of each schema 1 to 10 gets the third answer from health and validate | AC-2: a really damaged song still exits 5",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T01:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R291, reserved 2026-12-25; lost work; early"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4910",
+      "name": "Launch the installed program once on a clean Windows machine",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4910-clean-machine-launch",
+      "spec_path": "specs/4910-mg-4910-clean-machine-launch",
+      "scope": "MG-123's acceptance asks for a launch of the installed program on a clean Windows machine without the developer's Qt path, before any release; its record is reported to say that the run was never made. MG-123 stays pass and unchanged",
+      "acceptance": "AC-1: the installed program starts on a clean Windows machine or VM without the developer's Qt path, and the run is recorded",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T01:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-123, reserved 2026-12-25; an owner step: needs a clean machine or VM"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4911",
+      "name": "The command line says a song was upgraded and where the safety copy is",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4911-upgrade-and-copy-named",
+      "spec_path": "specs/4911-mg-4911-upgrade-and-copy-named",
+      "scope": "The command line doesn't say that a song was upgraded or where the safety copy is; importing a version-0 file says that the tempo wasn't imported (R291 small). The hidden .staging-* folder of a killed upgrade copy goes to MG-4905",
+      "acceptance": "AC-1: an upgrade names itself and the safety copy | AC-2: a version-0 import no longer says the tempo wasn't imported",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T01:55:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R291, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4912",
+      "name": "The key estimate names the right key on clear passages",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4912-key-estimate-clear-passages",
+      "spec_path": "specs/4912-mg-4912-key-estimate-clear-passages",
+      "scope": "The key estimate names the wrong key on clear passages: 420 of 480 right where 444 are needed, and 50 of the 60 errors name the major key a fifth above (notes only, default profile Kk; the Temperley profile already in the product got 480 of 480, not planned as a test). Callers: adherence_instrument.cpp 407, chart_analysis.cpp 449, critique_counterfactual_checks.cpp 150. The default is not switched, because recorded values would change; a new version beside the old one is likely",
+      "acceptance": "AC-1: on the clear-passage set at least 444 of 480 keys are right | AC-2: recorded values of the old version are unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:00:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-403 (docs/lab/research-review-audit/rp403-key-accuracy-plan.md on research/paper 2522e1f196), reserved 2026-12-25; waits for research's measurement on our own songs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4913",
+      "name": "The budget journal counts the price factor after sending and returns unspent block money",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4913-budget-journal-factor-refund",
+      "spec_path": "specs/4913-mg-4913-budget-journal-factor-refund",
+      "scope": "Before the parked study restarts: the budget journal doesn't count the price factor after sending, a block doesn't get its unspent money back, and a changed price doesn't stop the lane (RP-202 review; near MG-1150). No money is lost today, because both senders use factor 1 and no blocks",
+      "acceptance": "AC-1: the factor is counted after sending [planted factor] | AC-2: a block gets its unspent money back | AC-3: a changed price stops the lane",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T02:00:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-202 review, reserved 2026-12-25; money; needed before the parked study restarts"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T01:52:00+00:00",
+  "updated_utc": "2026-12-26T02:00:44+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -250847,7 +251038,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3620,
+    "count": 3627,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
