@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <cmath>
 #include <QtTest>
@@ -515,6 +516,14 @@ void TestRealValidationAuthz::productionCapIsNeverAboveTheRecord() {
         QVERIFY2(s["authorization"]["verdict"].asString() == "accepted", c.name);
         QVERIFY2(s["authorization"]["local_model"].asString() == "fake-local-model", c.name);
         QVERIFY2(std::abs(s["cap_usd"].asDouble() - c.cap) < 1e-9, qPrintable(QString("%1: %2").arg(c.name).arg(s["cap_usd"].asDouble())));
+    }
+    // The case that would really send: a fitting record, and a safe option misspelled. It is refused all the same.
+    for (const QStringList& wrong : {QStringList{"--preflight", "Yes"}, QStringList{"--dry-run", "YES"}, QStringList{"--finish-offline", ""}}) {
+        const QString out = path("cap-out-misspelled");
+        QCOMPARE(run("production", QStringList{"--mock", "yes", "--require-authorization", "yes", "--authorization", file, "--share", "engineering",
+                                               "--key-ring-ledger", path("cap-ring/keyring-ledger.json"), "--budget", "0.01", "--out", out, "--work",
+                                               path("cap-work")} + wrong), 2);
+        QVERIFY(spyZero() && !QFileInfo::exists(out));
     }
     mgrv::testing::setAuthorizationClock(std::nullopt);
 }

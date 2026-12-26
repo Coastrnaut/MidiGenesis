@@ -25,6 +25,12 @@ with `auth.used_folder`.
 
 Unknown option for the command: `real.unknown_option`, exit 2, nothing written.
 
+An option whose value is another option's name: `real.missing_value`, exit 2. A wrong word or an unreadable number: usage text, exit 2.
+
+A practice run on a real run's folder or checkpoint, or the other way round: `real.practice_mixed`, exit 2, nothing written.
+
+`aisong` in a work folder with another run's song project: `real.work_folder_used`, exit 2, nothing deleted.
+
 ## Every command
 
 `authz` is tests/qt/test_real_validation_authz.cpp; "every command" is its test everyCommandAsksAndNoDryRunSends.
@@ -38,7 +44,7 @@ Unknown option for the command: `real.unknown_option`, exit 2, nothing written.
 | `connect` | yes, also with `--claude no` | `--dry-run` is refused; `--mock yes` uses invented Claude answers, but asks the local address for its model list (127.0.0.1:1234 when none is given); `--local no` leaves that out | every command; authz unreadOptionsCannotSwitchTheCheckOff |
 | `resume` | yes | none: `--dry-run` and `--mock` are refused | every command; authz unreadOptionsCannotSwitchTheCheckOff |
 | `resolve` | yes for retry, no for abandon; sends nothing itself | none: both are refused | every command; authz resolveAsksByItsChoice |
-| any of these with `--preflight yes` | no | checks the settings and stops before any request | test_real_validation_connect |
+| any of these with `--preflight yes` | no | opens the key ledger (and writes the opening balance when it is missing), reads the active key from the Windows store to see that it loads, shows its last four characters, and stops before any request; with `--mock yes` an invented key | test_real_validation_connect |
 | `spend-total`, `gen-census`, `gen-replay`, `fullsong-summary` | no: they contact nobody | - | authz sharedOptionsPerCommand |
 | `tool-bridge` | no: it serves one local pipe | - | test_real_validation_cli |
 | `provider_smoke` (own program) | yes, one start per record; `--skip-claude` needs a record for the local model | none | test_provider_smoke |
@@ -47,4 +53,6 @@ Unknown option for the command: `real.unknown_option`, exit 2, nothing written.
 
 - A program built before this change stays forbidden for good.
 - With a program built from main after this change, only the runs that send nothing are free: `--dry-run yes`, `--mock yes`, `--preflight yes`.
+- With `--mock yes` give an invented key file, never the real one: the named file is read.
+- `--preflight yes` without `--mock yes` sends nothing but reads the real key (see the table).
 - A paid run needs the owner's approval and a record for exactly that run.

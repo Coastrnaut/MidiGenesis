@@ -41,6 +41,11 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
 ### Session 2026-12-26
 
 - Q: Do the new tests also run on the program as it was before this change? → A: No (ruling 372). An older program is never compiled or started; the planted faults alone show that the tests turn red.
+- Q: Which other options take only their own words? → A: `--consent` granted or denied, `--finish-offline` yes, `--album` auto or no, and `--ack`, `--billable`, `--a4` and `--acknowledge-duplicate-charge` yes or no. Any other word, also an empty one, is a usage error.
+- Q: What happens with a number that cannot be read, or an option whose value is missing? → A: Both are usage errors. The number never becomes the default, and the next option is never taken as the value.
+- Q: May a practice run and a real run use the same work folder or checkpoint? → A: No, in neither direction. What carries no practice mark counts as real.
+- Q: What does a second `aisong` start in a used work folder do? → A: It is refused, unless it names that run's own checkpoint and so continues that run.
+- Q: Which approval does a result name? → A: The record of this run, by its id, or that there was none. Never an approval of an earlier day.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -129,6 +134,9 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - A record that is given is always checked, also for a dry run. Giving up a request does not look at it, so an expired one never blocks it.
 - `production` with only one of `--resolve` and `--choice`, or with another word: usage error before any lane is built.
 - A `--provider` value other than claude or local is a usage error for every command, so it cannot count as local.
+- An `aisong` work folder made by an older program has no mark. It is refused; the same checkpoint with a new work folder replays the answers.
+- A `production` or `fullsong` folder, or a checkpoint, made by an older program's practice run counts as real, so a practice run cannot use it.
+- `fullsong` still rebuilds its study project in a used folder of the same kind (practice or real).
 - A resumed campaign that was made under a higher cap: the cap of the present record binds.
 
 ## Requirements *(mandatory)*
@@ -152,6 +160,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   `--dry-run`, `--mock`, `--preflight`, `--require-authorization`, `--claude` or `--local` other than yes or no MUST be a usage error
   (exit 2) on every command that takes the option, before anything reads it. The same holds for a `--variant` that is not one of the four
   names. A word that is not recognised is never read as "no" and never as "yes".
+  The same holds for `--consent` (granted, denied), `--finish-offline` (yes), `--album` (auto, no), and for `--ack`, `--billable`, `--a4` and
+  `--acknowledge-duplicate-charge` (yes, no); an empty value is a wrong word too.
 - **FR-010**: Each command MUST accept exactly the options it reads and refuse every other one (exit 2) before a key, a file or a
   provider is touched.
 - **FR-011**: `resolve` MUST need the approval for `--choice retry` (its default) and MUST NOT need it for `--choice abandon`.
@@ -166,13 +176,23 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   run; `fullsong` in each variant that sends. The check MUST apply to every command that is not on the short list of commands that
   contact nobody. A test MUST read the command names from the program and fail for a name it does not know.
 - **FR-017** (ruling 372): There MUST be a test for each of resume, production, bench, aisong, connect, fullsong, resolve, provider_smoke
-  and a run with `--cli-program`, and in each for `--dry-run`, `--mock`, `--preflight` and `--variant`, with yes, Yes, YES, true, 1, an empty
+  and a run with `--cli-program`, and in each for `--dry-run`, `--mock`, `--preflight`, `--variant` and `--consent`, and for `--finish-offline` and `--album` on
+  production and `--billable` and `--ack` on resolve, with yes, Yes, YES, true, 1, an empty
   value and an unknown word. A word that is not recognised is refused before a key is read, and the counting server sees 0 connections.
   For the seven commands the tests put their own key store into the program; it counts 0 reads, and no `--key-file` is opened. The same
   counter is shown to count when `--preflight yes` looks for a key. Limit of the proof: provider_smoke is started as a program, which takes
   no store from a test. It knows only `--key-file`; there the proof is that the file does not exist and the usage text is the answer.
 - **FR-018** (ruling 372): Programs built before this change stay forbidden for good. With a program built from main after this change,
   only the runs that send nothing are free; a paid run needs the owner's approval and its record.
+- **FR-019**: A number that cannot be read MUST be a usage error (exit 2) before a key, a file or a provider is touched, never the default. An
+  option whose value is the name of another option of the command MUST be a usage error (`real.missing_value`).
+- **FR-020**: A practice run MUST NOT open the work folder or checkpoint of a real run, and a real run not those of a practice run; both are
+  refused with exit 2 (`real.practice_mixed`) before anything is written. The same holds for the rows of `bench` in its result folder. What
+  carries no practice mark counts as real. Dry runs and `--preflight yes` open none of them.
+- **FR-021**: An `aisong` start in a work folder that holds a song project MUST be refused with exit 2 (`real.work_folder_used`) before
+  anything is written, unless it names the checkpoint of the run that made the project and that checkpoint is still there.
+- **FR-022**: A result MUST name the approval record of its own run by its id, or say that the run had none. A `fullsong` run with stand-ins
+  MUST NOT be reported as performed with a real provider.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
   No test and no proof compiles or starts an older version of these programs. With a planted fault in place, nothing may leave the
@@ -190,7 +210,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 19 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 28 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions
