@@ -91,3 +91,7 @@ T015 after T014 and the slot; T016 after T007-T008; T017 last.
 
 MVP is User Story 1 (T001-T009): it closes the money fault. User Story 2 keeps the honest error of a program that
 crashes at once. User Story 3 and the plants prove nothing else moved.
+
+## Phase 7: Convergence
+
+- [ ] T018 Renew the generated lists for the three new tests (tests/test-audit.tsv rows for cli.factory_job_object_refused, _ended_itself, _unchanged, through `cmake/regen_generated.cmake` with BUILD=OFF and the test-audit BLESS) in a separate last commit, after the slot build per plan: structure (missing)
