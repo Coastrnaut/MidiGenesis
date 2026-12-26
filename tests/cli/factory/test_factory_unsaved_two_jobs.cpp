@@ -208,9 +208,11 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
             b = runBlocked(ws, prepared(r), {ok, "FAKE_CLAUDE_COUNT=" + count, "FAKE_CLAUDE_USAGE_DELAY_MS=5000@3"}, r, count, true);
         }
         check(b.rigged && b.eventDuringRead, "KILL: the stop was recorded before the runner was ended");
-        check(sent(r, 1, 1) && sent(r, 2, 1) && !sent(r, 3, 1), "KILL: before the restart, 2 sends");
+        check(sent(r, 1, 1), "KILL: cell 1 was sent before the runner was ended");
+        check(!sent(r, 3, 1) && !sent(r, 4, 1), "KILL: no cell started after the stop, before the restart");
+        // On a busy machine the second job may not have begun yet; cell 2 is then sent after the restart, and only then.
         Out again = run(ws, runArgs(r), {ok});
-        check(!sent(r, 1, 2) && !sent(r, 2, 2) && sent(r, 3, 1) && sent(r, 4, 1) && !sent(r, 3, 2) && !sent(r, 4, 2),
+        check(!sent(r, 1, 2) && sent(r, 2, 1) && !sent(r, 2, 2) && sent(r, 3, 1) && sent(r, 4, 1) && !sent(r, 3, 2) && !sent(r, 4, 2),
               "KILL: cell 1 is not sent again; every other cell is sent once: exit " + std::to_string(again.code));
         check(again.code == 3 && QRegularExpression("(^|\\n)1\\t[^\\n]*uncertain").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),
               "KILL: cell 1 is shown as uncertain (exit 3): exit " + std::to_string(again.code) + "\n" + read(r + "/status.tsv").toStdString());
