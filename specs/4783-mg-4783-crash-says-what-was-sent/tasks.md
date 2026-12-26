@@ -40,6 +40,8 @@ until that log exists.
 - [ ] T011 [P] [US3] Check the text of a run with a model that does not charge in tests/gui/test_composer_resume_run.cpp (FR-008)
 - [ ] T012 [US3] Add the sentences for unreadable, incomplete and free-model records in src/gui/composer_session.cpp (FR-004, FR-008)
 
+- [ ] T016 [US3] Name the run in both status lines and say what it sent when the saved session can't be read, in src/gui/composer_session.cpp, with savedSessionUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-009)
+
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [ ] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md

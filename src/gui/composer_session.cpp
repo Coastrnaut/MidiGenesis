@@ -1754,12 +1754,13 @@ bool ComposerSessionService::restoreFromWorkspace() {
     (void)noteOffer();
     const auto text = doc_->draft(QString::fromUtf8(ws::kSessionDraftKey));
     const QString sent = interruptedRunSent();  // MG-4783
+    const auto resumable = resumeInfo();
+    const QString run = resume_ ? q(resume_->run) : QString();  // MG-4749 FR-020: named after a restart too
     if (!text) {
-        const auto resumable = resumeInfo();
         if (sent.isEmpty() && resumable.available)
-            setStatus(tr("An AI run was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it."));
+            setStatus(tr("AI run %1 was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it.").arg(run));
         else if (!sent.isEmpty())
-            setStatus(tr("An AI run was interrupted before its first save.") + QLatin1Char(' ') + sent + QLatin1Char(' ') +
+            setStatus(tr("AI run %1 was interrupted before its first save.").arg(run) + QLatin1Char(' ') + sent + QLatin1Char(' ') +
                       (resumable.available ? tr("Choose Resume interrupted run to continue it; answered requests are not sent again.")
                                            : tr("It can't be resumed: %1.").arg(resumable.reason)));
         if (resumable.available || !sent.isEmpty()) emit updated();
@@ -1767,7 +1768,8 @@ bool ComposerSessionService::restoreFromWorkspace() {
     }
     auto rec = ws::parseSessionRecord(text->toStdString());
     if (!rec.ok()) {
-        setStatus(tr("The saved composer session could not be read (%1); it was ignored.").arg(q(rec.error().code)));
+        setStatus(tr("The saved composer session could not be read (%1); it was ignored.").arg(q(rec.error().code)) +
+                  (sent.isEmpty() ? QString() : tr(" AI run %1 was interrupted.").arg(run) + QLatin1Char(' ') + sent));
         emit updated();
         return false;
     }
@@ -1784,11 +1786,10 @@ bool ComposerSessionService::restoreFromWorkspace() {
                   .arg(q(restored_->status))
                   .arg(open));
     if (const QString said = offlineRolesText(restored_->offlineRoles); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
-    const auto resumable = resumeInfo();
     if (resumable.available)
-        setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it.") + (sent.isEmpty() ? QString() : QLatin1Char(' ') + sent));
+        setStatus(status_ + tr(" AI run %1 was interrupted: choose Resume interrupted run to continue it.").arg(run) + (sent.isEmpty() ? QString() : QLatin1Char(' ') + sent));
     else if (!sent.isEmpty())  // MG-4783
-        setStatus(status_ + tr(" The AI run was interrupted.") + QLatin1Char(' ') + sent + QLatin1Char(' ') + tr("It can't be resumed: %1.").arg(resumable.reason));
+        setStatus(status_ + tr(" AI run %1 was interrupted.").arg(run) + QLatin1Char(' ') + sent + QLatin1Char(' ') + tr("It can't be resumed: %1.").arg(resumable.reason));
     else if (restored_->status == "interrupted")  // MG-4103: a run stopped mid-way; its stored answers are listed
         setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));
     emit updated();

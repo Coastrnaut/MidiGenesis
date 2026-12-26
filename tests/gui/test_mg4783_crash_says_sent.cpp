@@ -110,6 +110,7 @@ private slots:
     void songChangedSince();
     void startedFromABrief();
     void recordsUnreadable();
+    void savedSessionUnreadable();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -182,7 +183,7 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
     QFAIL("the child studio was not killed");
 }
 
-// Opens the song in the studio window and gives the status of the Session tab. Opening asks for no provider and changes nothing.
+// Opens the song in the studio window and gives the status of the Session tab, with RUN for the run's name. Opening asks for no provider and changes nothing.
 void TestMg4783CrashSaysSent::reopen(const QString& song, QString* said) {
     QString alone, record;
     {
@@ -216,7 +217,9 @@ void TestMg4783CrashSaysSent::reopen(const QString& song, QString* said) {
     auto* status = w.composerSession()->findChild<QLabel*>(QStringLiteral("sessionStatus"));
     QVERIFY(status);
     QTRY_COMPARE_WITH_TIMEOUT(status->text(), alone, 20000);  // the second opening says the same
-    *said = status->text();
+    const QString run = QString::fromStdString(Json::parse(record.toStdString()).value()["run"].asString());
+    QVERIFY2(!run.isEmpty() && status->text().contains(QStringLiteral("AI run %1 was interrupted").arg(run)), qPrintable(status->text()));
+    *said = status->text().replace(run, QStringLiteral("RUN"));
 }
 
 #define KILL_AND_REOPEN(at, said)                     \
@@ -230,12 +233,12 @@ void TestMg4783CrashSaysSent::reopen(const QString& song, QString* said) {
 
 void TestMg4783CrashSaysSent::beforeTheFirstRequest() {
     KILL_AND_REOPEN((Kill{0}), said);
-    QCOMPARE(said, QStringLiteral("An AI run was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it."));
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it."));
 }
 
 void TestMg4783CrashSaysSent::requestOnItsWay() {
     KILL_AND_REOPEN((Kill{1}), said);
-    QCOMPARE(said, QStringLiteral("An AI run was interrupted before its first save. ") + counts(0, 1) +
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + counts(0, 1) +
                        QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again."));
 }
 
@@ -292,6 +295,23 @@ void TestMg4783CrashSaysSent::recordsUnreadable() {
     if (QTest::currentTestFailed()) return;
     QVERIFY2(said.contains(QStringLiteral("Its records of sent requests can't be read (ws.toolloop.integrity): requests may have been sent and charged.")), qPrintable(said));
     QVERIFY2(!said.contains(kNothing), qPrintable(said));
+}
+
+// The saved session is damaged and ignored; what the run sent is named all the same.
+void TestMg4783CrashSaysSent::savedSessionUnreadable() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{1});
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        QVERIFY(doc.saveDraftOn(doc.activeBranchId(), QString::fromUtf8(ws::kSessionDraftKey), QStringLiteral("not a session")).ok());
+    }
+    QString said;
+    reopen(song, &said);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(said.startsWith(QStringLiteral("The saved composer session could not be read")) && said.contains(counts(0, 1)), qPrintable(said));
 }
 
 void TestMg4783CrashSaysSent::earlierVersion_data() {

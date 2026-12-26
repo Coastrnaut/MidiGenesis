@@ -2278,7 +2278,8 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_said "ac01_before_the_first_request;beforeTheFirstRequest" "ac02_request_on_its_way;requestOnItsWay"
                   "ac03_after_an_answer;afterAnAnswer" "ac04_restored_session;restoredSession"
                   "ac05_song_changed_since;songChangedSince" "ac06_started_from_a_brief;startedFromABrief"
-                  "ac07_records_unreadable;recordsUnreadable" "ac08_earlier_version;earlierVersion")
+                  "ac07_records_unreadable;recordsUnreadable" "ac08_earlier_version;earlierVersion"
+                  "ac09_saved_session_unreadable;savedSessionUnreadable")
         list(GET _said 0 _said_name)
         list(GET _said 1 _said_slot)
         add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})

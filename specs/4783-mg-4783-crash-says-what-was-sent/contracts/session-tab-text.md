@@ -12,8 +12,12 @@ The wording is a default until the owner has read it.
 | a model that does not charge, none recorded | "Requests may have been sent; its model does not charge." |
 | can't be read | "Its records of sent requests can't be read (CODE): requests may have been sent and charged." |
 
-No saved session: "An AI run was interrupted before its first save." + sentence + "Choose Resume interrupted run to continue it; answered requests are not
+RUN is the run's name.
+
+No saved session: "AI run RUN was interrupted before its first save." + sentence + "Choose Resume interrupted run to continue it; answered requests are not
 sent again." or "It can't be resumed: REASON."
 
 Restored session: the line ends with "nothing was sent." only for a session made offline without such a sentence, otherwise with "opening it sent
-nothing."; then the existing resume hint, or "The AI run was interrupted.", with the sentence and, if it can't be resumed, the reason.
+nothing."; then the existing resume hint, or "AI run RUN was interrupted.", with the sentence and, if it can't be resumed, the reason.
+
+Saved session that can't be read: today's line, then "AI run RUN was interrupted." and the sentence, if there is one.
