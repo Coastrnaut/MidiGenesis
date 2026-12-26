@@ -35,7 +35,7 @@
 
 - [x] CHK014 Are cancel while paused, cancel twice, and closing while paused addressed? [Coverage, Spec §Edge Cases]
 - [x] CHK015 Is recovery after the program ends during a pause specified, without a second charge? [Coverage, Spec §US2, §FR-012]
-- [ ] CHK016 Is opening another song during a run addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK016 Is opening another song during a run addressed? [Coverage, Spec §Edge Cases]
 - [x] CHK017 Are a tab built before the run and a tab showing another session both addressed? [Coverage, Spec §US3]
 
 ## Privacy, Dependencies and Assumptions
@@ -46,5 +46,5 @@
 ## Notes
 
 - Judged by research on 2026-12-25 (report J4749): CHK002, 005, 006, 007, 009, 011, 012, 014, 017 and 018 are met. Report J4749b of
-  the same day: CHK001, 003, 004, 008, 010, 013, 015 and 019 are met too. CHK016 waits for research to read the text about leaving a song.
+  the same day: CHK001, 003, 004, 008, 010, 013, 015 and 019 are met too. CHK016 is met for the text by research's judgement J4749c.
 - `/speckit-implement` reads these boxes and does not change them.
