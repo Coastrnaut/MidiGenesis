@@ -296,6 +296,7 @@ static std::string batchFaultAdvice(const std::string& code) {
         return "the answer may have been charged to the account of that API key, so look there; take the key out of Claude Code's settings and log in with "
                "your subscription";
     if (code == "cli.model_swap") return "check which models your login can use; another model is a new plan";
+    if (code == "cli.max_budget") return "this program sets no dollar budget, so look for one in Claude Code's settings";
     return "read record.json in that folder";
 }
 
@@ -366,7 +367,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     if (oneSongFailure(f.code)) return {"other", "failed", "", "read the record, then " + rerun};
-    return {"other", "failed", "stop", batchFaultAdvice(f.code) + ", " + again + " (a rerun is paid again)"};
+    return {"other", "failed", "stop", batchFaultAdvice(f.code) + ", " + again + (reachedModel ? " (a rerun is paid again)" : "")};
 }
 
 std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
@@ -1513,12 +1514,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // MG-5006: a call that was ended early (time limit, continued reply) still tells which session it had. A pause by Offline stays.
             const Json& identitySeen = out.identity;  // read only: never adds a key
             const Json& streamSeen = identitySeen["cell"]["stream"];
+            const std::string authSeen = streamSeen["auth_source"].asString();
+            const bool keyToo = !authSeen.empty() && authSeen != "none";
             if (const std::string seen = streamSeen["failure_code"].asString();
-                !resp.ok && sessionFault(seen) && resp.failure.code != seen && !networkHolds(resp.failure.code))
+                !resp.ok && (sessionFault(seen) || seen == "cli.model_swap") && resp.failure.code != seen && !networkHolds(resp.failure.code))
                 resp.failure = makeFailure(FailureKind::PolicyRefused, seen,
                                            (seen == "cli.api_key_source" ? std::string("the CLI authenticated with an API key source, not the subscription")
+                                            : seen == "cli.model_swap"   ? std::string("the CLI served a model other than the approved one")
                                                                          : "the cell is void (rule " + streamSeen["void_rule"].asString() + ")") +
                                                "; the call also ended with " + resp.failure.code + ": " + resp.failure.message);
+            // An error class that no rule knows is no fault of one song: a code of its own, so that the batch stops.
+            if (resp.failure.code == "cli.uncertain" && !streamSeen["unknown_error_class"].asString().empty())
+                resp.failure = makeFailure(FailureKind::ServerError, "cli.unknown_error", resp.failure.message);
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
             bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
             if (limitReached) {
@@ -1919,15 +1926,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = at + "; the run stops" + stays;
                 } else if (oc.cls == "other") {  // MG-5006: the next song would meet the same, or nobody knows whether it would
                     halt = "stopped";
-                    haltCode = sessionFault(code) || code == "cli.model_swap" ? "factory." + code.substr(4) : "factory.unknown_failure";
+                    haltCode = sessionFault(code) || code == "cli.model_swap" || code == "cli.max_budget" ? "factory." + code.substr(4) : "factory.unknown_failure";
                     const std::string folder = "cells/" + dir.parent_path().filename().generic_string() + "/" + dir.filename().generic_string();
                     std::string keptFiles;
                     if (rec.contains("stopped_text"))
                         for (const auto& f : rec["stopped_text"]["files"].asArray()) keptFiles += (keptFiles.empty() ? "" : ", ") + f.asString();
                     haltMessage = at + (haltCode == "factory.unknown_failure" ? "; no rule knows this failure (" + code + "), so the run stops" : "; the run stops, because the next song would run the same way") +
                                   "; " + (keptFiles.empty() ? "no text came; the attempt is in " + folder : "the text that came is kept in " + folder + " (" + keptFiles + ") and is not used as a song") +
-                                  "; " + batchFaultAdvice(code) + ", then start the run again: it goes on with the songs that were not sent; factory rerun --cell " +
-                                  std::to_string(cell->number) + " sends this one again and is paid again";
+                                  "; " + batchFaultAdvice(code) + (keyToo && code == "cli.isolation_void" ? "; it also used an API key: " + batchFaultAdvice("cli.api_key_source") : "") +
+                                  ", then start the run again: it goes on with the songs that were not sent; factory rerun --cell " +
+                                  std::to_string(cell->number) + " sends this one again" + (out.reachedModel.value_or(true) ? " and is paid again" : "");
                 } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
                     halt = "paused"; haltCode = "factory.network";
                     haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays +
@@ -1961,7 +1969,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                               " could not be stored; its text is in the attempt's record.json; the run stops";
             }
             // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
-            const std::string errorKey = code == "cli.error_result" ? out.errorKey : std::string();
+            // MG-5076: an error during execution and a call that wrote nothing count in the same way.
+            const std::string errorKey = code == "cli.error_result" || code == "cli.execution_error" || code == "cli.uncertain" ? out.errorKey : std::string();
             if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {
                 halt = "stopped"; haltCode = "factory.repeated_error";
                 haltMessage = "cell " + std::to_string(cell->number) + " ended with the same unknown error as the cell before it; the run stops; "

@@ -407,6 +407,51 @@ private slots:
             QVERIFY(QString::fromStdString(r.response.failure.message).contains(rule));
         }
     }
+    // MG-5006: a line that is no JSON object hides nothing that the other lines show; the milder ending gives way.
+    void strayLineHidesNothing() {
+        const auto parse = [](const QByteArray& b) { return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), pinned(), true); };
+        const QByteArray stray = "a plugin prints {this\n";
+        struct C { const char* file; const char* code; };
+        const C cases[] = {{"api_key_source.jsonl", "cli.api_key_source"}, {"void_tools.jsonl", "cli.isolation_void"}, {"void_plugins.jsonl", "cli.isolation_void"},
+                           {"void_mcp.jsonl", "cli.isolation_void"},       {"void_hook.jsonl", "cli.isolation_void"},  {"model_swap.jsonl", "cli.model_swap"},
+                           {"usage_limit.jsonl", "cli.usage_limit"},       {"net_fault_other_class.jsonl", "cli.uncertain"},
+                           {"success.jsonl", "cli.malformed"},             {"error_other.jsonl", "cli.malformed"},     {"truncated.jsonl", "cli.malformed"}};
+        for (const auto& c : cases) {
+            const QByteArray whole = readAll(fixture(c.file));
+            for (const QByteArray& b : {QByteArray(stray + whole), QByteArray(whole + (whole.endsWith('\n') ? "" : "\n") + stray)}) {
+                const CliStreamRecord r = parse(b);
+                QVERIFY2(!r.response.ok, c.file);
+                QVERIFY2(code(r) == c.code, qPrintable(QString("%1: %2").arg(c.file, code(r))));
+                const QString said = QString::fromStdString(r.response.failure.message);
+                QVERIFY2(said.contains("is not a JSON object") && !said.contains("plugin prints"), qPrintable(said));
+                QVERIFY2(r.response.text.empty(), c.file);
+            }
+        }
+        // The line that names the login cannot be read: unknown is never the subscription.
+        QByteArray noLogin = readAll(fixture("success.jsonl"));
+        noLogin.remove(0, 5);
+        const CliStreamRecord r = parse(noLogin);
+        QCOMPARE(code(r), QString("cli.isolation_void"));
+        QCOMPARE(QString::fromStdString(r.voidRule), QString("no_init"));
+        QVERIFY(QString::fromStdString(r.response.failure.message).contains("its login could not be read"));
+        // An init line without the field is no proof of the subscription either.
+        QByteArray unnamed = readAll(fixture("success.jsonl"));
+        QVERIFY(unnamed.contains("\"apiKeySource\""));
+        unnamed.replace("\"apiKeySource\"", "\"otherField\"");
+        QCOMPARE(code(parse(unnamed)), QString("cli.api_key_source"));
+    }
+    // MG-5006, MG-5076: endings that say nothing about the cause carry a key, so that a batch sees the same one twice.
+    void sameErrorHasTheSameKey() {
+        const auto key = [](const CliStreamRecord& r) { return QString::fromStdString(streamRecordJson(r)["error_key"].asString()); };
+        const QString nothing = key(parseCliStream("", pinned(), true)), cutOff = key(parseFixture("truncated.jsonl")), during = key(parseFixture("exec_error.jsonl"));
+        QVERIFY(!nothing.isEmpty() && !cutOff.isEmpty() && !during.isEmpty());
+        QVERIFY(nothing != cutOff && cutOff != during && nothing != during);
+        QByteArray other = readAll(fixture("exec_error.jsonl"));
+        other.replace("\"result\":\"\"", "\"result\":\"\",\"errors\":[\"Planted trouble\"]");
+        QVERIFY(key(parseCliStream(std::string_view(other.constData(), static_cast<std::size_t>(other.size())), pinned(), true)) != during);
+        QCOMPARE(QString::fromStdString(streamRecordJson(parseFixture("net_fault_other_class.jsonl"))["unknown_error_class"].asString()).isEmpty(), false);
+        QVERIFY(!streamRecordJson(parseFixture("error_other.jsonl")).contains("unknown_error_class"));
+    }
     void precedence() {
         // tools void + API-key source + model swap + max turns: the void rule wins (FR-013)
         const CliStreamRecord r = parseFixture("precedence.jsonl");

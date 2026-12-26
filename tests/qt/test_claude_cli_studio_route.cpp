@@ -497,6 +497,33 @@ private slots:
         block.close();
         QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
     }
+    // MG-5006: a single send names an API key, an open session or an unreadable login too when a stray line stands beside it.
+    void strayLineHidesNoApiKey() {
+        const QByteArray good = readAll(fixture("success.jsonl"));
+        const QByteArray stray = "a plugin prints {this\n";
+        QByteArray cutInit = good;
+        cutInit.remove(0, 5);
+        struct Case { QByteArray stream; const char* code; };
+        for (const Case& c : {Case{stray + readAll(fixture("api_key_source.jsonl")), "cli.api_key_source"}, Case{stray + readAll(fixture("void_hook.jsonl")), "cli.isolation_void"},
+                              Case{cutInit, "cli.isolation_void"}, Case{stray + good, "cli.malformed"}}) {
+            Rig r;
+            r.open();
+            QFile f(r.tmp.filePath("stream.jsonl"));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(c.stream) == c.stream.size());
+            f.close();
+            CliProgram p = r.program();
+            for (auto& [name, value] : p.extraEnv)
+                if (name == "FAKE_CLAUDE_FIXTURE") value = r.tmp.filePath("stream.jsonl").toStdString();
+            r.route->setProgram(p);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started, out.decision.code.c_str());
+            QVERIFY(!out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString(c.code));
+            QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString(c.code));
+            QCOMPARE(r.route->programStarts(), 1);
+        }
+    }
     // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
     // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.
     void networkFaultIsSaidAndNotResent() {

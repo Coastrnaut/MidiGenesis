@@ -241,7 +241,9 @@ struct CliStreamRecord {
     std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
     bool mock = false;
     CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
-    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); else ""
+    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); MG-5076: also of an
+                           // error during execution and of a call that wrote nothing; else ""
+    std::string unknownErrorClass;  // MG-5006: the error class that made this reply cli.uncertain, because no rule knows it; else ""
     // MG-4119: Claude's safety check. refusalRetries counts Claude Code's own retry lines (isSynthetic and
     // refusal_retry) in any stream; safetyStop is true when the result is an error with stop_reason "refusal".
     int refusalRetries = 0;

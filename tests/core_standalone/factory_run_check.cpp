@@ -799,6 +799,59 @@ MG_TEST_MAIN(factory_run_check) {
             const auto rerun = r.go(arm, pool(3), again);
             check(rerun.ok() && r.planted.sends == 4, "MG-5006: a song with an old label can be sent again by the person: " + (rerun.ok() ? rerun.value().code : rerun.error().code));
         }
+        // FR-003, FR-004: an error class that the reader does not know stops at once; the others at the second of the same kind
+        {
+            Runner r;
+            r.run = root / "unknown-class";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::MalformedResponse, "cli.uncertain", "an error of a kind not known here ('planted_class')");
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.uncertain")}, {"unknown_error_class", Json("planted_class")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.unknown_failure" && res.value().exitCode == 5 && r.planted.sends == 1 && res.value().message.find("planted_class") != std::string::npos,
+                  "MG-5006: an unknown error class stops the batch: " + (res.ok() ? res.value().message : res.error().code));
+        }
+        for (const char* code : {"cli.execution_error", "cli.uncertain"}) {
+            Runner r;
+            r.run = root / ("twice-" + std::string(code).substr(4));
+            r.planted.answer = [&](int n) {
+                SendOutcome x = failed(FailureKind::ServerError, code, "planted");
+                x.errorKey = n == 1 ? "a" : "b";  // the first differs from the second: no brake yet
+                return x;
+            };
+            const auto res = r.go(arm, pool(5), o);
+            check(res.ok() && res.value().code == "factory.repeated_error" && res.value().exitCode == 5 && r.planted.sends == 3,
+                  std::string("MG-5006: ") + code + " twice in a row stops the batch: " + (res.ok() ? res.value().code : res.error().code));
+        }
+        {  // a program that never started: the message claims no payment
+            Runner r;
+            r.run = root / "not-started";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::Unsupported, "cli.start_failed", "planted");
+                x.reachedModel = false;
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 1 && res.value().message.find("paid again") == std::string::npos &&
+                      readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["next_action"].asString().find("paid again") == std::string::npos,
+                  "MG-5006: nothing was started, so nothing is said to be paid again: " + (res.ok() ? res.value().message : res.error().code));
+        }
+        {  // an open session and an API key together: both are named
+            Runner r;
+            r.run = root / "open-and-key";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "cli.isolation_void", "the session loaded a plugin");
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.isolation_void")}, {"auth_source", Json("PLANTED")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.isolation_void" && res.value().message.find("charged to the account of that API key") != std::string::npos,
+                  "MG-5006: the API key is named beside the open session: " + (res.ok() ? res.value().message : res.error().code));
+        }
         // a failure of one song only: the next song is sent, for every such code
         const std::vector<std::pair<FailureKind, const char*>> alone = {
             {FailureKind::Refusal, "cli.safety_stop"},          {FailureKind::MalformedResponse, "cli.malformed"},   {FailureKind::MalformedResponse, "cli.uncertain"},

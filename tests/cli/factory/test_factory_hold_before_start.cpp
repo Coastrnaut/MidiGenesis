@@ -274,6 +274,39 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(one.code == 5 && one.out.contains("factory.weekly_limit") && !one.out.contains("model_swap") && started(c, 1) && !started(c, 2),
               "MG-5006: a usage limit in that text is a usage limit: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
     }
+    // ---- MG-5006 FR-010: a line that is no JSON object hides no API key, open session or unreadable login; alone it stops nothing ----
+    {
+        const QByteArray stray = "a plugin prints {this\n";
+        const auto fixtureText = [&](const char* name) { return read(QString(MG_CLAUDE_CLI_FIXTURES "/") + name); };
+        const std::vector<std::pair<QByteArray, QString>> streams = {{stray + fixtureText("api_key_source.jsonl"), "factory.api_key_source"},
+                                                                     {stray + fixtureText("void_hook.jsonl"), "factory.isolation_void"},
+                                                                     {fixtureText("success.jsonl").mid(5), "factory.isolation_void"}};
+        for (const auto& [stream, code] : streams) {
+            Case c = fresh(false);
+            write(c.share + "/stray.jsonl", stream);
+            Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/stray.jsonl");
+            check(one.code == 5 && one.out.contains(code) && started(c, 1) && !started(c, 2),
+                  "MG-5006: a stray line does not hide " + code.toStdString() + ": exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        }
+        Case c = fresh(false);
+        write(c.share + "/stray.jsonl", stray + fixtureText("success.jsonl"));
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/stray.jsonl");
+        check(started(c, 1) && started(c, 2) && started(c, 3), "MG-5006: a stray line alone is that song's failure: " + one.out.toStdString());
+    }
+    // ---- MG-5006 FR-003, FR-004: an error class that no rule knows stops at once; an error during the run, or no output, at the second in a row ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/net_fault_other_class.jsonl");
+        check(one.code == 5 && one.out.contains("factory.unknown_failure") && one.out.contains("of a kind not known here") && started(c, 1) && !started(c, 2),
+              "MG-5006: an unknown error class stops the batch: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        for (const QByteArray& stream : {read(QString(MG_CLAUDE_CLI_FIXTURES "/exec_error.jsonl")), QByteArray("\n")}) {
+            Case t = fresh(false);
+            write(t.share + "/same.jsonl", stream);
+            Out two = run(ws, withFake(t.args, fake), QStringList(t.env) << "FAKE_CLAUDE_FIXTURE=" + t.share + "/same.jsonl");
+            check(two.code == 5 && two.out.contains("factory.repeated_error") && started(t, 1) && started(t, 2) && !started(t, 3),
+                  "MG-5006: the same error twice in a row stops the batch: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        }
+    }
     // ---- MG-5006 FR-009: a mixed batch: each song is compared with the model of its own plan; every answer here comes from Opus ----
     {
         write(d + "/sonnet.json", R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-sonnet-5","max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
