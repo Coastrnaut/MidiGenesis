@@ -11,6 +11,7 @@
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 
@@ -159,16 +160,44 @@ Result<bool> WindowsCredentialStore::remove(const QString& target) {
 }
 
 namespace {
-std::function<std::shared_ptr<CredentialStore>()>& platformStoreForTests() {
-    static std::function<std::shared_ptr<CredentialStore>()> make;
+using MakeStore = std::function<std::shared_ptr<CredentialStore>()>;
+MakeStore& platformStoreForTests() {
+    static MakeStore make;
     return make;
 }
+MakeStore& computersStoreForTests() {
+    static MakeStore make;
+    return make;
+}
+
+#ifdef _WIN32
+// MG-4831: holds nothing and keeps nothing; Windows is not asked.
+class ClosedCredentialApi final : public WindowsCredentialApi {
+public:
+    std::optional<QString> read(const QString&) override { return std::nullopt; }
+    unsigned long write(const QString&, const QString&) override { return ERROR_NOT_SUPPORTED; }
+    unsigned long remove(const QString&) override { return kNotFound; }
+};
+#endif
+
+std::shared_ptr<CredentialStore> closedStore() {
+#ifdef _WIN32
+    return std::make_shared<WindowsCredentialStore>(std::make_shared<ClosedCredentialApi>());
+#elif defined(__APPLE__)
+    return std::make_shared<KeychainCredentialStore>(nullptr);
+#else
+    return std::make_shared<SecretServiceCredentialStore>(nullptr);
+#endif
+}
 }  // namespace
-void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make) { platformStoreForTests() = std::move(make); }
+void setPlatformCredentialStoreForTests(MakeStore make) { platformStoreForTests() = std::move(make); }
+void setComputersCredentialStoreForTests(MakeStore make) { computersStoreForTests() = std::move(make); }
 
 // MG-989: the one place that picks the platform's credential store.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
     if (const auto& make = platformStoreForTests()) return make();
+    if (mg::ai::noLiveCalls()) return closedStore();  // MG-4831: a test run gets no real store, also not for a test name
+    if (const auto& make = computersStoreForTests()) return make();
 #ifdef _WIN32
     return std::make_shared<WindowsCredentialStore>();
 #elif defined(__APPLE__)

@@ -433,10 +433,59 @@ int modeCli(const std::string& ws, const std::string& core, const fs::path& tran
         setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
         EXPECT(p.exit == 7 && p.code() == "studio.host.no_key_store" && scratchCredentialCount() == before, "12: refused without a test record");
         // The real-store setting beside a test record changes nothing: the key goes into the test's folder.
-        setEnv("MIDIGENESIS_KEYRING_TEST_REAL_STORE", "1");
+        setEnv("MIDIGENESIS_KEYRING_TEST_REAL_STORE", g_work.string());
         p = runWs({"studio", "keys", "remove", "m1", "--json"});
         setEnv("MIDIGENESIS_KEYRING_TEST_REAL_STORE", "");
         EXPECT(p.exit == 0 && scratchCredentialCount() == before - 1 && !credentialExists("m1"), "12: a test record always means the test's folder");
+    }
+
+    // 13. MG-4831: a test store opens only records inside the test's own folder. Every record here is made up; the "person's"
+    // lies where the studio would keep it, below a planted folder.
+    {
+        const fs::path own = g_work / "own", person = own / "person";
+#ifdef __APPLE__
+        const fs::path studio = person / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json";
+#elif defined(_WIN32)
+        const fs::path studio = person / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json";
+#else
+        const fs::path studio = person / ".local" / "share" / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json";
+#endif
+        ai::KeyRingLedger planted;
+        EXPECT(ai::addKey(planted, "theirs", 7'000'000).ok(), "13: the planted record");
+        const fs::path outside = g_work / "outside.json", inside = own / "second.json";
+        for (const auto& f : {outside, inside, studio}) EXPECT(ai::saveKeyRingLedger(f.string(), planted).ok(), "13: save a planted record");
+        const std::string before = readFile(outside);
+        const char* names[] = {"LOCALAPPDATA", "HOME", "XDG_DATA_HOME"};
+        std::string was[3];
+        for (int i = 0; i < 3; ++i) {
+            const char* v = std::getenv(names[i]);
+            was[i] = v ? v : "";
+            setEnv(names[i], i == 2 ? std::string() : person.string());
+        }
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", (own / "ring.json").string());
+        const auto refused = [&](const std::vector<std::string>& extra, const std::string& what) {
+            const std::vector<std::vector<std::string>> commands{{"list"}, {"caps", "theirs", "--cap-usd", "5"}, {"remove", "theirs", "--confirm-delete"},
+                                                                 {"terms", "theirs", "--version", "v1", "--source", "planted"}, {"add", "mine", "--key-from", "stdin"}};
+            for (const auto& c : commands) {
+                std::vector<std::string> args{"studio", "keys"};
+                args.insert(args.end(), c.begin(), c.end());
+                args.insert(args.end(), extra.begin(), extra.end());
+                args.push_back("--json");
+                const Proc q = runWs(args, c[0] == "add" ? fakeKey() : std::string());
+                EXPECT(q.exit == 7 && q.code() == "keyring.test_record_only" && q.out.find("theirs") == std::string::npos, "13: " + c[0] + " refuses " + what);
+            }
+        };
+        refused({"--ledger", outside.string()}, "a record outside the test's folder");
+        refused({"--ledger", (own / ".." / "outside.json").string()}, "the way out of the test's folder");
+        refused({"--ledger", studio.string()}, "the person's record, also inside the test's folder");
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", studio.string());
+        refused({}, "the person's record as the test's record");
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", (own / "ring.json").string());
+        EXPECT(readFile(outside) == before && readFile(studio) == before, "13: the refused records keep their bytes");
+        p = runWs({"studio", "keys", "list", "--ledger", inside.string(), "--json"});
+        EXPECT(p.exit == 0 && p.out.find("theirs") != std::string::npos, "13: another record inside the test's folder is opened");
+        for (int i = 0; i < 3; ++i) setEnv(names[i], was[i]);
+        setEnv("MIDIGENESIS_KEYRING_TEST_LEDGER", ledger);
     }
 
     hostDouble(g_work);

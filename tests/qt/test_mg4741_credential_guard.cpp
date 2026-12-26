@@ -43,6 +43,7 @@ private slots:
     void init() { qputenv("MG_NO_LIVE_CALLS", "1"); }
     void cleanup() {
         setPlatformCredentialStoreForTests({});
+        setComputersCredentialStoreForTests({});
         qputenv("MG_NO_LIVE_CALLS", "1");
     }
 
@@ -125,6 +126,28 @@ private slots:
         QCOMPARE(int(account.keyState()), int(KeyState::Stored));
         QVERIFY(account.removeKey().value());
         QVERIFY(api->calls() > 0 && api->items.empty());
+    }
+
+    // MG-4831: a test run that names no store does not reach the computer's store, also not with a test name. A stand-in lies
+    // where the computer's store would be, so a planted fault reaches only that.
+    void aTestRunGetsNoRealStore() {
+        auto api = std::make_shared<mgtest::CountingWindowsApi>();
+        api->items[kTestTarget] = kKey;
+        setComputersCredentialStoreForTests([api] { return std::make_shared<WindowsCredentialStore>(api); });
+        const auto store = makePlatformCredentialStore();
+        QVERIFY(!store->read(kTestTarget).has_value());
+        QVERIFY(!store->write(kTestTarget, kKey).ok());
+        QVERIFY(store->remove(kTestTarget).ok() && !store->remove(kTestTarget).value());
+        const auto refused = store->write(kClaudeCredentialTarget, kKey);  // MG-4741's refusal stays as it was
+        QVERIFY(!refused.ok());
+        QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("cred.live_refused"));
+        AiAccountService account(nullptr, kTestTarget);
+        QVERIFY(!account.replaceKey(kKey).ok());
+        QCOMPARE(api->calls(), 0);
+        // Without the mark of a test run the same call does reach it.
+        qunsetenv("MG_NO_LIVE_CALLS");
+        QCOMPARE(makePlatformCredentialStore()->read(kTestTarget).value_or(QString()), kKey);
+        QCOMPARE(api->calls(), 1);
     }
 
     // The studio's window for the key ring: no default record in a test run. Only the path is asked for.

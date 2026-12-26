@@ -63,6 +63,9 @@ names below `MidiGenesis/test/real-store/`.
 - [ ] T018 First run in the gate: `real.windows_credential_store` and its clean-up pass, not skipped (SC-005 for a finished run). Ticked from the gate log; it also closes T019 of MG-4683
 - [ ] T019 [US2] Warn in every key command while a test store is open (FR-013), and apply the made-up rule to the real store below a test name, in `src/cli/studio/studio_core.h`, `src/cli/studio/studio_keys.cpp` and `src/cli_ws/studio_host.cpp`
 - [ ] T020 [US3] Pass the comparison with an entry's check value (`holdsMarked`) through the guard, in `src/ai/credential_guard.cpp`, with a case in `tests/ai/credential_guard_check.cpp`
+- [ ] T021 [US2] Open only records inside the test's folder, never the person's, while a test store is on (FR-014), in `src/cli/studio/studio_keys.cpp`, `src/cli/studio/studio_core.h` and `src/cli_ws/studio_host.cpp`; scenario 13 of `tests/cli/studio/keys/keys_cli_check.cpp` with made-up records only; the folder in the setting of `tests/qt/real_store/windows_real_store_check.cpp`
+- [ ] T022 [US4] Name the computer's default store in the source check, with a planted line, in `tests/cmake/tests_off_real_store_test.cmake` (FR-010)
+- [ ] T023 [US4] Give a test run a default store that holds and saves nothing (FR-015), in `src/qt/credentials.cpp` and `include/midigenesis/qt/credentials.h`; case `aTestRunGetsNoRealStore` in `tests/qt/test_mg4741_credential_guard.cpp` over a stand-in
 
 ## Dependencies & Execution Order
 
