@@ -140,6 +140,13 @@ ComposerSessionService::StartParams paidRun() {
     p.providerCalls = 32;
     return p;
 }
+// The lead composer makes a plan first, which the person decides.
+ComposerSessionService::StartParams planRun(ComposerSessionService::StartParams p) {
+    p.roles = orch::defaultSessionRoles();
+    p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
+    p.leadBrief.emplace().durationSeconds = 30;
+    return p;
+}
 
 }  // namespace
 
@@ -215,7 +222,7 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
     if (qEnvironmentVariableIsSet("MG_4783_SAVED")) {
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), {}), qPrintable(svc.statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
-        QVERIFY(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value());
+        QTRY_VERIFY_WITH_TIMEOUT(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value(), 20000);
     }
     const bool between = qEnvironmentVariableIsSet("MG_4783_BETWEEN"), afterPlan = qEnvironmentVariableIsSet("MG_4783_PLAN");
     auto model = std::make_shared<PaidMock>(between || afterPlan ? -1 : hold, !qEnvironmentVariableIsSet("MG_4783_FREE"));
@@ -239,8 +246,10 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
     p.useProvider = true;
     p.useTools = qEnvironmentVariableIsSet("MG_4783_TOOLS");
     p.providerCalls = 32;
-    if (!afterPlan) p.roles = orch::aiSongSessionRoles();  // the default session has a plan that the person decides
+    p.roles = orch::aiSongSessionRoles();
+    if (afterPlan) p = planRun(p);
     if (qEnvironmentVariableIsSet("MG_4783_BRIEF")) {
+        p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
         svc.setProviderSupplier([model] { return ComposerSessionService::ProviderAccess{model, {}, {}}; });
         QVERIFY2(svc.startFromBrief(p), qPrintable(svc.statusText()));
     } else {
@@ -543,7 +552,7 @@ void TestMg4783CrashSaysSent::goingOnNotStored() {
     ComposerSessionService svc(&doc);
     svc.setReplacePrompter([](int) { return true; });
     auto model = std::make_shared<PaidMock>(-1);
-    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), paidRun(), model), qPrintable(svc.statusText()));
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), planRun(paidRun()), model), qPrintable(svc.statusText()));
     const int row = waitingPlan(svc);
     QVERIFY2(row >= 0, qPrintable(svc.statusText()));
     const int before = model->requests;

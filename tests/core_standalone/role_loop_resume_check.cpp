@@ -735,7 +735,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
             auto script = turns(1, 2);
             script.push_back(failed(kind, "test.no_answer", kind == ai::FailureKind::ServerError ? 500 : refusedByIt ? 404 : 0));
             ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script));
-            runSession(first, f.policy("cv"));
+            runSession(first, f.policy("cv", std::nullopt, 5));  // 5 calls: room for the repeated one
             check(first.calls() == 3 && f.loop("cv").status == ws::LoopStatus::FinishedFailed, "the first part goes on offline, as before");
             check(f.loop("cv").failedTurn == (refusedByIt ? std::nullopt : std::optional<int>(3)), "the request may have been charged, unless the provider refused it");
             check(openRunLoops(f.store, "cv").value().empty(), "a first run that ended is not open because of it");
@@ -744,7 +744,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
                 auto c = f.records("cv");
                 c.resumed = true;
                 auto st = CompositionState::create(project());
-                Coordinator coord(*st.state, resumed(p, f.policy(std::move(c))));
+                Coordinator coord(*st.state, resumed(p, f.policy(std::move(c), 5)));
                 coord.run();
                 return std::pair(coord.status() == SessionStatus::Cancelled ? coord.stoppedAt() : std::string(), coord.usage().providerCalls);
             };

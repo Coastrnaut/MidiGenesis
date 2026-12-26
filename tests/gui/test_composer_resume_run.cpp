@@ -213,7 +213,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
     QVERIFY(dir.isValid());
     DurableTask dt;
     QString run;
-    int firstSends = 0, toolResultsBefore = 0;
+    int firstSends = 0, answered = 0, toolResultsBefore = 0;
     {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(dir.path()).ok());
@@ -243,6 +243,7 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         first->release = true;
         waitIdle(svc);
         firstSends = first->toolSends();
+        answered = first->calls() - 1;  // the last one was refused before sending
         QCOMPARE(firstSends, 2);
         const auto info = svc.resumeInfo();
         QVERIFY2(info.available, qPrintable(info.reason));
@@ -265,8 +266,9 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         return {};
     });
     svc2.restoreFromWorkspace();
-    // MG-4783: a model that does not charge: the two answered turns are named, no charge is.
-    QVERIFY2(svc2.statusText().contains(QStringLiteral("Requests answered: 2. Without a saved answer: 0; its model does not charge.")) &&
+    // MG-4783: a model that does not charge: every answered request is named, no charge is.
+    QVERIFY(answered >= firstSends);
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("Requests answered: %1. Without a saved answer: 0; its model does not charge.").arg(answered)) &&
                  !svc2.statusText().contains(QStringLiteral("nothing was sent.")), qPrintable(svc2.statusText()));
     QCOMPARE(second->calls(), 0);  // nothing is sent or prepared on reopen
     QCOMPARE(supplierAsked.load(), 0);

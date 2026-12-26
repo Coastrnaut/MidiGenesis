@@ -701,14 +701,15 @@ QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& 
     if (!model) return {};
     if (!ai::mayCharge(*model)) return resuming_ ? QString() : unreadableRecords(false);  // its run would replace the record too
     auto* song = doc_->workspaceService();
-    if (!song || !doc_->workerStoreFactory())
+    // A resumed run is looked at by itself. First, because a damaged song is open without a lock, so nothing could be stored in it.
+    if (!resuming_)
+        if (const QString no = unreadableRecords(); !no.isEmpty()) return no;
+    if (!song)
         return tr("Not started: this song is not in a song folder, so a paid answer could not be kept. Open or create a song in a song "
                   "folder and start again. Nothing was sent.");
-    if (!resuming_)  // a resumed run is looked at by itself
-        if (const QString no = unreadableRecords(); !no.isEmpty()) return no;
     const auto roles = rolesThatAsk(runRoles);
     Status ready = okStatus();
-    if (song->readOnly()) {
+    if (song->readOnly() || !doc_->workerStoreFactory()) {
         ready = Status::fail("ws.service.read_only", "the song folder is open read-only");
     } else if (durableSession_) {
         ready = orch::ensureRoleTasks(song->store(), *durableSession_, roles);

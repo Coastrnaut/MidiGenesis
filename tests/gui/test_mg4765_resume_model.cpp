@@ -17,6 +17,7 @@
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "document.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/service.h"
@@ -134,25 +135,12 @@ struct Song {
         });
         askForTools(s);
         ws::WorkspaceService* song = s.w->document()->workspaceService();
-        auto head = song->snapshot("main");
-        QVERIFY(head.ok());
-        ws::IdGenerator& g = ws::processIdGenerator();
-        const ws::UtcTime t = ws::utcNow();
-        ws::WorkspaceSessionRecord sr{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
-                                      ws::SessionStatus::Active, t, t};
-        ws::TaskRecord tr;
-        tr.id = g.next<ws::IdKind::Task>().value();
-        tr.session = sr.id;
-        tr.role = "composer";
-        tr.baseRevision = head->revision.id;
-        tr.providerProfile = "pp_00112233aabbccdd";
-        tr.createdAt = tr.updatedAt = t;
-        auto tx = song->store().write();
-        QVERIFY(tx.ok());
-        QVERIFY(tx.value()->insertSession(sr).ok() && tx.value()->insertTask(tr).ok() && tx.value()->commit().ok());
-        task = tr.id;
-        service(s)->setDurableLoopTaskResolver([id = tr.id](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
-        service(s)->setDurableLoopSession(sr.id);
+        const auto session = orch::answerSession(song->store(), "main", {"composer"});  // as the studio makes it for paid answers
+        QVERIFY(session.ok());
+        task = orch::sessionRoleTask(session.value())(song->store(), "composer");
+        QVERIFY(task.has_value());
+        service(s)->setDurableLoopTaskResolver([id = *task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
+        service(s)->setDurableLoopSession(session.value());
     }
     // A run with the AI that is chosen in the settings (the Session tab's way), interrupted during its request `n`.
     void run(int n = 2, int limit = 32) {
@@ -554,7 +542,7 @@ void TestMg4765ResumeModel::olderRecordIsAsked() {
     {
         Presser answer(QStringLiteral("Cancel"));
         pressResume(s);
-        QCOMPARE(answer.asked.size(), 1);
+        QVERIFY2(answer.asked.size() == 1, qPrintable(service(s)->statusText()));
         QVERIFY2(answer.asked.front().startsWith("The record of this run doesn't say which model it started with. Now claude-test-model (Claude API) is chosen."),
                  qPrintable(answer.asked.front()));
         notResumed(s, before, 2);
