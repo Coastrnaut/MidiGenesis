@@ -26,10 +26,11 @@ PATH      midigenesis_ws factory run --arm ARM.json --pool POOL.json --run DIR -
 INPUT     4 cells; a folder in the way of cell 1's stream.jsonl; the fake usage report answers read 3 (cell 1's after-send read) after 5 s
 SEES      exit 5; "stream.jsonl could not be stored; its text is in the attempt's record.json; the run stops"
 STORED    cell 1 held, factory.reply_unsaved, unsaved stream.jsonl, budget settled; no cells/003/attempt-1; reply_unsaved event 1.5 s after read 3 began
-KILL      killed after the stop and run again: cell 1 is not resent; cells 3 and 4 are each sent once (the folder in the way is gone)
+KILL      killed after the stop and run again: cell 1 is not resent; cells 3 and 4 are each sent once (the folder in the way stays)
 NOT       without the folder: 4 sends
 TEST      cli.factory_unsaved_two_jobs
 ```
-Reading noted: the spec's KILL line says "cell 3 not started until the folder takes files"; the test removes the folder before the second run and
-checks that cell 1 is never resent and cells 3 and 4 are sent once. Plan.md was corrected by the writer meanwhile (only weekly, credit and login
+Reading noted: the spec's KILL line says "cell 3 not started until the folder takes files"; the test leaves the folder in place for the second run
+(corrected 2026-12-25; this note first said that it was removed) and checks that cell 1 is never resent and cells 3 and 4 are sent once. The spec's KILL
+line was corrected the same day: a cell whose record is held or uncertain is shown, never resent. Plan.md was corrected by the writer meanwhile (only weekly, credit and login
 replace the early code); the code follows it. Not tested: a stop during the store of reply-N.txt beyond reply.txt (same call path, FR-007).

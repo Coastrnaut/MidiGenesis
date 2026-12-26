@@ -32,6 +32,16 @@ approvals.
   attempt, job, queue, provider span, provider busy, write, other, source, mock), unknown values shown as `-` with their
   source, and a totals row that sums only measured values and says how many rows were unknown.
 
+### Session 2026-12-25
+
+Answers from the engineering lead's ruling of 2026-12-25 (reversible lead decision, not an owner approval).
+
+- Q: What does the record say when a job is cancelled while a provider call has no answer yet? → A: The record is made with
+  `provider_source: open_call`: the first send and the number of sends are kept, the last answer, span and busy time are
+  empty. Only a cancelled job may have exactly one send without an answer.
+- Q: What happens when an answer is earlier than its own send although the job's first send and last answer are in order?
+  → A: The marks are refused as `not_monotonic`, and the message names the call and both times.
+
 ## Operator boundary
 
 Timing records of real experiment cells come from runs the operator (owner or lead) starts on consented lanes; reading
@@ -97,6 +107,9 @@ provider fields empty, and the job, queue and write fields still measured.
    every provider field is empty, never 0 and never the job's total.
 4. **Given** a job that made no provider call (offline or refused before sending), **When** the record is made, **Then**
    `provider_source` is `none_sent` and `provider_calls` is 0.
+5. **Given** a job cancelled after a send and before its answer, **When** the record is made, **Then** `provider_source` is
+   `open_call`, the first send and `provider_calls` (every send, the open one included) are filled, and the last answer,
+   the span, `provider_busy_ms` and `write_ms` are empty.
 
 ---
 
@@ -117,7 +130,8 @@ its fields, is refused with the reason.
 2. **Given** a provider interval that starts before the job start or ends after the job end, **When** it is checked,
    **Then** it is refused as `provider_outside_job`.
 3. **Given** marks that decrease (a later mark earlier than an earlier one), **When** it is checked, **Then** it is
-   refused as `not_monotonic`.
+   refused as `not_monotonic`; an answer earlier than its own send is refused so when the record is made, and the
+   message names that call, also when other calls are in order.
 4. **Given** `provider_source: unavailable` with a provider number, or `measured` without interval marks, **When** it is
    checked, **Then** it is refused as `source_mismatch`.
 5. **Given** queue_ms + provider span + write_ms greater than job_ms, **When** it is checked, **Then** it is refused as
@@ -127,6 +141,9 @@ its fields, is refused with the reason.
 
 - The queue wait may be 0 (a job that starts at once); this is a valid 0, not "unknown".
 - A job cancelled before its write has `write_ms` empty and `ended: "cancelled"`; the job interval ends at the cancel mark.
+- A job cancelled during a provider call has one send without an answer: `open_call`, no provider time, and it counts as
+  an unknown provider row in the totals. Any other difference between sends and answers is `malformed`; an open call sent
+  after the cancel mark is `provider_outside_job`.
 - Wall-clock UTC times may be shown beside the record for people, but every duration and containment check uses the
   monotonic marks only, so a clock change during the job cannot produce negative or inflated times.
 - Durations are whole milliseconds; a planted delay under 1 ms rounds to 0 and is still recorded as measured.
@@ -145,11 +162,11 @@ its fields, is refused with the reason.
   send and answer, write started, outputs written (or cancelled).
 - **FR-002**: The record MUST hold job_ms, queue_ms, write_ms, provider span (first send to last answer),
   provider_busy_ms (sum of call times), provider_calls, provider_source and provider_mock, each in whole milliseconds.
-- **FR-003**: `provider_source` MUST be one of `measured`, `audit_duration`, `unavailable`, `none_sent`, and the provider
+- **FR-003**: `provider_source` MUST be one of `measured`, `audit_duration`, `unavailable`, `none_sent`, `open_call`, and the provider
   fields MUST be filled exactly as that source allows (FR-002 and User Story 2).
 - **FR-004**: The provider span MUST lie inside the job interval, starting no earlier than the job's start mark (not
   during the queue wait) and ending no later than its end mark, and queue_ms + provider span + write_ms MUST NOT exceed
-  job_ms; a record that breaks either is refused.
+  job_ms; a record that breaks either is refused. No answer may be earlier than its own send (`not_monotonic`).
 - **FR-005**: The provider time MUST never be derived from the job's total; a record with provider time equal to the job
   total while any queue or write time is above 0 MUST be refused (`provider_copied`).
 - **FR-006**: The experiment runner MUST offer a read-only check of timing records that reports pass or the refusal

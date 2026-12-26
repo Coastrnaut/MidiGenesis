@@ -65,6 +65,8 @@ struct Rig {
     std::function<SendOutcome(int cell)> answer;
     std::vector<int> sent;  // cell numbers in the order they were sent
     std::vector<std::string> printed;
+    std::function<void(const std::string&)> onPrint;  // MG-4562
+    std::atomic<bool> offline{false};                  // MG-4562: the route may send nothing now
     std::mutex m;
     std::string planSha;
 
@@ -123,6 +125,10 @@ public:
     bool isMock() const override { return true; }
     bool usesSubscriptionGuard() const override { return true; }
     Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::optional<Error> sendHold() const override {
+        if (!r_.offline) return std::nullopt;
+        return Error{"net.offline", "networking is off"};
+    }
     std::unique_ptr<RouteSender> makeSender() override {
         struct Sender : RouteSender {
             Rig& r;
@@ -148,8 +154,11 @@ Result<RunResult> Rig::go(RunOptions o) {
     if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
     o.print = [this](const std::string& l) {
-        std::lock_guard<std::mutex> lock(m);
-        printed.push_back(l);
+        {
+            std::lock_guard<std::mutex> lock(m);
+            printed.push_back(l);
+        }
+        if (onPrint) onPrint(l);
     };
     return runFactory(arm, cells, "pool-sha",
                       [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> { return std::unique_ptr<Route>(new PlantedRoute(*this)); }, o);
@@ -574,6 +583,30 @@ void endings(const fs::path& root) {
                   r.events().find("reset_resume") == std::string::npos,
               flag + " ends the wait, nothing sent");
     }
+    // MG-4562: set after the wait has taken its own last look: when the run says that it goes on, or while the usage is read again
+    // before the next song (reading 3). Nothing is booked, nothing is sent.
+    for (const std::string when : {"going-on", "next-reading"})
+        for (const std::string why : {"STOP", "PAUSE", "consent", "offline"}) {
+            Rig r(root, "after_wait_" + when + "_" + why, 1);
+            const auto set = [&] {
+                if (why == "offline") r.offline = true;
+                else if (why == "consent") fs::remove(r.run / "consent.json");
+                else (void)setFlag(r.run, why, true);
+            };
+            r.onPrint = [&](const std::string& line) {
+                if (when == "going-on" && line.find("\"resumed\"") != std::string::npos) set();
+            };
+            r.figures = [&](int call) -> std::optional<UsageReading> {
+                if (when == "next-reading" && call == 3) set();
+                return r.reading(call == 1 ? 100 : 1);
+            };
+            const auto res = r.wait();
+            const std::string code = why == "STOP" ? "factory.stop_file" : why == "PAUSE" ? "factory.pause_file" : why == "consent" ? "consent.stale" : "net.offline";
+            check(ended(res, why == "STOP" ? "stopped" : "paused", code, why == "STOP" ? 5 : 4) && r.sent.empty() && r.attempts() == 0 &&
+                      countOf(r.events(), "\treset_resume\t") == 1 && static_cast<int>(r.readAt.size()) == (when == "going-on" ? 2 : 3),
+                  "MG-4562: " + why + " after the wait (" + when + "): nothing booked or sent (" + (res.ok() ? res.value().code : std::string("error")) + ", sent " +
+                      std::to_string(r.sent.size()) + ", readings " + std::to_string(r.readAt.size()) + ")");
+        }
     {
         Rig r(root, "expired", 1);
         r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(100); };
