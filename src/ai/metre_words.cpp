@@ -95,7 +95,9 @@ struct Text {
     // The word k places after the first of `i`, when it belongs to the same clause.
     const Word* next(std::size_t i) const { return i < words.size() && words[i].before != Gap::Clause ? &words[i] : nullptr; }
     const Word* before(std::size_t i) const { return i > 0 && words[i].before != Gap::Clause ? &words[i - 1] : nullptr; }
-    std::string quote(std::size_t first, std::size_t last) const { return raw.substr(words[first].from, words[last].to - words[first].from); }
+    std::string quote(std::size_t first, std::size_t last) const {
+        return raw.substr(words[first].from, words[last].to - words[first].from);
+    }
 };
 
 // "not a waltz", "no waltz", "not a slow waltz": where the refusal starts, or the word itself.
@@ -149,12 +151,15 @@ bool loneNumber(const Text& t, std::size_t i) {
     if (!after) return true;
     if (after->before == Gap::Hyphen) return false;
     if (after->text == "and") return !(t.next(i + 2) && t.words[i + 2].text == "a" && t.next(i + 3) && t.words[i + 3].text == "half");
-    return metreNoun(after->text) || in({"with", "at", "for", "on", "by", "but", "over", "feel", "groove", "please", "throughout"}, after->text);
+    return metreNoun(after->text) ||
+           in({"with", "at", "for", "on", "by", "but", "over", "feel", "groove", "please", "throughout"}, after->text);
 }
 
 // "three beats to the bar", "4 beats per bar", "two beats in a bar": the number of words it takes, or 0.
 std::size_t beatsToTheBar(const Text& t, std::size_t i) {
-    const auto word = [&](std::size_t k, std::initializer_list<std::string_view> list) { return t.next(i + k) && in(list, t.words[i + k].text); };
+    const auto word = [&](std::size_t k, std::initializer_list<std::string_view> list) {
+        return t.next(i + k) && in(list, t.words[i + k].text);
+    };
     if (!numberOrDigits(t.words[i].text) || !word(1, {"beats"})) return 0;
     if (word(2, {"per", "a", "every"}) && word(3, {"bar", "measure"})) return 4;
     if (word(2, {"to", "in"}) && word(3, {"the", "a", "each", "every"}) && word(4, {"bar", "measure"})) return 5;
@@ -218,7 +223,8 @@ MetreWords metreWords(const std::string& prompt) {
             unread(i - 1, i);
             continue;
         }
-        const bool described = i > 0 && t.before(i) && in({"odd", "compound", "triple", "duple", "irregular", "changing", "mixed", "free"}, words[i - 1].text);
+        const bool described = i > 0 && t.before(i) &&
+                               in({"odd", "compound", "triple", "duple", "irregular", "changing", "mixed", "free"}, words[i - 1].text);
         if (w == "metre" || w == "meter") unread(described ? i - 1 : i, i);
         else if (w == "time" && after && in({"signature", "signatures"}, after->text)) unread(i, i + 1);
         else if (w == "time" && described && in({"odd", "compound", "triple"}, words[i - 1].text)) unread(i - 1, i);
