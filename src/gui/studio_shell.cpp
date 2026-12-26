@@ -615,6 +615,12 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
         editViews_->addTab(legacyEditors, tr("Single-track roll"));
     }
     resizeBar->setVisible(editViews_->currentWidget() == layered);
+    // MG-4986: remember which roll tab was shown last; another tab keeps it.
+    connect(editViews_, &QTabWidget::currentChanged, this, [this, layered, legacyEditors] {
+        QWidget* now = editViews_->currentWidget();
+        if (now == layered) singleRollInFront_ = false;
+        else if (legacyEditors && now == legacyEditors) singleRollInFront_ = true;
+    });
     // MG-2161 FR-008: a refusal of the roll (a lock, a changed active track) is also readable without a screen reader.
     connect(roll_, &LayeredRollWidget::editRefused, this, [this](const QString&, const QString& message) {
         if (w_->statusBar()) w_->statusBar()->showMessage(message);
@@ -2252,6 +2258,10 @@ void StudioShell::restoreState() {
 QWidget* StudioShell::page(Workspace w) const { return pageWidgets_[static_cast<std::size_t>(w)]; }
 LayeredRollWidget* StudioShell::layeredRoll() const { return roll_.data(); }
 PianoKeyboardWidget* StudioShell::rollKeyboard() const { return keys_.data(); }
+StableId StudioShell::frontRollTrack() const {
+    if (singleRollInFront_) return w_->pianoRoll() ? StableId(w_->pianoRoll()->track()) : StableId{0};
+    return rollEditor_ ? rollEditor_->layers().active() : StableId{0};
+}
 ArrangementTimelineView* StudioShell::arrangeTimeline() const { return arrangeTimeline_.data(); }
 Workspace StudioShell::workspace() const { return w_->presentation()->model().workspace(); }
 
