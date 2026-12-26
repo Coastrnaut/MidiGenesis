@@ -68,7 +68,7 @@ uses is read from its result.
 - No track active in the roll in front: each command behaves as today with no track (Record arm says there is no track to
   arm; Regenerate selection says to select a track first; the dialogs open with no track).
 - An armed track stays armed when the person later switches tab or track (as today).
-- A locked active track: the commands refuse as today (for example "The track is locked: unlock it to record into it.").
+- A locked active track in the layered roll: the commands refuse as today (for example "The track is locked: unlock it to record into it.").
 - A main window without the studio shell's editor tabs: the single-track roll is the roll in front, as today.
 - The transport status line and the session view's remembered track keep reading the single-track roll (out of scope).
 - MG-4489 and MG-4519 change the same files and are built first on the same branch.
@@ -83,8 +83,8 @@ uses is read from its result.
 - **FR-002**: Record arm, Regenerate selection, Mark hook, the extension command, Private parts and Merge MUST use the active
   track of the roll in front at the moment they start.
 - **FR-003**: With the single-track roll in front, every one of the six MUST give the same result as today.
-- **FR-004**: With no active track in the roll in front, each MUST behave as today with no track; it MUST NOT fall back to
-  the other roll's track.
+- **FR-004**: With no active track in the roll in front (including the roll tab shown last, for another tab), each MUST
+  behave as today with no track; it MUST NOT fall back to the other roll's track.
 - **FR-005**: Each command's result MUST name or use only that track; the existing texts are kept (no new text).
 - **FR-006**: The test MUST start each command through the main window (its action or its own function) with the track made
   active only through the layered roll, and one plant per command (that command asks the single-track roll) MUST turn its
