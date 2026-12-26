@@ -204,6 +204,7 @@ public:
     // MG-4749: the person's pause of the run that is going. The request under way finishes and its answer is kept; the run then
     // waits before the next role or request until resumePaused() (or ends with cancel()). False: no run is going.
     bool pause();
+    bool holdSends();  // the first half of pause(): nothing new is sent, and no text says so yet (the caller stores the pause first)
     bool resumePaused();
     // Why the paused run may not go on: the song changed, so Approve would refuse what it makes. Changed locks are no reason.
     QString resumeRefusal() const;
@@ -297,6 +298,11 @@ private:
     std::optional<ws::SessionId> runSession_;
     bool leftSong_ = false;  // another song was shown during the run and the run's own song is not open again
     bool awayFromItsSong() const;
+    // MG-4749: what the run's thread reads before each request: whether the run's song is shown, with the document's count of
+    // changes it was noted for. When the document has moved on since, the run asks the window's thread.
+    enum class Where : std::uint64_t { ItsSong = 0, MayBeAnother = 1, Left = 2 };
+    Where noteWhere();
+    std::atomic<std::uint64_t> noted_{0};
     void followShownSong();
     void followRecord();
     void tellOffer();
@@ -373,7 +379,9 @@ private:
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
-    bool songChangedSinceStart() const;  // MG-327, MG-4044: other music than the run was made from; locks don't count
+    // MG-327, MG-4044: other music than the run was made from; locks don't count. `token`: the version shown when it is known to
+    // the caller. Without it an edit that waits counts as a change and is not stored for this question.
+    bool songChangedSinceStart(const QString& token = {}) const;
     std::optional<ws::SessionId> durableSession_;
     std::shared_ptr<const orch::RoleToolPolicy> toolPolicy_;
     std::shared_ptr<mcp::ToolRegistry> toolRegistry_;  // the in-app registry the resolver calls (outlives the policy's runs)

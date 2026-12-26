@@ -226,12 +226,15 @@ Result<SessionControlState> SessionControls::noteRun(const ws::SessionId& sessio
     j["schema"] = kRunStartedSchema;
     j["reason"] = "going";
     j["mode"] = std::string(ws::sessionModeName(st.value().mode));
-    auto tx = song_->store().write();
-    if (!tx.ok()) return tx.error();
-    auto eid = ids_->next<ws::IdKind::Event>();
-    if (!eid.ok()) return eid.error();
-    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok()) return s.error();
-    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    {  // the song file takes one transaction at a time: this one ends before the state is read
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error();
+        auto eid = ids_->next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok())
+            return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    }
     return state(session);
 }
 
