@@ -87,6 +87,8 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
         if (!map.ok()) return Result<Json>::fail("studio.validation.drum_map", map.error().message);
         part.map = std::move(map).take();
     }
+    for (const auto& e : entries.value()) inv.alsoReads.push_back(pathToUtf8(e.path));
+    if (auto kept = inv.keepInputs({p["out"].asString(), p["coverage"].asString()}); !kept.ok()) return kept.error();  // MG-4917
     // Refuse an existing table before the (long) scoring; writeOutput checks again when it writes.
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");

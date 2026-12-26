@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
@@ -396,12 +397,49 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
                        reason + ")");
 }
 
+Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
+    // Options that name an output, so that `--out FILE` is not taken for a file the command reads.
+    static const std::set<std::string> kOutputKeys = {"out", "plan_out", "labels_out", "json_out", "md", "coverage", "cells", "transcript"};
+    std::error_code ec;
+    for (const auto& output : outputs) {
+        if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
+        std::vector<NamedFile> inputs;
+        const auto add = [&](const std::string& what, const std::string& text) {
+            if (!text.empty() && text.size() <= 4096 && text.find('\n') == std::string::npos && fs::is_regular_file(pathFromUtf8(text), ec))
+                inputs.push_back({what, text});
+        };
+        add("the song", inputPath);
+        for (const auto& [key, value] : params.asObject()) {
+            // `range gate --append FILE --out FILE` adds a record to FILE and keeps the others.
+            if (key == "append") continue;
+            std::string what = key == "args" ? std::string("the input") : "--" + key;
+            std::replace(what.begin(), what.end(), '_', '-');
+            for (const auto& one : value.isArray() ? value.asArray() : JsonArray{value}) {
+                if (!one.isString()) continue;
+                const std::string text = one.asString();
+                if (kOutputKeys.count(key) && text == output) continue;
+                add(what, text);
+                if (const auto eq = text.find('='); eq != std::string::npos) {  // SET=FILE and SET=FILE,FILE
+                    const auto comma = text.find(',', eq);
+                    add(what, text.substr(eq + 1));
+                    if (comma != std::string::npos) add(what, text.substr(eq + 1, comma - eq - 1)), add(what, text.substr(comma + 1));
+                }
+            }
+        }
+        for (const auto& file : alsoReads) add("a file that this command reads", file);
+        if (const std::string why = outputClash({{"the output", output}}, inputs); !why.empty())
+            return Status::fail("studio.usage.output_is_input", why + "; choose another name");
+    }
+    return okStatus();
+}
+
 Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
         return Status::fail("studio.output.inside_project",
                             "outputs are copies and are never written inside the project directory; choose a path outside it");
+    if (auto kept = keepInputs({path}); !kept.ok()) return kept;
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
     const fs::path parent = fs::absolute(target, ec).parent_path();
@@ -1358,6 +1396,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.in = &in;
         inv.err = &err;  // MG-688
         inv.arrived = &arrived;  // MG-4363
+        if (p.has("request") && p.get("request") != "-") inv.alsoReads.push_back(p.get("request"));  // MG-4917
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
@@ -1454,6 +1493,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         inv.clock = options.clock;
         inv.inputPath = options.inputPath;
         inv.registry = &registry;
+        inv.alsoReads = options.alsoReads;  // MG-4917
         inv.store = options.store;  // MG-767
         inv.ids = options.ids;
         inv.now = options.now;

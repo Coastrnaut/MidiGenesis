@@ -397,6 +397,8 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    // MG-4917: files this command reads that no option names, such as the songs of a list. Added before the first write.
+    std::vector<std::string> alsoReads;
     bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;
@@ -405,7 +407,11 @@ public:
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".
     std::string branch() const;
-    // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
+    // MG-4917: refuses (studio.usage.output_is_input, exit 2) when one of `outputs` is a file that this command reads: the
+    // song, a file that an option or a word names, or one of alsoReads, under any spelling or link. --overwrite does
+    // not change that. writeOutput asks it for its own path; a command with several outputs asks for all before the first.
+    Status keepInputs(const std::vector<std::string>& outputs) const;
+    // Writes an output file: refused when it is an input (keepInputs), inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
@@ -452,6 +458,7 @@ struct RequestOptions {
     std::optional<std::string> clock;
     std::string inputPath;
     const Registry* registry = nullptr;
+    std::vector<std::string> alsoReads;  // MG-4917: what the caller itself reads (the script of studio run)
     // MG-767: the running host's store, ids and clock, so script lines of store-backed commands (studio auto) see the
     // same project as `studio <command>`; trailing, so existing initialisers stay valid.
     ws::WorkspaceStore* store = nullptr;
