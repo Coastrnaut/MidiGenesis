@@ -18,6 +18,7 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <future>
@@ -38,6 +39,7 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/session_controls.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
@@ -150,6 +152,7 @@ struct Studio {
     std::shared_ptr<CountingMock> mock;
     bool paid = false;      // the stand-in costs money, and each role uses its own task as in the studio
     bool allRoles = false;  // the default session, whose plan the person decides
+    bool lessWork = false;  // the person switched harmony and bass off in the plan
 
     explicit Studio(const QTemporaryDir& dir) : Studio(dir.path()) {}
     // Without a song folder: a classic project window.
@@ -180,7 +183,16 @@ struct Studio {
     std::optional<ws::SessionId> newSession() {
         if (w->document()->comp().tracks.empty() && !w->document()->setComposition(mgtest::modeSong(), "seed")) return std::nullopt;
         orch::SessionService sessions(store().store());
-        auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+        auto graph = mgtest::modePlan();
+        if (lessWork) {
+            auto draft = orch::defaultPlanDraft();
+            std::erase(draft.sectionKinds, orch::TaskKind::Rhythm);
+            std::erase(draft.sectionKinds, orch::TaskKind::Bass);
+            auto less = orch::planGraphFor(draft);
+            if (!less.ok()) return std::nullopt;
+            graph = std::move(less).take();
+        }
+        auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main", graph);
         if (!sid.ok()) return std::nullopt;
         orch::GuidedMode guided(store(), sessions);
         if (!guided.decidePlan(sid.value(), orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok()) return std::nullopt;
@@ -324,6 +336,7 @@ private slots:
     void noPlanRepairAfterCancel();
     void everyPaidAnswerHasAPlace_data();
     void everyPaidAnswerHasAPlace();
+    void switchedOffWorkHasAPlace();
     void noPlaceNoPaidRequest_data();
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
@@ -1077,6 +1090,57 @@ void TestRunControlsStopSends::noPlanRepairAfterCancel() {
     flow->waitForIdle();
     QCOMPARE(s.mock->requests.load(), 1);
     QVERIFY2(flow->statusText().contains(QStringLiteral("it was not asked for again")), qPrintable(flow->statusText()));
+}
+
+// Bass and rhythm are switched off in the plan, so the roles that do this work have no task of their own. They still ask the
+// paid model: each answer has a place, also after a restart, and none is paid twice.
+void TestRunControlsStopSends::switchedOffWorkHasAPlace() {
+    const std::vector<std::string> without{"bass_specialist", "rhythm_specialist"};
+    int whole = 0;
+    {
+        QTemporaryDir d;
+        Studio s(d);
+        s.paid = s.lessWork = true;
+        const auto sid = s.newSession();
+        QVERIFY(sid);
+        for (const auto& role : without) QVERIFY2(!orch::sessionRoleTask(*sid)(s.store().store(), role), role.c_str());
+        QVERIFY2(startMixedRun(s, std::make_shared<CountingMock>(), *sid), qPrintable(s.run()->statusText()));
+        ENDS(s);
+        whole = s.mock->requests.load();
+        QVERIFY(whole > 4);
+        QCOMPARE(s.recorded(*sid), whole);
+        for (const auto& role : without) {
+            const auto task = orch::sessionRoleTask(*sid)(s.store().store(), role);
+            QVERIFY2(task, role.c_str());
+            auto r = std::move(s.store().store().read()).take();
+            const auto events = r->eventsFor(task->str()).value();
+            QVERIFY2(std::any_of(events.begin(), events.end(), [](const auto& e) { return e.kind == "toolloop.turn_answered"; }), role.c_str());
+        }
+    }
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    {
+        Studio s(d);
+        s.paid = s.lessWork = true;
+        pauseAfterTheFourthAnswer(s, d.filePath("paused.txt"));
+        if (QTest::currentTestFailed()) return;
+        sid = s.run()->runSession();
+        QVERIFY(sid);
+    }
+    Studio s(d);
+    s.paid = true;
+    s.useMixedRoles();
+    QCOMPARE(s.recorded(*sid), 4);
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    bar->setResumeChooser([](ResumeChoiceDialog&) { return true; });
+    button(bar, "sessionResume")->click();
+    s.mock = std::make_shared<CountingMock>();
+    s.mock->paid = true;
+    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QCOMPARE(4 + s.mock->requests.load(), whole);
+    QCOMPARE(s.recorded(*sid), whole);
 }
 
 void TestRunControlsStopSends::everyPaidAnswerHasAPlace_data() {

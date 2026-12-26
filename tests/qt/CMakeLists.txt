@@ -2260,7 +2260,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "no_answer_paid_twice;noAnswerIsPaidTwice" "opened_again;openedAgain" "late_answer_kept;lateAnswerIsKept"
                 "reject_in_another_song;rejectThePlanInAnotherSong" "resume_on_another_branch;resumeOnAnotherBranch"
                 "another_branch;anotherBranch" "song_asked_alone;songAskedAlone"
-                "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "no_place_no_paid_request;noPlaceNoPaidRequest"
+                "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "switched_off_work_has_a_place;switchedOffWorkHasAPlace" "no_place_no_paid_request;noPlaceNoPaidRequest"
                 "lock_after_the_run_started;lockAfterTheRunStarted"
                 "last_check_after_the_turn;lastCheckAfterTheTurn"
                 "version_from_before_the_restart;versionFromBeforeTheRestart"
