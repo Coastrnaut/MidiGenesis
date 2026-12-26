@@ -12,7 +12,8 @@
 | `factory.cap_unreadable` | `factory run`, `factory consent` | the plan's cost cap is no amount above 0, or is gone |
 | `factory.record_unreadable` | `factory run` | an attempt has no readable record, or `events.log` is lost, and the approval doesn't list it |
 | `factory.request_changed` | `factory run`, `factory rerun` | the planned request or system text of a song that would be sent was changed |
-| `factory.safety_stop_unknown` | `factory rerun` | it is not known whether a safety check stopped the song, or `events.log` names a start without its song |
+| `factory.safety_stop_unknown` | `factory rerun` | it is not known whether a safety check stopped the song, `events.log` names a start without its song, or the record of the song is lost |
+| `factory.mixed` | `factory run` | the folder shows an earlier start, and its `run.json` is missing or can't be read (FR-021) |
 | `factory.release_unreadable` | `factory run` after the pilot | the release doesn't say who and when |
 | `guard.not_kept`, `guard.decision_unsaved` | a decision | nothing was changed |
 

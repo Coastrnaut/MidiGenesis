@@ -38,6 +38,12 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G20 | a start line beyond the known songs costs nothing (today) | `core.factory_drills`, "the unnamed send counts" |
 | G21 | a closed song folder costs nothing (today) | `core.factory_drills`, "a closed song folder" (skipped where the folder stays open) |
 | G22 | a new log hides that the earlier one is lost | `core.factory_drills`, "no song without a folder is sent" |
+| G23 | a rerun of a lost record asks only for the safety stop | `core.factory_drills`, "no rerun of a lost record, also approved" |
+| G24 | a record below the last decision is whole | `core.api_verb_route`, `lost_copy_from_before_decision`, `lost_opening` |
+| G25 | a second loss forgets the calls after the decision | `core.api_verb_route`, `lost_after_decision` |
+| G26 | an open call is compared by its reservation alone | `core.api_verb_route`, `lost_same_reservation` |
+| G27 | a new cost record is written in place | `core.api_verb_route`, `lost_first_write` |
+| G28 | a lost plan names no file (today) | `core.factory_drills`, "the lost plan is named" |
 | G13 | new settings drop the lines about a proof run | `newSettingsKeepTheProofLines` |
 
 Messages and codes: [contracts/guard-file.md](contracts/guard-file.md). States and decisions: [data-model.md](data-model.md).

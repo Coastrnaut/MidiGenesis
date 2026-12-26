@@ -52,8 +52,16 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: What does a missing `events.log` mean when `runner.epoch` or the folder of an attempt is there? → A: Ruling 349: the log is lost. Paid sends stop, the file is named and the person decides. The new log says in a line of its own that an earlier one was lost, so a second approval does not forget it. When the folder of an attempt is gone and the log is there, the log decides.
 - Q: What may be sent while a start line names no song, or the log is lost? → A: No song is sent again in that plan. Each start line that no known attempt explains counts at the planned worst case.
 - Q: What happens with the planned request files of songs that are not sent now? → A: They stop nothing. A missing one is taken from the song list again, because the plan holds its sha256, and is written after the approval. Only a changed file of a song that would be sent is refused.
-- Q: When has a cost record lost calls? → A: When the list of calls names a reservation, newer than the last decision, that the record doesn't hold. The names are compared, not the amounts. An older copy that was put back is found in the same way.
+- Q: When has a cost record lost calls? → A: When the list of calls names a reservation, newer than the last decision, that the record doesn't hold. The names are compared, not the amounts. An older copy that was put back is found in the same way, and by its amount when it is from before the last decision (session 2026-12-26).
 - Q: What becomes of the call count after "Start with new settings" while another window is open? → A: It starts again, and the other window can bring its higher count back. That is the safe side; the text says it.
+
+### Session 2026-12-26, after research's second recheck and the merge with MG-4776
+
+- Q: May a batch song whose record counts as lost be rerun after the person approved the plan again? → A: No, also when only its cost doesn't read. The approval covers the money, not the question whether a safety check stopped the song.
+- Q: Is a cost record whole when it books less than the last decision about it did? → A: No. It is a copy from before the decision, or it was cut off, so it counts as damaged and the person is asked.
+- Q: What does a second loss count? → A: What the last decision booked, and on top of it each later call that can still be read.
+- Q: What is left when the disk is full, or the program ends, while a new cost record is made? → A: No cost record. Nothing was booked yet, so the next send asks nothing.
+- Q: What does the person read when the plan file of a batch (`run.json`) is lost? → A: Its path, and that songs may have been sent. The advice is a new plan only for the songs that are still needed, never the whole batch again.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -130,7 +138,11 @@ MG-4776 owns the rule for a resend beside a damaged list of calls, with its code
    plan again; after that no song without a folder is sent, and no song is sent again, also after a second approval.
 7. **Given** a song folder that is gone, **When** the person reads the plan again and approves it, **Then** the songs that were never sent
    go on.
-8. **Given** a release that does not say who released the batch and when, **When** the batch goes on after the pilot, **Then** nothing is
+8. **Given** scenario 2 and the approval after it, **When** the person reruns the song whose record is lost, **Then** nothing is sent and
+   the file is named.
+9. **Given** a batch that sent songs and whose plan file is missing or can't be read, **When** it starts, **Then** nothing is sent, and the
+   message names that file and advises a new plan only for the songs that are still needed.
+10. **Given** a release that does not say who released the batch and when, **When** the batch goes on after the pilot, **Then** nothing is
    sent until the person releases it again; the old file is kept.
 
 ### Edge Cases
@@ -153,6 +165,11 @@ MG-4776 owns the rule for a resend beside a damaged list of calls, with its code
 - The clock was set back between a call and a decision: the question about a missing call can be asked once too often or not at all.
 - A damaged line that can't be a start line, or whose attempt is known from its folder or another line, stops nothing.
 - A song whose calls are all booked in the shared record of an earlier version: it needs no own record, only the shared one.
+- The decisions about a cost record can't be read: the record counts as unreadable, and the reason names the decisions file.
+- Only a kept copy (`.unreadable-1`) or the damaged lines (`.quarantine`) of a cost record are left: there was one, so it is gone, not new.
+- The disk is full, or the program ends, while the first cost record of a song is made: no record is left, and the next send asks nothing.
+- The program ends after a song's folder was made and before its record was: the song was not sent, but it counts as sent. The safe side
+  for the money.
 - An older MidiGenesis that is already installed keeps today's behaviour.
 
 ## Requirements *(mandatory)*
@@ -182,14 +199,18 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   songs', the shared record → `core.api_verb_route` red.
 - **FR-008**: A new cost record after a decision MUST replace only the record that the question names. It MUST start with the calls
   booked in it that are still known, each at its cost or, when that is not known, at its worst case, and with no less than the old
-  record still shows, also when only its first line is damaged. Plants G4: start at 0; G11: a damaged first line hides the others →
+  record still shows, also when only its first line is damaged. The calls after an earlier decision MUST be added to the amount that this decision
+  booked. Plant G25: forget them → `core.api_verb_route` red. A cost record MUST appear whole or not at all: a full disk or a kill while it
+  is made leaves no cost record. Plant G27: make it in place → `core.api_verb_route` red. Plants G4: start at 0; G11: a damaged first line hides the others →
   `core.api_verb_route` red.
 - **FR-018**: The question MUST say how many calls can't be read and no longer count, or that it is not known, and point to the Claude
   account. Plant G12: say nothing → `core.api_verb_route` red.
 - **FR-009**: A damaged line of a cost record MUST count with any amount it still names, once for each request. When no amount can be
   read, every new reservation MUST be refused until the person decides, unless the line is a write that was cut off (Edge Cases). Plants
   G5: count only reservations, as today; G10: take every line without its end as cut off → `core.budget_journal_faults` red. A record in
-  which a recorded call is missing MUST be treated as unreadable. Plant G17: do not look for missing calls → `core.api_verb_route` red.
+  which a recorded call is missing MUST be treated as unreadable. A record that books less than the last decision about it recorded MUST be
+  treated as unreadable. Plant G24: accept it → `core.api_verb_route` red. An open call MUST be shown with the state of a booking only when
+  the booking names the same request. Plant G26: compare the reservation alone → `core.api_verb_route` red. Plant G17: do not look for missing calls → `core.api_verb_route` red.
 - **FR-010**, **FR-011**: withdrawn; MG-4776 owns them.
 - **FR-012**: A song batch MUST refuse to start on a cap that is not an amount above 0, or on a plan without the cap that the approval
   names (`factory.cap_unreadable`). Plant F1.
@@ -208,12 +229,15 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 - **FR-020**: An `events.log` that is missing while `runner.epoch` or the folder of an attempt is there MUST be treated like one that can't be
   read. A new log MUST begin with a line that says so, and that line keeps the state after later approvals. Plants G18: a first start;
   G22: pass the line over → `core.factory_drills` red.
-- **FR-014**: A rerun MUST be refused when it is not known whether a safety check stopped the song (`factory.safety_stop_unknown`).
-  No approval lifts this. Plant F4. While a start line names no song, or the log is lost or can't be read, every rerun of the plan MUST be
+- **FR-014**: A rerun MUST be refused when it is not known whether a safety check stopped the song, and for every song whose record counts
+  as lost (FR-013), also when only its cost doesn't read (`factory.safety_stop_unknown`). No approval lifts this. Plant F4. Plant G23: ask
+  only for the safety stop → `core.factory_drills` red. While a start line names no song, or the log is lost or can't be read, every rerun of the plan MUST be
   refused in the same way, and each start line that no known attempt explains MUST count at the planned worst case. Plants G19: allow the
   rerun; G20: count nothing → `core.factory_drills` red.
 - **FR-015**: A release MUST count only when it names who released the batch and when (`factory.release_unreadable`). Plant F5.
 - **FR-016**: The list of things that need a person MUST name an unreadable release and each lost record that the approval doesn't list yet.
+- **FR-021**: A batch folder with a sign of an earlier start and without a readable `run.json` MUST refuse to start and name that file
+  (`factory.mixed`). Plant G28: name no file → `core.factory_drills` red.
 - **FR-017**: Files that can be read MUST be handled and written as today, byte for byte.
 
 ### Key Entities
@@ -263,6 +287,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   back a copy of the file, or make a new plan in a new folder for the songs you still need; nothing was sent".
 - W15, batch, approval not written: "the approval could not be written into <path>, so the plan is not approved. Close other programs that may
   be using the file, or move it to another folder, and approve again; nothing was sent".
+- W16, batch, plan: "the plan <path> <is missing | can't be read>, but songs of this batch may have been sent. Put back a copy of the file, or
+  check the account and make a new plan in a new folder only for the songs you still need; nothing was sent".
 - W11, batch, release: "the pilot's release <path> <…>, so the rest of the batch is not released. Read the pilot songs and release it again
   with `factory release --run DIR --author NAME`; the old file is kept under another name; nothing was sent".
 - W12, batch, next step of a song without its record: "the record of this song is missing or can't be read, so it is not sent again in this plan; check the
@@ -270,7 +296,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 - W13, batch, last line of a run: "<n> cells are pending, uncertain, refused, failed or incomplete<; rerun them only with `factory rerun`, except
   <k> | ; <k>> without a record: not sent again in this plan; check the account for them, then make a new plan for those you still need".
 - Reasons: "it can't be opened", "it is not a file", "it is too large", "it is damaged", "it is damaged: 1 amount can't be read", "it is damaged:
-  <n> recorded calls are missing in it" (one: "1 recorded call is missing in it"), "an earlier one is lost" (for `events.log`), "it does not
+  <n> recorded calls are missing in it" (one: "1 recorded call is missing in it"), "it is damaged: it holds less than the last decision about
+  it booked", "the decisions about it, <file>, can't be read", "an earlier one is lost" (for `events.log`), "it does not
   say how the song ended", "the reason why the song ended does not read", "its cost does not read", "it counts in a way
   that this version doesn't know", "a newer
   version of MidiGenesis wrote it", and for a release "it does not say who released the batch", "it does not say when the batch was
@@ -282,7 +309,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 
 - **SC-001**: In every case of the tests in which a guarded file is unreadable or gone, 0 calls are sent and 0 bytes of the file change.
 - **SC-002**: With 3.40 USD booked and one damaged line, the room under a 5.00 USD limit is 1.60 USD or less, also for a second program.
-- **SC-003**: Each of the 28 plants turns its named test red.
+- **SC-003**: Each of the 34 plants turns its named test red.
 - **SC-004**: In 100% of the refusals the person reads the file's path and at least one way out.
 - **SC-005**: The existing tests of the batch, the cost record and the Claude API route pass; only one planted call of an earlier version in
   the reopen test gets the shared record that such a version had. Of the Claude Code tests only the one about renaming the file changes.
@@ -295,7 +322,11 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 - The approval of a changed model (`model-resolved.json`) is MG-4852. The person's own model limits, the key ring, the proof budget, the
   song budget and the quiet time of the experiment runner are MG-4874. Both use the reader of this feature.
 - Two programs that can both read the settings file and overwrite each other's copy: MG-4321.
-- When a cost record, its list of calls and its decisions are gone together, nothing shows an earlier use, and it counts as a first start.
+- FR-009's search for missing calls needs the list of calls. A list that is missing or can't be read stops the send in MG-4776; this feature
+  is recorded only together with it.
+- The sentences about open requests in the reopen notice belong to MG-4716, also after a new cost record was started.
+- Named limit: a damaged line with an amount and no reservation explains one missing call, whatever that call's amount is.
+- When a cost record, its list of calls, its decisions and its kept copies are gone together, nothing shows an earlier use, and it counts as a first start.
   The same holds for a batch folder in which no song folder, no `events.log` and no `runner.epoch` is left.
 - The approvals and rights answers of the consent store (R287, row 9): MG-4794.
 - A batch song without its record can't be rerun either, because it is not known whether a safety check stopped it (FR-014).
