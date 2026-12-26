@@ -13,7 +13,7 @@ is applied, built, seen red and reverted, never committed.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `test_mg4909_older_format` with the entries `backlog.mg_4909.ac01` to `ac09` in `tests/cli/CMakeLists.txt`
+- [ ] T001 Register `test_mg4909_older_format` with the entries `backlog.mg_4909.ac01` to `ac09` in `tests/cli/CMakeLists.txt`, and `ac10` in `tests/qt/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -47,17 +47,19 @@ is applied, built, seen red and reverted, never committed.
 ## Phase 6: Polish
 
 - [ ] T013 [P] Describe the third answer and its exit code in `docs/cli/README.md` and `docs/architecture/README.md` (FR-006)
-- [ ] T014 Build `mg_qt_tests`, `mg_core_tests`, `midigenesis_ws` and run `mg_4909|workspace_health|workspace_migration|test_ws_cli|mg_4050|mg_4114` green (quickstart.md)
-- [ ] T015 Run the nine plants of `quickstart.md` and record the red test of each (SC-004)
+- [ ] T014 Build `mg_qt_tests`, `mg_core_tests`, `mg_studio_tests`, `midigenesis_ws` and run `mg_4909|mg4049|workspace_health|workspace_migration|test_ws_cli|mg_4050|mg_4114` green (quickstart.md)
+- [ ] T015 Run the eleven plants of `quickstart.md` and record the red test of each (SC-004)
 - [ ] T016 [US1] Return the answer of the unchangeable retry when it is an older or newer format in `src/workspace_qt/sqlite_store.cpp`; test `protectedFolder` in `tests/cli/ws_provider/test_mg4909_older_format.cpp` with `tests/support/protected_folder.h`. Plant p5 turns it red (FR-001, FR-005)
 - [ ] T017 [US1] Check in one read transaction and repeat once in `src/workspace_qt/sqlite_store.cpp` and `src/cli_ws/ws_cli.cpp`; tests `upgradedMeanwhile` and `couldNotBeChecked`. Plants p6, p7 and p9 turn them red (FR-007)
 - [ ] T018 [US2] Run the record checks whose columns exist, and name only a restore for a damaged older song, in `src/workspace_qt/sqlite_store.cpp`, `src/workspace/health.cpp` and `src/cli_ws/ws_cli.cpp`; test `recordsAreChecked`. Plant p8 turns it red (FR-004, FR-008)
 - [ ] T019 [US1] Test `openElsewhere` in `tests/cli/ws_provider/test_mg4909_older_format.cpp`: exit 7 with `olderFormat` (FR-001)
+- [ ] T021 [US2] Keep the findings when damage stops a check in `src/workspace_qt/sqlite_store.cpp`; a destroyed page in `damagedStillExitsFive`. Plant p10 turns it red (FR-004, FR-008)
+- [ ] T022 [US1] Refuse a busy or unreadable song in the studio without calling it damaged in `src/gui/document.cpp`; test `oldAndBusyNotDamaged` in `tests/gui/test_mg4049_damaged_song_guard.cpp`. Plant p11 turns it red (FR-007)
 - [ ] T020 Renew the generated lists for the new tests and the changed guides in a separate last commit
 
 ## Dependencies
 
-T002 and T003 before every story. US1 before US2 (same commands); US3 is independent. T016 to T019 before T014, T014 before T015, T020 last.
+T002 and T003 before every story. US1 before US2 (same commands); US3 is independent. T016 to T019, T021 and T022 before T014, T014 before T015, T020 last.
 Parallel: T003 with T002; T006 with T004; T013 at any time.
 
 ## Implementation strategy

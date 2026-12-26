@@ -40,7 +40,7 @@ cost nothing more
 | II Local-first, offline, deterministic core | no network; wording and report are pure functions in mg_core | pass |
 | III Safe optional integrations | none touched | pass |
 | IV Verified MIDI correctness | no music is read or written | pass |
-| V Proportionate verification | each scenario has a test, nine plants | pass |
+| V Proportionate verification | each scenario has a test, eleven plants | pass |
 | VI Honest quality | the answer names what was not checked | pass |
 | VII Provenance and privacy | no new data leaves the song folder | pass |
 | Studio 2.0 | the song is never changed by a check | pass |
@@ -57,6 +57,8 @@ Post-design re-check: unchanged, pass.
 | FR-004 | `src/workspace_qt/sqlite_store.cpp` (olderFormat) | pages, links and stored objects as in fileProblems, plus the record checks whose columns exist, the song record and the recorded steps, in one read transaction |
 | FR-005 | `src/cli_ws/ws_cli.cpp` (cmdHealth) | `ws.schema.newer` is refused |
 | FR-007 | `src/cli_ws/ws_cli.cpp` (openForCheck, couldNotCheck), `src/workspace_qt/sqlite_store.cpp` (open, olderFormat) | one repeat; busy, I/O and permission faults are no finding; the unchangeable retry returns its own answer |
+| FR-004 | `src/workspace_qt/sqlite_store.cpp` (addCheckLines, stoppedByDamage) | a check that damage stops becomes a finding beside the earlier ones |
+| FR-007 | `src/gui/document.cpp`, `src/gui/document.h` (checkSongFile), `songCouldNotBeRead` | the studio refuses a busy or unreadable song with its reason |
 | FR-008 | `src/workspace/health.cpp` (corruptIssue), `src/cli_ws/ws_cli.cpp` | only a restore for a damaged older song |
 | FR-006 | `docs/cli/README.md`, `docs/architecture/README.md` | the third answer |
 
@@ -66,7 +68,7 @@ Post-design re-check: unchanged, pass.
 
 ```text
 specs/4909-mg-4909-older-format-not-damaged/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  converge.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/older-format.md
 └── checklists/
 ```
@@ -82,6 +84,8 @@ src/cli_ws/ws_cli.cpp
 tests/support/                          protected_folder.h
 tests/cli/ws_provider/                  test_mg4909_older_format.cpp
 tests/core_standalone/                  workspace_health_check.cpp
+src/gui/                                document.cpp, document.h
+tests/gui/                              test_mg4049_damaged_song_guard.cpp
 ```
 
 **Structure Decision**: wording and report in the Qt-free core, the file check beside the other file checks, the commands only

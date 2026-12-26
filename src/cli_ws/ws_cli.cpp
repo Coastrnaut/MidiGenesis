@@ -306,11 +306,6 @@ SongForCheck openForCheck(const std::string& dir) {
     return out;
 }
 
-// A file that another program holds, or that cannot be read, may be healthy: it is not called damaged.
-bool couldNotCheck(const std::string& code) {
-    return code == "ws.store.busy" || code == "ws.store.io" || code == "ws.store.permission";
-}
-
 std::string holderText(const LockHolder& h) { return h.app + " " + h.appVersion + ", started " + formatUtc(h.startedAt); }
 
 Json holderJson(const std::optional<LockHolder>& h) {
@@ -593,7 +588,7 @@ int cmdValidate(Ctx& c, const Args& a) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
         const std::string& code = song.error.code;
         if (!song.older && (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer")) return refuse(c, song.error);
-        const bool unchecked = !song.older && couldNotCheck(code);
+        const bool unchecked = !song.older && songCouldNotBeRead(code);
         // MG-4909: an older format is not damage; what is damaged in such a file is named.
         const auto& older = song.older;
         const std::vector<std::string> found = older ? older->problems : std::vector<std::string>{code + ": " + song.error.message};
@@ -1220,7 +1215,7 @@ int cmdHealth(Ctx& c, const Args& a) {
         // A newer format is refused as validate refuses it.
         if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, song.error);
         // The file exists but cannot be opened: damaged, unless it only could not be read now.
-        facts.integrity = couldNotCheck(code) ? IntegrityState::Unknown : IntegrityState::Problems;
+        facts.integrity = songCouldNotBeRead(code) ? IntegrityState::Unknown : IntegrityState::Problems;
         facts.problems.push_back(code + ": " + song.error.message);
     }
     std::optional<WorkspaceService> svc;

@@ -901,7 +901,9 @@ adds a new version and removes nothing.
 2. Keep the damaged folder exactly as it is. Close the song in the studio. Nothing in MidiGenesis repairs a workspace
    in place, and the restore below never opens the original for writing.
 3. If you need the last state that still reads, copy it out first: `midigenesis_ws export DIR --out rescue.mgproj`
-   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master.
+   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master. A damaged song
+   of an older format is exported from an upgraded temporary copy, and the song itself stays as it is; commands that write refuse
+   it, so do not try to upgrade it first (MG-4961).
 4. Pick the source: a backup folder listed by **File > Backup Status...**, or a `.mgarchive` file.
 5. Restore into a new folder: **File > Restore Backup as New Workspace...** or **File > Import Portable Archive as New Workspace...**.
    The backup is verified first (manifest, file hash and size, integrity, foreign keys, every object

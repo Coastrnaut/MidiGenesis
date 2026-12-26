@@ -519,6 +519,30 @@ private slots:
             QVERIFY(allExit(steps, wscli::kExitValidation, &said));
             QVERIFY(has(said, "upgrade steps"));
         }
+        // An older file with a destroyed page: the check of the links stops at it. What was found is still named, with the
+        // older format, and no export is offered.
+        for (const int version : {1, ws::kSchemaVersion - 1}) {
+            const QString page = tmp_.filePath(QStringLiteral("damaged-page-%1").arg(version));
+            QVERIFY(makeOlder(page, source_, version));
+            int root = 0, size = 0;
+            {
+                RawDb raw(songFile(page));
+                root = raw.column(QStringLiteral("SELECT rootpage FROM sqlite_master WHERE type = 'table' AND name = 'revisions'")).value(0).toInt();
+                size = raw.column(QStringLiteral("PRAGMA page_size")).value(0).toInt();
+            }
+            QVERIFY(root > 1 && size > 0);
+            {
+                QFile f(songFile(page));
+                QVERIFY(f.open(QIODevice::ReadWrite) && f.seek(qint64(root - 1) * size));
+                QCOMPARE(f.write(QByteArray(size, '\0')), qint64(size));
+            }
+            std::string said;
+            QVERIFY(allExit(page, wscli::kExitValidation, &said));
+            for (const char* part : {"integrity_check: ", "could not be finished (ws.store.corrupt)", "older format", "the song file is damaged", "restore"})
+                QVERIFY2(has(said, part), (std::string(part) + " | " + said).c_str());
+            for (const char* never : {"No damage found", "export an intact", "could not be opened", "could not be checked"})
+                QVERIFY2(!has(said, never), (std::string(never) + " | " + said).c_str());
+        }
         // An older file cut off in the middle.
         const QString cut = tmp_.filePath(QStringLiteral("damaged-cut"));
         QVERIFY(makeOlder(cut, source_, 3));

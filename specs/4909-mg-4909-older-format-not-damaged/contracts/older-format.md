@@ -3,8 +3,8 @@
 | Song | `health` | `validate` | Exit |
 |---|---|---|---|
 | older format, nothing damaged | `integrity  ok`, `can save   yes`, line `ws.health.older_format: older format (N; this program uses M); ... No damage found. Not checked yet: ...` | the same text, then `nothing was changed` | 0 |
-| older format, damaged | `problem:` lines, `ws.health.corrupt`; only a restore is named | `problem:` lines, `the song file is damaged`, restore or import | 5 |
-| busy or unreadable | `integrity  unknown`, `ws.health.integrity_unknown` | `the song could not be checked: REASON` | 5 |
+| older format, damaged | `problem:` lines, also for a check that damage stopped; `ws.health.corrupt`; only a restore is named | `problem:` lines, `the song file is damaged`, restore or import | 5 |
+| cannot be opened for the check, or older and its check cannot be finished: busy, unreadable or protected | `integrity  unknown`, `ws.health.integrity_unknown` | `the song could not be checked: REASON` | 5 |
 | newer format (`--json`: `{"ok": false, "error": {"code", "message"}}` in both) | `error: ws.schema.newer` | `error: ws.schema.newer` | 7 |
 | this format | unchanged | unchanged | unchanged |
 

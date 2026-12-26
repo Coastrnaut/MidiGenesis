@@ -84,12 +84,15 @@ A person checks a song that is really damaged, in the current or an older format
 **Acceptance Scenarios**:
 
 1. **Given** a song of this format with a stored object that lost its bytes, **When** either command runs, **Then** it exits 5.
-2. **Given** a song of an older format with such an object, altered upgrade steps, a broken date, or a file that is cut off,
+2. **Given** a song of an older format with such an object, altered upgrade steps, a broken date, or a damaged page in a table,
    **When** either command runs, **Then** it exits 5, names what is damaged and does not say "No damage found".
 3. **Given** the same damaged older song, **When** either command names the way out, **Then** it names only the restore of a backup
    or the import of an archive, both into a new song: no export and no command that would upgrade the song.
 4. **Given** a song of an older format in which only a version's record in the history is missing, **When** either command runs,
    **Then** the answer is that of user story 1, scenario 4; and after the upgrade `validate` exits 5.
+5. **Given** a song of an older format whose damage stops one of the checks before its end, **When** either command runs, **Then** it
+   names what was found before, names the check that could not be finished, says that the format is older and exits 5; it does not
+   say that the song could not be opened, and offers no export.
 
 ---
 
@@ -106,7 +109,10 @@ A person checks a song that is really damaged, in the current or an older format
 
 ### Edge Cases
 
-- The older song file is damaged so badly that it cannot be opened at all: exit 5, as today.
+- The older song file is damaged so badly that it cannot be opened at all, for example cut off in the middle: exit 5, as today. Its
+  format cannot be read, so the answer is the one for a damaged song of this format.
+- The studio opens an older song that another program holds: the open is refused with "could not be checked"; the song is not called
+  damaged and no backup is offered.
 - A file with format 0 or none holds no finished song; it is not an older format, and the answers for it stay as today.
 - The older song is open in another window: `health` also reports that it can only be read here, as today, and exits 7.
 - Free space is below the margin: `health` reports it as today and exits 7; the older format is still named.
@@ -124,14 +130,16 @@ A person checks a song that is really damaged, in the current or an older format
   files that any reader may leave behind.
 - **FR-004**: For a song of an older format both MUST check the pages, the links between records, each stored object, the form of
   each date and data field that the format has, the song record and the recorded upgrade steps. Any finding is damage: named,
-  exit 5. The answer MUST name what was not checked, the history and the AI exchange log, and MUST NOT say "not damaged".
+  exit 5. Damage that stops a check is a finding too, and what was found before it MUST still be named. The answer MUST name what was not checked, the history and the AI exchange log, and MUST NOT say "not damaged".
 - **FR-005**: `health` MUST refuse a song of a newer format as `validate` does (`ws.schema.newer`, exit 7).
 - **FR-006**: The guides `docs/cli/README.md` and `docs/architecture/README.md` MUST describe the older-format answer, its exit code
   0, the `olderFormat` field and the answer "could not be checked". Accepted when each of these four stands in the command line
   guide and the architecture guide's restore procedure says that an older format alone is not damage.
-- **FR-007**: A song that is busy or cannot be read MUST be answered with "could not be checked" (exit 5; `--json`: `couldNotCheck`
+- **FR-007**: A song that cannot be opened for the check, or a song of an older format whose check cannot be finished, because it is
+  busy, unreadable or protected, and in which no damage was found, MUST be answered with "could not be checked" (exit 5; `--json`: `couldNotCheck`
   true in `validate`, `integrity` `unknown` in `health`), never as damaged. A song that another window upgrades during the command
-  MUST be checked in one state, or once more from the start.
+  MUST be checked in one state, or once more from the start. The studio MUST refuse to open a song that is busy, unreadable or
+  protected at that moment with the same reason, and MUST NOT call it damaged or offer a backup.
 - **FR-008**: For a damaged song of an older format both MUST name only the restore of a backup or the import of an archive, into a new
   song, as the way out.
 
@@ -146,7 +154,9 @@ A person checks a song that is really damaged, in the current or an older format
 - "the song could not be checked: REASON" and "nothing was changed. Close other programs that use the song, check that you may read its folder, and run validate again"
 - "the song file is damaged; nothing was changed. Keep it as it is and recover into a new workspace: ..."
 - "do not open or change this copy, because that would upgrade it - restore a backup into a new workspace with ..."
-- Problem lines: "song record: the file holds N song records instead of one"; "upgrade steps: the recorded steps do not match format N; the record of earlier upgrades was changed"
+- Studio: "The song could not be checked (REASON). Nothing was changed. Close other programs that use it and open it again."; after an
+  upgrade: "The song was upgraded, but it could not be checked (REASON). Close other programs that use it and open it again."
+- Problem lines: "integrity_check: could not be finished (CODE)" and "foreign_key_check: could not be finished (CODE)"; "song record: the file holds N song records instead of one"; "upgrade steps: the recorded steps do not match format N; the record of earlier upgrades was changed"
 
 ## Success Criteria *(mandatory)*
 
@@ -163,10 +173,17 @@ The version history and the log of AI exchanges of an older song are checked onl
 current format. Damage that lies only there is therefore not found by `health` or `validate` before the upgrade. The person reads
 this limit in the answer itself (acceptance scenario 4 of user story 1), not only here.
 
+This feature changes only what is said. With it alone, a damaged song of an older format is still upgraded when a command that writes opens
+it, for example `midigenesis_ws backup DIR`, after one safety copy of the damaged song; only altered upgrade steps stop it (MG-4947).
+The studio refuses such a song before the upgrade. Stopping the writing commands too is MG-4961
+(`specs/4961-mg-4961-damaged-older-not-upgraded`); until it is in, the answer of `health` for a damaged older song says not to open or change
+this copy.
+
 ## Assumptions
 
 - The older songs of the test are built from the program's own upgrade steps and the rows of a new song, as R291 did; no file
   written by an old program is at hand.
 - Reading a song may leave the two journal helper files that any reader may make; they are no part of the song.
-- Naming the upgrade itself and its safety copy is MG-4911. Refusing altered upgrade steps before the upgrade is MG-4947. The song
-  library's handling of older songs is MG-4946.
+- Naming the upgrade itself and its safety copy is MG-4911. Refusing altered upgrade steps before the upgrade is MG-4947, with its
+  requirements, tests and plants in `specs/4947-mg-4947-altered-steps-refused-first`. The song library's handling of older songs is
+  MG-4946.

@@ -152,7 +152,8 @@ public:
     // tables yet; integrityProblems() then reads tables the file may not have, and fileProblems() is the check to run.
     bool schemaPending() const;
     // MG-4049: the checks that need no particular schema: integrity_check, foreign_key_check and, when the file has a
-    // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean.
+    // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean. A check that damage stops
+    // is a finding of its own, beside those made before it (MG-4909).
     Result<std::vector<std::string>> fileProblems();
     // MG-4909: for an integrity-check-only open that found an older format (schemaPending() is true): the format, and
     // what is damaged. Checks what needs no upgrade, in one read transaction: fileProblems(), the record checks whose
@@ -205,6 +206,9 @@ private:
 // MG-347: opener for backup verification and restore (SqliteWorkspaceStore::open with readOnly as given, default
 // options otherwise).
 StoreOpener sqliteStoreOpener();
+
+// MG-4909: true for the error of a song file that is busy or cannot be read now. It may be healthy: never call it damaged.
+bool songCouldNotBeRead(const std::string& code);
 
 // Splits migration DDL into single statements (comments removed, quotes respected); exposed for tests.
 std::vector<std::string> splitSqlStatements(const std::string& sql);

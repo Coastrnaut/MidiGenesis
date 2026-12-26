@@ -163,6 +163,7 @@ public:
         // The file still needed its schema upgrade (or had no tables yet): only the checks that need no schema ran, and
         // the whole report runs again after the upgrade, before anything else is stored.
         bool beforeUpgrade = false;
+        std::optional<Error> unreadable;  // MG-4909: busy or not readable now: not damaged, the open is refused
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
