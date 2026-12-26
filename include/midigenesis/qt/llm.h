@@ -113,6 +113,9 @@ struct GuardedHttpResult {
     // decision for that target. Never followed, resolved or contacted; empty and unset for other answers.
     QString redirectTarget;
     std::optional<PolicyDecision> redirectDecision;
+    // MG-4072: the transport's proxy choice for this request: true for this computer and an approved LAN server, which are
+    // reached directly, never through a system or application proxy. Set as soon as the policy admits the request.
+    bool skipsProxy = false;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
 // MG-1196: true when any part of the POST left this program: an answer arrived (a redirect or an error included) or body
