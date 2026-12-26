@@ -44,7 +44,7 @@ The person running the gate gets the same verdict from this test whatever the ma
 ### Edge Cases
 
 - A start that ends by itself, or is refused with a named error, counts as before.
-- Extra starts stop at 40 so the test always ends within its time limit (900 s).
+- Extra starts stop at 40 so the test should end within its time limit (900 s).
 
 ## Requirements *(mandatory)*
 

@@ -49,7 +49,7 @@ Every test makes its own small git repository in a fresh temporary folder. No te
 - [ ] T012 [P] [US3] Add cases for songs outside and inside the test output folders to tests/r6/agent_slot/slot_builds_test.cmake, see them red, then collect song files in `_builds_walk` of
   cmake/idle_builds.cmake and keep the tree (FR-010)
 - [ ] T013 [US3] Give the made-up repository of `evidence.r7_cleanroom` the two scripts in tests/r6/r7/pipeline_harness.cpp, so that its worktree is still removed (FR-008)
-- [ ] T014 [P] [US3] Add the check worktree-removal-guarded in tools/repo_check/checks/worktree_removal_guarded.cpp with its self-test, registered as governance.worktree_removal_guarded and
+- [x] T014 [P] [US3] Add the check worktree-removal-guarded in tools/repo_check/checks/worktree_removal_guarded.cpp with its self-test, registered as governance.worktree_removal_guarded and (ticked 2026-12-26 from the logs: gate 8, MG-1807 run 20261226T203601Z at c2fe184ad3, test-product.log: "Test #2920: governance.worktree_removal_guarded ... Passed" and "Test #2921: governance.worktree_removal_guarded_selftest ... Passed"; red with the planted new removal, integration check p30-cm11-new-removal.log at c2fe184ad3: "Test #2920: governance.worktree_removal_guarded ...***Failed  Required regular expression not found. Regex=[worktree removal guarded: OK"; green again in p30-clean.log)
   governance.worktree_removal_guarded_selftest in tests/repo_check/batches/song-backup-guard.cmake (FR-011, SC-003)
 
 ## Phase 6: Polish

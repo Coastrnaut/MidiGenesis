@@ -20,7 +20,7 @@
 ## Requirement Consistency
 
 - [x] CHK006 Do FR-002 and User Story 3 agree on when the texts must be written anew? [Consistency, Spec §FR-002]
-- [ ] CHK007 Does FR-006 agree with the shared version of MG-4837 and MG-4867? [Consistency, Spec §Assumptions]
+- [x] CHK007 Does FR-006 agree with the shared version of MG-4837 and MG-4867? [Consistency, Spec §Assumptions] (ticked 2026-12-26: met, outside reader judge-gate10.md, section "MG-4837 and MG-4839 on main (f9c492b1d8)": the Clarification and FR-006 leave the new wording to MG-4867 and T009 says it moved; the spec folder is unchanged since f9c492b1d8)
 
 ## Scenario and Edge Case Coverage
 
