@@ -44,7 +44,8 @@ CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault>
 mg::Result<CredentialSource> connectCredentialSource(const QString& keyRingLabel, std::shared_ptr<CredentialKeyVault> vault,
                                                      const std::function<CredentialSource()>& oldRoute);
 
-// <AppLocalData>/keyring-ledger.json: outside every workspace and portable archive.
+// <AppLocalData>/keyring-ledger.json: outside every workspace and portable archive. Empty with MG_NO_LIVE_CALLS=1 (MG-4741):
+// a window in a test shows an empty ring and saves nothing.
 QString defaultKeyRingLedgerPath();
 
 }  // namespace mg::qt

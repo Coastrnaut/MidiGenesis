@@ -107,10 +107,13 @@ void keyRingCase() {
     test->cannotSay = true;
     EXPECT(!testRing->stored("bad").ok() && testRing->stored("bad").error().code == "cred.read_failed");
 
+    EXPECT(!defaultKeyRingRecordAllowed(kRing) && defaultKeyRingRecordAllowed("MidiGenesis/test/mg4741/"));
+
     // Without the variable every call goes on as before.
     platform::unsetEnv(kNoLiveCallsVariable);
     EXPECT(ring->has("main") && ring->holdsSecret("main", kKey) && ring->put("two", kKey).ok() && ring->remove("two").ok());
     EXPECT(real->calls == 4);
+    EXPECT(defaultKeyRingRecordAllowed(kRing));
     platform::setEnv(kNoLiveCallsVariable, "1");
 }
 
@@ -129,6 +132,10 @@ void hostCase(const char* path) {
         }
         EXPECT(all == 1 && guarded == all);
     }
+    // The default record of caps, spend and terms: one question on Windows, one on macOS.
+    int asked = 0;
+    for (auto at = text.find("ai::defaultKeyRingRecordAllowed("); at != std::string::npos; at = text.find("ai::defaultKeyRingRecordAllowed(", at + 1)) ++asked;
+    EXPECT(asked == 2);
 }
 }  // namespace
 

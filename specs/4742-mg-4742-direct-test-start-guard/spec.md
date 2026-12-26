@@ -125,7 +125,8 @@ A test that removes or changes the variable through the second list of settings 
 - **FR-004**: Each runner MUST be able to say the state of the guard: `<runner> --live-call-guard` prints
   `MG_NO_LIVE_CALLS=1 guard=on` or `MG_NO_LIVE_CALLS=0 guard=off` and ends with status 0.
 - **FR-005**: The Windows, Linux and macOS workflows MUST set `MG_NO_LIVE_CALLS` to `1` for every step, and no step may give another
-  value. A check MUST fail when that is not so.
+  value. A command that empties its environment (`env -i`, the Linux package step) MUST set it again as its first value. A check
+  MUST fail when that is not so.
 - **FR-006**: The guard's check MUST refuse a test whose `ENVIRONMENT_MODIFICATION` names the variable, whatever the operation, and
   MUST name the test and the entry.
 - **FR-007**: The guides for `hybrid_run` and `provider_smoke` MUST show how to turn the guard off for that run, and the build guide
@@ -135,9 +136,13 @@ A test that removes or changes the variable through the second list of settings 
 
 - **FR-009**: The tool loop that starts the Claude Code program (`tests/tools/cli_bridge/cli_tool_loop.cpp`) MUST refuse a program that
   is not a marked stand-in, also when the variable is absent. The one exception MUST be asked for by its caller: `mg_real_run` with
-  `--backend cli` and without `--mock yes`. The variable at `1` still refuses there. A check MUST fail when any other test source uses
+  `--backend cli` and without `--mock yes`. The variable at `1` still refuses there. The program's name MUST be
+  resolved once: the file whose marker was read is the file that starts, and a name that gives no file starts nothing. A check MUST fail when any other test source uses
   the exception, and the same commands driven inside a test runner MUST NOT have it.
 - **FR-010**: `mg_real_run` MUST keep the variable as given; it does not turn the guard on or off.
+- **FR-011**: There are exactly two deliberate ways from the test programs to a paid model, both started by a person: `mg_real_run`
+  with the variable not at `1`, and `mg_qt_tests provider_smoke --key-file FILE` with the variable at `0`. `hybrid_run` reaches
+  a model on this computer only. No other test program may get one.
 
 ## Success Criteria *(mandatory)*
 
@@ -146,10 +151,11 @@ A test that removes or changes the variable through the second list of settings 
 - **SC-001**: All 3 runners, started without the variable, report the guard as on.
 - **SC-002**: For absent, empty, `0`, `1` and two other values, the reported state and the number of printed lines are as FR-001 to
   FR-003 say, on all 3 runners.
-- **SC-003**: All 3 workflow files pass the check, and 2 planted copies fail it.
+- **SC-003**: All 3 workflow files pass the check, and 3 planted copies fail it.
 - **SC-004**: Planted tests that remove or change the variable are refused in every planted form.
 - **SC-005**: Each rule has a planted fault that turns its test red.
-- **SC-006**: Without the variable the tool loop refuses an unmarked file (0 starts) and still runs the marked stand-in.
+- **SC-006**: Without the variable the tool loop refuses an unmarked file (0 starts) and still runs the marked stand-in. With a folder of the program's
+  name in the working folder and an unmarked program of that name in PATH there are 0 starts, with and without the variable.
 
 ## Assumptions
 

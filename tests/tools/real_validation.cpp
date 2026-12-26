@@ -203,6 +203,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/keyfile.h"
@@ -9313,7 +9314,9 @@ int cmdProduction(const Args& a) {
 
 // ---------------- Round 6 shares: argument resolution, run lock, spend-total (chore C15) ----------------
 // The studio's key-ring ledger (organisation MidiGenesis, application MidiGenesis Studio; src/cli_ws/studio_host.cpp).
+// None with MG_NO_LIVE_CALLS=1 (MG-4741).
 QString studioLedgerPath() {
+    if (!ai::defaultKeyRingRecordAllowed(qt::kKeyRingCredentialPrefix)) return {};
     const QString base = qEnvironmentVariable("LOCALAPPDATA");
     return base.isEmpty() ? QString() : QDir(base).filePath("MidiGenesis/MidiGenesis Studio/keyring-ledger.json");
 }
@@ -9519,7 +9522,7 @@ int resolveShare(const Args& a) {
     }
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 2;
     }
     g_share.ring = true;
@@ -9606,7 +9609,7 @@ int cmdSpendTotal(const Args& a) {
     QString ledger = a.get("key-ring-ledger");
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
-        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set)\n");
+        std::fprintf(stderr, "spend-total: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
         return 3;
     }
     const OpeningBalance b = readOpeningBalance(balanceFileFor(ledger));

@@ -54,6 +54,7 @@ real store, also not while a fault is planted.
 - [ ] T016 Run the window, Qt, AI and command-line suites, except the tests of T018, and list each test whose result differs from the parent commit's (SC-005); fix tests that relied on the real store
 - [ ] T017 Name the product caller of each new function in the converge record of `specs/4741-mg-4741-credential-store-test-guard/`
 - [ ] T018 First run in the gate: the ten tests that write made-up keys to the real Windows store, and `cli.r6_studio_catalog_sufficiency`; the gate shows the three points of `specs/4741-mg-4741-credential-store-test-guard/quickstart.md` ("First run in the gate") (FR-010, SC-002, SC-005)
+- [ ] T019 [US1] Give no default key-ring record with the guard on: `defaultKeyRingRecordAllowed` in `src/ai/credential_guard.cpp`, asked in `src/cli_ws/studio_host.cpp`, `src/qt/key_ring_vault.cpp` and `tests/tools/real_validation.cpp`; test `cli.mg4741_key_record_guard` in `tests/cli/studio/keys/key_record_check.cpp` over a planted folder, red with the question taken out (FR-005, SC-006)
 
 ## Dependencies & Execution Order
 

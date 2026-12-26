@@ -217,16 +217,26 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
     return env;
 }
 
+// The one file that `program` names: a file at that path, or else the program the system finds in PATH. Empty when neither
+// is there; a folder is never a program.
+static QString programFile(const QString& program) {
+    if (const QFileInfo given(program); given.isFile()) return given.absoluteFilePath();
+    const QString found = QStandardPaths::findExecutable(program);
+    return QFileInfo(found).isFile() ? QFileInfo(found).absoluteFilePath() : QString();
+}
+
 CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void()>& pump) {
     CliRun out;
+    QString program = QString::fromStdString(inv.program);
     // MG-3774, MG-4742: only a planted stand-in (a program file with the planted marker) may start, whether or not
     // MG_NO_LIVE_CALLS is set, unless the caller allowed a real program and the variable is not 1.
-    // A program file that does not exist cannot start either; it keeps its cli.start_failed below.
+    // The name is resolved once: the file that was read is the file that starts. A name that gives no file starts nothing
+    // and keeps its cli.start_failed.
     if (ai::noLiveCalls() || allowed_ != CliPrograms::RealAllowed) {
-        QString path = QString::fromStdString(inv.program);
-        if (const QString found = QStandardPaths::findExecutable(path); !QFileInfo::exists(path) && !found.isEmpty()) path = found;
-        if (QFileInfo(path).isFile() && !ai::fileCarriesPlantedMarker(path.toStdString())) {
-            (void)ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(path).fileName().toStdString(), false);  // its stderr line
+        program = programFile(program);
+        if (program.isEmpty()) return out;
+        if (!ai::fileCarriesPlantedMarker(program.toStdString())) {
+            (void)ai::liveCallRefusal(ai::LiveRoute::ClaudeCli, QFileInfo(program).fileName().toStdString(), false);  // its stderr line
             out.refusal = ai::kLiveRefusedCode;
             return out;
         }
@@ -238,7 +248,7 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
     p.setWorkingDirectory(QString::fromStdString(inv.workingDir));
     QStringList args;
     for (const auto& a : inv.args) args << QString::fromStdString(a);
-    p.start(QString::fromStdString(inv.program), args);
+    p.start(program, args);
     if (!p.waitForStarted(10000)) return out;
     out.started = true;
     p.write(inv.stdinText.data(), static_cast<qint64>(inv.stdinText.size()));

@@ -181,9 +181,9 @@ jobs:
           test -s "$P/share/midigenesis/THIRD_PARTY_NOTICES.md" || { echo "::error::THIRD_PARTY_NOTICES.md missing"; exit 1; }
           cd "$RUNNER_TEMP"
           for t in midigenesis midigenesis_ws midigenesis_mcp midigenesis_ws_mcp; do
-            env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 60 "$P/bin/$t" --version
+            env -i MG_NO_LIVE_CALLS=1 HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 60 "$P/bin/$t" --version
           done
-          out=$(env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 xvfb-run -a "$P/bin/midigenesis_studio" --smoke-window 2>&1); rc=$?
+          out=$(env -i MG_NO_LIVE_CALLS=1 HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 xvfb-run -a "$P/bin/midigenesis_studio" --smoke-window 2>&1); rc=$?
           echo "$out"
           [ $rc -eq 0 ] && echo "$out" | grep -q '^main window shown: yes .*qpa=xcb$' || { echo "::error::studio main window not shown (rc $rc)"; exit 1; }
       - name: Upload the Linux package (workflow artifact, not a release)
