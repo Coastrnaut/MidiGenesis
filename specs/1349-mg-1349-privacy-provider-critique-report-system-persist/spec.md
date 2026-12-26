@@ -131,8 +131,8 @@ that the step-skipped run would have let it through; the real run with the step 
 - A send path that builds its schema at run time from the song (none today) must still be listed; the test builds it
   from a planted song.
 - The published critique report format (`midigenesis.critique` version 1) keeps its stricter validation keywords; it is
-  never sent for constrained decoding. If a send path starts sending it, the existing local refusal stops the send and
-  this test's list check fails until a provider-safe projection is listed instead.
+  never sent for constrained decoding. If a send path starts sending it, the existing local refusal stops the send; the change
+  that starts sending it adds a provider-safe projection to the list (FR-004).
 - Persisted critique reports are unchanged: older stored reports read as before.
 
 ## Requirements *(mandatory)*
