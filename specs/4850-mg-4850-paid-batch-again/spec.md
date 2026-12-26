@@ -71,7 +71,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 1. **Given** a chosen song that is uncertain, **When** the person presses Rerun song, **Then** the existing question about a second charge
    comes, preset to No; No, Enter and Esc send nothing; Yes sends this song once.
-2. **Given** a chosen song that is held, failed or refused, **When** the person presses Rerun song, **Then** this song alone is sent once.
+2. **Given** a chosen song that is held, failed or refused, or whose stored answer is gone, **When** the person presses Rerun song, **Then** this song alone is sent once.
 3. **Given** a batch with uncertain songs, **When** it is opened, resumed or released, **Then** none of them is sent.
 
 ### User Story 4 - A running batch is never hidden (Priority: P1)
@@ -112,7 +112,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   replaces the rule of MG-4852 that Resume doesn't end a Stop.
 - **FR-006**: Approve MUST be offered again when the approval is missing, unreadable, older than 24 hours, or given for another program,
   login or model; until then no start may happen from the window. Approving again MUST only record.
-- **FR-007**: Rerun song MUST be offered for a chosen held, failed, refused or uncertain song, and MUST make exactly one new attempt; for
+- **FR-007**: Rerun song MUST be offered for a chosen held, failed, refused or uncertain song, and for one whose stored
+  answer is missing or changed, and MUST make exactly one new attempt; for
   an uncertain song only after Yes to the existing question about a second charge.
 - **FR-008**: Close and Esc during a run MUST say that the batch goes on, and a control "Show the batch" MUST be visible while an unfinished
   batch window is hidden.
