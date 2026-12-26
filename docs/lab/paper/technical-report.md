@@ -2287,7 +2287,11 @@ technical report Section 6.8), so the contrast is a deterministic property of th
 coverage, not a sampled effect or musicianship (exploratory tests in technical report Section 6.8). Also *post hoc*, notes stay inside
 the declared scale (duration-weighted median share 0.98-1.00 per LLM arm; 2 of 45 scorable Qwen direct plans (the plan with no notes cannot be scored) below
 0.8), but P-text, whose declared key was wrong for 10 prompts, also scores 0.98, so the share checks that declaration
-and notes agree, not the key.
+and notes agree, not the key. Both Qwen plans below 0.8 (P012 and P025, 0.6738 and 0.6522) are minor-key plans
+whose chords are written with flats (`bVI`, `bVII`, `bIII`). In a minor key the compiler lowers such a chord a second
+time, so `bVI` in F minor sounds C where D flat was probably meant. The two low shares therefore probably show this
+compiler fault, not notes the model chose outside the key (found on 26 December 2026 by reading the code and the two
+plans; not recompiled, and the reported counts are unchanged).
 
 **Constructs the models wrote (measure 6).** Every arm named engines, roles and registers in nearly every plan, and the
 median plan had 5 sections and 5 tracks; named themes appeared in 17-54 plans per arm, and derived themes, phrases and
