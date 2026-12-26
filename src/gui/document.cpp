@@ -687,11 +687,13 @@ void StudioDocument::tellStored() {
 
 // Also for a version that was read again from the history: not made here just now.
 void StudioDocument::tellChanged() {
-    {
-        const QScopedValueRollback<bool> reading(readAgain_, true);
-        emit changed();
-    }
+    tellReadAgain();
     tellWhenOtherSong();
+}
+
+void StudioDocument::tellReadAgain() {
+    const QScopedValueRollback<bool> reading(readAgain_, true);
+    emit changed();
 }
 
 // A version that this session has not seen yet counts as one of the song shown.
@@ -1553,7 +1555,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     startOnShownBranch(*ws_->service, *ws_->checkpoints, ws_->bridge->branchId().str(), clock_.elapsed());  // MG-4350: the next open shows this branch
     ok();
     emit saveStateChanged();
-    emit changed();
+    tellReadAgain();  // MG-4749: the head of the other branch may be an older song
     return true;
 }
 

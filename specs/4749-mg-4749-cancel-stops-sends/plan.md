@@ -65,6 +65,9 @@ src/gui/document.{h,cpp}                                                        
 include/midigenesis/orchestration/durable_role_loops.h, src/orchestration/               a task per role, the session for answers, no paid request without one
 src/workspace/durable_tool_loop.cpp, src/ai/provider/provider.cpp                       the mark "recorded" on a request; which model may cost money
 include/midigenesis/workspace/lock_rule.h, src/workspace/lock_rule.cpp                  the locks of a song, named for a person
+src/orchestration/{tasks/task_dag,guided_mode,next_action,session_service}.cpp             answer tasks are no work of the plan
+src/orchestration/session_controls.cpp                                                     Pause records a run that is going
+src/qt/provider_factory.cpp                                                                the last question next to the connection
 src/gui/ai_song_flow.{h,cpp}                                                            Cancel step sends no plan repair
 tests/core_standalone/run_send_gate_check.cpp, tests/composer_controls.cmake            the gate, repeat, tool turns, coordinator
 tests/gui/test_run_controls_stop_sends.cpp, tests/qt/CMakeLists.txt                     the window test

@@ -303,9 +303,12 @@ private:
     QString songOpenAgain(const QString& run, int waiting) const;
     QString offeredRun_, offerBranch_;
     int offerSong_ = 0;
-    std::shared_ptr<std::atomic<bool>> notRecorded_ = std::make_shared<std::atomic<bool>>(false);  // an answer of the run wasn't stored
+    enum NotRecorded { AllRecorded, RequestNotRecorded, ReplyNotRecorded };
+    std::shared_ptr<std::atomic<int>> notRecorded_ = std::make_shared<std::atomic<int>>(AllRecorded);  // what the song did not take from the run
     bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
+    int runLastSong_ = 0;   // StudioDocument::lastSong() when the run started
+    bool saysOtherVersion_ = false;  // the text of the pause sends the person back to the run's version
     QString recordBranch_;  // the branch of resume_
     void tellLeftSong();
     std::string tokenNow(const std::string& baseToken) const;
