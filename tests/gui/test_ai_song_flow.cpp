@@ -455,39 +455,6 @@ void TestAiSongFlow::editedKeyAndNameAreUsedOrRefused() {
     QCOMPARE(int(flow->planSections().size()), 2);  // the sections are still listed
 }
 
-// MG-3986 (SC-004): two rows of one name, a row without a name and a name that can't be used stop the approval in the window; nothing is
-// stored, started or sent, and the next approval with good names works.
-void TestAiSongFlow::refusedSectionNameStoresNothing() {
-    Page p(compiled(exampleMgl()));
-    QVERIFY(p.ask());
-    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
-    auto* host = qobject_cast<WorkspacePanelHost*>(tab(*p.w, "plan_editor"));
-    auto* editor = host ? qobject_cast<PlanEditorPanel*>(host->ensurePanel()) : nullptr;
-    QVERIFY(editor);
-    auto* rows = editor->findChild<QTableWidget*>("planEditorSections");
-    QVERIFY(rows && rows->rowCount() == 2);
-    const std::pair<const char*, const char*> cases[] = {
-        {"A", "Not approved: sections 1 and 2 have the same name \"A\"; give one of them another name"},
-        {"", "Not approved: section 2 has no name"},
-        {"2nd part", "Not approved: section 2: \"2nd part\" can't be a section name"}};
-    const auto before = allEvents(p);
-    for (const auto& [name, reason] : cases) {
-        rows->item(1, 0)->setText(name);
-        p.panel->primaryButton()->click();
-        p.flow->waitForIdle();
-        settle();
-        QVERIFY2(p.flow->statusText().contains(QLatin1String(reason)), qPrintable(p.flow->statusText()));
-        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
-        QVERIFY2(allEvents(p) == before, name);
-        QCOMPARE(p.mock->calls(), 1);
-    }
-    rows->item(1, 0)->setText("Refrain");
-    p.panel->primaryButton()->click();
-    p.flow->waitForIdle();
-    settle();
-    QVERIFY2(p.flow->step() != composer::AiFlowStep::Review, qPrintable(p.flow->statusText()));
-}
-
 // MG-3538: the number is chosen in the AI start step or in the Brief tab, with its limits shown while nothing is sent.
 void TestAiSongFlow::layersAreChosenBeforeAsking() {
     QTemporaryDir d;
@@ -1023,6 +990,39 @@ void TestAiSongFlow::retryWithoutGrammarOrConnection() {
         QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
         QCOMPARE(later->calls(), 0);
     }
+}
+
+// MG-3986 (SC-004): two rows of one name, a row without a name and a name that can't be used stop the approval in the window; nothing is
+// stored, started or sent, and the next approval with good names works.
+void TestAiSongFlow::refusedSectionNameStoresNothing() {
+    Page p(compiled(exampleMgl()));
+    QVERIFY(p.ask());
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    auto* host = qobject_cast<WorkspacePanelHost*>(tab(*p.w, "plan_editor"));
+    auto* editor = host ? qobject_cast<PlanEditorPanel*>(host->ensurePanel()) : nullptr;
+    QVERIFY(editor);
+    auto* rows = editor->findChild<QTableWidget*>("planEditorSections");
+    QVERIFY(rows && rows->rowCount() == 2);
+    const std::pair<const char*, const char*> cases[] = {
+        {"A", "Not approved: sections 1 and 2 have the same name \"A\"; give one of them another name"},
+        {"", "Not approved: section 2 has no name"},
+        {"2nd part", "Not approved: section 2: \"2nd part\" can't be a section name"}};
+    const auto before = allEvents(p);
+    for (const auto& [name, reason] : cases) {
+        rows->item(1, 0)->setText(name);
+        p.panel->primaryButton()->click();
+        p.flow->waitForIdle();
+        settle();
+        QVERIFY2(p.flow->statusText().contains(QLatin1String(reason)), qPrintable(p.flow->statusText()));
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QVERIFY2(allEvents(p) == before, name);
+        QCOMPARE(p.mock->calls(), 1);
+    }
+    rows->item(1, 0)->setText("Refrain");
+    p.panel->primaryButton()->click();
+    p.flow->waitForIdle();
+    settle();
+    QVERIFY2(p.flow->step() != composer::AiFlowStep::Review, qPrintable(p.flow->statusText()));
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)
