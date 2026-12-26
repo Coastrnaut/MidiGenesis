@@ -16,6 +16,10 @@ the pause. The AI verbs and Write carry it as `VerbRequest::lastCheck`; the tran
 on the request's thread and reads the song in the window's thread (`inWindowThread`), with waiting edits stored first. It may be asked several times for one request, changes no
 song and sends nothing. The order is stop, pause, lock.
 
+Every provider chain asks it once more in its innermost layer, right before the connection or the program (MG-4749, FR-024). A send through Claude Code
+carries it in `CliSendPreview::lastCheck`: it is asked at the press, and again in the thread of the send after the guard and before the program starts and the call is counted.
+The preview window answers "closed" for it once the window is going away.
+
 Each window's reach travels with its request; the bytes of the request do not change.
 
 ## Records

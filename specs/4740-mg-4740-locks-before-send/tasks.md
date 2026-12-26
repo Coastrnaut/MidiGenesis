@@ -67,3 +67,7 @@ US1 alone already stops the largest loss (two paid requests without a song). US2
 
 - [ ] T022 Test in tests/gui/test_run_controls_stop_sends.cpp that a session whose region locks cannot be read sends no request (code `session.locked`) and that readable locks let it go on per FR-006 (partial)
 - [ ] T023 Build and run the tests of the last question (`backlog.mg4740.ac01` to `ac07`, `lock_send_check`, `proof_e_flow`, the API route check) and rounds 6 and 7 of the plants, red and green, per SC-001, SC-003 and SC-004 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T024 Build and run `backlog.mg4740.ac08` and `ac09` (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_cli_send_preview.cpp) and round 8 of the plants, red and green, per FR-006 and SC-004 (partial)
