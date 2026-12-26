@@ -161281,13 +161281,46 @@
       "spec_path": "specs/2473-mg-2473-extends-mg-377-revision-graph",
       "scope": "Rule-8 addition to the passed MG-377 (a change to a passed feature gets a new id). Class rule-8. Source R8-200; source units: CX013-0172; R-IDEA-41642. Start: owner-start",
       "acceptance": "AC-1: Nearest-common-ancestor test has a single expected base; no ambiguity control. (residual after MG-377) | AC-2: Revision graph is immutable; audition-triggered version and complete reconstruction remain. (residual after MG-377) | AC-3: task DAG and event-sourced session lifecycle with restart rule (outside MG-377); task DAG (MG-358) and session lifecycle restart rule (MG-359) are not part of MG-377 [r8_covered R-IDEA-6178]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c4f3744e995f75ca2f332d9c4caf1d55c5f074e8",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T03:43:38+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/configure.log",
+          "log_sha256": "41f680cfc81d9732427a4f658d06f95574450b1a616573a58727812a9d696f39",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^backlog\\.mg2473\\.ac0[1-3]$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/build-release.log",
+          "log_sha256": "7ed06874a154011b7bd61d883ea2289690045226114c8052674ec7eaecf75d19",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^backlog\\.mg2473\\.ac0[1-3]$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/test-product.log",
+          "log_sha256": "96785fd4150994f130191d45396c0041cfdad947c205ffa6b3235a98fda22f85",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^backlog\\.mg2473\\.ac0[1-3]$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T010817Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -161296,7 +161329,8 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G034 (song workspace) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-4 (50bd3271cc), merged with integ/specs-only. The feature stays open: nothing is built.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 1 open boxes in checklists/tasks.md.",
+        "Recorded pass from gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z). test-product attempt 1 was red on three load failures (test-product-attempt-1.log, kept beside the run); attempt 2 on the same binaries with the agents' builds paused passed 4859/4859 (known-flaky: test_mg1620_view_refusal). This is not one clean pass. An outside reading of requirements.md (lead, 2026-12-25) found no unmet item in this id. Its 3 tests passed in attempt 2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -182165,19 +182199,53 @@
       "spec_path": "specs/3027-mg-3027-cap-evaluation-metrics-phrase-boundary-screen-eng",
       "scope": "Wrong-target asks grouped by capability evaluation-metrics|phrase-boundary-screen (2 asks)",
       "acceptance": "AC-1: inferred breaks and actual durations shown; oracle: pass when \"inferred breaks and actual durations shown\" holds; planted run where it does not (test must reject) [pending_amend CX012-0206] | AC-2: inferred boundaries shown; cadence without rest handled; oracle: pass when \"inferred boundaries shown; cadence without rest handled\" holds; planted run where it does not (test must reject) [pending_amend CX012-0201]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c4f3744e995f75ca2f332d9c4caf1d55c5f074e8",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T03:41:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/configure.log",
+          "log_sha256": "41f680cfc81d9732427a4f658d06f95574450b1a616573a58727812a9d696f39",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.phrase_boundaries_(rests|cadence|planted)|cli\\.analyze_phrases|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|core\\.analysis\\.boundary_cadence_labels|governance\\.r6_test_honesty)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/build-release.log",
+          "log_sha256": "7ed06874a154011b7bd61d883ea2289690045226114c8052674ec7eaecf75d19",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.phrase_boundaries_(rests|cadence|planted)|cli\\.analyze_phrases|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|core\\.analysis\\.boundary_cadence_labels|governance\\.r6_test_honesty)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/test-product.log",
+          "log_sha256": "96785fd4150994f130191d45396c0041cfdad947c205ffa6b3235a98fda22f85",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.phrase_boundaries_(rests|cadence|planted)|cli\\.analyze_phrases|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|core\\.analysis\\.boundary_cadence_labels|governance\\.r6_test_honesty)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T010817Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX012-0206; pending_amend CX012-0201",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G065 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Recorded pass from gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z). test-product attempt 1 was red on three load failures (test-product-attempt-1.log, kept beside the run); attempt 2 on the same binaries with the agents' builds paused passed 4859/4859 (known-flaky: test_mg1620_view_refusal). This is not one clean pass. An outside reading of requirements.md (lead, 2026-12-25) found no unmet item in this id. Its 13 tests of the tasks.md regex passed in attempt 2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -182769,19 +182837,53 @@
       "spec_path": "specs/3043-mg-3043-cap-evaluation-metrics-role-coverage-metric-eng",
       "scope": "Wrong-target asks grouped by capability evaluation-metrics|role-coverage-metric (1 asks)",
       "acceptance": "AC-1: single stray note does not count as full coverage; oracle: pass when \"single stray note does not count as full coverage\" holds; planted run where it does not (test must reject) [pending_amend CX012-0176]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c4f3744e995f75ca2f332d9c4caf1d55c5f074e8",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T03:42:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/configure.log",
+          "log_sha256": "41f680cfc81d9732427a4f658d06f95574450b1a616573a58727812a9d696f39",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.coverage_report_(states|planted)|cli\\.analyze_coverage|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|governance\\.r6_test_honesty)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/build-release.log",
+          "log_sha256": "7ed06874a154011b7bd61d883ea2289690045226114c8052674ec7eaecf75d19",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.coverage_report_(states|planted)|cli\\.analyze_coverage|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|governance\\.r6_test_honesty)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/test-product.log",
+          "log_sha256": "96785fd4150994f130191d45396c0041cfdad947c205ffa6b3235a98fda22f85",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^(analysis\\.coverage_report_(states|planted)|cli\\.analyze_coverage|cli\\.analyze(_all_metrics|_melody_source)?|cli\\.r6_seam_metrics_in_analyze|cli\\.open_notes|mgl\\.genre\\.kept_and_checked|core\\.metrics_identity_w1|governance\\.r6_test_honesty)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T010817Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX012-0176",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G066 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Recorded pass from gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z). test-product attempt 1 was red on three load failures (test-product-attempt-1.log, kept beside the run); attempt 2 on the same binaries with the agents' builds paused passed 4859/4859 (known-flaky: test_mg1620_view_refusal). This is not one clean pass. An outside reading of requirements.md (lead, 2026-12-25) found no unmet item in this id. All 11 tests of its tasks.md regex ran and passed in attempt 2 (none skipped)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234099,13 +234201,46 @@
       "spec_path": "specs/4292-mg-4292-muted-part-named-everywhere",
       "scope": "A muted part is written with sound and nobody says so: in the studio window (bundle, production MIDI, planned MIDI), the library's batch export, the studio and workspace commands, the MCP exports, mgl, recipes, candidate and album export. MG-4195 names muted parts only in export, export --out and midi-export. Read, not reproduced. The spec folder is on fix/mg-4292-muted-everywhere",
       "acceptance": "AC-1: each of these exports names its muted parts with the function of MG-4195 [planted: silent] | AC-2: the bytes of the written files stay the same",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c4f3744e995f75ca2f332d9c4caf1d55c5f074e8",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T03:43:15+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/configure.log",
+          "log_sha256": "41f680cfc81d9732427a4f658d06f95574450b1a616573a58727812a9d696f39",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^test_mg4292_|^(core|cli|mcp)\\.mg4292\\.|^backlog\\.mg_4292\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/build-release.log",
+          "log_sha256": "7ed06874a154011b7bd61d883ea2289690045226114c8052674ec7eaecf75d19",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^test_mg4292_|^(core|cli|mcp)\\.mg4292\\.|^backlog\\.mg_4292\\."
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T010817Z/test-product.log",
+          "log_sha256": "96785fd4150994f130191d45396c0041cfdad947c205ffa6b3235a98fda22f85",
+          "kind": "native-windows",
+          "run_id": "20261226T010817Z",
+          "tests": "^test_mg4292_|^(core|cli|mcp)\\.mg4292\\.|^backlog\\.mg_4292\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T010817Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -234114,7 +234249,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 03, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md.",
+        "Recorded pass from gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z). test-product attempt 1 was red on three load failures (test-product-attempt-1.log, kept beside the run); attempt 2 on the same binaries with the agents' builds paused passed 4859/4859 (known-flaky: test_mg1620_view_refusal). This is not one clean pass. An outside reading of requirements.md (lead, 2026-12-25) found no unmet item in this id. Its 5 tests passed in attempt 2."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251691,7 +251827,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T02:43:42+00:00",
+  "updated_utc": "2026-12-26T03:44:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
