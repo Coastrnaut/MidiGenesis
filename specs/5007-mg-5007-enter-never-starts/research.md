@@ -9,7 +9,7 @@
 ## D2: Compose
 
 - **Decision**: while the AI plan is ticked, the window itself takes Enter and does nothing with it.
-- **Rationale**: OK stays preset for the plan made on this computer, which costs nothing.
+- **Rationale**: OK stays preset for the offline planner, which costs nothing.
 - **Alternatives considered**: no preset at all (rejected: changes the free case); a question before the send (rejected: consent is a step of its own).
 
 ## D3: settings
