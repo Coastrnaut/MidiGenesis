@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/lock_send_check.h"
 
 #include <algorithm>
+#include <initializer_list>
 #include <set>
 #include <tuple>
 
@@ -27,7 +28,11 @@ public:
         // Between two of these places nothing changes for a lock.
         std::set<Tick> places{reach.begin, reach.end};
         std::vector<RegionLock> spans = lockedSectionRegions(song);
-        if (const auto regions = regionLocksOf(song); regions.ok()) spans.insert(spans.end(), regions->begin(), regions->end());
+        if (const auto regions = regionLocksOf(song); regions.ok()) {
+            regions_ = regions.value();
+            (void)setRegionLocks(bare_, {});  // locksNear() puts back the ones that a trial can touch
+            spans.insert(spans.end(), regions_.begin(), regions_.end());
+        }
         for (const RegionLock& l : spans) places.insert({l.start, l.end});
         places_.assign(places.begin(), places.end());
     }
@@ -64,28 +69,44 @@ private:
         return {static_cast<std::size_t>(it - places_.begin()), it != places_.end() && *it == at};
     }
 
+    using Span = std::pair<Tick, Tick>;  // [first, second)
+
+    // The song without its notes, with the region locks that meet one of these spans. The other region locks hold nothing that a
+    // trial inside the spans changes, and a song may have 256 of them.
+    Composition locksNear(std::initializer_list<Span> where) const {
+        Composition c = bare_;
+        std::vector<RegionLock> kept;
+        for (const RegionLock& l : regions_)
+            if (std::any_of(where.begin(), where.end(), [&](const Span& s) { return l.start < s.second && l.end > s.first; })) kept.push_back(l);
+        if (!kept.empty()) (void)setRegionLocks(c, std::move(kept));
+        return c;
+    }
+
     bool controllerPasses(std::size_t track, Tick at) {
         if (!reach_.controllers) return false;
         any_ = true;
-        Composition after = bare_;
+        const Composition before = locksNear({{at, at + 1}});
+        Composition after = before;
         after.tracks[track].controls.push_back(ControlEvent{at, ControlType::ControlChange, 1, 64});
         // An answer may set the value back before locked bars begin; one event cannot show that. GoingBack leaves out how
         // locked bars are heard, so this trial refuses no more than the commit would.
-        return allowed(bare_, after, LockStep::GoingBack);
+        return allowed(before, after, LockStep::GoingBack);
     }
 
     bool notePasses(std::size_t track, Tick at) const {
-        Composition after = bare_;
+        const Composition before = locksNear({{at, at + 1}});
+        Composition after = before;
         Note n;
         n.id = after.allocateId();
         n.start = at;
         n.duration = 1;
         after.tracks[track].notes.push_back(n);
-        return allowed(bare_, after, LockStep::Edit);
+        return allowed(before, after, LockStep::Edit);
     }
 
     bool changePasses(std::size_t track, const Note& note, const std::vector<Tick>& freeAt) {
-        Composition before = bare_;
+        const Span here{note.start - 1, std::max(note.end(), note.start + 1) + 1};
+        Composition before = locksNear({here});
         before.tracks[track].notes = {note};
         const auto becomes = [&](std::vector<Note> notes) {
             any_ = true;
@@ -106,15 +127,20 @@ private:
         if (reach_.timing) {
             if (note.start + 1 < reach_.end && changed([](Note& n) { ++n.start; })) return true;
             if (note.start > reach_.begin && changed([](Note& n) { --n.start; })) return true;
-            for (const Tick at : freeAt)
-                if (at != note.start && changed([at](Note& n) { n.start = at; })) return true;
+            for (const Tick at : freeAt) {
+                if (at == note.start) continue;
+                before = locksNear({here, {at, at + std::max(note.duration, Tick{1})}});
+                before.tracks[track].notes = {note};
+                if (changed([at](Note& n) { n.start = at; })) return true;
+            }
         }
         return false;
     }
 
     const Composition& song_;
     const SendReach& reach_;
-    Composition bare_;  // the song without its notes
+    Composition bare_;  // the song without its notes and, when they can be read, without its region locks
+    std::vector<RegionLock> regions_;
     std::vector<Tick> places_;
     bool any_ = false;
 };

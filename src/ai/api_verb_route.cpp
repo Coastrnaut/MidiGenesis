@@ -239,7 +239,7 @@ bool ApiVerbRoute::retired() const {
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, std::function<Status()> lastCheck) {
-    return sendImpl(projectId, text, content, nullptr, lastCheck);
+    return sendImpl(projectId, text, content, nullptr, std::move(lastCheck));
 }
 
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
@@ -281,7 +281,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }  // namespace
 
 SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                                   const std::function<Status()>& lastCheck) {
+                                   std::function<Status()> lastCheck) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -324,9 +324,16 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
-    // MG-4805: after the reset above, so a Cancel that it wiped still counts; before the reservation and the call record.
+
+    StructuredRequest req = requestFor(o_, text, content);
+    bool heldBack = false;  // MG-4805: the last question refused, so nothing left, also when a Cancel came meanwhile
     if (lastCheck)
-        if (const Status look = lastCheck(); !look.ok()) return refuse(look.error().code, look.error().message);
+        req.lastCheck = [&heldBack, ask = std::move(lastCheck)] {
+            const Status st = ask();
+            heldBack = !st.ok();
+            return st;
+        };
+    if (const auto no = refusedAtLast(req)) return refuse(no->code, no->message);  // MG-4740; after the reset above, so its Cancel counts
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     std::error_code ec;
@@ -385,15 +392,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
 
     out.callRecordId = id;
     out.providerCalled = true;
-    StructuredRequest request = requestFor(o_, text, content);
-    bool heldBack = false;  // MG-4805: the look inside the chain refused, so nothing left
-    if (lastCheck)
-        request.lastCheck = [&heldBack, &lastCheck] {
-            const Status look = lastCheck();
-            heldBack = !look.ok();
-            return look;
-        };
-    const StructuredResponse r = provider_->send(request);  // exactly one call; never repeated here
+    const StructuredResponse r = provider_->send(req);  // exactly one call; never repeated here
     out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.

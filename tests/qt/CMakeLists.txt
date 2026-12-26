@@ -2281,7 +2281,11 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"
                 "backlog.mg4740.ac02_verbs;test_ai_verbs_gui;lockedMusicIsNotPaidFor"
                 "backlog.mg4740.ac03_selection;test_mg4443_actions_reach_the_model;lockedBarsAreNotPaidFor"
-                "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair")
+                "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair"
+                "backlog.mg4740.ac05_last_question_of_write;test_proof_e_gui;lockAtTheLastQuestion"
+                "backlog.mg4740.ac06_waiting_plan;test_ai_song_flow;lockWhileARequestWaits"
+                "backlog.mg4740.ac07_waiting_action;test_mg4443_actions_reach_the_model;lockWhileItWaitsForItsTurn"
+                "backlog.mg4740.ac08_unreadable_locks;test_run_controls_stop_sends;unreadableLocksStopTheNextRequest")
         list(GET _lk 0 _lk_name)
         list(GET _lk 1 _lk_test)
         list(GET _lk 2 _lk_slot)
@@ -2314,7 +2318,10 @@ if(MIDIGENESIS_BUILD_QT)
                 "another_branch;anotherBranch" "song_asked_alone;songAskedAlone"
                 "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "no_place_no_paid_request;noPlaceNoPaidRequest"
                 "lock_after_the_run_started;lockAfterTheRunStarted"
-                "last_check_after_the_turn;lastCheckAfterTheTurn")
+                "last_check_after_the_turn;lastCheckAfterTheTurn"
+                "version_from_before_the_restart;versionFromBeforeTheRestart"
+                "plan_waits_on_another_branch;planWaitsOnAnotherBranch" "reject_the_plan_after_a_lock;rejectThePlanAfterALock"
+                "answer_not_recorded;answerNotRecorded")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})

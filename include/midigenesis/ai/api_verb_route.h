@@ -112,8 +112,7 @@ public:
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
-    // MG-4805: `lastCheck` is the sender's last look: asked after the reset of an earlier Cancel and before anything is reserved, and
-    // again by the provider's chain directly before the request leaves. Its error is the refusal; nothing was sent or booked.
+    // MG-4740: `lastCheck` is asked before the reservation and again by each layer that waits; its refusal sends and costs nothing.
     SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content, std::function<Status()> lastCheck = {});
     // MG-1364: the person's resend of an uncertain call. Every open line carries a `resend_key` (32 lower-case hex) written
     // before its send. A resend is allowed only for a call of this song whose record is still open (uncertain), only with
@@ -150,7 +149,7 @@ private:
         std::string key;
     };
     SendOutcome sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                         const std::function<Status()>& lastCheck);
+                         std::function<Status()> lastCheck = {});
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;

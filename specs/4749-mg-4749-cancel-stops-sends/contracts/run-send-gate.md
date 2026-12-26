@@ -46,6 +46,9 @@ Order in Run controls: the service first, the store second. A failed store never
   every paid request that is not marked as recorded. A free model may answer in memory.
 - `orch::SessionConfig::recorder`: records single requests also when the tools are off.
 
+`DurableRoleLoopConfig::onNotRecorded`: told when a dispatch or an answer could not be stored. The run's gate then refuses with
+`composer.not_recorded`.
+
 ## Changed locks (FR-023)
 
 `ResumeInfo::lockChange` holds the whole text when only locks differ; `available` is false then. Resume shows it and sends nothing.

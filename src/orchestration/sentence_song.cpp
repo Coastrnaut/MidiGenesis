@@ -45,15 +45,22 @@ std::string costText(const Run& run, std::size_t bytes, int callsAfter) {
 
 // MG-4740: the new song takes the place of the open song (Apply) and of the run's copy of it (the draft), so a lock in either
 // refuses it. Asked before anything is paid for.
-Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
+Status lockIn(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
     for (const std::string& branch : branches) {
         auto head = service.snapshot(branch);
         if (!head.ok()) return head.error();
         ws::SendReach reach;
         reach.wholeSong = true;
         if (const std::string why = ws::lockInTheWayOfSend(head.value().envelope.score, reach); !why.empty())
-            return Status::fail("proof_e.locked", why + ". Nothing was sent");
+            return Status::fail("proof_e.locked", why);
     }
+    return okStatus();
+}
+
+Error notSent(const Error& why) { return Error{why.code, why.message + ". Nothing was sent"}; }
+
+Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
+    if (const Status st = lockIn(service, branches); !st.ok()) return Status::fail(st.error().code, notSent(st.error()).message);
     return okStatus();
 }
 
@@ -91,7 +98,8 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     sent["request_bytes"] = Json(static_cast<std::int64_t>(send.bytes));
     if (auto st = appendEvent(service, bid.value(), cp::kRepairSentEvent, sent); !st.ok()) return st.error();  // durable first
     const cp::Dispatch d = transport(send.text);
-    ++run.sends;
+    const bool sentOut = d.status != cp::DispatchStatus::NotSent;
+    if (sentOut) ++run.sends;
     Json row = Json::object();
     row["step"] = Json(send.step);
     row["attempt"] = Json(attempt);
@@ -118,6 +126,10 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     run.steps.push(row);
     switch (d.status) {
         case cp::DispatchStatus::Ok: break;
+        case cp::DispatchStatus::NotSent:  // MG-4740: the attempt is closed; asking again starts a new run
+            run.outcome = "refused";
+            run.code = d.code;
+            return notSent(Error{d.code, d.reply});
         case cp::DispatchStatus::Uncertain:
             run.outcome = "uncertain";
             run.code = "proof_e.send_uncertain";
@@ -165,6 +177,8 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 }
 
 }  // namespace
+
+Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) { return lockIn(service, {"main", run.branch}); }
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
     if (auto open = openSongSends(service); !open.ok()) return open.error();
@@ -348,17 +362,20 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
     std::string kept = text;
     if (check.errors > 0) {
         if (auto st = flow.reload(); !st.ok()) return st.error();
+        std::string lockCode = "proof_e.locked";
         cp::RepairOptions o;
         o.branch = run.branch;
         o.maxRequestBytes = 0;
         Transport counted = [&](const std::string& request) {
-            ++run.sends;
-            return repairTransport(request);
+            cp::Dispatch d = repairTransport(request);
+            if (d.status != cp::DispatchStatus::NotSent) ++run.sends;
+            else run.lockInTheWay = d.reply, lockCode = d.code;
+            return d;
         };
         // Each repair send is the caller's to confirm (its own preview); the transport is the run's backend.
         // MG-4740: the locks are asked before the question and again after it, right before the send.
         const auto unlocked = [&] {
-            const Status st = refuseLocked(service, {"main", run.branch});
+            const Status st = lockIn(service, {"main", run.branch});  // the Write was sent, so the reason says nothing about that
             run.lockInTheWay = st.ok() ? std::string() : st.error().message;
             return st.ok();
         };
@@ -382,7 +399,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
         if (outcome != "repaired" || run.candidate.empty()) {
             run.outcome = outcome == "uncertain" || outcome == "cancelled" || outcome == "declined" ? outcome : "refused";
             run.code = "proof_e.repair_" + (outcome.empty() ? std::string("refused") : outcome);
-            if (!run.lockInTheWay.empty()) run.code = "proof_e.locked";
+            if (!run.lockInTheWay.empty()) run.code = lockCode;
             Json rec = runRecord(run);
             endRun(service, run);
             return rec;  // a record, not an error: the person sees the errors that remain; nothing is kept

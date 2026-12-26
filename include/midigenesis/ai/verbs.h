@@ -10,6 +10,7 @@
 // Contract: specs/3589-mg-3589-studio-ai-verbs/contracts/verbs.md (+ amendments/001.md).
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -98,9 +99,7 @@ struct VerbRequest {
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
     SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
-    // MG-4805: the sender's last look, asked directly before the request leaves, after every question and wait; the same as
-    // StructuredRequest::lastCheck. An error: nothing is sent. It may be asked more than once, from the thread that sends.
-    std::function<Status()> lastCheck;
+    std::function<Status()> lastCheck;  // MG-4740: as StructuredRequest::lastCheck; transports ask it last, after their own questions
 };
 // MG-4805: the code of a last look that found the person's Cancel or Stop.
 inline constexpr const char* kStoppedBeforeSendCode = "ai.verb.stopped";

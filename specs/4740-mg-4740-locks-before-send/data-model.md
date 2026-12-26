@@ -14,6 +14,8 @@ Nothing new is stored.
 
 A reach with no track, no time or no permitted kind of change gives no trial, and no trial means "not refused".
 
+Changes of an instrument, a name or the volume of a track are not tried. A request that may only change those has no trial and goes out; the commit judges its answer.
+
 ## Reach of each request
 
 | Request | Reach |
@@ -30,5 +32,7 @@ A reach with no track, no time or no permitted kind of change gives no trial, an
 - Refused at the preview: no preview, no record.
 - Refused at Send of Write or of a verb: no sent record; the preview is taken back.
 - Refused before a request of a contextual action: the action ends `failed (ctx.locked)` with 0 requests, or `stored` with the answers it has.
+- Refused by the last question, after the record: brief, Write and repair of Write get the outcome `not_sent`; the run's count of sent requests stays; the run ends `refused`
+  (repair: `declined`) with the code of the refusal, and asking again starts a new run. A waiting plan request ends failed with `plan.locked` and no use of tokens.
 - Repair of Write not sent: the run ends `declined` with the code `proof_e.locked`; the written song stays on its draft.
-- Repair of a plan not sent: the attempt ends `refused` with its reasons and kept text, one request, 0 repair turns.
+- Repair of a plan not sent: the attempt ends `refused` with its reasons and kept text and one sent request. Refused before its record: 0 repair turns. Refused by the last question: the recorded turn has the reason `plan.locked`.

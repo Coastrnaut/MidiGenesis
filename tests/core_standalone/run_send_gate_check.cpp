@@ -302,6 +302,12 @@ std::string storedPlace() {
     SG_CHECK(!sessionRoleTask(w.sid)(w.store, "music_theorist"));  // the song's plan has no task for this role
     auto r = ask("music_theorist");
     SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && ai::failedBeforeSending(r.failure) && model.calls == 0);
+    DurableRoleLoopConfig shut;  // the song file can't be opened
+    shut.openStore = [] { return Result<std::shared_ptr<WorkspaceStore>>(Error{"ws.store.open", "locked"}); };
+    shut.taskFor = sessionRoleTask(w.sid);
+    shut.runId = "c1";
+    r = sendRecorded(durableRoleLoopRunner(shut), "form_specialist", model, req, {});
+    SG_CHECK(!r.ok && r.failure.code == kNoPlaceCode && model.calls == 0);
     model.paid = false;  // a free model may answer in memory
     SG_CHECK(ask("music_theorist").ok && model.calls == 1 && model.unrecorded == 1);
 

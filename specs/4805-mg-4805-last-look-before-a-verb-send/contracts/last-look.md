@@ -1,11 +1,11 @@
 # Contract: the last look
 
-Order in the AI verb panel: cancelled, newest edits stored, lock in the way (not for Ask), song unchanged, cancelled.
+MG-4740's question about the locks is asked first, MG-4805's own (song unchanged, not cancelled) after it, on the same one place of the request; the first refusal wins. A Cancel that is already there is said before either.
 
 | Code | Page |
 |---|---|
 | `ai.verb.stopped` | "Cancelled. Nothing was written and nothing will be resent." (today's text) |
-| `ai.verb.edits_not_stored` | "<reason> Nothing was sent." (MG-4740) |
+| `ai.verb.not_stored` | "Nothing was sent (ai.verb.not_stored): <reason>" (MG-4740) |
 | `ai.verb.locked` | "Nothing was sent (ai.verb.locked): <lock>" (MG-4740) |
 | `ai.verb.song_changed` | "Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview." (MG-4260) |
 

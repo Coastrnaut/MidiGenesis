@@ -76,6 +76,9 @@ inline constexpr const char* kPlanStopMaxTokens = "provider.max_tokens";
 inline constexpr const char* kPlanStopRefusal = "provider.refusal";
 inline constexpr const char* kPlanStopPauseTurn = "provider.pause_turn";
 inline constexpr const char* kPlanStopContextWindow = "provider.context_window_exceeded";
+// MG-4740: a plan request that was recorded and then not sent, because a lock is in the way. As the answer to a repair request it
+// leaves the first answer refused with its reasons and its text.
+inline constexpr const char* kPlanLocked = "plan.locked";
 inline constexpr const char* kPlanStopReserve = "budget.tokens";
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -326,7 +329,9 @@ struct PlanAsk {
     bool finished = false;
     // MG-1982: the refused first answer and why, for the repair report.
     std::string rejectedMgl;
+    std::string rejectedText;  // MG-4740: the text that the reasons point into
     std::vector<PlanReason> rejectedReasons;
+    int rejectedDropped = 0;  // MG-4740: reasons beyond kMaxLlmPlanReasons
     // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
     // holds when receive() fails or throws because the song cannot be written.
     bool replyRefused = false;

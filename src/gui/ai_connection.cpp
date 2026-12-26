@@ -16,6 +16,7 @@
 #include <QSettings>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 
 #include "accessible_alerts.h"
@@ -46,6 +47,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
 #include "midigenesis/qt/usersettings.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -661,6 +663,10 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
             break;
         }
+        if (call.stillAllowed)  // MG-4740: again when its turn has come. This function waits for the answer with a live window.
+            req.lastCheck = [&call, closing = std::make_shared<std::atomic<bool>>(false)] {
+                return inWindowThread<Status>(closing, call.stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
+            };
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).

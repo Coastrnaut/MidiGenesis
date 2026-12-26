@@ -324,6 +324,11 @@ QString CliSendPreviewDialog::pressSend() {
         refreshReading();
         return QString::fromStdString(d.code);
     }
+    if (const Status st = lastCheck_ ? lastCheck_() : okStatus(); !st.ok()) {
+        refusedCode_ = QString::fromStdString(st.error().code);
+        setStatus(QString::fromStdString(st.error().code + ": " + st.error().message));
+        return refusedCode_;
+    }
     send_->setEnabled(false);
     cancel_->setEnabled(false);
     stop_->setEnabled(true);

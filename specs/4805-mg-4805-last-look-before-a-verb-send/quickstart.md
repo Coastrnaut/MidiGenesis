@@ -11,4 +11,4 @@ Run: `ctest -R "^backlog\.mg_4805\."`
 | `song_changed_behind_preview` | the Claude Code preview is open while the song changes: 0 starts, the reason |
 | `look_after_the_wait` | the connection asks again after its wait: 0 charged, the reservation is released |
 
-Planted faults: `cancel()` without the mark; no `lastCheck` on the request; the panel's look without `reasonNotToSend`. Each turns its tests red.
+Planted faults: `cancel()` without the mark; no `lastCheck` on the request; the panel's look without the comparison of the song. Each turns its tests red.
