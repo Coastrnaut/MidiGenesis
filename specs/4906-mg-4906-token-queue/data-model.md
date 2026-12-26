@@ -20,6 +20,7 @@ An empty file in `<token folder>/queue/`. Its name is the record:
 ticket appears, and the system frees the lock when the caller ends in any way. It is deleted with the ticket's end: token taken,
 marked as left, place taken over, or older than 10 minutes. It stays, unlocked, when the ticket couldn't be marked as left, so that
 the next call of the folder sees that nobody waits. If it can't be made or locked, the ticket has none and only the 120 s rule holds.
+A caller that is killed between making its lock file and its ticket leaves an empty lock file. Nobody deletes it, and it holds nobody up.
 
 ## States
 
