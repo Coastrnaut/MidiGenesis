@@ -31,11 +31,6 @@ inline constexpr int kMaxModelListings = 1;
 inline constexpr int kMaxPlanRequests = 2;  // one plan request plus at most one repair turn
 inline constexpr int kMaxOutputTokensPerRequest = 2048;
 
-// Owner approvals, verbatim (given in chat on 2026-11-30).
-inline constexpr const char* kLocalApprovalQuote = "the owner chose to run MG-128 with their local model";
-inline constexpr const char* kClaudeKeyConfirmationQuote = "the keys are compared, they are the same";
-inline constexpr const char* kClaudeApprovalQuote = "approved, use opus 5.5";
-
 // The fixed original brief and seed used for both providers.
 mghybrid::Brief smokeBrief();
 

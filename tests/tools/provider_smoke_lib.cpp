@@ -209,6 +209,14 @@ mg::ai::SessionAudit newAudit(const QString& id) {
     return a;
 }
 
+// MG-4538: the record this run was started with (checkApproval has accepted it), never an older approval.
+QString approvalLine(const SmokeConfig& cfg) {
+    QFile f(cfg.authorizationFile);
+    const QByteArray bytes = f.open(QIODevice::ReadOnly) ? f.read(static_cast<qint64>(mg::ai::kAuthMaxBytes) + 1) : QByteArray();
+    const auto rec = mg::ai::parseAuthorization(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
+    return rec ? "Approval record: " + QString::fromStdString(rec.value().authorizationId) : QString("Approval record: no longer readable");
+}
+
 void runClaudeSection(const SmokeConfig& cfg, const QString& usedMarker, const QString& runDir, ProviderSection& sec, QStringList& secrets) {
     sec.provider = "claude";
     sec.run = true;
@@ -217,8 +225,7 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& usedMarker, const Q
     const auto net = claudeNetworkSettings();
     sec.networkMode = mg::qt::networkModeName(net.mode);
     sec.account = "account 1";
-    sec.approvals = {QString("Key type (owner, 2026-11-30): \"%1\"").arg(kClaudeKeyConfirmationQuote),
-                     QString("Request approval (owner, 2026-11-30): \"%1\"").arg(kClaudeApprovalQuote),
+    sec.approvals = {approvalLine(cfg),
                      "Scope: first key-file account, Claude Opus 5.5, one plan request plus at most one repair turn, 2048 output tokens per "
                      "turn, one model listing; nothing else to the Claude API host"};
     sec.maxOutputTokens = cfg.claudeMaxOutputTokens;
@@ -357,7 +364,7 @@ void runLocalSection(const SmokeConfig& cfg, const QString& runDir, ProviderSect
     sec.run = true;
     sec.endpoint = cfg.localEndpoint;
     sec.account = "none (loopback)";
-    sec.approvals = {QString("Local model (owner, 2026-11-30): \"%1\"").arg(kLocalApprovalQuote),
+    sec.approvals = {approvalLine(cfg),
                      QString("Model %1 in LM Studio, loopback only").arg(kApprovedLocalModel)};
     sec.license = "apache-2.0 (official Hugging Face model card Qwen/Qwen3.8-27B, as stated by the owner)";
     sec.maxOutputTokens = cfg.localMaxOutputTokens;

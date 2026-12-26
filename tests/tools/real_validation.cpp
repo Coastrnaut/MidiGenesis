@@ -334,13 +334,12 @@ ai::StructuredRequest minimisedRequest(const ai::StructuredRequest& in) {
 constexpr const char* kQwenModel = "qwen/qwen3.8-27b";
 constexpr const char* kLocalEndpoint = "http://127.0.0.1:1234/v1";
 constexpr const char* kPriceSource = "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-01)";
-constexpr const char* kApproval =
-    "owner, 2026-12-01: \"Qwen + capped Claude\" (hard total Claude spend cap 10 USD), raised the same day: MG-375 \"Qwen + raise cap\", "
-    "MG-286 \"Build + Qwen + Claude\" (hard total Claude spend cap 30 USD including the earlier spend); 2026-12-02 MG-375: \"yea run it "
-    "again so it uses the tools, tell it to check its draft, offer more useful tools, compare against same effort, spend limit of "
-    "another 50\" (hard total cap 79.231769 USD = 29.231769 spent + 50); 2026-12-02 MG-607: spend cap \"$10\" for the real "
-    "provider connect check (hard total cap 71.711733 USD = 61.711733 spent + 10); 2026-12-03 MG-642 and the Round 5 prompt A/Bs: "
-    "\"i approve another 20 spend cap\", raise the total cap to 91.71 (hard total cap 91.711733 USD = 71.711733 + 20)";
+// MG-4538: the approval a result names is the record this run was started with, never a fixed text.
+std::string approvalText() {
+    const Json& auth = g_auth;
+    if (auth.isObject() && auth["verdict"].asString() == "accepted") return "approval record " + auth["authorization_id"].asString();
+    return "none: this run was started without an approval record";
+}
 using mgrv::kHardCapUsd;  // 91.711733 USD (owner, 2026-12-03), tests/tools/real_validation.h
 using mgrv::kShareResearchUsd;
 using mgrv::kShareEngineeringUsd;
@@ -3598,7 +3597,7 @@ int cmdResume(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "resume";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["phase"] = a.get("target").toStdString();
     out["provider"] = provider;
     out["model"] = model;
@@ -6200,7 +6199,7 @@ int cmdFullSong(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "fullsong";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["provider"] = provider;
     out["model"] = model;
     out["variant"] = variantName;
@@ -6243,7 +6242,8 @@ int cmdFullSong(const Args& a) {
     } else {
         orch::FullSongReport rep = r.value();
         rep.realRun = variant == orch::WorkflowVariant::Offline ? std::string("offline (no provider)")
-                                                                : std::string("performed: real provider, ") + kApproval;
+                                                                : (mock ? std::string("mock run: stand-ins answered, no provider")
+                                                                        : "performed: real provider, " + approvalText());
         Json rj = rep.toJson();
         out["report"] = rj;
     }
@@ -6895,7 +6895,7 @@ int cmdBench(const Args& a) {
     const auto after = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "bench";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["provider"] = provider;
     out["model"] = model;
     Json al = Json::array();
@@ -7010,7 +7010,7 @@ int cmdConnect(const Args& a) {
     const auto before = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "connect";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["mock"] = mock;
     out["note"] = mock ? kMockNote : kRealNote;
     bool failed = false;
@@ -7497,7 +7497,7 @@ int cmdAiSong(const Args& a) {
         });
     Json out = Json::object();
     out["command"] = "aisong";
-    out["approval"] = kApproval;
+    out["approval"] = approvalText();
     out["mock"] = mock;
     out["note"] = mock ? kMockNote : kRealNote;
     out["provider"] = provider;
@@ -9074,7 +9074,7 @@ int cmdProduction(const Args& a) {
     summary["command"] = "production";
     summary["mock"] = mock;
     summary["note"] = mock ? kProductionMockNote : kRealNote;
-    summary["approval"] = kApproval;
+    summary["approval"] = approvalText();
     summary["claude_model"] = st.claudeModel;
     summary["qwen_model"] = st.qwenModel;
     summary["cap_usd"] = cap;

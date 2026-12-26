@@ -435,7 +435,8 @@ void TestProviderSmoke::acceptedRunIsWithinScopeAndKeyFree() {
     QVERIFY(e.claude.replayChecked);
     QVERIFY(e.claude.replayReproduced);
     QVERIFY(!e.claude.auditSha256.isEmpty());
-    QVERIFY(e.claude.approvals.join('\n').contains(mgsmoke::kClaudeApprovalQuote));
+    QCOMPARE(e.claude.approvals.value(0), QString("Approval record: auth-fake-smoke"));  // the record used, no older approval
+    QCOMPARE(e.local.approvals.value(0), QString("Approval record: auth-fake-smoke"));
 
     QCOMPARE(e.local.status, QString("completed"));
     QCOMPARE(e.local.outcome, QString("accepted"));

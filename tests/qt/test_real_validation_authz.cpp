@@ -898,7 +898,10 @@ void TestRealValidationAuthz::aSecondSongNeverDeletesTheFirst() {
     // The run's own checkpoint continues it: every answer is replayed, none is asked again.
     QVERIFY(putBytes(work + "/run-mark.json", mark));
     QCOMPARE(song({"--checkpoint", cp}), 0);
-    QCOMPARE(readJson(path(QString("song-out-%1/result.json").arg(n)))["mock_adapter_calls"].asInt(), std::int64_t(0));
+    const Json again = readJson(path(QString("song-out-%1/result.json").arg(n)));
+    QCOMPARE(again["mock_adapter_calls"].asInt(), std::int64_t(0));
+    // The result names the record of this run (none here), never an approval of an earlier day.
+    QCOMPARE(QString::fromStdString(again["approval"].asString()), QString("none: this run was started without an approval record"));
 }
 
 void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
