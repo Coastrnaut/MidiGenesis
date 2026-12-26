@@ -81,6 +81,7 @@ Status checkProjectDir(const std::string& dir) {
     if (!fs::is_directory(p, ec)) return Status::fail("ws.cli.not_found", "'" + dir + "' is not a directory; pass a song workspace directory");
     if (!fs::is_regular_file(p / kDatabaseFileName, ec))
         return Status::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created");
+    if (auto song = requireSong(dir); !song.ok()) return Status::fail("ws.cli.not_workspace", song.error().message);  // MG-4856: empty or unfinished
     return okStatus();
 }
 
@@ -173,7 +174,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         access.store = std::shared_ptr<WorkspaceStore>(std::move(ro).take());
         return access;
     }
-    auto opened = openWorkspaceDirectory(dir, kStudioAppVersion);
+    auto opened = openExistingWorkspaceDirectory(dir, kStudioAppVersion);
     if (!opened.ok()) return opened.error();
     if (opened->readOnly)
         return R::fail("ws.cli.in_use", "the workspace is open in another session; nothing was written. Close it there and run the command again");

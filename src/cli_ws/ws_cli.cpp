@@ -972,6 +972,7 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir, std::ostrea
         return R::fail("ws.cli.not_found", "'" + dir + "' is not a song workspace directory; nothing was created (run create first for a new workspace)");
     if (!fs::is_regular_file(p / kDatabaseFileName, ec))
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (run create first for a new workspace)");
+    if (auto song = requireSong(dir); !song.ok()) return R::fail("ws.cli.not_workspace", song.error().message);  // MG-4856: empty or unfinished
     return openForWrite(dir, err);
 }
 

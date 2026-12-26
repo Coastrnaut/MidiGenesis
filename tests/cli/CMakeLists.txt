@@ -1471,6 +1471,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     set_tests_properties(cli.ws_mcp_send_rights PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4856: the commands and the workspace MCP host never make a song in a folder they were asked to open (cmake -P, offline).
+if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.mg4856_opening_is_safe
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+                "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4856"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4856_opening_is_safe.cmake")
+    set_tests_properties(cli.mg4856_opening_is_safe PROPERTIES PASS_REGULAR_EXPRESSION "mg4856_opening_is_safe: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4036 (reader gap 2): the MCP host checks the heads before every request; an import committed while it runs refuses
 # the next request (the test holds the song open for writing, as the window does).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)

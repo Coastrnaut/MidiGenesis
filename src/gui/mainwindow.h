@@ -90,6 +90,9 @@ public:
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = the platform store (MG-989)
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
+        // MG-4856, ruling 298: workspaceDir must hold a song. launch(), the only way the program makes its window, sets it;
+        // a window made in code without it (tests) may start with a new song in an empty folder.
+        bool workspaceMustExist = false;
         // MG-521: MIDI input interface; empty = native WinMM. Tests inject qt::MockMidiInputPort (MOCK evidence).
         std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
         // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
@@ -341,6 +344,7 @@ public:
     Status openProject(const QString& path);
     // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
     // doc.open.busy while another open runs.
+    // MG-4856: it never makes a song: a folder without a finished one is refused and stays as it is.
     Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
@@ -504,6 +508,7 @@ private:
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049
+    Status openSongFolder(const QString& dir, const QString& title, bool mayCreate);  // MG-4856
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
     std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231

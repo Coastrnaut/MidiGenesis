@@ -25,10 +25,13 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QString>
+#include <QTemporaryDir>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/workspace/ids.h"
 
 namespace mg::ws {
@@ -385,6 +388,65 @@ Result<LockProbe> probeLock(const std::string& workspaceDir) {
 }
 #endif
 
+namespace {
+// A creation that stopped halfway leaves a small file; a bigger one with a journal is a song and is not copied to look.
+constexpr qint64 kUnfinishedLimit = 8 * 1024 * 1024;
+
+// True only when the song file was read and holds no song. Every doubt (in use, unreadable, damaged) is false: the open
+// that follows has its own checks and words for those.
+bool readsAsNoSong(const std::string& dir, const QString& db) {
+    if (songOpenInThisProcess(db.toStdString())) return false;
+    if (QFileInfo(db + QStringLiteral("-journal")).size() > 0) return false;
+    const qint64 journal = QFileInfo(db + QStringLiteral("-wal")).size();
+    if (journal == 0) {
+        const auto none = SqliteWorkspaceStore::holdsNoSong(db.toStdString());
+        return none.ok() ? none.value() : none.error().code == "ws.store.not_workspace";  // another program's database
+    }
+    // The journal holds the newest changes, and reading both in place would write the journal's index file. So a small
+    // pair that no session holds is copied to a scratch folder and read there.
+    if (QFileInfo(db).size() + journal > kUnfinishedLimit) return false;
+    if (const auto probe = probeLock(dir); !probe.ok() || probe->held) return false;
+    std::error_code ec;
+    const auto temp = mg::platform::noFollowTempDirectory(ec);
+    if (ec) return false;
+    const QTemporaryDir scratch(QDir(QString::fromStdU16String(temp.u16string())).filePath(QStringLiteral("mg-open-XXXXXX")));
+    if (!scratch.isValid()) return false;
+    const QString copy = scratch.filePath(QString::fromLatin1(kDatabaseFileName));
+    if (!QFile::copy(db, copy) || !QFile::copy(db + QStringLiteral("-wal"), copy + QStringLiteral("-wal"))) return false;
+    QFile::setPermissions(copy, QFile::ReadOwner | QFile::WriteOwner);
+    QFile::setPermissions(copy + QStringLiteral("-wal"), QFile::ReadOwner | QFile::WriteOwner);
+    {
+        SqliteOptions options;
+        options.readOnly = true;
+        options.integrityCheckOnly = true;
+        auto store = SqliteWorkspaceStore::open(copy.toStdString(), options);
+        if (!store.ok()) return false;
+        const auto none = store.value()->withoutSong();
+        return none.ok() && none.value();
+    }
+}
+}  // namespace
+
+Status requireSong(const std::string& dir) {
+    const QString folder = QString::fromUtf8(dir.c_str());
+    if (!QFileInfo(folder).isDir()) return Status::fail("ws.open.no_folder", "This song folder does not exist. Nothing was created.");
+    const QString db = QDir(folder).filePath(QString::fromLatin1(kDatabaseFileName));
+    const QFileInfo file(db);
+    if (!file.isFile())
+        return Status::fail("ws.open.no_song_file",
+                            "The song file isn't in this folder (yet). If the folder is synchronised, wait until it is complete.");
+    if (file.size() == 0 || readsAsNoSong(dir, db))
+        return Status::fail("ws.open.unfinished",
+                            "The song file in this folder holds no finished song: it is empty, or making it was interrupted. "
+                            "Nothing was changed. If the folder is synchronised, wait until it is complete.");
+    return okStatus();
+}
+
+Result<OpenedWorkspace> openExistingWorkspaceDirectory(const std::string& dir, const std::string& appVersion) {
+    if (auto song = requireSong(dir); !song.ok()) return song.error();
+    return openWorkspaceDirectory(dir, appVersion);
+}
+
 Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std::string& appVersion) {
     auto attempt = ProjectLock::tryAcquire(dir, appVersion);
     if (!attempt.ok()) return attempt.error();
@@ -403,6 +465,7 @@ Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std
 
 Result<bool> tryUpgrade(OpenedWorkspace& ws, const std::string& dir, const std::string& appVersion) {
     if (!ws.readOnly && ws.lock && ws.lock->held()) return true;
+    if (auto song = requireSong(dir); !song.ok()) return song.error();  // MG-4856
     auto attempt = ProjectLock::tryAcquire(dir, appVersion);
     if (!attempt.ok()) return attempt.error();
     ws.diagnosis = attempt->diagnosis;

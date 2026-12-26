@@ -118,6 +118,11 @@ public:
     // (ws.store.read_only) and, writable, first gets a verified pre-migration safety copy (ws.migration.backup when it
     // cannot be written: the file is unchanged), then all pending migrations run in one transaction.
     static Result<std::unique_ptr<SqliteWorkspaceStore>> open(const std::string& path, SqliteOptions options = {});
+    // MG-4856: true when the file at `path` is a database without a song: no tables, or no song record in them (a creation
+    // that never finished). Reads the file unchangeably: no lock, no helper file, no write; journal helper files beside
+    // it are ignored, so the caller must know that they hold nothing. Errors: as open().
+    static Result<bool> holdsNoSong(const std::string& path);
+    Result<bool> withoutSong() const;  // the same question to this open store
     ~SqliteWorkspaceStore() override;
     SqliteWorkspaceStore(const SqliteWorkspaceStore&) = delete;
     SqliteWorkspaceStore& operator=(const SqliteWorkspaceStore&) = delete;

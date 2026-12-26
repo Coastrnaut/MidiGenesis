@@ -2109,7 +2109,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
         QString opts = QStringLiteral("QSQLITE_BUSY_TIMEOUT=%1;QSQLITE_OPEN_NOFOLLOW").arg(options.busyTimeoutMs);
         if (options.readOnly) opts += QStringLiteral(";QSQLITE_OPEN_READONLY");
         if (immutable) {
-            db.setDatabaseName(QUrl::fromLocalFile(qpath).toString(QUrl::FullyEncoded) + QStringLiteral("?mode=ro&immutable=1"));
+            const QUrl url = QUrl::fromLocalFile(qpath);
+            QString uri = url.toString(QUrl::FullyEncoded);
+            if (!url.host().isEmpty()) uri.insert(7, QStringLiteral("//"));  // MG-4856: a network folder; the engine takes no host name
+            db.setDatabaseName(uri + QStringLiteral("?mode=ro&immutable=1"));
             opts += QStringLiteral(";QSQLITE_OPEN_URI");
         } else {
             db.setDatabaseName(qpath);
@@ -2216,6 +2219,25 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (!options.readOnly)
         if (auto s = recordDurability(im); !s.ok()) return s.error();
     return store;
+}
+
+Result<bool> SqliteWorkspaceStore::holdsNoSong(const std::string& path) {
+    SqliteOptions options;
+    options.readOnly = true;
+    options.integrityCheckOnly = true;  // an old song is a song; a file without tables opens too
+    auto store = openImpl(path, options, true, false);
+    if (!store.ok()) return store.error();
+    return store.value()->withoutSong();
+}
+
+Result<bool> SqliteWorkspaceStore::withoutSong() const {
+    const Impl& im = *impl_;
+    auto table = pragmaInt(im, "SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'workspace'");
+    if (!table.ok()) return table.error();
+    if (table.value() == 0) return true;
+    auto rows = pragmaInt(im, "SELECT count(*) FROM workspace");
+    if (!rows.ok()) return rows.error();
+    return rows.value() == 0;
 }
 
 Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {

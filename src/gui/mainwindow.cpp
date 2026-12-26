@@ -195,7 +195,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
-        const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        const Status st = openSongFolder(opt_.workspaceDir, QStringLiteral("Untitled"), !opt_.workspaceMustExist);  // MG-4049: the shared way to open
         if (!st.ok()) openFailure = statusBar()->currentMessage();  // MG-5235: also after Cancel and Don't open
         else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
@@ -249,6 +249,7 @@ MainWindow::~MainWindow() {
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
     Options o = opt;
+    o.workspaceMustExist = true;  // MG-4856: --workspace opens a song and never makes one
     o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
     // MG-4379: a damaged settings file is copied and the person is told before the window exists, so before anything writes over
     // it. The smoke test neither asks nor writes: it judges such a file strictly and leaves it alone.
@@ -2374,7 +2375,9 @@ void MainWindow::installUpgradeQuestion() {
     });
 }
 
-Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
+Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) { return openSongFolder(dir, title, false); }
+
+Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool mayCreate) {
     if (openingSong_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
     openingSong_ = true;
     struct Done {
@@ -2401,7 +2404,7 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
         ~WaitDone() { doc->setOpenWait({}); }
     } waitDone{doc_};
     doc_->setOpenWait([&](bool cancellable) { return songCheckWait(progress, openClock, showProgress, cancellable); });
-    auto st = doc_->attachWorkspace(dir, title, [&](ws::OpenPhase phase) {
+    const auto observer = [&](ws::OpenPhase phase) {
         if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) showProgress();
         if (progress) {
             progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
@@ -2413,7 +2416,8 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
             return !(canCancel && progress->wasCanceled());
         }
         return true;
-    });
+    };
+    auto st = mayCreate ? doc_->attachWorkspace(dir, title, observer) : doc_->openWorkspace(dir, title, observer);
     progress.reset();
     if (!st && st.error().code == "doc.open.cancelled" && !recordingText().isEmpty()) {
         statusBar()->showMessage(QString::fromStdString(st.error().message));  // MG-4499

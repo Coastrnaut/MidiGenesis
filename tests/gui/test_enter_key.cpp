@@ -15,7 +15,9 @@
 #include <functional>
 
 #include "instrument_browser.h"
+#include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/shell/start_screen.h"
 #include "panels_tab.h"
 #include "settings_window.h"
@@ -123,6 +125,7 @@ void TestEnterKey::panelsTree() {
 
 void TestEnterKey::startScreen() {
     QTemporaryDir d, song;
+    QVERIFY(StudioDocument::writeSongFolder(song.path(), "Recent", [](ws::WorkspaceService&) { return okStatus(); }).ok());
     {
         QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
         s.setValue(QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size())), song.path());

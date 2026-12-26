@@ -1450,6 +1450,30 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    return attachOnce(dir, title, true, observer);
+}
+
+// MG-4856: refused before the question about an unsaved song, so nobody saves or discards for a song that cannot open.
+Status StudioDocument::openWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    if (!ws_ && !opening_)  // otherwise attachOnce has the reason
+        if (auto song = requireSongIn(dir); !song.ok()) return song;
+    return attachOnce(dir, title, false, observer);
+}
+
+// Reading a file that is only online can take a while, so the window keeps painting and offers Cancel meanwhile.
+Status StudioDocument::requireSongIn(const QString& dir) {
+    const QScopedValueRollback<bool> busy(opening_, true);
+    auto task = std::async(std::launch::async, [d = QDir(dir).absolutePath().toStdString()] { return ws::requireSong(d); });
+    bool cancel = false;
+    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        if (openWait_ && openWait_(true)) cancel = true;
+    }
+    if (auto song = task.get(); !song.ok()) return song;
+    return cancel ? Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed") : okStatus();
+}
+
+Status StudioDocument::attachOnce(const QString& dir, const QString& title, bool mayCreate, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
     if (!givenUp.ok()) return givenUp.error();
@@ -1462,7 +1486,7 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         bool& flag;
         ~Done() { flag = false; }
     } done{opening_};
-    auto st = attachImpl(dir, title, false, observer);
+    auto st = attachImpl(dir, title, false, mayCreate, observer);
     if (st.ok() && givenUp.value()) clearJournal();  // MG-4349: as in load()
     if (st.ok() && !journalWritten_) journalClaim_.reset();  // MG-4877: a song folder needs no recovery file; the next window may offer it
     if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
@@ -1829,14 +1853,14 @@ QString StudioDocument::recoverySummary() const {
     return s;
 }
 
-Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer) {
+Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, bool mayCreate, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     // MG-550: each phase is reported before it starts; a cancel request is honoured only before anything is written.
     // MG-4049 (reader K): once this open has upgraded the song file, Cancel is no longer honoured (the file was written).
     auto proceed = [&](ws::OpenPhase p) { return !observer || observer(p) || !ws::openPhaseCancellable(p) || upgradedInOpen_; };
     const Status cancelled = Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed");
     if (!proceed(ws::OpenPhase::Lock)) return cancelled;
-    if (!QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
+    if (mayCreate && !QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
     const std::string d = QDir(dir).absolutePath().toStdString();
     auto link = std::make_unique<WorkspaceLink>();
     auto attempt = ws::ProjectLock::tryAcquire(d, MIDIGENESIS_VERSION);
@@ -1857,6 +1881,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         link->lock->release();
         link->lock.reset();
     }
+    // MG-4856: the file went away since openWorkspace() looked (a sync program); the store open below would make a new one.
+    if (!mayCreate)
+        if (auto song = requireSongIn(dir); !song.ok()) return song;
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
     // MG-5235: every way to open a song in the studio comes through here; nothing has written to the song file yet.
@@ -1873,7 +1900,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         opt.readOnly = link->lock == nullptr;  // damage found then: read-only from here on
     }
     auto svc = ws::WorkspaceService::open(*link->store);
-    if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly)
+    if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly && mayCreate)
         svc = ws::WorkspaceService::create(*link->store, title.toStdString());
     if (!svc.ok()) return svc.error();
     link->service.emplace(std::move(svc).take());
@@ -1929,7 +1956,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open
-                auto st = attachImpl(dir, title, true, observer);
+                auto st = attachImpl(dir, title, true, false, observer);
                 scan_ = keep;
                 return st;
             }

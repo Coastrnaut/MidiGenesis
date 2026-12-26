@@ -443,7 +443,7 @@ Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* d
                          : R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(why).toStdString());
     }
     StoredSong stored{dir, {}};
-    if (auto st = doc->attachWorkspace(dir, name); !st.ok()) {
+    if (auto st = doc->openWorkspace(dir, name); !st.ok()) {
         QString why = QString::fromStdString(st.error().message);
         if (!why.endsWith(QLatin1Char('.'))) why += QLatin1Char('.');
         stored.notOpened = tr("The new song is saved in %1, but not opened. %2 You find it in the recent songs (File > Start screen...).")

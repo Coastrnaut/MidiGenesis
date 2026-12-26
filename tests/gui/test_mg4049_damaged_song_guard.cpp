@@ -329,7 +329,7 @@ private slots:
     }
 
     // ac05: a song file without tables yet opens writable as a new song.
-    void emptyFileOpens() {
+    void emptyFileRefused() {
         QTemporaryDir d;
         const QString song = d.filePath("empty.mgworkspace");
         QVERIFY(QDir().mkpath(song));
@@ -338,14 +338,16 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly));
         }
         {
-            MainWindow w(opts(d, song));
+            // MG-4856 (ruling 298) replaces amendment 001's rule "an empty file becomes a new song": it is refused.
+            MainWindow::Options o = opts(d, song);
+            o.workspaceMustExist = true;  // as MainWindow::launch() sets it
+            MainWindow w(o);
             settle();
-            QVERIFY(w.document()->attached());
-            QVERIFY(!w.document()->workspaceReadOnly());
-            QVERIFY(w.document()->songDamage().problems.isEmpty());
-            QVERIFY(editStored(w, 61));
+            QVERIFY(!w.document()->attached());
+            QVERIFY(w.statusBar()->currentMessage().contains(QStringLiteral("ws.open.unfinished")));
         }
-        QVERIFY(!versions(song).empty());
+        QCOMPARE(QFileInfo(dbOf(song)).size(), qint64(0));
+        QCOMPARE(QDir(song).entryList(QDir::Files | QDir::Hidden).size(), 1);
     }
 
     // ac06: an old song file that is also damaged is refused: neither upgraded nor changed, no safety copy, and the
