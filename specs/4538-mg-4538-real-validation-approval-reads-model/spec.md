@@ -71,7 +71,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 1. **Given** `production`, **When** `--provider`, `--model` or `--variant` is given, **Then** it is a usage error (exit 2) and nothing is
    written or sent.
-2. **Given** `resume`, `resolve` or `connect`, **When** `--dry-run` or `--variant` is given, **Then** the same.
+2. **Given** `resume`, `resolve` or `connect`, **When** `--dry-run` or `--variant` is given, or `--mock` for `resume`, **Then** the same.
 3. **Given** `bench` or `aisong`, **When** `--variant` is given, **Then** the same.
 
 ---
@@ -111,8 +111,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   newest-opus. `--consent denied` MUST stop it in the same way.
 - **FR-006**: `production --resolve ID --choice abandon` MUST need no approval, build no lane and send nothing. `--choice retry` MUST need the
   paid approval.
-- **FR-007**: An option that a command does not read MUST NOT switch the approval off: `--dry-run` on `resume`, `resolve` and `connect`, and
-  `--variant` on every command except `fullsong`, are usage errors.
+- **FR-007**: An option that a command does not read MUST NOT switch the approval off: `--dry-run` on `resume`, `resolve` and `connect`,
+  `--mock` on `resume` (it has no stand-ins), and `--variant` on every command except `fullsong`, are usage errors.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
 

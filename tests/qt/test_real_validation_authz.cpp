@@ -506,10 +506,12 @@ void TestRealValidationAuthz::connectCountsAsClaude() {
 }
 
 void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
-    // --mock yes in every row: were an option accepted, only stand-ins could be asked.
+    // Were an option accepted, nothing could be asked either: resume stops without --db, the others run with stand-ins, and
+    // connect has both of its parts switched off.
     const std::vector<std::pair<const char*, QStringList>> rows = {
         {"production", {"--provider", "claude"}}, {"production", {"--provider", "local"}}, {"production", {"--model", "claude-opus-5-5"}},
         {"production", {"--variant", "offline"}}, {"resume", {"--dry-run", "yes"}},         {"resume", {"--variant", "offline"}},
+        {"resume", {"--mock", "yes"}},
         {"resolve", {"--dry-run", "yes"}},        {"resolve", {"--variant", "offline"}},    {"connect", {"--dry-run", "yes"}},
         {"connect", {"--variant", "offline"}},    {"bench", {"--variant", "offline"}},      {"aisong", {"--variant", "offline"}}};
     int i = 0;
@@ -517,7 +519,10 @@ void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
         const QString out = path(QString("unread-%1").arg(++i));
         const QByteArray name = QByteArray(cmd) + " " + option.join(' ').toUtf8();
         QVERIFY2(!mgrv::optionNamesFor(cmd).count(option[0].mid(2).toStdString()), name.constData());
-        QVERIFY2(run(cmd, QStringList{"--mock", "yes", "--out", out} + option) == 2, name.constData());
+        QStringList args{"--out", out};
+        if (QString(cmd) != "resume") args << "--mock" << "yes";
+        if (QString(cmd) == "connect") args << "--claude" << "no" << "--local" << "no";
+        QVERIFY2(run(cmd, args + option) == 2, name.constData());
         QVERIFY2(spyZero() && !QFileInfo::exists(out), name.constData());
     }
     // The commands that read them keep them.
@@ -526,7 +531,7 @@ void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
     // A misspelled provider is not a local one.
     for (const char* cmd : {"fullsong", "bench", "aisong", "resume"}) {
         const QString out = path(QString("typo-%1").arg(cmd));
-        QVERIFY2(run(cmd, {"--mock", "yes", "--provider", "Claude", "--out", out}) == 2, cmd);
+        QVERIFY2(run(cmd, QStringList{"--provider", "Claude", "--out", out} + (QString(cmd) == "resume" ? QStringList{} : QStringList{"--mock", "yes"})) == 2, cmd);
         QVERIFY2(spyZero(), cmd);
     }
 }

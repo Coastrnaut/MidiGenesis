@@ -9863,10 +9863,11 @@ const std::set<std::string>& commonOptionNames() {
     return k;
 }
 // MG-4538: the common names that a command does not read. Accepting them would be wrong: --dry-run and --variant offline
-// make the approval check skip a run that then sends for real, and production takes its models from its own options.
+// make the approval check skip a run that then sends for real, resume has no stand-ins for --mock, and production takes its
+// models from its own options.
 const std::set<std::string>& unreadCommonNames(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> k = {
-        {"resume", {"dry-run", "variant"}}, {"resolve", {"dry-run", "variant"}}, {"connect", {"dry-run", "variant"}},
+        {"resume", {"dry-run", "mock", "variant"}}, {"resolve", {"dry-run", "variant"}}, {"connect", {"dry-run", "variant"}},
         {"bench", {"variant"}},             {"aisong", {"variant"}},             {"production", {"model", "provider", "variant"}}};
     static const std::set<std::string> none;
     const auto it = k.find(cmd);

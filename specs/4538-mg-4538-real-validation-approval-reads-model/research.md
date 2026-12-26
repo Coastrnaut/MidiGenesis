@@ -14,7 +14,8 @@ Read at c4f3744e99; shown with stand-ins only. No real run was started.
 ## Other commands read for the same mix-up
 
 - `connect`: the same fault (fixed here, FR-005).
-- `resume`: no approval with `--dry-run yes` or `--variant offline`, and it then sends (fixed here, FR-007).
+- `resume`: no approval with `--dry-run yes`, `--variant offline` or `--mock yes`; it reads none of them and then sends (fixed here,
+  FR-007).
 - `bench`, `aisong`: no approval with `--variant offline`, which they ignore (fixed here, FR-007).
 - `fullsong`, `bench`, `aisong`, `resume`: provider, model and default model of the check and of the run are the same expressions.
 - A misspelled provider counted as local in the check; no paid request could follow, but the key was loaded (fixed here, FR-008).

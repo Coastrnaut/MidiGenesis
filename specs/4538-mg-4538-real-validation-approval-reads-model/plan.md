@@ -31,7 +31,7 @@ and with which model. Options that a command does not read leave that command's 
 |---|---|---|---|
 | `production` | always | `--claude-model`, else its default | `--provider`, `--model`, `--variant` |
 | `connect` | unless `--claude no` | `--pin-model`, else `newest-opus` | `--dry-run`, `--variant` |
-| `resume` | `--provider claude` | `--model`, else the provider's default | `--dry-run`, `--variant` |
+| `resume` | `--provider claude` | `--model`, else the provider's default | `--dry-run`, `--mock`, `--variant` |
 | `resolve` | never; it only records a decision | as `resume` | `--dry-run`, `--variant` |
 | `bench`, `aisong` | `--provider claude` | `--model`, else the provider's default | `--variant` |
 | `fullsong` | `--provider claude`, or the CLI backend | `--model`, else the provider's default | none |
