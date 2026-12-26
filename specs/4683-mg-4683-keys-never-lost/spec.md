@@ -30,7 +30,7 @@ key, and put the record back when that step fails. It also owns the notices abou
 2 are this feature's own work. Story 3 is shared: that order and those notices (scenarios 1 to 5) come from MG-4756. This feature adds
 that a stored key is compared with its entry before it is deleted, that the person is asked first when an entry has nothing to compare
 with, that labels differing only in upper and lower case are one stored key, and that a store which can't answer is not taken for an
-empty one (scenarios 6 to 13).
+empty one (scenarios 6 to 14).
 
 ## Clarifications
 
@@ -143,6 +143,8 @@ A person removes a key and one of the two steps fails.
 12. **Given** a ring without keys, **When** the keys are listed by command, **Then** the answer says that keys of a lost or another record are
     not listed.
 13. **Given** the store reports a fault for a deletion, **When** it then says that nothing is stored, **Then** the removal is complete.
+14. **Given** entries `k1` and `K1` from before the check value, which share one stored key, **When** another program removes `K1` while the
+    removal of `k1` is starting, **Then** nothing is removed and the person is asked first, as in scenario 8.
 
 ### Edge Cases
 
@@ -181,7 +183,9 @@ A person removes a key and one of the two steps fails.
   Before the key is deleted it MUST be compared with the entry's check value. A key that differs or can't be read MUST be kept, and the
   message says so. The key is also kept while another live entry has the same label in other upper and lower case. An entry without
   a check value MUST be removed only after the person agreed to a text that says the key is deleted for every ring on this computer; the
-  command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Every answer of a
+  command refuses with `keyring.confirm_delete` until `--confirm-delete` is given. Whether the person must be asked MUST be decided on the
+  record as it is read under the lock, just before the removal. When another program changed it so that the key would now be deleted,
+  nothing is removed and the person is asked. Every answer of a
   removal says whether the key was deleted, and that this holds for every ring on the computer.
 - **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
   value included. When the store can't say, they MUST say that, with the labels. `keys list` MUST also name a live entry under which
@@ -242,7 +246,7 @@ The other wording of a failed removal and of leftovers is MG-4756's.
 
 ## What this feature proves, and what MG-4756 proves
 
-- **MG-4683 (here)**: user stories 1 and 2; of story 3 scenarios 6 to 13; FR-001 to FR-007; of FR-009 the check value, the question and
+- **MG-4683 (here)**: user stories 1 and 2; of story 3 scenarios 6 to 14; FR-001 to FR-007; of FR-009 the check value, the question and
   `--confirm-delete`, upper and lower case, what every answer says about the stored key, and that a deletion the store did not confirm is
   asked about; of FR-010 a damaged value, a store that can't say, another key under a live entry and the empty ring; FR-011. Tests: `backlog.mg_4683.store`, `.remove`, `.race`, `.commands`, the MG-4683 cases at
   the end of `anotherProgramChangesTheRing` in `gui.r6_keys_panel`, and `onlyNotFoundMeansNothingIsStored` in

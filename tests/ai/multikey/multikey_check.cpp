@@ -331,7 +331,7 @@ int caps(const fs::path& dir) {
             bool has(const std::string& l) const override { return labels.count(l) > 0; }
         } vault;
         Rig rig(dir, "remove", ring({{"a", 5'000'000}, {"b", 1'000'000}}));
-        CHECK(rig.session->removeKey("a", vault).ok());
+        CHECK(rig.session->removeKey("a", vault, nullptr, true).ok());
         CHECK(!vault.has("a"));
         auto l2 = rig.session->snapshot();
         CHECK(l2.find("a")->removed && l2.find("a")->spentMicros == 5'000'000);

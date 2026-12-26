@@ -171,9 +171,8 @@ R cmdKeysRemove(Invocation& inv) {
     if (!ring.ok()) return ring.error();
     const ai::RingKey* k = ring->ledger.find(label);
     if (!k || k->removed) return R::fail("keyring.unknown_label", "no key with this label is in the ring");
-    const std::string question = ai::removalQuestion(ring->ledger, label);  // MG-4683: said before anything is deleted
     if (inv.dryRun) {
-        if (!question.empty()) inv.warnings.push_back(question);
+        if (const std::string question = ai::removalQuestion(ring->ledger, label); !question.empty()) inv.warnings.push_back(question);
         inv.warnings.push_back("dry run: nothing was removed");
         Json j = Json::object();
         j["label"] = label;
@@ -181,14 +180,15 @@ R cmdKeysRemove(Invocation& inv) {
         j["active"] = ring->ledger.active;
         return j;
     }
-    if (!question.empty() && !inv.params["confirm_delete"].asBool(false))
-        return R::fail("keyring.confirm_delete", question + "; nothing was changed. To do it, add --confirm-delete");
     ai::KeyRingUpdateOptions options;
     options.save.failAt = ring->access.failRemovalSave;
     ai::KeyRingSession session(ring->ledger, ai::keyRingStore(ring->ledgerPath, options));
     session.setCredentialCheck(hasOf(ring.value()));
     std::string told;  // MG-4683: whether the stored key was deleted or kept
-    if (auto s = session.removeKey(label, *ring->access.vault, &told); !s.ok()) return s.error();
+    const auto s = session.removeKey(label, *ring->access.vault, &told, inv.params["confirm_delete"].asBool(false));
+    if (!s.ok() && s.error().code == "keyring.confirm_delete")  // MG-4683: said before anything is deleted
+        return R::fail(s.error().code, s.error().message + "; nothing was changed. To do it, add --confirm-delete");
+    if (!s.ok()) return s.error();
     if (!told.empty()) inv.warnings.push_back(told);
     for (const auto& n : session.notices()) inv.warnings.push_back(n.text);
     Json j = Json::object();

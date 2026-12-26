@@ -183,7 +183,7 @@ void updateCases(const fs::path& dir) {
             o.save.failAt = save;
             o.putBack.failAt = putBack;
             ai::KeyRingSession s(read(file), ai::KeyRingStore{[&, o](const ai::KeyRingChange& c) { return ai::updateKeyRingLedger(file, c, o); }});
-            return s.removeKey("k1", vault);
+            return s.removeKey("k1", vault, nullptr, true);
         };
         using Step = mg::platform::SaveStep;
         auto unsaved = removeWith(Step::Replace, Step::None);
@@ -245,7 +245,7 @@ void sessionCases(const fs::path& dir) {
         CHECK(read(file).find("k1")->capMicros == kUsd + 5);
         mgtest::MemoryVault vault;
         ai::KeyRingSession person(read(file), ai::keyRingStore(file));
-        CHECK(person.removeKey("k2", vault).ok());
+        CHECK(person.removeKey("k2", vault, nullptr, true).ok());
         CHECK(ai::addKeyToRing(file, vault, "k4", kSecret).ok());
         const auto next = s.preflight(kUsd);
         CHECK(next.ok() && next.value() == "k3" && s.activeLabel() == "k3");
@@ -261,7 +261,7 @@ void sessionCases(const fs::path& dir) {
         ai::KeyRingSession s(read(file), ai::keyRingStore(file));
         const std::vector<std::function<mg::Status()>> mine = {
             [&] { return s.add("k3"); }, [&] { return s.setKeyCap("k2", 90 * kUsd); }, [&] { return s.recordTerms("k2", "v2", "page"); },
-            [&] { return s.clearKeyExhausted("k2"); }, [&] { return s.removeKey("k2", vault); }};
+            [&] { return s.clearKeyExhausted("k2"); }, [&] { return s.removeKey("k2", vault, nullptr, true); }};
         std::int64_t cap = 80 * kUsd;
         for (const auto& f : mine) {
             cap -= kUsd;
@@ -382,7 +382,7 @@ MG_TEST_MAIN_ARGS(key_ring_update_check, int argc, char** argv) {
         EndingVault vault;
         if (mode == "child-dies-adding") return ai::addKeyToRing(argv[2], vault, "k2", kSecret).ok() ? 0 : 1;
         ai::KeyRingSession s(read(argv[2]), ai::keyRingStore(argv[2]));
-        return s.removeKey("k1", vault).ok() ? 0 : 1;
+        return s.removeKey("k1", vault, nullptr, true).ok() ? 0 : 1;
     }
     const fs::path dir = mg::pathFromUtf8(argv[2]);
     std::error_code ec;

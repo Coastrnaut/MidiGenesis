@@ -977,7 +977,7 @@ Status KeyRingSession::recordTerms(const std::string& label, const std::string& 
     return changeLocked(c);
 }
 
-Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std::string* told) {
+Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std::string* told, bool deleteAgreed) {
     std::lock_guard<std::mutex> g(m_);
     std::optional<RolloverRecord> rec;
     std::string mark, sharedWith, whatHappened;
@@ -985,6 +985,8 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std:
     c.apply = [&](KeyRingLedger& l) -> Status {
         RingKey* k = l.find(label);
         if (!k || k->removed) return bad("keyring.unknown_label", "no key with this label is in the ring");
+        // Asked of the ledger as it is now: another program may have changed it since the caller looked.
+        if (const std::string question = removalQuestion(l, label); !question.empty() && !deleteAgreed) return bad("keyring.confirm_delete", question);
         k->removed = true;
         mark = k->mark;
         const RingKey* other = liveWithSameName(l, label);

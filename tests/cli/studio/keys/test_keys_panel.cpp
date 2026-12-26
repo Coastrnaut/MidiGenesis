@@ -20,6 +20,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <thread>
 
 #include "../../../support/key_ring_writer.h"
 #include "keys_panel.h"
@@ -274,6 +275,37 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     t->selectRow(rowOf(t, "k3"));
     panel.removeSelected();
     QVERIFY(!vault->has("k3") && now().find("k3")->removed);
+    // Nobody has to be asked while "K8A" shares the key of "k8a". Another program removes "K8A" while the panel waits for the lock:
+    // the panel asks then, with the ring unlocked, and No changes nothing.
+    label->setText("k8a");
+    panel.addFromClipboard();
+    {
+        auto l = now();
+        QVERIFY(l.find("k8a"));
+        l.find("k8a")->mark.clear();
+        ai::RingKey twin;
+        twin.label = "K8A";
+        l.keys.push_back(twin);
+        QVERIFY(ai::saveKeyRingLedger(record, l).ok());
+    }
+    QVERIFY(ai::removalQuestion(now(), "k8a").empty());
+    question.clear();
+    bool unlocked = false;
+    panel.setConfirm([&](const QString& q) {
+        question = q;
+        std::thread([&] { unlocked = ai::updateKeyRingLedger(record, capTo("k1", 21'000'000)).ok(); }).join();
+        return false;
+    });
+    panel.refresh();
+    t->selectRow(rowOf(t, "k8a"));
+    ai::KeyRingChange twinGone;
+    twinGone.apply = [](ai::KeyRingLedger& l) {
+        l.find("K8A")->removed = true;
+        return mg::okStatus();
+    };
+    QVERIFY(mgtest::whileAnotherProgramChanges(record, twinGone, [&] { panel.removeSelected(); }));
+    QVERIFY2(question.contains("for every ring on this computer") && unlocked, qPrintable(question));
+    QVERIFY(vault->has("k8a") && !now().find("k8a")->removed && panel.statusText() == "Nothing was removed.");
     // The disk does not confirm the record: the panel still says that the key is deleted, and does not say "not removed".
     label->setText("k8");
     panel.addFromClipboard();

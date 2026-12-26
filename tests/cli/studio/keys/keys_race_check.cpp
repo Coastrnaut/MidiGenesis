@@ -309,6 +309,25 @@ void lostRecord(const fs::path& dir) {
         check(done.exit == 0 && !b.vault->has("k1") && b.now().find("k1")->removed, "confirmed: " + done.text);
         check(b.run({"remove", "k2"}).exit == 0, "an entry with a check value needs no flag");
     }
+    // The question depends on the record under the lock: "K1" shares the key when the command starts, and is removed while it waits.
+    {
+        Bench b(dir / "question-under-lock");
+        ai::KeyRingLedger l = b.now();
+        l.find("k1")->mark.clear();
+        ai::RingKey twin;
+        twin.label = "K1";
+        l.keys.push_back(twin);
+        check(ai::saveKeyRingLedger(b.record, l).ok() && ai::removalQuestion(b.now(), "k1").empty(), "k1 and K1 share a key");
+        ai::KeyRingChange other;
+        other.apply = [](ai::KeyRingLedger& ring) {
+            ring.find("K1")->removed = true;
+            return mg::okStatus();
+        };
+        Bench::Run r;
+        check(mgtest::whileAnotherProgramChanges(b.record, other, [&] { r = b.run({"remove", "k1"}); }), "K1 is removed by another program");
+        check(r.exit == 7 && r.env["error"]["code"].asString() == "keyring.confirm_delete" && has(r.text, "add --confirm-delete"), "asked now: " + r.text);
+        check(b.vault->text("k1") == key('1') && !b.now().find("k1")->removed && b.now().find("K1")->removed, "and nothing was removed");
+    }
     // The disk does not confirm the record: the command still says whether the key was deleted or kept.
     for (const bool own : {true, false}) {
         Bench b(dir / (own ? "unconfirmed-own" : "unconfirmed-other"));

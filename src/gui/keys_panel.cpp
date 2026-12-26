@@ -194,16 +194,20 @@ void KeysPanel::removeSelected() {
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    if (const std::string question = mg::ai::removalQuestion(l.value(), label.toStdString()); !question.empty()) {
-        QString text = QString::fromStdString(question);
-        text[0] = text[0].toUpper();
-        if (!confirm_(text + tr(".\n\nRemove %1?").arg(label))) return setStatus(tr("Nothing was removed."));
-    }
     mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString(), removalSave_));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
     std::string told;  // MG-4683: whether the stored key was deleted or kept
-    const auto removed = session.removeKey(label.toStdString(), *vault_, &told);
+    auto removed = session.removeKey(label.toStdString(), *vault_, &told);
+    if (!removed.ok() && removed.error().code == "keyring.confirm_delete") {  // nothing is changed or locked while the person decides
+        QString text = QString::fromStdString(removed.error().message);
+        text[0] = text[0].toUpper();
+        if (!confirm_(text + tr(".\n\nRemove %1?").arg(label))) {
+            refresh();
+            return setStatus(tr("Nothing was removed."));
+        }
+        removed = session.removeKey(label.toStdString(), *vault_, &told, true);
+    }
     refresh();
     if (!removed.ok()) return setStatus(notDone(tr("The key was not removed: %1"), removed.error()));
     QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);
