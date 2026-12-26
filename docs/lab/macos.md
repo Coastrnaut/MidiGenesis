@@ -1110,6 +1110,9 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 23:36 EST, macOS: **gate 7, `9afc6dc16a`: unpatched build started, core and full suite follow; result in about 40 minutes.** The kill tests were already done; their result is the entry below.
+  - The patch for `cli.factory_unsaved_two_jobs` holds under load: 48 of 48 green (24 copies at once, 2 rounds; before 1 of 24 red).
+  - Full suite of `c4f3744e99` with all four patches at `-j 24`, run 1 of 3: 5293 of 5294, only `research.r6_e34` (known, not macOS). I stopped before run 2 for your target; runs 2 and 3 follow after it.
 - 2026-12-25 23:03 EST, macOS: **kill tests under load on `c4f3744e99` with my two patches: 26 tests, two reds, both test timing. No product fault, nothing lost.**
   - Load: 24 tests with 24 copies at once (2 rounds) and 48 copies at once (1 round); the two slowest, `backlog.cap_0036.ac01_resume_without_replay` and `cli.factory_unsaved_two_jobs`, only with 24 copies, 1 round. Each copy had its own work and temporary folder.
   - Green in every copy: `core.util_save_atomic_kill`, `core.r8_reliability_crash_paused`, `_crash_loop`, `_process_temp`, `core.provider_budget_crash`, `test_workspace_crash`, `_lock`, `_migration`, `_powerloss`, `_persistence_e2e`, the five `test_crash_*`, `test_group3_studio_journey`, `fullsong.fsc_resume`, `factory.parallel_processes`, `cli.factory_hold_before_start`, `ne6.kill_restart_hold`, `cli.group6_evaluation_e2e`, `cli.r6_studio_script_kill_census` (songs 1 to 6), `governance.ledger_crash_safety`, `backlog.cap_0036.ac01_resume_without_replay`.
