@@ -44,7 +44,8 @@ the same helper.
    (and the routing file when it would be written) against the input and the routing file; exit 2. Existing port files are listed
    on standard error after the write, only when more than one port is used. The routing file and the MIDI files are one set.
 3. `src/gui/mainwindow.cpp` `exportPlannedMidiTo`: names other than the chosen one that exist go into one Yes/No question, default
-   No. Then the set is written together.
+   No. Then the set is written together. After a failure the status bar shows the sentence of the set writer, because the general
+   sentences for these codes say that nothing was changed.
 
 ## New wording for the owner
 
@@ -57,6 +58,8 @@ the same helper.
 | both, when putting back fails | `...; new: A; as before: B; the earlier content of A is kept in C` |
 | studio question, title | `Replace files` |
 | studio question | `These files already exist in FOLDER and would be replaced:` + one name per line + `Replace them?` |
+| studio, after a failed export | `The export did not finish: ` + the sentence above |
+| studio, all files in place but not confirmed by the disk | `The files are written, but: ` + the reason |
 
 The studio's "Export cancelled; nothing was written." is existing wording.
 

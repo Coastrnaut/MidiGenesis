@@ -15,7 +15,7 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the helper that prints the refusal and returns exit 2 in `src/cli/mgl_cli.cpp` and in `src/cli/main.cpp`
+- [ ] T002 Add the helper that prints the refusal and returns exit 2 in `src/cli/mgl_cli.cpp`, and count the name of a backup in `outputClash` of `src/core/output_files.cpp` (FR-008)
 
 ## Phase 3: User Story 1 - compile, decompile and import keep their inputs (P1, MVP)
 
@@ -23,6 +23,8 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 
 - [ ] T003 [US1] Real-binary test `tests/cli/output_never_input.cmake`: every output option against every input of the three commands, two outputs that are one file, bytes and backup unchanged, exit 2; an unrelated older `--out` is replaced with exit 0
 - [ ] T004 [US1] Refuse in `cmdCompile`, `cmdDecompile` and `cmdImport` of `src/cli/mgl_cli.cpp` before anything is read or written
+
+- [ ] T013 [US1] Allow `--project` naming `--base` in `cmdCompile` of `src/cli/mgl_cli.cpp` and print the note that names the backup (FR-001, FR-009); run it in `tests/cli/output_never_input.cmake`
 
 ## Phase 4: User Story 2 - another spelling is caught (P1)
 
@@ -34,9 +36,9 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 
 **Goal**: FR-006. **Independent test**: `ctest -R cli.output_never_input`
 
-- [ ] T006 [US3] In `tests/cli/output_never_input.cmake`, one refused run for each command closed here
-- [ ] T007 [US3] Refuse in `cmdGenerate`, `cmdPreview`, `cmdPipeline`, `cmdOccurrences` and `cmdChartMidiExport` of `src/cli/main.cpp`
-- [ ] T008 [P] [US3] Refuse in `src/cli/envelope_cli.cpp` (pool) and `src/cli/recipes_cli.cpp` (compose)
+- [ ] T006 [US3] Table `tests/cli/output_never_input.tsv` (case of R278, exit code, message, command line), run line by line by `tests/cli/output_never_input.cmake`
+- [ ] T007 [US3] One list of commands with their outputs and inputs in `src/cli/main.cpp` (`commandClash`), asked once before the command runs; remove the one-line checks it replaces
+- [ ] T008 [P] [US3] Refuse in `src/cli/envelope_cli.cpp` (pool, write), `src/cli/factory_post_cli.cpp` (parity) and `src/cli/recipes_cli.cpp` (compose)
 - [ ] T009 [P] [US3] Use `isSameFile` in `src/cli/suggest.cpp` (`--batch`, `--score-batch`, `--midi-dir`) and in `cmdRegisters` of `src/cli/mgl_cli.cpp`
 - [ ] T010 [US3] Compare contracts/command-table.md with research's table of runs and explain every difference in `specs/4755-mg-4755-output-never-replaces-input/contracts/command-table.md`
 

@@ -26,7 +26,7 @@
 
 **Constraints**: bytes and receipt of a successful run unchanged; no working file left
 
-**Scale/Scope**: two commands, one shared function
+**Scale/Scope**: five commands, one shared writer
 
 ## Constitution Check
 
@@ -40,7 +40,9 @@
    naming the project or patch file, and `--out-project` naming the plan or patch file.
 2. `src/cli/mgl_cli.cpp` `writePair(a, plan text, song)`: one call of `writeFilesTogether` with the plan (no backup) and the project
    (with backup). Exit 3 with the shared message on failure.
-3. `cmdPatch` and `cmdFill` call both in place of their two writes.
+3. `cmdPatch` and `cmdFill` call both in place of their two writes; a project replaced in place is named with its backup.
+4. `cmdCompile` and `cmdImport` of `src/cli/mgl_cli.cpp` and `cmdGenerate` of `src/cli/main.cpp` build all their files first and hand
+   them to `writeFilesTogether` in one call. `projectText` gets a form that takes the plan stored in the project.
 
 ## New wording for the owner
 
@@ -48,14 +50,16 @@
 |---|---|
 | exit 2 | `error: --out-plan and --out-project name the same file: X; nothing was written` |
 | exit 2 | `error: --out-plan names the project: X; nothing was written` (also `the plan`, `the patch file`) |
+| in place, standard error | `note: --out-project replaced the project song.mgproj; its earlier content is in song.mgproj.bak` |
 | exit 3 | `error: cannot write 'song.mgproj': REASON; no file was changed` |
 | exit 3 | `error: cannot write 'song.mgproj': REASON; new: song.mgl; as before: song.mgproj; the earlier content of song.mgl is kept in PATH` |
 
 ## Project Structure
 
 ```text
-src/cli/mgl_cli.cpp
+src/cli/mgl_cli.cpp  src/cli/main.cpp  src/core/project.cpp
 tests/cli/mgl_pair_together.cmake     # new, real binary
+tests/cli/output_never_input.tsv      # rows c212 to c220: compile, generate, import
 tests/core/util/output_files_check.cpp  # injected second failure and failed putting back
 docs/mgl/README.md
 ```

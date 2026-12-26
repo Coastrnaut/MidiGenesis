@@ -5,7 +5,8 @@
 - an output is an input: `<output> names <input>: <path>; nothing was written`
 - two outputs are one file: `<output 1> and <output 2> name the same file: <path>; nothing was written`
 
-Files with an empty path are skipped. It writes nothing.
+Files with an empty path are skipped. An output marked as keeping a backup, when it exists, also counts with the name of its backup:
+`the backup of <output>`. It writes nothing.
 
 `existingFiles(paths)` returns the paths that exist, in the given order.
 

@@ -30,14 +30,23 @@ description: "Task list for MG-4759: plan and project are replaced together or n
 - [ ] T005 [US2] Extend `tests/cli/mgl_pair_together.cmake`: every refused pairing exits 2 with nothing written; editing in place exits 0
 - [ ] T006 [US2] Refuse the pairings in `src/cli/mgl_cli.cpp` before anything is read
 
-## Phase 5: Polish
+- [ ] T009 [US2] Print the note that names the backup in `writePair` of `src/cli/mgl_cli.cpp` (FR-008); check it in `tests/cli/mgl_pair_together.cmake`
+
+## Phase 5: User Story 3 - compile, import and generate leave no half-written set (P2)
+
+**Goal**: FR-007. **Independent test**: `ctest -R cli.output_never_input`
+
+- [ ] T010 [US3] Rows c212 to c220 of R278 in `tests/cli/output_never_input.tsv`: exit 3, `no file was changed`, every file as before
+- [ ] T011 [US3] Write all files in one call in `cmdCompile` and `cmdImport` of `src/cli/mgl_cli.cpp` and `cmdGenerate` of `src/cli/main.cpp`; add `projectText` with a stored plan to `src/core/project.cpp`
+
+## Phase 6: Polish
 
 - [ ] T007 [P] Say in `docs/mgl/README.md` that both files are replaced together or not at all
-- [ ] T008 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4759-*.patch`: today's order (US1 red), no name check (US2 red); then the MGL area tests
+- [ ] T008 Run the plants `C:/GIT/MidiGenesis-tmp/w-4754/P4759-*.patch`: today's order (US1 red), no name check (US2 red), compile and generate one file after the other (US3 red); then the MGL area tests
 
 ## Dependencies
 
-T001 → T002, T004, T006. T005 extends T003's script.
+T001 → T002, T004, T006, T011. T005 extends T003's script.
 
 ## Parallel example
 
@@ -45,4 +54,4 @@ T007 can be written beside any other task.
 
 ## Implementation strategy
 
-US1 is the MVP; US2 adds the name check.
+US1 is the MVP; US2 adds the name check, US3 the other commands.

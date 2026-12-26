@@ -40,6 +40,8 @@ description: "Task list for MG-4754: port files never replace a file silently"
 - [ ] T009 [US3] Extend `tests/cli/export_ports_keep.cmake`: the second port name is a folder; the first keeps its bytes, the routing file is absent, the message says that no file was changed
 - [ ] T010 [US3] Write the files of `src/cli/main.cpp` `cmdExportPlanned` and `src/gui/mainwindow.cpp` `exportPlannedMidiTo` through `writeFilesTogether`
 
+- [ ] T013 [US3] In `src/gui/mainwindow.cpp` `exportPlannedMidiTo`, show the message of the set writer after a failure, and "The files are written" when only the disk's confirmation failed (FR-007); check the status bar in `tests/gui/test_planned_midi_export.cpp`
+
 ## Phase 6: Polish
 
 - [ ] T011 [P] Update the existing-files paragraph and the `--ports` line in `docs/cli/README.md`

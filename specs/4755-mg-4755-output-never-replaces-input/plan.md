@@ -5,7 +5,8 @@
 ## Summary
 
 `outputClash` of MG-4754 (`include/midigenesis/core/output_files.h`) compares every output of a command with every file it reads and
-with its other outputs. The commands with a gap call it before their first write. The table of all commands is
+with its other outputs, the backup names included. `midigenesis` asks it once, from one list, before a command runs; the command
+groups with their own option reader ask it themselves. The table of all commands is
 [contracts/command-table.md](contracts/command-table.md).
 
 ## Technical Context
@@ -26,7 +27,7 @@ with its other outputs. The commands with a gap call it before their first write
 
 **Constraints**: a refused command writes nothing; output bytes and messages of a successful command unchanged
 
-**Scale/Scope**: three core commands, nine more commands with a one-line gap, one test script
+**Scale/Scope**: every command of `midigenesis` that replaces an existing file; one test script driven by a table
 
 ## Constitution Check
 
@@ -37,10 +38,13 @@ with its other outputs. The commands with a gap call it before their first write
 ## Design
 
 1. `src/cli/mgl_cli.cpp`: a small `refuseClash(outputs, inputs)` prints `error: ` and the text and returns exit 2. `cmdCompile`,
-   `cmdDecompile` and `cmdImport` call it right after their usage checks, before they read anything. `cmdRegisters` uses `isSameFile`
+   `cmdDecompile` and `cmdImport` call it right after their usage checks, before they read anything. `cmdCompile` leaves the pair
+   `--project` and `--base` out, and says after the write which backup holds the earlier base. `cmdRegisters` uses `isSameFile`
    and keeps its message and exit 5.
-2. `src/cli/main.cpp`: the same in `cmdGenerate`, `cmdPreview`, `cmdPipeline`, `cmdOccurrences` (join) and `cmdChartMidiExport`.
-3. `src/cli/envelope_cli.cpp` (pool), `src/cli/recipes_cli.cpp` (compose): the same with their own way of printing a refusal.
+2. `src/cli/main.cpp` `commandClash`: a list of commands with their output and input options, asked once before the command runs. The
+   separate checks it makes unreachable are removed where they were one line of their own.
+3. `src/cli/envelope_cli.cpp` (pool, write), `src/cli/recipes_cli.cpp` (compose), `src/cli/factory_post_cli.cpp` (parity): the same
+   comparison with their own way of printing a refusal.
 4. `src/cli/suggest.cpp`: `--batch` and `--score-batch` use `isSameFile`; `--score-batch --midi-dir` compares each candidate file it
    writes with the inputs.
 
@@ -50,13 +54,18 @@ with its other outputs. The commands with a gap call it before their first write
 |---|---|
 | all commands closed here | `error: --out names the plan: song.mgl; nothing was written` (option, what the input is, path) |
 | two outputs that are one file | `error: --out and --project name the same file: x.mid; nothing was written` |
+| `mgl compile --base X --project X`, standard error | `note: --project replaced the --base file X; its earlier content is in X.bak` |
+| a backup that is an input | `error: the backup of --project names the --base file: X.bak; nothing was written` |
+| a file of fixed name | `the report of --dir`, `the envelope.json of --dir` in place of the option |
 | `suggest --score-batch` | `a candidate MIDI in --midi-dir would overwrite an input` |
 
 ## Project Structure
 
 ```text
 src/cli/mgl_cli.cpp  src/cli/main.cpp  src/cli/envelope_cli.cpp  src/cli/recipes_cli.cpp  src/cli/suggest.cpp
+src/cli/factory_post_cli.cpp
 tests/cli/output_never_input.cmake       # new, real binary
+tests/cli/output_never_input.tsv         # its table: case of R278, exit code, message, command line
 docs/mgl/README.md  docs/cli/README.md   # existing-files paragraphs
 ```
 
