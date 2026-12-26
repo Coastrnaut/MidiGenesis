@@ -1,0 +1,44 @@
+# No-blocking and fairness Checklist: The caller that has waited longest gets the next build token (MG-4906)
+
+**Purpose**: Are the requirements about blocking, kept places, older copies and proof written well enough to judge the code by?
+**Created**: 2026-12-25
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: Reviewer-owned. `[x]` means that a reviewer finds the requirement well written; it doesn't mean that the code is done.
+
+## Never holding work up
+
+- [ ] CHK001 Is it stated in numbers when a killed caller stops counting, and how long it can hold the line at most? [Clarity, Spec §FR-004, §SC-002]
+- [ ] CHK002 Is the behavior defined for each way the line can be unusable: no place to write, an entry that can't be renamed, an entry with an unknown name? [Coverage, Spec §FR-008]
+- [ ] CHK003 Is it unambiguous that the time limit holds with and without the line? [Clarity, Spec §FR-009]
+- [ ] CHK004 Is it stated who removes an unknown entry, and what happens until then? [Completeness, Spec §Edge Cases, §Clarifications]
+- [ ] CHK005 Is the cost of the rule named: a free token that stays unused for some seconds? [Completeness, Spec §Edge Cases]
+- [ ] CHK006 Does the spec say what happens when the clock is set? [Edge Case, Spec §Edge Cases]
+
+## Order and kept places
+
+- [ ] CHK007 Is "earlier caller" defined by one moment, the first time it asked? [Clarity, Spec §Key Entities]
+- [ ] CHK008 Is it clear among which callers the order holds, and that others are not ordered? [Clarity, Spec §FR-002, §Clarifications]
+- [ ] CHK009 Is the start of the 10 minutes defined, for giving up and for a kill? [Clarity, Spec §FR-005, §Clarifications]
+- [ ] CHK010 Are FR-004 and FR-005 consistent about a new call within 120 seconds of a kill, which gets no old place? [Consistency, Spec §FR-004, §FR-005]
+- [ ] CHK011 Is it said that the place belongs to the folder and not to the command, with the result for two commands at once? [Coverage, Spec §Edge Cases]
+- [ ] CHK012 Are the requirements for the reserved token consistent with the order of the shared ones? [Consistency, Spec §FR-007]
+
+## Older copies
+
+- [ ] CHK013 Is it stated what a folder with an older copy can and can't do to the others? [Completeness, Spec §FR-010, §Edge Cases]
+- [ ] CHK014 Does the spec name the condition for full fairness, and limit SC-004 to it? [Consistency, Spec §Edge Cases, §SC-004]
+
+## Proof
+
+- [ ] CHK015 Does every requirement have a test case, or is it named as not covered with the reason? [Traceability, Spec §FR-001 to §FR-011, tasks.md]
+- [ ] CHK016 Is it said plainly that FR-010 was tried once by hand and has no case? [Traceability, Spec §FR-010, tasks.md]
+- [ ] CHK017 Is it said plainly that the kept place after a kill has no case? [Traceability, Spec §FR-005, tasks.md]
+- [ ] CHK018 Can SC-001, SC-002, SC-003 and SC-005 be judged from a test, and is SC-004 marked as measured later? [Measurability, Spec §Success Criteria]
+- [ ] CHK019 Are the limits of the measured numbers stated, so that nothing is claimed beyond them? [Assumption, Spec §Background, §Assumptions]
+- [ ] CHK020 Is it said which test runs are still missing? [Completeness, quickstart.md]
+
+## Notes
+
+- `/speckit-implement` reads these boxes and doesn't change them.
+- An outside judge ticks them (lead, 2026-12-25).
