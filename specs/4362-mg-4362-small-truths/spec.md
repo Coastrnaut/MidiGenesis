@@ -40,8 +40,8 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 - Q: For the allowance (US1) and the batch export (US4), build a user or record that there is none? → A: Record that there is none: the lead adds the note to the MG-2980 and MG-105 rows ("built, no caller in this version"), and a one-line comment at the top of `role_output_budget.h` and `library.h` says the same. Wiring them is a new capability that needs its own MG id; this spec does not invent one. The two items are kept in the spec so that the note is checked at the gate.
 - Q: How can the replay name a setting when the record keeps only a hash? → A (replaced on 2026-12-25): The request hash already covers `max_tokens`, `reasoning`, `grammar_sha256` and `cache_prefix` (`audit.cpp:125-129`). New records also keep those four values in plain form (none is secret; the grammar only as its hash); the message compares them first and names each that differs. For records without them, the message lists all possible causes: "prompt, text, model, offered tools, output limit, reasoning setting, grammar or cache mark". The audit's own record format gains optional fields; the request bytes and their hash do not change.
-- Q: What does "on the disk" mean for the 'send' line (US5)? → A: The operating system's flush of the file (FlushFileBuffers on Windows, fsync on Linux and macOS) has returned success before the provider call starts. A failed flush gives `factory.record_not_durable` and nothing is sent. This touches spending, so the order "line durable, then send" is the one checked; nothing about caps, keys or resend changes. Flagged to the lead as SPENDING ("check first" in the row): the check was a reading of `factory_record.cpp:515-519`; the caller order is checked in the first task.
-- Q: What does the critique record say when no role spoke (US2)? → A: `role` keeps the asked role (it was asked for), a new `spoke` field is `false`, and the text line says "the role R did not speak: <fallback reason or dry run>". `spoke` is `true` only when `provenance.calls >= 1`.
+- Q: What does "on the disk" mean for the 'send' line (US5)? → A (no longer applies: US5 was struck on 2026-12-25): The operating system's flush of the file (FlushFileBuffers on Windows, fsync on Linux and macOS) has returned success before the provider call starts. A failed flush gives `factory.record_not_durable` and nothing is sent. This touches spending, so the order "line durable, then send" is the one checked; nothing about caps, keys or resend changes. Flagged to the lead as SPENDING ("check first" in the row): the check was a reading of `factory_record.cpp:515-519`; the caller order is checked in the first task.
+- Q: What does the critique record say when no role spoke (US2)? → A: `role` keeps the asked role (it was asked for), a new `spoke` field is `false`, and the text line says "the role R did not speak: <fallback reason or dry run>". `spoke` is `true` only when `provenance.calls >= 1`. (Replaced on 2026-12-25: `spoke` means that an answer came back.)
 - Q: What is "a window test without a question" for MG-4077 (US8)? → A: A GUI test (offscreen) answers the first lock question with yes after changing the song, then checks that the status line holds the refusal text word for word and that the question function was called exactly once.
 
 ### Session 2026-12-25
@@ -118,7 +118,8 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
   itself and not from a read before it, and MUST show no part of the key.
 - **FR-004** (US4): the batch export MUST have a caller, or the MG-105 note MUST say it has none.
 - **FR-005** (US5): struck.
-- **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that differs,
+- **FR-006** (US6): the replay message MUST name each of output limit, reasoning setting, grammar and cache mark that the stored fingerprint proves to differ, MUST give the
+  others only as possible causes,
   and MUST NOT hide a difference in prompt, text, model or tools behind them.
 - **FR-007** (US7): unreadable locks MUST NOT be answered with "unlock it".
 - **FR-008** (US8): a window test MUST show the MG-4077 refusal without a second question.
@@ -134,8 +135,8 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 | FR-004 | ledger note check by the lead, or the route's test | none |
 | FR-005 | struck; `core.factory_drills` shows the reason | none |
 | FR-006 | `backlog.mg_4362.replay_names_setting` | the settings compared first hide a changed text |
-| FR-007 | `gui.unreadable_locks_no_unlock` | "unlock it" |
-| FR-008 | `gui.song_changed_refusal_shown` | a second question |
+| FR-007 | `backlog.mg_4362.unreadable_locks_no_unlock` | "unlock it" |
+| FR-008 | `backlog.mg_4362.song_changed_refusal_shown` | a second question |
 
 ## Success Criteria *(mandatory)*
 - **SC-001**: 7 of 7 places (US5 is struck) say what happened (by code or by a ledger note for US1/US4).
@@ -143,6 +144,4 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 
 ## Assumptions
 - Same place: MG-2980, MG-1459, MG-169, MG-105, MG-3659, MG-4170, MG-4043, MG-4077, MG-4036, MG-3931, MG-2213, MG-4107 (factory cells).
-- Untested here, by the lead's rule: three places open the computer's real key store by themselves, so no test of this feature may open them: the Connect Claude
-  dialog (`ConnectClaudeDialog::forStudio`), the "Claude keys..." button (`src/gui/provider_studio.cpp:219`) and the check of the local connection
-  (`src/gui/ai_connection_wiring.cpp:134`).
+- Untested here, by the lead's rule: three places open the computer's real key store by themselves, so no test of this feature may open them. The plan names them.
