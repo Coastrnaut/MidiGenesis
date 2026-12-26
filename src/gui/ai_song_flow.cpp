@@ -244,10 +244,10 @@ bool AiSongFlow::askForPlan() {
             q.words = composer::canonicalBriefText(b);
             q.base = composer::planDraftFromBrief(b);
             q.save = [this, &svc, b](PlanQuestion& asked) {
-                auto ticket = composer::saveForDispatch(svc, branch(), b);
+                auto ticket = composer::saveForDispatchAndRecord(svc, branch(), b, "plan");  // MG-4806: no entry in History, no request
                 if (!ticket.ok()) {
                     setStep(composer::AiFlowStep::Brief);
-                    setStatus(tr("The brief was not saved, so nothing was asked: %1").arg(qs(ticket.error().message)));
+                    setStatus(tr("Nothing was asked: %1").arg(qs(ticket.error().message)));
                     return false;
                 }
                 asked.briefHash = ticket.value().hash;
