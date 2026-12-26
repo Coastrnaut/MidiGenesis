@@ -62,6 +62,11 @@
 - [ ] T020 [US3] A role without calls or tokens left keeps its earlier change, in src/gui/composer_session.cpp; test offlineWorkDoesNotReplaceAnEarlierChange, row "no calls left" (FR-005)
 - [ ] T021 [US1] An earlier change with the same role and summary stays until the new one is stored, in src/gui/composer_session.cpp; test earlierChangesStayWhenStoringFails, row "the same role and words, other music" (FR-004)
 
+## Phase 8: Found by the tests of 2026-12-26
+
+- [ ] T022 [US1] A run that failed is offered for Resume, in `settleResumeRecord` in src/gui/composer_session.cpp; test changesOnlyInMemoryAreSavedFirst (FR-013)
+- [ ] T023 [US1] A run whose window is just taking in an edit waits for it instead of stopping, `settledNote` in src/gui/composer_session.cpp; tests windowBusy (MG-4749) and mg4740 change_under_way
+
 ## Dependencies
 
 T001 and T002 first; T004 before all later stories; T010 to T012 last.

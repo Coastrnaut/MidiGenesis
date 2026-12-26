@@ -140,6 +140,8 @@ The person lets the resumed run go on to the end.
   such a run first.
 - **FR-012**: Before Resume asks or changes anything, changes of the last answer that are not saved MUST be saved. If that fails, the run MUST NOT
   start, and the changes stay listed.
+- **FR-013**: A run that ended with an error, for example because the song couldn't store a change, MUST be offered for Resume like an
+  interrupted one, under the conditions that hold for every other run. What it recorded MUST NOT be asked for again.
 
 ### Key Entities
 

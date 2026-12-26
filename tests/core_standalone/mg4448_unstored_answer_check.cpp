@@ -77,7 +77,7 @@ std::string lateAfterTheOthersWereDecided() {
     auto v = c.run({answer(guitarNote(45)), answer(guitarNote(47)), answer(guitarNote(48))}, [&](int n) { if (n == 3) c.w.store.failNextCommitForTest(); });
     T_CHECK(v.ok() && v.value().candidates.size() == 2 && v.value().unstored == 1);
     T_CHECK(c.kept && c.kept->unstored.size() == 1 && c.kept->recorded && c.w.patchesWaiting() == 2);
-    for (int k = 0; k < 2; ++k) {
+    for (int k = 0; k < 2 && c.w.patchesWaiting() > 0; ++k) {  // a decision about one alternative decides the action
         const auto inbox = buildApprovalInbox(*c.w.song, *c.w.sessions);
         T_CHECK(inbox.ok());
         const InboxItem* waiting = nullptr;

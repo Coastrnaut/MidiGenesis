@@ -529,8 +529,11 @@ void TestUnstoredActionAnswer::anotherSongMeanwhile() {
     const std::string asked = head();
     QVERIFY(roomAgain());
     Composition other = w_->document()->comp();
-    QVERIFY(other.tracks.size() > 1);
-    other.tracks.pop_back();
+    Track more;
+    more.id = other.allocateId();
+    more.name = "Another part";
+    more.role = TrackRole::Bass;
+    other.tracks.push_back(more);
     const QString file = dir_->filePath("other.mgproj"), folder = dir_->filePath("other-song");
     QVERIFY(saveProject(file.toStdString(), other).ok());
     QVERIFY(w_->openProject(file).ok());
@@ -557,7 +560,7 @@ void TestUnstoredActionAnswer::anotherSongMeanwhile() {
         const auto made = loadCandidate(*song_, i.candidate);
         QVERIFY(made.ok());
         QCOMPARE(made.value().record.baseRevision.str(), asked);
-        QCOMPARE(made.value().envelope.score.tracks.size(), other.tracks.size() + 1);
+        QCOMPARE(made.value().envelope.score.tracks.size(), other.tracks.size() - 1);
     }
     QCOMPARE(found, 1);
     QCOMPARE(model_->calls.load(), 1);
