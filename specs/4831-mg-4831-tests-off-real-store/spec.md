@@ -21,6 +21,23 @@ The ten: `cli.r6_studio_keys`, `cli.r6_studio_keys_redaction`, `cli.r6_studio_ke
 `test_credentials`, `test_credentials_multikey`, `test_provider_panel`, `test_real_validation_connect` and
 `governance.r6_multikey_redaction`. `cli.r6_studio_catalog_sufficiency` starts the same key commands and is treated with them.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No one was asked; each answer is a documented default that can be changed later.
+
+- Q: Must a made-up key look different from a real one for the test store? → A: Yes, it starts with `sk-ant-test-`, as the tests' keys
+  already do. A rule on the key itself holds even when a person switches the test store on by mistake (FR-004).
+- Q: What happens when only a part of the test settings is there? → A: With a valid test name prefix the command is refused. Without
+  one the other two settings change nothing, and MG-4741's guard protects the person's keys in a test run (FR-003, FR-011).
+- Q: How is "only in the gate and in CI" recognised? → A: By a mark that the gate sets for its own test steps, and by the mark GitHub
+  sets for each job. Both are looked at when the test starts, so a build folder that a gate used before gives no later permission (FR-006).
+- Q: Does the clean-up look for entries that killed runs of the old ten tests left earlier? → A: No. It removes only names of the
+  one test, of runs that have ended; anything else may belong to someone else (FR-009).
+- Q: Does the test store give the program the clipboard? → A: No. No test may read the person's clipboard; `--key-from clipboard` is
+  refused in a test run (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The ten tests never touch the real key store (Priority: P1)
@@ -53,7 +70,7 @@ never end up in a plain file through it.
 
 1. **Given** the test store is on, **When** a key without the made-up mark is added or imported, **Then** it is refused with
    `cred.test_keys_only`, no entry is made in the key-ring record, and no file holds any part of the key.
-2. **Given** only some of the test settings are present, **When** a key command starts, **Then** it is refused with
+2. **Given** a valid test name prefix without the test-run mark or without a test record, **When** a key command starts, **Then** it is refused with
    `studio.host.no_key_store` and neither the test store nor the real store is used.
 3. **Given** none of the test settings, **When** a person uses the key commands, **Then** everything works as before.
 
@@ -104,7 +121,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-001**: None of the eleven tests may write to, read from, list or delete in the computer's real key store. They use a store in
   memory, or one in the test's own folder when they start the real program. What they check otherwise stays.
 - **FR-002**: The real program MUST use the test key store only when all three hold: the run is marked as a test run
-  (`MG_NO_LIVE_CALLS=1`), a test name prefix is given (below `MidiGenesis/test/`, ending in `/`), and a test record is named.
+  (`MG_NO_LIVE_CALLS=1`), a test name prefix is given (below `MidiGenesis/test/`, ending in `/`), and a test record is named. It never offers the
+  person's clipboard.
 - **FR-003**: With a valid test name prefix but without one of the other two, the key commands MUST be refused with
   `studio.host.no_key_store`; no store is used. The one exception is FR-007.
 - **FR-004**: The test key store MUST accept only keys that start with `sk-ant-test-`. Any other key is refused with
