@@ -16091,3 +16091,175 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5162 — Paid answers already merged survive a song move during a batch
 
 **Dependency:** none. **Spec slug:** mg-5162-merged-answers-survive-move. **Scope:** Paid answers already merged are lost when the song moves during a batch (from MG-4723). **Acceptance:** AC-1: after a planted move during a batch every merged paid answer is still in the song.
+
+#### MG-5163 — The last allowed request is sent without tools so it answers
+
+**Dependency:** none. **Spec slug:** mg-5163-last-request-no-tools. **Scope:** The last allowed request in a tool loop is sent with tools and may not answer (from MG-4950; tool.loop_limit). **Acceptance:** AC-1: the last allowed request is sent without tools and gives an answer.
+
+#### MG-5164 — MG-4877 follow-ups on window locks and recovery state
+
+**Dependency:** none. **Spec slug:** mg-5164-mg4877-followups. **Scope:** MG-4877 follow-ups: say when window locks can't be made; never overwrite a recovery state too large to read. **Acceptance:** AC-1: the program says when window locks can't be made, and a planted recovery state too large to read is never overwritten.
+
+#### MG-5165 — A button deletes Claude Code's kept answers
+
+**Dependency:** none. **Spec slug:** mg-5165-delete-cli-replies. **Scope:** No button deletes Claude Code's kept answers (plain text in provider/claude-cli/replies). **Acceptance:** AC-1: a button deletes the kept answers, in the owner's wording.
+
+#### MG-5166 — Warning for bIII, bVI and bVII in minor keys
+
+**Dependency:** none. **Spec slug:** mg-5166-minor-borrowed-chord-warning. **Scope:** Chords bIII, bVI and bVII in minor keys give wrong chords (seen in a run). **Acceptance:** AC-1: a warning names bIII, bVI or bVII in a minor key, and the chords are right.
+
+#### MG-5167 — Session permission kept until the file is written
+
+**Dependency:** none. **Spec slug:** mg-5167-session-permission-until-written. **Scope:** The session permission is dropped before the lasting file is written. **Acceptance:** AC-1: the session permission holds until the file is written.
+
+#### MG-5168 — One order per connected group
+
+**Dependency:** none. **Spec slug:** mg-5168-one-order-per-group. **Scope:** No single order per connected group (ruling 410). **Acceptance:** AC-1: each connected group has one order.
+
+#### MG-5169 — Exports outside studio.exe are guarded
+
+**Dependency:** none. **Spec slug:** mg-5169-exports-outside-studio-guarded. **Scope:** Exports outside studio.exe are not guarded (MG-2114). **Acceptance:** AC-1: each export route outside studio.exe has the same guard.
+
+#### MG-5170 — bundle verify fails on a mismatch
+
+**Dependency:** none. **Spec slug:** mg-5170-bundle-verify-mismatch-exit. **Scope:** bundle verify exits 0 on a mismatch. **Acceptance:** AC-1: a planted mismatch gives a non-zero exit.
+
+#### MG-5171 — Song copy and index write are checked
+
+**Dependency:** none. **Spec slug:** mg-5171-song-copy-index-checked. **Scope:** Song copy and index write are not checked (ruling 419). **Acceptance:** AC-1: a planted failed copy or index write is named and nothing claims success.
+
+#### MG-5172 — Note export says it replaces, with --no-replace
+
+**Dependency:** none. **Spec slug:** mg-5172-note-export-no-replace. **Scope:** Note export replaces without saying so (ruling 420). **Acceptance:** AC-1: note export says it replaces a file, and --no-replace refuses.
+
+#### MG-5173 — Fitted words appear in MusicXML
+
+**Dependency:** none. **Spec slug:** mg-5173-musicxml-fitted-words. **Scope:** Fitted words are missing in MusicXML. **Acceptance:** AC-1: fitted words are written in MusicXML.
+
+#### MG-5174 — Salvage window
+
+**Dependency:** none. **Spec slug:** mg-5174-salvage-window. **Scope:** The salvage window part of MG-1641. **Acceptance:** AC-1: as MG-1641 states for the window.
+
+#### MG-5175 — velocity_arc, cadence_coverage and s/bar with a pickup
+
+**Dependency:** none. **Spec slug:** mg-5175-metrics-with-pickup. **Scope:** velocity_arc, cadence_coverage and seconds per bar are wrong with a pickup bar (ruling 424). **Acceptance:** AC-1: each metric is right on a planted song with a pickup.
+
+#### MG-5176 — MG-1636 window
+
+**Dependency:** none. **Spec slug:** mg-5176-mg1636-window. **Scope:** The window part of MG-1636. **Acceptance:** AC-1: as MG-1636 states for the window.
+
+#### MG-5177 — MG-1563 AC-4
+
+**Dependency:** none. **Spec slug:** mg-5177-mg1563-ac4. **Scope:** AC-4 of MG-1563. **Acceptance:** AC-1: as MG-1563's AC-4 states.
+
+#### MG-5178 — MG-1564 drag of 4 to 5 px
+
+**Dependency:** none. **Spec slug:** mg-5178-mg1564-small-drag. **Scope:** A drag of 4 to 5 px in MG-1564. **Acceptance:** AC-1: a drag of 4 to 5 px behaves as MG-1564 states.
+
+#### MG-5179 — MG-1577 letters already used
+
+**Dependency:** none. **Spec slug:** mg-5179-mg1577-used-letters. **Scope:** Letters already used (MG-1577). **Acceptance:** AC-1: a letter already in use is not offered again.
+
+#### MG-5180 — USD total after a crash
+
+**Dependency:** none. **Spec slug:** mg-5180-usd-total-after-crash. **Scope:** The USD total is wrong after a crash (MG-1354). **Acceptance:** AC-1: after a planted crash the USD total counts every booked request.
+
+#### MG-5181 — MG-1355 --count 1 to 9 and the MCP bypass
+
+**Dependency:** none. **Spec slug:** mg-5181-mg1355-count-mcp. **Scope:** MG-1355: --count outside 1 to 9 and an MCP route that bypasses it. **Acceptance:** AC-1: --count outside 1 to 9 is refused on every route, MCP included.
+
+#### MG-5182 — Three other buttons ask before deleting a key or token
+
+**Dependency:** none. **Spec slug:** mg-5182-key-delete-buttons-ask. **Scope:** Three other buttons delete a key or token without asking (ruling 404). **Acceptance:** AC-1: each asks first, names the label, and Cancel is the default.
+
+#### MG-5183 — Retry asks the charge question
+
+**Dependency:** none. **Spec slug:** mg-5183-retry-charge-question. **Scope:** Retry skips the charge question (MG-1299). **Acceptance:** AC-1: Retry asks the charge question before any send.
+
+#### MG-5184 — Retry button
+
+**Dependency:** none. **Spec slug:** mg-5184-retry-button. **Scope:** A Retry button. **Acceptance:** AC-1: as research states.
+
+#### MG-5185 — Stalled-call notice
+
+**Dependency:** none. **Spec slug:** mg-5185-stalled-call-notice. **Scope:** A stalled-call notice (MG-1307). **Acceptance:** AC-1: a stalled call is named in a notice.
+
+#### MG-5186 — Effort recommendation
+
+**Dependency:** none. **Spec slug:** mg-5186-effort-recommendation. **Scope:** An effort recommendation (MG-3036). **Acceptance:** AC-1: as research states for MG-3036.
+
+#### MG-5187 — INSTRUMENT BELL
+
+**Dependency:** none. **Spec slug:** mg-5187-instrument-bell. **Scope:** INSTRUMENT BELL. **Acceptance:** AC-1: as research states.
+
+#### MG-5188 — MG-3014 labels in the window
+
+**Dependency:** none. **Spec slug:** mg-5188-mg3014-window-labels. **Scope:** MG-3014's labels in the window. **Acceptance:** AC-1: as MG-3014 states for the window.
+
+#### MG-5189 — MG-2990 window
+
+**Dependency:** none. **Spec slug:** mg-5189-mg2990-window. **Scope:** The window part of MG-2990. **Acceptance:** AC-1: as MG-2990 states for the window.
+
+#### MG-5190 — Reroll with context keeps PARAM
+
+**Dependency:** none. **Spec slug:** mg-5190-reroll-keeps-param. **Scope:** A reroll with context drops PARAM (ruling 432). **Acceptance:** AC-1: a reroll with context keeps PARAM.
+
+#### MG-5191 — Two tracks with one role
+
+**Dependency:** none. **Spec slug:** mg-5191-two-tracks-one-role. **Scope:** Two tracks with one role. **Acceptance:** AC-1: two tracks with the same role stay apart.
+
+#### MG-5192 — Choosing bars replaces the old note selection
+
+**Dependency:** none. **Spec slug:** mg-5192-bars-replace-note-selection. **Scope:** Choosing bars doesn't replace the old note selection (ruling 435). **Acceptance:** AC-1: choosing bars replaces the old note selection.
+
+#### MG-5193 — Stall counts
+
+**Dependency:** none. **Spec slug:** mg-5193-stall-counts. **Scope:** Stall counts. **Acceptance:** AC-1: stalls are counted.
+
+#### MG-5194 — Hashed deviation log
+
+**Dependency:** none. **Spec slug:** mg-5194-hashed-deviation-log. **Scope:** A hashed deviation log (MG-2677). **Acceptance:** AC-1: each deviation is logged with a hash.
+
+#### MG-5195 — Leading tones after a key change
+
+**Dependency:** none. **Spec slug:** mg-5195-leading-tones-key-change. **Scope:** Leading tones after a key change (MG-2700). **Acceptance:** AC-1: leading tones follow the new key.
+
+#### MG-5196 — First-token time
+
+**Dependency:** none. **Spec slug:** mg-5196-first-token-time. **Scope:** First-token time (MG-1332). **Acceptance:** AC-1: the first-token time is recorded.
+
+#### MG-5197 — Reused connections
+
+**Dependency:** none. **Spec slug:** mg-5197-reused-connections. **Scope:** Reused connections (MG-1332). **Acceptance:** AC-1: reused connections are recorded.
+
+#### MG-5198 — Draw double click adds one note
+
+**Dependency:** none. **Spec slug:** mg-5198-draw-double-click-one-note. **Scope:** A double click in the Draw tool adds two notes. **Acceptance:** AC-1: a double click adds one note (a red test first).
+
+#### MG-5199 — Overlap list and Page Down
+
+**Dependency:** none. **Spec slug:** mg-5199-overlap-list-page-down. **Scope:** The overlap list with Page Down. **Acceptance:** AC-1: Page Down moves through the overlap list (a red test first).
+
+#### MG-5200 — Open a song folder not in the recent list
+
+**Dependency:** none. **Spec slug:** mg-5200-open-folder-not-recent. **Scope:** A song folder not in the recent list can't be opened (MG-2575 window). **Acceptance:** AC-1: a person opens a song folder that isn't in the recent list.
+
+#### MG-5201 — MG-2407 AC-1
+
+**Dependency:** none. **Spec slug:** mg-5201-mg2407-ac1. **Scope:** AC-1 of MG-2407. **Acceptance:** AC-1: as MG-2407's AC-1 states.
+
+#### MG-5202 — MG-2407 AC-5
+
+**Dependency:** none. **Spec slug:** mg-5202-mg2407-ac5. **Scope:** AC-5 of MG-2407. **Acceptance:** AC-1: as MG-2407's AC-5 states.
+
+#### MG-5203 — MG-2043 AC-7
+
+**Dependency:** none. **Spec slug:** mg-5203-mg2043-ac7. **Scope:** AC-7 of MG-2043. **Acceptance:** AC-1: as MG-2043's AC-7 states.
+
+#### MG-5204 — macOS CI five reds
+
+**Dependency:** none. **Spec slug:** mg-5204-macos-ci-five-reds. **Scope:** macOS CI has five red tests (A11). **Acceptance:** AC-1: the five tests are green on macos-ci or each is a named CI fault.
+
+#### MG-5205 — Only tests that need it share the qt-offscreen lock
+
+**Dependency:** none. **Spec slug:** mg-5205-qt-offscreen-lock-trim. **Scope:** The shared lock RESOURCE_LOCK qt-offscreen is on 438 tests that don't need it (build engineer's proposal; about 12 to 17 minutes less per gate). **Acceptance:** AC-1: the tests that don't need it lose the lock, the others keep it, and the product guards stay green.
