@@ -15,6 +15,19 @@ A song bundle is a folder with a `manifest.json` that lists the files the export
 completed first; then the whole old folder is removed. A person who put a recording, a mix or notes into that folder loses them. The studio
 says so in its question; the command line and `studio export` say nothing. MG-1041 names this as a limit. This feature removes it.
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Does the export refuse, or does it replace its own files and leave the others in the folder? → A: It refuses and names them. A mixed folder would need a
+  rule for files of the same name, and a refusal loses nothing.
+- Q: What does an export without the replace choice say about such a folder? → A: The same refusal. "Add --replace" would be a way out that does
+  not work.
+- Q: Do files that the system makes when a person looks at a folder count? → A: No, `.DS_Store`, `Thumbs.db` and `desktop.ini` do not; without this
+  every second export on a Mac would be refused.
+- Q: Is a file that the manifest names, but that the person has edited, protected? → A: No. The replace choice is about these files, and MG-1041 has a
+  test for it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Files I put into the bundle survive (Priority: P1)
@@ -85,6 +98,7 @@ A person exports a song, records a vocal into the bundle folder, and exports the
 - **FR-004**: The old folder MUST be checked once more before it is removed; when another file is in it, it MUST be kept and named.
 - **FR-005**: The rule MUST hold for `export --replace` (exit 6), `studio export --format package --overwrite` (its exit for an output that exists,
   in a dry run too) and the studio.
+  Without the replace choice the refusal MUST be the same; `studio export` without `--overwrite` too.
 - **FR-006**: The studio MUST NOT ask when other files are there, MUST name them in the status line, and its question MUST NOT say that own
   files are removed.
 - **FR-007**: Replacing a bundle without other files MUST give the same files, output and exit code as before.
