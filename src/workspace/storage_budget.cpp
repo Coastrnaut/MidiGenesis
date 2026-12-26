@@ -380,9 +380,12 @@ Status addSavedSessionRejections(StoreReader& rd, std::map<RevisionId, std::vect
         if (!text) continue;
         auto session = parseSessionRecord(*text);
         if (!session.ok()) continue;
-        for (const auto& p : session->proposals)
-            if (p.status == "rejected" && p.candidateRevision && !steps.count(*p.candidateRevision))
-                steps[*p.candidateRevision].push_back(RejectionStep{true, EventId{}, p.candidateHash, "user", {}, saved.value()->createdAt, 0});
+        for (const auto& p : session->proposals) {
+            if (p.status != "rejected" || !p.candidateRevision) continue;
+            auto& list = steps[*p.candidateRevision];  // the saved state has no time of its own: it is the oldest step
+            if (list.empty() || !list.front().rejected)
+                list.insert(list.begin(), RejectionStep{true, EventId{}, p.candidateHash, "user", {}, saved.value()->createdAt, 0});
+        }
     }
     return okStatus();
 }
