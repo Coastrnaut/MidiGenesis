@@ -205,7 +205,8 @@ struct RevisionMetadata {
     std::optional<ProviderRef> provider;
     std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
     std::optional<DraftSource> draftSource;  // MG-2887: approvals that name their draft
-    bool editedBeforeApproval = false;       // MG-2887: the approved content differs from the named draft
+    bool editedBeforeApproval = false;       // MG-2887, MG-4319: the approved music differs from the named draft's; locks don't count
+    bool editedKnown = true;                 // MG-4319: false: they differ in something and one of the two can't be read
     std::optional<RecallRecord> recall;      // MG-3053: compiles that named their source
     Toolchain build;  // MG-2609: of the build that saved the version; "unknown" where not recorded
     UtcTime createdAt;

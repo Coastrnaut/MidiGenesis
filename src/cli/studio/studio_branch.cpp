@@ -372,7 +372,7 @@ void addDraft(Json& out, WorkspaceService& service, const RevisionMetadata& meta
         if (!dm->role.empty()) out["draft_role"] = dm->role;
         if (dm->provider && !dm->provider->model.empty()) out["draft_model"] = dm->provider->model;
     }
-    out["edited"] = Json(meta.editedBeforeApproval);
+    if (meta.editedKnown) out["edited"] = Json(meta.editedBeforeApproval);  // MG-4319: never guessed
 }
 
 // ---------------- revision show ----------------

@@ -1174,17 +1174,26 @@ bool ComposerSessionService::approveRow(int row) {
     // committed (one version / undo step, same checks as edits) and still names the stored draft, so a lock set since
     // (its own version) leaves the approval naming its draft, read back as edited when the music differs (T010).
     const Composition shown = orch::withLocksOf(doc_->comp(), prepared->project.score);
-    const auto draft = saved_.find(p.id);
+    // MG-4319: a draft is named only when it holds this change's music. Without one the change is stored first; when that
+    // fails the approval goes on and names none.
     bool exact = false;
-    if (draft != saved_.end() && draft->second.candidateRevision && draft->second.baseToken == songNow.toStdString() && doc_->workspaceService()) {
-        const auto stored = doc_->workspaceService()->snapshotAt(draft->second.candidateRevision->str());
-        exact = stored.ok() && sameDraft(stored.value().envelope.score, shown);
+    const auto ownDraft = [&]() -> std::optional<ws::SessionProposalRecord> {
+        const auto it = saved_.find(p.id);
+        if (it == saved_.end() || !it->second.candidateRevision || !doc_->workspaceService()) return std::nullopt;
+        const auto stored = doc_->workspaceService()->snapshotAt(it->second.candidateRevision->str());
+        if (!stored.ok() || !ws::sameMusic(stored.value().envelope.score, prepared->project.score)) return std::nullopt;
+        exact = it->second.baseToken == songNow.toStdString() && sameDraft(stored.value().envelope.score, shown);
+        return it->second;
+    };
+    auto draft = ownDraft();
+    if (!draft && persistsHere()) {
+        (void)persist();
+        draft = ownDraft();
     }
-    if (exact ? !doc_->acceptStoredCandidate(q(draft->second.candidateRevision->str()), q(draft->second.candidateHash), songNow, label, &why, docBranch_)
+    if (exact ? !doc_->acceptStoredCandidate(q(draft->candidateRevision->str()), q(draft->candidateHash), songNow, label, &why, docBranch_)
               : !doc_->approve(shown, songNow, label, &why, docBranch_, author ? q(author->profile) : QString(),
                                author ? q(author->model) : QString(),
-                               draft != saved_.end() && draft->second.candidateRevision ? q(draft->second.candidateRevision->str())
-                                                                                        : QString())) {
+                               draft ? q(draft->candidateRevision->str()) : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
         afterDecision();
@@ -1522,10 +1531,9 @@ Status ComposerSessionService::persist() {
     // on top of the document version the session was prepared against. MG-4399: also when the song has moved on since.
     const bool shown = bridge->token() == docBase_.toStdString();
     const ws::Snapshot* at = shown ? &bridge->head() : (runBase_ && runBase_->token.str() == docBase_.toStdString() ? &*runBase_ : nullptr);
-    if (at) {
+    {  // MG-4319: without the version the session was made from, only the drafts that hold another change are dropped
         for (const auto& p : coordinator_->proposals()) {
             if (!awaiting(p.status) || p.pendingId.empty()) continue;
-            if (!shown && saved_.count(p.id)) continue;  // stored before the song moved on
             auto result = state_->pendingResult(p.pendingId);
             if (!result) continue;
             // MG-3947, MG-4044: with the locks of the song as they are, as an approval would store it.
@@ -1538,10 +1546,12 @@ Status ComposerSessionService::persist() {
                 // draft and a reopened session holds the music shown.
                 if (same && it->second.baseToken == docBase_.toStdString() && it->second.candidateRevision) {
                     const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
-                    if (stored.ok() && sameDraft(stored.value().envelope.score, music)) continue;
+                    // MG-4319: also when the song has moved on. A lock set since makes no new draft then: the music decides.
+                    if (stored.ok() && (shown ? sameDraft(stored.value().envelope.score, music) : ws::sameMusic(stored.value().envelope.score, music))) continue;
                 }
-                saved_.erase(it);
+                saved_.erase(it);  // MG-4319: so this change counts as not stored until it is
             }
+            if (!at) continue;
             const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
             auto env = ws::envelopeWithScore(at->envelope, music, reason);
             if (!env.ok()) continue;
@@ -1554,6 +1564,11 @@ Status ComposerSessionService::persist() {
                 continue;
             }
             ws::SessionProposalRecord pr;
+            pr.id = p.id;
+            pr.role = p.role;
+            pr.summary = p.summary.substr(0, ws::kMaxSessionText);
+            pr.status = orch::proposalStatusName(p.status);
+            pr.offlineByLimit = !p.limitText.empty();
             pr.candidateRevision = saved->revision;
             pr.candidateHash = saved->hash;
             pr.candidateBranch = saved->branch;
@@ -1673,6 +1688,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
                 ++storedNow;
                 continue;
             }
+        saved_.erase(p.id);  // MG-4319: an older change's draft; when the store below fails, this one counts as not stored
         const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
         auto env = ws::envelopeWithScore(at->envelope, result->project.score, reason);
         if (!env.ok()) {
