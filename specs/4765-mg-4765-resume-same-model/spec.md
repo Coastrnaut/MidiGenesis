@@ -26,7 +26,7 @@ Answered with the recommended default, as CLAUDE.md asks; each one can be revers
 - Q: May a run whose model isn't available go on offline? → A: No. It isn't resumed; the text names the model and the reason. A run
   that goes on offline would be finished by other means than the person started it with, and could not be resumed any more.
 - Q: Which question comes first when several are due? → A: The model, then the known question about answers of an older version that
-  may be paid again, then each turn whose answer was lost, then consent. Every later question is then about a known model.
+  may be paid again, then each turn whose answer was lost, then consent, then the question about stored answers that can't be used again (added 2026-12-26). Every later question is then about a known model.
 - Q: Does a Yes hold for later resumes? → A: Yes, because the record names the new model as the run's model from then on. A third
   model asks again.
 - Q: How is a model named in the question? → A: By its name, followed by the way it is reached: "Claude API" or "local AI" (a model on
@@ -66,7 +66,7 @@ models and asks before anything is sent.
 2. **Given** that question, **When** the person answers No (or presses Enter or Escape, or closes it), **Then** nothing is sent, the
    run can still be resumed, its record is unchanged, and the text says how to go on with A.
 3. **Given** that question, **When** the person answers Yes, **Then** the run goes on with B, no request that was already answered
-   is sent again, and the run's record names B as its model and A as the earlier one.
+   is sent again (User Story 4 has the one exception, which is asked first), and the run's record names B as its model and A as the earlier one.
 4. **Given** a run that went on with B and was interrupted again, **When** B is still chosen, **Then** Resume asks nothing about the
    model; **When** A is chosen again, **Then** it asks, because the run's model is B now.
 
@@ -178,7 +178,7 @@ The run goes on, and the model turns out not to be usable.
   answer or an answer that may be paid again, and before anything in the song changes.
 - **FR-004**: No MUST be the default answer and the answer of Enter, Escape and closing. After No nothing is sent, the record and the
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
-- **FR-005**: After Yes the run MUST go on with the model that was named. When the choice changed since the question, nothing is sent and the text names both. Requests that were answered before MUST NOT be sent again.
+- **FR-005**: After Yes the run MUST go on with the model that was named. When the choice changed since the question, nothing is sent and the text names both. Requests that were answered before MUST NOT be sent again, except for the roles that the person agreed to ask again (FR-013).
 - **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
 - **FR-007**: A run that uses AI MUST NOT go on offline at or after Resume. When the model can't be used (none is set up, its settings
   don't allow it, consent was refused, or it has no price and sending without a price isn't allowed), the run is not resumed and its
@@ -213,7 +213,7 @@ The run goes on, and the model turns out not to be usable.
 - **SC-001**: In every case of another, unknown or missing model, 0 requests are sent before the person has answered.
 - **SC-002**: With the same model, 0 questions about the model are asked, for all three ways a run can start (Claude, a model on this
   computer, the AI song flow).
-- **SC-003**: After Yes, 0 requests that had an answer are sent again.
+- **SC-003**: After Yes, 0 requests that had an answer are sent again, except for roles that the person agreed to ask again.
 - **SC-004**: After any resumed run, the record names every model that worked on it.
 - **SC-005**: In every case in which an answered role would be asked again, 0 requests are sent before the person has answered.
 - **SC-006**: In a resumed run, 0 roles are made offline because the model gave no answer.
