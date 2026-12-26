@@ -662,6 +662,7 @@ backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-
 backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
+backlog.mg_4935.ac01_frozen_fixtures_checked	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
