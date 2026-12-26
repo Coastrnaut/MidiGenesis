@@ -1,0 +1,9 @@
+MG-2769 T013, FR-011, SC-003: the note receipts of three platforms at one commit
+
+pending
+
+No commit has the three receipts yet. Nothing is claimed as the same.
+Looked at on 2026-12-25 (artifacts of the CI runs):
+  462811aa3e  Windows (run 51726190600) and macOS (run 51725470315) have a receipt; the Linux run 51725470191 was cancelled.
+  4fd72c77b9  Linux (run 51854166609) only.
+Missing: one Linux run at 462811aa3e, or one commit on which all three build jobs finish. Then quickstart.md step 3.
