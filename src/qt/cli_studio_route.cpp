@@ -30,6 +30,8 @@
 
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/guard_file.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
@@ -256,6 +258,14 @@ bool CliStudioRoute::usedBefore() const {
 }
 
 Status CliStudioRoute::startNewSettings() {
+    const std::filesystem::path file = toPath(settingsFile_);
+    // One decision at a time: a second program looks again and finds the new file.
+    std::error_code ec;
+    std::filesystem::path canon = std::filesystem::weakly_canonical(file, ec);
+    if (ec) canon = file;
+    platform::NamedProcessLock lock("mgnewsettings-" + sha256Hex(pathToUtf8(canon)).substr(0, 32));
+    if (!lock.acquire(true) && !lock.createFailed())
+        return Error{"cli.settings.write", "Another program is starting new Claude Code settings. Nothing was changed; try again."};
     Stored stored;
     const auto e = readStored(stored);
     if (!e) {
@@ -264,8 +274,13 @@ Status CliStudioRoute::startNewSettings() {
         if (!wasProblem) return Unit{};
         return Error{"cli.settings.read_again", "Claude Code's settings can be read again and are shown now. Nothing was changed."};
     }
-    const std::filesystem::path file = toPath(settingsFile_);
     const guard::Look look = guard::look(file, std::size_t{16} << 20, [] { return true; });
+    // The lines about a chosen proof run stay: they show that a proof budget record was made (MG-4775 asks for them).
+    QStringList proofLines;
+    for (const auto& raw : QString::fromStdString(look.text).split(QLatin1Char('\n'))) {
+        const QString line = raw.trimmed();
+        if (line.contains(QStringLiteral(" proof run ")) && line.startsWith(QLatin1Char('"'))) proofLines << line.section(QLatin1Char('"'), 1, 1);
+    }
     const bool there = look.state != guard::State::Gone;
     if (auto r = guard::recordDecision(file, "start_new_settings", Json(JsonObject{{"file_was", there ? "unreadable" : "missing"}}), now()); !r) return r;
     std::string kept;
@@ -280,7 +295,8 @@ Status CliStudioRoute::startNewSettings() {
         problemSaysOff_ = false;
         shownIsOld_ = false;
         state_ = CliRouteState{};
-        settingsLog_ = QStringList{QStringLiteral("%1 new settings started by the person; %2")
+        if (proofLines.isEmpty()) proofLines = settingsLog_.filter(QStringLiteral(" proof run "));  // as this window read them before
+        settingsLog_ = proofLines + QStringList{QStringLiteral("%1 new settings started by the person; %2")
                             .arg(QString::fromStdString(isoTime(now())),
                                  there ? QStringLiteral("the old file is kept as %1").arg(QString::fromStdString(kept)) : QStringLiteral("the old file was missing"))};
     }

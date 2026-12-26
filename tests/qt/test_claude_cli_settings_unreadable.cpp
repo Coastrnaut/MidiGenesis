@@ -330,6 +330,26 @@ private slots:
             QCOMPARE(codeOf(r.route->choose(true)), QString("ok"));
         }
     }
+    // MG-4833: the new settings keep the lines that show that a proof run was chosen, from the damaged file or from this window.
+    void newSettingsKeepTheProofLines() {
+        for (const QString how : {"damaged, next start", "gone, same window"}) {
+            Rig r;
+            QVERIFY(r.setUp(5));
+            CliRouteSettings s = r.route->state().settings;
+            s.proofRun = ProofRun::B;
+            QCOMPARE(codeOf(r.route->setSettings(s)), QString("ok"));
+            QVERIFY(readAll(r.file()).contains(" proof run "));
+            if (how.startsWith("gone")) {
+                QVERIFY(QFile::remove(r.file()));
+            } else {
+                QVERIFY(r.write("#" + readAll(r.file())));
+                QCOMPARE(codeOf(r.start()), kUnreadable);
+            }
+            QCOMPARE(codeOf(r.route->startNewSettings()), QString("ok"));
+            QVERIFY2(readAll(r.file()).count(" proof run ") == 1, qPrintable(how));
+            QVERIFY(r.route->state().settings.proofRun == ProofRun::None);
+        }
+    }
     // MG-4833: a file that can be read after all is never replaced by the decision.
     void theDecisionReadsAgain() {
         Rig r;
