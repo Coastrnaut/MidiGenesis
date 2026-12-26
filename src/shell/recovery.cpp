@@ -28,6 +28,7 @@ constexpr std::array kEntries{
     Entry{"bundle.swap", RecoveryFocus::Command},      Entry{"bundle.cancelled", RecoveryFocus::Command},
     Entry{"bundle.injected", RecoveryFocus::Command},  Entry{"bundle.interrupted", RecoveryFocus::Command},
     Entry{"bundle.busy", RecoveryFocus::Command},      Entry{"bundle.all_muted", RecoveryFocus::Command},
+    Entry{"bundle.other_files", RecoveryFocus::Command},
     Entry{"export.target_changed", RecoveryFocus::Command},
     // quick-start wizard refusals
     Entry{"composer.brief.empty", RecoveryFocus::BriefField}, Entry{"composer.brief.limit", RecoveryFocus::BriefField},
@@ -171,6 +172,10 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
         set(name.empty() ? "A folder with the song's name is already there, so nothing was replaced."
                          : "A folder named " + name + " is already there, so nothing was replaced.",
             "Choose another folder, or export again and confirm replacing it.");
+    else if (code == "bundle.other_files")
+        set((name.empty() ? "The folder with the song's name" : "The folder " + name) + " also holds files that the export did not make" +
+                (f.otherFiles.empty() ? "" : ": " + f.otherFiles) + "; nothing was changed.",
+            "Move them out of that folder, or choose another folder.");
     // export.io: the export assistant (src/export/export_assistant.cpp) could not create its staging folder, for example
     // in a read-only folder on a POSIX host; it is the same write failure, so it shows the same io sentences.
     else if (code == "production.io" || code == "bundle.io" || code == "bundle.injected" || code == "export.io")

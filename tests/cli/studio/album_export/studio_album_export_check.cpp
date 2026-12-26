@@ -246,6 +246,24 @@ int modeExport(const std::string& song, const fs::path& work) {
                    "dry run refuses a folder that is not a bundle" + std::string(overwrite ? " with --overwrite" : ""));
         }
         EXPECT(readFile(own / "song" / "mine.txt") == "my recordings", "the person's file is unchanged");
+        // MG-4876: a bundle that also holds a file of the person; without that file it is replaced.
+        const fs::path mixed = work / "mixed";
+        fs::create_directories(mixed);
+        fs::copy(out / "song", mixed / "song", fs::copy_options::recursive);
+        std::ofstream(mixed / "song" / "vocal.wav") << "my recordings";
+        const std::string oldManifest = readFile(mixed / "song" / "manifest.json");
+        for (const bool dryRun : {true, false}) {
+            auto args = cmd({"export", "--format", "package", "--out", mixed.generic_string(), "--overwrite"}, proj.dir);
+            if (dryRun) args.push_back("--dry-run");
+            auto d = runStudio(args, host);
+            const std::string says = d.env["error"]["message"].asString();
+            EXPECT(errCode(d) == "studio.output.exists" && says.find("'vocal.wav'") != std::string::npos, "a bundle with the person's file is refused and the file named: " + says);
+            EXPECT(readFile(mixed / "song" / "vocal.wav") == "my recordings" && readFile(mixed / "song" / "manifest.json") == oldManifest &&
+                       std::distance(fs::directory_iterator(mixed), fs::directory_iterator()) == 1, "nothing in the folder changed");
+        }
+        fs::remove(mixed / "song" / "vocal.wav");
+        auto replaced = runStudio(cmd({"export", "--format", "package", "--out", mixed.generic_string(), "--overwrite"}, proj.dir), host);
+        EXPECT(replaced.code == 0, "without the file the bundle is replaced: " + replaced.err);
     }
     // The Qt-free host (no persistent store) exports an --input file the same way.
     {

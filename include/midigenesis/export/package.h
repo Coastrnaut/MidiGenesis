@@ -192,6 +192,7 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // CLI --replace, the Studio prompt). With replace the old bundle moves aside only after the new one is
                        // complete and is removed only after the new one is in place; on failure it is restored (bundle.swap).
                        // Amendment 002: replace applies only to a bundle or an empty folder (existingBundle below).
+                       // MG-4876: and only when the bundle holds no other files (bundle.other_files).
                        // Codes: bundle.exists (target exists, folder or file), bundle.unsafe_name (a ".." segment),
                        // bundle.no_parent, bundle.io (staging or write failed; this call's staging removed), bundle.swap.
                        bool replace = false;
@@ -274,9 +275,12 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
 struct BundleRecovery { bool restored = false; std::string note; std::string unfinishedCopy; };
 Result<BundleRecovery> recoverInterruptedBundle(const std::string& parentDir, const std::string& name, int waitMs = 30000);
 // MG-1041 amendment 002: what has the bundle's name in parentDir. Bundle: a folder whose manifest.json has the schema
-// "midigenesis.bundle"; nothing else in it is checked. Other: any other folder or a file; exportBundle never replaces it.
+// "midigenesis.bundle"; what else is in it: otherFilesInBundle. Other: any other folder or a file; exportBundle never replaces it.
 enum class ExistingBundle { None, Bundle, EmptyFolder, Other };
 ExistingBundle existingBundle(const std::string& parentDir, const std::string& name);
+// MG-4876: the files in the bundle `name` that the export did not make, quoted and separated by commas, at most 10 and the
+// number of the rest; empty when there are none. exportBundle never replaces such a bundle (code bundle.other_files).
+std::string otherFilesInBundle(const std::string& parentDir, const std::string& name);
 // The names of those kept folders, quoted and separated by commas, for a message about bundle.interrupted; may be empty.
 std::string keptBundleCopies(const std::string& parentDir, const std::string& name);
 // MG-1529: the notation mistakes of a written score (readMusicXml); empty when it has none. A score that cannot be read back

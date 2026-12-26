@@ -2495,7 +2495,8 @@ Status MainWindow::saveProjectAs(const QString& path) {
 void MainWindow::showExportFailure(const Error& e, const QString& parentDir, const QString& name, bool putBack) {
     mg::shell::RecoveryFacts facts;
     if (e.code == "production.no_parent" || e.code == "bundle.no_parent") facts.name = parentDir.toStdString();
-    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled") facts.name = exporter::safeFileName(name.toStdString());
+    if (e.code == "production.exists" || e.code == "bundle.exists" || e.code == "bundle.cancelled" || e.code == "bundle.other_files") facts.name = exporter::safeFileName(name.toStdString());
+    if (e.code == "bundle.other_files") facts.otherFiles = exporter::otherFilesInBundle(parentDir.toStdString(), name.toStdString());
     // MG-1041: the folders the person has to choose between are in the message itself.
     if (e.code == "bundle.interrupted") facts.name = exporter::keptBundleCopies(parentDir.toStdString(), name.toStdString());
     facts.putBack = putBack;
@@ -2530,11 +2531,13 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     if (!opt.replace) {
         const QString safe = QString::fromStdString(exporter::safeFileName(name.toStdString()));
         const auto there = exporter::existingBundle(parentDir.toStdString(), name.toStdString());
-        if (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder) {
+        // MG-4876: no question about a bundle with other files in it; exportBundle refuses it and names them.
+        const bool others = !exporter::otherFilesInBundle(parentDir.toStdString(), name.toStdString()).empty();
+        if (!others && (there == exporter::ExistingBundle::Bundle || there == exporter::ExistingBundle::EmptyFolder)) {
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
                             (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
                             (there == exporter::ExistingBundle::Bundle
-                                 ? tr("A bundle named %1 already exists in %2. Replace it? Everything in that folder is removed, including files you put there yourself, but only after the new bundle is complete.")
+                                 ? tr("A bundle named %1 already exists in %2. Replace it? Its files are removed only after the new bundle is complete.")
                                  : tr("An empty folder named %1 already exists in %2. Replace it with the new bundle?"))
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);

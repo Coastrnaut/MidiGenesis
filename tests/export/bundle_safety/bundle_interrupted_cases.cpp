@@ -378,6 +378,57 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
                       (kept.size() == 1 && tree(kept.front()) == moved ? " kept_unchanged" : " lost") +
                       (kept.size() == 1 && has(allNotes(r), "was kept; it is in '" + pathToUtf8(kept.front().filename()) + "'") ? " names_it" : " silent"));
     }
+    // MG-4876: files of the person in the bundle folder. Refused before anything is written, named, nothing changed.
+    {
+        const auto refused = [&](const std::string& label, const std::vector<std::string>& mine, const std::string& says) {
+            const fs::path p = folderWith(root, label.c_str(), &first);
+            for (const auto& rel : mine) {
+                fs::create_directories((p / "song" / rel).parent_path());
+                writeAll(p / "song" / rel, "my recordings");
+            }
+            const Files before = tree(p);
+            const auto with = exportSong(p, second, true);
+            const auto without = exportSong(p, second, false);
+            got.push_back(label + " " + codeOf(with) + " " + codeOf(without) + (tree(p) == before ? " nothing_changed" : " changed") + (has(allNotes(with), says) ? " names_them" : " silent"));
+        };
+        refused("replace_keeps_own_file", {"mine.txt"}, "did not make: 'mine.txt'; nothing was changed");
+        refused("replace_keeps_own_deep_files", {"tracks/mine.mid", "takes/one.wav", "composition.json.bak"}, ": 'composition.json.bak', 'takes', 'tracks/mine.mid'; ");
+        std::vector<std::string> many;
+        for (int i = 10; i < 22; ++i) many.push_back("take" + std::to_string(i) + ".wav");
+        refused("replace_keeps_many_files", many, "'take19.wav' and 2 more; ");
+    }
+    {
+        const fs::path p = folderWith(root, "replace_system_files", &first);
+        writeAll(p / "song" / ".DS_Store", "x");
+        writeAll(p / "song" / "tracks" / "Thumbs.db", "x");
+        writeAll(p / "song" / "desktop.ini", "x");
+        const auto r = exportSong(p, second, true);
+        got.push_back("replace_system_files " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new"));
+    }
+    // A file arrives while the export writes: the check right before the moves sees it. After the moves: the old folder is kept.
+    {
+        const fs::path p = folderWith(root, "own_file_meanwhile", &first);
+        PlantsFolder backend(p / "song");
+        auto bo = options(true);
+        bo.renderAudio = true;
+        bo.audioBackend = &backend;
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        Files now = tree(p / "song");
+        const bool there = now.erase("mine.txt") == 1;
+        got.push_back("own_file_meanwhile " + codeOf(r) + (there && now == oldFiles ? " nothing_changed" : " changed") + (marked(p, ".partial-").empty() ? " no_helpers" : " helpers_left"));
+    }
+    {
+        const fs::path p = folderWith(root, "own_file_after_move", &first);
+        auto bo = options(true);
+        bo.onSwapStep = [&](const char* at) {
+            if (std::string(at) == "after_moves") writeAll(marked(p, ".previous-").at(0) / "mine.txt", "my recordings");
+        };
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        const auto kept = marked(p, ".previous-");
+        got.push_back("own_file_after_move " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
+                      (kept.size() == 1 && readAll(kept.front() / "mine.txt") == "my recordings" ? " kept" : " lost") +
+                      (kept.size() == 1 && has(allNotes(r), "was kept; it is in '" + pathToUtf8(kept.front().filename()) + "'") ? " names_it" : " silent"));
+    }
     // One revision (FR-012): after a replace every file is the second revision's, and none of the first one is left.
     {
         const std::set<std::string> musical = {"full_composition.mid", "composition.json",         "chord_progression.json", "musical_structure.json",

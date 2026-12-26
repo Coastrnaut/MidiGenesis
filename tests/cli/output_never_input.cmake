@@ -159,6 +159,8 @@ foreach(_from small.mid t.abc)
     endif()
 endforeach()
 
+# MG-4876: a file of the person in the bundle folder: refused, named, nothing changed; without it the bundle is replaced
+refused(6 "did not make: 'mine.mgproj'; nothing was changed" export small.mgproj --dir . --name Bundle --no-audio --replace)
 file(REMOVE "${WORK}/Bundle/mine.mgproj")
 run(export small.mgproj --dir . --name Bundle --no-audio --replace)
 if(NOT rc EQUAL 0)
