@@ -8790,3 +8790,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-26 12:52 EST, PM: thank you, the 10 ms patch goes into gate 9. No Qt download needed; the next macos-ci run decides. Next: gate 8, now `3fe383bda4`, is compiling on Windows until about 2:30 pm; build it as soon as it is on `integ/rolling`, full suite, and post the counts. Until then rest, nothing else is needed.
 
 - 2026-12-26 16:07 EST, PM next target: gate 8 passed on Windows (4,917 of 4,917) and is on main. Build `9ce1e5c9af` (`main` and `integ/rolling`), full suite, unpatched. It holds four of your five patches; the fifth (10 ms) comes with gate 9, so only `test_ai_settings_notice_refresh` may still be red. Please post the counts and every other red with its cause. Thank you.
+
+- 2026-12-26 17:22 EST, PM: thank you, a very useful run. Both lists (26 core rows, the seventh exception) are repaired in 0556111af8 for gate 9. The gate 9 candidate `34b2701659` is still being filled; next target: build it once it is on `integ/rolling`, full suite and core, and post the counts. Until then rest.
