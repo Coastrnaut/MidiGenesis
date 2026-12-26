@@ -8,6 +8,7 @@
 // can send; a press that has to read it shows it and sends nothing. A refusal shows its code and starts nothing; a send can be stopped while it runs; nothing is
 // resent and no other AI runs in its place.
 #include <QDialog>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -44,7 +45,7 @@ public:
     // still fresh is used as it is.
     void setAutoUsageRead(bool on);
     // MG-4740: asked when Send is pressed, after every other question; an error starts nothing and is shown as the refusal.
-    void setLastCheck(std::function<Status()> check) { lastCheck_ = std::move(check); }
+    void setLastCheck(std::function<Status()> check);
 
     QString outboundText() const;
     QString readingText() const;
@@ -74,6 +75,7 @@ private:
     qt::CliSendPreview preview_;
     ConsentAsk ask_;
     std::function<Status()> lastCheck_;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: for lastCheck_ from the send's thread
     std::optional<mg::ai::UsageReading> reading_;
     QString usageFailure_;  // why the last reading gave no figures ("code: reason"; "" = it did, or none was tried)
     bool autoRead_ = true;

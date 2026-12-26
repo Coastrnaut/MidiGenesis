@@ -156,6 +156,35 @@ private slots:
                  QString(QCryptographicHash::hash(QByteArray::fromStdString(user), QCryptographicHash::Sha256).toHex()));
         QCOMPARE(dlg.outcome()->callRecord["outbound_sha256"].asString(), p.value().outboundSha256);
     }
+    // MG-4740: the song is locked after the press, while the send is on its way to the program. The program isn't started and no call counts.
+    void aLockRightBeforeTheStartStartsNothing() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        for (const bool beside : {false, true}) {  // in the window's thread, and in the send's own as in the studio
+            auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+            QVERIFY(p.ok());
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.setSynchronous(!beside);
+            dlg.setAutoUsageRead(false);
+            bool pressed = false;
+            dlg.setLastCheck([&pressed]() -> Status {
+                if (!pressed) {  // the question at the press
+                    pressed = true;
+                    return okStatus();
+                }
+                return Status::fail("x.locked", "LEAD is locked");
+            });
+            dlg.enterReading(40, 30);
+            (void)dlg.pressSend();
+            QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+            QVERIFY(!dlg.outcome()->started);
+            QVERIFY2(dlg.statusText().contains("LEAD is locked"), qPrintable(dlg.statusText()));
+            QCOMPARE(route->programStarts(), 0);
+            QCOMPARE(route->state().personalCallsStarted, std::int64_t(0));
+        }
+        QVERIFY(startsIn(tmp).isEmpty());
+    }
     // MG-4374: the person's way through the send window. A yes that was given to another text does not count.
     void aConsentToAnotherTextAsksAgain_data() {
         QTest::addColumn<QString>("sha");

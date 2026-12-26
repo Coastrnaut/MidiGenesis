@@ -19,6 +19,7 @@
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/factory.h"
 #include "network_mode_link.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -160,6 +161,7 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
 }
 
 CliSendPreviewDialog::~CliSendPreviewDialog() {
+    *closing_ = true;
     endReading();
     if (job_ && !job_->done) route_.cancel();
 }
@@ -276,6 +278,16 @@ void CliSendPreviewDialog::endReading() {
     usageJob_->worker.join();
     usageJob_.reset();
     send_->setEnabled(true);
+}
+
+// MG-4740: asked at the press, and by the route in the send's own thread right before the program starts.
+void CliSendPreviewDialog::setLastCheck(std::function<Status()> check) {
+    lastCheck_ = std::move(check);
+    preview_.lastCheck = {};
+    if (!lastCheck_) return;
+    preview_.lastCheck = [closing = closing_, ask = lastCheck_] {
+        return inWindowThread<Status>(closing, ask, Status::fail("cli.cancelled", "the window was closed; nothing was sent"));
+    };
 }
 
 QString CliSendPreviewDialog::pressSend() {

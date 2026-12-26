@@ -2240,6 +2240,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4740: a request whose every answer the locks refuse is not sent, in the four places of the studio that ask for a change
     # (offscreen; stand-ins answer, nothing leaves the computer).
     foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"
+                "backlog.mg4740.ac09_claude_code;test_cli_send_preview;aLockRightBeforeTheStartStartsNothing"
                 "backlog.mg4740.ac02_verbs;test_ai_verbs_gui;lockedMusicIsNotPaidFor"
                 "backlog.mg4740.ac03_selection;test_mg4443_actions_reach_the_model;lockedBarsAreNotPaidFor"
                 "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair"
