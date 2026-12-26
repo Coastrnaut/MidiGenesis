@@ -125,8 +125,9 @@ for byte.
 
 The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
 file without asking. A command refuses an output that is a file it reads, and two outputs that are one file (exit 2, nothing
-written; MG-4755). Only `patch` and `fill` may write over the plan and the project they read. They replace both files
-together: if one cannot be written, both stay as they were (MG-4759).
+written; MG-4755). Three commands may edit in place: `patch` and `fill` over the plan and the project they read, and
+`compile` over its base song (`--project` naming the `--base` file). A note then names the backup of the project (`.bak`).
+`compile`, `import`, `patch` and `fill` write their files together: if one cannot be written, all stay as they were (MG-4759).
 
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]

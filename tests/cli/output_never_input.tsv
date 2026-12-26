@@ -1,0 +1,77 @@
+case	exit	message	command
+c059	2	--out names the plan: small.mgl	mgl compile small.mgl --out small.mgl
+c061	2	--project names the plan: small.mgl	mgl compile small.mgl --out n.mid --project small.mgl
+c063	2	--source-map names the plan: small.mgl	mgl compile small.mgl --out n.mid --source-map small.mgl
+c066	2	--out names the --base file: small.mgproj	mgl compile small.mgl --base small.mgproj --out small.mgproj
+-	2	--source-map names the --base file: small.mgproj	mgl compile small.mgl --base small.mgproj --out n.mid --source-map small.mgproj
+-	2	the backup of --project names the --base file: old.mgproj.bak	mgl compile small.mgl --base old.mgproj.bak --out n.mid --project old.mgproj
+c159	2	--out and --project name the same file: o.mgproj	mgl compile small.mgl --out o.mgproj --project o.mgproj
+c160	2	--out and --source-map name the same file: o.mid	mgl compile small.mgl --out o.mid --source-map o.mid
+c067	2	--out names the song: small.mid	mgl decompile small.mid --out small.mid
+c069	2	--out names the song: small.mgproj	mgl decompile small.mgproj --out small.mgproj
+c070	2	--out names the file it reads: t.abc	mgl import t.abc --out t.abc
+c072	2	--project names the file it reads: t.abc	mgl import t.abc --out n.mgl --project t.abc
+-	2	--out and --project name the same file: n.mgl	mgl import t.abc --out n.mgl --project n.mgl
+c078	2	--out-plan names the patch file: patch.json	mgl patch small.mgl small.mgproj patch.json --out-plan patch.json --out-project n.mgproj
+c161	2	--out-plan and --out-project name the same file: o.mgl	mgl patch small.mgl small.mgproj patch.json --out-plan o.mgl --out-project o.mgl
+c057	2	--out names the input file	mgl format small.mgl --out small.mgl
+c083	5	error registers.same_path	mgl registers small.mgl --out small.mgl
+c003	2	--out and --project name the same file: o.mgproj	generate --bars 8 --out o.mgproj --project o.mgproj
+c129	2	--out names the --fit-parent file: song.mgchart	generate --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out song.mgchart
+-	2	--project names the --fit-parent file: song.mgchart	generate --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out n.mid --project song.mgchart
+c130	2	--fit-report names the --fit-parent file: song.mgchart	generate --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out n.mid --fit-report song.mgchart
+c132	2	--out names the --fit-parent file: song.mgchart	preview bass_root_fifth --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out song.mgchart
+c133	2	--fit-report names the --fit-parent file: song.mgchart	preview bass_root_fifth --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out n.mid --fit-report song.mgchart
+-	2	--manifest names the --fit-parent file: song.mgchart	preview bass_root_fifth --fit-parent song.mgchart --dialect funk --section 1 --lane BASS --out n.mid --manifest song.mgchart
+-	2	--out names the --pins file: a.json	preview bass_root_fifth --pins a.json --out a.json
+-	2	--manifest names the --pins file: a.json	preview bass_root_fifth --pins a.json --manifest a.json
+-	2	--fit-report names the --pins file: a.json	preview bass_root_fifth --pins a.json --fit-report a.json
+-	2	--out and --manifest name the same file: o.mid	preview bass_root_fifth --out o.mid --manifest o.mid
+c126	2	--out names the input file: a.json	pipeline a.json --out a.json
+c128	2	--out names the --project file: small.mgproj	pipeline a.json --project small.mgproj --out small.mgproj
+c114	2	--out names the --before file: b.json	occurrences join --trace a.json --before b.json --after c.json --out b.json
+-	2	--out names the --after file: c.json	occurrences join --trace a.json --before b.json --after c.json --out c.json
+c116	2	--out names the --trace file: a.json	occurrences join --trace a.json --before b.json --after c.json --out a.json
+c016	2	--out names the input file: song.mgchart	midi-export song.mgchart --dialect funk --out song.mgchart
+c018	2	--occurrences names the input file: song.mgchart	midi-export song.mgchart --dialect funk --out n.mid --occurrences song.mgchart
+c121	2	--occurrences names the --lineage-sidecar file: b.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences b.json --lineage-sidecar b.json --lineage-trace c.json
+c122	2	--out names the --lineage-sidecar file: b.json	midi-export song.mgchart --dialect funk --out b.json --occurrences n.json --lineage-sidecar b.json --lineage-trace c.json
+-	2	--occurrences names the --lineage-trace file: c.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences c.json --lineage-sidecar b.json --lineage-trace c.json
+-	2	--out and --occurrences name the same file: o.mid	midi-export song.mgchart --dialect funk --out o.mid --occurrences o.mid
+c004	2	--out names the input file: small.mid	render small.mid --out small.mid
+c006	2	--out names the input file: small.mgproj	render small.mgproj --ab old.mgproj --out small.mgproj --out-b b.wav
+c008	2	--out-b names the --ab file: old.mgproj	render small.mgproj --ab old.mgproj --out a.wav --out-b old.mgproj
+-	2	--out and --out-b name the same file: a.wav	render small.mgproj --ab old.mgproj --out a.wav --out-b a.wav
+c012	2	--out names the input file: small.mid	export small.mid --out small.mid
+c024	2	--out names the --base file: song.mgchart	chart-write a.json --base song.mgchart --out song.mgchart
+c026	2	--out names the input file: a.json	chart-write a.json --base song.mgchart --out a.json
+-	2	--out names the --notes-from-midi file: small.mid	chart-write a.json --base song.mgchart --notes-from-midi small.mid --out small.mid
+c027	2	--out names the --base file: song.mgchart	chart-replace a.json --base song.mgchart --out song.mgchart
+c029	2	--out names the input file: a.json	chart-replace a.json --base song.mgchart --out a.json
+c201	2	--out names the --base file: song.mgchart	chart-morph a.json --base song.mgchart --out song.mgchart
+c203	2	--out names the input file: a.json	chart-morph a.json --base song.mgchart --out a.json
+c030	2	--out names the input file: song.mgchart	chart-extract song.mgchart --dialect funk --section 1 --lane BASS --out song.mgchart
+c032	2	--out names the input file: small.mid	chart-import small.mid --out small.mid
+c034	2	--report names the input file: small.mid	chart-import small.mid --out n.mgchart --report small.mid
+-	2	--out and --report name the same file: o.json	chart-import small.mid --out o.json --report o.json
+c036	2	--out names the input file: small.mid	shape small.mid --track lead --strategy ex_phrase_crescendo --out small.mid
+c038	2	--out names the input file: small.mgproj	shape small.mgproj --track lead --strategy ex_phrase_crescendo --out small.mgproj
+c040	2	--out names the input file: small.mid	beat-feel small.mid --track lead --delay-ms 10 --out small.mid
+c044	2	--out names the input file: small.mid	kick-lock small.mid --bass bass --drums drums --out small.mid
+c046	2	--out names the input file: small.mgproj	harmonize small.mgproj --melody lead --out small.mgproj
+c048	2	--out names the input file: small.mgproj	restyle small.mgproj --track lead --bars 1-4 --out small.mgproj
+c050	2	--out names the input file: small.mgproj	song-from-source small.mgproj --plan a.json --out small.mgproj
+c052	2	--out names the --plan file: a.json	song-from-source small.mgproj --plan a.json --out a.json
+-	2	the report of --dir names the input file	campaign campaign_report.json --dir .
+envelope pool	2	--out names an envelope it reads: b.json	envelope pool a.json b.json --out b.json
+envelope write	2	the envelope.json of --dir names the --draft file	envelope write --draft envelope.json --dir .
+-	2	--out names the --file recipe: a.json	recipes compose --file a.json --out a.json
+-	2	--manifest names the --file recipe: a.json	recipes compose --file a.json --out n.mid --manifest a.json
+factory parity	2	--out names the --status file: b.json	factory parity --catalogue . --status b.json --profile funk --out b.json
+c212	3	no file was changed	mgl compile small.mgl --out small.mid --project nofolder/p.mgproj
+c215	3	no file was changed	generate --bars 8 --seed 1 --out small.mid --project nofolder/p.mgproj
+c218	3	no file was changed	mgl import t.abc --out small.mgl --project nofolder/p.mgproj
+c213	3	no file was changed	mgl compile small.mgl --out small.mid --project dir.mgproj
+c216	3	no file was changed	generate --bars 8 --seed 1 --out small.mid --project dir.mgproj
+c219	3	no file was changed	mgl import t.abc --out small.mgl --project dir.mgproj
+-	3	no file was changed	mgl compile small.mgl --out small.mid --project small.mgproj --source-map dir.mgproj

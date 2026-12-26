@@ -31,6 +31,7 @@ Composition withoutStoredOnly(Composition c);
 Status saveProject(const std::string& path, const Composition& c);
 // The exact bytes saveProject writes (format header line + canonical body), for callers that write elsewhere (MG-332).
 std::string projectText(const Composition& c);
+std::string projectText(const Composition& c, const std::string& mglPlan);  // as saveProject with a plan, below
 Result<Composition> loadProject(const std::string& path);
 // MG-1398: the same file with the MGL plan text it was compiled from in the header line ("mglPlan"). The composition and
 // its content hash are unchanged and readers that do not know the field ignore it; an empty plan writes the plain file.

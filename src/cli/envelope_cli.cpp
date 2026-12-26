@@ -59,6 +59,8 @@ int runEnvelopeCommand(const std::vector<std::string>& args, std::ostream& out, 
             else return refuse(err, "cli.usage", "unknown argument " + args[i]);
         }
         if (draftPath.empty() || dir.empty()) return usage(err);
+        if (const auto clash = outputClash({{"the envelope.json of --dir", pathToUtf8(pathFromUtf8(dir) / env::kFileName)}}, {{"the --draft file", draftPath}}); !clash.empty())
+            return refuse(err, "cli.usage", clash);  // MG-4755
         auto draft = env::readEnvelope(pathFromUtf8(draftPath));
         if (!draft.ok()) return refuse(err, draft.error().code, draft.error().message);
         auto done = env::completeDraft(draft.value(), nowSeconds());

@@ -15,6 +15,7 @@
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
 #include "midigenesis/orchestration/factory_parity.h"
@@ -403,6 +404,14 @@ int cmdParity(int argc, char** argv) {
         else if (a == "--prints") c.prints = v;
         else { std::cerr << "error: [factory.usage] unknown option " << a << "\n"; return usageFactory(); }
     }
+    std::vector<NamedFile> inputs{{"the --expected file", o.expected}};  // MG-4755
+    for (const auto& c : o.catalogues) {
+        inputs.push_back({"the --status file", c.status});
+        inputs.push_back({"the --overrides file", c.overrides});
+        inputs.push_back({"the --reason-map file", c.reasonMap});
+        inputs.push_back({"the --prints file", c.prints});
+    }
+    if (const auto clash = outputClash({{"--out", o.out}}, inputs); !clash.empty()) return usageError(clash);
     o.binarySha256 = runningProgramSha256();
     auto r = fp::parity(o);
     if (!r.ok()) {

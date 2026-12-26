@@ -353,6 +353,27 @@ int refuseClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFi
     return code(CliExit::Usage);
 }
 
+// The .bak an existing project leaves when it is replaced; without a path when there will be none.
+NamedFile backupOf(const NamedFile& project) {
+    std::error_code ec;
+    if (project.path.empty() || !std::filesystem::exists(pathFromUtf8(project.path), ec)) return {};
+    return {"the backup of " + project.what, project.path + ".bak"};
+}
+
+// MG-4755, MG-4759: a project that is read and replaced is said, with the place of its earlier content.
+void sayReplacedInput(const std::string& what, const std::string& input, const std::string& inputWhat, const std::string& output) {
+    if (input.empty() || output.empty() || !isSameFile(pathFromUtf8(input), pathFromUtf8(output))) return;
+    std::cerr << "note: " << what << " replaced " << inputWhat << " " << output << "; its earlier content is in " << output << ".bak\n";
+}
+
+// Writes the files of one command together or not at all; the message names the file that failed and the state of all.
+int writeTogether(const std::vector<FileToWrite>& files) {
+    const auto st = writeFilesTogether(files);
+    if (st) return 0;
+    std::cerr << "error: " << st.error().message << "\n";
+    return code(CliExit::Io);
+}
+
 // Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
 std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
     if (json && d.privateText) {  // MG-4340
@@ -649,9 +670,12 @@ std::optional<int> soundRulesOf(const std::string& text) {
 int cmdCompile(const Args& a) {
     if (a.positional.size() != 1) return usage("compile takes exactly one PLAN");
     if (!a.has("out")) return usage("compile needs --out FILE.mid");
-    if (int rc = refuseClash({{"--out", a.get("out")}, {"--project", a.get("project")}, {"--source-map", a.get("source-map")}},
-                             {{"the plan", a.positional[0]}, {"the --base file", a.get("base")}}))
-        return rc;  // MG-4755
+    {   // MG-4755: --project may name the --base project (editing in place; its .bak keeps the earlier one), nothing else may
+        const NamedFile out{"--out", a.get("out")}, project{"--project", a.get("project"), true}, map{"--source-map", a.get("source-map")};
+        const NamedFile plan{"the plan", a.positional[0]}, base{"the --base file", a.get("base")};
+        if (int rc = refuseClash({out, project, map}, {plan})) return rc;
+        if (int rc = refuseClash({out, map, backupOf(project)}, {base})) return rc;
+    }
     mgl::CompileOptions o;
     if (a.has("seed")) {
         auto s = parseSeed(a.get("seed"));
@@ -730,23 +754,17 @@ int cmdCompile(const Args& a) {
         }
     }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
-    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
-    if (!st) {
-        std::cerr << "error: cannot write '" << a.get("out") << "': " << st.error().message << "\n";
-        return code(CliExit::Io);
-    }
-    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
+    const auto smf = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
+    std::vector<FileToWrite> files{{a.get("out"), std::string(smf.begin(), smf.end())}};
     if (a.has("project")) {
         // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
         const auto plan = mgl::formatText(*doc);
-        auto ps = saveProject(a.get("project"), c, plan.ok() ? *plan.text : std::string());
-        if (!ps) {
-            std::cerr << "error: cannot write '" << a.get("project") << "': " << ps.error().message << "\n";
-            return code(CliExit::Io);
-        }
+        files.push_back({a.get("project"), projectText(c, plan.ok() ? *plan.text : std::string()), true});
     }
-    if (a.has("source-map"))
-        if (int w = writeText(a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n")) return w;
+    if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
+    if (int w = writeTogether(files)) return w;  // MG-4759
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
+    sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project"));
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
     // MG-4292: a locked muted part of --base is kept as it is and written with sound (no --exclude-muted here).
@@ -872,18 +890,18 @@ int cmdRevision(const Args& a) {
 // MG-4759: `patch` and `fill` may write over the plan and the project they read, because people edit in place; every other
 // pairing of an output with a file of the command is refused. `patchFile` is empty for `fill`.
 int refusePairNames(const Args& a, const std::string& patchFile) {
-    const NamedFile outPlan{"--out-plan", a.get("out-plan")}, outProject{"--out-project", a.get("out-project")};
+    const NamedFile outPlan{"--out-plan", a.get("out-plan")}, outProject{"--out-project", a.get("out-project"), true};
     if (int rc = refuseClash({outPlan, outProject}, {{"the patch file", patchFile}})) return rc;
     if (int rc = refuseClash({outPlan}, {{"the project", a.positional[1]}})) return rc;
-    return refuseClash({outProject}, {{"the plan", a.positional[0]}});
+    if (int rc = refuseClash({outProject}, {{"the plan", a.positional[0]}})) return rc;
+    return refuseClash({backupOf(outProject)}, {{"the project", a.positional[1]}});
 }
 
 // MG-4759: the plan and its song belong together, so both files are replaced or neither.
 int writePair(const Args& a, const std::string& plan, const Composition& song) {
-    const auto st = writeFilesTogether({{a.get("out-plan"), plan}, {a.get("out-project"), projectText(song), true}});
-    if (st) return 0;
-    std::cerr << "error: " << st.error().message << "\n";
-    return code(CliExit::Io);
+    if (int rc = writeTogether({{a.get("out-plan"), plan}, {a.get("out-project"), projectText(song), true}})) return rc;
+    sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project"));
+    return 0;
 }
 
 int cmdPatch(const Args& a) {
@@ -1306,7 +1324,7 @@ int cmdImport(const Args& a) {
     const std::string& in = a.positional[0];
     const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
     if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
-    if (int rc = refuseClash({{"--out", a.get("out")}, {"--project", a.get("project")}}, {{"the file it reads", in}})) return rc;  // MG-4755
+    if (int rc = refuseClash({{"--out", a.get("out")}, {"--project", a.get("project"), true}}, {{"the file it reads", in}})) return rc;  // MG-4755
     // MG-4064: a file above the import limit is refused from its size, before its text is read (same code and message
     // as the import's own size check). A missing or unreadable file is left to readInput.
     {
@@ -1328,14 +1346,11 @@ int cmdImport(const Args& a) {
     if (!r.ok()) return code(mgl::cliExitCode(r.diagnostics));
     auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
     if (!plan) return ec;
-    if (a.has("project")) {
-        if (auto st = saveProject(a.get("project"), *r.song, mgl::formatText(*r.plan).text.value_or(std::string())); !st) {
-            std::cerr << "error: cannot write '" << a.get("project") << "': " << st.error().message << "\n";
-            return code(CliExit::Io);
-        }
-    }
-    if (a.has("out")) return writeText(a.get("out"), *plan);
-    std::cout << *plan;
+    std::vector<FileToWrite> files;  // MG-4759: written together or not at all
+    if (a.has("project")) files.push_back({a.get("project"), projectText(*r.song, mgl::formatText(*r.plan).text.value_or(std::string())), true});
+    if (a.has("out")) files.push_back({a.get("out"), *plan});
+    if (int w = writeTogether(files)) return w;
+    if (!a.has("out")) std::cout << *plan;
     return 0;
 }
 

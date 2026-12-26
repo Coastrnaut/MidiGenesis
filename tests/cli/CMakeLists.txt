@@ -2971,7 +2971,8 @@ add_test(NAME cli.export_ports_keep COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports_keep" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports_keep.cmake")
 set_tests_properties(cli.export_ports_keep PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports_keep: OK")
 # MG-4755: no command replaces a file it reads, under any spelling of its name.
-add_test(NAME cli.output_never_input COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DROOT=${PROJECT_SOURCE_DIR}"
+add_test(NAME cli.output_never_input COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DTABLE=${CMAKE_CURRENT_SOURCE_DIR}/cli/output_never_input.tsv"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/output_never_input" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/output_never_input.cmake")
 set_tests_properties(cli.output_never_input PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "output_never_input: OK")
 # MG-4759: `mgl patch` and `mgl fill` replace the plan and the project together or not at all.

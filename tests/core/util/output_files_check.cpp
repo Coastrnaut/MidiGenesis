@@ -89,6 +89,13 @@ void namesCase(const fs::path& dir) {
 #endif
 
     const std::string both = text(dir / "new.mid");
+    {   // a project that exists leaves a .bak when it is replaced: that name counts as an output
+        const std::string project = text(in), bak = project + ".bak";
+        expect(mg::outputClash({{"--project", project, true}}, {{"the --base file", bak}}) ==
+                   (std::filesystem::exists(mg::pathFromUtf8(project)) ? "the backup of --project names the --base file: " + bak + "; nothing was written" : std::string()),
+               "a backup that is an input");
+        expect(mg::outputClash({{"--project", project + ".new", true}}, {{"the --base file", project + ".new.bak"}}).empty(), "no backup of a new project");
+    }
     expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project name the same file: " + both + "; nothing was written",
            "two outputs that are one file");
     expect(mg::existingFiles({both, text(in), text(dir / "older.mid")}) == std::vector<std::string>{text(in), text(dir / "older.mid")},

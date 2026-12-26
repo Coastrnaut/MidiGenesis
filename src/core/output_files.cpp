@@ -12,7 +12,12 @@ namespace mg {
 
 namespace fs = std::filesystem;
 
-std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs) {
+std::string outputClash(const std::vector<NamedFile>& given, const std::vector<NamedFile>& inputs) {
+    std::vector<NamedFile> outputs = given;
+    std::error_code ec;
+    for (const auto& out : given)
+        if (out.keepsBackup && !out.path.empty() && fs::exists(pathFromUtf8(out.path), ec))
+            outputs.push_back({"the backup of " + out.what, out.path + ".bak"});
     const auto same = [](const NamedFile& x, const NamedFile& y) {
         return !x.path.empty() && !y.path.empty() && isSameFile(pathFromUtf8(x.path), pathFromUtf8(y.path));
     };

@@ -208,8 +208,47 @@ Args toArgs(const cli::ParsedOptions& p) {
 }
 int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\n"; return code; }
 
-// MG-4755: a file option as outputClash names it; an option that was not given has an empty path and is skipped.
-NamedFile optionFile(const Args& a, const std::string& name) { return {"--" + name, a.get(name)}; }
+// MG-4755: the files each command writes and reads, checked once before any command runs. An output that is an input or the
+// command's other output is refused with exit 2. Not here: `suggest` (its inputs are named in its list), `--routing` (read
+// or written, checked by the export), the port files of `export` (known once the song is planned) and commands that refuse
+// every existing output.
+struct CommandFiles {
+    std::vector<std::string> outputs;
+    std::vector<std::string> inputs;  // options; the file given without an option always counts
+};
+std::string commandClash(const std::string& cmd, const Args& a) {
+    static const std::map<std::string, CommandFiles> t = {
+        {"generate", {{"out", "project", "fit-report"}, {"fit-parent"}}},
+        {"preview", {{"out", "manifest", "fit-report"}, {"pins", "fit-parent"}}},
+        {"pipeline", {{"out"}, {"project"}}},
+        {"occurrences", {{"out"}, {"trace", "before", "after"}}},
+        {"midi-export", {{"out", "occurrences"}, {"lineage-sidecar", "lineage-trace"}}},
+        {"export", {{"out"}, {}}},
+        {"render", {{"out", "out-b"}, {"ab"}}},
+        {"shape", {{"out"}, {}}},
+        {"beat-feel", {{"out"}, {}}},
+        {"kick-lock", {{"out"}, {}}},
+        {"harmonize", {{"out"}, {}}},
+        {"restyle", {{"out"}, {}}},
+        {"song-from-source", {{"out"}, {"plan"}}},
+        {"chart-extract", {{"out"}, {}}},
+        {"chart-replace", {{"out"}, {"base"}}},
+        {"chart-write", {{"out"}, {"base", "notes-from-midi"}}},
+        {"chart-morph", {{"out"}, {"base"}}},
+        {"chart-import", {{"out", "report"}, {}}},
+        {"campaign", {{}, {}}},
+    };
+    const auto row = t.find(cmd);
+    if (row == t.end() || (cmd == "occurrences" && !a.has("trace"))) return {};  // the other occurrences forms refuse an existing output
+    std::vector<NamedFile> outputs, inputs;
+    for (const auto& o : row->second.outputs) outputs.push_back({"--" + o, a.get(o), o == "project" || a.get(o).ends_with(".mgproj")});
+    if (cmd == "campaign" && a.has("dir"))  // a name that the command makes itself
+        outputs.push_back({"the report of --dir", pathToUtf8(pathFromUtf8(a.get("dir")) / "campaign_report.json")});
+    if (cmd != "preview" && cmd != "occurrences")  // there it is an engine id and the word join
+        for (const auto& p : a.positional) inputs.push_back({"the input file", p});
+    for (const auto& i : row->second.inputs) inputs.push_back({"the --" + i + " file", a.get(i)});
+    return outputClash(outputs, inputs);
+}
 
 // MG-3749: a chart refusal whose code says a named thing does not exist or an option value has the wrong form is a bad
 // argument (2); every other refusal is a rule's (5). The message keeps the bracketed code either way.
@@ -685,10 +724,15 @@ void printFit(const gen::FitTrack& t, const FitSetup& f, const std::vector<Chord
               << " strong=" << t.strong << " moved=" << t.moved << "\n";
 }
 
+std::string fitReportText(const FitSetup& f, const std::vector<ChordEvent>& plan, const TimeMap& tm, const std::vector<gen::FitTrack>& tracks,
+                          const std::vector<gen::FitMove>& moves) {
+    return gen::fitReportJson(f.key, f.keySource, plan, f.planSource, tm, tracks, moves, f.parent).dump(1) + "\n";
+}
+
 int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEvent>& plan, const TimeMap& tm,
                    const std::vector<gen::FitTrack>& tracks, const std::vector<gen::FitMove>& moves) {
     if (!a.has("fit-report")) return 0;
-    const std::string text = gen::fitReportJson(f.key, f.keySource, plan, f.planSource, tm, tracks, moves, f.parent).dump(1) + "\n";
+    const std::string text = fitReportText(f, plan, tm, tracks, moves);
     auto st = midi::writeFileAtomic(a.get("fit-report"), std::vector<std::uint8_t>(text.begin(), text.end()));
     if (!st) return fail(3, st.error().message);
     return 0;
@@ -739,8 +783,6 @@ int cmdReadBack(const Args& a) {
 int cmdGenerate(const Args& a) {
     if (a.has("read-back")) return cmdReadBack(a);  // MG-3329
     if (!a.has("out")) return fail(2, "--out is required");
-    if (const auto clash = outputClash({optionFile(a, "out"), optionFile(a, "project"), optionFile(a, "fit-report")}, {{"the --fit-parent file", a.get("fit-parent")}}); !clash.empty())
-        return fail(2, clash);  // MG-4755
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
     const bool strict = a.has("strict");
     if (a.has("seed")) {
@@ -814,9 +856,8 @@ int cmdGenerate(const Args& a) {
         }
     }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
-    auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c.value(), midi::SmfExportVersion::V3, &midiReport)));
-    if (!st) return fail(3, st.error().message);
-    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
+    const auto smf = midi::writeSmf(midi::compositionToSmf(c.value(), midi::SmfExportVersion::V3, &midiReport));
+    std::vector<FileToWrite> files{{a.get("out"), std::string(smf.begin(), smf.end())}};  // MG-4759: written together or not at all
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
@@ -849,9 +890,12 @@ int cmdGenerate(const Args& a) {
             withReq.metadata["promptConflicts"] = joined;
         }
         if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
-        auto ps = saveProject(a.get("project"), withReq);
-        if (!ps) return fail(3, ps.error().message);
+        files.push_back({a.get("project"), projectText(withReq), true});
     }
+    if (fit.value().on && a.has("fit-report"))
+        files.push_back({a.get("fit-report"), fitReportText(fit.value(), c.value().chords, c.value().timeMap, fitTracks, fitMoves)});
+    if (const auto st = writeFilesTogether(files); !st) return fail(3, st.error().message);
+    exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     if (!keyLine.empty()) std::cout << keyLine << "\n";
     if (!tempoLine.empty()) std::cout << tempoLine << "\n";
     if (a.has("prompt")) {  // MG-2207: the words the prompt compiler ignored are named (never silently dropped); not stored.
@@ -939,7 +983,6 @@ int cmdGenerate(const Args& a) {
     if (fit.value().on) {  // MG-3646: one line per track, after every existing line
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
-        if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
     }
     if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
         auto pc = ai::compileNewPrompt(a.get("prompt"));
@@ -1201,7 +1244,6 @@ std::string twoDecimals(const std::optional<double>& v) {
 int cmdRenderAb(const Args& a) {
     if (!a.has("ab") || !a.has("out-b")) return fail(2, "--ab needs --out-b; --match-loudness works only with --ab");
     const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
-    if (sameFile(outA, outB)) return fail(2, "--out and --out-b name the same file");
     for (const auto& out : {outA, outB})
         for (const auto& in : {inA, inB})
             if (sameFile(out, in)) return fail(2, "an output names an input file: " + out);
@@ -1243,7 +1285,6 @@ int cmdRenderLoop(const Args& a) {
         if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
         value = *v;
     }
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);
@@ -1268,7 +1309,6 @@ int cmdRender(const Args& a) {
     for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
         if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto c = loadAny(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
@@ -1371,7 +1411,6 @@ int cmdExportPlanned(const Args& a) {
     for (const char* k : {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"})
         if (a.has(k)) return fail(2, std::string("--") + k + " belongs to the bundle export (--dir), not to --out");
     if (a.get("out").empty()) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     exporter::PlannedExportOptions po;
     if (a.has("ports")) {
         const std::string v = a.get("ports");
@@ -1891,7 +1930,6 @@ int cmdStrategies(const Args& a) {
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     std::uint64_t seed = 0;
     if (a.has("seed")) {
         auto s = cli::wholeOption("seed", a.get("seed"), true, nullptr);
@@ -2014,7 +2052,6 @@ int saveAny(const std::string& out, const Composition& comp, bool nameMuted = tr
 
 int cmdBeatFeel(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("out")) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     if (a.has("swing") && a.has("regions")) return fail(2, "give --swing (the whole track) or --regions, not both");
     gen::BeatFeelSpec spec;
     if (a.has("delay-beats"))
@@ -2190,7 +2227,6 @@ int cmdKickLock(const Args& a) {
     if (!outChart && !endsWith(out, ".mid") && !endsWith(out, ".midi") && !endsWith(out, ".mgproj"))
         return fail(2, "--out must end in .mid, .mgproj or .mgchart");
     if ((outChart || endsWith(in, ".mgchart")) && !dialect) return fail(2, "a chart needs --dialect funk|industrial");
-    if (sameFile(in, out)) return fail(2, "--out names the input file");
     gen::KickLockOptions options;
     if (a.has("window")) {
         auto v = cli::wholeOption("window", a.get("window"), true, nullptr);
@@ -2301,7 +2337,6 @@ std::string assumedKeyText(const KeySignature& k) {
 
 int cmdHarmonize(const Args& a) {
     if (a.positional.size() != 1 || !a.has("melody") || !a.has("out")) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     auto loaded = loadAny(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
@@ -2344,7 +2379,6 @@ int cmdHarmonize(const Args& a) {
 // between the selected bars stay repetitions and sequences. Prints the relations kept.
 int cmdRestyle(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("bars") || !a.has("out")) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
     const std::string range = a.get("bars");
     const auto dash = range.find('-');
     if (dash == std::string::npos) return fail(2, "--bars needs FIRST-LAST (bars from 1), not '" + range + "'");
@@ -2415,8 +2449,6 @@ int cmdRestyle(const Args& a) {
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
     if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
-    if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the source file: " + a.get("out"));
-    if (sameFile(a.get("out"), a.get("plan"))) return fail(2, "--out names the plan file: " + a.get("out"));
     auto source = loadAny(a.positional[0]);
     if (!source) return fail(4, source.error().message);
     auto text = readText(a.get("plan"), 1u << 20);
@@ -2840,11 +2872,6 @@ int cmdChartMidiExport(const Args& a) {
         return fail(2, "chart export needs FILE --dialect funk|industrial --out FILE.mid [--credit TEXT] [--occurrences FILE.json "
                        "[--lineage-sidecar PREV.json --lineage-trace TRACE.json]] [--legacy-reader] [--strict-warnings] [--sound-programs]");
     const auto& path = a.positional.front();
-    if (!preflight && sameFile(path, a.get("out"))) return fail(2, "--out names the input file");
-    for (const char* output : {"out", "occurrences"})  // MG-4755
-        if (const auto clash = outputClash({optionFile(a, output)}, {{"the --lineage-sidecar file", a.get("lineage-sidecar")}, {"the --lineage-trace file", a.get("lineage-trace")}});
-            !clash.empty())
-            return fail(2, clash);
     auto source = readText(path, 16u * 1024u * 1024u);  // MG-3714: imported songs (was 256 KiB)
     if (!source) return fail(3, source.error().message);
     chart::ExpandOptions options;
@@ -3143,9 +3170,6 @@ int cmdOccurrences(const Args& a) {
     if (a.positional.size() != 1 || a.positional[0] != "join" || a.get("trace").empty() || a.get("before").empty() ||
         a.get("after").empty() || a.opts.size() != (a.has("out") ? 4u : 3u))
         return fail(2, "occurrences join --trace TRACE.json --before SIDECAR.json --after SIDECAR.json [--out FILE.json]");
-    if (const auto clash = outputClash({optionFile(a, "out")}, {{"the --trace file", a.get("trace")}, {"the --before file", a.get("before")}, {"the --after file", a.get("after")}});
-        !clash.empty())
-        return fail(2, clash);  // MG-4755
     std::string text[3];
     Json json[3];
     const char* keys[3] = {"trace", "before", "after"};
@@ -3469,10 +3493,6 @@ int previewResponse(const Args& a) {
 int cmdPreview(const Args& a) {
     if (a.has("response") || a.has("response-role")) return previewResponse(a);
     if (a.positional.size() != 1) return usage();
-    if (const auto clash = outputClash({optionFile(a, "out"), optionFile(a, "manifest"), optionFile(a, "fit-report")},
-                                       {{"the --pins file", a.get("pins")}, {"the --fit-parent file", a.get("fit-parent")}});
-        !clash.empty())
-        return fail(2, clash);  // MG-4755
     gen::PreviewRequest r;
     r.strategy = a.positional[0];
     const bool strict = a.has("strict");
@@ -3626,8 +3646,6 @@ int cmdPreview(const Args& a) {
 // project file itself is never overwritten). Exit 4 parse, 5 validation, 6 run/apply failure.
 int cmdPipeline(const Args& a) {
     if (a.positional.size() != 1) return usage();
-    if (const auto clash = outputClash({optionFile(a, "out")}, {{"the pipeline file", a.positional[0]}, {"the --project file", a.get("project")}}); !clash.empty())
-        return fail(2, clash);  // MG-4755
     auto text = readText(a.positional[0], 1024 * 1024);
     if (!text) return fail(3, text.error().message);
     auto p = gen::parsePipelineText(text.value());
@@ -3967,6 +3985,7 @@ int runMain(int argc, char** argv) {
     if (listed.count(cmd)) usageCommand() = cmd;
     if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
     Args a = toArgs(parsed);
+    if (const auto clash = commandClash(cmd, a); !clash.empty()) return fail(2, clash);  // MG-4755
     try {
         if (cmd == "generate") return cmdGenerate(a);
         if (cmd == "validate") return cmdValidate(a);

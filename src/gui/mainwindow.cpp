@@ -2949,7 +2949,13 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
         return Status::fail("export.cancelled", "export cancelled; nothing was written");
     }
     if (const Status st = writeFilesTogether(toWrite); !st) {
-        showExportFailure(st.error(), QFileInfo(path).absolutePath(), QFileInfo(path).fileName());
+        // The message says itself which file failed and what every file holds now; the general texts say "nothing was changed".
+        const QString text = (st.error().code == "io.folder_flush" ? tr("The files are written, but: %1") : tr("The export did not finish: %1"))
+                                 .arg(QString::fromStdString(st.error().message));
+        statusBar()->showMessage(text);
+        statusBar()->setToolTip(text);
+        statusBar()->setAccessibleDescription(text);
+        qInfo().noquote() << "Export:" << text;
         return st;
     }
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);

@@ -205,6 +205,8 @@ void TestPlannedMidiExport::failedPortFile() {
     QVERIFY2(message.contains(QStringLiteral("song-port2.mid")) && message.endsWith(QStringLiteral("no file was changed")), qPrintable(message));
     QCOMPARE(get(d.filePath("song-port1.mid")), QByteArray("mine 1"));
     QCOMPARE(songFiles(d), (QStringList{QStringLiteral("song-port1.mid"), QStringLiteral("song-port2.mid")}));
+    // the person reads that sentence too, not a general one
+    QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("The export did not finish: ") + message);
 }
 
 MG_QTEST_MAIN(test_planned_midi_export, TestPlannedMidiExport)
