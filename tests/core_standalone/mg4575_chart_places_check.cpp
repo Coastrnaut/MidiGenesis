@@ -87,7 +87,10 @@ int controlPlace() {
     b = build(head() + late + "PAT r LEAD\nN 1:4:C5:90\nSECTION \"A\" bars=1\n1 r\n" + kEnd);
     PC_CHECK(b.ok && placeOf(b) == "LEAD, not used in any section");
     PC_CHECK(chart::placeJson(chart::patternPlace(b.out.song, b.out.doc, b.dead[0].span.line))["places"].asInt() == 0);
-    // A looped pattern of two bars plays twice in four bars; skipped bars are no place.
+    // With `loop`, only a pass that starts inside the use is a place, also when the section goes on after it.
+    b = build(head() + late + "SECTION \"A\" bars=4\n1-2 a loop\n" + kEnd);
+    PC_CHECK(placeOf(b) == "LEAD, pattern used at section \"A\" bar 1 (song bar 1), 2 places");
+    // A pattern of two bars plays twice in four bars; skipped bars are no place.
     b = build(head() + "PAT a LEAD\nM A4 16\nM C5 16\nBEND 1 0 > 1 2\nSECTION \"A\" bars=4\n1-4 a\n" + kEnd);
     PC_CHECK(placeOf(b) == "LEAD, pattern used at section \"A\" bar 1 (song bar 1), 2 places");
     b = build(head() + late + "SECTION \"A\" bars=4\n1-4 a skip=1\n" + kEnd);
@@ -95,10 +98,22 @@ int controlPlace() {
     // A copy plays the control of its base too.
     b = build(head() + late + "PAT c = a\nSECTION \"A\" bars=2\n2 c\n" + kEnd);
     PC_CHECK(b.ok && b.dead.size() == 1 && placeOf(b) == "LEAD, pattern used at section \"A\" bar 2 (song bar 2)");
-    // The other kinds: a ramp past the end, a loudness on a rest.
+    // The other kinds: a ramp past the end, a loudness that is not carried, a loudness on a rest, a short mark without effect.
     b = build(head() + "PAT a LEAD\nBEND 13 0 > 1 8\nM A4 16\nSECTION \"A\" bars=2\n2 a\n" + kEnd);
     PC_CHECK(b.ok && b.dead.size() == 1 && b.dead[0].code == "chart.control.ramp_past_end");
     PC_CHECK(placeOf(b) == "LEAD, pattern used at section \"A\" bar 2 (song bar 2)");
+    struct Kind {
+        std::string pattern, code, lane;
+    };
+    for (const Kind& k : {Kind{"PAT a LEAD\nM @60 A4 8 C5 8\nM A4 8 C5 8\n", "chart.velocity.not_carried", "LEAD"},
+                          Kind{"PAT a LEAD\nM @60 r 16\nM A4 8 C5 8\n", "chart.velocity.rest_only", "LEAD"},
+                          Kind{"PAT a BASS\nG x...x...x...x... : E1 E1' E1 E1\n", "chart.mark.short_ignored", "BASS"}}) {
+        b = build(head() + k.pattern + "SECTION \"A\" bars=3\n2-3 a\n" + kEnd);
+        PC_CHECK(b.ok);
+        if (b.dead.size() != 1 || b.dead[0].code != k.code) std::printf("  wanted: %s\n%s", k.code.c_str(), b.dump().c_str());
+        PC_CHECK(b.dead.size() == 1 && b.dead[0].code == k.code);
+        PC_CHECK(placeOf(b) == k.lane + ", pattern used at section \"A\" bar 2 (song bar 2), 2 places");
+    }
     // A control above its notes, and one after a BAR line of its own: no warning.
     PC_CHECK(build(head() + "PAT a LEAD\nBARS 2\nSWELL 1 40 > 90 8\nM A4 16\nBAR 2\nSWELL 1 90 > 40 8\nM C5 16\nSECTION \"A\" bars=2\n1-2 a\n" + kEnd).silent());
     return 0;
@@ -191,8 +206,14 @@ int bendFallsBack() {
     // Every step in the message is a step of the pattern, as in the BEND line.
     b = build(bendChart({" unit=4", "BEND 3 0 > -2 1", "1:4:A4:90"}));
     PC_CHECK(b.warnings.size() == 1 && b.warnings[0].message.find("falls back to 0 at step 4, but A4 rings to step 5. To hold it, add BEND 4 -2 > -2 0.92") != std::string::npos);
-    // A note that rings past its pattern: no bend of the pattern can hold it, so nothing is suggested.
+    // A note that rings past its pattern: no bend of the pattern can hold it, so no bend is suggested, and the text says what helps.
+    b = build(bendChart({"", bend, "1:20:A4:90"}));
+    PC_CHECK(b.warnings.size() == 1 && b.warnings[0].message.find(" No bend in this pattern can hold it. End the note with the pattern, or make the pattern "
+                                                                 "longer.") != std::string::npos && b.warnings[0].message.find("add BEND") == std::string::npos);
     bool ok = false;
+    const Bend longer{"", bend, "1:20:A4:90", 2};  // the text's second advice: in a pattern of two bars there is a bend that holds it
+    const std::string held = suggested(longer, ok);
+    PC_CHECK(ok && held == "BEND 13 -2 > -2 7.7" && build(bendChart(longer, held)).silent());
     PC_CHECK(suggested({"", bend, "1:20:A4:90"}, ok).empty() && ok);
     PC_CHECK(suggested({"", "BEND 13 0 > -2 4", "1:20:A4:90"}, ok).empty() && ok);
     return 0;

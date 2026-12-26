@@ -385,7 +385,7 @@ to standard error and are **warnings only**, like those of the section above: no
 
 | Code | When |
 |---|---|
-| `chart.bend.falls_back` | a BEND ends away from 0 and falls back a quarter of a sixteenth later, while its note rings on for half a sixteenth or more |
+| `chart.bend.falls_back` | a BEND ends away from 0 and falls back a quarter of a sixteenth later, while its note rings on for half a sixteenth or more. The line gives the second BEND that holds the pitch; when none in the pattern can, it says to end the note with the pattern or to make the pattern longer |
 | `chart.mute.more_lanes` | `mute KIT` also takes notes of a lane that has a pattern of its own, such as PERC. A lane that you write into the KIT pattern isn't named |
 | `chart.song.silence` | all lanes are silent for more than 2 seconds, also before the first note. The factory holds a finished song for the same silence. A `#` line that says stop, rest, break, gap, hole or silence allows up to 4 seconds |
 

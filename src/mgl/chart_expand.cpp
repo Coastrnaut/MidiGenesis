@@ -385,9 +385,9 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                     break;
                 }
             if (bar < 0 || u.skip.count(bar)) continue;
-            if (sp.rep != lastPass) song_.plays[p.name].push_back(sp.t);
-            lastPass = sp.rep;
             const int stop = u.loop ? hi : E(bar);
+            if (sp.t < stop && sp.rep != lastPass) song_.plays[p.name].push_back(sp.t);  // a loop's last pass can start after the use
+            lastPass = sp.rep;
             for (const auto& e : p.events) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;

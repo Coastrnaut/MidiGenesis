@@ -31,6 +31,8 @@ other three codes:
 All steps in the message are the pattern's own steps. For `BEND 3 0 > -2 1` with `unit=4` it says `falls back to 0 at step 4`, `rings to step 5` and
 `add BEND 4 -2 > -2 0.92`.
 
+When no bend in the pattern can hold the note, the JSON has no `suggested`, and the message ends with "No bend in this pattern can hold it. End the note with the pattern, or make the pattern longer."
+
 | Bend | Note | Suggested |
 |---|---|---|
 | `BEND 9 0 > -2 4` | steps 1 to 16, ends at 17 | `BEND 13 -2 > -2 3.7` |

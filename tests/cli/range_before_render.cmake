@@ -35,7 +35,7 @@ file(SHA256 "${DIR}/kit.bin" kit_sha)
 file(WRITE "${DIR}/other.bin" "another made-up kit\n")
 file(WRITE "${DIR}/map.json" "{\"schema\":\"mg.kit.keymap/1\",\"lanes\":{\"11 Made-up chord guitar\":{\"ranges\":[[40,80]],\"probed\":[[40,84]]}},
 \"sources\":{\"kit_file\":{\"file\":\"kit.bin\",\"sha256\":\"${kit_sha}\"}}}")
-set(low "warning chart.range.instrument: VIBES, section \"A\" bar 1 (song bar 1): E3 is below F3, the lowest note of the instrument (2 notes, song bars 1, 2)\n")
+set(low_line "warning chart.range.instrument: VIBES, section \"A\" bar 1 (song bar 1): E3 is below F3, the lowest note of the instrument (2 notes, song bars 1, 2)\n")
 set(silent "warning chart.range.kit_silent: GTR, section \"A\" bar 1 (song bar 1): A5 makes no sound in this kit (2 notes, song bars 1, 2; key map map.json, lane 11 Made-up chord guitar)\n")
 set(missing "note: Not checked, not in the key map: VIBES\n")
 set(nokit "note: No kit was checked. Give its key map to check for silent keys.\n")
@@ -57,10 +57,10 @@ function(both want)  # a variable's name goes to expect(): the text has semicolo
         expect("the MIDI changed with ${ARGN} ${strict}: ${sha}" sha STREQUAL range_sha)
     endforeach()
 endfunction()
-both("${low}${nokit}")
-both("${low}${silent}${missing}${uncompared}" --keymap "${DIR}/map.json")
-both("${low}${silent}${missing}" --keymap "${DIR}/map.json" --kit "${DIR}/kit.bin")
-both("${low}${othermap}" --keymap "${DIR}/map.json" --kit "${DIR}/other.bin")
+both("${low_line}${nokit}")
+both("${low_line}${silent}${missing}${uncompared}" --keymap "${DIR}/map.json")
+both("${low_line}${silent}${missing}" --keymap "${DIR}/map.json" --kit "${DIR}/kit.bin")
+both("${low_line}${othermap}" --keymap "${DIR}/map.json" --kit "${DIR}/other.bin")
 
 # 2. A chart with nothing out of range: the export prints nothing, as before; the lint says that no kit was checked.
 put(clean.mgchart "${head}PAT a VIBES\nN 1:2:C5:90\nSECTION \"A\" bars=1\n1 a\nEND OF SONG\n")
@@ -139,8 +139,8 @@ file(GLOB_RECURSE stored "${DIR}/song/*.json" "${DIR}/song/*.jsonl" "${DIR}/song
 list(LENGTH stored n)
 expect("no stored files" n GREATER 1)
 foreach(f IN LISTS stored)
-    file(READ "${f}" text)
-    expect("a range warning is stored in ${f}" NOT text MATCHES "chart\\.range\\.")
+    file(READ "${f}" words)
+    expect("a range warning is stored in ${f}" NOT words MATCHES "chart\\.range\\.")
 endforeach()
 
 # 6. Every chart fixture of the repository, CHART 1 to 3: the MIDI of the tables, and the exit code of --strict-warnings follows

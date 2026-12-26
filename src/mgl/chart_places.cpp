@@ -111,7 +111,7 @@ ChartWarning bendWarning(const BendFall& f, const Pattern& p, const ChartBars& b
     w.place.line = f.line;
     const std::string value = py::formatG(f.value), note = theory::midiPitchName(f.pitch), held = heldBend(f, p, version);
     w.message = "the bend to " + value + " falls back to 0 at " + at(f.from, fallBar) + ", but " + note + " rings to " + at(f.rings, ringBar) + ".";
-    if (!held.empty()) w.message += " To hold it, add " + held;
+    w.message += held.empty() ? " No bend in this pattern can hold it. End the note with the pattern, or make the pattern longer." : " To hold it, add " + held;
     w.extra["value"] = f.value;
     w.extra["falls_at"] = at(f.from, fallBar);
     w.extra["note"] = note;

@@ -16,14 +16,14 @@
 
 **Goal**: a place for the old warning. **Independent test**: a pattern in two sections.
 
-- [ ] T003 [US1] Test `core.mg4575.control_place` in tests/core_standalone/mg4575_chart_places_check.cpp: two sections, an unused pattern, a second bar, each of the five warnings of unplayed controls; the old text unchanged (FR-001, FR-002) [planted: only the pattern; section bar as song bar; place inside the text]
+- [ ] T003 [US1] Test `core.mg4575.control_place` in tests/core_standalone/mg4575_chart_places_check.cpp: two sections, an unused pattern, a second bar, `1-2 a loop` in a section of four bars with a pattern of one bar (2 places), each of the five warnings of unplayed controls; the old text unchanged (FR-001, FR-002) [planted: only the pattern; section bar as song bar; place inside the text; the pass that starts after the use is counted]
 - [ ] T004 [US1] Fill the place in src/mgl/chart_places.cpp
 
 ## Phase 4: User Story 2 - I hear about a bend that falls back (P1)
 
 **Goal**: name the jump. **Independent test**: `BEND 9 0 > -2 4` under a long note.
 
-- [ ] T005 [US2] Test `core.mg4575.bend_falls_back` in tests/core_standalone/mg4575_chart_places_check.cpp: all scenarios of story 2, a chord, 59 and 60 ticks of ringing after the return, a bend whose notes were taken by `over`; the suggestion for a note of 16 and one of 8 steps and for one with a next note before its end, with `late=50` (cut at the pattern's end, in 4/4 and 6/8, and a shorter note that isn't cut), with swing on an off-beat note, with `unit=2`, `unit=4`, and `unit=6` in 6/8, with a first bend that ends on a bar line (`CHART 3` and before), and a note of 20 steps in a pattern of one bar (no suggestion); with `unit=4` the message says step 4 and step 5; each repaired chart is silent, and one with 3.5 too (FR-003, FR-009, SC-005) [planted: a held bend is named; an ending in mid-note isn't; the suggested length is fixed; the written end is used under `late=50`; sixteenths in `unit=2`; 0.3 of a pattern step in `unit=4`; with `unit=4` the message says step 13 and step 17; a suggestion past the pattern's end; `BEND 17` at a bar line]
+- [ ] T005 [US2] Test `core.mg4575.bend_falls_back` in tests/core_standalone/mg4575_chart_places_check.cpp: all scenarios of story 2, a chord, 59 and 60 ticks of ringing after the return, a bend whose notes were taken by `over`; the suggestion for a note of 16 and one of 8 steps and for one with a next note before its end, with `late=50` (cut at the pattern's end, in 4/4 and 6/8, and a shorter note that isn't cut), with swing on an off-beat note, with `unit=2`, `unit=4`, and `unit=6` in 6/8, with a first bend that ends on a bar line (`CHART 3` and before), and a note of 20 steps in a pattern of one bar (no bend, but a next step); with `unit=4` the message says step 4 and step 5; each repaired chart is silent, and one with 3.5 too (FR-003, FR-009, SC-005) [planted: a held bend is named; an ending in mid-note isn't; the suggested length is fixed; the written end is used under `late=50`; sixteenths in `unit=2`; 0.3 of a pattern step in `unit=4`; with `unit=4` the message says step 13 and step 17; a suggestion past the pattern's end; no next step without a bend; `BEND 17` at a bar line]
 - [ ] T006 [US2] Find it from the ends of bends in src/mgl/chart_expand.cpp
 
 ## Phase 5: User Story 3 - I see what a mute takes with it (P1)
