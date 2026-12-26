@@ -56,6 +56,9 @@ class QTimer;
 class QProgressDialog;
 class QElapsedTimer;
 
+namespace mg::ai::apiroute {
+struct OpenCallsRead;
+}
 namespace mg::qt {
 struct SettingsDamage;
 }
