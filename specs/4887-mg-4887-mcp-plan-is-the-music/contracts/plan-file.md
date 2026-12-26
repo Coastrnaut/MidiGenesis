@@ -25,7 +25,7 @@ Named differences, in this order: `title`, `tempo 96 to 120`, `key D minor to C 
 | `mgl` | always | the song's plan text, as before |
 | `plan_matches` | always | this plan, compiled, gives exactly this song |
 | `plan_note` | does not match | a sentence that says so |
-| `notes_mgl` | does not match | MGL text with the exact notes, from byte `notes_from`, at most 131072 bytes, cut after a line |
+| `notes_mgl` | does not match | MGL text with the exact notes, from byte `notes_from`, at most 131072 bytes, cut after a line when there is one |
 | `notes_mgl_bytes` | does not match | length of the whole text |
 | `notes_next` | does not match | the next `notes_from`; -1 at the end |
 

@@ -260,6 +260,13 @@ inline Json withHeard(Json answerSchema) {
     return answerSchema;
 }
 
+// MG-4887: the registry adds the text when the plan file of the call is another one now, or gone (WorkspaceSessions::planFileNews).
+inline Json withPlanNotice(Json answerSchema) {
+    answerSchema["properties"]["plan_notice"] =
+        parse(R"({"type":"string","description":"only when the plan on disk changed or is gone: what differs, and which music this answer is about; tell the person"})");
+    return answerSchema;
+}
+
 // MG-4274: which engine really played, in every answer of a tool that compiles or edits. Without a swap the number is 0 and there is no list.
 inline constexpr std::size_t kMostEngineSwaps = 200;
 inline void noteEngineSwaps(Json& answer, const std::vector<gen::EngineSwap>& swaps) { gen::addEngineSwaps(answer, swaps, kMostEngineSwaps); }
