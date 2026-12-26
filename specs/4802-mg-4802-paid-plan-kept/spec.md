@@ -19,6 +19,18 @@
 
 The plan answer exists only inside the running job. It is gone when the studio is killed before the song is in place, when Cancel is pressed after the answer arrived, when the song cannot be composed from it, and when a check refuses it. The request was paid each time.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Lead-side defaults, reversible.
+
+- Q: Where is a plan answer kept, given that Compose makes a new song and there may be no song folder? → A: In the studio's own data folder, with the storage step that already keeps the replies of Claude Code; no new kind of store.
+- Q: Does a refused request to store stop the money? → A: Yes. A folder that cannot be written stops the first request; a failed store stops the second one.
+- Q: What happens in the classic window, which has no notice list, when a lock refuses the finished song? → A: The plan is kept and not used; the status line says so, and "Kept AI plans..." in the Generate menu opens the same window in both layouts.
+- Q: When may a kept plan leave the disk? → A: Only when the person deletes it. Used plans stay readable in the window but are never announced.
+- Q: Are denied answers stored? → A: No (MG-4612). They are held in the window until the studio closes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The paid plan survives (Priority: P1)
@@ -66,7 +78,7 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 **Acceptance Scenarios**:
 
 1. **Given** a valid plan answer, **When** the song is put in place, **Then** no kept-plan notice is shown, now or at the next start.
-2. **Given** a song that was composed but refused by a lock, **When** it is not in place, **Then** the plan still counts as not used.
+2. **Given** a song that was composed but refused by a lock, in either layout, **When** it is not in place, **Then** the plan still counts as not used and can be opened.
 
 ### Edge Cases
 
@@ -75,7 +87,8 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 - An answer without any text: there is nothing to keep, and no notice.
 - Two Compose jobs at the same time: each keeps its own answers; a file is never replaced.
 - A kept file that was removed or changed by another program: a removed one is not listed; a changed one is checked again like any other text before a song is made from it.
-- The classic window has no notice list: its status line names the folder.
+- The classic window has no notice list: its status line says that the plan is kept and where to open it.
+- A lock or an unsaved edit refuses the finished song in the classic window: the song is dropped as today, the plan is not.
 
 ## Requirements *(mandatory)*
 
@@ -85,6 +98,7 @@ When the song is made and put in place there is nothing to rescue, so nothing ex
 - **FR-002**: Before the first request the studio MUST make sure that an answer can be stored. If not, nothing is sent and the status line gives the reason.
 - **FR-003**: If storing an answer fails, the studio MUST NOT send another request for this Compose and MUST hold the text in the window and say that it is only there.
 - **FR-004**: When a Compose ends without its AI plan in place (cancelled, failed, made offline, or the song not put in place), the studio MUST show one notice that a plan is kept, with a button that opens it.
+- **FR-012**: The Generate menu MUST offer "Kept AI plans..." in both layouts; without a kept plan the window says that there is none.
 - **FR-005**: At its start the studio MUST show that notice when a kept plan was not used. It MUST NOT send anything.
 - **FR-006**: The person MUST be able to read, copy, save elsewhere and delete a kept answer.
 - **FR-007**: The person MUST be able to make the song from a kept valid plan without any request. The text goes through the same plan checks as a new answer.
