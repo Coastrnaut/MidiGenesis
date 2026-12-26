@@ -155,7 +155,29 @@
     },
     {
       "test": "governance.build_token",
-      "invariant": "governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Inputs: ROOT (source dir), WORK (scratch dir), RUNNER (this build's mg_job_run; Windows). Uses its own TOKEN_DIR so it never touches the real tokens.",
+      "invariant": "governance.build_token: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part basics (cases 1-16): exit codes, one and two slots, batch-file refusal, gate share, missing job runner.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/governance/build_token_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.build_token_pools",
+      "invariant": "governance.build_token_pools: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part pools (cases 17-34): separate build, test and quick pools, their limits under a gate, the quick time limit and the QUIET file.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/governance/build_token_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.build_token_reserve",
+      "invariant": "governance.build_token_reserve: the machine-wide build token wrapper (cmake/build_token.cmake, owner approval C 2026-12-05). Part reserve (cases 35-54): the reserved critical-path token, full builds refused, arguments, holder record and wait record.",
       "consumers": [
         "gate",
         "ci"

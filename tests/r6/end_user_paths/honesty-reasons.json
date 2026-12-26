@@ -1680,6 +1680,34 @@
         "mg_evidence_spend_reconcile_test.exe"
       ],
       "reason": "MG-1336 backlog.cap_0050.ac01..ac04. Each failed check prints FAIL and the program returns 1 after 'spend_reconcile_test <case>: N failure(s)'; the OK line is printed only when every report cell equals the test's own answer key and every planted reconciler is caught."
+    },
+    {
+      "id": "group16-midi-import-e2e",
+      "programs": [
+        "midi_import_part_e2e.cmake"
+      ],
+      "reason": "Group 16 part A (cli.g16_midi_import_e2e: MG-1606, MG-4264) through midigenesis_ws: a wrong exit code, a missing or repeated warning line, a wrong part count or name, an import reply that does not name the tracks left out, a compose that is not killed at its first stored write, or a song that changes main or its exported bytes after the stop ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed."
+    },
+    {
+      "id": "group16-import-zip-refused-mg1607",
+      "programs": [
+        "import_zip_refused.cmake"
+      ],
+      "reason": "MG-1607 US1 (backlog.cap_0222.ac01): a zip import that does not exit 2, an answer without ws.import.zip or 'unzip it', a refused import that leaves a new folder, or a song beside it whose bytes change ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every archive name was refused."
+    },
+    {
+      "id": "group16-generate-export-e2e",
+      "programs": [
+        "generate_export_part_e2e.cmake"
+      ],
+      "reason": "Group 16 part B (cli.g16_generate_export_e2e: MG-2116) through midigenesis: a wrong exit code or answer, a song file without the option that differs from the bytes of before, a refused value that writes a file, a generate that is not killed at its first write into the song folder, a file left torn by the stop, or a restarted generate that writes another song ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
+    },
+    {
+      "id": "export-cli-production-revision-mg1786",
+      "programs": [
+        "export_cli_production_revision.cmake"
+      ],
+      "reason": "MG-1786 (backlog.cap_0299.ac02): a failed step, a headless production export whose files differ from the window's, a planted production-drop-conductor that is not caught, a note count other than revision R1's or a song file without the tempo map first fails a ps_check (tests/cmake/production_song.cmake; the script's run macro checks each exit code with it), which ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement."
     }
   ]
 }
