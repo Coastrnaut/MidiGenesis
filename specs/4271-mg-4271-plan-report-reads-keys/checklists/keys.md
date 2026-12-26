@@ -25,7 +25,7 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 - Does the plant requirement name the fault it reintroduces and the test that must go red? [Measurability, Spec §FR-007, §SC-002] (judge 2026-12-26: not met, §FR-007 says ac01, ac02 and ac03 must all fail under the words plant, but a words comparison still gives "changed" for both AC-2 pairs and stored reports are never recomputed, so ac02/ac03 would stay green; §SC-002 names only AC-1, so which test must go red is inconsistent)
+- [x] CHK009 - Does the plant requirement name the fault it reintroduces and the test that must go red? [Measurability, Spec §FR-007, §SC-002] (judge 2026-12-26: met, §FR-007 names the fault (key compared as words again) and the test that must fail (backlog.mg_4271.ac01), says why ac02 and ac03 stay green, and §SC-002 agrees: an AC-1 pair reported "changed" and the test fails)
 - [x] CHK010 - Do the success criteria count every pair of AC-1 and AC-2 (6 of 6) with no pair missing? [Coverage, Spec §SC-001] (judge 2026-12-26: met, §SC-001: 4 AC-1 pairs kept and 2 AC-2 pairs changed, 6 of 6, matching §Input)
 
 ## Notes
