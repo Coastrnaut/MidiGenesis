@@ -259587,9 +259587,1075 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5108",
+      "name": "Role text names patch fields and only offered tools",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5108-role-text-offered-tools",
+      "spec_path": "specs/5108-mg-5108-role-text-offered-tools",
+      "scope": "Role guidance names tools and kinds of change that the request doesn't offer (research sweep N1)",
+      "acceptance": "AC-1: the role guidance names the patch fields of each offered tool | AC-2: no request names a tool or a kind of change that isn't offered in that request",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N1, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5109",
+      "name": "Critic change list keeps good changes when another is refused",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5109-critic-change-list",
+      "spec_path": "specs/5109-mg-5109-critic-change-list",
+      "scope": "The critic's change list (research sweep N2)",
+      "acceptance": "AC-1: good changes are kept when another one is refused, and the refused ones are named | AC-2: evidence may name only marked fact ids | AC-3: when no fact is marked nothing is sent and the result says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N2, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5110",
+      "name": "Full-song window request names its fields",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5110-full-song-window-fields",
+      "spec_path": "specs/5110-mg-5110-full-song-window-fields",
+      "scope": "The full-song window request (research sweep N3, low value)",
+      "acceptance": "AC-1: before any product command sends it, the window request names its fields",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N3, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5111",
+      "name": "A paid brief is refused for an extra field or quote",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5111-paid-brief-extra-field-refused",
+      "spec_path": "specs/5111-mg-5111-paid-brief-extra-field-refused",
+      "scope": "A paid brief with an extra field or quote is not refused (research sweep N4)",
+      "acceptance": "AC-1: the program uses its own copy of the sentence | AC-2: a planted extra field or quote is refused before sending | AC-3: the song spec text names every limit the reader checks",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N4, reserved 2026-12-26; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5112",
+      "name": "A saved .mgproj appears in recent songs and Open a file",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5112-mgproj-recent-songs",
+      "spec_path": "specs/5112-mg-5112-mgproj-recent-songs",
+      "scope": "A saved .mgproj is missing from recent songs and Open a file (research sweep N5)",
+      "acceptance": "AC-1: a first Save and Save under a new name put the file first in the recent songs",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N5, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5113",
+      "name": "Export path, subscription button and 402/401 words",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5113-export-path-subscription-words",
+      "spec_path": "specs/5113-mg-5113-export-path-subscription-words",
+      "scope": "Export path, subscription button and the words for answers 402 and 401 (research sweep N6; owner texts)",
+      "acceptance": "AC-1: the message names the full path of the song file written | AC-3: the Connect window says a Claude subscription is not an API key | AC-4: an answer 402 says the account has no credit left",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N6, reserved 2026-12-26; owner texts"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5114",
+      "name": "Quick start says what is true",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5114-quick-start-true",
+      "spec_path": "specs/5114-mg-5114-quick-start-true",
+      "scope": "Quick start text (research sweep N7; documentation)",
+      "acceptance": "AC-1: the quick start says where an offline song is until it is saved | AC-2: README and quick start name one way without AI and one with AI | AC-3: the quick start says what Lock beside a track keeps",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research sweep N7, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5115",
+      "name": "Role tools work in the song's key, window and register",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5115-role-tools-song-key",
+      "spec_path": "specs/5115-mg-5115-role-tools-song-key",
+      "scope": "Role tools don't work in the song's key, window and register (split from MG-4894 AC-3)",
+      "acceptance": "AC-1: as MG-4894's AC-3 states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-4894, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5116",
+      "name": "Typed fields for claims in mg.role.result/3",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5116-role-result-typed-claims",
+      "spec_path": "specs/5116-mg-5116-role-result-typed-claims",
+      "scope": "Claims in mg.role.result/3 have no typed fields (MG-3118)",
+      "acceptance": "AC-1: each claim has typed fields, and an untyped claim is refused with its place",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-3118, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5117",
+      "name": "A kill between commit and the accepted entry",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5117-kill-between-commit-accepted",
+      "spec_path": "specs/5117-mg-5117-kill-between-commit-accepted",
+      "scope": "A kill between commit and the \"accepted\" entry (research ZTT)",
+      "acceptance": "AC-1: a staged proposal whose version is already part of main is listed as accepted, and reject refuses it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ZTT, reserved 2026-12-26; covered by MG-2901 (use MG-2901), kept pending as covered"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5118",
+      "name": "Choose tracks to edit together",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5118-multi-track-edit-choice",
+      "spec_path": "specs/5118-mg-5118-multi-track-edit-choice",
+      "scope": "The person can't choose tracks to edit together (setMultiTrack has no caller; research ZPP)",
+      "acceptance": "AC-1: the person chooses in the studio window which tracks are edited together, sees them named, and returns to one track",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research ZPP, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5119",
+      "name": "Replay knows every sound rule",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5119-replay-all-sound-rules",
+      "spec_path": "specs/5119-mg-5119-replay-all-sound-rules",
+      "scope": "replay.cpp:143 knows sound rules 1 and 2 only",
+      "acceptance": "AC-1: a planted song of each sound rule replays, and an unknown rule is named",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5120",
+      "name": "Cleanroom refuses a missing build record",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5120-cleanroom-missing-build-record",
+      "spec_path": "specs/5120-mg-5120-cleanroom-missing-build-record",
+      "scope": "cleanroom takes a missing build record as windows-msvc silently",
+      "acceptance": "AC-1: a missing build record is named and refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5121",
+      "name": "5/8 and 7/8 grouping",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5121-odd-meter-grouping",
+      "spec_path": "specs/5121-mg-5121-odd-meter-grouping",
+      "scope": "5/8 and 7/8 grouping (ruling 383)",
+      "acceptance": "AC-1: 5/8 groups 3+2 and 7/8 groups 2+2+3",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 383, reserved 2026-12-26; MGL 2 doesn't wait for it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5122",
+      "name": "A person can read a stored transcript",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5122-read-stored-transcript",
+      "spec_path": "specs/5122-mg-5122-read-stored-transcript",
+      "scope": "A person can't read a stored transcript (research PBB; owner question)",
+      "acceptance": "AC-1: a way to read kept transcripts, or a sentence before switching on that they can't be read, in the owner's choice",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research PBB, reserved 2026-12-26; owner question"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5123",
+      "name": "Analyze seeds interval",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5123-analyze-seeds-interval",
+      "spec_path": "specs/5123-mg-5123-analyze-seeds-interval",
+      "scope": "The interval of analyze seeds",
+      "acceptance": "AC-1: as research states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5124",
+      "name": "MG-4253 warning gets a place shape",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5124-warning-place-shape",
+      "spec_path": "specs/5124-mg-5124-warning-place-shape",
+      "scope": "MG-4253's warning has no place shape (ruling 384)",
+      "acceptance": "AC-1: the warning gives its place in the shape of MG-301",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 384, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5125",
+      "name": "Compose respects the output limit",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5125-compose-output-limit",
+      "spec_path": "specs/5125-mg-5125-compose-output-limit",
+      "scope": "Compose ignores the output limit (structured.cpp:470)",
+      "acceptance": "AC-1: a planted Compose request sends the configured output limit",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5126",
+      "name": "A resumed role doesn't get a fresh call limit",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5126-resumed-role-call-limit",
+      "spec_path": "specs/5126-mg-5126-resumed-role-call-limit",
+      "scope": "A resumed role gets a fresh call limit",
+      "acceptance": "AC-1: a resumed role keeps its used calls",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; money; ruling 392: covered by MG-4783, closes as covered then"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5127",
+      "name": "MG-1698 AC-1 names the limit",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5127-name-the-limit",
+      "spec_path": "specs/5127-mg-5127-name-the-limit",
+      "scope": "MG-1698's AC-1 doesn't name the limit",
+      "acceptance": "AC-1: the message names the limit that stopped it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-1698, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5128",
+      "name": "Keep the quantized grid from the bar line",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5128-quantize-from-bar",
+      "spec_path": "specs/5128-mg-5128-quantize-from-bar",
+      "scope": "Recorded takes are not quantised from the bar line (recording.cpp:88; research PMM)",
+      "acceptance": "AC-1: in 7/8 a note on the first beat of bar 2 stays there",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research PMM, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5129",
+      "name": "Song plan energy text and cut inside a character",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5129-plan-energy-text-cut",
+      "spec_path": "specs/5129-mg-5129-plan-energy-text-cut",
+      "scope": "Song plan energy text; a too-long text is cut inside a character (research PNN)",
+      "acceptance": "AC-1: a JSON song plan value of the wrong type is refused with its place | AC-2: a too-long text is cut at a character boundary",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research PNN, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5130",
+      "name": "Judge ties",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5130-judge-ties",
+      "spec_path": "specs/5130-mg-5130-judge-ties",
+      "scope": "Judge ties",
+      "acceptance": "AC-1: a planted tie is named as a tie",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5131",
+      "name": "MG-1302 locked key ring, older key and window choice",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5131-locked-keyring-older-key",
+      "spec_path": "specs/5131-mg-5131-locked-keyring-older-key",
+      "scope": "MG-1302 with a locked key ring: older key and window choice",
+      "acceptance": "AC-1: a locked key ring never takes an older key without saying so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-1302, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5132",
+      "name": "check-archive doesn't leave the restored song in temp",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5132-check-archive-temp-cleanup",
+      "spec_path": "specs/5132-mg-5132-check-archive-temp-cleanup",
+      "scope": "check-archive leaves the restored song in temp (research PRR, from MG-2645)",
+      "acceptance": "AC-1: a later check-archive removes mgcheck- folders of ended runs, never one in use and never any other folder",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research PRR, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5133",
+      "name": "Compose, import and library notes aren't stored as the person's",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5133-notes-not-persons",
+      "spec_path": "specs/5133-mg-5133-notes-not-persons",
+      "scope": "Compose, import and library notes are stored as the person's (before MG-2262; ruling 389)",
+      "acceptance": "AC-1: such notes are never marked as the person's own",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 389, reserved 2026-12-26; before MG-2262"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5134",
+      "name": "Show backup contents first",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5134-backup-contents-first",
+      "spec_path": "specs/5134-mg-5134-backup-contents-first",
+      "scope": "A backup's contents are not shown first",
+      "acceptance": "AC-1: the contents are shown before restore",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5135",
+      "name": "Sync folder names",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5135-sync-folder-names",
+      "spec_path": "specs/5135-mg-5135-sync-folder-names",
+      "scope": "Sync folder names (research PPP2)",
+      "acceptance": "AC-1: the new-song check and the opening notice know the sync folder names",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research PPP2, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5136",
+      "name": "Compression of backups",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5136-backup-compression",
+      "spec_path": "specs/5136-mg-5136-backup-compression",
+      "scope": "Compression of backups. Needs the owner",
+      "acceptance": "AC-1: as the owner decides",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; owner question"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5137",
+      "name": "Refuse mixing request forms in a comparison",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5137-no-mixed-request-forms",
+      "spec_path": "specs/5137-mg-5137-no-mixed-request-forms",
+      "scope": "Mixing request forms in a comparison is not refused",
+      "acceptance": "AC-1: a planted comparison with two request forms is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5138",
+      "name": "Key check in every text",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5138-key-check-all-texts",
+      "spec_path": "specs/5138-mg-5138-key-check-all-texts",
+      "scope": "The key check in texts is still unchecked for region instructions, AI menu requests, factory requests, reasons, notes and backup names (fault 8 of MG-4498)",
+      "acceptance": "AC-1: each named text is checked, with a planted key in each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-4498, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5139",
+      "name": "Engine mark",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5139-engine-mark",
+      "spec_path": "specs/5139-mg-5139-engine-mark",
+      "scope": "\"Made by the program's own engine\" without the program's own mark (ruling 391)",
+      "acceptance": "AC-1: the label only with the engine and version mark of the same commit; older = unknown",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 391, reserved 2026-12-26; after MG-4593 and MG-5053"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5140",
+      "name": "Compare Accept names an unapproved milestone",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5140-compare-accept-milestone",
+      "spec_path": "specs/5140-mg-5140-compare-accept-milestone",
+      "scope": "Accept in the Compare dock doesn't say when a milestone isn't approved (ruling 390)",
+      "acceptance": "AC-1: Accept says when a milestone isn't approved",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 390, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5141",
+      "name": "Keep session permission until a lasting one is stored",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5141-session-permission-kept",
+      "spec_path": "specs/5141-mg-5141-session-permission-kept",
+      "scope": "Follow-up of MG-4855: keep the session permission until a lasting one is stored; say \"not known\"",
+      "acceptance": "AC-1: a planted store failure keeps the session permission and says \"not known\"",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-4855, reserved 2026-12-26; with MG-5041's leftover"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5142",
+      "name": "Four unlock texts with unreadable locks",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5142-unlock-texts-unreadable",
+      "spec_path": "specs/5142-mg-5142-unlock-texts-unreadable",
+      "scope": "Four \"unlock\" texts advise unlocking when the locks can't be read (mainwindow.cpp:1948, full_song_workflow.cpp:607, midi_reimport.cpp:79, lock_check.cpp:338-351)",
+      "acceptance": "AC-1: each says the locks can't be read",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5143",
+      "name": "--fit-parent refuses on a tied or missing key",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5143-fit-parent-tied-key",
+      "spec_path": "specs/5143-mg-5143-fit-parent-tied-key",
+      "scope": "--fit-parent doesn't refuse on a tied or missing key (main.cpp:646)",
+      "acceptance": "AC-1: a planted tie or missing key is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5144",
+      "name": "Second price row for Haiku long prompts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5144-haiku-long-prompt-price",
+      "spec_path": "specs/5144-mg-5144-haiku-long-prompt-price",
+      "scope": "No second price row for Haiku long prompts",
+      "acceptance": "AC-1: a long prompt is priced at its own row",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5145",
+      "name": "MG-4783 low leftovers",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5145-mg4783-leftovers",
+      "spec_path": "specs/5145-mg-5145-mg4783-leftovers",
+      "scope": "MG-4783's low leftovers, if not done there",
+      "acceptance": "AC-1: as MG-4783's report names",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5146",
+      "name": "Key import doesn't hold the lock while asking the store",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5146-key-import-lock",
+      "spec_path": "specs/5146-mg-5146-key-import-lock",
+      "scope": "Key import holds the lock while asking the store about many labels",
+      "acceptance": "AC-1: the lock is not held during the store query",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-26; low"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5147",
+      "name": "Compare two hooks",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5147-compare-two-hooks",
+      "spec_path": "specs/5147-mg-5147-compare-two-hooks",
+      "scope": "Compare two hooks (MG-2774 AC-7)",
+      "acceptance": "AC-1: as MG-2774's AC-7 states",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-2774, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5148",
+      "name": "Ruling 394 on MG-1567",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5148-ruling-394-1567",
+      "spec_path": "specs/5148-mg-5148-ruling-394-1567",
+      "scope": "Ruling 394 on MG-1567 if MG-2728 isn't first",
+      "acceptance": "AC-1: more versions than read (1000) give \"author unknown\", never the oldest read",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T06:41:39+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 394, reserved 2026-12-26"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T06:38:13+00:00",
+  "updated_utc": "2026-12-26T06:42:05+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -259865,7 +260931,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3821,
+    "count": 3862,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

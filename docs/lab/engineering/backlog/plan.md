@@ -15871,3 +15871,167 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5107 — Parallels between parts are treated in merges and AI proposals like other parallels
 
 **Dependency:** none. **Spec slug:** mg-5107-cross-part-parallels-merges. **Scope:** Parallels between parts (MG-5031) are not treated in merges and AI proposals like every other parallel. Waits for the owner; until then MG-5031 reports only. **Acceptance:** AC-1: a planted parallel between parts is treated in merges and AI proposals like any other parallel.
+
+#### MG-5108 — Role text names patch fields and only offered tools
+
+**Dependency:** none. **Spec slug:** mg-5108-role-text-offered-tools. **Scope:** Role guidance names tools and kinds of change that the request doesn't offer (research sweep N1). **Acceptance:** AC-1: the role guidance names the patch fields of each offered tool | AC-2: no request names a tool or a kind of change that isn't offered in that request.
+
+#### MG-5109 — Critic change list keeps good changes when another is refused
+
+**Dependency:** none. **Spec slug:** mg-5109-critic-change-list. **Scope:** The critic's change list (research sweep N2). **Acceptance:** AC-1: good changes are kept when another one is refused, and the refused ones are named | AC-2: evidence may name only marked fact ids | AC-3: when no fact is marked nothing is sent and the result says so.
+
+#### MG-5110 — Full-song window request names its fields
+
+**Dependency:** none. **Spec slug:** mg-5110-full-song-window-fields. **Scope:** The full-song window request (research sweep N3, low value). **Acceptance:** AC-1: before any product command sends it, the window request names its fields.
+
+#### MG-5111 — A paid brief is refused for an extra field or quote
+
+**Dependency:** none. **Spec slug:** mg-5111-paid-brief-extra-field-refused. **Scope:** A paid brief with an extra field or quote is not refused (research sweep N4). **Acceptance:** AC-1: the program uses its own copy of the sentence | AC-2: a planted extra field or quote is refused before sending | AC-3: the song spec text names every limit the reader checks.
+
+#### MG-5112 — A saved .mgproj appears in recent songs and Open a file
+
+**Dependency:** none. **Spec slug:** mg-5112-mgproj-recent-songs. **Scope:** A saved .mgproj is missing from recent songs and Open a file (research sweep N5). **Acceptance:** AC-1: a first Save and Save under a new name put the file first in the recent songs.
+
+#### MG-5113 — Export path, subscription button and 402/401 words
+
+**Dependency:** none. **Spec slug:** mg-5113-export-path-subscription-words. **Scope:** Export path, subscription button and the words for answers 402 and 401 (research sweep N6; owner texts). **Acceptance:** AC-1: the message names the full path of the song file written | AC-3: the Connect window says a Claude subscription is not an API key | AC-4: an answer 402 says the account has no credit left.
+
+#### MG-5114 — Quick start says what is true
+
+**Dependency:** none. **Spec slug:** mg-5114-quick-start-true. **Scope:** Quick start text (research sweep N7; documentation). **Acceptance:** AC-1: the quick start says where an offline song is until it is saved | AC-2: README and quick start name one way without AI and one with AI | AC-3: the quick start says what Lock beside a track keeps.
+
+#### MG-5115 — Role tools work in the song's key, window and register
+
+**Dependency:** none. **Spec slug:** mg-5115-role-tools-song-key. **Scope:** Role tools don't work in the song's key, window and register (split from MG-4894 AC-3). **Acceptance:** AC-1: as MG-4894's AC-3 states.
+
+#### MG-5116 — Typed fields for claims in mg.role.result/3
+
+**Dependency:** none. **Spec slug:** mg-5116-role-result-typed-claims. **Scope:** Claims in mg.role.result/3 have no typed fields (MG-3118). **Acceptance:** AC-1: each claim has typed fields, and an untyped claim is refused with its place.
+
+#### MG-5117 — A kill between commit and the accepted entry
+
+**Dependency:** none. **Spec slug:** mg-5117-kill-between-commit-accepted. **Scope:** A kill between commit and the "accepted" entry (research ZTT). **Acceptance:** AC-1: a staged proposal whose version is already part of main is listed as accepted, and reject refuses it.
+
+#### MG-5118 — Choose tracks to edit together
+
+**Dependency:** none. **Spec slug:** mg-5118-multi-track-edit-choice. **Scope:** The person can't choose tracks to edit together (setMultiTrack has no caller; research ZPP). **Acceptance:** AC-1: the person chooses in the studio window which tracks are edited together, sees them named, and returns to one track.
+
+#### MG-5119 — Replay knows every sound rule
+
+**Dependency:** none. **Spec slug:** mg-5119-replay-all-sound-rules. **Scope:** replay.cpp:143 knows sound rules 1 and 2 only. **Acceptance:** AC-1: a planted song of each sound rule replays, and an unknown rule is named.
+
+#### MG-5120 — Cleanroom refuses a missing build record
+
+**Dependency:** none. **Spec slug:** mg-5120-cleanroom-missing-build-record. **Scope:** cleanroom takes a missing build record as windows-msvc silently. **Acceptance:** AC-1: a missing build record is named and refused.
+
+#### MG-5121 — 5/8 and 7/8 grouping
+
+**Dependency:** none. **Spec slug:** mg-5121-odd-meter-grouping. **Scope:** 5/8 and 7/8 grouping (ruling 383). **Acceptance:** AC-1: 5/8 groups 3+2 and 7/8 groups 2+2+3.
+
+#### MG-5122 — A person can read a stored transcript
+
+**Dependency:** none. **Spec slug:** mg-5122-read-stored-transcript. **Scope:** A person can't read a stored transcript (research PBB; owner question). **Acceptance:** AC-1: a way to read kept transcripts, or a sentence before switching on that they can't be read, in the owner's choice.
+
+#### MG-5123 — Analyze seeds interval
+
+**Dependency:** none. **Spec slug:** mg-5123-analyze-seeds-interval. **Scope:** The interval of analyze seeds. **Acceptance:** AC-1: as research states.
+
+#### MG-5124 — MG-4253 warning gets a place shape
+
+**Dependency:** none. **Spec slug:** mg-5124-warning-place-shape. **Scope:** MG-4253's warning has no place shape (ruling 384). **Acceptance:** AC-1: the warning gives its place in the shape of MG-301.
+
+#### MG-5125 — Compose respects the output limit
+
+**Dependency:** none. **Spec slug:** mg-5125-compose-output-limit. **Scope:** Compose ignores the output limit (structured.cpp:470). **Acceptance:** AC-1: a planted Compose request sends the configured output limit.
+
+#### MG-5126 — A resumed role doesn't get a fresh call limit
+
+**Dependency:** none. **Spec slug:** mg-5126-resumed-role-call-limit. **Scope:** A resumed role gets a fresh call limit. **Acceptance:** AC-1: a resumed role keeps its used calls.
+
+#### MG-5127 — MG-1698 AC-1 names the limit
+
+**Dependency:** none. **Spec slug:** mg-5127-name-the-limit. **Scope:** MG-1698's AC-1 doesn't name the limit. **Acceptance:** AC-1: the message names the limit that stopped it.
+
+#### MG-5128 — Keep the quantized grid from the bar line
+
+**Dependency:** none. **Spec slug:** mg-5128-quantize-from-bar. **Scope:** Recorded takes are not quantised from the bar line (recording.cpp:88; research PMM). **Acceptance:** AC-1: in 7/8 a note on the first beat of bar 2 stays there.
+
+#### MG-5129 — Song plan energy text and cut inside a character
+
+**Dependency:** none. **Spec slug:** mg-5129-plan-energy-text-cut. **Scope:** Song plan energy text; a too-long text is cut inside a character (research PNN). **Acceptance:** AC-1: a JSON song plan value of the wrong type is refused with its place | AC-2: a too-long text is cut at a character boundary.
+
+#### MG-5130 — Judge ties
+
+**Dependency:** none. **Spec slug:** mg-5130-judge-ties. **Scope:** Judge ties. **Acceptance:** AC-1: a planted tie is named as a tie.
+
+#### MG-5131 — MG-1302 locked key ring, older key and window choice
+
+**Dependency:** none. **Spec slug:** mg-5131-locked-keyring-older-key. **Scope:** MG-1302 with a locked key ring: older key and window choice. **Acceptance:** AC-1: a locked key ring never takes an older key without saying so.
+
+#### MG-5132 — check-archive doesn't leave the restored song in temp
+
+**Dependency:** none. **Spec slug:** mg-5132-check-archive-temp-cleanup. **Scope:** check-archive leaves the restored song in temp (research PRR, from MG-2645). **Acceptance:** AC-1: a later check-archive removes mgcheck- folders of ended runs, never one in use and never any other folder.
+
+#### MG-5133 — Compose, import and library notes aren't stored as the person's
+
+**Dependency:** none. **Spec slug:** mg-5133-notes-not-persons. **Scope:** Compose, import and library notes are stored as the person's (before MG-2262; ruling 389). **Acceptance:** AC-1: such notes are never marked as the person's own.
+
+#### MG-5134 — Show backup contents first
+
+**Dependency:** none. **Spec slug:** mg-5134-backup-contents-first. **Scope:** A backup's contents are not shown first. **Acceptance:** AC-1: the contents are shown before restore.
+
+#### MG-5135 — Sync folder names
+
+**Dependency:** none. **Spec slug:** mg-5135-sync-folder-names. **Scope:** Sync folder names (research PPP2). **Acceptance:** AC-1: the new-song check and the opening notice know the sync folder names.
+
+#### MG-5136 — Compression of backups
+
+**Dependency:** none. **Spec slug:** mg-5136-backup-compression. **Scope:** Compression of backups. Needs the owner. **Acceptance:** AC-1: as the owner decides.
+
+#### MG-5137 — Refuse mixing request forms in a comparison
+
+**Dependency:** none. **Spec slug:** mg-5137-no-mixed-request-forms. **Scope:** Mixing request forms in a comparison is not refused. **Acceptance:** AC-1: a planted comparison with two request forms is refused.
+
+#### MG-5138 — Key check in every text
+
+**Dependency:** none. **Spec slug:** mg-5138-key-check-all-texts. **Scope:** The key check in texts is still unchecked for region instructions, AI menu requests, factory requests, reasons, notes and backup names (fault 8 of MG-4498). **Acceptance:** AC-1: each named text is checked, with a planted key in each.
+
+#### MG-5139 — Engine mark
+
+**Dependency:** none. **Spec slug:** mg-5139-engine-mark. **Scope:** "Made by the program's own engine" without the program's own mark (ruling 391). **Acceptance:** AC-1: the label only with the engine and version mark of the same commit; older = unknown.
+
+#### MG-5140 — Compare Accept names an unapproved milestone
+
+**Dependency:** none. **Spec slug:** mg-5140-compare-accept-milestone. **Scope:** Accept in the Compare dock doesn't say when a milestone isn't approved (ruling 390). **Acceptance:** AC-1: Accept says when a milestone isn't approved.
+
+#### MG-5141 — Keep session permission until a lasting one is stored
+
+**Dependency:** none. **Spec slug:** mg-5141-session-permission-kept. **Scope:** Follow-up of MG-4855: keep the session permission until a lasting one is stored; say "not known". **Acceptance:** AC-1: a planted store failure keeps the session permission and says "not known".
+
+#### MG-5142 — Four unlock texts with unreadable locks
+
+**Dependency:** none. **Spec slug:** mg-5142-unlock-texts-unreadable. **Scope:** Four "unlock" texts advise unlocking when the locks can't be read (mainwindow.cpp:1948, full_song_workflow.cpp:607, midi_reimport.cpp:79, lock_check.cpp:338-351). **Acceptance:** AC-1: each says the locks can't be read.
+
+#### MG-5143 — --fit-parent refuses on a tied or missing key
+
+**Dependency:** none. **Spec slug:** mg-5143-fit-parent-tied-key. **Scope:** --fit-parent doesn't refuse on a tied or missing key (main.cpp:646). **Acceptance:** AC-1: a planted tie or missing key is refused.
+
+#### MG-5144 — Second price row for Haiku long prompts
+
+**Dependency:** none. **Spec slug:** mg-5144-haiku-long-prompt-price. **Scope:** No second price row for Haiku long prompts. **Acceptance:** AC-1: a long prompt is priced at its own row.
+
+#### MG-5145 — MG-4783 low leftovers
+
+**Dependency:** none. **Spec slug:** mg-5145-mg4783-leftovers. **Scope:** MG-4783's low leftovers, if not done there. **Acceptance:** AC-1: as MG-4783's report names.
+
+#### MG-5146 — Key import doesn't hold the lock while asking the store
+
+**Dependency:** none. **Spec slug:** mg-5146-key-import-lock. **Scope:** Key import holds the lock while asking the store about many labels. **Acceptance:** AC-1: the lock is not held during the store query.
+
+#### MG-5147 — Compare two hooks
+
+**Dependency:** none. **Spec slug:** mg-5147-compare-two-hooks. **Scope:** Compare two hooks (MG-2774 AC-7). **Acceptance:** AC-1: as MG-2774's AC-7 states.
+
+#### MG-5148 — Ruling 394 on MG-1567
+
+**Dependency:** none. **Spec slug:** mg-5148-ruling-394-1567. **Scope:** Ruling 394 on MG-1567 if MG-2728 isn't first. **Acceptance:** AC-1: more versions than read (1000) give "author unknown", never the oldest read.
