@@ -226,6 +226,10 @@ public:
     // media), or nothing. Budgets, consent questions and call records outside the privacy step ask this first. Decorators
     // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
     virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
+    // MG-4822: how long the attempt now in send() is still held back on this computer because the provider asked for a pause after
+    // too many requests, in milliseconds. Above 0: nothing of this attempt has left. 0: it isn't held, or not known here.
+    // Thread-safe, unlike send().
+    virtual std::int64_t waitBeforeSendMs() const { return 0; }
 };
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer

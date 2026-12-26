@@ -122,6 +122,7 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    std::int64_t waitBeforeSendMs() const override { return inner_.waitBeforeSendMs(); }  // MG-4822
     bool revoked() const { return revoked_; }
     int requestsSent() const { return sent_; }
     const ConsentRequest& request() const { return request_; }

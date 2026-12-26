@@ -127,31 +127,44 @@ private slots:
     void noNamedWait();
 };
 
-// The person retries at once; exactly one more request arrives, not before the two seconds the provider named.
+// The person retries at once; exactly one more request arrives, not before the two seconds the provider named. Until it leaves, the
+// page says for how long it waits and that nothing has been sent; then it says that it asks.
 void TestMg4822RateLimitWait::retryWaits() {
     Limited t("retry-after: 2\r\n");
     QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
     QTest::qWait(200);
     QCOMPARE(t.server.requests.size(), 1);  // nothing is sent by itself
+    QStringList told;  // each text of the page, with the requests the server had by then
+    QObject::connect(t.flow, &AiSongFlow::statusChanged, t.flow, [&](const QString& s) { told << QStringLiteral("%1|%2").arg(t.arrivals.size()).arg(s); });
     t.panel->retryButton()->click();
     QVERIFY(t.idle());
     QCOMPARE(t.server.requests.size(), 2);
     QCOMPARE(t.arrivals.size(), 2);
+    static const QRegularExpression waits("^1\\|Waiting [12] s before asking .+ after too many requests\\. Nothing has been sent yet; Cancel step now costs nothing\\.$");
+    const qsizetype first = told.indexOf(waits);
+    QVERIFY2(first > 0, qPrintable(told.join('\n')));
+    QVERIFY2(told.filter(QStringLiteral("Waiting ")).size() == told.filter(waits).size(), qPrintable(told.join('\n')));
+    const qsizetype last = told.lastIndexOf(waits);
+    QVERIFY2(last + 1 < told.size() && told[last + 1].contains("|Step 2 of 5: asking "), qPrintable(told.join('\n')));
     QVERIFY2(t.arrivals[1] - t.arrivals[0] >= 2000, qPrintable(QStringLiteral("the retry arrived after %1 ms").arg(t.arrivals[1] - t.arrivals[0])));
     QVERIFY2(t.flow->step() == composer::AiFlowStep::Review, qPrintable(t.said()));
 }
 
-// The person cancels the wait: it ends well before its time and nothing is sent.
+// The person cancels the wait: it ends well before its time, nothing is sent, and the page says so.
 void TestMg4822RateLimitWait::cancelEndsTheWait() {
     Limited t("retry-after: 30\r\n");
     QVERIFY2(t.askedAndLimited(), qPrintable(t.said()));
     t.panel->retryButton()->click();
     QVERIFY(t.flow->isBusy());
-    QTest::qWait(500);  // the wait has begun
+    QTRY_VERIFY2_WITH_TIMEOUT(t.said().startsWith("Waiting "), qPrintable(t.said()), 10000);  // the wait has begun
     QVERIFY(t.flow->isBusy());
     const qint64 before = t.clock.elapsed();
-    t.flow->cancel();
+    auto* cancel = t.panel->findChild<QPushButton*>("aiSongCancel");
+    QVERIFY(cancel);
+    cancel->click();
+    QCOMPARE(t.said(), QStringLiteral("Cancelling the wait; the plan request had not been sent when you cancelled."));
     QVERIFY(t.idle());
+    QVERIFY2(t.said().startsWith("Cancelled while waiting: the plan request to ") && t.said().contains(" was not sent and costs nothing."), qPrintable(t.said()));
     QVERIFY2(t.clock.elapsed() - before < 15000, "the cancelled wait was sat out");
     QCOMPARE(t.server.requests.size(), 1);
 }

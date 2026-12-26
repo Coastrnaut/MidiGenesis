@@ -140,6 +140,7 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::int64_t ProviderChain::waitBeforeSendMs() const { return budget_ ? budget_->waitBeforeSendMs() : 0; }
 std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
     return privacy_->refusalBeforeSend(withCaching(req));
 }

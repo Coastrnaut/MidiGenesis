@@ -41,6 +41,7 @@ class QListWidget;
 namespace mg::gui {
 
 class RefusedPlanDialog;
+class WaitNotice;
 class StudioDocument;
 class ComposerSessionService;
 
@@ -198,6 +199,8 @@ private:
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
+    bool cancelledWait_ = false;              // MG-4822: Cancel was pressed while the request was held back after a rate limit
 };
 
 class NetworkModeButton;

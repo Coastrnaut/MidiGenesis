@@ -512,6 +512,11 @@ void BudgetedProvider::resetCancel() {
     inner_.resetCancel();
 }
 
+std::int64_t BudgetedProvider::waitBeforeSendMs() const {
+    const std::int64_t until = waitingUntilMs_;
+    return until < 0 ? 0 : std::max<std::int64_t>(1, until - clock_.nowMs());
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                                            bool* approvedUnpriced) {
     const auto& t = ledger_.totals();
@@ -603,7 +608,11 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
                                        seconds(longest) + "); nothing was sent",
                                    0, static_cast<int>(std::min<std::int64_t>(hold, 2147483647)));
             // A cancelled wait keeps the hold: the next send waits out what is left of it.
-            if (!clock_.sleepMs(hold, cancelled_))
+            // The last look: a cancel that came as the wait ended sends nothing either.
+            waitingUntilMs_ = holdUntilMs_;
+            const bool over = clock_.sleepMs(hold, cancelled_) && !cancelled_;
+            waitingUntilMs_ = -1;
+            if (!over)
                 return makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled while waiting out a rate limit; nothing was sent");
             *waited = hold;
         }

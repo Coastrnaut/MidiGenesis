@@ -38,6 +38,7 @@
 
 #include "consentdialog.h"
 #include "private_line.h"
+#include "wait_notice.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -188,6 +189,10 @@ public:
         if (forward) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
     }
     void resetCancel() override { inner_->resetCancel(); }
+    std::int64_t waitBeforeSendMs() const override {  // MG-4822
+        std::lock_guard lock(m_);
+        return inFlight_ > 0 ? inner_->waitBeforeSendMs() : 0;
+    }
     bool stoppedInFlight() const {
         std::lock_guard lock(m_);
         return stoppedInFlight_;
@@ -254,7 +259,17 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(doc_, &StudioDocument::songLoaded, this, otherSong);
     connect(doc_, &StudioDocument::projectOpened, this, otherSong);
     watcher_ = new QFutureWatcher<void>(this);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_; }, [this](const QString& s) {
+        setStatus(s);
+        emit updated();
+    }, [this](int seconds) {
+        return tr("Waiting %1 s before the next request (%2): the provider asked for this pause after too many requests. That request has "
+                  "not been sent yet; Cancel now adds no cost.")
+            .arg(seconds)
+            .arg(providerMode_);
+    });
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
+        waitNotice_->stop();
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
         noteUnsavedAnswer();  // MG-4103 (reader K 1)
@@ -748,11 +763,14 @@ void ComposerSessionService::runAsync() {
     runBase_.reset();  // MG-4103: the version this run's answers are made from (stored there if the song moves on)
     if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
+    waitNotice_->follow(waitOf(runGate_));
     emit updated();
 }
 
 void ComposerSessionService::cancel() {
     if (!coordinator_) return;
+    const bool waiting = isRunning() && runGate_ && runGate_->waitBeforeSendMs() > 0;  // MG-4822
+    waitNotice_->stop();
     coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: the provider request in flight is cancelled too (once)
     if (!isRunning()) {
@@ -763,7 +781,8 @@ void ComposerSessionService::cancel() {
         emit updated();
         return;
     }
-    setStatus(runGate_ && runGate_->inFlight()
+    setStatus(waiting ? tr("Cancelling the wait; the request that was held back had not been sent when you cancelled.")
+              : runGate_ && runGate_->inFlight()
                   ? tr("Cancelling: waiting for the provider to stop; a request already sent may be charged.")
                   : tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
     emit updated();

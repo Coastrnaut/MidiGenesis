@@ -29,6 +29,7 @@
 #include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/private_present.h"
 #include "refused_plan_dialog.h"
+#include "wait_notice.h"
 
 namespace mg::gui {
 
@@ -50,6 +51,12 @@ QString sourceText(const orch::PlanProvenance& p) {
 AiSongFlow::AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent) : QObject(parent), doc_(doc), composer_(composer) {
     watcher_ = new QFutureWatcher<ai::StructuredResponse>(this);
     connect(watcher_, &QFutureWatcher<ai::StructuredResponse>::finished, this, &AiSongFlow::onReply);
+    waitNotice_ = std::make_unique<WaitNotice>([this] { return status_; }, [this](const QString& s) { setStatus(s); }, [this](int seconds) {
+        return tr("Waiting %1 s before asking %2, which asked for this pause after too many requests. Nothing has been sent yet; Cancel "
+                  "step now costs nothing.")
+            .arg(seconds)
+            .arg(ask_ ? qs(ask_->who.provider) : tr("the provider"));
+    });
     if (composer_) connect(composer_, &ComposerSessionService::updated, this, &AiSongFlow::composerUpdated);
     status_ = tr("Step 1 of 5: describe the song in the Brief tab, then choose Ask AI for a plan.");
 }
@@ -256,10 +263,13 @@ bool AiSongFlow::askForPlan() {
 void AiSongFlow::sendAsync() {
     std::shared_ptr<ai::ModelProvider> p = inFlight_;
     ai::StructuredRequest req = ask_->request;
+    cancelledWait_ = false;
     watcher_->setFuture(QtConcurrent::run([p, req] { return p->send(req); }));
+    waitNotice_->follow(waitOf(p));
 }
 
 void AiSongFlow::onReply() {
+    waitNotice_->stop();
     if (!ask_ || !planner_) return;
     const ai::StructuredResponse reply = watcher_->result();
     auto step = planner_->receive(*ask_, reply);
@@ -338,6 +348,10 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
                 setStatus(tr("The plan request to %1 was held back: %2. Retry this step sends the same request once when the wait is over; "
                              "Continue offline uses the built-in planner.")
                               .arg(qs(out.provenance.provider), detail));
+            else if (out.failureCode == "budget.cancelled" && cancelledWait_)  // MG-4822: refused before it left
+                setStatus(tr("Cancelled while waiting: the plan request to %1 was not sent and costs nothing. You can ask again; "
+                             "Continue offline uses the built-in planner.")
+                              .arg(qs(out.provenance.provider)));
             break;
         default: break;
     }
@@ -729,8 +743,11 @@ QString AiSongFlow::generationEndText(const GenerationEnd& end) {
 
 void AiSongFlow::cancel() {
     if (watcher_->isRunning() && inFlight_) {
+        cancelledWait_ = inFlight_->waitBeforeSendMs() > 0;  // MG-4822
+        waitNotice_->stop();
         inFlight_->cancel();
-        setStatus(tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));
+        setStatus(cancelledWait_ ? tr("Cancelling the wait; the plan request had not been sent when you cancelled.")
+                                 : tr("Cancelling the plan request; its recorded outcome stays unknown until it answers. Nothing is resent."));
     }
     if (generating_ && composer_) composer_->cancel();
 }

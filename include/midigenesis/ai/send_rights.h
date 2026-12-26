@@ -126,6 +126,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_->cancel(); }
     void resetCancel() override { inner_->resetCancel(); }
+    std::int64_t waitBeforeSendMs() const override { return inner_->waitBeforeSendMs(); }  // MG-4822
     const Material& material() const { return material_; }
 
 private:

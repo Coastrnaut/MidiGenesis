@@ -322,6 +322,7 @@ public:
     // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
     void cancel() override;
     void resetCancel() override;
+    std::int64_t waitBeforeSendMs() const override;  // MG-4822
     const BudgetLedger& ledger() const { return ledger_; }
     // MG-4280: count what an earlier provider of the same session used. Call before the first send.
     void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
@@ -366,6 +367,7 @@ private:
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
     std::int64_t holdUntilMs_ = -1;  // MG-1363: the next send waits until this clock time (-1 = no hold)
+    std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold
 
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
