@@ -95,6 +95,7 @@ class TestRealValidationAuthz : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase() {
+        QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
         QVERIFY(dir_.isValid());
         mgrv::testing::setCredentialStore(keys_);
         mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
@@ -894,12 +895,14 @@ void TestRealValidationAuthz::aNumberThatCannotBeReadIsRefused() {
 void TestRealValidationAuthz::aMissingValueNeverHidesTheNextOption() {
     // An even count of words: "--preflight" would be the value of --target, and the safe option would be gone.
     // Stand-ins, so that this test does not rest on the approval check alone.
-    for (const char* safe : {"--preflight", "--dry-run", "--consent", "--cap"}) {
+    for (const char* safe : {"--preflight", "--dry-run", "--consent", "--cap", "--variant"}) {  // --variant: an option of fullsong
         const QString out = path("swallow");
         QVERIFY2(run("bench", {"--out", out, "--mock", "yes", "--require-authorization", "yes", "--target", safe}) == 2, safe);
         QVERIFY2(spyZero() && !QFileInfo::exists(out), safe);
     }
-    // A value that starts with dashes and is no option of the command is still a value.
+    // resume has no practice run at all: "--target --dry-run" is refused as a missing value, not as a missing approval (3).
+    for (const char* safe : {"--dry-run", "--mock"}) QVERIFY2(run("resume", {"--target", safe}) == 2 && spyZero(), safe);
+    // A value that starts with dashes and is no option of any command is still a value.
     QCOMPARE(run("bench", {"--out", path("dashes"), "--require-authorization", "yes", "--mock", "yes", "--target", "--my-label"}), 3);
 }
 
@@ -928,19 +931,20 @@ void TestRealValidationAuthz::aSecondSongNeverDeletesTheFirst() {
     QVERIFY(first.size() > 100);
     const QString other = path("song-other-cp.jsonl"), gone = path("song-gone-cp.jsonl");
     QVERIFY(putBytes(other, bytesOf(cp)));
-    for (const QStringList& more : {QStringList{}, QStringList{"--checkpoint", other}, QStringList{"--checkpoint", gone}}) {
+    for (const QStringList& more : {QStringList{}, QStringList{"--checkpoint", other}, QStringList{"--checkpoint", gone},
+                                    QStringList{"--checkpoint", cp, "--seed", "9"}, QStringList{"--checkpoint", cp, "--brief", "Another song"}}) {
         QCOMPARE(song(more), 2);
         QVERIFY(spyZero());
         QVERIFY(bytesOf(project) == first);
         QVERIFY(!QFileInfo::exists(path(QString("song-out-%1").arg(n))));
     }
     // A folder of an older program has no mark: nobody knows whose project it is.
-    const QByteArray mark = bytesOf(work + "/run-mark.json");
-    QVERIFY(QFile::remove(work + "/run-mark.json"));
+    const QByteArray mark = bytesOf(work + "/aisong.run-mark.json");
+    QVERIFY(QFile::remove(work + "/aisong.run-mark.json"));
     QCOMPARE(song({"--checkpoint", cp}), 2);
     QVERIFY(bytesOf(project) == first);
     // The run's own checkpoint continues it: every answer is replayed, none is asked again.
-    QVERIFY(putBytes(work + "/run-mark.json", mark));
+    QVERIFY(putBytes(work + "/aisong.run-mark.json", mark));
     QCOMPARE(song({"--checkpoint", cp}), 0);
     const Json again = readJson(path(QString("song-out-%1/result.json").arg(n)));
     QCOMPARE(again["mock_adapter_calls"].asInt(), std::int64_t(0));
@@ -955,6 +959,7 @@ void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
         QString file;          // what the earlier run left
         QByteArray real, practice;
         QStringList args;
+        QByteArray mark = {};  // study.run-mark.json beside it, when the earlier run left one
     };
     const QByteArray sent = R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})";
     const QByteArray practiceLine = R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})";
@@ -969,6 +974,7 @@ void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
          {"--work", "@/work", "--resolve", "req-1", "--choice", "abandon"}},
         {"production", "work/song.sqlite", "a real campaign", {}, {"--work", "@/work"}},
         {"fullsong", "work/study.sqlite", "a real study", {}, {"--work", "@/work"}},
+        {"fullsong", "work/study.sqlite", "a real study", {}, {"--work", "@/work"}, R"({"schema":"mg.real.run_mark/1","mock":false})"},
     };
     int n = 0;
     for (const Case& c : cases)
@@ -977,6 +983,7 @@ void TestRealValidationAuthz::practiceAndRealRunsNeverShareAFolder() {
             if (left.isEmpty()) continue;
             const QString root = path(QString("mix-%1").arg(++n)), out = root + "/run", file = root + "/" + c.file;
             QVERIFY(putBytes(file, left));
+            if (!c.mark.isEmpty()) QVERIFY(putBytes(root + "/work/study.run-mark.json", c.mark));
             const bool outThere = QFileInfo::exists(out);
             QStringList args{"--out", out};
             for (QString arg : c.args) args << arg.replace("@", root);

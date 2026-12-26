@@ -16,6 +16,7 @@
 
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -112,6 +113,7 @@ private:
 };
 
 void TestRealValidationCli::initTestCase() {
+    QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
     // The auth preflight refuses API-key variables; a developer machine may have one set. This test process never sends.
     for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})

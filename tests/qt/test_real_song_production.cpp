@@ -11,6 +11,7 @@
 #include <QtTest>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -76,6 +77,7 @@ private:
 };
 
 void TestRealSongProduction::initTestCase() {
+    QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
     keyFile_ = path("keys.txt");
     writeText(keyFile_, (account() + "\n" + fakeKey() + "\n").toUtf8());

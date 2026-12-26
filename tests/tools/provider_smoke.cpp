@@ -26,7 +26,7 @@ MG_TEST_MAIN_ARGS(provider_smoke, int argc, char** argv) {
     QString outRoot;
     for (int i = 1; i < args.size(); ++i) {
         const QString a = args[i];
-        const bool hasValue = i + 1 < args.size();
+        const bool hasValue = i + 1 < args.size() && !args[i + 1].startsWith("--");  // "--revision --skip-claude" has no value
         if (a == "--key-file" && hasValue) cfg.keyFilePath = args[++i];
         else if (a == "--authorization" && hasValue) cfg.authorizationFile = args[++i];
         else if (a == "--share" && hasValue) cfg.share = args[++i];

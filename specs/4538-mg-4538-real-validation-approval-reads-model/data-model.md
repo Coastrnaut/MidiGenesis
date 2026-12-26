@@ -4,7 +4,8 @@ A practice run (`--mock yes`) marks what it leaves; without the mark it counts a
 
 - checkpoint of aisong and bench: first line `{"event":"practice_run"}`; a row of bench's cells.jsonl: `"mock": true`
 - `production.json`: `"mock": true`
-- `run-mark.json` in the work folder: `mock` and the full path of the `checkpoint`; always written by aisong, by fullsong only in a practice run
+- `aisong.run-mark.json` and `study.run-mark.json` in the work folder, written by every aisong and fullsong run: `mock` and the full path of the
+  `checkpoint`; aisong also `settings`, what decides which song is written
 
 Checkpoints, rows and `production.json` of real runs keep their form. In every result, `approval` names the record's id or says that there was none.
 

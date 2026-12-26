@@ -185,12 +185,13 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - **FR-018** (ruling 372): Programs built before this change stay forbidden for good. With a program built from main after this change,
   only the runs that send nothing are free; a paid run needs the owner's approval and its record.
 - **FR-019**: A number that cannot be read MUST be a usage error (exit 2) before a key, a file or a provider is touched, never the default. An
-  option whose value is the name of another option of the command MUST be a usage error (`real.missing_value`).
+  option whose value is the name of an option of any command MUST be a usage error (`real.missing_value`).
 - **FR-020**: A practice run MUST NOT open the work folder or checkpoint of a real run, and a real run not those of a practice run; both are
   refused with exit 2 (`real.practice_mixed`) before anything is written. The same holds for the rows of `bench` in its result folder. What
-  carries no practice mark counts as real. Dry runs and `--preflight yes` open none of them.
+  carries no practice mark counts as real; every `fullsong` and `aisong` run writes its own mark. Dry runs and `--preflight yes` open none of them.
 - **FR-021**: An `aisong` start in a work folder that holds a song project MUST be refused with exit 2 (`real.work_folder_used`) before
-  anything is written, unless it names the checkpoint of the run that made the project and that checkpoint is still there.
+  anything is written, unless it names the checkpoint of the run that made the project, that checkpoint is still there, and the
+  brief, seed, model and the other settings of the song are the same.
 - **FR-022**: A result MUST name the approval record of its own run by its id, or say that the run had none. A `fullsong` run with stand-ins
   MUST NOT be reported as performed with a real provider.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.

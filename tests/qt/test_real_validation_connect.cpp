@@ -390,6 +390,7 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     mid.close();
     const auto firstRun = filesBelow(songs1);
     QCOMPARE(firstRun.size(), qsizetype(4));  // .mid, .mgproj, .mgl, index.csv
+    rest[rest.indexOf("--work") + 1] = path("work-local-songs-2");  // MG-4538: a used work folder is refused
     QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
     const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
     QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());

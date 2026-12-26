@@ -1784,14 +1784,25 @@ struct Args {
 };
 
 // MG-4538: the file in a work folder that names its run: a practice run or a real one, and its checkpoint.
-constexpr const char* kRunMark = "run-mark.json";
-bool writeRunMark(const QString& workDir, const Args& a) {
+// One name per project, so that aisong and fullsong in one folder never overwrite each other's mark.
+constexpr const char* kSongMark = "aisong.run-mark.json";
+constexpr const char* kStudyMark = "study.run-mark.json";
+// What decides which song an aisong run writes. Folders, money, time limits and the approval are left out.
+std::string songSettings(const Args& a) {
+    Json j = Json::object();
+    for (const char* k : {"backend", "brief", "brief-id", "duration", "effort", "hints", "loop-turn-budget", "max-calls", "max-tokens", "model",
+                          "plan-max-tokens", "provider", "repo", "seed", "unstated-values"})
+        j[k] = a.get(k).toStdString();
+    return j.dump();
+}
+bool writeRunMark(const QString& workDir, const char* name, const Args& a) {
     Json j = Json::object();
     j["schema"] = "mg.real.run_mark/1";
     j["mock"] = a.get("mock") == "yes";
     j["checkpoint"] = a.get("checkpoint").isEmpty() ? std::string() : QFileInfo(a.get("checkpoint")).absoluteFilePath().toStdString();
-    if (writeFile(QDir(workDir).filePath(kRunMark), j.dump())) return true;
-    std::fprintf(stderr, "real.record_write: %s cannot be written; nothing was sent\n", kRunMark);
+    if (name == kSongMark) j["settings"] = songSettings(a);
+    if (writeFile(QDir(workDir).filePath(name), j.dump())) return true;
+    std::fprintf(stderr, "real.record_write: %s cannot be written; nothing was sent\n", name);
     return false;
 }
 
@@ -5898,7 +5909,7 @@ int cmdFullSong(const Args& a) {
     const QString workDir = a.get("work", outDir);
     QDir().mkpath(workDir);
     const QString dbPath = QDir(workDir).filePath("study.sqlite");
-    if (a.get("mock") == "yes" && !writeRunMark(workDir, a)) return 4;
+    if (!writeRunMark(workDir, kStudyMark, a)) return 4;
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
     auto opened = ws::SqliteWorkspaceStore::open(dbPath.toStdString());
@@ -7463,7 +7474,7 @@ int cmdAiSong(const Args& a) {
     QDir().mkpath(workDir);
     // A fresh workspace per process (a resumed run replays the saved answers from --checkpoint into it). MG-4538: runFolderGate has
     // refused a folder with another run's project; the mark says whose project this one is.
-    if (!writeRunMark(workDir, a)) return 4;
+    if (!writeRunMark(workDir, kSongMark, a)) return 4;
     const QString dbPath = QDir(workDir).filePath("aisong.sqlite");
     for (const QString& f : {dbPath, dbPath + "-wal", dbPath + "-shm", dbPath + "-journal"})
         if (QFileInfo::exists(f)) QFile::remove(f);
@@ -9481,13 +9492,14 @@ int runFolderGate(const Args& a, const QString& cmd) {
     bool used = false;
     for (const char* tail : {"", "-wal", "-shm", "-journal"}) used = used || QFileInfo::exists(folder.filePath(project + tail));
     if (!used) return 0;
-    const Json mark = prod::readJsonFile(folder.filePath(kRunMark));
+    const Json mark = prod::readJsonFile(folder.filePath(cmd == "aisong" ? kSongMark : kStudyMark));
     if (mixed(work, mark.isObject() && mark["mock"].asBool())) return 2;
     if (cmd != "aisong") return 0;
     const QString own = mark.isObject() ? QString::fromStdString(mark["checkpoint"].asString()) : QString();
-    if (own.isEmpty() || checkpoint.isEmpty() || QFileInfo(checkpoint).size() == 0 || QFileInfo(own) != QFileInfo(checkpoint)) {
+    if (own.isEmpty() || checkpoint.isEmpty() || QFileInfo(checkpoint).size() == 0 || QFileInfo(own) != QFileInfo(checkpoint) ||
+        mark["settings"].asString() != songSettings(a)) {
         std::fprintf(stderr, "real.work_folder_used: %s holds the song project of an earlier run, and this start does not continue that run with its "
-                             "own --checkpoint; nothing was done. Name a new --work folder; the same --checkpoint replays the saved answers there.\n",
+                             "own --checkpoint and the same song settings; nothing was done. Name a new --work folder; the same --checkpoint replays the saved answers there.\n",
                      work.toStdString().c_str());
         return 2;
     }
@@ -10153,8 +10165,9 @@ int run(const QStringList& args) {
             std::fprintf(stderr, "real.duplicate_option: --%s is given twice; nothing was done\n", name.c_str());
             return 2;
         }
-        // MG-4538: "--target --preflight yes ..." would take the next option as the value of this one and leave it out.
-        if (args[i + 1].startsWith("--") && kOptions.count(args[i + 1].mid(2).toStdString())) {
+        // MG-4538: "--target --preflight yes ..." would take the next option as the value of this one and leave it out. An option of
+        // another command counts too: "resume --target --dry-run" is no dry run.
+        if (args[i + 1].startsWith("--") && optionNames().count(args[i + 1].mid(2).toStdString())) {
             std::fprintf(stderr, "real.missing_value: --%s has no value (the next word is the option %s); nothing was done\n", name.c_str(),
                          args[i + 1].toStdString().c_str());
             return 2;
