@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <locale>
 #include <map>
 #include <random>
@@ -80,6 +81,11 @@ struct KnownCalls {
     int calls = 0;            // calls with a readable amount
     int unreadable = 0;       // calls without one
     bool listUnreadable = false;  // a list is there and can't be read at all
+    struct Booked {
+        std::string reservation, call;
+        std::int64_t at = 0, micros = 0;
+    };
+    std::vector<Booked> booked;  // the calls that name their reservation: it was on the disk before the call's line was
     bool any() const { return calls > 0 || unreadable > 0 || listUnreadable; }
 };
 
@@ -115,6 +121,8 @@ void addCalls(const fs::path& songDir, bool own, KnownCalls& sum) {
     struct Call {
         std::optional<std::int64_t> worst, cost;
         bool own = false;
+        std::string reservation;
+        std::int64_t at = 0;
     };
     std::map<std::string, Call> calls;
     std::size_t number = 0;
@@ -133,13 +141,17 @@ void addCalls(const fs::path& songDir, bool own, KnownCalls& sum) {
         const auto worst = numberIn(line, "worst_micros"), cost = numberIn(line, "cost_micros");
         if (whole && event != "open") {  // a close line gives the cost; the others name no amount
             if (auto c = calls.find(id); c != calls.end() && cost) c->second.cost = cost;
-            else if (cost) calls[id] = Call{std::nullopt, cost, unsureIsOwn};
+            else if (cost) calls[id] = Call{std::nullopt, cost, unsureIsOwn, {}, 0};
             continue;
         }
         if (id.empty()) id = "line " + std::to_string(number);
         const auto [c, added] = calls.try_emplace(id);
         if (added) c->second.own = unsureIsOwn;
-        if (whole) c->second.own = !j.value()["journal"].isNull();
+        if (whole) {
+            c->second.own = !j.value()["journal"].isNull();
+            c->second.reservation = j.value()["reservation"].asString();
+            c->second.at = j.value()["at"].asInt();
+        }
         if (worst) c->second.worst = worst;
         if (cost) c->second.cost = cost;
     }
@@ -148,6 +160,7 @@ void addCalls(const fs::path& songDir, bool own, KnownCalls& sum) {
         const auto amount = c.cost ? c.cost : c.worst;
         if (!amount) ++sum.unreadable;
         else ++sum.calls, sum.micros += std::min(*amount, INT64_C(1000000000000));
+        if (!c.reservation.empty()) sum.booked.push_back({c.reservation, id, c.at, std::min(amount.value_or(0), INT64_C(1000000000000))});
     }
 }
 
@@ -164,18 +177,58 @@ KnownCalls callsOf(const Options& o, const CostRecord& record) {
     return sum;
 }
 
+// The last decision about a record, and the largest amount that a decision booked.
+struct Decided {
+    std::int64_t at = 0, micros = 0;
+};
+Decided decidedAbout(const CostRecord& record) {
+    Decided out;
+    std::istringstream decisions(guard::look(guard::decisionsFile(record.file), kMaxRecordBytes).text);
+    for (std::string line; std::getline(decisions, line);) {
+        out.at = std::max(out.at, numberIn(line, "at").value_or(0));
+        out.micros = std::max(out.micros, numberIn(line, "booked_micros").value_or(0));
+    }
+    return out;
+}
+
+// Calls that the list names and the record doesn't hold: the record lost lines, or an older copy was put back.
+struct MissingCalls {
+    int calls = 0;
+    std::int64_t micros = 0;
+};
+MissingCalls missingCalls(const KnownCalls& calls, const JournalLook& journal, std::int64_t decidedAt) {
+    MissingCalls out;
+    for (const auto& c : calls.booked) {
+        if (c.at < decidedAt) continue;  // counted in what the record was started with
+        const auto held = journal.booked.find(c.reservation);
+        if (held != journal.booked.end() && (held->second.empty() || held->second == c.call)) continue;
+        ++out.calls;
+        out.micros += c.micros;
+    }
+    // A damaged line that names no reservation may be the one of such a call; its amount counts already.
+    if (out.calls <= journal.unnamedLines) return {};
+    return out;
+}
+
 // A missing record was there when a call is booked in it, or when a person already decided about it. A song that never sent
 // anything has none, and neither has a folder that no earlier version used.
 guard::Look lookAtCostRecord(const Options& o, const CostRecord& record, JournalLook* read = nullptr) {
+    // Read before the record: a call that another window books in between is then in the record, not only in the list.
+    const KnownCalls calls = callsOf(o, record);
+    const Decided decided = decidedAbout(record);
     const auto usedBefore = [&] {
         std::error_code ec;
-        return fs::exists(guard::decisionsFile(record.file), ec) || ec || callsOf(o, record).any();
+        return fs::exists(guard::decisionsFile(record.file), ec) || ec || calls.any();
     };
-    return guard::look(record.file, kMaxRecordBytes, usedBefore, [read](const std::string& text) -> std::string {
+    return guard::look(record.file, kMaxRecordBytes, usedBefore, [&](const std::string& text) -> std::string {
         const JournalLook l = lookAtJournal(text);
         if (read) *read = l;
+        if (!l.problem.empty()) return l.problem;
         // MG-4716 FR-008: spent + held + reserved is what a journal counts only when its factor is 1.
-        return !l.problem.empty() || l.kappaIsOne ? l.problem : "it counts in a way that this version doesn't know";
+        if (!l.kappaIsOne) return "it counts in a way that this version doesn't know";
+        const int missing = missingCalls(calls, l, decided.at).calls;
+        return missing == 0 ? "" : missing == 1 ? "it is damaged: 1 recorded call is missing in it"
+                                                : "it is damaged: " + std::to_string(missing) + " recorded calls are missing in it";
     });
 }
 
@@ -190,11 +243,11 @@ StillKnown stillKnown(const Options& o, const CostRecord& record) {
     const guard::Look l = lookAtCostRecord(o, record, &journal);
     const KnownCalls calls = callsOf(o, record);
     StillKnown out;
-    out.micros = std::max(journal.bookedMicros, calls.micros);
+    const Decided earlier = decidedAbout(record);
+    const std::int64_t missing = journal.counted ? missingCalls(calls, journal, earlier.at).micros : 0;
+    out.micros = std::max(journal.bookedMicros + std::min(missing, std::numeric_limits<std::int64_t>::max() - journal.bookedMicros), calls.micros);
     // An earlier decision says what was known then; it counts also when the program ended before the new record was there.
-    std::istringstream decisions(guard::look(guard::decisionsFile(record.file), kMaxRecordBytes).text);
-    std::int64_t decided = 0;
-    for (std::string line; std::getline(decisions, line);) decided = std::max(decided, numberIn(line, "booked_micros").value_or(0));
+    const std::int64_t decided = earlier.micros;
     out.micros = std::max(out.micros, decided);
     // The call list alone is enough when it is whole, names as many calls as the record did and holds what an earlier decision booked.
     if (decided <= calls.micros && !calls.listUnreadable && calls.unreadable == 0 && calls.calls > 0 && calls.calls >= journal.requests + journal.unknownAmounts) return out;

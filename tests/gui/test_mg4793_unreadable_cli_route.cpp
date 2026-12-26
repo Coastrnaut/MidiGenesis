@@ -106,7 +106,7 @@ private slots:
         QVERIFY(button && !button->isHidden());
         button->click();
         QCOMPARE(read(routeFile(d)), kNewer);
-        QVERIFY2(panel.statusText().contains("call count starts at 0") && button->text().startsWith("Yes"), qPrintable(panel.statusText()));
+        QVERIFY2(panel.statusText().contains("call count starts again") && button->text().startsWith("Yes"), qPrintable(panel.statusText()));
         (void)panel.applySettings();  // anything else takes the question back
         QVERIFY(!button->text().startsWith("Yes"));
         button->click();

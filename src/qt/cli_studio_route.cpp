@@ -196,7 +196,8 @@ std::optional<Error> CliStudioRoute::readStored(Stored& out) const {
     auto stays = [&](const std::string& wayOut) {
         return Error{"cli.settings.unreadable", "Claude Code stays off: " + guard::sentence(look, file, "its settings file") + ". " + wayOut +
                                                     " To start with new settings, press Start with new settings in AI settings > Claude Code: your "
-                                                    "call cap is then gone and the call count starts at 0."};
+                                                    "call cap is then gone and the call count starts again. Another MidiGenesis window "
+                                                    "that is still open can bring its higher count back."};
     };
     auto unreadable = [&](const std::string& why, const char* wayOut = "Put back a copy of the file if you have one.") {
         look.state = guard::State::Unreadable;

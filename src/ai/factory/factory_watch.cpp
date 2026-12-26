@@ -262,6 +262,9 @@ Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live
 
 bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
+    // Ruling 349: a new log never hides that the earlier one is lost. A run's first line comes just after runner.epoch.
+    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir) && !appendEvent(runDir, now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"))
+        return false;
     std::lock_guard<std::mutex> lock(fileMutex());
     std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
     out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
@@ -431,8 +434,8 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
-    for (const LostRecord& l : lostRecords(runDir))  // MG-4833
-        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 SHA");
+    for (const LostRecord& l : undecidedRecords(runDir, planSha256(*pin)))  // MG-4833
+        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 " + planSha256(*pin));
     const auto released = pilot > 0 ? releasedBy(runDir) : Result<std::string>(std::string());
     if (!released.ok()) add("release", 0, released.error().message, "read the pilot, then factory release " + dir + " --author NAME");
     if (pilot > 0 && released.ok() && released.value().empty()) {

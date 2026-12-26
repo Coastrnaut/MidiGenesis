@@ -109,6 +109,7 @@ struct State {
         bool whole = false;  // at least one of them is no cut-off write
     };
     std::map<std::string, Lost> lost;
+    int unnamedLines = 0;    // damaged lines that name an amount and no reservation id
     int unknownAmounts = 0;  // damaged lines or requests without any readable amount: no reservation until a person decides
     int keysRefused = 0;
     bool endsWithNewline = true;
@@ -320,7 +321,7 @@ void countDamaged(State& s, const Json* j, const std::string& line, bool last) {
     const I64 a = std::max(amount("amount_micros"), amount("cost_micros"));
     const auto known = s.entries.find(id);
     if (id.empty() || (reserve && known != s.entries.end())) {
-        if (a > 0) holdDamaged(s, pot, a);
+        if (a > 0) holdDamaged(s, pot, a), s.unnamedLines += id.empty() ? 1 : 0;
         else if (!cutOff && id.empty()) ++s.unknownAmounts;
         return;
     }
@@ -873,6 +874,8 @@ JournalLook lookAtJournal(std::string_view bytes) {
         out.requests = body.requests;
         out.unknownAmounts = body.unknownAmounts;
         out.counted = body.counted;
+        out.booked = body.booked;
+        out.unnamedLines = body.unnamedLines;
         return out;
     }
     const State& s = r.value().state;
@@ -881,6 +884,10 @@ JournalLook lookAtJournal(std::string_view bytes) {
     out.kappaIsOne = s.header.kappa.num == s.header.kappa.den;
     for (const auto& [id, e] : s.entries) out.requests += e.kind == "request" ? 1 : 0;
     for (const auto& [id, l] : s.lost) out.requests += l.amount > 0 ? 1 : 0;
+    for (const auto& [id, e] : s.entries) out.booked[id] = e.request;
+    for (const auto& [id, l] : s.lost)
+        if (l.amount > 0) out.booked.emplace(id, std::string());
+    out.unnamedLines = s.unnamedLines;
     const Sums g = globalSums(s);
     I64 sh = 0;
     if (g.overflow || !addOk(g.S, g.H, sh) || !addOk(sh, g.R, out.bookedMicros)) {

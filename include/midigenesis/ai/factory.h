@@ -457,9 +457,17 @@ std::vector<LostRecord> lostRecords(const std::filesystem::path& runDir);
 // The runner writes a "start" line with the song and the attempt into events.log before each send. These are the (cell, attempt)
 // pairs that the log names and whose attempt folder is gone: they were sent, whatever the folder shows. When the log can't be read,
 // or a damaged line may be a start line and no known attempt explains it, every planned song without a trace counts as attempt 1.
+// Start lines beyond these songs are pairs with cell 0. A song folder that can't be read counts with each attempt that the log names.
 std::vector<std::pair<int, int>> startedWithoutFolder(const std::filesystem::path& runDir);
 // The last attempt of a song, by its folders and by events.log; 0 only for a song that was never started.
 int lastStartedAttempt(const std::filesystem::path& runDir, int cell);
+std::vector<int> lastStartedAttempts(const std::filesystem::path& runDir, const std::vector<int>& cells);
+// Ruling 349: events.log is missing, but runner.epoch or an attempt folder shows that the run was started.
+bool startedLogGone(const std::filesystem::path& runDir);
+// A song was sent and nothing says which one: the log is gone or can't be read, or an unexplained start line names no song.
+bool startsUnknown(const std::filesystem::path& runDir);
+// The lost records that the approval of this plan does not list.
+std::vector<LostRecord> undecidedRecords(const std::filesystem::path& runDir, const std::string& planSha256);
 // factory.record_unreadable for the first lost record that the approval of this plan does not list.
 Status checkRecords(const std::filesystem::path& runDir, const std::string& planSha256);
 // The person's approval lists the lost records it goes on without: consent.json, key lost_records.

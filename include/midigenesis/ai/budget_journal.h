@@ -162,6 +162,8 @@ struct JournalLook {
     int unknownAmounts = 0;  // amounts that can't be read
     bool counted = true;     // false: nothing in it can be read, so bookedMicros says nothing
     bool kappaIsOne = true;  // MG-4716: only then spent + held + reserved is what the journal itself counts
+    std::map<std::string, std::string> booked;  // reservation id -> the request that it names ("" when it names none)
+    int unnamedLines = 0;                       // damaged lines that name an amount and no reservation
 };
 JournalLook lookAtJournal(std::string_view bytes);
 

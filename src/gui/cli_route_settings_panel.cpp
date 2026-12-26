@@ -206,8 +206,8 @@ QString CliRouteSettingsPanel::applySettings() {
 
 QString CliRouteSettingsPanel::startNewSettings() {
     if (route_->settingsProblem() && !askedNew_)
-        return show(tr("Your call cap and the consents are then gone and the call count starts at 0. A file that can't be read is kept under "
-                       "another name. Press the button again to do it."),
+        return show(tr("Your call cap and the consents are then gone and the call count starts again. Another MidiGenesis window that is still "
+                       "open can bring its higher count back. A file that can't be read is kept under another name. Press the button again to do it."),
                     true);
     if (auto r = route_->startNewSettings(); !r) return show(QString::fromStdString(r.error().code + ": " + r.error().message));
     return show(tr("New Claude Code settings saved. Claude Code is off; turn it on above to use it."));

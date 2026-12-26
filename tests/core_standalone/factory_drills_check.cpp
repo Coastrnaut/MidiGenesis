@@ -364,6 +364,7 @@ MG_TEST_MAIN(factory_drills_check) {
         (void)d.go(arm, pool(2), plan);
         const fs::path rec = d.run / "cells" / "001" / "attempt-1" / "record.json";
         writeFile(rec, R"({"schema":"mg.factory.attempt/1","cell":1,"attempt":1,"state":"sending","started_at":1800000000})");
+        writeFile(d.run / "events.log", "2027-01-15T08:00:00Z\tstart\t1\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
         const std::string before = readFile(rec);
         auto r = d.go(arm, pool(2));
         check(r.ok() && d.planted.sends == 1 && readFile(rec) == before, "a kill during send: never resent, record.json not rewritten");

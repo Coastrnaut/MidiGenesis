@@ -29,7 +29,14 @@ std::string recordProblem(const std::string& text) {
     if (!j.ok() || !j.value().isObject()) return "it is damaged";
     const Json& r = j.value();
     const std::string schema = r["schema"].asString();
-    if (schema != kAttemptSchema && schema.rfind("mg.factory.attempt/", 0) == 0) return "a newer version of MidiGenesis wrote it";
+    if (schema != kAttemptSchema) return schema.rfind("mg.factory.attempt/", 0) == 0 ? "a newer version of MidiGenesis wrote it" : "it is damaged";
+    if (!r["state"].isString() || r["state"].asString().empty()) return "it does not say how the song ended";
+    if (r.contains("code") && !r["code"].isNull() && !r["code"].isString()) return "the reason why the song ended does not read";
+    // No cost at all is a route that gives none: it counts at the worst case. A cost that does not read is a lost amount.
+    if (r.contains("cost_usd_eq") && !r["cost_usd_eq"].isNull()) {
+        const Json& cost = r["cost_usd_eq"];
+        if (!cost.isNumber() || !std::isfinite(cost.asDouble()) || cost.asDouble() < 0) return "its cost does not read";
+    }
     if (!r.contains("limit") || r["limit"].isNull()) return "";
     const Json& limit = r["limit"];
     if (!limit.isObject() || !limit["kind"].isString()) return "it does not say which limit was reached";
@@ -60,7 +67,7 @@ struct StartLog {
     std::set<std::pair<int, int>> starts;  // of these, the ones in a start line
     std::map<int, int> damagedOf;          // damaged start lines that still name their song
     int damaged = 0;                       // damaged lines that may be the start line of any song
-    bool unreadable = false;
+    bool unreadable = false;               // the log, or an earlier one, is gone or can't be read
 };
 
 bool isEventTime(const std::string& s) {  // 2026-12-25T21:44:35Z
@@ -89,6 +96,11 @@ void readEvent(const std::string& line, StartLog& out) {
     const std::string kind = f.size() > 1 ? f[1] : std::string();
     const bool word = !kind.empty() && std::all_of(kind.begin(), kind.end(), [](char c) { return (c >= 'a' && c <= 'z') || c == '_'; });
     const int cell = ended(2) ? numberOf(f[2]) : 0, attempt = ended(3) ? numberOf(f[3]) : 0;
+    // Ruling 349: this log was begun after an earlier one was lost, or a person went on without knowing which songs were sent.
+    if (ended(3) && f[2] == "0" && attempt == 1 && (kind == "log_lost" || kind == "record_lost_accepted")) {
+        out.unreadable = true;
+        return;
+    }
     if (ended(1) && word && cell > 0 && attempt > 0) {
         out.named.emplace(cell, attempt);
         if (kind == "start") out.starts.emplace(cell, attempt);
@@ -120,24 +132,29 @@ StartLog startLog(const fs::path& runDir) {
     if (!sizeError && !timeError && file == lastFile && size == lastSize && time == lastTime) return last;
     const guard::Look log = guard::look(file, kMaxRecordBytes);
     StartLog now;
-    now.unreadable = !log.usable();
+    now.unreadable = !log.usable() || startedLogGone(runDir);
     std::istringstream lines(log.text);
     for (std::string line; std::getline(lines, line);) readEvent(line, now);
     if (log.usable() && !sizeError && !timeError && log.text.size() == size) lastFile = file, lastSize = size, lastTime = time, last = now;
     return now;
 }
 
-std::set<std::pair<int, int>> attemptFolders(const fs::path& runDir, int cell) {
+bool notThere(const std::error_code& ec) { return ec == std::errc::no_such_file_or_directory; }
+
+// `listed` becomes false when the folder is there but can't be read, so that its attempts are not known.
+std::set<std::pair<int, int>> attemptFolders(const fs::path& runDir, int cell, bool* listed = nullptr) {
     std::set<std::pair<int, int>> out;
     std::error_code ec;
     for (fs::directory_iterator it(cellFolder(runDir, cell), ec), end; !ec && it != end; it.increment(ec))
         if (const int attempt = attemptOf(it->path()); attempt > 0) out.emplace(cell, attempt);
+    if (listed) *listed = !ec || notThere(ec);
     return out;
 }
 
 struct Started {
     std::set<std::pair<int, int>> attempts;  // that events.log shows
     bool anySong = false;                    // a song was started and nothing says which one
+    std::size_t unnamed = 0;                 // start lines that name no song and that no known attempt explains
 };
 
 Started startedAttempts(const fs::path& runDir) {
@@ -160,14 +177,16 @@ Started startedAttempts(const fs::path& runDir) {
         std::error_code ec;
         for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end && known.size() < starts; it.increment(ec))
             if (const int cell = numberOf(pathToUtf8(it->path().filename())); cell > 0) known.merge(attemptFolders(runDir, cell));
-        out.anySong = out.anySong || known.size() < starts;
+        if (known.size() < starts) out.anySong = true, out.unnamed = starts - known.size();
     }
     return out;
 }
 
 int lastOf(const fs::path& runDir, int cell, const Started& started) {
-    int last = 0;
-    for (const auto& a : attemptFolders(runDir, cell)) last = std::max(last, a.second);
+    bool listed = true;
+    const auto folders = attemptFolders(runDir, cell, &listed);
+    int last = listed ? 0 : 1;  // its attempts can't be seen: never a song that was not sent
+    for (const auto& a : folders) last = std::max(last, a.second);
     for (const auto& a : started.attempts)
         if (a.first == cell) last = std::max(last, a.second);
     return last;
@@ -184,21 +203,54 @@ std::vector<std::pair<int, int>> withoutFolder(const fs::path& runDir, const Sta
 
 }  // namespace
 
-std::vector<std::pair<int, int>> startedWithoutFolder(const fs::path& runDir) {
-    const Started started = startedAttempts(runDir);
-    auto out = withoutFolder(runDir, started);
-    if (!started.anySong) return out;
-    const guard::Look plan = guard::look(runDir / "run.json", kMaxRecordBytes);
-    const auto pin = Json::parse(plan.text);
-    if (!pin.ok()) return out;
-    for (const auto& c : pin.value()["cells"].asArray())
-        if (const int cell = static_cast<int>(c["number"].asInt()); cell > 0 && lastOf(runDir, cell, started) == 0) out.emplace_back(cell, 1);
-    return out;
+bool startedLogGone(const fs::path& runDir) {
+    std::error_code ec;
+    if (fs::status(runDir / "events.log", ec).type() != fs::file_type::not_found) return false;
+    if (fs::exists(runDir / "runner.epoch", ec) || ec) return true;
+    for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end; it.increment(ec))
+        if (const int cell = numberOf(pathToUtf8(it->path().filename())); cell > 0 && !attemptFolders(runDir, cell).empty()) return true;
+    return false;
 }
 
-int lastStartedAttempt(const fs::path& runDir, int cell) {
+bool startsUnknown(const fs::path& runDir) { return startedAttempts(runDir).anySong; }
+
+std::vector<std::pair<int, int>> startedWithoutFolder(const fs::path& runDir) {
     const Started started = startedAttempts(runDir);
-    return std::max(lastOf(runDir, cell, started), started.anySong ? 1 : 0);
+    const auto missing = withoutFolder(runDir, started);
+    std::set<std::pair<int, int>> out(missing.begin(), missing.end());
+    // In a folder that can't be read, each attempt that the log names is there unseen, and at least one.
+    const auto unseen = [&](int cell) {
+        bool any = false;
+        for (const auto& a : started.attempts)
+            if (cell == 0 || a.first == cell) out.insert(a), any = true;
+        if (!any) out.emplace(cell, 1);
+    };
+    std::error_code ec;
+    for (fs::directory_iterator it(runDir / "cells", ec), end; !ec && it != end; it.increment(ec)) {
+        const int cell = numberOf(pathToUtf8(it->path().filename()));
+        bool listed = true;
+        if (cell > 0) (void)attemptFolders(runDir, cell, &listed);
+        if (!listed) unseen(cell);
+    }
+    if (ec && !notThere(ec)) unseen(0);
+    if (started.anySong) {
+        std::size_t open = 0;
+        const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
+        if (pin.ok())
+            for (const auto& c : pin.value()["cells"].asArray())
+                if (const int cell = static_cast<int>(c["number"].asInt()); cell > 0 && lastOf(runDir, cell, started) == 0) out.emplace(cell, 1), ++open;
+        for (; open < started.unnamed; ++open) out.emplace(0, static_cast<int>(open) + 2);  // start lines beyond these songs
+    }
+    return {out.begin(), out.end()};
+}
+
+int lastStartedAttempt(const fs::path& runDir, int cell) { return lastStartedAttempts(runDir, {cell}).front(); }
+
+std::vector<int> lastStartedAttempts(const fs::path& runDir, const std::vector<int>& cells) {
+    const Started started = startedAttempts(runDir);
+    std::vector<int> out;
+    for (const int cell : cells) out.push_back(std::max(lastOf(runDir, cell, started), started.anySong ? 1 : 0));
+    return out;
 }
 
 Result<PlannedCaps> plannedCaps(const fs::path& runDir, const Json& plan) {
@@ -250,8 +302,8 @@ std::vector<LostRecord> lostRecords(const fs::path& runDir) {
     // Without the log, or with a start line that names no song, nobody knows whether a song without a folder was sent.
     const Started started = startedAttempts(runDir);
     if (started.anySong) {
-        guard::Look log = guard::look(runDir / "events.log", kMaxRecordBytes);
-        if (log.usable()) log.state = guard::State::Unreadable, log.reason = "it is damaged";
+        guard::Look log = guard::look(runDir / "events.log", kMaxRecordBytes, [&] { return startedLogGone(runDir); });
+        if (log.usable()) log.state = guard::State::Unreadable, log.reason = started.unnamed > 0 ? "it is damaged" : "an earlier one is lost";
         out.push_back(LostRecord{0, 1, runDir / "events.log", guard::sentence(log, runDir / "events.log", "the list of the started songs")});
     }
     for (const auto& [cell, attempt] : withoutFolder(runDir, started)) recordLost(cell, attempt, gone);
@@ -271,23 +323,32 @@ std::vector<LostRecord> lostRecords(const fs::path& runDir) {
     return out;
 }
 
-Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
-    const std::vector<LostRecord> lost = lostRecords(runDir);
-    if (lost.empty()) return okStatus();
+std::vector<LostRecord> undecidedRecords(const fs::path& runDir, const std::string& planSha256) {
+    std::vector<LostRecord> lost = lostRecords(runDir);
+    if (lost.empty()) return lost;
     Json accepted;
     if (const guard::Look c = guard::look(runDir / "consent.json", kMaxRecordBytes); c.state == guard::State::Readable)
         if (const auto j = Json::parse(c.text); j.ok() && j.value()["plan_sha256"].asString() == planSha256) accepted = j.value()[kLostRecordsKey];
-    for (const LostRecord& l : lost) {
-        bool known = false;
-        if (accepted.isArray())
-            for (const auto& a : accepted.asArray()) known = known || (a["cell"].asInt(-1) == l.cell && a["attempt"].asInt(-1) == l.attempt);
-        if (known) continue;
+    if (!accepted.isArray()) return lost;
+    lost.erase(std::remove_if(lost.begin(), lost.end(),
+                              [&](const LostRecord& l) {
+                                  return std::any_of(accepted.asArray().begin(), accepted.asArray().end(), [&](const Json& a) {
+                                      return a["cell"].asInt(-1) == l.cell && a["attempt"].asInt(-1) == l.attempt;
+                                  });
+                              }),
+               lost.end());
+    return lost;
+}
+
+Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
+    for (const LostRecord& l : undecidedRecords(runDir, planSha256)) {
         const bool list = l.cell == 0 && l.attempt == 1;  // events.log
         return Status::fail("factory.record_unreadable",
                             (l.cell > 0 ? "cell " + std::to_string(l.cell) + ": " : std::string()) + l.sentence +
                                 (list ? ", so it is not known which songs were sent" : ", so its cost, a limit it met or a safety stop is not known") +
                                 ". Put back a copy of the file, or check the account and approve the plan again with `factory consent --run DIR "
-                                "--plan-sha256 SHA` to go on without it: a cost that can't be read then counts at the planned worst case, and " +
+                                "--plan-sha256 SHA` to go on without it (in the studio, press Make the plan and then Approve this plan on the "
+                                "batch page): a cost that can't be read then counts at the planned worst case, and " +
                                 (list ? "a song without a folder is not sent again in this plan; make a new plan for the songs you still need"
                                       : "this song is not sent again in this plan; make a new plan for it if you still need it") +
                                 "; nothing was sent");
