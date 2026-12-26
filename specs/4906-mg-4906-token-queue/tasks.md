@@ -4,7 +4,7 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/waiting-line.md
 
-**State**: The code is written (a74aec519e). Every box stays open until an outside judge has compared it with the code, or a named
+**State**: The code is written (a74aec519e, repaired up to 206f9ed506). Every box stays open until an outside judge has compared it with the code, or a named
 log shows it.
 
 **Targeted tests**: `^governance\.build_token`
@@ -15,7 +15,7 @@ log shows it.
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the ticket and its name `<pool>-<SLOTS>-<GATE_SLOTS>_<start>_<sign of life>_<w|l>_<folder key>_<id>.ticket` in `<token folder>/queue/`: write, rename, read and count, in cmake/build_token.cmake (FR-001; data-model.md)
+- [ ] T002 Add the ticket and its name `<pool>-<SLOTS>-<GATE_SLOTS>_<start>_<sign of life>_<w|l>_<folder key>_<id>.ticket` in `<token folder>/queue/`: write, rename, read and count; a failed rename leaves the ticket and its place, in cmake/build_token.cmake (FR-001, FR-008; data-model.md)
 
 ## Phase 3: User Story 1 - Served in the order of arrival (P1)
 
@@ -32,29 +32,30 @@ log shows it.
 
 **Goal**: a killed caller, a damaged entry or an unusable folder stops nobody.
 
-**Independent Test**: cases 2, 3, 6, 7, 8 and 9 of the same file
+**Independent Test**: cases 2, 3, 6, 7, 8, 9, 13 and 14 of the same file
 
 - [ ] T007 [US3] Don't count a waiting ticket older than 120 s; delete any ticket older than 10 minutes, in cmake/build_token.cmake (FR-004, FR-006)
-- [ ] T008 [US3] Go on without the line when a ticket can't be written, renamed or understood; one `no-queue` line with the reason in waits.log; the time limit holds, in cmake/build_token.cmake (FR-008, FR-009)
+- [ ] T008 [US3] Skip a file whose name is no ticket name and name it once in the output; go on without the line only when no ticket can be written, with one `no-queue` line with the reason in waits.log; the time limit holds, in cmake/build_token.cmake (FR-008, FR-009)
 - [ ] T009 [US3] Leave the reserved token outside the line in cmake/build_token.cmake (FR-007)
-- [ ] T010 [US3] Cases others_do_not_block, old_ticket_deleted, reserved_token_exempt, unreadable_ticket and no_queue_folder in tests/governance/build_token_queue_test.cmake (FR-002, FR-004 to FR-009)
+- [ ] T010 [US3] Cases others_do_not_block, old_ticket_deleted, reserved_token_exempt, unknown_name_skipped, no_queue_folder, ticket_open_elsewhere and older_copy_beside in tests/governance/build_token_queue_test.cmake (FR-002, FR-004 to FR-010)
 
 ## Phase 5: User Story 2 - A place is not lost by giving up (P2)
 
 **Goal**: the same folder gets its old place back within 10 minutes.
 
-**Independent Test**: cases 4 and 5 of the same file
+**Independent Test**: cases 4, 5, 11 and 12 of the same file
 
 - [ ] T011 [US2] Mark the ticket as left at exit code 2 and 3; take the oldest left or dead ticket of the same folder and line back at the next call, in cmake/build_token.cmake (FR-005)
-- [ ] T012 [US2] Cases place_kept and place_kept_after_timeout in tests/governance/build_token_queue_test.cmake (FR-005)
+- [ ] T012 [US2] Hold a lock on `queue/<id>.lock` from before the first waiting ticket until the caller ends; at the first look of a call, test the lock of its folder's waiting tickets in a child process and take the place when it is free; delete the lock file with its ticket, in cmake/build_token.cmake (FR-005; data-model.md, Lock file)
+- [ ] T013 [US2] Cases place_kept, place_kept_after_timeout, place_kept_after_kill and killed_without_lock_file in tests/governance/build_token_queue_test.cmake (FR-004, FR-005)
 
 ## Phase 6: Polish
 
-- [ ] T013 Register governance.build_token_queue (600 s) in tests/governance/CMakeLists.txt, scope full in tests/gate_scope.cmake, and its entry in tests/governance/dispositions.json
-- [ ] T014 Run `ctest -R "^governance\.build_token"` through the test token: the new test and the three existing ones pass (FR-003, FR-011, SC-005); name the log
-- [ ] T015 Show the three faults of quickstart.md red through CTest; name the logs
-- [ ] T016 Renew tests/test-audit.tsv (one new row) in a last commit of its own
-- [ ] T017 After the roll-out, look through waits.log of one evening for a caller that a later one passed (SC-004); record the result
+- [ ] T014 Register governance.build_token_queue (900 s) in tests/governance/CMakeLists.txt, scope full in tests/gate_scope.cmake, and its entry in tests/governance/dispositions.json
+- [ ] T015 Run `ctest -R "^governance\.build_token"` through the test token: the new test and the three existing ones pass (FR-003, FR-011, SC-005); name the log
+- [ ] T016 Show the five faults of quickstart.md red through CTest; name the logs
+- [ ] T017 Renew tests/test-audit.tsv (one new row) in a last commit of its own
+- [ ] T018 After the roll-out, look through waits.log of one evening for a caller that a later one passed (SC-004); record the result
 
 ## Requirement and case
 
@@ -63,18 +64,20 @@ log shows it.
 | FR-001 | cases 9 and 10 |
 | FR-002 | cases 1 and 2 |
 | FR-003 | the existing cases of governance.build_token |
-| FR-004 | cases 2 and 9 |
-| FR-005 | cases 2, 4 and 5; **the kept place after a kill has no case** |
+| FR-004 | cases 2, 9 and 12 |
+| FR-005 | cases 2, 4 and 5; after a kill cases 11 and 12 |
 | FR-006 | case 3 |
 | FR-007 | case 6 |
-| FR-008 | cases 7 and 8 |
+| FR-008 | cases 7 and 8; case 13 for a failed rename (on Windows; elsewhere an open file can be renamed) |
 | FR-009 | case 8 |
-| FR-010 | **no case**; tried once by hand by the build engineer: an older copy held the token, the new one waited and got it after 16 s, exit code 0 |
+| FR-010 | case 14, with this copy and its line switched off in place of the older one; also tried once by hand with a real older copy |
 | FR-011 | the existing cases of governance.build_token, _pools and _reserve |
+
+Without a case: a clock that jumps by more than 10 minutes. A test can't set the computer's clock; case 3 shows the deletion by age.
 
 ## Dependencies
 
-T001 → T002 → US1 (T003 to T006) → US3 (T007 to T010) and US2 (T011, T012) → T013 → T014, T015 → T016 → join → T017. US2 and US3
+T001 → T002 → US1 (T003 to T006) → US3 (T007 to T010) and US2 (T011 to T013) → T014 → T015, T016 → T017 → join → T018. US2 and US3
 don't need each other, but all edit the same two files, so no task is marked [P].
 
 ## Strategy
