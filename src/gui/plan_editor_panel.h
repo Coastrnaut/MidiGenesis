@@ -68,6 +68,8 @@ public:
 
 signals:
     void contentChanged();  // MG-3985: the form or the plan that it belongs to changed
+    void valueEdited(const QString& field);  // MG-3988: tempo, meter or key changed, and not by filling the form
+    void planOpened();                       // MG-3988: a stored plan is in the form
 
 private:
     void refreshPlans();

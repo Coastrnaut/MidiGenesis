@@ -114,7 +114,7 @@ Before the press the page says, for each field in which brief and plan differ, w
   |---|---|
   | typed | `<field> <value> (yours, from the Plan editor)` |
   | plan | `<field> <value> (the AI plan's)` |
-  | brief | `<field> <value> (your brief's)` |
+  | brief | `<field> <value> (the brief's)` |
   | unreadable key | `key "<text>" can't be read, so approval will stop` |
 
   The fields follow `Where brief and plan differ: `, are separated by semicolons and end with a full stop.

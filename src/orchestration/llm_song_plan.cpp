@@ -612,11 +612,26 @@ bool planValueFits(const PlanDraft& draft, const PlanDivergence& d) {
 }
 }  // namespace
 
+namespace {
+// The draft's value of a field that can differ, as text; empty for a key field without text and for any other field.
+std::string draftValue(const PlanDraft& draft, const std::string& field) {
+    if (field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm);
+    if (field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator);
+    if (field == kDivergenceKey) return trimmed(draft.brief.key);
+    return {};
+}
+
+bool sameValue(const std::string& field, const std::string& a, const std::string& b) {
+    if (a == b) return true;
+    if (field != kDivergenceKey) return false;
+    const auto x = planKeyFromText(a), y = planKeyFromText(b);
+    return x.ok() && y.ok() && mgl::sameKey(x.value(), y.value());
+}
+}  // namespace
+
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d) {
-    if (d.field == kDivergenceTempo) return std::to_string(draft.brief.tempoBpm) == d.plan;
-    if (d.field == kDivergenceMeter) return meterText(draft.brief.meterNumerator, draft.brief.meterDenominator) == d.plan;
-    if (d.field == kDivergenceKey) return draft.brief.key == d.plan;  // MG-1966
-    return false;
+    const std::string value = draftValue(draft, d.field);
+    return !value.empty() && sameValue(d.field, value, d.plan);
 }
 
 const std::vector<std::string>& acceptPlanValueFields() {
@@ -641,6 +656,15 @@ Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<Plan
 PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions) {
     PlanDraft out = draft;
     for (std::size_t i = 0; i < divergences.size() && i < decisions.size(); ++i) {
+        const PlanDivergence backToBrief{divergences[i].field, divergences[i].plan, divergences[i].brief};
+        const std::string own = draftValue(out, divergences[i].field);
+        if (!own.empty() && !usesPlanValue(out, divergences[i]) && !usesPlanValue(out, backToBrief)) {  // MG-3988
+            decisions[i].decision = kDecisionEditorValue;
+            decisions[i].source = kDecisionSourceEditor;
+            decisions[i].value = own;
+            continue;
+        }
+        if (!usesPlanValue(out, backToBrief)) out = adoptPlanValue(out, backToBrief);
         if (decisions[i].decision != kDecisionPlanAccepted) continue;
         PlanDraft next = adoptPlanValue(out, divergences[i]);
         if (!usesPlanValue(next, divergences[i])) {
@@ -662,6 +686,7 @@ Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions) {
         o["plan"] = d.plan;
         o["decision"] = d.decision;
         o["source"] = d.source;
+        if (!d.value.empty()) o["value"] = d.value;  // MG-3988
         a.push(o);
     }
     return a;
@@ -673,7 +698,7 @@ std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a) {
     for (const auto& d : a.asArray())
         if (d.isObject())
             out.push_back(PlanValueDecision{d["field"].asString(), d["brief"].asString(), d["plan"].asString(), d["decision"].asString(),
-                                            d["source"].asString()});
+                                            d["source"].asString(), d["value"].isString() ? d["value"].asString() : std::string()});
     return out;
 }
 

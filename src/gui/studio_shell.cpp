@@ -1241,7 +1241,12 @@ void StudioShell::consolidateDocks() {
             if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
             // MG-3985: an editor that is made while an AI plan is in review shows that plan, and the page's line follows it.
             connect(editor, &PlanEditorPanel::contentChanged, flow, &AiSongFlow::reviewChanged);
-            if (flow->step() == composer::AiFlowStep::Review && flow->proposal()) editor->openAiPlan(flow->attempt(), flow->proposal()->draft);
+            connect(editor, &PlanEditorPanel::valueEdited, flow, &AiSongFlow::planValueEdited);  // MG-3988
+            connect(editor, &PlanEditorPanel::planOpened, flow, &AiSongFlow::takeEditorValues);
+            if (flow->step() == composer::AiFlowStep::Review && flow->proposal()) {
+                editor->openAiPlan(flow->attempt(), flow->proposal()->draft);
+                QTimer::singleShot(0, flow, [flow] { flow->takeEditorValues(); });  // when the flow can reach this editor
+            }
             return editor;
         });
         addTab(planHost, "plan_editor", tr("Plan editor"));
@@ -1305,7 +1310,7 @@ void StudioShell::consolidateDocks() {
                     (void)planCard->showProposedPlan(mglText, source);
                     // MG-3985: keeps what the editor holds of this AI plan, or shows the plan saved last for it.
                     if (auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel())) editor->openAiPlan(flow->attempt(), d);
-                    emit flow->reviewChanged();
+                    flow->takeEditorValues();  // MG-3988; the line follows
                     selectTab("plan_card");
                 });
         // MG-3775: on (re)open at generate or approve, the plan card shows the approved plan instead of staying empty.

@@ -116,11 +116,17 @@ public:
     Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
     // MG-1280: the plan-versus-brief conflicts of the proposal under review (empty outside plan review), and the person's
     // per-field choice to use the plan's value (off by default; cleared by a new proposal, a reopen and the approval).
-    // At approval a chosen field takes the plan's value and every other conflicting field the brief's, whatever the Plan
-    // editor holds for it; the decisions are recorded in the adoption record (MG-674).
+    // At approval a chosen field takes the plan's value and every other conflicting field the brief's; the decisions are recorded
+    // in the adoption record (MG-674). MG-3988: a value in the Plan editor that is neither of the two is used instead.
     std::vector<orch::PlanDivergence> planValueConflicts() const;
     void setUsePlanValue(const std::string& field, bool use);
     std::vector<std::string> acceptedPlanValues() const { return acceptPlanValue_; }
+    // MG-3988: the person changed this field (tempo, meter, key) in the Plan editor: the plan's value ticks its choice, the
+    // brief's value unticks it, another value leaves it.
+    void planValueEdited(const QString& field);
+    // MG-3988: the Plan editor shows the person's plan again (a saved one, or its unsaved content): a field with the plan's value
+    // ticks its choice. The AI's own draft holds the brief's values, so it ticks none.
+    void takeEditorValues();
     // MG-1589: the roles the generation runs (one choice per role profile; default orch::aiSongRoleChoices()' defaultOn).
     // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing.
     std::vector<std::string> chosenRoles() const;
@@ -196,6 +202,8 @@ private:
     std::function<void(int)> writeLayers_;
     std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
+    // MG-3988: the value that each differing field of the proposal gets with the choices as they are, put into `draft`.
+    Result<std::vector<orch::PlanValueDecision>> decideValues(orch::PlanDraft& draft) const;
     ReviewSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
     QString status_;

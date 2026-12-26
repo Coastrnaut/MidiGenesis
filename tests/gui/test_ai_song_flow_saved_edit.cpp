@@ -416,7 +416,7 @@ void TestAiSongFlowSavedEdit::lineNamesThePlan() {
     s.press("aiSongPrimary");
     s.flow->waitForIdle();
     Studio::settle();
-    const QString boxes = QStringLiteral(" The boxes below decide: tempo.");
+    const QString boxes = QStringLiteral(" Where brief and plan differ: tempo 84 (the brief's).");
     QCOMPARE(s.line(), kAsItCame + boxes);
     auto* kind = s.field<QCheckBox>("planEditorKindBass");  // a field that isn't a text
     kind->click();

@@ -21,6 +21,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 
 namespace mg::gui {
 
@@ -243,6 +244,14 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
     for (auto* e : {tempo_, meterNum_, target_}) connect(e, &QSpinBox::valueChanged, this, [this] { changed(); });
     connect(meterDen_, &QComboBox::currentIndexChanged, this, [this] { changed(); });
     for (auto* e : kinds_) connect(e, &QCheckBox::toggled, this, [this] { changed(); });
+    // MG-3988: these three can differ between brief and AI plan; what the person enters decides then.
+    const auto edited = [this](const char* field) {
+        if (!loading_) emit valueEdited(QString::fromLatin1(field));
+    };
+    connect(tempo_, &QSpinBox::valueChanged, this, [edited] { edited(orch::kDivergenceTempo); });
+    connect(meterNum_, &QSpinBox::valueChanged, this, [edited] { edited(orch::kDivergenceMeter); });
+    connect(meterDen_, &QComboBox::currentIndexChanged, this, [edited] { edited(orch::kDivergenceMeter); });
+    connect(key_, &QLineEdit::textChanged, this, [edited] { edited(orch::kDivergenceKey); });
 
     exposeLabelTextTree(this);
     newPlan();
@@ -457,6 +466,7 @@ bool PlanEditorPanel::openPlan(const QString& planId) {
     changed();
     refreshPlans();
     status_->setText(tr("Opened \"%1\" (%2).").arg(q(l.value().record.name)).arg(q(std::string(orch::planStatusName(l.value().record.status)))));
+    emit planOpened();
     return true;
 }
 
