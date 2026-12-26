@@ -317,6 +317,8 @@ QString CliSendPreviewDialog::pressSend() {
     // sends. A failure is shown with its code; nothing is guessed.
     if (usageDue()) return readUsage(true);
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
+    // MG-4858: the record of the holds was lost and figures were typed in: this press reads the usage, as without figures.
+    if (d.code == mg::ai::kUsageStateMissingCode && autoRead_) return readUsage(true);
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);

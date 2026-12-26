@@ -327,6 +327,7 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         const Json& o = j["model_reply_stop"];
         s.modelReplyStop = SharedUsage::Stop{std::max<std::int64_t>(1, o["at"].asInt(1)), o["lane"].asInt(0)};
     }
+    s.readAnew = j["read_anew"].asBool(false);
     // FR-009: no lane uses a reading older than an open start record (that read was started because none was valid).
     if (s.reading && s.openStart && s.reading->readAt < s.openStart->at) s.reading.reset();
     return s;
@@ -340,6 +341,28 @@ void recordFailedUsageRead(SharedUsage& s, std::int64_t at, const std::string& r
     s.failedAt = at;
     s.failureReason = reason;
     if (usageFailuresInRow(s) >= kUsageFolderLimitFailures) s.nextReadDue = at + kUsageFolderLimitWaitSeconds;
+}
+
+SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old) {
+    if (old.reading && (old.reading->weeklyRejected || old.reading->fiveHourRejected))
+        own = mergeSharedReading(own, *old.reading, old.status);
+    const std::int64_t inRow = std::max(usageFailuresInRow(own), usageFailuresInRow(old));
+    own.failedReads = std::max(own.failedReads, old.failedReads);
+    own.failedReadsAtSuccess = own.failedReads - inRow;
+    if (old.failedAt > own.failedAt) {
+        own.failedAt = old.failedAt;
+        own.failureReason = old.failureReason;
+    }
+    own.nextReadDue = std::max(own.nextReadDue, old.nextReadDue);
+    own.startSeq = std::max(own.startSeq, old.startSeq);
+    if (old.openStart && (!own.openStart || old.openStart->at > own.openStart->at)) own.openStart = old.openStart;
+    if (old.modelReplyStop && (!own.modelReplyStop || old.modelReplyStop->at < own.modelReplyStop->at)) own.modelReplyStop = old.modelReplyStop;
+    if (old.extraUsageAt > own.extraUsageAt) {
+        own.extraUsageAt = old.extraUsageAt;
+        own.extraUsageNote = old.extraUsageNote;
+    }
+    own.readAnew = own.readAnew || old.readAnew;
+    return own;
 }
 
 UsageStep decideUsageStep(const std::optional<SharedUsage>& s, std::int64_t charged, std::int64_t now, std::int64_t readLimitSeconds) {
@@ -406,6 +429,7 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
         j["open_start"] = Json(JsonObject{{"n", Json(s.openStart->n)}, {"at", Json(s.openStart->at)},
                                           {"lane", Json(s.openStart->lane)}, {"pid", Json(s.openStart->pid)}});
     if (s.modelReplyStop) j["model_reply_stop"] = Json(JsonObject{{"at", Json(s.modelReplyStop->at)}, {"lane", Json(s.modelReplyStop->lane)}});
+    if (s.readAnew) j["read_anew"] = Json(true);
     if (s.extraUsageAt > 0 && s.extraUsageNote.empty()) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);

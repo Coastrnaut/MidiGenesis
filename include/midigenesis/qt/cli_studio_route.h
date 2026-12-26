@@ -210,15 +210,17 @@ public:
     // midigenesis-claude-usage-shared-v3.json is taken over once by the login it names), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
-    // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
-    // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
+    // shared file (no /usage read); nullopt when the reply has no usable event. The folder lies in the user's own
+    // data (MG-4858) unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
     // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
-    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
-    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    // figures (no usage read starts): cli.usage.extra_usage for 24 h after extra usage was reported, or the unreadable-state
+    // refusal when the file cannot be read. MG-4858: a record of an earlier version in the temporary folder is taken over first;
+    // cli.usage.state_missing when the login's record was lost, until a reading succeeds. nullopt: no hold.
     std::optional<Error> storedUsageHold() const;
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    void setOldUsageFolder(const QString& dir) { oldShareDir_ = dir; }  // test seam (MG-4858), beside setUsageShareFolder only
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
     // default: this process. Names only; no value is read.
     void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
@@ -250,7 +252,7 @@ private:
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
     void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
-    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason);  // MG-3929, MG-4108
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason) const;  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 
@@ -263,7 +265,8 @@ private:
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
-    QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    QString shareDir_;                   // MG-3929 (empty: the user's own data, MG-4858)
+    QString oldShareDir_;                // MG-4858
     int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
     // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
     std::int64_t chargedFailures_ = -1;
@@ -271,7 +274,20 @@ private:
     int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
     std::string usageLoginKeyNow() const;
     QString usageStatePath() const;                     // MG-4198: <share folder>/midigenesis-claude-usage-state-v4-<hash>.json
-    std::optional<Error> prepareUsageState();           // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    std::optional<Error> prepareUsageState() const;     // MG-4858: takeOverOldUsage, then prepareOwnState
+    std::optional<Error> prepareOwnState() const;       // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    // ---- MG-4858: the record outlives the temporary folder, and a lost one is not "no hold" ----
+    QString oldUsageFolder() const;                     // where earlier versions kept it: the temporary folder ("": none)
+    // Takes that record and its notes over when they are new to this folder; of each field the stricter value counts.
+    // A refusal when it cannot be read or stored.
+    std::optional<Error> takeOverOldUsage() const;
+    bool makeShareFolder() const;
+    QString usedMark() const;                           // beside the share folder: this login had a record
+    void noteUsed() const;
+    bool usedBefore() const;                            // any sign of earlier calls of this login; true when it can't be told
+    mg::ai::SharedUsage newRecord() const;              // readAnew when usedBefore()
+    Error lostRecord() const;
+    std::optional<Error> keepUsageRecord() const;       // before a send starts: the record exists, or a refusal
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773

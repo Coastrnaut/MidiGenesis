@@ -228,6 +228,37 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(two.code == 5 && refusedWith(c, 2, "cli.usage.extra_usage") && !started(c, 3),
               "typed figures: the note refuses cell 2 (exit 5): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
     }
+    // ---- MG-4858: a hold that an earlier version left in the temporary folder, typed figures; that folder is emptied after the look ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        const QString old = c.share + "-old";
+        write(old + "/" + QFileInfo(c.note).fileName(), QByteArray::number(QDateTime::currentSecsSinceEpoch()) + " 0");
+        c.env << "MG_TEST_USAGE_OLD_DIR=" + old;
+        Out one = run(ws, withFake(c.args, fake), c.env);
+        check(one.code == 5 && one.out.contains("cli.usage.extra_usage") && one.out.contains("held until") && refusedWith(c, 1, "cli.usage.extra_usage"),
+              "MG-4858: the old hold refuses cell 1 (exit 5): exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
+        check(QDir(old).removeRecursively() && QDir().mkpath(old), "MG-4858: the old folder is emptied");
+        typedFigures(c);
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        check(two.code == 5 && two.out.contains("cli.usage.extra_usage") && !started(c, 1) && !started(c, 2) && !started(c, 3),
+              "MG-4858: still held after the old folder was emptied: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- MG-4858 (ruling 294): the login's record is lost after cell 1; typed figures send nothing until the usage was read ----
+    {
+        Case c = fresh(false);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1) && QFile::remove(c.state), "MG-4858: cell 1 is sent and its record is there: " + one.out.toStdString());
+        Case t = fresh(true);  // another batch of the same login, with typed figures
+        typedFigures(t);
+        const QStringList env = {"MG_TEST_USAGE_SHARE_DIR=" + c.share, "FAKE_CLAUDE_USAGE_FIXTURE=" + c.share + "/report.txt"};
+        Out two = run(ws, withFake(t.args, fake), env);
+        const QString code = QString::fromLatin1(mg::ai::kUsageStateMissingCode);
+        check(two.code == 4 && two.out.contains(code) && refusedWith(t, 1, code) && !started(t, 2),
+              "MG-4858: a lost record pauses (exit 4): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        Out three = run(ws, withFake(c.args, fake), c.env);  // --auto-usage reads the usage anew and goes on
+        check(three.code == 0 && started(c, 2) && started(c, 3), "MG-4858: after a reading the songs are sent: " + three.out.toStdString());
+    }
     // ---- FR-007: no credential canary in any output or any file of the runs ----
     bool canaryFound = gAllOutput.contains(QString::fromLatin1(kCanary));
     for (QDirIterator it(d, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {

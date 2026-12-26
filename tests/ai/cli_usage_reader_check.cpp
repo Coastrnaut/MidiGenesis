@@ -449,6 +449,59 @@ void streamCases() {
     auto nt = readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"seven_day":{"utilization":0.2}}}})");
     EXPECT(nt && !nt->reading);  // no time stamp
 }
+// MG-4858 FR-003: of two records of one login the stricter value of each field counts, whichever record it is in.
+void stricterCases() {
+    const std::int64_t t = 1800000000;
+    const auto both = [](const SharedUsage& a, const SharedUsage& b, auto holds) {
+        EXPECT(holds(stricterUsage(a, b)));
+        EXPECT(holds(stricterUsage(b, a)));
+    };
+    const SharedUsage none;
+    SharedUsage extra, laterExtra;
+    extra.extraUsageAt = t - 100;
+    laterExtra.extraUsageAt = t - 10;
+    both(extra, none, [&](const SharedUsage& s) { return s.extraUsageAt == t - 100; });
+    both(extra, laterExtra, [&](const SharedUsage& s) { return s.extraUsageAt == t - 10; });
+    SharedUsage stop, earlierStop;
+    stop.modelReplyStop = SharedUsage::Stop{t, 2};
+    earlierStop.modelReplyStop = SharedUsage::Stop{t - 50, 1};
+    both(stop, none, [&](const SharedUsage& s) { return s.modelReplyStop && s.modelReplyStop->at == t; });
+    both(stop, earlierStop, [&](const SharedUsage& s) { return s.modelReplyStop && s.modelReplyStop->at == t - 50; });
+    // 3 failed readings in a row (of 3) against 1 in a row (of 20): 3 in a row, and the running number never falls.
+    SharedUsage three, twenty;
+    three.failedReads = 3;
+    twenty.failedReads = 20;
+    twenty.failedReadsAtSuccess = 19;
+    twenty.nextReadDue = t + 900;
+    three.failedAt = t - 5;
+    three.failureReason = "no answer";
+    both(three, twenty, [&](const SharedUsage& s) {
+        return usageFailuresInRow(s) == 3 && s.failedReads == 20 && s.nextReadDue == t + 900 && s.failedAt == t - 5 && s.failureReason == "no answer";
+    });
+    SharedUsage open;
+    open.openStart = SharedUsage::Start{4, t - 3, 1, 1};
+    both(open, none, [](const SharedUsage& s) { return s.openStart && s.openStart->n == 4; });
+    SharedUsage anew;
+    anew.readAnew = true;
+    both(anew, none, [](const SharedUsage& s) { return s.readAnew; });
+    // Figures: an allowed one in the old place is not taken, a refused limit is; our own stay.
+    SharedUsage allowed, refused;
+    UsageReading u;
+    u.readAt = t - 20;
+    u.weeklyPercent = 10;
+    u.source = kUsageReaderSource;
+    allowed.reading = u;
+    u.weeklyRejected = true;
+    refused.reading = u;
+    EXPECT(!stricterUsage(none, allowed).reading);
+    EXPECT(stricterUsage(allowed, none).reading && !stricterUsage(allowed, none).reading->weeklyRejected);
+    both(refused, none, [](const SharedUsage& s) { return s.reading && s.reading->weeklyRejected; });
+    both(refused, allowed, [](const SharedUsage& s) { return s.reading && s.reading->weeklyRejected; });  // the same time
+    // The need for a new reading is stored.
+    const auto again = parseSharedUsage(sharedUsageText(anew, "k"), "k", t, 60);
+    EXPECT(again && again->readAnew);
+    EXPECT(sharedUsageText(none, "k").find("read_anew") == std::string::npos);
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
@@ -468,6 +521,7 @@ MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
     mergeCases();
     streamCases();
     folderCases();
+    stricterCases();
     if (g_fail) return 1;
     std::printf("cli_usage_reader_check: OK (all)\n");
     return 0;

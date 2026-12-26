@@ -379,6 +379,36 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
         QCOMPARE(route->programStarts(), 1);
     }
+    // MG-4858: the record of the holds was lost after a send. Send with typed figures reads the usage and sends nothing; the next
+    // press sends by the figures that were read.
+    void aLostUsageRecordIsReadAtTheRefusedPress() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        const QString share = tmp.filePath("claude-usage");
+        QVERIFY(QDir().mkpath(share));
+        route->setUsageShareFolder(share);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        {
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.setSynchronous(true);
+            dlg.enterReading(10, 20);
+            QCOMPARE(dlg.pressSend(), QString("allow"));
+        }
+        const QStringList records = QDir(share).entryList({"midigenesis-claude-usage-state-v4-*.json"}, QDir::Files);
+        QCOMPARE(records.size(), 1);
+        QVERIFY(QFile::remove(QDir(share).filePath(records[0])));
+        QTest::qWait(1100);  // the next figures are newer than the send
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        dlg.enterReading(10, 20);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QVERIFY2(dlg.readingText().startsWith(kUsageOk), qPrintable(dlg.readingText()));
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 2);
+    }
     // MG-4439 US3: the person closes the window while a report that takes a minute is read.
     void closingTheWindowEndsTheReading() {
         QTemporaryDir tmp;

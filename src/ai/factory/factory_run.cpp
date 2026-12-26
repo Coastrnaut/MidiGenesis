@@ -261,7 +261,7 @@ constexpr const char* kDeclinedNext = "write the brief differently in a new plan
 
 bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
 // MG-4462: the codes of the login's stored usage hold (CliStudioRoute::storedUsageHold): extra usage stops, the rest pause.
-bool usageHoldCode(const std::string& code) { return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode; }
+bool usageHoldCode(const std::string& code) { return code == "cli.usage.extra_usage" || code == kUsageStateUnreadableCode || code == kUsageStateMissingCode; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
 static bool claudeCheckRefused(const std::string& code) {

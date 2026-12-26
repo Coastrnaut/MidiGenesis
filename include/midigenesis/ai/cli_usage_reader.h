@@ -89,6 +89,9 @@ std::string usageStateFileName(const std::string& loginKey);
 // MG-4198: the login's state file (or, before a takeover, the v3 file) exists but cannot be read as this login's record;
 // no usage read starts and the file is left for a person to check.
 inline constexpr const char* kUsageStateUnreadableCode = "cli.usage.state_unreadable";
+// MG-4858 (ruling 294): the login's record is missing, or was made anew, although earlier calls were made: a hold in it may be
+// lost, so nothing is sent until a reading succeeded.
+inline constexpr const char* kUsageStateMissingCode = "cli.usage.state_missing";
 inline constexpr const char* kUsageSharedFileNameV2 = "midigenesis-claude-usage-shared.json";  // the /2 drop's; never touched
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
@@ -118,6 +121,7 @@ struct SharedUsage {
         std::int64_t at = 0, lane = 0;
     };
     std::optional<Stop> modelReplyStop;  // the first suspected model reply; no expiry, cleared only by a person
+    bool readAnew = false;  // MG-4858: the record before this one was lost; no send before a successful reading
     // MG-4108 (research check of 9cf024f13f): in memory only, never written. The fields whose time lay more than 60 s
     // ahead of the reader's clock and were set to that clock (a stop is never dropped for being "in the future"; only a
     // permission, an allowed reading, may be). The route writes such a file back once, so a clamped time runs out.
@@ -136,6 +140,9 @@ std::int64_t usageFailuresInRow(const SharedUsage& s);
 // One failed read at `at`: the count rises by one, the hold starts and, from the eighth in a row, the next read is due
 // 30 minutes later.
 void recordFailedUsageRead(SharedUsage& s, std::int64_t at, const std::string& reason);
+// MG-4858: one record from two of the same login; of each field the stricter value counts (specs/4858-.../data-model.md). `old` is
+// the record in the temporary folder: of its figures only a refused limit is taken, never an allowed one.
+SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old);
 // What a lane does next, in this order: Use a valid reading (or extra usage); Stopped by the folder stop; Charge a
 // failure this run has not yet counted (MG-3929); Wait while a start record is open (at most the read limit + 30 s
 // old); CountDead an older open record (it becomes one failure); FolderLimit while 8 or more failures in a row and the

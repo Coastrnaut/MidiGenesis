@@ -933,7 +933,12 @@ sha256 of the settings folder, so the name shows no account or path), and one lo
 or counts (MG-4198). A login with no file of its own takes over the MG-4108 file `midigenesis-claude-usage-shared-v3.json`
 once if that file names it, and ignores it if it names another login; this build never writes, renames or removes it. A
 state file that cannot be read (damaged, another schema, no login named) stops every read of that login
-(`cli.usage.state_unreadable`) and is left as it is: check it, then repair or remove it. A build before MG-4108 uses
+(`cli.usage.state_unreadable`) and is left as it is: check it, then repair or remove it. These files lie in the user's own data
+(MG-4858; Windows: `AppData\Local\MidiGenesis\MidiGenesis Studio\claude-usage`), the same folder for the studio, the command line
+and the factory. Earlier versions kept them in the temporary folder: a record there is taken over at the first look, of each
+value the stricter one counts, and the old file is left as it is. When a login's file is missing although earlier calls were
+made, nothing is sent until a usage reading succeeds (`cli.usage.state_missing`, exit 4); typed figures do not replace that
+reading, `--auto-usage` or the studio's send window makes it. A build before MG-4108 uses
 `midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
 stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
 login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another
