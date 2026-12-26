@@ -109,7 +109,7 @@ Search for the DSL and live-coding category (2026-12-03):
     TidalCycles mini-notation; no LLM.
   - *Agentic Max/MSP Programming with LLMs and MCP* (UAL late-breaking demo, 2025). Title only.
 - No peer-reviewed or preprint work was found in which an LLM writes music21, LilyPond, Csound, ChucK, Faust or
-  SuperCollider code as its composition output. Absence from these two indexes is not proof of absence.
+  SuperCollider code as its composition output. Absence from these two indexes is not proof of absence. (Found later: LilyBench, Spanio et al. 2026, arXiv:2606.08722: four open-weight LLMs write LilyPond scores from 200 prompts.)
 
 Considered but not added as rows (first pass, unchanged):
 - NotaGen, MIDI-LLM, Text2midi and MetaScore are trained end-to-end generators, cited in the full texts above. They are
