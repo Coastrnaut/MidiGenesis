@@ -309,6 +309,7 @@ private:
     static constexpr std::uint64_t kLocked = 4;  // MG-4740: region locks that cannot be read; noted beside Where
     Where noteWhere();
     std::atomic<std::uint64_t> noted_{0};
+    std::optional<std::uint64_t> settledNote(const StudioDocument::ShownMark& mark) const;  // none: the window must be asked
     void followShownSong();
     void followRecord();
     void tellOffer();

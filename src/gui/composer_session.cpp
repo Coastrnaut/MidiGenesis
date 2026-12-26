@@ -27,6 +27,7 @@
 #include <QStandardPaths>
 #include <atomic>
 #include <chrono>
+#include <thread>
 #include <future>
 #include <iterator>
 #include <mutex>
@@ -307,6 +308,16 @@ ComposerSessionService::Where ComposerSessionService::noteWhere() {
     return w;
 }
 
+// An edit is under way for a moment only, and is noted at its end. A run that comes just then waits for that and not for a busy window.
+std::optional<std::uint64_t> ComposerSessionService::settledNote(const StudioDocument::ShownMark& mark) const {
+    for (int i = 0;; ++i) {
+        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
+        if (mark.underWay == 0 && mark.change == noted >> 3) return noted;
+        if (i == 50 || *closing_ || QThread::currentThread() == thread()) return std::nullopt;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+}
+
 // The changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded again)
 // leaves it going, and a paused run waits while the person looks at another branch: it sends nothing, and Resume compares.
 void ComposerSessionService::followShownSong() {
@@ -462,8 +473,7 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
 // Region locks that cannot be read refuse every change.
 // The run reads what the window's thread noted, as it does for the song shown; only a lock or a change is asked for there.
 Status ComposerSessionService::lockBeforeSend(const StudioDocument::ShownMark& mark) {
-    const std::uint64_t noted = noted_;
-    if (mark.underWay == 0 && mark.change == noted >> 3 && !(noted & kLocked)) return okStatus();
+    if (const auto noted = settledNote(mark); noted && !(*noted & kLocked)) return okStatus();
     return inWindowThread<Status>(closing_, [this]() -> Status {
         const QString lock = lockInTheWayOf(QString());
         return lock.isEmpty() ? okStatus() : Status::fail("session.locked", (tr("nothing was sent: %1").arg(lock)).toStdString());
@@ -1020,8 +1030,7 @@ void ComposerSessionService::openSendGate() {
                    : w == Where::MayBeAnother ? Status::fail("orch.pause.paused", "the version shown may be of another song")
                                               : Status::fail(kLeftSongCode, "another song or branch is open");
         };
-        const std::uint64_t noted = noted_;  // read first: a change after it makes the counts differ
-        if (mark->underWay == 0 && mark->change == noted >> 3) return answer(static_cast<Where>(noted & 3));
+        if (const auto noted = settledNote(*mark)) return answer(static_cast<Where>(*noted & 3));
         return inWindowThread<Status>(closing_, [this, answer] { return answer(noteWhere()); }, Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(
@@ -2032,8 +2041,9 @@ void ComposerSessionService::settleResumeRecord() {
     auto* svc = doc_->workspaceService();
     if (!svc || svc->readOnly()) return;
     auto open = orch::openRunLoops(svc->store(), runId_);
-    const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
-    resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
+    // MG-5022: also a run that failed, for example because the song could not store an answer; else its other roles are only to be had by a new run
+    const bool stopped = coordinator_ && (coordinator_->status() == orch::SessionStatus::Cancelled || coordinator_->status() == orch::SessionStatus::Failed);
+    resume_->state = (stopped || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
     saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + (notRecorded_->lostAnswers.empty()
