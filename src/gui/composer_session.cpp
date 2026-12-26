@@ -1400,9 +1400,14 @@ void ComposerSessionService::finishRefresh() {
     switch (c.status()) {
         case orch::SessionStatus::AwaitingApproval: setStatus(tr("The lead composer's plan is staged: approve or reject it to continue.")); break;
         case orch::SessionStatus::Completed:  // MG-5022: every role was reached, so this run's changes replace the earlier ones
-            if (provider_) {  // never by a run that asked no model
-                std::erase_if(runKept_, [this](const auto& k) { return carried_.count(k.id) > 0; });
-                carried_.clear();
+            if (provider_) {  // never by a run that asked no model, nor by a role that worked offline because its AI answer was missing
+                std::set<std::string> offline;
+                for (const auto& o : c.roleOutcomes())
+                    if (o.fallback) offline.insert(o.role);
+                std::erase_if(runKept_, [&](const auto& k) {
+                    const bool stays = k.role.empty() ? !offline.empty() : offline.count(k.role) > 0;
+                    return !stays && carried_.erase(k.id) > 0;
+                });
             }
             [[fallthrough]];
         case orch::SessionStatus::BudgetExhausted: {
@@ -1680,6 +1685,9 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     auto* bridge = doc_->bridge();
     auto* svc = doc_->workspaceService();
     arrivedUnsaved_ += static_cast<int>(answer.size());  // MG-4399: until all of it is stored
+    std::map<std::string, std::string> aside;            // MG-5022: before anything can fail, else the new change hides the earlier one
+    for (const auto& p : answer)
+        if (std::string id = setAsideAnother(p); !id.empty()) aside[p.id] = std::move(id);
     if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
     // one later is refused as stale, as for any proposal prepared on an older version).
@@ -1692,7 +1700,6 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     if (!scratch.ok()) return "orch.state: " + scratch.error.message;
     std::size_t storedNow = 0;
     for (const auto& p : answer) {
-        setAsideAnother(p);
         auto staged = scratch.state->stage(p.request);
         if (!staged.ok()) {
             notStored.push_back(p.id + " (" + staged.error.code + ")");
@@ -1707,6 +1714,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             it->second.baseToken == docBase_.toStdString())
             if (const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
                 stored.ok() && sameDraft(stored.value().envelope.score, result->project.score)) {  // MG-4749: stored before the interruption
+                if (const auto earlier = aside.find(p.id); earlier != aside.end()) renameKept(earlier->second, p.id);  // the same music
                 it->second.status = "staged";  // MG-5022: given again, so a rejected one is open again
                 keepInRun(it->second);
                 addOfflineRole(runOffline_, p.role, p.limitText);
@@ -1755,16 +1763,23 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
 }
 
 // The ids count the changes in the order they come. After a request that differs from the recorded one, the same id can be another
-// role's change: then both stay.
-void ComposerSessionService::setAsideAnother(const orch::SessionProposal& p) {
+// role's change: then both stay. Offline work never takes the place of an earlier change by its words alone; keepAnswerNow() puts the two
+// together again when the music is the same. Gives the earlier change's new id, or nothing.
+std::string ComposerSessionService::setAsideAnother(const orch::SessionProposal& p) {
     const auto earlier = std::find_if(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == p.id; });
-    if (earlier == runKept_.end() || !carried_.count(p.id) || sameChange(*earlier, p)) return;
+    if (earlier == runKept_.end() || !carried_.count(p.id)) return {};
+    if (sameChange(*earlier, p) && p.author.kind != orch::ProposalAuthorKind::OfflineEngine) return {};
     std::string id = p.id + "-earlier";
     for (int n = 2; std::any_of(runKept_.begin(), runKept_.end(), [&](const auto& k) { return k.id == id; }); ++n)
         id = p.id + "-earlier" + std::to_string(n);
-    carried_.erase(p.id);
-    carried_.insert(id);
-    earlier->id = id;
+    renameKept(p.id, id);
+    return id;
+}
+
+void ComposerSessionService::renameKept(const std::string& from, const std::string& to) {
+    for (auto& k : runKept_)
+        if (k.id == from) k.id = to;
+    if (carried_.erase(from)) carried_.insert(to);
 }
 
 void ComposerSessionService::keepInRun(const ws::SessionProposalRecord& stored) {
@@ -2091,6 +2106,10 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     };
     if (!info.lockChange.isEmpty()) return refuse(info.lockChange + QLatin1Char(' ') + tr("Nothing was sent."));
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
+    // MG-5022: a paid answer that is only in memory would be gone with the old run, and paid for once more.
+    if (unsavedAnswers() > 0 && !saveUnsavedAnswers())
+        return refuse(tr("Not resumed: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
+                         "the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
@@ -2334,7 +2353,8 @@ void ComposerSessionPanel::build() {
     if (!svc_->hasLoopDecisionPrompter()) {  // MG-611 follow-up: the person decides each lost-answer turn
         svc_->setLoopDecisionPrompter([](const ComposerSessionService::LoopDecision& d) {
             QMessageBox box(QMessageBox::Warning, tr("Answer lost"),
-                            tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged.\n\n"
+                            tr("Turn %1 of %2 was sent, but its answer is not in the run's record. It may already have been charged. A change made "
+                               "from it may be in the list.\n\n"
                                "Retry sends that turn again (it may be charged again and the new answer can differ). "
                                "Abandon stops this role's loop; nothing more is sent for it.")
                                 .arg(d.turn)

@@ -367,7 +367,8 @@ private:
     std::optional<ws::Snapshot> runBase_;  // MG-4103: the version the changes are made from; MG-4399: follows docBase_
     // MG-5022: the entries of runKept_ (by id) that come from before a resume and that the resumed run has not replaced yet.
     std::set<std::string> carried_;
-    void setAsideAnother(const orch::SessionProposal& p);  // an earlier change that only shares its id with `p` gets an id of its own
+    void renameKept(const std::string& from, const std::string& to);
+    std::string setAsideAnother(const orch::SessionProposal& p);  // an earlier change that only shares its id with `p` gets an id of its own
     void keepInRun(const ws::SessionProposalRecord& stored);  // into runKept_, in the place of the change it replaces
     int keptWaiting() const;                                  // the changes that only runKept_ lists, after such a resume
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list
