@@ -719,6 +719,14 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
+        // MG-4805: the last look, before the call is counted: the song and the person's Cancel; Stop is asked once more below. It
+        // waits for the window, where settings can change meanwhile, so the guard and the counter read them after it.
+        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
+            out.decision = GuardDecision{};
+            out.decision.code = look.error().code;
+            out.decision.message = look.error().message;
+            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
+        }
         const auto names = envNames();
         GuardDecision d = decideSend(facts(p, reading, args, names));
         if (!d.allow) {
@@ -728,13 +736,6 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
         applyDecision(d);
-        // MG-4805: the last look, before the call is counted: the song and the person's Cancel, then Stop.
-        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
-            out.decision = GuardDecision{};
-            out.decision.code = look.error().code;
-            out.decision.message = look.error().message;
-            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
-        }
         if (stopped()) return makeFailure(FailureKind::PolicyRefused, out.decision.code, out.decision.message);
         const std::int64_t t = now();
         const std::int64_t call = state_.personalCallsStarted + 1;
