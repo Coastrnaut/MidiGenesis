@@ -2242,7 +2242,10 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"
                 "backlog.mg4740.ac02_verbs;test_ai_verbs_gui;lockedMusicIsNotPaidFor"
                 "backlog.mg4740.ac03_selection;test_mg4443_actions_reach_the_model;lockedBarsAreNotPaidFor"
-                "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair")
+                "backlog.mg4740.ac04_plan_repair;test_ai_song_flow;lockSetBeforeTheRepair"
+                "backlog.mg4740.ac05_last_question_of_write;test_proof_e_gui;lockAtTheLastQuestion"
+                "backlog.mg4740.ac06_waiting_plan;test_ai_song_flow;lockWhileARequestWaits"
+                "backlog.mg4740.ac07_waiting_action;test_mg4443_actions_reach_the_model;lockWhileItWaitsForItsTurn")
         list(GET _lk 0 _lk_name)
         list(GET _lk 1 _lk_test)
         list(GET _lk 2 _lk_slot)

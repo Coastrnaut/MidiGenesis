@@ -66,6 +66,18 @@ ws::SendReach bars(const Composition& c, int firstBar, int lastBar, std::vector<
 
 bool has(const std::string& text, const char* part) { return text.find(part) != std::string::npos; }
 
+// A chord that lasts for the whole song, and only that chord is locked.
+void lockedChord(Composition& c) {
+    ChordEvent chord;
+    chord.start = 0;
+    chord.duration = c.endTick();
+    chord.symbol = "Am";
+    chord.root = 9;
+    chord.pitchClasses = {9, 0, 4};
+    chord.locked = true;
+    c.chords = {chord};
+}
+
 int wholeSong() {
     ws::SendReach whole;
     whole.wholeSong = true;
@@ -78,7 +90,8 @@ int wholeSong() {
     for (const Case& k : {Case{"track 'Lead'", [](Composition& c) { c.tracks[0].locked = true; }},
                           Case{"section 'B' (bars 5-8)", [](Composition& c) { c.sections[1].locked = true; }},
                           Case{"region rl1", [](Composition& c) { (void)setRegionLocks(c, {region(c, 2, 3)}); }},
-                          Case{"track 'Bass'", [](Composition& c) { c.tracks[1].notes[5].locked = true; }}}) {
+                          Case{"track 'Bass'", [](Composition& c) { c.tracks[1].notes[5].locked = true; }},
+                          Case{"chord", [](Composition& c) { lockedChord(c); }}}) {
         Composition c = song();
         k.lock(c);
         const std::string why = ws::lockInTheWayOfSend(c, whole);
@@ -150,6 +163,10 @@ int notesAndAspects() {
     ws::SendReach nothing = pitch;  // for example a change of the sound only: the commit judges it
     nothing.pitch = false;
     CHECK(ws::lockInTheWayOfSend(c, nothing).empty());
+
+    Composition chord = song();
+    lockedChord(chord);
+    CHECK(ws::lockInTheWayOfSend(chord, bars(chord, 1, 8, {0})).empty());  // the notes under a locked chord may change
 
     c.metadata[kRegionLocksKey] = "not a list of locks";
     CHECK(has(ws::lockInTheWayOfSend(c, pitch), "cannot be read"));
@@ -233,6 +250,24 @@ int manyNotes() {
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     std::printf("%zu notes: %lld ms\n", c.tracks[0].notes.size() * 2, static_cast<long long>(ms));
     CHECK(ms < 1000);
+
+    // The most region locks that a song may have, side by side over all of it, so that no two notes lie alike.
+    c = song(625);
+    const Tick end = c.timeMap.barToTick(8);
+    std::vector<RegionLock> locks;
+    for (std::size_t i = 0; i < kMaxRegionLocks; ++i) {
+        RegionLock l = region(c, 1, 8, kRegionNotes | kRegionControls);
+        l.id = "rl" + std::to_string(i + 1);
+        l.start = end * static_cast<Tick>(i) / static_cast<Tick>(kMaxRegionLocks);
+        l.end = end * static_cast<Tick>(i + 1) / static_cast<Tick>(kMaxRegionLocks);
+        locks.push_back(l);
+    }
+    CHECK(setRegionLocks(c, locks).ok());
+    const auto t1 = std::chrono::steady_clock::now();
+    CHECK(!ws::lockInTheWayOfSend(c, reach).empty());
+    const auto many = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t1).count();
+    std::printf("%zu region locks: %lld ms\n", locks.size(), static_cast<long long>(many));
+    CHECK(many < 1000);
     return 0;
 }
 }  // namespace

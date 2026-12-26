@@ -364,6 +364,7 @@ private slots:
     void composeReachesTheModel();
     void oneRequestPerPress();
     void lockedBarsAreNotPaidFor();
+    void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
     void composeWithAiKeepsItsRequest();
@@ -548,6 +549,72 @@ void TestMg4443ActionsReachTheModel::lockedBarsAreNotPaidFor() {
     QCOMPARE(s.asked(), 3);
     QVERIFY(s.stored() >= 2);  // the first alternative of this action is kept
     qInfo("%s", qPrintable(dlg->statusText()));
+}
+
+// MG-4740: another request has the connection. The lock is set while this one waits, and is asked for when its turn comes.
+void TestMg4443ActionsReachTheModel::lockWhileItWaitsForItsTurn() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    const auto lock = [&](bool on) {
+        return s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[1].locked = on;
+            return okStatus();
+        });
+    };
+    const auto song = findStudioAiConnection(s.w.get())->songConnection();
+    QVERIFY2(song.provider, qPrintable(song.unavailable));
+    ai::StructuredRequest req;
+    req.model = song.model.toStdString();
+    req.turns.push_back(ai::ChatTurn{"user", "a plan", {}, {}});
+    req.maxTokens = 500;
+    req.content = ai::SongContent::noSong();
+    int asked = 0;
+    for (const ContextActionKind kind : {ContextActionKind::Vary, ContextActionKind::Regenerate, ContextActionKind::Revise}) {
+        s.holdFrom = ++asked;
+        const auto other = QtConcurrent::run([p = song.provider, req] { return p->send(req); });
+        QTRY_COMPARE_WITH_TIMEOUT(s.asked(), asked, 20000);
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg && dlg->createButton()->isEnabled());
+        Meanwhile person(s, {{[&] { return dlg->requestRuns(); }, [] {}}, {after(500), [&] {
+            QVERIFY(lock(true));
+            s.holdFrom = 1000;
+            s.answerHeld(answer(41));
+        }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+        QVERIFY(QTest::qWaitFor([&] { return other.isFinished(); }, 20000));
+        QTest::qWait(200);
+        QCOMPARE(s.asked(), asked);
+        QCOMPARE(s.stored(), 0);
+        qInfo("%s", qPrintable(dlg->statusText()));
+        QVERIFY2(dlg->statusText().contains("section 'verse' (bars 5-12)") && dlg->statusText().contains("Unlock it and ask again"), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(false));
+    }
+
+    // The other way round: an action asks, and the plan of the AI song page waits.
+    QVERIFY(s.w->composeWithAi());
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    composer::SongBrief brief;
+    brief.prompt = "A calm piece for piano and bass in A minor.";
+    s.w->findChild<BriefPanel*>()->setBrief(brief);
+    s.holdFrom = ++asked;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    Meanwhile person(s, {{[&] { return s.asked() == asked; }, [&] { QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText())); }},
+                         {after(500), [&] {
+                              QVERIFY(lock(true));
+                              s.holdFrom = 1000;
+                              s.answerHeld(answer(42));
+                          }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    flow->waitForIdle();
+    QCOMPARE(s.asked(), asked);
+    qInfo("%s", qPrintable(flow->statusText()));
+    QVERIFY2(flow->statusText().startsWith("Not asked:") && flow->statusText().contains("Unlock it and ask again"), qPrintable(flow->statusText()));
 }
 
 void TestMg4443ActionsReachTheModel::cancelStopsTheRest() {

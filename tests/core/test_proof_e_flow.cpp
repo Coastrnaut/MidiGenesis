@@ -709,7 +709,55 @@ int caseLocks() {
         const auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), metal, kBackend, model, model, answered);
         CHECK(rec.ok() && sent == 1 && asked == (whileAsked ? 1 : 0));
         CHECK(rec.value()["outcome"].asString() == "declined" && r.code == "proof_e.locked" && namesTheLock(r.lockInTheWay));
+        CHECK(r.lockInTheWay.find("Nothing was sent") == std::string::npos);  // the Write was sent and paid for
         CHECK(r.songOnDraft && se::openRunSends(*p.svc, r).value().empty());  // the paid song is kept
+    }
+    // The transport asks the locks last, after the sent event: the attempt is recorded as not sent, never as unknown or failed.
+    const auto outcomes = [](ws::WorkspaceService& svc) {
+        std::vector<std::string> out;
+        const auto read = svc.store().read();
+        const auto events = read.value()->events(100000);
+        for (const auto& e : events.value())
+            if (e.kind == cp::kRepairOutcomeEvent) out.push_back(Json::parse(e.payload).value()["status"].asString());
+        return out;
+    };
+    for (const std::string step : {"brief", "write", "repair"}) {
+        Project p;
+        CHECK(open(p) && edit(*p.svc, "main", addLead));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        int sent = 0;
+        const auto asksLast = [&](const std::string&) {
+            const bool last = step != "repair" || sent == 1;
+            if (last) (void)edit(*p.svc, "main", lockLead);
+            if (const Status st = se::lockBeforeSend(*p.svc, r); !st.ok()) {
+                cp::Dispatch d{cp::DispatchStatus::NotSent, st.error().message};
+                d.code = st.error().code;
+                return d;
+            }
+            ++sent;
+            return ok(fixture("write_industrial_error.txt"));
+        };
+        if (step == "brief") {
+            const auto prepared = se::prepareBrief(*p.svc, r, kFunk);
+            const auto b = se::sendBrief(*p.svc, r, prepared.value(), kBackend, asksLast);
+            CHECK(CODE(b, "proof_e.locked") && namesTheLock(b.error().message) && b.error().message.find("Nothing was sent") != std::string::npos);
+        } else {
+            const br::Brief metal = br::readBriefReply(fixture("brief_industrial.json"), kMetal).value();
+            const auto prepared = se::prepareWrite(*p.svc, r, metal);
+            auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+            const auto rec = se::sendWrite(*p.svc, flow, r, prepared.value(), metal, kBackend, asksLast, asksLast, yes);
+            if (step == "write") {
+                CHECK(CODE(rec, "proof_e.locked") && namesTheLock(rec.error().message));
+            } else {
+                CHECK(rec.ok() && rec.value()["outcome"].asString() == "declined" && namesTheLock(r.lockInTheWay) && r.songOnDraft);
+                CHECK(r.lockInTheWay.find("Nothing was sent") == std::string::npos);
+            }
+        }
+        const int paid = step == "repair" ? 1 : 0;
+        CHECK(sent == paid && r.sends == paid && r.code == "proof_e.locked");
+        CHECK(!outcomes(*p.svc).empty() && outcomes(*p.svc).back() == "not_sent");
+        CHECK(se::openSongSends(*p.svc).value().empty());  // nothing for the person to close
+        CHECK(edit(*p.svc, "main", unlockLead) && se::startRun(*p.svc, kBackend, true, ws::Actor::user()).ok());
     }
     return 0;
 }
