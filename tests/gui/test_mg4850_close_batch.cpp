@@ -429,6 +429,7 @@ void TestMg4850CloseBatch::newRequestShowsTheHiddenBatch() {
     s.finish();
     QVERIFY2(s.v->runState() == "done", qPrintable(s.v->statusText()));
 
+    QTest::qWait(1100);  // the folder of a batch is named by the second
     QVERIFY(page->create());  // a done batch gives way
     QPointer<FactoryAskView> next = s.w->studioShell()->factoryAskView();
     QVERIFY(next && next != s.v);

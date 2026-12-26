@@ -8,6 +8,8 @@
   and go on in one press (an approval would then also be a start).
 - **Decision**: keep the window alive while its batch is unfinished and show a status bar button. **Rationale**: the status bar is there in
   every page and level. **Alternatives considered**: a button on the Compose page (hidden on other pages).
-- **Decision**: closing the window says that the batch goes on, without a question. **Rationale**: closing sends nothing new and stops
-  nothing; the way back is visible. **Alternatives considered**: a question at each Close.
+- **Decision**: closing the window asks each time while songs are being made (ruling 315). **Rationale**: the batch goes on costing, so the
+  person chooses. **Alternatives considered**: closing without a question and only a message (the first design, replaced).
+- **Decision**: one question and one kind of status bar buttons for the batch window and the Run page (ruling 319). **Rationale**: it is the same
+  paid work. **Alternatives considered**: the Run page's own Yes/No question (Enter could stop the batch).
 - **Decision**: closing the studio asks. **Rationale**: it stops paid work; today it stops without a word.

@@ -30,7 +30,7 @@
 **Goal**: Resume goes on or names the mark that stays. **Independent test**: a PAUSE mark that can't be removed.
 
 - [ ] T009 [US2] Resume and the running state in `src/gui/factory_ask_view.cpp`, Continue in `src/gui/factory_run_page.cpp` (FR-005, FR-009, FR-011)
-- [ ] T010 [US2] Test slots resumeNamesTheMarkThatStays, resumedBatchCanBePaused, continueNamesTheMarkThatStays, resumeCommandNamesTheMark in `tests/gui/test_mg4852_stop_is_certain.cpp`, with one attempt per song and unchanged plan and consent bytes after a Resume (FR-010)
+- [ ] T010 [US2] Test slots resumeNamesTheMarkThatStays, pauseHoldsWithoutTheMark (Resume, then Pause again), continueNamesTheMarkThatStays, resumeCommandNamesTheMark in `tests/gui/test_mg4852_stop_is_certain.cpp`, with one attempt per song and unchanged plan and consent bytes after a Resume (FR-010)
 
 ## Phase 5: User Story 3 - Closing a factory window stops its run (P2)
 
@@ -44,7 +44,7 @@
 - [ ] T016 One request per run folder for the life of the studio, known by the tidied path, in `src/gui/factory_run_hold.h` and `src/gui/factory_run_hold.cpp` (FR-011)
 - [ ] T017 Resume ends a Stop, Stop wins over an ended round with its code, and the words come before the file, in `src/gui/factory_ask_view.cpp` and `src/gui/factory_run_page.cpp` (FR-003, FR-005, FR-011, FR-012)
 - [ ] T018 The full path when the run folder is gone, and unexaminable marks in the wait for a reset, in `src/ai/factory/factory_run.cpp` (FR-003, FR-007)
-- [ ] T019 Test slots stopWhileNothingRuns (changed), stopAfterPause, folderThatIsGoneIsNamed, stopSurvivesAnotherFolder, continueDuringARunIsTrue and killedAfterStop in `tests/gui/test_mg4852_stop_is_certain.cpp`
+- [ ] T019 Test slots stopWhileNothingRuns (changed), stopAfterPause, folderThatIsGoneIsNamed, stopSurvivesAnotherFolder, rerunAfterStopIsHeld, continueDuringARunIsTrue and killedAfterStop in `tests/gui/test_mg4852_stop_is_certain.cpp`
 - [ ] T020 Stop, Pause and closing in `docs/guides/privacy-security.md` (Batches), on a commit of its own that waits for the owner's yes
 
 ## Phase 7: Polish

@@ -1,6 +1,6 @@
 # Feature Specification: A paid batch can be taken up again
 
-**Feature Branch**: `feat/mg-4850-batch-window-close` (User Story 4, joins first), `feat/mg-4852-4850-factory-window` (the rest)
+**Feature Branch**: `feat/mg-4852-4850-factory-window` (User Story 4 joins together with MG-4852; the rest follows separately)
 
 **Created**: 2026-12-25
 
@@ -24,10 +24,19 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
 - Q: Does Resume end a Stop, and also a mark that another program set? → A: Yes, both, as the Run page does; a mark that stays is named (FR-005).
 - Q: What does Close do with a batch that isn't running and isn't done? → A: The window hides; "Show the batch" stays, and the list opens it
   after a restart (FR-008).
-- Q: What happens when a new batch is asked for while an unfinished one is hidden? → A: The new one takes its place as today; the earlier
-  one stays in the list (FR-002). While one runs, a new one is refused as today.
+- Q: What happens when a new batch is asked for while an unfinished one is hidden? → A: One that is being made,
+  waits for Release or is paused comes back into view, and the new one isn't planned; the person goes on there or presses Stop, and a stopped
+  or done batch gives way. Its folder stays in the list (FR-002, FR-008).
 - Q: What do Close, X and Esc do while songs are being made? → A: They ask (research's ruling 315, reversible): "Stop after the current
   song", "Keep going" or "Back"; Enter and Esc mean Back. Closing the studio asks the same without "Keep going" (FR-008, FR-009).
+- Q: What does the question say when the number of songs left can't be read? → A: That it can't be read, with the reason's code, and that
+  songs may go on being sent; it never says that none is left (FR-013).
+- Q: Does a batch of the Run page fall under the same rules? → A: Yes (ruling 319, reversible): the same question with Back preset, the same two
+  status bar buttons while its page isn't in sight, and closing the studio asks about it too, wherever its panel is (FR-014).
+- Q: What happens when Windows ends the session? → A: Every batch is stopped, and nobody is asked; songs under way may end without a certain
+  outcome and are not sent again (FR-015).
+- Q: Does Approve start the pilot when the approval file is there but can't be read? → A: No. Only a batch without an approval file and without
+  a tried song is a first start; otherwise Approve records only (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -90,10 +99,20 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
    goes on.
 4. **Given** that question, **When** the person chooses "Keep going", **Then** the window closes, and the main window shows "Show the batch",
    which brings the same window back, and "Stop the batch", which stops it.
-5. **Given** a hidden batch, **When** its run ends, **Then** the studio says how, and "Show the batch" stays until the batch is shown or done.
+5. **Given** a hidden batch, **When** its run ends, **Then** the studio says how, and "Show the batch" stays, whatever the end was, until the
+   window is shown or a new batch takes its place.
 6. **Given** a running batch, **When** the person closes the studio, **Then** the same question comes without "Keep going"; Enter and Esc keep
    the studio open and the batch running; "Stop after the current song" stops the batch, and the studio closes when the songs under way have
    ended.
+7. **Given** a running batch whose records can't be read, **When** the question comes, **Then** it says that the number of songs left can't be
+   read and that they may go on being sent.
+8. **Given** a run of the Run page, **When** its page is left, its panel is closed or floats, or it was never opened, **Then** "Show the batch" and
+   "Stop the batch" are in the status bar and work, and closing the studio asks.
+9. **Given** the Run page in a window of its own with songs under way, **When** that window is closed, **Then** the question of scenario 1 comes,
+   with Back preset; Enter and Esc change nothing.
+10. **Given** a hidden batch that is being made or waits for Release, **When** the person asks for another batch, **Then** the hidden window comes
+    back and nothing is planned.
+11. **Given** a running batch, **When** Windows ends the session, **Then** no further song is started and no question is shown.
 
 ### Edge Cases
 
@@ -119,17 +138,22 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-005**: Resume MUST be offered after Pause, Stop and every early end while songs were never tried, and MUST send only those. It
   replaces the rule of MG-4852 that Resume doesn't end a Stop.
 - **FR-006**: Approve MUST be offered again when the approval is missing, unreadable, older than 24 hours, or given for another program,
-  login or model; until then no start may happen from the window. Approving again MUST only record.
+  login or model; until then no start may happen from the window. Approving again MUST only record; the first approval, which starts the
+  pilot, exists only while there is no approval file and no tried song.
 - **FR-007**: Rerun song MUST be offered for a chosen held, failed, refused or uncertain song, and for one whose stored
   answer is missing or changed, and MUST make exactly one new attempt; for
   an uncertain song only after Yes to the existing question about a second charge.
 - **FR-008**: Close, X and Esc during a run MUST ask as in User Story 4, with the number of songs not made yet and of songs already started;
-  "Show the batch" MUST be visible while an unfinished batch window is hidden, and "Stop the batch" while its songs are being made. A Stop
+  "Show the batch" MUST be visible while the window of a batch that was begun is hidden, until it is shown or a new batch takes its place, and
+  "Stop the batch" while its songs are being made. A new request MUST NOT take the place of a batch that is running, waiting for Release or paused. A Stop
   that was already asked is not asked about again.
 - **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing.
 - **FR-010**: Messages of the window MUST name its own buttons for going on, not commands.
 - **FR-011**: A batch that another program is making MUST be shown without a way to send.
 - **FR-012**: A changed song or plan MUST be refused as today.
+- **FR-013**: When the number of songs left can't be read, the question MUST say so with the reason, and the status bar MUST NOT show a number.
+- **FR-014**: FR-008 and FR-009 MUST hold for a run of the Run page as well, whether its page is behind another, closed, floating or never shown.
+- **FR-015**: The end of a Windows session MUST ask every running batch to stop, without a question and without holding the session up.
 
 ### Key Entities
 
@@ -143,11 +167,12 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **SC-001**: After closing and starting again, 100% of the unsent songs of a batch can be sent, each once; no finished song is sent again.
 - **SC-002**: In every scenario above, the number of songs sent equals the number the person asked for with that button.
 - **SC-003**: A batch with an old approval goes on with two presses (Approve, then Resume or Release).
-- **SC-004**: While a batch runs, there is no state of the studio in which neither its window nor "Show the batch" is visible.
+- **SC-004**: While a batch of the batch window or of the Run page runs, there is no state of the studio in which neither its window or page nor
+  "Show the batch" is visible.
 
 ## Assumptions
 
 - The list is in the Tools menu; it reads only the studio's own batch folder.
 - Approving again and going on are two presses, so an approval never sends by itself.
 - New words about approval are a commit of their own and wait for the owner's yes; until then the window keeps today's words there.
-- The Run page's own close question belongs to MG-4864, announcements in general to the finding AA-8.
+- The question about a rerun's second charge and the other question boxes belong to MG-4864, announcements in general to the finding AA-8.

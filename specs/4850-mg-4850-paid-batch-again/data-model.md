@@ -8,7 +8,7 @@ State of an opened batch, first match wins:
 | Folder | State |
 |---|---|
 | a live runner of another program | elsewhere |
-| no approval and no song tried | planned |
+| no approval file and no song tried | planned |
 | no song without an attempt, and none uncertain, failed, refused or incomplete | done |
 | STOP file | stopped |
 | PAUSE file | paused |
@@ -17,4 +17,7 @@ State of an opened batch, first match wins:
 | otherwise | incomplete (Rerun song) |
 
 Beside the state, one fact: the approval holds or doesn't (missing, unreadable, another plan, older than 24 hours, another program,
-another login, a waiting model change).
+another login, a waiting model change). An approval file that is there but can't be read never gives "planned".
+
+Songs left while a step runs (User Story 4): waiting (sent by this step), later (wait for Release), under way (from the runner), ended, total;
+or not known, with the reason's code. For the Run page, waiting is at most the cell cap less the songs of this run; for a rerun it is that one song.
