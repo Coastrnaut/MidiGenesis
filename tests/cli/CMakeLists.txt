@@ -2982,7 +2982,7 @@ set_tests_properties(cli.mgl_pair_together PROPERTIES TIMEOUT 600 PASS_REGULAR_E
 # MG-4846: a failed second file puts the first one back, one test for each command that writes several files.
 foreach(_mg_route chart-import midi-export recipes preview)
     add_test(NAME cli.second_file_first_back_${_mg_route} COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DROUTE=${_mg_route}
-        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/second_file_first_back_${_mg_route}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/second_file_first_back.cmake")
+        "-DRECIPE=${MG_FIXTURE_DIR}/recipes/custom_valid.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/second_file_first_back_${_mg_route}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/second_file_first_back.cmake")
     set_tests_properties(cli.second_file_first_back_${_mg_route} PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "second_file_first_back: OK")
 endforeach()
 # MG-2205: the role-to-instrument routing dictionary at MIDI export (written when missing, edited, used, refusals).

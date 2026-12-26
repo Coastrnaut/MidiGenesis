@@ -3621,7 +3621,8 @@ int cmdPreview(const Args& a) {
     }
     if (fit.value().on && a.has("fit-report"))
         files.push_back({a.get("fit-report"), fitReportText(fit.value(), fx.chords, fx.timeMap, fitTracks, fitMoves)});
-    if (const auto st = writeFilesTogether(files); !st) return fail(3, withFileNames(st.error().message, files));
+    if (!files.empty())
+        if (const auto st = writeFilesTogether(files); !st) return fail(3, withFileNames(st.error().message, files));
     if (a.has("out")) {
         std::cout << "wrote " << a.get("out") << "\n";
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193

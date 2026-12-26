@@ -22,6 +22,19 @@ Four commands of `midigenesis` can write more than one file and write them one a
 When a later file cannot be written, the command exits with an error that names only that file. An older file under an earlier output
 name has already been replaced, without a backup and without a word. For `chart-import` that can be a chart edited by hand.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Answered by the author with documented defaults (autonomous run); each answer can be changed.
+
+- Q: Is an older file kept as a backup after a successful run? → A: No. An unrelated older file is replaced as documented; only a failed run
+  is changed.
+- Q: How does the message name the files when nothing changed? → A: "no file was changed", followed by the names of all files of the command
+  in brackets, in the order in which they are written.
+- Q: Does a refused import still print its report on the standard output? → A: Yes. `chart-import` prints the report before it writes, as
+  today; the report describes the import, not the written files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A chart edited by hand survives a failed import (Priority: P1)
@@ -75,7 +88,8 @@ A person writes a MIDI file with its occurrence file, manifest or fit report. If
   its old bytes and a file that did not exist is not left behind.
 - **FR-002**: The same MUST hold for `midi-export` of a chart (`--out`, `--occurrences`), `recipes compose` (`--out`, `--manifest`) and
   `preview` (`--manifest`, `--out`, `--fit-report`).
-- **FR-003**: The message MUST name the file that failed and the state of every file of the command: all unchanged, or, when putting back
+- **FR-003**: The message MUST name the file that failed and the state of every file of the command: "no file was changed" with the names of
+  all files in brackets, or, when putting back
   failed, each file that is new, each that is as before and where the earlier content is kept.
 - **FR-004**: The exit codes of a failed write MUST stay (6 for `chart-import` and `midi-export`, 3 for `recipes compose` and `preview`).
 - **FR-005**: After a failed write a command MUST NOT print that it wrote a file.

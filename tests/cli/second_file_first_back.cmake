@@ -4,7 +4,7 @@
 #   write (a folder has its name; its folder is missing; on Windows also a read-only file, which fails only after the first
 #   file was replaced). Then: the usual exit code, a message that names the failed file and all files of the command, no "wrote"
 #   line, every file as before, no working file. With no older file there is none afterwards. A good run writes every file.
-#   cmake -DEXE=<midigenesis> -DROUTE=<route> -DWORK=<scratch dir> -P second_file_first_back.cmake
+#   cmake -DEXE=<midigenesis> -DROUTE=<route> -DRECIPE=<recipe file> -DWORK=<scratch dir> -P second_file_first_back.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/dir.json")
@@ -48,11 +48,12 @@ elseif(ROUTE STREQUAL "midi-export")
     set(_exit 6)
     set(_options out occurrences)
 elseif(ROUTE STREQUAL "recipes")
-    set(_command recipes compose rock_first_sketch)
+    file(COPY "${RECIPE}" DESTINATION "${WORK}")
+    set(_command recipes compose --file custom_valid.json --seed 3)
     set(_exit 3)
     set(_options out manifest)
 elseif(ROUTE STREQUAL "preview")
-    set(_command preview bass_root_fifth --fit-parent src.mgchart --dialect funk --section 1 --lane BASS)
+    set(_command preview af_arch --seed 3 --key A:minor --chords "i,iv,v,i")
     set(_exit 3)
     set(_options manifest out fit-report)
 else()
