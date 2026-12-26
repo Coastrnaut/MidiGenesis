@@ -30,7 +30,7 @@ Qt-free C++ and CMake only, no Python, offline, no provider, no product code. No
 |---|---|
 | 1. hash and size per listed file, missing and unlisted files, line endings | main set and target schema; the row of the seal file is not opened |
 | 1. hash over the list, authorship, run seeds | unchanged (read from the list only) |
-| 1. list equals its regeneration | left out: it reads the seal file |
+| 1. list equals its regeneration | kept; the seal row and the seal reference are taken from the list and must agree with each other |
 | 2 to 5. counts, draw, prose, songs, seed list | unchanged |
 | 6. seal reference and sealed folder | left out |
 | 7. recorded results | left out |

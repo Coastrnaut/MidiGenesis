@@ -1,7 +1,9 @@
 // fixture-manifest (CTest governance.r6_fixture_manifest; MG-866 port of tests/r6/fixture_manifest/
 // check_fixture_manifest.py, MG-659): the frozen main fixture set of Round 6 under tests/fixtures/r6/
 // (contract specs/659-mg-659-frozen-brief-and-fixture-sets/contracts/fixture-manifest.md).
-//   mg_repo_check fixture-manifest [--all | --self-test | --write-manifest | --write-seeds]
+//   mg_repo_check fixture-manifest [--main | --all | --self-test | --write-manifest | --write-seeds]
+//  --main (CTest backlog.mg_4935.ac01_frozen_fixtures_checked, every gate): rules 1 to 5 and 8 on the main set. The seal
+//  row of the manifest is compared as text only; the seal file, its folder and the recorded results are not read.
 //  1. manifest.json equals its regeneration: every listed file recomputes to its sha256 and size, no file under main/
 //     is unlisted or missing, the set hash recomputes, the authorship record is complete, seeds follow the rule.
 //  2. 24 briefs, 24 sidecars, 24 songs; every sidecar is valid against the R6-245 schema and equals the seeded redraw
@@ -151,9 +153,16 @@ SealInfo sealInfo(const fs::path& root) {
     return {info, p.entries};
 }
 
-Value buildManifest(const fs::path& root) {
+// With `recorded` (--main) the seal row and the seal reference are taken from that manifest; the seal file is not read.
+Value buildManifest(const fs::path& root, const Value* recorded = nullptr) {
     Value files = Value::array();
     for (const auto& p : listedPaths(root)) {
+        if (recorded && p == kSeal) {
+            const Value rows = recorded->get("files", Value::array());
+            for (const auto& f : rows.items())
+                if (f.isObj() && py::eq(f.get("path"), S(p))) files.push(f);
+            continue;
+        }
         const string data = docjobs::readBytes(root / pathFromUtf8(p));
         Value f = Value::object();
         f.set("path", S(p));
@@ -187,7 +196,7 @@ Value buildManifest(const fs::path& root) {
     m.set("draw", draw);
     m.set("briefs", briefs);
     m.set("files", files);
-    m.set("holdout_seal", sealInfo(root).info);
+    m.set("holdout_seal", recorded ? recorded->get("holdout_seal", Value::object()) : sealInfo(root).info);
     m.set("set_sha256", S(setHash(files.items())));
     return m;
 }
@@ -523,7 +532,7 @@ struct Result {
     int compared = 0;
 };
 
-Result check(const fs::path& root, const fs::path& results) {
+Result check(const fs::path& root, const fs::path& results, bool mainOnly = false) {
     Result R;
     auto& errors = R.errors;
     const fs::path mpath = root / kManifest;
@@ -540,6 +549,15 @@ Result check(const fs::path& root, const fs::path& results) {
         for (const auto& f : fl.items())
             if (f.isObj()) listed[py::str(f.get("path"))] = f;
     for (const auto& [p, f] : listed) {
+        if (mainOnly && p == kSeal) {  // the row must agree with the seal reference; the file itself is not opened
+            const Value ref = manifest.get("holdout_seal", Value::object());
+            if (!(ref.isObj() && py::eq(ref.get("sha256"), f.get("sha256")))) errors.push_back("seal reference differs from its row");
+            continue;
+        }
+        if (mainOnly && p != kSchema && p.rfind("main/", 0) != 0) {
+            errors.push_back("listed path outside the main set: " + p);
+            continue;
+        }
         const fs::path fp = root / pathFromUtf8(p);
         if (!isFile(fp)) {
             errors.push_back("missing listed file: " + p);
@@ -565,7 +583,7 @@ Result check(const fs::path& root, const fs::path& results) {
     if (!py::eq(manifest.get("run_seeds"), runSeeds()) || !py::eq(manifest.get("seed_family"), I(kFamily)))
         errors.push_back("run seeds do not follow the 20261203 family rule");
     if (errors.empty()) {
-        const Value rebuilt = buildManifest(root);
+        const Value rebuilt = buildManifest(root, mainOnly ? &manifest : nullptr);
         for (std::size_t i = 0; i < rebuilt.keys().size(); ++i)
             if (!py::eq(manifest.get(rebuilt.keys()[i]), rebuilt.values()[i]))
                 errors.push_back("manifest key " + rebuilt.keys()[i] + " differs from its regeneration");
@@ -697,6 +715,8 @@ Result check(const fs::path& root, const fs::path& results) {
     } else {
         errors.push_back("planted-transform seed list missing");
     }
+
+    if (mainOnly) return R;
 
     // 6. holdout seal (the seal file only; sealed files are never opened)
     const SealInfo si = sealInfo(root);
@@ -982,15 +1002,20 @@ bool selfTestFixtures(const fs::path& repo, vector<string>& out, vector<std::pai
     return failures.empty();
 }
 
-int runRepoMode(const fs::path& repo) {
+int runRepoMode(const fs::path& repo, bool mainOnly) {
     const fs::path fixtures = repo / "tests" / "fixtures" / "r6";
-    const auto res = check(fixtures, repo / "docs" / "lab" / "engineering" / "rounds" / "round6" / "results");
+    const auto res = check(fixtures, repo / "docs" / "lab" / "engineering" / "rounds" / "round6" / "results", mainOnly);
     for (const auto& e : res.errors) std::cout << "error: " << e << "\n";
     if (!res.errors.empty()) {
         std::cout << "fixture manifest: FAIL (" << res.errors.size() << " findings)\n";
         return kExitDefects;
     }
     const auto m = *py::loads(*py::readText(fixtures / kManifest));
+    if (mainOnly) {
+        std::cout << "fixture manifest: OK (main set: " << m["files"].items().size() - 1 << " files, set " << py::str(m["set_sha256"])
+                  << "; seal and recorded results not read)\n";
+        return kExitOk;
+    }
     std::cout << "fixture manifest: OK (" << m["files"].items().size() << " files, set " << py::str(m["set_sha256"]) << ", "
               << res.compared << " recorded runs compared)\n";
     return kExitOk;
@@ -998,7 +1023,7 @@ int runRepoMode(const fs::path& repo) {
 
 int run(const Context& ctx) {
     const fs::path fixtures = ctx.root / "tests" / "fixtures" / "r6";
-    bool all = false;
+    bool all = false, mainOnly = false;
     for (const auto& a : ctx.args) {
         if (a == "--write-seeds") {
             docjobs::writeBytes(fixtures / kSeeds, renderJson(expectedSeeds()));
@@ -1011,10 +1036,15 @@ int run(const Context& ctx) {
             return kExitOk;
         }
         if (a == "--all") all = true;
+        else if (a == "--main") mainOnly = true;
         else {
             std::cout << "fixture-manifest: unknown argument: " << a << "\n";
             return kExitError;
         }
+    }
+    if (all && mainOnly) {
+        std::cout << "fixture-manifest: --main cannot be combined with --all\n";
+        return kExitError;
     }
     if (all) {
         vector<string> lines;
@@ -1026,7 +1056,7 @@ int run(const Context& ctx) {
             return kExitDefects;
         }
     }
-    return runRepoMode(ctx.root);
+    return runRepoMode(ctx.root, mainOnly);
 }
 
 void selfTest(Cases& c, const Context& ctx) {

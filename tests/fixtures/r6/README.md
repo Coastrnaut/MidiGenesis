@@ -1,13 +1,15 @@
 # Round 6 frozen fixture sets (MG-659, R6-004)
 
 What this is: the frozen fixture sets (briefs, songs and their hashes) that the experiments read.
-How to run it: nothing to run here; the fixture manifest test checks every hash (run with `ctest --preset
-windows-msvc-release`).
+How to run it: nothing to run here; the test `backlog.mg_4935.ac01_frozen_fixtures_checked` checks every hash of the main
+set in every gate.
 
 Every Round 6 experiment reads its inputs from this folder and pins them by the hashes in
 [manifest.json](manifest.json). The set is frozen: a change after a registered run needs a regenerated manifest and a
-deviation entry naming the new hash in every affected results folder (`governance.r6_fixture_manifest` fails
-otherwise).
+deviation entry naming the new hash in every affected results folder. The test
+`backlog.mg_4935.ac01_frozen_fixtures_checked` fails when a file under `main/` or the sidecar schema differs from the
+manifest. It does not read the seal or the results folders, so it does not check the deviation entry (the test that did,
+`governance.r6_fixture_manifest`, was retired on 2026-12-15).
 
 ## Authorship
 
