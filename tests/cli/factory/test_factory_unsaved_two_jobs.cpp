@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QThread>
 #include <cstdio>
@@ -211,6 +212,8 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
         Out again = run(ws, runArgs(r), {ok});
         check(!sent(r, 1, 2) && !sent(r, 2, 2) && sent(r, 3, 1) && sent(r, 4, 1) && !sent(r, 3, 2) && !sent(r, 4, 2),
               "KILL: cell 1 is not sent again; every other cell is sent once: exit " + std::to_string(again.code));
+        check(again.code == 3 && QRegularExpression("(^|\\n)1\\t[^\\n]*uncertain").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),
+              "KILL: cell 1 is shown as uncertain (exit 3): exit " + std::to_string(again.code) + "\n" + read(r + "/status.tsv").toStdString());
     }
 
     if (failures == 0) std::printf("factory_unsaved_two_jobs: OK\n");
