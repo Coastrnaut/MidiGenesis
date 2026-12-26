@@ -410,6 +410,43 @@ private slots:
         }
     }
 
+    // MG-4946: the library finds an older song where it remembers it, also when a copy that this program can read lies in
+    // another folder, and lists it with its title and versions. No song is upgraded.
+    void libraryFindsOlderSong() {
+        const QString root = tmp_.filePath(QStringLiteral("library"));
+        const QString song = root + QStringLiteral("/song"), copy = root + QStringLiteral("/copy");
+        const std::string index = u8(tmp_.filePath(QStringLiteral("library.json")));
+        const auto entry = [&index] {
+            const Json entries = runWs({"library", "list", "--index", index, "--json"}).json()["entries"];
+            return entries.size() == 1 ? entries.asArray().front() : Json();
+        };
+        const std::vector<std::string> rebuild{"library", "rebuild", "--index", index, "--root", u8(root), "--json"};
+        QVERIFY(QDir().mkpath(song) && QFile::copy(source_, songFile(song)));
+        QCOMPARE(runWs(rebuild).code, wscli::kExitOk);
+        const Json now = entry();
+        const std::string id = now["id"].asString();
+        QVERIFY(!id.empty() && now["versions"].asInt() == 3);
+        const std::vector<std::string> resolve{"library", "resolve", id, "--index", index, "--root", u8(root), "--json"};
+        for (const int version : {1, ws::kSchemaVersion - 1}) {
+            QVERIFY(QDir(song).removeRecursively() && makeOlder(song, source_, version));
+            const QStringList before = folderState(song);
+            Out r = runWs(resolve);  // alone: found, not "missing"
+            QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
+            QCOMPARE(QString::fromStdString(r.json()["kind"].asString()), QStringLiteral("found"));
+            QVERIFY(QDir().mkpath(copy) && QFile::copy(source_, songFile(copy)));
+            r = runWs(resolve);  // a copy that this program can read: listed, not chosen
+            QCOMPARE(QString::fromStdString(r.json()["kind"].asString()), QStringLiteral("found"));
+            QVERIFY(QString::fromStdString(r.json()["path"].asString()).endsWith(QStringLiteral("song")));
+            QCOMPARE(r.json()["candidates"].size(), std::size_t{1});
+            QVERIFY(QDir(copy).removeRecursively());
+            QCOMPARE(runWs(rebuild).code, wscli::kExitOk);  // a new library: listed, not unreadable or missing
+            const Json older = entry();
+            for (const char* fact : {"state", "title", "versions", "branches", "headSequence", "lastCommit"})
+                QVERIFY2(older[fact].dump() == now[fact].dump(), fact);
+            QCOMPARE(folderState(song), before);
+        }
+    }
+
     void damagedStillExitsFive() {
         const QString wrongBytes = QStringLiteral("UPDATE blobs SET data = zeroblob(length(data)) WHERE hash = (SELECT min(hash) FROM blobs)");
         // This format.

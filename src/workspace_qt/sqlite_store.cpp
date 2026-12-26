@@ -2562,6 +2562,34 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTra
     return out;
 }
 
+Result<SqliteWorkspaceStore::OlderSong> SqliteWorkspaceStore::olderSong() {
+    using R = Result<OlderSong>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    // One statement, so one state of the file. The first format already has these columns.
+    auto q = runSql(*impl_, "SELECT uuid, title, (SELECT count(*) FROM branches), (SELECT count(*) FROM revisions), "
+                            "(SELECT coalesce(max(sequence), 0) FROM revisions), (SELECT max(created_at) FROM revisions), "
+                            "(SELECT user_version FROM pragma_user_version) FROM workspace WHERE singleton = 1");
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return R::fail("ws.store.corrupt", "the song file holds no song record");
+    const int version = q.value().value(6).toInt();
+    if (!impl_->schemaPending || version < 1 || version >= kSchemaVersion)
+        return R::fail("ws.store.invalid", "the song file does not have an older format");
+    auto id = idOf<IdKind::Workspace>(q.value().value(0));
+    if (!id.ok()) return id.error();
+    OlderSong s;
+    s.id = id.value();
+    s.title = str(q.value().value(1));
+    s.branches = static_cast<std::size_t>(q.value().value(2).toULongLong());
+    s.versions = static_cast<std::size_t>(q.value().value(3).toULongLong());
+    s.headSequence = q.value().value(4).toULongLong();
+    if (!q.value().value(5).isNull()) {
+        auto t = timeOf(q.value().value(5));
+        if (!t.ok()) return t.error();
+        s.lastCommit = t.value();
+    }
+    return s;
+}
+
 // MG-347: consistent snapshot into a new file; the copy alone is scrubbed and compacted.
 Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
     if (auto t = threadCheck(*impl_); !t.ok()) return t;

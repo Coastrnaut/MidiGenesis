@@ -1695,12 +1695,42 @@ std::string canonicalText(const fs::path& p) {
 }
 
 // Read-only sighting of one workspace directory (MG-332 read path plus the non-writing lock probe).
+// MG-4946: a song of an older format is a song like any other; it is read without the upgrade.
+Result<WorkspaceSighting> sightSong(const std::string& dir) {
+    Error why;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto store = openReadOnly(dir);
+        if (store.ok()) {
+            auto svc = WorkspaceService::open(*store.value());
+            if (!svc.ok()) return svc.error();
+            return sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+        }
+        why = store.error();
+        if (why.code != "ws.store.read_only") return why;
+        SqliteOptions o;
+        o.readOnly = true;
+        o.integrityCheckOnly = true;
+        auto asItIs = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+        if (!asItIs.ok()) return asItIs.error();
+        auto older = asItIs.value()->olderSong();
+        if (older.ok()) {
+            WorkspaceSighting s;
+            s.path = canonicalText(pathFromUtf8(dir));
+            s.id = older->id;
+            s.title = older->title;
+            s.headSequence = older->headSequence;
+            s.versions = older->versions;
+            s.branches = older->branches;
+            s.lastCommit = older->lastCommit;
+            return s;
+        }
+        if (older.error().code != "ws.store.invalid") return older.error();  // else upgraded meanwhile: once more
+    }
+    return why;
+}
+
 Result<WorkspaceSighting> sightAt(const std::string& dir) {
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return store.error();
-    auto svc = WorkspaceService::open(*store.value());
-    if (!svc.ok()) return svc.error();
-    auto s = sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+    auto s = sightSong(dir);
     if (!s.ok()) return s.error();
     auto probe = probeLock(dir);
     if (probe.ok() && !probe->held && probe->holder && !probe->holder->released) {
@@ -1936,6 +1966,10 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
         scanAll(seen, bad, absent, depth);
         IdAtPath at = [](const std::string& p) -> std::optional<WorkspaceId> {
             auto store = openReadOnly(p);
+            if (!store.ok() && store.error().code == "ws.store.read_only") {  // MG-4946: older, and still this song
+                auto older = sightSong(p);
+                return older.ok() ? std::optional<WorkspaceId>(older->id) : std::nullopt;
+            }
             if (!store.ok()) return std::nullopt;
             auto svc = WorkspaceService::open(*store.value());
             if (!svc.ok()) return std::nullopt;

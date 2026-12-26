@@ -161,6 +161,16 @@ public:
         std::vector<std::string> problems;  // empty: no damage found
     };
     Result<OlderFormat> olderFormat();
+    // MG-4946: what a song library shows of a song of an older format, read without the upgrade. The same kind of open and
+    // the same errors as olderFormat(); a song record that cannot be read is an error.
+    struct OlderSong {
+        WorkspaceId id;
+        std::string title;
+        std::uint64_t headSequence = 0;
+        std::size_t versions = 0, branches = 0;  // every stored version and branch
+        UtcTime lastCommit;                      // 0: no version
+    };
+    Result<OlderSong> olderSong();
     // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
     // included; the live file is never copied), then on a separate connection to the copy only: delete the rows of
     // `scrubTables` (names from workspaceExportExclusions() only), switch the copy to the rollback journal and compact

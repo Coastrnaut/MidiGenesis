@@ -4961,6 +4961,7 @@ midigenesis_ws library forget  ID --index FILE [--json]
 - `rebuild` scans the folders (depth 1..8, default 4; links and junctions are not followed). It keeps last-opened
   times from a readable previous library file, replaces an unreadable one, lists damaged workspaces as unreadable, and
   keeps songs it no longer finds as "missing" until you `forget` them.
+- A song of an older format is listed and found like any other; the library reads it without upgrading it (MG-4946).
 - `resolve` finds a song by identity: at its remembered location if that still holds it (other copies are listed,
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
