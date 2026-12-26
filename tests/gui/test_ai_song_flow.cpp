@@ -205,6 +205,7 @@ private slots:
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
     void lockSetBeforeTheRepair();
+    void cancelStopsTheRepair();
     void lockWhileARequestWaits();
     void editedKeyAndNameAreUsedOrRefused();
     void retryRateLimitedPlanStep();
@@ -795,6 +796,30 @@ void TestAiSongFlow::lockSetBeforeTheRepair() {
         QCOMPARE(kept->refusedMgl, bad);
         QVERIFY(!p.flow->continueOffline());  // the built-in plan is no way round the lock
     }
+}
+
+// MG-4441 (built by MG-4749): the person presses Cancel when the first answer has ended and is not looked at yet. That answer is not
+// valid; no repair is asked for.
+void TestAiSongFlow::cancelStopsTheRepair() {
+    Page p(ownSong());
+    std::vector<ai::StructuredResponse> script(2);
+    script[0].text = "MGL 1\nthis is not a plan\n";
+    script[1].text = exampleMgl();
+    for (auto& r : script) {
+        r.stopReason = ai::StopReason::EndTurn;
+        r.usage.inputTokens = 800;
+        r.usage.outputTokens = 100;
+        r.usage.reported = true;
+    }
+    p.mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), script);
+    QVERIFY(p.flow->askForPlan());
+    QThread::msleep(500);  // the answer ends; no event runs, so the window has not taken it
+    p.flow->cancel();
+    p.flow->waitForIdle();
+    settle();
+    QCOMPARE(p.mock->calls(), 1);
+    const QString text = p.flow->statusText();
+    QVERIFY2(text.contains("you cancelled") && text.contains("it was not asked for again"), qPrintable(text));
 }
 
 // MG-4740: a request that waits for its turn or for a rate limit. The connection asks the last question when the wait is over; this
