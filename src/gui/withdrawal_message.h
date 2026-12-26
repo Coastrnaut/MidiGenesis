@@ -1,7 +1,7 @@
 #pragma once
-// MG-4353: what the window says after a consent was taken back, for the Provider studio and for the Claude Code settings alike.
-// Until the owner's yes to the new messages of specs/4353-mg-4353-revoke-means-all/contracts/revoke-messages.md it uses only
-// sentences that the studio had before. No key, account or full path is ever part of them: a reason names a file only.
+// MG-4353: what the window says after a consent was taken back. The words are those of specs/4353-mg-4353-revoke-means-all/
+// contracts/revoke-messages.md, for the Provider studio and for the Claude Code settings alike. No key, account or full path is
+// ever part of them: a reason names a file only.
 #include <QString>
 #include <QStringList>
 #include <optional>

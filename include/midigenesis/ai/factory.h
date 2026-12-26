@@ -573,6 +573,8 @@ std::string consentStale(const Json& consent, const std::string& planSha, const 
 // MG-4365: "" when nothing took the approval back since it was given, else `withdrawn`, `withdrawn_unclear` (entries of the
 // record are missing or damaged) or `withdrawals_unreadable`. The record of withdrawals is read at every call.
 std::string consentTakenBack(const Json& consent, const std::filesystem::path& runDir, const std::filesystem::path& consentStore);
+// The reason of consent.stale in words, for the message.
+std::string consentStaleText(const std::string& reason);
 // MG-3675 FR-010: sends started in the run folder (attempt records).
 std::int64_t startedSends(const std::filesystem::path& runDir);
 // PAUSE / STOP files.

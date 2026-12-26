@@ -62,12 +62,15 @@ namespace {
 
 const QString kModel = QStringLiteral("claude-test-model");
 const QString kOtherModel = QStringLiteral("claude-test-model-2");
-// The new messages of contracts/revoke-messages.md wait for the owner's yes: until then a withdrawal that was stored says nothing
-// in the Provider studio, as before, and one that was not says so with sentences that the studio had.
-const QString kAllTaken;
-const QString kNoneThere;
+const QString kAllTaken =
+    QStringLiteral("All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again.");
+const QString kNoneThere = QStringLiteral("There was no consent to take back.");
+const QString kStopped = QStringLiteral("A running request was stopped. It may be charged, and it is not sent again.");
 const QString kClaudeCodeTaken = QStringLiteral("Claude Code consent withdrawn for every project. The next send asks again.");
-QString oneTaken(const QString&, const QString&) { return {}; }
+QString oneTaken(const QString& provider, const QString& model) {
+    return QStringLiteral("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.")
+        .arg(provider, model);
+}
 QString inventedKey() { return QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5); }  // built at run time, never real
 
 class MemoryStore : public qt::CredentialStore {  // never the machine's credential store
@@ -506,7 +509,7 @@ void TestMg4353Revoke::revokeAllMeansAll() {
         QVERIFY(!batch.approvalStands());
         batch.start();
         QCOMPARE(QString::fromStdString(batch.code), QString("consent.stale"));
-        QVERIFY2(batch.message.find("(withdrawn)") != std::string::npos, batch.message.c_str());
+        QVERIFY2(batch.message.find("the approval was taken back") != std::string::npos, batch.message.c_str());
         QVERIFY(st.claudeCode->choose(false).ok());  // the AI verbs go over the Claude API again
         for (const char* way : {"compose", "part", "verbs"}) {
             st.says(ConsentScope::None, false);
@@ -581,7 +584,8 @@ void TestMg4353Revoke::runningRequestsStop() {
         st.claude->hold = true;
         QVERIFY2(st.panel->confirmSend(), qPrintable(st.panel->statusText()));
         QTRY_COMPARE_WITH_TIMEOUT(int(st.claude->calls), 1, 10000);
-        (void)st.press(which);
+        const QString said = st.press(which);
+        QVERIFY2(said.contains(kStopped), qPrintable(said));
         QTRY_VERIFY_WITH_TIMEOUT(!st.panel->busy(), 10000);
         QVERIFY(st.claude->cancels > 0);
         const QString status = st.panel->statusText();
@@ -600,12 +604,13 @@ void TestMg4353Revoke::runningRequestsStop() {
         done = true;
     });
     const bool written = QTest::qWaitFor([&] { return QFileInfo::exists(st.file("replayed.txt")); }, 20000);
-    (void)st.press(which);
+    const QString said = st.press(which);
     const bool ended = QTest::qWaitFor([&] { return done.load(); }, 10000);
     if (!ended) st.claudeCode->cancel();  // never leave the stand-in running
     sender.join();
     QVERIFY2(written, "the stand-in did not write its stream in time");
     QVERIFY2(ended, "the withdrawal did not end the running program");
+    QVERIFY2(said.contains(kStopped), qPrintable(said));
     QCOMPARE(out.response.ok, wholeAnswer);
     if (!wholeAnswer) {
         QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
@@ -625,7 +630,8 @@ void TestMg4353Revoke::planningJobStops() {
     const int job = st.w->composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
     QVERIFY(job > 0);
     QTRY_COMPARE_WITH_TIMEOUT(int(st.claude->calls), 1, 20000);
-    (void)st.press("all");
+    const QString said = st.press("all");
+    QVERIFY2(said.contains(kStopped), qPrintable(said));
     QVERIFY(st.claude->cancels > 0);
     QVERIFY(st.w->jobs()->waitFor(job, 30000));
     QTest::qWait(200);
@@ -645,7 +651,7 @@ void TestMg4353Revoke::songBatchStops() {
     WithdrawalSaid s;
     s.taken = kAllTaken;
     s.hadConsent = s.songBatchRuns = true;
-    QCOMPARE(withdrawalText(s), QString());
+    QCOMPARE(withdrawalText(s), kAllTaken + QStringLiteral(" The song batch ends before its next song."));
 }
 
 // US2, FR-004 to FR-006, SC-002: a plain file stands where the withdrawals are kept.
@@ -670,9 +676,18 @@ void TestMg4353Revoke::notStoredIsSaid() {
     const int before = st.claude->calls;
 
     const QString said = st.press(which);
-    const QString button = which == "all" ? "Revoke all" : which == "one" ? "Revoke consent" : "Withdraw consent";
-    QVERIFY2(said.startsWith("What is not saved: " + button + " (") && said.contains("consent-withdrawals"), qPrintable(said));
-    QVERIFY2((taken.isEmpty() || !said.contains(taken)) && !said.contains(st.d.path()) && !said.contains(QDir::toNativeSeparators(st.d.path())) && !said.contains(inventedKey()) &&
+    QVERIFY2(said.startsWith("The withdrawal could not be recorded: ") && said.contains("consent-withdrawals"), qPrintable(said));
+    QVERIFY2(said.endsWith("The consents were removed from the files of this studio, and in this window nothing is sent without a new yes. An approved song "
+                           "batch, or another MidiGenesis program that is open, may still use the old consent. When the cause is gone, press the button "
+                           "again."),
+             qPrintable(said));
+    WithdrawalSaid neither;
+    neither.notStored = "consent-withdrawals: no space";
+    neither.leftovers << "consent-store.json";
+    QCOMPARE(withdrawalText(neither), QString("The consent was not taken back for good: consent-withdrawals: no space. In this window nothing is sent without a "
+                                              "new yes. After a restart, or in another MidiGenesis program, the old consent may still count. When the cause is "
+                                              "gone, press the button again."));
+    QVERIFY2(!said.contains(taken) && !said.contains(st.d.path()) && !said.contains(QDir::toNativeSeparators(st.d.path())) && !said.contains(inventedKey()) &&
                  !said.contains('@'),
              qPrintable(said));
 
@@ -728,7 +743,8 @@ void TestMg4353Revoke::oldEntryStaysIsSaid() {
     QVERIFY(entry.contains(kModel.toUtf8()));
     const QString lock = st.consentFile() + ".lock";
     QVERIFY(writeFile(lock, "another program\n"));
-    QCOMPARE(st.press("all"), QStringLiteral("Could not be deleted: consent-store.json."));
+    QCOMPARE(st.press("all"), kAllTaken + QStringLiteral(" An old entry could not be removed from consent-store.json. This version no longer uses it; an older "
+                                                         "version of MidiGenesis might."));
     QVERIFY(st.consentFor(kModel) == ConsentScope::None);
     QCOMPARE(readAll(st.consentFile()), entry);
     QVERIFY(QFile::remove(lock));
@@ -816,14 +832,15 @@ void TestMg4353Revoke::openBatchStaysReachable() {
     b.send();
     if (QTest::currentTestFailed()) return;
     b.studio->findChild<QPushButton*>(which)->click();
-    QVERIFY(b.studio->costText().contains("An open batch"));  // it stays in view
+    const QString said = b.studio->revokedText();
+    QVERIFY2(said.endsWith("A batch is still with the provider. You can still ask for its answers; the window asks for your consent first."), qPrintable(said));
 
     const QByteArray name = button.toLatin1();
     const int connections = b.server.connections;
     b.yes = ConsentScope::None;
     const QString refused = b.press(name.constData());
     QCOMPARE(b.asked, 1);
-    QVERIFY2(refused.startsWith("Not sent: consent was declined for "), qPrintable(refused));
+    QCOMPARE(refused, QString("Nothing was contacted: you did not allow it. The batch stays open."));
     QCOMPARE(int(b.server.connections), connections);
     QVERIFY(b.button("studioBatchCollect")->isEnabled() && b.button("studioBatchStop")->isEnabled());
     QVERIFY(b.studio->costText().contains("An open batch"));

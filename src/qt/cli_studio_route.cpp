@@ -805,9 +805,9 @@ namespace {
 // MG-4353: as offlineStopped(), for a consent that was taken back.
 ProviderFailure withdrawalStopped(bool started) {
     return makeFailure(FailureKind::ConsentRequired, "consent.revoked",
-                       started ? "consent was revoked while Claude Code ran, so the program was stopped before its whole answer came; the "
+                       started ? "the consent was withdrawn while Claude Code ran, so the program was stopped before its whole answer came; the "
                                  "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
-                               : "consent was revoked; nothing was sent");
+                               : "the consent was withdrawn before Claude Code started; nothing was sent");
 }
 }  // namespace
 

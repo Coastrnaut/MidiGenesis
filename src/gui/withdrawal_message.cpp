@@ -14,9 +14,24 @@ namespace mg::gui {
 
 QString withdrawalText(const WithdrawalSaid& s) {
     QStringList said;
-    if (s.notStored) said << QObject::tr("What is not saved: %1").arg(QStringLiteral("%1 (%2).").arg(s.button, *s.notStored));
-    else if (!s.taken.isEmpty()) said << s.taken;
-    if (!s.leftovers.isEmpty()) said << QObject::tr("Could not be deleted: %1.").arg(s.leftovers.join(QStringLiteral(", ")));
+    if (s.notStored && s.leftovers.isEmpty())
+        said << QObject::tr("The withdrawal could not be recorded: %1. The consents were removed from the files of this studio, and in this window nothing "
+                            "is sent without a new yes. An approved song batch, or another MidiGenesis program that is open, may still use the old "
+                            "consent. When the cause is gone, press the button again.")
+                    .arg(*s.notStored);
+    else if (s.notStored)
+        said << QObject::tr("The consent was not taken back for good: %1. In this window nothing is sent without a new yes. After a restart, or in another "
+                            "MidiGenesis program, the old consent may still count. When the cause is gone, press the button again.")
+                    .arg(*s.notStored);
+    else
+        said << (s.hadConsent ? s.taken : QObject::tr("There was no consent to take back."));
+    if (!s.notStored && !s.leftovers.isEmpty())
+        said << QObject::tr("An old entry could not be removed from %1. This version no longer uses it; an older version of MidiGenesis might.")
+                    .arg(s.leftovers.join(QStringLiteral(", ")));
+    if (s.stopped) said << QObject::tr("A running request was stopped. It may be charged, and it is not sent again.");
+    if (s.songBatchRuns) said << QObject::tr("The song batch ends before its next song.");
+    if (s.batchAtProvider)
+        said << QObject::tr("A batch is still with the provider. You can still ask for its answers; the window asks for your consent first.");
     return said.join(QLatin1Char(' '));
 }
 

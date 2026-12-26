@@ -483,7 +483,7 @@ int withdrawnStaysWithdrawn(const std::string& self, const fs::path& work) {
         EXPECT(!mockCounts(p.file), when + ": the command line's own");
         EXPECT(!p.verbs.sends(), when + ": the AI verbs");
         EXPECT(standingCliEntries(cli, p.store) == 0, when + ": Claude Code");
-        EXPECT(!second.sends() && second.code == "consent.stale" && second.message.find("(withdrawn)") != std::string::npos,
+        EXPECT(!second.sends() && second.code == "consent.stale" && second.message.find("the approval was taken back") != std::string::npos,
                when + ": the song batch, " + second.code + " " + second.message);
     };
     nothingSends("after the old state came back");

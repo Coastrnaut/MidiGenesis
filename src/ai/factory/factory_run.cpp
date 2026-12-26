@@ -761,6 +761,13 @@ std::string consentTakenBack(const Json& consent, const fs::path& runDir, const 
     return "withdrawn_unclear";
 }
 
+std::string consentStaleText(const std::string& reason) {
+    if (reason == "withdrawn") return "the approval was taken back";
+    if (reason == "withdrawn_unclear") return "whether the approval was taken back can't be known, because entries of the withdrawals are missing or damaged";
+    if (reason == "withdrawals_unreadable") return "the withdrawals of consents can't be read, so no consent counts";
+    return reason;
+}
+
 Result<std::string> cliConfigDir() {
     const std::string dir = platform::getEnv("CLAUDE_CONFIG_DIR").value_or("");
     if (!dir.empty() && !pathFromUtf8(dir).is_absolute())
@@ -1478,7 +1485,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (why.empty()) why = consentTakenBack(*c, run, opt.consentStore);  // MG-4365
         if (!why.empty())
             return Stop{"paused", "consent.stale",
-                        "the consent no longer covers this send (" + why + "); read the plan and approve it again with "
+                        "the consent no longer covers this send (" + consentStaleText(why) + "); read the plan and approve it again with "
                         "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent",
                         "consent_stale", why};
         if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty())
@@ -2514,7 +2521,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!why.empty()) {
                         appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                         return end("paused", "consent.stale",
-                                   "usage has reset, but the consent no longer covers a send (" + why + "); read the plan and approve it "
+                                   "usage has reset, but the consent no longer covers a send (" + consentStaleText(why) + "); read the plan and approve it "
                                    "again with `factory consent --run DIR --plan-sha256 SHA`, then run again; nothing was sent");
                     }
                     if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {

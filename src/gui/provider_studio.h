@@ -284,7 +284,6 @@ private:
     void sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all);
     // MG-4353: before the provider is contacted about an open batch: the question, when there is no consent. False: no.
     bool mayAskAboutBatch(const QString& feature);
-    QString notAskedAboutBatch() const;  // what the page says after that no
     Outcome runMock();
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);

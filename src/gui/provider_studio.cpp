@@ -772,7 +772,7 @@ QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     if (!batchConfig()) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
-    if (!mayAskAboutBatch(tr("a batch of requests"))) return notAskedAboutBatch();
+    if (!mayAskAboutBatch(tr("the results of an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
     const auto cfg = batchConfig();  // read after the question: the person may have changed something meanwhile
     if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
     if (b.busy || b.open.empty()) return tr("There is no open batch.");
@@ -812,7 +812,7 @@ QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     if (!batchConfig()) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
-    if (!mayAskAboutBatch(tr("a batch of requests"))) return notAskedAboutBatch();
+    if (!mayAskAboutBatch(tr("stopping an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
     const auto cfg = batchConfig();
     if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     if (b.busy || b.open.empty()) return tr("There is no open batch.");
@@ -1298,14 +1298,17 @@ void ProviderStudio::revokeConsent() {
     const QString model = mode() == Mode::Claude ? req->model : QString();  // the AI verbs build on the Claude consent of their model
     const bool other = !model.isEmpty() && otherWays_.hasConsent && otherWays_.hasConsent(model);
     const auto r = consent_->revoke(*req);
-    sayRevoked(r, {}, model, other, false);
+    sayRevoked(r, tr("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.")
+                      .arg(req->providerName, req->model),
+               model, other, false);
 }
 
 void ProviderStudio::revokeAllConsent() {
     const SongBatches batches = songBatchesHere();
     const bool other = (otherWays_.hasConsent && otherWays_.hasConsent({})) || batches.approved;
     const auto r = consent_->revokeAll();
-    sayRevoked(r, {}, {}, other, true);
+    sayRevoked(r, tr("All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again."), {},
+               other, true);
 }
 
 void ProviderStudio::sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all) {
@@ -1337,11 +1340,6 @@ QString ProviderStudio::revokedText() const { return revoked_->text(); }
 bool ProviderStudio::mayAskAboutBatch(const QString& feature) {
     const auto request = currentConsentRequest();
     return request && ensureConsent(*request, feature);
-}
-
-QString ProviderStudio::notAskedAboutBatch() const {
-    const auto request = currentConsentRequest();
-    return request ? tr("Not sent: consent was declined for %1 (model '%2').").arg(request->destination, request->model) : noBatchReason();
 }
 
 bool ProviderStudio::loadKeyFile(const QString& path) {

@@ -997,7 +997,7 @@ void StudioAiConnection::consentWithdrawn() {
     // The AI verbs' sessions, also those left before: a running request ends and names the reason, a preview sends nothing.
     leaveVerbApiRoute();
     for (const LeftSession& l : leftVerbApiRoutes_)
-        if (const auto route = l.route.lock()) route->retire("consent was revoked");
+        if (const auto route = l.route.lock()) route->retire("the consent was withdrawn");
     leftVerbApiRoutes_.clear();
     verbApiProblem_.clear();
     emit connectionChanged();
