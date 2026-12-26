@@ -20,4 +20,4 @@ Expected: all pass, 0 requests at a real provider.
 | US2.1 to US2.4 | each preset removed | `removeCandidates`, `eraseRequest`, `removeKey`, `closeDuringRun` |
 | US2.5 | key repeat on | `heldRejectKey` |
 | US3.1 to US3.3 | a box without a row; a changed preset; a row without a box | `listMatchesSource` |
-| US3.4 | the refusal comes after the record | `test_private_routes` |
+| US3.4 | the count looks for records that nobody writes, as before | `test_private_routes` |
