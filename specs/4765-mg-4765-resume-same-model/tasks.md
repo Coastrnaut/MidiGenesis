@@ -23,7 +23,7 @@
 
 **Independent Test**: interrupt with A, choose B, Resume: a question with A and B, 0 requests.
 
-- [ ] T004 [US1] Test `anotherModelIsAsked` (plants 1 and 2): 0 requests at the question; No leaves the record's bytes and the song unchanged; Yes goes on with 0 repeated turns; the record names B and, as earlier, A; with B again no question; with A again a question; same name from the other kind of provider asks, in tests/gui/test_mg4765_resume_model.cpp
+- [ ] T004 [US1] Test `anotherModelIsAsked` (plants 1 and 2): 0 requests at the question; No leaves the record's bytes and the song unchanged; Yes goes on with 0 repeated turns; the record names B and, as earlier, A; with B again no question; with A again a question; same name from the other kind of provider asks; without a prompter the run is not resumed and both names are said, in tests/gui/test_mg4765_resume_model.cpp
 - [ ] T005 [US1] Compare "Names are compared without the spaces around them, otherwise byte for byte" and ask through a new prompter in `resumeRun`, before the pay-again and lost-answer questions, in src/gui/composer_session.cpp and src/gui/composer_session.h
 - [ ] T006 [US1] The question box with the texts of contracts/resume-question.md, Cancel as default and Escape, in src/gui/composer_session.cpp
 

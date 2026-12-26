@@ -120,7 +120,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **FR-007**: When no AI can be used at Resume (none is set up, none can be reached by its settings, or consent was refused), a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
   run's model and the reason. The run stays resumable.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, with "not recorded" in the place of the first name.
-- **FR-009**: A model on this computer MUST be known to the session by the name in the Models panel, not as "unreported".
+- **FR-009**: A local AI (on this computer or on the network) MUST be known to the session by the name in the Models panel, not as "unreported".
 - **FR-010**: The question and the comparison MUST send nothing, contact nothing and grant no consent.
 - **FR-011**: The record MUST hold only the model's name and the kind of provider: no address, key or account.
 
