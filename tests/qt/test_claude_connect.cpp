@@ -405,10 +405,12 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
     struct LaterStepFails final : ClaudeConnectCommitPort {
         StudioConnectCommitPort& real;
         std::function<void()> before;
+        bool profileFirst = false;
         explicit LaterStepFails(StudioConnectCommitPort& r) : real(r) {}
         Status storeKey(const std::string& k) override { return real.storeKey(k); }
         Status recordConsent(const ListedClaudeModel& m) override { return real.recordConsent(m); }
-        Status applyProfile(const ListedClaudeModel&) override {
+        Status applyProfile(const ListedClaudeModel& m) override {
+            if (profileFirst && !real.applyProfile(m).ok()) return Status::fail("test.profile", "the profile was not applied");
             before();
             return Status::fail("connect.settings_write", "simulated settings failure");
         }
@@ -424,6 +426,20 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
     QVERIFY(damaged && !r.connected);
     QVERIFY2(text.contains("permission to contact Claude could not be withdrawn") && !text.contains("Nothing was changed"), qPrintable(text));
     QVERIFY(fx.store->items.empty());  // the key itself was taken back
+
+    // The settings were written and can't be written back: the file is read-only by then.
+    Fixture fx2;
+    LaterStepFails port2(*fx2.commit);
+    port2.profileFirst = true;
+    bool locked = false;
+    port2.before = [&] { locked = QFile::setPermissions(fx2.settingsFile, QFile::ReadOwner | QFile::ReadUser); };
+    fx2.transport.script = {{200, newest}};
+    const auto r2 = ClaudeConnector(*fx2.models, port2).connect(kFakeKey.toStdString(), true, g_noCancel);
+    const QString text2 = QString::fromStdString(r2.error.message);
+    QVERIFY(QFile::setPermissions(fx2.settingsFile, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser));
+    QVERIFY(locked && !r2.connected);
+    QVERIFY2(text2.contains("the earlier AI settings could not be written back") && !text2.contains("Nothing was changed"), qPrintable(text2));
+    QVERIFY(fx2.store->items.empty());
 }
 
 // MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
