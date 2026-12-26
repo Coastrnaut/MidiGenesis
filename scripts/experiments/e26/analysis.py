@@ -53,10 +53,16 @@ def run_arm(ctx, k, name, work, bin_root, commit):
                                                         "--bin-root", str(built), "--cleanroom-record", str(rec)],
                                             cwd=str(work / "B"))
         finally:
-            if src.exists():
+            kept = evidence.worktree_kept(src, Path(bin_root) / "release") if src.exists() else []
+            if kept:   # MG-4730: a song would be lost with it; not a failed step
+                arm["worktree_kept"] = kept
+            elif src.exists():
                 step("worktree_remove", ["git", "-C", str(ctx.root), "worktree", "remove", "--force", str(src)], t=600)
             evidence.git(ctx.root, "worktree", "prune")
-            arm["main_checkout_unchanged"] = evidence.checkout_state(ctx.root) == before
+            after = evidence.checkout_state(ctx.root)
+            if kept:   # the kept worktree itself is no change of the main checkout
+                after["worktrees"].remove(evidence.rel_to(ctx.root, str(src)))
+            arm["main_checkout_unchanged"] = after == before
     if ok and not (run / "bundle.zip").is_file():
         steps.append({"name": "bundle", "exit_code": evidence.EXIT_IO})
         ok = False
