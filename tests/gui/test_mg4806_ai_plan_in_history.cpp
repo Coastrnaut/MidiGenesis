@@ -31,7 +31,7 @@ struct Studio {
     composer::SongBrief brief;
     std::size_t listedAtAsk = 0;  // entries when the AI connection was taken, just before the request
 
-    explicit Studio(bool otherModel = false) {
+    explicit Studio(bool otherModel = false, std::size_t longer = 0) {
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
@@ -48,7 +48,7 @@ struct Studio {
             if (e.id == "minimal_form") r.text = e.text;
         r.stopReason = ai::StopReason::EndTurn;
         if (otherModel) {  // as the chain hands on the answer of a model that isn't the pinned one
-            r.refusedText = r.text;
+            r.refusedText = r.text + std::string(longer, ' ');
             r.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, ai::kPinMismatchCode, "the answer came from model-b, not from the pinned model-a", 200);
         }
         mock = std::make_shared<ai::ScriptedModelProvider>("scripted-flow-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
@@ -127,6 +127,15 @@ private slots:
         const QString said = s.flow->statusText();
         QVERIFY2(said.contains("the model's plan was not used: the answer came from model-b, not from the pinned model-a"), qPrintable(said));
         QVERIFY2(said.contains("choose Show refused plan"), qPrintable(said));
+
+        // A plan that is too long to be checked: both models are named too, and its beginning is kept.
+        Studio big(true, orch::kMaxLlmPlanReplyBytes);
+        QVERIFY2(big.ask(), qPrintable(big.flow->statusText()));
+        const auto beginning = big.flow->refusedAttempt();
+        QVERIFY(beginning && !beginning->draft && beginning->refusedMgl.size() == orch::kMaxLlmPlanReplyBytes);
+        QCOMPARE(QString::fromStdString(beginning->refusedMgl).trimmed(), QString::fromStdString(kept->refusedMgl).trimmed());
+        QVERIFY2(big.flow->statusText().contains("the answer came from model-b, not from the pinned model-a. The plan is larger than 64 KiB, so only its beginning is kept"),
+                 qPrintable(big.flow->statusText()));
     }
 
     void fullHistorySendsNothing() {

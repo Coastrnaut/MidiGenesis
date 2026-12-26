@@ -179,8 +179,18 @@ void otherModelCase() {
     auto reply = failReply(FailureKind::PolicyRefused, kPinMismatchCode, 200);
     reply.refusedText = "CHART v1 ...";
     reply.usage = okReply("").usage;
-    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0)};
-    auto r = make(p, options(d));
+    reply.model = "claude-dearer";
+    auto noPrice = reply, noName = reply;
+    noPrice.model = "claude-without-a-price";
+    noName.model.clear();
+    p->script = {reply, failReply(FailureKind::PolicyRefused, kPinMismatchCode, 0), noPrice, noName};
+    auto o4969 = options(d);
+    ModelPrice dearer;
+    dearer.model = reply.model;
+    dearer.inputPerMTok = 20.0;
+    dearer.outputPerMTok = 100.0;
+    (void)o4969.prices.set(dearer);
+    auto r = make(p, o4969);
     EXPECT(r->grantConsent(kProject).ok());
     const SendOutcome o = r->send(kProject, kText, mg::ai::SongContent::noSong());
     EXPECT(!o.ok && o.failureCode == kPinMismatchCode && o.reply == "CHART v1 ...");
@@ -190,9 +200,21 @@ void otherModelCase() {
         const auto pots = j.value().readOut().value().pots;
         return pots.at("create").held == 0 ? pots.at("create").settled : std::int64_t(-1);
     };
-    EXPECT(spent() == 11000);
+    EXPECT(spent() == 22000);  // the price of the model that answered, twice the pinned one's
     (void)r->send(kProject, kText, mg::ai::SongContent::noSong());  // the same code before a request left: costs nothing
-    EXPECT(spent() == 11000);
+    EXPECT(spent() == 22000);
+    // No price for the model that answered, or no name: the cost isn't known, so the whole reservation stays.
+    std::int64_t held = 0;
+    for (int i = 0; i < 2; ++i) {
+        const SendOutcome u = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(u.reply == "CHART v1 ..." && !u.costMicros);
+        auto j = BudgetJournal::open(d / "budget-journal.jsonl");
+        EXPECT(j.ok() && j.value().readOut().ok());
+        if (!j.ok() || !j.value().readOut().ok()) return;
+        const auto pots = j.value().readOut().value().pots;
+        EXPECT(pots.at("create").settled == 22000 && pots.at("create").held > held);
+        held = pots.at("create").held;
+    }
 }
 
 void consentCase() {
