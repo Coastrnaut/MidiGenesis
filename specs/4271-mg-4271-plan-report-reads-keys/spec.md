@@ -103,8 +103,10 @@ again byte for byte; a report of equal texts made today has the same bytes as be
 - **FR-005**: Stored reports MUST be read as they were written and never computed again.
 - **FR-006**: A report whose key texts were equal before MUST keep its bytes; a stored report read and written again MUST
   keep its bytes.
-- **FR-007**: Tests `backlog.mg_4271.ac01` (kept), `ac02` (changed) and `ac03` (stored reports) MUST fail when the key is
-  compared as words again (planted, AC-1); no provider, no network.
+- **FR-007**: Tests `backlog.mg_4271.ac01` (kept), `ac02` (changed) and `ac03` (stored reports) MUST cover AC-1, AC-2 and
+  AC-3; `backlog.mg_4271.ac01` MUST fail when the key is compared as words again (the plant of AC-1). The words comparison
+  also gives "changed" for the AC-2 pairs and stored reports are never computed, so ac02 and ac03 stay green under that
+  plant and guard their own rules. No provider, no network.
 
 ### Key Entities
 
