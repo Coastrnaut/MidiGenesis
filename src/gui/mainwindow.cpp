@@ -19,6 +19,7 @@
 #include "recovery_prompt.h"
 #include "level_presenter.h"
 #include "settings_window.h"
+#include "cli_send_preview.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
 #include "roll_sound_cues.h"
@@ -3531,6 +3532,26 @@ Status MainWindow::newSongCommand() {
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
 // MG-4443: the same for an AI action on a selection that asks a model, in one question. A stand-in is waited for without one.
 bool MainWindow::mayStopSessionRequest() {
+    // MG-4936: a Claude Code send that is still in its own window, for example for a song from the brief. An answer that came
+    // before the stop keeps the studio open.
+    for (auto* send : findChildren<CliSendPreviewDialog*>()) {
+        if (!send->sendRuns()) continue;
+        if (!closesWhenSendEnds_ && !askToStopRequests()) {
+            statusBar()->showMessage(tr("Not closed: an AI request is running."));
+            return false;
+        }
+        if (!closesWhenSendEnds_) {
+            closesWhenSendEnds_ = true;
+            connect(send, &QObject::destroyed, this, [this, outcome = send->sharedOutcome()] {
+                closesWhenSendEnds_ = false;
+                if (*outcome && (*outcome)->response.ok) statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+                else close();
+            }, Qt::QueuedConnection);
+            if (send->sendRuns()) send->pressStop();
+        }
+        statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+        return false;
+    }
     auto* session = session_ ? session_->service() : nullptr;
     if (session && !session->isRunning()) session = nullptr;
     QPointer<ContextActionDialog> action;

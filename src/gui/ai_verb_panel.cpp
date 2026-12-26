@@ -153,6 +153,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Sen&d"), this);
     send_->setObjectName("aiVerbSend");
+    send_->setAutoDefault(false);  // MG-4864: Enter elsewhere in the New song window never sends
     send_->setAccessibleName(tr("Send the text shown above, once"));
     cancel_ = new QPushButton(tr("&Cancel send"), this);
     cancel_->setObjectName("aiVerbCancelSend");

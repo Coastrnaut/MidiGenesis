@@ -1,6 +1,6 @@
 // MG-4864 (ruling 299): Enter and Escape never spend, delete, stop paid work or give consent. The real question boxes open
-// offscreen the way the person reaches them, with no injected answer. Each gets Enter, Escape, the refusing and the accepting
-// answer; the requests of a stand-in that counts as paid are counted. listMatchesSource() holds one row for each question box of
+// offscreen the way the person reaches them, with no injected answer (a few are opened by another test, which the list names). Each gets Enter, Escape, the close button, the refusing and the
+// accepting answer; the requests of a stand-in that counts as paid are counted. listMatchesSource() holds one row for each question box of
 // the program and compares it with the source. Stand-ins and temporary folders only: no provider, key store or personal file.
 #include "mg_test_main.h"
 #include <QApplication>
@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSettings>
@@ -34,6 +35,7 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "../support/mock_http_server.h"
+#include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
 #include "ai_verb_panel.h"
@@ -41,8 +43,10 @@
 #include "approval_inbox_panel.h"
 #include "brief_editor.h"
 #include "brief_panel.h"
+#include "candidate_decisions_panel.h"
 #include "claude_cli_test_util.h"
 #include "cli_send_preview.h"
+#include "cli_verb_transport.h"
 #include "composer_session.h"
 #include "consentdialog.h"
 #include "context_action_dialog.h"
@@ -65,6 +69,7 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/session_controls.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/consent.h"
@@ -81,6 +86,8 @@
 #include "prompt_history_panel.h"
 #include "provider_studio.h"
 #include "resume_choice.h"
+#include "revision_request_panel.h"
+#include "role_config_panel.h"
 #include "session_controls_bar.h"
 #include "storage_dialog.h"
 #include "studio_shell.h"
@@ -94,13 +101,14 @@ namespace sr = mg::ai::sendrights;
 
 namespace {
 
-// ---- the person's four answers ----
-enum class Answer { Enter, Escape, No, Yes };
-const Answer kAnswers[] = {Answer::Enter, Answer::Escape, Answer::No, Answer::Yes};
+// ---- the person's five answers ----
+enum class Answer { Enter, Escape, Close, No, Yes };  // Close: the close button of the question's window
+const Answer kAnswers[] = {Answer::Enter, Answer::Escape, Answer::Close, Answer::No, Answer::Yes};
 const char* nameOf(Answer a) {
     switch (a) {
     case Answer::Enter: return "Enter";
     case Answer::Escape: return "Escape";
+    case Answer::Close: return "Close";
     case Answer::No: return "No";
     case Answer::Yes: return "Yes";
     }
@@ -138,6 +146,10 @@ private:
         if (answer_ == Answer::Enter || answer_ == Answer::Escape) {  // to the widget that has the focus, as the window system does it
             QWidget* target = w->focusWidget() ? w->focusWidget() : w;
             QTest::keyClick(target, answer_ == Answer::Enter ? Qt::Key_Return : Qt::Key_Escape);
+            return;
+        }
+        if (answer_ == Answer::Close) {
+            w->close();
             return;
         }
         QPushButton* press = nullptr;
@@ -418,34 +430,36 @@ struct Question {
     const char* title;   // as written in the source
     const char* preset;  // the preset answer as written in the source; "none" = none is named
     Kind kind;
-    const char* opened;  // the test here that answers the real box, or "" when only the source is compared
+    // The test that answers the real box: a slot here, or "file::slot" of another test in tests/gui. A risky box that no test
+    // opens says why: "source only: ...". Its preset and Escape answer are compared with the source all the same.
+    const char* opened;
+    const char* escape = "auto";  // the Escape answer as written in the source; "auto" = none is named, Qt takes No or Cancel
 };
 const Question kQuestions[] = {
-    {"gui/ai_answer_box.cpp", "The AI's answer isn't saved", "back", Kind::Risky, ""},
-    {"gui/ai_answer_box.cpp", "Delete the reply", "No", Kind::Risky, ""},
-    {"gui/ai_connection.cpp", "Use Claude for this request?", "No", Kind::Risky, "claudeAfterLocalFailure"},
-    {"gui/ai_verb_panel.cpp", "The AI is still working", "keep", Kind::Risky, ""},
-    {"gui/ai_verb_panel.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheAiPanel"},
+    {"gui/ai_answer_box.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "answerThatWouldBeLost", "back"},
+    {"gui/ai_answer_box.cpp", "Delete the reply", "No", Kind::Risky, "deleteTheReply", "No"},
+    {"gui/ai_connection.cpp", "Use Claude for this request?", "No", Kind::Risky, "claudeAfterLocalFailure", "No"},
+    {"gui/ai_verb_panel.cpp", "The AI is still working", "keep", Kind::Risky, "test_verb_reply_kept::runningPaidRequestIsAskedAbout", "keep"},
+    {"gui/ai_verb_panel.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheAiPanel", "No"},
     {"gui/api_verb_transport.cpp", "Claude API for this song", "No", Kind::Risky, "apiConsent"},
-    {"gui/brief_editor.cpp", "Personal details in the brief", "cancel", Kind::Risky, ""},
-    {"gui/brief_editor.cpp", "Send a repair request?", "No", Kind::Risky, "repairRequest"},
+    {"gui/brief_editor.cpp", "Personal details in the brief", "cancel", Kind::Risky, "test_brief_personal_gui::defaultBoxCancelsOnEscape", "cancel"},
+    {"gui/brief_editor.cpp", "Send a repair request?", "No", Kind::Risky, "repairRequest", "No"},
     {"gui/cli_send_preview.cpp", "Allow Claude Code (subscription)?", "deny", Kind::Risky, "cliConsent"},
-    {"gui/cli_send_preview.cpp", "The AI is still working", "keep", Kind::Risky, ""},  // test_cli_send_preview answers it
-    {"gui/compare_dock.cpp", "Accept the candidate", "No", Kind::Risky, ""},
-    {"gui/composer_session.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheComposerSession"},
-    {"gui/composer_session.cpp", "Start a new composer session", "No", Kind::Risky, ""},
-    {"gui/composer_session.cpp", "Answer lost", "cancel", Kind::Risky, "answerLost"},
-    {"gui/context_action_dialog.cpp", "The AI is still working", "keep", Kind::Risky, ""},
-    {"gui/context_action_dialog.cpp", "Imported song", "No", Kind::Risky, "importedSongInAnAiAction"},
-    {"gui/experiment_monitor_panel.cpp", "title", "No", Kind::Risky, ""},
-    {"gui/export_assistant_dialog.cpp", "Replace existing files?", "cancel", Kind::Risky, ""},
+    {"gui/compare_dock.cpp", "Accept the candidate", "No", Kind::Risky, "source only: no send, consent or paid work", "No"},
+    {"gui/composer_session.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheComposerSession", "No"},
+    {"gui/composer_session.cpp", "Start a new composer session", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/composer_session.cpp", "Answer lost", "cancel", Kind::Risky, "answerLost", "cancel"},
+    {"gui/context_action_dialog.cpp", "The AI is still working", "keep", Kind::Risky, "test_mg4443_actions_reach_the_model::closingTheWindowAsks", "keep"},
+    {"gui/context_action_dialog.cpp", "Imported song", "No", Kind::Risky, "importedSongInAnAiAction", "No"},
+    {"gui/experiment_monitor_panel.cpp", "title", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/export_assistant_dialog.cpp", "Replace existing files?", "cancel", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/factory_run_page.cpp", "Rerun an uncertain cell?", "No", Kind::Risky, "rerunCell"},
     {"gui/factory_run_page.cpp", "A factory run is going", "No", Kind::Risky, "closeDuringRun"},
-    {"gui/keys_panel.cpp", "Remove key", "keep", Kind::Risky, "removeKey"},
-    {"gui/lock_warning_box.cpp", "Locked material affected", "cancel", Kind::Risky, ""},
+    {"gui/keys_panel.cpp", "Remove key", "keep", Kind::Risky, "removeKey", "keep"},
+    {"gui/lock_warning_box.cpp", "Locked material affected", "cancel", Kind::Risky, "source only: no send, consent or paid work", "cancel"},
     {"gui/mainwindow.cpp", "Settings file damaged", "message", Kind::Message, ""},
     {"gui/mainwindow.cpp", "Unsaved changes", "none", Kind::KeepsWork, ""},  // Save is the first button
-    {"gui/mainwindow.cpp", "New song", "Save", Kind::KeepsWork, ""},
+    {"gui/mainwindow.cpp", "New song", "Save", Kind::KeepsWork, "", "Cancel"},
     {"gui/mainwindow.cpp", "Recover", "Yes", Kind::KeepsWork, ""},  // No keeps the journal and offers it again
     {"gui/mainwindow.cpp", "Restore backup", "message", Kind::Message, ""},
     {"gui/mainwindow.cpp", "Export portable archive", "message", Kind::Message, ""},
@@ -453,40 +467,40 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "Import portable archive", "message", Kind::Message, ""},
     {"gui/mainwindow.cpp", "Backup status", "message", Kind::Message, ""},
     {"gui/mainwindow.cpp", "About MidiGenesis", "message", Kind::Message, ""},
-    {"gui/mainwindow.cpp", "Recover song", "recover", Kind::KeepsWork, ""},  // Escape opens read-only
-    {"gui/mainwindow.cpp", "Replace bundle", "cancelButton", Kind::Risky, ""},
-    {"gui/mainwindow.cpp", "title", "Cancel", Kind::Risky, ""},      // private parts
-    {"gui/mainwindow.cpp", "title", "Save", Kind::KeepsWork, ""},    // unsaved changes
+    {"gui/mainwindow.cpp", "Recover song", "recover", Kind::KeepsWork, "", "readOnly"},  // Escape opens read-only
+    {"gui/mainwindow.cpp", "Replace bundle", "cancelButton", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/mainwindow.cpp", "title", "Cancel", Kind::Risky, "source only: no send, consent or paid work", "Cancel"},      // private parts
+    {"gui/mainwindow.cpp", "title", "Save", Kind::KeepsWork, "", "Cancel"},    // unsaved changes
     {"gui/mainwindow.cpp", "Song text", "none", Kind::Message, ""},  // Ok only
-    {"gui/mainwindow.cpp", "Import MIDI", "Cancel", Kind::Risky, ""},
-    {"gui/mainwindow.cpp", "Restore version", "No", Kind::Risky, ""},
-    {"gui/mainwindow.cpp", "Promote candidate", "No", Kind::Risky, ""},
-    {"gui/mainwindow.cpp", "Changes not saved", "qobject_cast<QPushButton*>(retry)", Kind::KeepsWork, ""},  // tries the save again
-    {"gui/mainwindow.cpp", "New song", "qobject_cast<QPushButton*>(newSong ? newSong : cancel)", Kind::KeepsWork, ""},  // the open song stays
-    {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, ""},
-    {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, ""},
-    {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, ""},
-    {"gui/preference_feedback_panel.cpp", "Reset choices", "No", Kind::Risky, ""},
-    {"gui/private_marks_panel.cpp", "windowTitle()", "no", Kind::Risky, ""},
+    {"gui/mainwindow.cpp", "Import MIDI", "Cancel", Kind::Risky, "source only: no send, consent or paid work", "Cancel"},
+    {"gui/mainwindow.cpp", "Restore version", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/mainwindow.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/mainwindow.cpp", "Changes not saved", "qobject_cast<QPushButton*>(retry)", Kind::KeepsWork, "", "cancel"},  // tries the save again
+    {"gui/mainwindow.cpp", "New song", "qobject_cast<QPushButton*>(newSong ? newSong : cancel)", Kind::KeepsWork, "", "cancel"},  // the open song stays
+    {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, "closeStudioDuringASend", "keep"},
+    {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::closingAsks", "back"},
+    {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/preference_feedback_panel.cpp", "Reset choices", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/private_marks_panel.cpp", "windowTitle()", "no", Kind::Risky, "source only: sends nothing by itself", "no"},
     {"gui/prompt_history_panel.cpp", "Delete this request?", "No", Kind::Risky, "eraseRequest"},
-    {"gui/provider_studio.cpp", "Delete transcripts", "No", Kind::Risky, ""},
-    {"gui/recovery_prompt.cpp", "Discard recovery journal", "keep", Kind::Risky, ""},
-    {"gui/recovery_prompt.cpp", "Edits that were not saved", "putBack", Kind::KeepsWork, ""},
-    {"gui/recovery_prompt.cpp", "Discard unsaved edits", "keep", Kind::Risky, ""},
-    {"gui/revision_request_panel.cpp", "Send again", "No", Kind::Risky, ""},
-    {"gui/role_config_panel.cpp", "Consent needed", "No", Kind::Risky, ""},
-    {"gui/session_controls_bar.cpp", "Cancel run", "No", Kind::Risky, ""},
-    {"gui/session_controls_bar.cpp", "Promote draft", "No", Kind::Risky, ""},
-    {"gui/side_by_side_panel.cpp", "Promote candidate", "No", Kind::Risky, ""},
+    {"gui/provider_studio.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/recovery_prompt.cpp", "Discard recovery journal", "keep", Kind::Risky, "source only: no send, consent or paid work", "keep"},
+    {"gui/recovery_prompt.cpp", "Edits that were not saved", "putBack", Kind::KeepsWork, "", "later"},
+    {"gui/recovery_prompt.cpp", "Discard unsaved edits", "keep", Kind::Risky, "source only: no send, consent or paid work", "keep"},
+    {"gui/revision_request_panel.cpp", "Send again", "No", Kind::Risky, "sendAgain"},
+    {"gui/role_config_panel.cpp", "Consent needed", "No", Kind::Risky, "consentOfARole"},
+    {"gui/session_controls_bar.cpp", "Cancel run", "No", Kind::Risky, "cancelRun"},
+    {"gui/session_controls_bar.cpp", "Promote draft", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/side_by_side_panel.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "removeCandidates"},
-    {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, ""},  // test_studio_storage answers the second question
-    {"gui/template_panel.cpp", "Replace the brief?", "No", Kind::Risky, ""},
-    {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, ""},
-    {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, ""},
+    {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "test_studio_storage::leftOverChangesAskAgain"},  // the second question
+    {"gui/template_panel.cpp", "Replace the brief?", "No", Kind::Risky, "source only: no send, consent or paid work"},
+    {"gui/track_manager_panel.cpp", "Remove track", "no", Kind::Risky, "source only: no send, consent or paid work", "no"},
+    {"gui/transcript_controls.cpp", "Delete transcripts", "No", Kind::Risky, "source only: no send, consent or paid work"},
 };
 const std::set<QString> kRefusing{"No", "Cancel", "cancel", "cancelButton", "keep", "deny", "back", "no"};
 
-// The question boxes in one source file, as "file | title | preset".
+// The question boxes in one source file, as "file | title | preset | Escape answer".
 QStringList boxesIn(const QString& file, QString text) {
     QStringList lines = text.split(QLatin1Char('\n'));
     for (QString& line : lines)
@@ -496,6 +510,7 @@ QStringList boxesIn(const QString& file, QString text) {
         R"(QMessageBox::(question|warning|information|critical|about)\s*\(|(?:new\s+QMessageBox|make_unique<QMessageBox>|QMessageBox\s+\w+)\s*[({])"));
     static const QRegularExpression words(QStringLiteral(R"re(tr\("([^"]*)")re"));
     static const QRegularExpression preset(QStringLiteral(R"([.>]setDefaultButton\(([^;]*)\);)"));
+    static const QRegularExpression escape(QStringLiteral(R"([.>]setEscapeButton\(([^;]*)\);)"));
     std::vector<QRegularExpressionMatch> found;
     for (auto it = start.globalMatch(text); it.hasNext();) found.push_back(it.next());
     QStringList out;
@@ -524,7 +539,7 @@ QStringList boxesIn(const QString& file, QString text) {
         const QString second = args.value(1).trimmed();  // the title
         const auto tr = words.match(second);
         const QString call = found[i].captured(1);
-        QString answer = QStringLiteral("none");
+        QString answer = QStringLiteral("none"), left = QStringLiteral("auto");
         if (call == QLatin1String("question")) {
             if (args.size() > 4) answer = args[4].trimmed();
         } else if (!call.isEmpty()) {
@@ -532,19 +547,22 @@ QStringList boxesIn(const QString& file, QString text) {
         } else {
             const qsizetype end = i + 1 < found.size() ? found[i + 1].capturedStart() : text.size();
             if (const auto m = preset.match(text.mid(at, std::min<qsizetype>(end - at, 2500))); m.hasMatch()) answer = m.captured(1);
+            if (const auto m = escape.match(text.mid(at, std::min<qsizetype>(end - at, 2500))); m.hasMatch()) left = m.captured(1);
         }
-        out << QStringLiteral("%1 | %2 | %3").arg(file, tr.hasMatch() ? tr.captured(1) : second, answer.remove(QStringLiteral("QMessageBox::")));
+        out << QStringLiteral("%1 | %2 | %3 | %4").arg(file, tr.hasMatch() ? tr.captured(1) : second, answer.remove(QStringLiteral("QMessageBox::")),
+                                                       left.remove(QStringLiteral("QMessageBox::")));
     }
     return out;
 }
 
-// "file | title | preset" as the line of kQuestions that a builder copies.
+// "file | title | preset | Escape answer" as the line of kQuestions that a builder copies.
 QString rowsOf(const QStringList& boxes) {
     QStringList out;
     for (const QString& box : boxes) {
         const QStringList part = box.split(QStringLiteral(" | "));
-        out << QStringLiteral("    {\"%1\", \"%2\", \"%3\", Kind::%4, \"\"},")
-                   .arg(part.value(0), part.value(1), part.value(2), part.value(2) == QLatin1String("message") ? QStringLiteral("Message") : QStringLiteral("Risky"));
+        out << QStringLiteral("    {\"%1\", \"%2\", \"%3\", Kind::%4, \"\", \"%5\"},")
+                   .arg(part.value(0), part.value(1), part.value(2),
+                        part.value(2) == QLatin1String("message") ? QStringLiteral("Message") : QStringLiteral("Risky"), part.value(3));
     }
     return out.isEmpty() ? QStringLiteral("    (nothing)") : out.join(QLatin1Char('\n'));
 }
@@ -576,7 +594,15 @@ private slots:
     void eraseRequest();
     void removeKey();
     void closeDuringRun();
+    void answerThatWouldBeLost();
+    void deleteTheReply();
+    void sendAgain();
+    void consentOfARole();
+    void cancelRun();
+    void closeStudioDuringASend();
+    void heldRejectKey_data();
     void heldRejectKey();
+    void heldKeepKeyOfACandidate();
     void listMatchesSource();
 
 private:
@@ -1164,8 +1190,212 @@ void TestSafeQuestions::closeDuringRun() {
     QVERIFY(!fs::exists(fac::attemptFolder(f.run, 2, 1)) && !fs::exists(fac::attemptFolder(f.run, 3, 1)));
 }
 
-// Three plans wait. One press of the reject key, held down (two repeats), rejects one.
+// ---- what loses a paid answer, sends again, allows or stops ----
+
+void TestSafeQuestions::answerThatWouldBeLost() {
+    for (const Answer a : kAnswers) {
+        QTemporaryDir d;
+        AiAnswerBox box;
+        box.setAnswer({"the paid answer", "call-1", true, QString()});
+        box.setSavePathRunner([&d](const QString&) { return d.filePath("answer.txt"); });
+        Person person(a, QStringLiteral("This answer was paid for"));
+        const bool gone = box.mayDrop(AiAnswerBox::Leave::Close);
+        ONE_QUESTION(person, a);
+        QCOMPARE(gone, a == Answer::Yes);  // "Save as a file..." is the accepting answer; the answer is then in the file
+        QVERIFY2(box.hasAnswer(), nameOf(a));
+        QCOMPARE(readText(fs::path(d.path().toStdWString()) / "answer.txt"), a == Answer::Yes ? std::string("the paid answer") : std::string());
+    }
+}
+
+void TestSafeQuestions::deleteTheReply() {
+    for (const Answer a : kAnswers) {
+        QTemporaryDir d;
+        const QString file = d.filePath("reply.txt");
+        std::ofstream(fs::path(file.toStdWString()), std::ios::binary) << "the paid answer";
+        AiAnswerBox box;
+        box.setAnswer({"the paid answer", "call-1", true, file});
+        box.setUnused();
+        Person person(a, QStringLiteral("Delete the text of this reply and its file?"));
+        box.findChild<QPushButton*>("aiVerbReplyDelete")->click();
+        ONE_QUESTION(person, a);
+        QCOMPARE(QFile::exists(file), a != Answer::Yes);
+        QCOMPARE(box.hasAnswer(), a != Answer::Yes);
+    }
+}
+
+// A revision request whose outcome is unknown: it may have been charged.
+void TestSafeQuestions::sendAgain() {
+    for (const Answer a : kAnswers) {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "again", ids).take();
+        auto bridge = ws::DocumentBridge::attach(song).take();
+        QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());
+        orch::SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        const auto parent = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        orch::RevisionRequestSpec spec;
+        spec.parent = parent.recordHash;
+        spec.text = "another try";
+        spec.fromBar = spec.toBar = 1;
+        spec.tracks = {"Bass"};
+        spec.route = orch::RevisionRoute::Provider;
+        spec.providerProfile = "pp_00000000000000a1";
+        spec.model = "scripted-mock";
+        spec.mock = true;
+        const auto saved = orch::saveRevisionRequest(song, ids, spec, orch::TaskActor::user(), ws::UtcTime{2}).take();
+        QVERIFY(orch::beginRevisionDispatch(song, ids, saved.id, true, false, orch::TaskActor::user(), ws::UtcTime{3}).ok());
+        std::atomic<int> sent{0};
+        RevisionRequestPanel panel(song);
+        QVERIFY(panel.setCandidate(QString::fromStdString(parent.recordHash)));
+        panel.setConsentCheck([](const QString&, const QString&) { return true; });
+        panel.setSender([&sent](const orch::RevisionDispatch&) -> Result<orch::RevisionReply> {
+            ++sent;
+            return Error{"test.sender", "a stand-in"};
+        });
+        Person person(a, QStringLiteral("It may have been received and charged"));
+        const bool again = panel.resend(QString::fromStdString(saved.id));
+        ONE_QUESTION(person, a);
+        QCOMPARE(again, a == Answer::Yes);
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QCOMPARE(sent.load(), a == Answer::Yes ? 1 : 0);
+    }
+}
+
+void TestSafeQuestions::consentOfARole() {
+    for (const Answer a : kAnswers) {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "roles", ids).take();
+        auto bridge = ws::DocumentBridge::attach(song).take();
+        QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());
+        orch::SessionService sessions(store, ids, mgtest::StepClock{});
+        ai::ProfileCapabilities caps;
+        caps.toolUse = caps.remote = true;
+        ai::ProviderProfileRegistry reg;
+        const auto claude = ai::makeProviderProfile(ai::ProviderKind::Claude, "https://api.anthropic.com", "claude-test-model", caps, "Claude test profile").take();
+        QVERIFY(reg.add(claude).ok());
+        RoleConfigPanel panel(song, sessions, reg);
+        QVERIFY(panel.selectRole("bass_specialist"));
+        QVERIFY(panel.selectProvider(QString::fromStdString(claude.id)));
+        Person person(a, QStringLiteral("Do you agree?"));
+        const bool saved = panel.save();
+        ONE_QUESTION(person, a);
+        QVERIFY2(saved == (a == Answer::Yes), qPrintable(panel.statusText()));
+        const auto stored = orch::RoleConfigService(store, ids).current("bass_specialist").take();
+        QCOMPARE(stored && stored->consent.confirmed, a == Answer::Yes);
+    }
+}
+
+void TestSafeQuestions::cancelRun() {
+    for (const Answer a : kAnswers) {
+        ws::MemoryWorkspaceStore store;
+        auto song = ws::WorkspaceService::create(store, "run").take();
+        auto bridge = ws::DocumentBridge::attach(song).take();
+        QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());
+        orch::SessionService sessions(store);
+        ws::RequestJournal journal(store);
+        orch::SessionControls controls(song, sessions, journal);
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        QVERIFY(orch::GuidedMode(song, sessions).decidePlan(sid, orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
+        SessionControlsBar bar(controls);
+        bar.setSession(sid);
+        QVERIFY(bar.start());
+        Person person(a, QStringLiteral("Cancel the run?"));
+        const bool cancelled = bar.cancel();
+        ONE_QUESTION(person, a);
+        QCOMPARE(cancelled, a == Answer::Yes);
+        QCOMPARE(sessions.load(sid).take().record.status == ws::SessionStatus::Active, a != Answer::Yes);
+    }
+}
+
+// MG-4936, ruling 315: closing the whole studio while a Claude Code send runs in its own window. Only "Stop the request and
+// close" stops it; the studio then closes by itself, and the call counts once.
+void TestSafeQuestions::closeStudioDuringASend() {
+    using namespace mg::test::cli;
+    for (const Answer a : kAnswers) {
+        Window t;
+        t.open(qt::ProviderChoice::Claude);
+        auto route = std::make_shared<qt::CliStudioRoute>(t.d.filePath("cli-route.json"), t.d.filePath("cli-data"));
+        QVERIFY(route->choose(true).ok());
+        auto settings = route->state().settings;
+        settings.model = "claude-opus-5-5";
+        QVERIFY(route->setSettings(settings).ok());
+        const QString starts = t.d.filePath("starts.txt");
+        qt::CliProgram p;
+        p.program = fakeProgram();
+        p.prefixArgs = {fakeName()};
+        p.cliVersion = "0.0.0-fake (Claude Code fake)";
+        p.fake = true;
+        p.environmentSource = cleanEnvironment;
+        p.extraEnv = {{"FAKE_CLAUDE_MODE", "silent_hang"}, {"FAKE_CLAUDE_COUNT", starts.toStdString()}};
+        p.timeoutMs = 60000;
+        p.idleTimeoutMs = 60000;
+        route->setProgram(p);
+        QVERIFY(route->recordConsent("proj-1").ok());
+        CliRouteVerbTransport transport(route, t.d.filePath("cli-data"));
+        transport.setProject("proj-1", t.d.filePath("project"));
+        t.w->show();
+        t.w->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(t.w.get()));
+        const auto started = [&starts] { return QString::fromStdString(readText(fs::path(starts.toStdWString()))).count(QLatin1Char('\n')); };
+        qsizetype before = -1;
+        int asked = 0;
+        QStringList others;
+        bool acted = false, closedAtOnce = true, stillRuns = false;
+        QTimer person;
+        connect(&person, &QTimer::timeout, &person, [&] {
+            QPointer<CliSendPreviewDialog> send = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!send || acted) return;
+            if (before < 0) {
+                send->enterReading(12, 34);
+                before = started();
+                send->sendButton()->click();
+                return;
+            }
+            if (started() == before) return;
+            acted = true;
+            {
+                Person answer(a, QStringLiteral("A paid request to the AI is still running"));
+                closedAtOnce = t.w->close();
+                asked = answer.asked;
+                others = answer.others;
+            }
+            stillRuns = send && send->sendRuns();
+            if (a != Answer::Yes && send) send->pressStop();  // the test's own end
+        });
+        person.start(20);
+        ai::verbs::VerbRequest request;
+        request.verb = ai::verbs::Verb::Ask;
+        request.text = "why is the chorus weak?";
+        request.content = ai::SongContent::noSong();
+        const VerbSendResult r = transport.send(request);
+        person.stop();
+        QVERIFY2(acted && !closedAtOnce, nameOf(a));
+        QVERIFY2(others.isEmpty(), qPrintable(others.join(QStringLiteral(" | "))));
+        QCOMPARE(asked, 1);
+        if (a != Answer::Yes) QVERIFY2(stillRuns, nameOf(a));
+        QVERIFY(r.cancelled);
+        QCOMPARE(r.callRecordId, std::string("call-1"));
+        QCOMPARE(started(), before + 1);
+        Person nobody(Answer::No, QStringLiteral("no other question is expected"));
+        if (a == Answer::Yes) QTRY_VERIFY_WITH_TIMEOUT(!t.w->isVisible(), 20000);
+        else QTest::qWait(100);
+        QVERIFY2(nobody.others.isEmpty(), qPrintable(nobody.others.join(QStringLiteral(" | "))));
+        QCOMPARE(t.w->isVisible(), a != Answer::Yes);
+    }
+}
+
+void TestSafeQuestions::heldRejectKey_data() {
+    QTest::addColumn<int>("key");
+    QTest::addColumn<bool>("reject");
+    QTest::newRow("reject") << int(Qt::Key_R) << true;
+    QTest::newRow("approve") << int(Qt::Key_A) << false;
+}
+// Three plans wait. One press of the reject or the approve key, held down (two repeats), decides about one.
 void TestSafeQuestions::heldRejectKey() {
+    QFETCH(int, key);
+    QFETCH(bool, reject);
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
@@ -1190,22 +1420,57 @@ void TestSafeQuestions::heldRejectKey() {
         return out;
     };
     QVERIFY(decided().empty());
-    for (const bool repeat : {false, true, true}) QTest::simulateEvent(list, true, Qt::Key_R, Qt::AltModifier, QStringLiteral("r"), repeat);
-    QTest::simulateEvent(list, false, Qt::Key_R, Qt::AltModifier, QStringLiteral("r"), false);
+    const QString text = QString(QChar(key)).toLower();
+    for (const bool repeat : {false, true, true}) QTest::simulateEvent(list, true, Qt::Key(key), Qt::AltModifier, text, repeat);
+    QTest::simulateEvent(list, false, Qt::Key(key), Qt::AltModifier, text, false);
     QCOMPARE(decided().size(), std::size_t{1});
-    QVERIFY(decided().front() == orch::DecisionChoice::Reject);
+    QVERIFY(decided().front() == (reject ? orch::DecisionChoice::Reject : orch::DecisionChoice::Approve));
+}
+
+// The candidate decisions panel: Alt+K held down keeps the candidate once, not as one alternative after another.
+void TestSafeQuestions::heldKeepKeyOfACandidate() {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "candidates", ids).take();
+    auto bridge = ws::DocumentBridge::attach(song).take();
+    QVERIFY(bridge.edit(mgtest::modeSong(), "seed").ok());
+    orch::SessionService sessions(store, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+    (void)mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+    CandidateDecisionsPanel panel(song);
+    panel.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&panel));
+    panel.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&panel));
+    QCOMPARE(panel.candidateCount(), 1);
+    auto* list = panel.findChild<QTreeWidget*>(QStringLiteral("candidateDecisionsList"));
+    list->setFocus();
+    for (const bool repeat : {false, true, true}) QTest::simulateEvent(list, true, Qt::Key_K, Qt::AltModifier, QStringLiteral("k"), repeat);
+    QTest::simulateEvent(list, false, Qt::Key_K, Qt::AltModifier, QStringLiteral("k"), false);
+    QVERIFY2(panel.rowTexts().front().contains("kept as 1 alternative"), qPrintable(panel.rowTexts().front()));
 }
 
 // ---- the list ----
 
 void TestSafeQuestions::listMatchesSource() {
+    const QDir src(QStringLiteral(MG_SRC_DIR));
     QStringList listed, inSource;
     for (const Question& q : kQuestions) {
         listed << QStringLiteral("%1 | %2 | %3").arg(QLatin1String(q.file), QLatin1String(q.title), QLatin1String(q.preset));
         QVERIFY2(q.kind != Kind::Risky || kRefusing.count(QLatin1String(q.preset)), qPrintable(listed.last()));
-        if (*q.opened) QVERIFY2(metaObject()->indexOfSlot(QByteArray(q.opened) + "()") >= 0, q.opened);
+        listed.last() += QStringLiteral(" | ") + QLatin1String(q.escape);
+        if (q.kind == Kind::Risky && qstrcmp(q.escape, "auto") != 0) QVERIFY2(kRefusing.count(QLatin1String(q.escape)), qPrintable(listed.last()));
+        const QString by = QLatin1String(q.opened);
+        QVERIFY2(q.kind != Kind::Risky || !by.isEmpty(), qPrintable(QStringLiteral("no test and no reason: ") + listed.last()));
+        if (by.isEmpty() || by.startsWith(QStringLiteral("source only: "))) continue;
+        if (!by.contains(QStringLiteral("::"))) {
+            QVERIFY2(metaObject()->indexOfSlot(QByteArray(q.opened) + "()") >= 0, q.opened);
+            continue;
+        }
+        QFile other(src.filePath(QStringLiteral("../tests/gui/%1.cpp").arg(by.section(QStringLiteral("::"), 0, 0))));
+        QVERIFY2(other.open(QIODevice::ReadOnly), q.opened);
+        QVERIFY2(QString::fromUtf8(other.readAll()).contains(by.section(QStringLiteral("::"), 1) + QStringLiteral("() {")), q.opened);
     }
-    const QDir src(QStringLiteral(MG_SRC_DIR));
     for (QDirIterator it(src.path(), {QStringLiteral("*.cpp"), QStringLiteral("*.h")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
         QFile f(it.next());
         QVERIFY(f.open(QIODevice::ReadOnly | QIODevice::Text));
@@ -1218,7 +1483,7 @@ void TestSafeQuestions::listMatchesSource() {
     for (const QString& row : inSource) gone.removeOne(row);
     QVERIFY2(unknown.isEmpty() && gone.isEmpty(),
              qPrintable(QStringLiteral("Question boxes of the program and the rows of kQuestions differ.\nAdd to kQuestions (the preset must be the "
-                                       "answer that sends, allows, deletes and stops nothing):\n%1\nRemove from kQuestions:\n%2")
+                                       "answer that sends, allows, deletes and stops nothing; name the test that opens the box):\n%1\nRemove from kQuestions:\n%2")
                             .arg(rowsOf(unknown), rowsOf(gone))));
 }
 
