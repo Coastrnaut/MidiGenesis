@@ -124,7 +124,7 @@ std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, co
     return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
 }
 
-std::shared_ptr<ApiRouteVerbTransport> transport(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
     return std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder), [](const ar::Preview&, const QString&) { return true; });
 }
 
@@ -206,7 +206,7 @@ private slots:
             ws::WorkspaceService* svc = w.document()->workspaceService();
             id = svc->info().id.str();
             auto panel = std::make_unique<AiVerbPanel>(*svc, "main");
-            QVERIFY(sendWith(*panel, transport(p, api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(*panel, apiTransport(p, api), v::Verb::Create, kSong));
             QVERIFY(panel->preview()->applyEnabled());  // the paid song waits for Apply
             QCOMPARE(p->calls(), 1);
             panel.reset();
@@ -215,7 +215,7 @@ private slots:
             QVERIFY(ws::chartproj::importChart(*svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person).ok());
             panel = std::make_unique<AiVerbPanel>(*svc, "main");
             auto ask = paid(fixture("replies/ask_answer.txt"));
-            QVERIFY(sendWith(*panel, transport(ask, api), v::Verb::Ask, QStringLiteral("which parts play in the bridge?")));
+            QVERIFY(sendWith(*panel, apiTransport(ask, api), v::Verb::Ask, QStringLiteral("which parts play in the bridge?")));
             QVERIFY2(panel->statusText().startsWith(QStringLiteral("Answered.")), qPrintable(panel->statusText()));
             QCOMPARE(ask->calls(), 1);
             panel.reset();                              // the program stops here
@@ -348,7 +348,7 @@ private slots:
             Song s("running");
             auto slow = std::make_shared<SlowPaid>();
             auto panel = std::make_unique<AiVerbPanel>(*s.svc, "main");
-            panel->setTransport(transport(slow, api));
+            panel->setTransport(apiTransport(slow, api));
             panel->setVerb(v::Verb::Create);
             panel->setSentence(kSong);
             QVERIFY(panel->prepare() && panel->confirmSend());
@@ -387,7 +387,7 @@ private slots:
             panel.setSongInMemory(inMemory);
             ProofEPanel* brief = panel.proofE();
             auto p = paidInOrder({proofFile("brief_industrial.json"), proofFile("write_industrial_error.txt"), proofFile("repair_industrial.txt")});
-            panel.setTransport(transport(p, api));
+            panel.setTransport(apiTransport(p, api));
             QStringList atQuestion;
             std::size_t named = 99;
             brief->setRepairConfirm([&](const QString&) {
@@ -464,7 +464,7 @@ private slots:
         auto p = std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
         {
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(p, api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(p, api), v::Verb::Create, kSong));
             QVERIFY2(panel.answerBox()->whereText().contains(QStringLiteral("encrypted copy"), Qt::CaseInsensitive), qPrintable(panel.answerBox()->whereText()));
         }
         QCOMPARE(waysOf(api, s.id()), QStringList());
@@ -486,7 +486,7 @@ private slots:
             }
             StudioDocument doc;
             AiNewSongWindow win(&doc, songs);
-            win.panel()->setTransport(transport(paid(fixture("replies/create_valid.txt")), api));
+            win.panel()->setTransport(apiTransport(paid(fixture("replies/create_valid.txt")), api));
             win.prepareCreate(kSong);
             QVERIFY(win.panel()->confirmSend());
             QVERIFY(QTest::qWaitFor([&] { return !win.panel()->busy() && win.panel()->preview()->applyEnabled(); }, 20000));
@@ -590,7 +590,7 @@ private slots:
             pitches.permittedFields = {v::Field::Pitch};
             panel.setVerb(v::Verb::GlobalChange);
             panel.setSelection(pitches);
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/global_pitch.txt")), api), v::Verb::GlobalChange, QStringLiteral("raise the chorus bass by a whole step")));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/global_pitch.txt")), api), v::Verb::GlobalChange, QStringLiteral("raise the chorus bass by a whole step")));
             QVERIFY2(panel.keptCandidate().has_value(), qPrintable(panel.statusText()));
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("in_song")});
             QCOMPARE(notKept(api, s.id()), std::size_t(0));
@@ -598,7 +598,7 @@ private slots:
         {  // a new song: only Apply keeps it
             Song s("applied");
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
             QCOMPARE(notKept(api, s.id()), std::size_t(1));
             QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("in_song")});
@@ -607,7 +607,7 @@ private slots:
         {  // an answer that can't be used: saved as a file, then closed
             Song s("saved");
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
             QCOMPARE(notKept(api, s.id()), std::size_t(1));
             panel.answerBox()->setSavePathRunner([&](const QString&) { return d.filePath("answer.txt"); });
             QVERIFY(panel.answerBox()->save());
@@ -617,7 +617,7 @@ private slots:
         {  // "Go back" keeps it open; "Discard the answer" lets it go
             Song s("dropped");
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
             auto choice = AiAnswerBox::Choice::GoBack;
             panel.answerBox()->setDropRunner([&] { return choice; });
             QVERIFY(!panel.mayLoseReply());
@@ -637,7 +637,7 @@ private slots:
         {  // the file can't be written
             Song s("no-file");
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
             panel.answerBox()->setSavePathRunner([&](const QString&) { return d.filePath("no-such-folder/answer.txt"); });
             QVERIFY(!panel.answerBox()->save());
             QCOMPARE(waysOf(api, s.id()), QStringList());
@@ -648,7 +648,7 @@ private slots:
             AiVerbPanel panel(*s.svc, "main");
             v::VerbScope pitches;
             pitches.permittedFields = {v::Field::Pitch};
-            panel.setTransport(transport(paid(fixture("replies/global_pitch.txt")), api));
+            panel.setTransport(apiTransport(paid(fixture("replies/global_pitch.txt")), api));
             panel.setVerb(v::Verb::GlobalChange);
             panel.setSelection(pitches);
             panel.setSentence(QStringLiteral("raise the chorus bass by a whole step"));
@@ -668,13 +668,13 @@ private slots:
                 if (why.isEmpty()) panel.answerStored(false);
                 else (void)panel.answerNotStored(why);
             });
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
             QVERIFY(panel.applyResult());
             QCOMPARE(waysOf(api, s.id()), QStringList());
             QCOMPARE(ar::newSongAnswersNotKept(pathOf(api)).answersNotKept.size(), std::size_t(1));
             panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
             why.clear();
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_valid.txt")), api), v::Verb::Create, kSong));
             QCOMPARE(waysOf(api, s.id()), QStringList{QStringLiteral("dropped")});  // the first answer, by the person's choice
             QVERIFY(panel.applyResult());
             QCOMPARE(waysOf(api, s.id()), (QStringList{QStringLiteral("dropped"), QStringLiteral("in_song")}));
@@ -683,8 +683,8 @@ private slots:
         {  // other AI settings while the answer waits: the line still goes to the record of its own call
             Song s("other-route");
             AiVerbPanel panel(*s.svc, "main");
-            QVERIFY(sendWith(panel, transport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
-            panel.setTransport(transport(paid("x"), later));
+            QVERIFY(sendWith(panel, apiTransport(paid(fixture("replies/create_unreadable.txt")), api), v::Verb::Create, kSong));
+            panel.setTransport(apiTransport(paid("x"), later));
             panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
             QVERIFY(panel.mayLoseReply());
             panel.answersLetGo();
@@ -699,7 +699,7 @@ private slots:
         const QString api = d.filePath("claude-api");
         Song s("brief");
         AiVerbPanel panel(*s.svc, "main");
-        panel.setTransport(transport(paid("this is no brief"), api));
+        panel.setTransport(apiTransport(paid("this is no brief"), api));
         panel.proofE()->setSentence(QStringLiteral("a funk song at 104 BPM with a slap bass"));
         QVERIFY2(panel.proofE()->prepareAiBrief(), qPrintable(panel.proofE()->statusText()));
         QVERIFY(!panel.proofE()->confirmSend());
