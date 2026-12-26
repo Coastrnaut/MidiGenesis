@@ -44,9 +44,16 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, in src/gui/composer_session.cpp (SC-004)
-- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: none (FR-009)
+- [ ] T010 Plants, one at a time, each red and then restored: the start of today's code (first three rows), a replaced change added as a second row, and the four of T013 to T016, in src/gui/composer_session.cpp (SC-004)
+- [ ] T011 Read the diff for new visible wording in src/gui/composer_session.cpp: the two texts of FR-009, listed for the owner
 - [ ] T012 The tests of MG-4749 and MG-4147 stay green (tests/gui/test_run_controls_stop_sends.cpp, tests/gui/test_mg4147_approval_draft.cpp)
+
+## Phase 7: After the outside reading of 2026-12-26
+
+- [ ] T013 [US4] `resumeRun` gets the model and the question about an imported song before anything changes, and refuses without them, in src/gui/composer_session.cpp; test resumeWithoutItsModelChangesNothing (FR-010)
+- [ ] T014 [US1] `withdrawWaiting` in src/orchestration/coordinator.cpp, called by `decideKept`; the row "a change given again is approved" (FR-006)
+- [ ] T015 [US1] `setAsideAnother` in src/gui/composer_session.cpp; the row "another change has the same id" (FR-004)
+- [ ] T016 [US1] `resumeInfo` refuses a run with the lead composer or one that waits for a decision, and `start` checks its settings first, in src/gui/composer_session.cpp; test leadComposerRunIsNotOffered (FR-011)
 
 ## Dependencies
 
