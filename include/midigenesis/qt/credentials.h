@@ -143,9 +143,14 @@ std::shared_ptr<SecretServiceBackend> makeKeychainBackend(const QString& service
 // The platform credential store: Windows Credential Manager on Windows, the macOS Keychain store on macOS, the Secret
 // Service store elsewhere.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore();
+// MG-4831: in a test run (MG_NO_LIVE_CALLS=1) it is a store of the same type that holds nothing, saves nothing and never
+// asks the computer's own store.
 // Tests only (MG-4741): what makePlatformCredentialStore returns from now on; an empty function restores the platform's
 // own store. Lets a test open a window that names no store over a stand-in.
 void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make);
+// Tests only (MG-4831): a stand-in for the computer's own store, used exactly where the real one would be; an empty function
+// restores the real one.
+void setComputersCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make);
 
 struct CredentialPolicy {
     QString target = kClaudeCredentialTarget;

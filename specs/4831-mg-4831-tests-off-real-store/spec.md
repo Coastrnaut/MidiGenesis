@@ -123,7 +123,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - `--ledger` leads out of the test's folder by `..`, a link or another spelling: the place it really leads to counts.
 - `--ledger` names a file that doesn't exist yet: inside the test's folder it is a new record, anywhere else it is refused and not made.
 - The folder or the file can't be resolved: refused.
-- A test creates the computer's default store itself, with a test name: MG-4741 keeps it below `MidiGenesis/test/`, and FR-010's check names it.
+- A test creates the computer's default store itself, or opens a window or service without giving it a store, with a test name: it gets a store
+  that holds and saves nothing (FR-015). FR-010's check also names the first of the two.
 - A damaged value is planted in the real store for T019: it carries only the word "damaged" and does not outlive the login session.
 
 ## Requirements *(mandatory)*
@@ -163,6 +164,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **FR-014**: While a test store is in use, a key command MUST open only a key-ring record that really lies inside the test's own folder
   (the folder of the test's record, or the folder named by FR-007's setting), and never the person's own record. Any other record is refused
   with `keyring.test_record_only` before it is read; it is neither shown nor changed.
+- **FR-015**: In a run marked as a test run, the program's default store MUST be one that holds nothing, saves nothing and never asks the
+  computer's store, whatever the name. MG-4741's refusals for the person's names stay the same. Only FR-006's test reaches the real store.
 - **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
 
 ### Key Entities
@@ -182,6 +185,7 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 - **SC-005**: After a killed real-store test, 0 of its entries remain once its clean-up step has run.
 - **SC-007**: With a test store on, 0 of the five key commands that a test runs on a record outside the test's folder, and on a made-up record in the
   person's place, show or change it.
+- **SC-008**: In a test run without a given store, 0 questions reach the computer's store for a test name, counted on a stand-in in its place.
 - **SC-006**: Each new rule has a planted fault that turns a named test red, without reaching a real store.
 
 ## If the test settings are switched on outside a test
@@ -215,8 +219,8 @@ second program that is built only for tests; the tests would then no longer chec
   whose they are.
 - No test kills the real-store test on purpose, or makes the test's folder unwritable. That the clean-up step also runs after a kill is
   CTest's rule for such a step; which entries it removes is read from the code and from a finished run in the gate.
-- The check of FR-010 reads the text of the test sources. It does not see a window that is opened without a store given to it and so makes the
-  default one. MG-4741's guard still keeps such a test below `MidiGenesis/test/`.
+- FR-015 depends on the mark of a test run, which the build files set for every test. A test program started by hand without it uses the real
+  store when it asks for the default one. The check of FR-010 finds such a call in a test source, but not a window opened without a store.
 - The program without a key store (`midigenesis_studio_core`) doesn't read the test settings. `keys list --ledger FILE` shows the labels in that
   file there, as it does without them; it changes nothing.
 - The command line's macOS store has no test against the real Keychain (rule of 2026-12-07).

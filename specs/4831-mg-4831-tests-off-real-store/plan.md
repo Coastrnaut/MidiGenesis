@@ -68,6 +68,10 @@ tests/qt/CMakeLists.txt, tests/ai/multikey/multikey.cmake, tests/windows_only.cm
 **Which store the program opens** (`openKeyRing`): a valid test name prefix always leads to `openTestKeyRing`, which never opens the
 person's store or record. It wants `MG_NO_LIVE_CALLS=1`, then a test record. The person's branch is unchanged.
 
+**The default store**: `makePlatformCredentialStore()` returns, in a test run, a store of the platform's type over nothing. So a window or service
+that was given no store can't reach the real one either (FR-015). A second test hook puts a stand-in where the real store would be, so the test and its
+plant never touch the real one.
+
 **The one way to the real Windows store below a test name**: `MIDIGENESIS_KEYRING_TEST_REAL_STORE=<the test's folder>`, read only inside
 `openTestKeyRing`, thus only after the prefix was accepted. The real-store test sets it for the programs it starts.
 
