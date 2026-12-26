@@ -890,3 +890,11 @@ add_test(NAME backlog.cap_0579.ac01_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${P
     -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
 # Both pass on the script's exit code (a FATAL_ERROR on a hit, on no files read, or on a planted copy not refused).
 set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300)
+# MG-4906: the waiting line of the build token wrapper (cmake/build_token.cmake): order, killed callers, the place kept for
+# a second try, the reserved token, and going on without the line when a ticket or the queue folder is unusable. Private
+# token folders only. About 100 s beside a gate, 45 s of it fixed waits.
+add_test(NAME governance.build_token_queue
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token_queue"
+                 ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_queue_test.cmake")
+set_tests_properties(governance.build_token_queue PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "build token queue: OK [(]10 cases[)]")

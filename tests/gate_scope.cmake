@@ -71,7 +71,7 @@ set(MG_GATE_FULL_GOVERNANCE
     r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
     repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest temp_leak temp_leak_extended
     temp_leak_selftest r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
-    r8_ledger_stale r8_mgid_unit r8_status_accounting)
+    r8_ledger_stale r8_mgid_unit r8_status_accounting build_token_queue)
 
 # --- full: other tests (plain prefixes of the whole name, and single names) ------------------------------------
 # research and experiment tooling (mg_evidence), the operator and studio-client families, and the stats and research
