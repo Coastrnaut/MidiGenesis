@@ -21,7 +21,7 @@ another program reading the folder (a DAW, a test that counts files) sees it.
 
 - Q: When is a left temporary file cleared? → A: At the next save of the same target, before the new temporary file is
   written (reversible lead decision): no folder scan at program start, no clearing of other targets' files.
-- Q: Which files may be removed? → A: Only names `.<that target's name>.<digits>-<digits>.tmp` in the target's folder,
+- Q: Which files may be removed? → A: Only names `.<that target's name>.<this computer's mark>.<digits>-<digits>.tmp` (mark: 2026-12-26) in the target's folder,
   plain files, whose process id is not running and is not this program's own; nothing else (reversible lead decision).
 - Q: What if a process id is in use again by another program? → A: Then it counts as running and the file is left: a file
   is never removed on a guess. Likewise a process the program may not inspect (another user's) counts as running.
@@ -41,12 +41,12 @@ another program reading the folder (a DAW, a test that counts files) sees it.
 A person's export or clip save was stopped (killed, crashed, power cut) inside its write. The next time the same file is
 saved, the hidden leftover from the stopped save is gone and the folder holds only the person's files.
 
-**Independent Test**: plant `.<name>.<id of a finished process>-1.tmp` beside a target, save the target, check the planted
+**Independent Test**: plant `.<name>.<this computer's mark>.<id of a finished process>-1.tmp` beside a target, save the target, check the planted
 file is gone and the target holds the new bytes.
 
 **Acceptance Scenarios**:
 
-1. **Given** a leftover `.clip.mid.<id>-3.tmp` whose process no longer runs, **When** `clip.mid` is saved, **Then** the
+1. **Given** a leftover `.clip.mid.<mark>.<id>-3.tmp` (this computer's mark) whose process no longer runs, **When** `clip.mid` is saved, **Then** the
    leftover is removed and `clip.mid` holds the new bytes.
 2. **Given** a temporary file of a process that still runs (another save in progress), **When** the same target is saved,
    **Then** that file is left untouched.
