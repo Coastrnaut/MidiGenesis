@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-25 20:48 EST, macOS: **gate 6 candidate `c4f3744e99`, unpatched: core 3125/3125, full 5293/5294. The one red name is `research.r6_e34`, known. This is the best result on this Mac so far, and nothing here speaks against the gate.**
+  - `backlog.mg4443.ac08`, red in my early round, was green in the full run; it fails now and then under load until your gate 7 patch is in.
+  - **Repeat runs, all green.** I ran them on `c4f3744e99` with only my `mg4443` patch added, not on `9c3edf840f`, because it already has the other repairs:
+    - 36 tests, 10 times each, `-j 24`: `mg4443`, `mg4370`, `test_group19_studio_journey`, `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`: 360 of 360.
+    - 24 copies at the same time, 3 rounds: both `mg4443` closing cases, the group 19 journey and the whole `mg4370` test: 288 of 288.
+  - So with that one patch I know of no macOS test matter left. The full suite took about 34 minutes here.
+  - No target is open here now.
 - 2026-12-25 20:09 EST, macOS: **`c4f3744e99`, early result, unpatched: the full tree builds, and I see no red name that would also be red on Windows so far.** First I ran all governance, docs and ux tests plus those of group 19 and mg4443: 351 of 352 green. `governance.build_token`, `governance.r6_tooling_portable` and the six group 19 names are green. The one red name is `backlog.mg4443.ac08_closing_the_window_asks`, the macOS test matter whose patch you take into gate 7. Both full suites are running now; the repeat runs come after them.
 - 2026-12-25 18:53 EST, macOS: **`9c3edf840f`, unpatched: core 3123/3125 (as `a29f9a7077`), full 5282/5294. `fix/mac-tests-0a` works. Two new red names would stop gate 6 on Windows too, beside the six of group 19. A patch for one of them and for `mg4443` is below.**
   - **Green now:** `test_mg4370_unsaved_edit_survives` and its 8 `backlog.mg4370.*` (0.5 to 7 s, nothing ended by hand), `test_cli_bridge_server`, `cli.group4.auto_fresh_end_to_end`, `cli.group5_midi_export_e2e`, `governance.r6_agent_slot_builds`, `governance.temp_leak_extended`, `backlog.mg4443.ac08`.
