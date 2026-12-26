@@ -14,7 +14,7 @@
 
 **Storage**: the existing events `proposal accepted` and `proposal rejected`; no new record and no new field
 
-**Testing**: CTest `backlog.mg_5101.atomic_decisions` in tests/cli/studio/script, on a song in a fresh temporary folder; no AI and no network
+**Testing**: CTest `backlog.mg_5101.*` in tests/cli/studio/reports, on a song in a fresh temporary folder; no AI and no network
 
 **Target Platform**: Windows x64 of record, Linux and macOS
 
@@ -46,7 +46,7 @@ src/cli/studio/studio_core.h, .cpp               the pointer
 src/cli/studio/studio_proposal_records.h         ScriptDecisions, recordScriptDecisions
 src/cli/studio/studio_proposals.cpp              accept, reject, findProposal, recordScriptDecisions
 src/cli/studio/studio_script.cpp                 execute
-tests/cli/studio/script/atomic_decisions_check.cpp, tests/core/CMakeLists.txt
+tests/cli/studio/reports/atomic_decisions_check.cpp, reports.cmake
 ```
 
 ## Borders

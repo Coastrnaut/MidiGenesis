@@ -2,6 +2,7 @@
 
 ## `proposals accept` in an atomic script
 - `applied`: true; `revision`: the draft's new version; new field `decision`: "when the script commits". The field is absent everywhere else.
+- The answer's `revision` and `content_hash` are the draft's, so the next line can refer to them.
 - `proposal.state`: "accepted" in the line's result, because later lines of the script see it so.
 
 ## `proposals reject` in an atomic script
