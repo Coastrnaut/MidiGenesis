@@ -329,6 +329,9 @@ with tools (QT).
 | Identical note events after decompile and recompile | 181 | 54 | 55 | 46 | 26 |
 | Held constructs that the compiler validates but does not generate | 79 | 38 | 23 | 5 | 13 |
 
+The harness did not find a JSON plan inside a code fence or after prose and asked for a repair instead; first-turn
+errors were not recorded, so the numbers accepted without repair are lower bounds in this respect.
+
 All 183 plans remained valid and compiled, and all 183 realisations were byte-identical on rerun and identical to the
 hash recorded on the earlier build. For 181 the CLI bytes matched directly; the other 2 contain same-pitch overlaps,
 where the pinned MIDI export (version 2) differs from version 1 by design, and a re-encoder gave version-1 bytes equal to
@@ -624,7 +627,9 @@ replicated" by its protocol's criterion: the same team, model and 30 prompts, no
 pairs of one prompt are not independent, so the intervals may be too narrow. Part of the gain is built into the
 comparison, because the checker is also the rule for acceptance and the tool arm could call it while it wrote, and in
 RR-1 and P3 the messages of 66 of the direct arm's 89 failed cells say that `FOLLOW HARMONY` points to a harmony the plan does not define; in at least 22 of
-them the name was left out, a form that our reference shows in no example. A tool attempt cost about three times a direct attempt. *Post hoc, P3 only:*
+them the name was left out, a form that our reference shows in no example. The checker offered as a tool does not find a JSON plan inside a code fence or after prose, a gap it shares with the
+harness. The result files do not show how often a tool call met this, so a small effect on the tool arm can't be
+excluded; no failed direct attempt in these three studies ended this way. A tool attempt cost about three times a direct attempt. *Post hoc, P3 only:*
 up to three direct attempts, stopped at the first accepted plan, would have reached 0.875 at about 0.20 USD per brief,
 against 0.833 at about 0.36 USD for one tool attempt. So these studies do not show that tools beat more direct
 attempts at equal cost, and they say which plans the validator accepts, not how the music sounds.

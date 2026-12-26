@@ -1962,7 +1962,8 @@ result; not billed spend); the P1a Claude arm added 1.21 USD.
 2. **Brief attributes lost between brief and plan.** In P1a, the plan prompt added a default `Tempo: 120 BPM` line
    when no structured tempo was given, and the model followed it over the tempo stated in the prose, so neither
    accepted local-model song used the briefed tempo. In MG-607, one song had 20 bars for a 60-second brief.
-3. **Output cut off by reasoning.** Most local-model failures in MG-375 were output cut off by reasoning; reasoning
+3. **Output cut off by reasoning.** The run notes give output cut off by reasoning as the cause of most local-model
+   failures in MG-375; answers refused only for their wrapping were not counted apart (Table T10, note). Reasoning
    was 148,284 of 156,372 output tokens (94.8%, pooled over the four runs; `docs/lab/p1/RESULTS.md:14-17`, stated
    as 94% at `:68`) in the P1a local arm and 7,524 of 8,208 in the MG-607 local run.
 4. **Tool use depends on settings.** Role tool calls ranged from 0 (Claude at effort low in MG-375; the local model in
@@ -1999,6 +2000,10 @@ may have been cut and discarded in these runs; that was not counted (Section 9.2
 | | Claude, effort medium, 10 curated tools, plan-only / tool-use | 140 / 140 of 140 merged (one run per variant) | 520 (tool-use) | 9.46 / 21.72 USD |
 | MG-607 (connect plus one AI song) | Claude | 22 role calls, 1 proposal applied; 20 bars for a 60-second brief | 35 | |
 | | Qwen | 10 requests, 2 proposals applied; 30 bars; 7,524 of 8,208 output tokens reasoning | 0 | 0 USD |
+
+The MG-375 harness read each answer as bare JSON. An answer with a code fence or a line of prose around correct JSON
+counted as unreadable and led to a repair turn or a failed window. Whether this happened can't be told from the
+committed files, so the merged counts below 140 may be too low and say nothing firm about the models.
 
 Claude spend booked by the harness over the earlier engineering runs was about 62.24 USD (worst case for dispatches
 without a result; not billed spend); the P1a Claude arm added 1.21 USD.
@@ -2153,8 +2158,8 @@ where the product allows one (Section 3.1). The repair content also differed: th
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
 plan (`src/orchestration/llm_song_plan.cpp:161-165` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1). Every request carried the same fixed instructions of 6,466 characters (rebuilt from the source at d1a4b24a): a short task text, a language reference and eight example plans. They did not list the engines, only their number.
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
-with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37, all Qwen, failed with no compiler diagnostic (by their error strings, on the output budget or the tool
-protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
+with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37, all Qwen, failed with no compiler diagnostic: 18 cut-off answers, 12 stops at the tool-loop limit, 1 uncertain request, and 6 with no plan found after every turn had been cut off (by their error strings,
+which were in the lost raw record, as the earlier review noted them). The other 9 ended on a compiler diagnostic at a repair turn,
 none on the first turn: 4 Qwen on syntax (all after truncated earlier turns, also by the lost error strings), 3 Qwen
 on unknown names (an engine, a parameter and an instrument) and 2 Claude direct in other checks (an engine
 precondition after validation and a patch overlap). The 37 / 9 split is in the committed error taxonomy
@@ -2190,6 +2195,8 @@ extra Qwen plans at seed 99 enter the other measures only.
 | Accepted and replayed on the pinned build (conditioned on earlier acceptance; not a success rate) | 183 | 54 | 55 | 46 | 28 | committed results |
 | Scored for stated attributes (seeds 2026 and 7) | 176 | 54 | 55 | 42 | 25 | committed results |
 | Seed 99, measures 1-4 and 6 only | 7 | 0 | 0 | 4 | 3 | committed results |
+
+The harness did not find a JSON plan that stood in a code fence or after a line of prose; it asked for a repair instead. The instructions asked for plain MGL text, and MGL text in a fence was accepted. First-turn errors were not recorded, so we can't exclude that some repair turns were caused by the harness. The numbers accepted without repair are therefore lower bounds in this respect.
 
 (a) All 37 are Qwen; the committed files do not split them between QD and QT. (b) The 7 Qwen coded failures
 (4 syntax, 3 names) are not split between QD and QT either. All 9 coded failures came at a repair turn. At each repair
@@ -3584,7 +3591,7 @@ with codes and locations and then refuses; a commit on a stale base revision or 
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
 after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; Claude counts re-checked, Qwen counts from the
-lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (about 0.06 and 0.07 USD). The arms ran at different times. The repair call also showed the refused plan, so this does not isolate the diagnostics. Of the 63 plans refused again, 45 named a harmony that the plan does not define, so the result also depends on what our reference explains (Section 6.2, Slot C). *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
+lost raw record). *Post hoc, RP-031 (Claude, medium effort, accepted plans only):* one repair call with the full compiler diagnostics succeeded for 38 of 101 refused plans (arm A and var-A); a fresh plan with no repair was accepted in 59 of 300 cells (arm D). The mean difference per brief was +0.198 (90% bootstrap interval 0.112 to 0.284; higher in 20 briefs, the same in 3, lower in 7), at a similar cost per call (about 0.06 and 0.07 USD). The arms ran at different times. The error of the first refusal is not in the result files; in 900 single-turn replies with the same instructions, none was refused for a code fence or prose around the plan, so the harness's gap described under the X8 tables is unlikely to have mattered here. The repair call also showed the refused plan, so this does not isolate the diagnostics. Of the 63 plans refused again, 45 named a harmony that the plan does not define, so the result also depends on what our reference explains (Section 6.2, Slot C). *Untested hypothesis:* that a located repair fixes more faults in the music than an equal-budget resample is untested in
 this report (the registered RC1 entry E29 was not estimable; Section 6.2, Slot H), and X4 did not measure false
 refusals of valid proposals (Section 5.4; Section 8.2, item 5). RC1 entry E06 measured one narrow case on the later
 build: 0 of 300 allowed one-note edits beside a region lock were refused.
