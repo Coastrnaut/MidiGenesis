@@ -86,5 +86,5 @@ Stories 1 and 2 cover the paid requests and are the smallest delivery. Stories 3
 - [ ] T017 The red log of the tests-only commit 28b475cefe is kept and T013 is ticked from it (FR-009)
 - [x] T018 (t2.log: all five passed) FR-008: the tests that hold the Claude Code routes unchanged are named and green on this tip: `test_claude_cli_provider`,
   `test_claude_cli_preflight`, `test_claude_cli_flags`, `test_claude_cli_studio_route`, `test_claude_cli_studio_entry`
-- [ ] T019 SC-006: the neighbours of quickstart.md green on this tip
+- [x] T019 (t2.log and t3.log: every neighbour passed; test_spend_safety is registered as two gui.r6_* tests, quickstart.md corrected) SC-006: the neighbours of quickstart.md green on this tip
 - [ ] T020 converge.md's FR-005 row names src/gui/panels.cpp:1053-1056
