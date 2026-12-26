@@ -15207,3 +15207,203 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4941 — API call numbers are taken under a lock between programs
 
 **Dependency:** none. **Spec slug:** mg-4941-api-call-number-lock. **Scope:** API call numbers are taken without a lock between programs, so two calls can share one and one close hides the other open call (api_verb_route.cpp:197-205, openCalls). **Acceptance:** AC-1: two planted programs taking numbers at once get different numbers.
+
+#### MG-4942 — After a switch of branch the Brief panel shows the new branch's brief
+
+**Dependency:** none. **Spec slug:** mg-4942-brief-panel-follows-branch. **Scope:** After a switch of branch the Brief panel can keep the old branch's brief, so an edit can replace the new brief with the old one (window that can edit; older than MG-4767). To be confirmed by a test first. **Acceptance:** AC-1: a test shows the fault first | AC-2: after a branch switch the panel shows the new branch's brief and an edit keeps it.
+
+#### MG-4943 — The guarded worktree removal also keeps song folders and rendered audio
+
+**Dependency:** none. **Spec slug:** mg-4943-worktree-removal-keeps-songs. **Scope:** The guarded worktree removal doesn't keep a folder that holds a song folder (workspace) or rendered audio outside the build folders; MG-4730 covers .mid, .midi, .mgl, .mgchart and .mgproj only. **Acceptance:** AC-1: a planted song folder and a planted audio file outside the build folders stop the removal and are named.
+
+#### MG-4944 — The usage state's login key is made from the real folder
+
+**Dependency:** none. **Spec slug:** mg-4944-usage-login-key-real-folder. **Scope:** The usage state's login key is made from the folder's raw text (cli_usage_reader.cpp:225), so two spellings of one folder get two files and a stop under one spelling doesn't hold under the other. **Acceptance:** AC-1: two planted spellings of one folder give one file, and a stop under one holds under the other.
+
+#### MG-4945 — Notes changed outside a repair are counted
+
+**Dependency:** none. **Spec slug:** mg-4945-notes-outside-repair-counted. **Scope:** Notes changed outside a repair are not counted (split from MG-2404). **Acceptance:** AC-1: a planted change outside the repair is counted.
+
+#### MG-4946 — library resolve doesn't call a healthy older song missing
+
+**Dependency:** none. **Spec slug:** mg-4946-library-resolve-older-song. **Scope:** library resolve records a healthy older song as missing and points the library to another copy of it. **Acceptance:** AC-1: a planted healthy older song stays recorded at its place.
+
+#### MG-4947 — migrate() compares the recorded upgrade steps before the first step
+
+**Dependency:** none. **Spec slug:** mg-4947-migrate-checks-steps-first. **Scope:** migrate() doesn't compare the recorded upgrade steps before the first step, so a song with altered steps can be changed. **Acceptance:** AC-1: a song with planted altered steps isn't changed and still opens.
+
+#### MG-4948 — Stop on a batch doesn't hide that a record couldn't be saved
+
+**Dependency:** none. **Spec slug:** mg-4948-batch-stop-names-save-failure. **Scope:** Stop on a batch hides that a record couldn't be saved (split from MG-4667). **Acceptance:** AC-1: after a planted save failure, Stop names the record that wasn't saved.
+
+#### MG-4949 — Tidying on close
+
+**Dependency:** none. **Spec slug:** mg-4949-tidy-on-close. **Scope:** Tidying on close (split from MG-4667; the text is in research's JPEND files). **Acceptance:** AC-1: as research's JPEND text for this split states.
+
+#### MG-4950 — With exactly one allowance left, a paid round still gives an answer
+
+**Dependency:** none. **Spec slug:** mg-4950-last-allowance-answers. **Scope:** With exactly one allowance left, a paid round gives no answer (split from MG-4554). **Acceptance:** AC-1: with one allowance left a planted paid round gives its answer.
+
+#### MG-4951 — "N item(s) will continue" doesn't count uncertain items
+
+**Dependency:** none. **Spec slug:** mg-4951-continue-count-excludes-uncertain. **Scope:** "N item(s) will continue" counts uncertain items, which are never sent again. **Acceptance:** AC-1: with planted uncertain items the count leaves them out.
+
+#### MG-4952 — Research's own repeat of MG-4251
+
+**Dependency:** none. **Spec slug:** mg-4952-mg4251-research-repeat. **Scope:** Research's own repeat of MG-4251 (its T019). Ruling 328, fixed before the repeat: at most 5% needless objections for the whole set and 3% for each check. **Acceptance:** AC-1: the repeat is within 5% needless objections for the whole set and 3% for each check.
+
+#### MG-4953 — A paid sender for the offline revision of MG-4074
+
+**Dependency:** none. **Spec slug:** mg-4953-mg4074-paid-sender. **Scope:** A paid sender for the offline revision of MG-4074; its answer survives a full disk and a closed window. **Acceptance:** AC-1: the answer survives a planted full disk | AC-2: the answer survives a closed window.
+
+#### MG-4954 — Statistics from non-commercial data stay out of a release package
+
+**Dependency:** none. **Spec slug:** mg-4954-noncommercial-stats-excluded. **Scope:** Statistics from non-commercial data could reach a release package (taken over from MG-3710, which isn't needed otherwise). **Acceptance:** AC-1: a release package holds no statistics from non-commercial data, checked by a test.
+
+#### MG-4955 — The tempo part of MG-2625
+
+**Dependency:** none. **Spec slug:** mg-4955-mg2625-tempo-part. **Scope:** The tempo part of MG-2625, split off. **Acceptance:** AC-1: as MG-2625's tempo text states.
+
+#### MG-4956 — A revision request panel that goes during a send keeps the reply
+
+**Dependency:** none. **Spec slug:** mg-4956-revision-panel-keeps-reply. **Scope:** If the revision request panel goes during a send, the reply is lost and the request stays "sent, outcome unknown" (revision_request_panel.cpp ~340); closing the variant panel waits for its generator instead of stopping it (variant_generation_panel.cpp ~282). **Acceptance:** AC-1: a planted panel close during a send keeps the reply and the right outcome | AC-2: closing the variant panel stops its generator.
+
+#### MG-4957 — mgl compile --base and song-from-source keep the song's metadata text
+
+**Dependency:** none. **Spec slug:** mg-4957-compile-keeps-metadata. **Scope:** mgl compile --base and song-from-source silently drop the ordinary text entries of a song's metadata (reproduction R281). **Acceptance:** AC-1: the text entries are kept, or what is dropped is named.
+
+#### MG-4958 — A result goes to the branch that was in front when the person asked
+
+**Dependency:** none. **Spec slug:** mg-4958-result-to-asking-branch. **Scope:** A result of Region instruction, an AI verb or a kept candidate always goes to "main", not to the branch that was in front when the person asked (from MG-4942 research.md R7). To be shown by a test first. **Acceptance:** AC-1: a test shows the fault first | AC-2: the result goes to the asking branch and the window names it.
+
+#### MG-4959 — The MCP song export keeps the parts of the second MIDI port
+
+**Dependency:** none. **Spec slug:** mg-4959-mcp-export-second-port. **Scope:** The MCP tool that exports a song drops the parts of the second MIDI port (src/mcp/tools/song_workspace_tools.cpp:242; no --ports there). **Acceptance:** AC-1: a planted song with a second port exports with those parts, or names them.
+
+#### MG-4960 — No file added between the look and the start reaches Claude Code's paid call on Windows
+
+**Dependency:** none. **Spec slug:** mg-4960-cli-call-no-late-file. **Scope:** A file added between the look and the start can reach Claude Code's paid call on Windows (split from MG-4816; needs another command line for Claude Code). Spec only for now. **Acceptance:** AC-1: a planted file added after the look doesn't reach the call.
+
+#### MG-4961 — A writing command doesn't upgrade an older song the full check finds damaged
+
+**Dependency:** none. **Spec slug:** mg-4961-no-upgrade-of-damaged. **Scope:** A writing command upgrades an older song that the full check finds damaged; it should refuse before the safety copy, change nothing and say how to restore. **Acceptance:** AC-1: a planted damaged older song is refused before the safety copy, unchanged, with restore steps.
+
+#### MG-4962 — Taking over an old settings file never writes its key over a stored one
+
+**Dependency:** none. **Spec slug:** mg-4962-settings-migration-keeps-key. **Scope:** Taking over an old settings file can write its key over a stored one when the store can't be read (migrateProviderSettings, src/qt/providersettings.cpp). **Acceptance:** AC-1: with a planted unreadable store the stored key is never overwritten.
+
+#### MG-4963 — Open paid proposals are shown or asked about before a new run is saved over them
+
+**Dependency:** none. **Spec slug:** mg-4963-open-proposals-before-new-run. **Scope:** Open paid proposals of a song can be saved over by a new run without being shown or asked about (from MG-4350 AC-3; FR-011 to FR-013; the check reads the song's record). **Acceptance:** AC-1: with planted open paid proposals a new run shows them or asks first.
+
+#### MG-4964 — Limits and Cancel act on the session in front
+
+**Dependency:** none. **Spec slug:** mg-4964-limits-act-on-front-session. **Scope:** Limits and Cancel in Run policy, Run controls and Variants act on the session of the first opening, not the one in front (MG-4686 part A). **Acceptance:** AC-1: with two planted sessions, Limits and Cancel act on the one in front.
+
+#### MG-4965 — Deleting all or kept transcripts asks first, No is the default
+
+**Dependency:** none. **Spec slug:** mg-4965-transcript-delete-asks. **Scope:** "Delete all transcripts" and "Delete the kept transcripts" don't ask first (provider_studio.cpp:396, 1159). **Acceptance:** AC-1: each asks first with No as the default, and No deletes nothing.
+
+#### MG-4966 — Percussion is never moved by octaves
+
+**Dependency:** none. **Spec slug:** mg-4966-percussion-no-octave-move. **Scope:** Percussion can be moved by octaves (rhythm_arrangement.cpp:747, 781). **Acceptance:** AC-1: a planted percussion part keeps its notes under an octave move.
+
+#### MG-4967 — A proposal that adds a track says so when another section now stands at its place
+
+**Dependency:** none. **Spec slug:** mg-4967-added-track-section-moved. **Scope:** A proposal that adds a track doesn't say so when another section now stands at its place (research JPEND/VV under MG-2183). **Acceptance:** AC-1: a planted moved section makes the proposal say so before it is applied.
+
+#### MG-4968 — A motif answer isn't accepted silently after its source bars were rewritten
+
+**Dependency:** none. **Spec slug:** mg-4968-motif-answer-stale-source. **Scope:** A motif answer is accepted silently after its source bars were rewritten (research JPEND/VV). **Acceptance:** AC-1: a planted rewrite of the source bars makes the answer named or refused.
+
+#### MG-4969 — A paid Claude API answer from another model is kept as a refused answer
+
+**Dependency:** none. **Spec slug:** mg-4969-other-model-answer-refused. **Scope:** A paid Claude API answer from another model than the one asked is not kept as a refused answer with both model names (ruling 343). **Acceptance:** AC-1: a planted answer from another model is kept as refused with both names.
+
+#### MG-4970 — A killed export's own temp files are cleared
+
+**Dependency:** none. **Spec slug:** mg-4970-killed-export-temp-cleared. **Scope:** A killed export's own temp files are not cleared; only its own name pattern, and only of processes that no longer run, may be cleared. **Acceptance:** AC-1: planted temp files of a dead export are cleared | AC-2: files of a running process or another pattern stay.
+
+#### MG-4971 — Two evidence runs started in the same second don't share a songs folder
+
+**Dependency:** none. **Spec slug:** mg-4971-evidence-runs-own-folder. **Scope:** Two evidence runs started in the same second share a songs folder (run.cpp:429-436). **Acceptance:** AC-1: two planted runs in the same second get different songs folders.
+
+#### MG-4972 — An export with large files left uncompressed doesn't say "compact"
+
+**Dependency:** none. **Spec slug:** mg-4972-export-large-not-compact. **Scope:** An export with files over 256 MiB left uncompressed says "compact". **Acceptance:** AC-1: with a planted file over 256 MiB the export doesn't say "compact" and names the file.
+
+#### MG-4973 — The runner lock has no race
+
+**Dependency:** none. **Spec slug:** mg-4973-runner-lock-no-race. **Scope:** The runner lock has a race (from MG-4685; it guards money). **Acceptance:** AC-1: two planted runners at once never both hold the lock.
+
+#### MG-4974 — Closing the studio with the Panels tab in front keeps the panels shown
+
+**Dependency:** none. **Spec slug:** mg-4974-panels-tab-close-kept. **Scope:** Closing the studio with the Panels tab in front stores the page with all panels hidden (from MG-4505). **Acceptance:** AC-1: after a planted close with the Panels tab in front the panels come back shown.
+
+#### MG-4975 — Every question that can send has No as default and on Esc
+
+**Dependency:** none. **Spec slug:** mg-4975-send-questions-no-default. **Scope:** "Send a repair request?" and every other question that can send don't have No as the default and on Esc (brief_editor.cpp), where MG-4864 doesn't cover it. **Acceptance:** AC-1: each such question has No as default, and Esc answers No and sends nothing.
+
+#### MG-4976 — The one continuation of a cut-off plan is switched on in the product
+
+**Dependency:** none. **Spec slug:** mg-4976-cutoff-continuation-on. **Scope:** The one continuation of a cut-off plan (MG-1128) is not switched on in the product. **Acceptance:** AC-1: a planted cut-off plan gets its one continuation in the product.
+
+#### MG-4977 — "Asked length" of a brief
+
+**Dependency:** none. **Spec slug:** mg-4977-brief-asked-length. **Scope:** "Asked length" of a brief, split from MG-4242. **Acceptance:** AC-1: as MG-4242's asked-length text states.
+
+#### MG-4978 — The triplet audition puts off-beat eighths on the right triplet
+
+**Dependency:** none. **Spec slug:** mg-4978-triplet-audition-offbeats. **Scope:** The triplet audition puts off-beat eighths on the wrong triplet (from MG-4548). **Acceptance:** AC-1: planted off-beat eighths land on the right triplet.
+
+#### MG-4979 — The shelf's key follows the metric's version
+
+**Dependency:** none. **Spec slug:** mg-4979-shelf-key-metric-version. **Scope:** The shelf's key follows the program version, not the metric's version (from MG-4548). **Acceptance:** AC-1: a new program version with the same metric version keeps the shelf's key.
+
+#### MG-4980 — The studio can search motifs
+
+**Dependency:** none. **Spec slug:** mg-4980-studio-motif-search. **Scope:** The studio can't search motifs (from MG-4728). **Acceptance:** AC-1: a person finds a planted motif through the studio.
+
+#### MG-4981 — A kill between storing a corrected candidate and its lineage keeps the parent link
+
+**Dependency:** none. **Spec slug:** mg-4981-candidate-kill-keeps-parent. **Scope:** A kill between storing a corrected candidate and its lineage loses the link to its parent (passed MG-456). **Acceptance:** AC-1: after a planted kill at that point the candidate keeps its parent link.
+
+#### MG-4982 — The credit stamps
+
+**Dependency:** none. **Spec slug:** mg-4982-credit-stamps. **Scope:** The credit stamps, split from MG-4699. **Acceptance:** AC-1: as MG-4699's credit-stamp text states.
+
+#### MG-4983 — An approved server in the person's own network can be used from the Models panel
+
+**Dependency:** none. **Spec slug:** mg-4983-models-panel-local-network. **Scope:** In the Models panel an approved server in the person's own network can't be used (from MG-4523). **Acceptance:** AC-1: an approved planted server in the own network can be used, or it can't be approved.
+
+#### MG-4984 — CI fault: backlog.cap_0230.ac05_compare_two_versions_by_id red once on linux-ci
+
+**Dependency:** none. **Spec slug:** mg-4984-ci-cap0230-ac05-linux. **Scope:** linux-ci on bc41a4d192 had backlog.cap_0230.ac05_compare_two_versions_by_id red once, with main's code unchanged since b52937101a (green). Intermittent, cause unknown. **Acceptance:** AC-1: the cause is named and fixed, or the test is shown steady over repeated linux-ci runs.
+
+#### MG-4985 — The experiment tool keeps a Claude Code answer whose result line came before the time limit
+
+**Dependency:** none. **Spec slug:** mg-4985-cli-loop-keeps-timely-answer. **Scope:** The experiment tool drops a Claude Code answer whose result line came before the time limit (cli_tool_loop.cpp); only new arms. **Acceptance:** AC-1: a planted answer with its result line before the limit is kept | AC-2: existing arms are unchanged.
+
+#### MG-4986 — Record arm and other track actions use the active track of the layered roll
+
+**Dependency:** none. **Spec slug:** mg-4986-layered-roll-active-track. **Scope:** Record arm, Regenerate selection, Private parts, Merge and two more don't use the track that is active in the layered roll (research JPEND/RRR). **Acceptance:** AC-1: each of these actions uses the planted active track of the layered roll.
+
+#### MG-4987 — midigenesis_ws reimport says which empty lanes it drops
+
+**Dependency:** none. **Spec slug:** mg-4987-reimport-names-dropped-lanes. **Scope:** midigenesis_ws reimport doesn't say which empty lanes it drops (from MG-4488). **Acceptance:** AC-1: a planted empty lane that is dropped is named.
+
+#### MG-4988 — Asking Claude
+
+**Dependency:** none. **Spec slug:** mg-4988-asking-claude-split. **Scope:** Asking Claude, split from MG-4510. **Acceptance:** AC-1: as MG-4510's text for this part states.
+
+#### MG-4989 — profile_tool counts hashing in its times
+
+**Dependency:** none. **Spec slug:** mg-4989-profile-tool-hashing. **Scope:** profile_tool doesn't count hashing in its times (from MG-4516). **Acceptance:** AC-1: the times include hashing, checked on a planted run.
+
+#### MG-4990 — mainwindow.h is split
+
+**Dependency:** none. **Spec slug:** mg-4990-mainwindow-header-split. **Scope:** mainwindow.h is split (from MG-4580). **Acceptance:** AC-1: the build and the window tests pass with the split header.
+
+#### MG-4991 — Controller lanes
+
+**Dependency:** none. **Spec slug:** mg-4991-controller-lanes-split. **Scope:** Controller lanes (MG-424), split from MG-4520. **Acceptance:** AC-1: as MG-4520's controller-lane text states.
