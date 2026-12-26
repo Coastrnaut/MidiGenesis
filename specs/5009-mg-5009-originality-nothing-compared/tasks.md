@@ -14,15 +14,16 @@ A box is ticked only from a build or test log.
 
 **Purpose**: E32 must know the new words before the screen can write them.
 
-- [ ] T002 Test `evidence.mg5009.e32_only_hit` in tests/evidence/entries/test_e32_not_compared.cpp, registered in tests/evidence/entries/CMakeLists.txt (FR-008, FR-009) [planted: every word except "clear" is found; a pair without a value scores 0.0]
-- [ ] T003 `screenVerdict` and `pairScore` in tools/evidence/entries/e32_guards.h and e32.cpp, used where a pair is scored
+- [ ] T002 Test `evidence.mg5009.e32_only_hit` in tests/evidence/entries/test_e32_not_compared.cpp, registered in tests/evidence/entries/CMakeLists.txt, and `not_compared_cases` in tests/r6/e32/test_e32_entry.py, which runs `mg_evidence entry analyze --entry E32` on planted records: a copy with `not_compared` on both sides, a copy and a negative pair without any value, an unknown word; it checks n and hits of the screen and of the guard (FR-008, FR-009) [planted: every word except "clear" is found; a pair without a value is left out; an unknown word counts as not found]
+- [ ] T003 `screenWord` and `countNotCompared` in tools/evidence/entries/e32_guards.h and e32.cpp, used where a pair is scored (FR-008)
+- [ ] T019 Write FR-011 at the head of tools/evidence/entries/e32.cpp: a recorded run is checked with the version that recorded it
 
 ## Phase 3: User Story 1 - Nothing could be compared (P1)
 
 **Goal**: no false "clear". **Independent test**: a drums-only song against one good reference.
 
-- [ ] T004 [US1] Test `core.mg5009.nothing_compared` in tests/core_standalone/mg5009_nothing_compared_check.cpp: drums-only song, drums-only reference, a reference without tracks and six short notes, in all three modes, each with word and reason; no reference and an empty bar range stay `not_screened` (FR-002, FR-004, SC-001) [planted: "clear" whenever nothing hit]
-- [ ] T005 [US1] Test `core.mg5009.limits` in the same file: six notes over eight beats against itself hit in Top line; seven quarter notes against itself hit in Top line and are not compared in All tracks together; two pitches; two short tracks that form one long line; rhythm alone in Every voice; `no_common_rule` (FR-001) [planted: 6 notes are always too short; All tracks together uses the limits of Top line; rhythm alone counts]
+- [ ] T004 [US1] Test `core.mg5009.nothing_compared` in tests/core_standalone/mg5009_nothing_compared_check.cpp: drums-only song, drums-only reference, a reference without tracks and six short notes, in all three modes, each with word and reason; no reference and an empty bar range stay `not_screened`; with chosen bars or tracks the sentence says "the chosen part of the song" (FR-002, FR-005, FR-004, SC-001) [planted: "clear" whenever nothing hit]
+- [ ] T005 [US1] Test `core.mg5009.limits` in the same file: six notes over eight beats against itself hit in Top line; seven quarter notes against itself hit in Top line and are not compared in All tracks together; two pitches; two short tracks that form one long line; rhythm alone in Every voice; `no_common_rule`; a line whose latest end is not that of its last note (FR-001) [planted: 6 notes are always too short; All tracks together uses the limits of Top line; rhythm alone counts]
 - [ ] T006 [US1] Say in include/midigenesis/analysis/originality_spans.h and src/analysis/originality_spans.cpp whether the song and each reference have a line that can reach the minimum
 - [ ] T007 [US1] Decide the reason per reference and the outcome in src/analysis/originality_screen.cpp; describe both in include/midigenesis/analysis/originality_screen.h
 - [ ] T008 [US1] Change the expectations that the spec names in tests/core_standalone/r6_screen_check.cpp and tests/core_standalone/screen_modes_check.cpp, each with its reason
@@ -48,7 +49,7 @@ A box is ticked only from a build or test log.
 
 - [ ] T016 [P] Describe the five results in docs/cli/README.md, the page of the window and include/midigenesis/analysis/album_duplicates.h
 - [ ] T017 Run the tests of quickstart.md and every planted fault from a build log
-- [ ] T018 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the lists of tests in a last commit of their own
+- [ ] T018 Renew tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json tests/resources/generated/reference/cli/command-catalog.md and the lists of tests in a last commit of their own
 
 ## Dependencies
 

@@ -113,15 +113,24 @@ int nothingCompared() {
         const Composition gap = song({track("LEAD", TrackRole::Lead, {60, 62}, kQuarter, 0, 3 * 4 * kQuarter)});  // notes in bars 1 and 4
         const Json r = screened(gap, {source("tune", lead)}, mode, bars);
         CHECK(r["outcome"].asString() == "not_screened" && r["scope"]["reason"].asString() == "no notes of the screened tracks start in these bars");
+        CHECK(r["left_out"].asArray()[0]["text"].asString() == "the chosen part of the song has no pitched notes to compare");
     }
     // Each reason as a sentence, with the minimum of the mode.
     const auto text = [](const Json& r) { return r["left_out"].asArray()[0]["text"].asString(); };
     CHECK(text(screened(drums(), {source("tune", lead)}, ScreenMode::Top)) == "the song has no pitched notes to compare");
     CHECK(text(screened(lead, {source("kit", drums())}, ScreenMode::Top)) == "the reference has no pitched notes to compare");
     CHECK(text(screened(eighths, {source("self", eighths)}, ScreenMode::Top)) ==
-          "every line of the song is too short for this mode (7 notes, or 6 notes over 8 beats)");
+          "no line of the song reaches the minimum of this mode (7 notes, or 6 notes over 8 beats)");
     CHECK(text(screened(lead, {source("short", eighths)}, ScreenMode::Combined)) ==
-          "every line of the reference is too short for this mode (8 notes over 8 beats with 3 different pitches)");
+          "no line of the reference reaches the minimum of this mode (8 notes over 8 beats with 3 different pitches)");
+    CHECK(text(screened(eighths, {source("tune", lead)}, ScreenMode::Combined)) ==
+          "no line of the song reaches the minimum of this mode (8 notes with 3 different pitches)");
+    // Only one track was chosen: the sentence doesn't speak of the whole song.
+    analysis::ScreenOptions chosen;
+    chosen.tracks = {"SHORT"};
+    const Composition two = song({track("LEAD", TrackRole::Lead, rising(16)), track("SHORT", TrackRole::Lead, rising(3))});
+    CHECK(text(screened(two, {source("tune", lead)}, ScreenMode::Top, chosen)) ==
+          "no line of the chosen part of the song reaches the minimum of this mode (7 notes, or 6 notes over 8 beats)");
     return 0;
 }
 
@@ -139,6 +148,16 @@ int limits() {
     }
     CHECK(screened(seven, {source("six long", six)}, ScreenMode::Top)["left_out"].asArray()[0]["text"].asString() ==
           "no rule of this mode fits both the song and the reference (7 notes, or 6 notes over 8 beats)");
+    // The line lasts to its latest end, here that of its sixth note (9 beats), and not to the end of the last one (6 beats).
+    Composition longSixth = melody(rising(7));
+    longSixth.tracks[0].notes[5].duration = 4 * kQuarter;
+    longSixth.tracks[0].notes[6].start = 5 * kQuarter + kQuarter / 2;
+    longSixth.tracks[0].notes[6].duration = kQuarter / 2;
+    Composition firstSix = longSixth;
+    firstSix.tracks[0].notes.pop_back();
+    CHECK(says(screened(longSixth, {source("first six", firstSix)}, ScreenMode::Top), "hit"));
+    firstSix.tracks[0].notes[2].pitch += 5;
+    CHECK(says(screened(longSixth, {source("one other pitch", firstSix)}, ScreenMode::Top), "clear"));
     // All tracks together: 8 notes, 8 beats of the reference, 3 pitches.
     const Composition eight = melody(rising(8));
     CHECK(says(screened(eight, {source("self", eight)}, ScreenMode::Combined), "hit"));
@@ -176,7 +195,8 @@ int someCompared() {
         // FR-010: when the report counts eligible references (MG-3007, MG-3379), it is the number that was compared.
         if (r.contains("overlap") && r["overlap"].contains("eligible_sources")) {
             CHECK(r["overlap"]["eligible_sources"].asInt() == static_cast<std::int64_t>(refs.size() - r["left_out"].size()));
-            CHECK(screened(drums(), refs, mode)["overlap"]["max_overlap"].isNull());
+            const Json none = screened(drums(), refs, mode);
+            CHECK(none["max_overlap"].isNull() && none["overlap"]["status"].asString() == "unknown");
         }
     }
     return 0;
@@ -257,7 +277,7 @@ int readers(const fs::path& dir) {
     for (const auto& v : entry["verdicts"].asArray()) {
         if (v["subsystem"].asString().rfind("near_literal_screen.", 0) != 0) continue;
         ++screens;
-        CHECK(v["verdict"].asString() == "unknown" && v["reason"].asString().find("not_compared") != std::string::npos);
+        CHECK(v["verdict"].asString() == "unknown" && v["score"].isNull() && v["reason"].asString().find("not_compared") != std::string::npos);
     }
     CHECK(screens > 0);
     for (const char* side : {"match_side", "no_match_side"})

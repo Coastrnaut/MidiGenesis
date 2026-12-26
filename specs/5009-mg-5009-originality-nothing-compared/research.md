@@ -39,12 +39,13 @@ The beats of a passage in All tracks together are measured in the reference, so 
 | comparison of detectors | any other word is "unknown" with a reason | none, tested |
 | search for varied songs | passes the word on | none, tested through the report |
 | album pair reference | passes the word on | none; the album's own verdict is MG-4006 |
-| E32 | everything but "clear" is a found copy; a pair without values scores 0.0 | only a hit counts; such a pair is left out with a reason |
+| E32 | everything but "clear" is a found copy; a pair without values scores 0.0 | only a hit counts; such a pair stays in and is counted apart |
 
 ## E32 and old records
 
-- **Decision**: "hit" counts as found; "clear" and `not_all_compared` as not found; any other word as no verdict. The planted records of an old
-  simulator hold the word "flagged"; it still counts as found, so those records aren't rewritten.
-- **Rationale**: a pair in which nothing was compared is no miss of the screen either.
+- **Decision** (ruling 401): "hit" counts as found, the four other words as not found; an unknown word stops the analysis. The planted records of an old
+  simulator hold the word "flagged"; it still counts as found, so those records aren't rewritten. Pairs that could not be compared are counted apart.
+- **Rationale**: the registered rules of E32 allow no exclusion by a value, and its recall is taken over all planted copies.
+- **Alternatives considered**: leave such a pair out: rejected, both recalls could then only rise, and a type whose copies are all left out would vanish.
 - **Limit**: a stored run in which some pair has no value at all would give another result when analysed again. Whether one exists wasn't checked.
   Therefore recorded runs aren't counted again (FR-011): they are checked with the version that recorded them, and only new runs use the new count.

@@ -14,5 +14,6 @@ Example, a song against a melody and a drums-only reference, no hit:
 
 `studio screen` gives the word in `result.outcome` with exit 0 for all five. `score.screen` gives the same report in `screen`.
 
-E32: a pair counts as found by the screen when `a_vs_b` or `b_vs_a` is `hit`; it has no verdict when neither is `hit`, `clear` or `not_all_compared`. A pair
-without a measured value is excluded with "nothing in the pair could be compared".
+E32: a pair counts as found by the screen when `a_vs_b` or `b_vs_a` is `hit`; the four other words count as not found, and an unknown word stops the analysis
+(`entry.validation.unknown_outcome`). `secondary.pairs_not_compared` `{guard: {planted, negative}, screen: {planted, negative}}` is written only when a pair could
+not be compared. No pair is left out for a missing value.

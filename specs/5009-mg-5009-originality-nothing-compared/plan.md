@@ -61,7 +61,7 @@ src/analysis/originality_screen.cpp                 reason per reference, list, 
 include/midigenesis/analysis/originality_screen.h   the five outcomes and the reasons
 src/cli/studio/studio_screen.cpp, src/mcp/tools/inspection_tools.cpp   lists of possible outcomes
 src/gui/originality_panel.cpp                       two sentences, list
-tools/evidence/entries/e32.cpp, e32_guards.h        only a hit counts; no score without a value
+tools/evidence/entries/e32.cpp, e32_guards.h        only a hit counts; pairs that could not be compared are counted apart
 docs/cli/README.md
 tests/core_standalone/mg5009_nothing_compared_check.cpp, tests/screen_modes_core.cmake
 tests/core_standalone/r6_screen_check.cpp, screen_modes_check.cpp      the named changes of the spec

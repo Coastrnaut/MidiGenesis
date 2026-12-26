@@ -14,7 +14,7 @@ DetectorVerdict screenVerdict(const Json& report, const char* mode) {
     v.version = report["detector"]["version"].isString() ? report["detector"]["version"].asString() : kScreenDetectorVersion;
     v.rule = std::string("the ") + mode + " screen's own outcome rule: match when its outcome is hit";
     const std::string outcome = report["outcome"].asString();
-    if (report["max_overlap"].isNumber()) v.score = report["max_overlap"].asDouble();
+    if ((outcome == "hit" || outcome == "clear") && report["max_overlap"].isNumber()) v.score = report["max_overlap"].asDouble();  // MG-5009
     if (outcome == "hit") v.verdict = "match";
     else if (outcome == "clear") v.verdict = "no_match";
     else {
