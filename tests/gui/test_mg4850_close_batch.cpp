@@ -145,7 +145,7 @@ struct Stage {
     explicit Stage(FactoryRunHold::FlagFile flagFile = {}, const QString& folder = {}) {
         const QDir at(folder.isEmpty() ? d.path() : folder);
         const fs::path root = pathFromUtf8(at.path().toStdString());
-        put(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+        put(root / "mock.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}");
         put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
         FactoryAskView::setEnvSource([root, flagFile, valve = valve](QWidget*) -> std::optional<FactoryAskView::Env> {
             FactoryAskView::Env env;
@@ -507,7 +507,7 @@ void TestMg4850CloseBatch::nextStartNamesThePausedBatch() {
 
 // A batch of three songs on the Run page, one at a time: the first is under way.
 void startRunPage(Stage& s, const fs::path& root, const fs::path& run) {
-    put(root / "slow.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n","delay_ms":3000}})");
+    put(root / "slow.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\",\"delay_ms\":3000}}");
     put(root / "slow-arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"slow.json"})");
     put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"made-up a","seed":1},)"
                              R"({"number":2,"title":"B","brief":"made-up b","seed":2},{"number":3,"title":"C","brief":"made-up c","seed":3}]})");
@@ -1028,7 +1028,7 @@ void TestMg4850CloseBatch::sessionEndHoldsAllFirst() {
 void TestMg4850CloseBatch::runPageStaysInSight() {
     Stage s;
     const fs::path root = pathFromUtf8(s.d.path().toStdString()), run = root / "page-run";
-    put(root / "slow.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n","delay_ms":8000}})");
+    put(root / "slow.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\",\"delay_ms\":8000}}");
     put(root / "slow-arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"slow.json"})");
     std::string cells;
     for (int i = 1; i <= 12; ++i)
@@ -1081,7 +1081,7 @@ void TestMg4850CloseBatch::runPageStaysInSight() {
 void TestMg4850CloseBatch::runPageWindowAsks() {
     QTemporaryDir d;
     const fs::path root = pathFromUtf8(d.path().toStdString()), run = root / "run";
-    put(root / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    put(root / "mock.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}");
     put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
     put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"A","brief":"made-up a","seed":1},)"
                              R"({"number":2,"title":"B","brief":"made-up b","seed":2},{"number":3,"title":"C","brief":"made-up c","seed":3}]})");

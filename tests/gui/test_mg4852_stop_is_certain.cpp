@@ -114,7 +114,7 @@ QByteArray bytes(const fs::path& p) {
 }
 
 void mockFiles(const fs::path& dir) {
-    put(dir / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    put(dir / "mock.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}");
     put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
 }
 
