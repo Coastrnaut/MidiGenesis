@@ -939,7 +939,7 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
             if (change.takeBack) change.takeBack();
             const bool back = !persist_ || persist_(ledger_).ok();
             const std::string left = change.tell ? change.tell(back) : std::string();
-            return bad(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
+            return Status::fail(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
     ledger_ = std::move(next);
