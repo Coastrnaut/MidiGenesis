@@ -66,6 +66,7 @@ Title: **Resume interrupted run**
 | The run has no calls left at a role that needs one | Stopped at \<role\>: this run has no calls left. Nothing more was sent and the run is kept. |
 | The run's output tokens are used up at such a role | Stopped at \<role\>: this run's limit of output tokens is used up. Nothing more was sent and the run is kept. |
 | The role's own calls are used up while the run went on | Stopped at \<role\>: its calls for this run are used up. Nothing more was sent and the run is kept. |
+| A role's second review was not asked before, and the role has no call left | \<n\> role(s) were done offline (\<roles\>), because a request was not sent: the role's calls for this run are used up. It is not asked again. |
 | The person stopped the request of a role | Stopped at \<role\>: its request was stopped before an answer came. The run is kept. \<reason\>, and the sentence about the charge |
 | Roles would be asked again and the run has no calls left | Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: \<roles\>. Set the tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent by this Resume. |
 | Two lost answers, Retry for both, one call left | Not resumed: this run has no calls left, so turn \<n\> of \<role\> can't be sent again. The run is kept. Nothing was sent by this Resume. |

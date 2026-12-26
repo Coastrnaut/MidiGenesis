@@ -120,3 +120,10 @@
 
 US1 first (the fault itself), then US2, so that the ordinary case asks nothing, then US3. They join together: US1 alone would ask at
 every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to another model could pay again for finished roles.
+
+## Phase 10: Convergence
+
+- [ ] T046 Use the stored answer of a role's second review in a resumed run however few calls or tokens are left, ask for it as it was asked before, and send nothing beyond the role's limit, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp, with the run ids df, dg and dh in tests/core_standalone/role_loop_resume_check.cpp, per FR-018, US5/AC7, SC-006 (contradicts)
+- [ ] T047 Name a second review that can't be asked for as made offline, with its reason, or stop when the run's own limit is used up, in src/orchestration/coordinator.cpp and contracts/resume-question.md per SC-006 (partial)
+- [ ] T048 Store several decisions about lost answers together or not at all, in src/workspace/durable_tool_loop.cpp and src/gui/composer_session.cpp, with run id di in tests/core_standalone/role_loop_resume_check.cpp, per FR-014 (partial)
+- [ ] T049 Take out the wrapper around the model of a resumed run and the second number of turns of a stored loop, so that the plants goes-on-offline and 412-stored-turns-cut-by-the-limit turn a test red, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp per plan: a resumed run stops without an answer (unrequested)
