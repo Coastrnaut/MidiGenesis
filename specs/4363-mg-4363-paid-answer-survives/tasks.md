@@ -9,7 +9,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 ## Phase 1: Setup
 
 - [X] T001 Write the five core.mg4363.* tests first (throw, sweep, out, prose, stdout) in tests/cli/studio/song/paid_answer_check.cpp and register them in tests/core/CMakeLists.txt (written in b1f0d337f2 and 26785c58cc, not built) (reader tick00, 2026-12-24: tests/core/CMakeLists.txt:1689-1700; core.mg4363.answer_after_exception, .answer_after_write_failure, .answer_after_out_failure, .prose_answer_shown, .answer_stdout_fails Passed, gate 2)
-- [ ] T002 The red check: each of the 22 planted faults of this feature, built alone, turns its own core.mg4363 mode red (spec-handover/MG-4363-plants-run-2026-12-24/results.tsv: 22 rows, every one "yes", one log per plant). The red-4363.log first named here was never kept (reworded 2026-12-26 as the closeout read asked; open for the reader's second look)
+- [x] T002 The red check: each of the 22 planted faults of this feature, built alone, turns its own core.mg4363 mode red (spec-handover/MG-4363-plants-run-2026-12-24/results.tsv: 22 rows, every one "yes", one log per plant). The red-4363.log first named here was never kept (reworded 2026-12-26 as the closeout read asked; open for the reader's second look) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look"; from the plant logs: results.tsv, 22 plants, each "yes", each run alone with a core.mg4363 mode red)
   Open (2026-12-25): this run on the old code was never made and red-4363.log does not exist. Shown red instead, on the finished code: the planted faults, C:/GIT/MidiGenesis-tmp/spec-handover/MG-4363-plants-run-2026-12-24/results.tsv.
 
 ## Phase 2: Foundational (the holder; blocks every story)

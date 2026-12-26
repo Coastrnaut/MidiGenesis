@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [ ] Requirements are testable and unambiguous (open again 2026-12-26 for the outside reader's second look: US1 scenario 1 and FR-003 no longer ask for "registry order", which the sorted JSON object never shows; FR-003 says "with the ids of the full listing", as the closeout read of 2026-12-26 asked; was: met: FR-001..FR-006 each name an output or a refusal)
+- [x] Requirements are testable and unambiguous (open again 2026-12-26 for the outside reader's second look: US1 scenario 1 and FR-003 no longer ask for "registry order", which the sorted JSON object never shows; FR-003 says "with the ids of the full listing", as the closeout read of 2026-12-26 asked; was: met: FR-001..FR-006 each name an output or a refusal) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look": spec.md:42, 64)
 - [x] Success criteria are measurable (met: SC-001..SC-004 counts and exact equality)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC name outcomes only)
 - [x] All acceptance scenarios are defined (met: US1 four Given/When/Then scenarios)

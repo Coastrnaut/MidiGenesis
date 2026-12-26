@@ -22,7 +22,7 @@ Ownership: `[x]` means the reviewer found the requirement-quality item met; it d
 
 ## Coverage and Edge Cases
 
-- [ ] CHK009 - Are parts with no notes, drum parts, controllers after the last note and a controller with no events defined? [Coverage, Spec §Edge Cases] (open again 2026-12-26 for the outside reader's second look: the Edge Cases line (79) now says '(after the bar of the last note)', which agrees with Clarification Q1 and FR-003, as the closeout read of 2026-12-26 asked; was: met: Edge Cases: no notes, drums, after last note, no controller events (added))
+- [x] CHK009 - Are parts with no notes, drum parts, controllers after the last note and a controller with no events defined? [Coverage, Spec §Edge Cases] (open again 2026-12-26 for the outside reader's second look: the Edge Cases line (79) now says '(after the bar of the last note)', which agrees with Clarification Q1 and FR-003, as the closeout read of 2026-12-26 asked; was: met: Edge Cases: no notes, drums, after last note, no controller events (added)) (ticked 2026-12-26: met, outside reader's second look at 00ae157e28, closeout-gate8-reader.md section "Second look": spec.md:79 agrees with 15 and 89)
 - [x] CHK010 - Is the case of one role (no cross-role spread to speak of) and one part per role given a result? [Edge Case, Spec §US3] (met: US3 scenario 2 fixed: one role gives spread 0)
 - [x] CHK011 - Is a velocity run broken by a bar without notes stated? [Edge Case, Spec §FR-003] (met: FR-003: bars without notes break a velocity run)
 
