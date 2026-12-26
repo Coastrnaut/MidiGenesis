@@ -747,6 +747,7 @@ MG_TEST_MAIN(role_loop_resume_check) {
             if (withTool) {
                 tools.emplace_back();
                 tools.back().definition.name = "song_summary";
+                tools.back().handler = [](const Json&) { return ai::ToolOutcome{}; };
                 tools.back().definition.inputSchema = Json::parse(R"({"type":"object","properties":{},"additionalProperties":false})").value();
             }
             ai::ToolLoopOptions opts;

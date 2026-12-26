@@ -144,6 +144,7 @@ bool SessionControlsBar::leftSong() {
 void SessionControlsBar::refresh() {
     if (leftSong()) return;
     if (runGoing()) return showRun();
+    if (run_ && run_->endNotToldYet()) return;  // its text still speaks of the run; updated() comes next
     QString ended;  // the run that this bar showed is over
     if (run_ && !stoppedRun_.isEmpty() && stoppedRun_ == run_->runId())
         ended = tr("Run cancelled.") + QLatin1Char(' ') + run_->statusText() + storeNote_ + QLatin1Char(' ');

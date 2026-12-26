@@ -135,9 +135,9 @@ struct Song {
         });
         askForTools(s);
         ws::WorkspaceService* song = s.w->document()->workspaceService();
-        const auto session = orch::answerSession(song->store(), "main", {"composer"});  // as the studio makes it for paid answers
-        QVERIFY(session.ok());
-        task = orch::sessionRoleTask(session.value())(song->store(), "composer");
+        const auto session = orch::answerSession(song->store(), "main", {"music_theorist"});  // as the studio makes it for paid answers
+        QVERIFY2(session.ok(), session.ok() ? "" : session.error().message.c_str());
+        task = orch::sessionRoleTask(session.value())(song->store(), "music_theorist");
         QVERIFY(task.has_value());
         service(s)->setDurableLoopTaskResolver([id = *task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return id; });
         service(s)->setDurableLoopSession(session.value());
@@ -974,7 +974,7 @@ void TestMg4765ResumeModel::noPriceIsNotResumed() {
     if (QTest::currentTestFailed()) return;
     QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
     const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Not resumed: claude-test-model (Claude API) can't be used now. The run is kept. no price is configured"), qPrintable(said));
+    QVERIFY2(said.startsWith("Not resumed: claude-test-model (Claude API) can't be used now. The run is kept. no price for the billable model"), qPrintable(said));
 }
 
 // The person's request limit is reached while a resumed run goes on: it stops there, says so and names Resume.
