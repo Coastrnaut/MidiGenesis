@@ -1548,6 +1548,14 @@ can open it with **Show refused plan**, repair it and choose **Check again**. No
 You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
 and nothing is stored or generated.
 
+**Which plan Approve uses.** A line on the Compose with AI page says it before you press. It is what the Plan editor shows, saved
+or not, as long as it comes from the AI's plan that waits for your review. A plan that you save there stays linked to the AI's
+plan: when you open the song again and choose Compose with AI, the plan that you saved last for it is back in the editor.
+If the editor holds another plan (**New plan**, a plan from the brief, another plan of the list, or one saved by an older version), or
+if you rejected your saved plan, approval stops, says why, and nothing is started or sent. **File > Compose with AI** brings the
+AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
+when your saved one can't be used.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
 `Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
 such as `E and dark`, is refused.

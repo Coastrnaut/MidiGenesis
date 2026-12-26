@@ -9,6 +9,12 @@ target_link_libraries(plan_editing_check PRIVATE mg_core)
 mg_apply_flags(plan_editing_check)
 add_test(NAME core.plan_editing COMMAND mg_core_tests plan_editing_check)
 set_tests_properties(core.plan_editing PROPERTIES PASS_REGULAR_EXPRESSION "plan_editing_check: OK" TIMEOUT 300)
+# MG-3985: a plan saved from an AI plan stores that plan's id (Qt-free).
+mg_test_program(mg_core_tests plan_ai_source_check core_standalone/plan_ai_source_check.cpp)
+target_link_libraries(plan_ai_source_check PRIVATE mg_core)
+mg_apply_flags(plan_ai_source_check)
+add_test(NAME orch.plan_ai_source COMMAND mg_core_tests plan_ai_source_check)
+set_tests_properties(orch.plan_ai_source PROPERTIES PASS_REGULAR_EXPRESSION "plan_ai_source_check: OK" TIMEOUT 300)
 
 # MG-453: region instructions - scope oracle (ticks across a metre change, in-scope/sounding/omitted notes, locks,
 # chords), payload holds exactly the scoped notes, field diagnostics, result patch matrix (boundary ticks, chosen notes,

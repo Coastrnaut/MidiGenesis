@@ -1235,10 +1235,13 @@ void StudioShell::consolidateDocks() {
         addTab(planCard, "plan_card", tr("Plan card"));
         // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
         // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
-        auto* planHost = host(tr("the plan editor"), [brief](ComposerServices& s, QWidget* p) -> QWidget* {
+        auto* planHost = host(tr("the plan editor"), [brief, flow](ComposerServices& s, QWidget* p) -> QWidget* {
             auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
             const composer::SongBrief b = brief->brief();
             if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
+            // MG-3985: an editor that is made while an AI plan is in review shows that plan, and the page's line follows it.
+            connect(editor, &PlanEditorPanel::contentChanged, flow, &AiSongFlow::reviewChanged);
+            if (flow->step() == composer::AiFlowStep::Review && flow->proposal()) editor->openAiPlan(flow->attempt(), flow->proposal()->draft);
             return editor;
         });
         addTab(planHost, "plan_editor", tr("Plan editor"));
@@ -1255,7 +1258,15 @@ void StudioShell::consolidateDocks() {
             if (b.ok()) openInPlanEditor(composer::planDraftFromBrief(b.value()), tr("the brief"));
         });
         connect(planCard, &PlanCardPanel::editPlanRequested, this,
-                [openInPlanEditor](const orch::PlanDraft& d) { openInPlanEditor(d, tr("the plan card")); });
+                [openInPlanEditor, planCard, planHost, composer, flow](const orch::PlanDraft& d) {
+                    // MG-3985: the card of the AI plan in review opens that plan itself, never one rebuilt from the card.
+                    if (!planCard->showsProposedPlan() || flow->step() != composer::AiFlowStep::Review || !flow->proposal())
+                        return openInPlanEditor(d, tr("the plan card"));
+                    if (auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel())) {
+                        editor->openAiDraft(flow->attempt(), flow->proposal()->draft);
+                        composer->setCurrentWidget(planHost);
+                    }
+                });
         // MG-448 follow-up: "Start planning now" in the New song wizard opens the plan editor on the new song's brief.
         planFromBrief_ = [openInPlanEditor](const QString& text) {
             auto b = composer::parseBrief(text.toStdString());
@@ -1280,20 +1291,21 @@ void StudioShell::consolidateDocks() {
             auto* s = provider->services();
             return s ? &s->sessions : nullptr;
         });
-        flow->setReviewSource([planHost, flow]() -> std::optional<orch::PlanDraft> {
+        flow->setReviewSource([planHost, flow]() -> std::optional<ReviewedPlan> {
             auto* editor = qobject_cast<PlanEditorPanel*>(planHost->panel());
-            if (!editor || !editor->currentPlanId().isEmpty()) return std::nullopt;  // an unrelated stored plan is open
-            if (!flow->proposal()) return std::nullopt;
-            return editor->draft();
+            if (!editor || !flow->proposal()) return std::nullopt;
+            return editor->reviewFor(flow->attempt());  // MG-3985
         });
         auto selectTab = [composer](const char* id) {
             for (int i = 0; i < composer->count(); ++i)
                 if (composer->widget(i)->property("mgTab").toString() == QLatin1String(id)) composer->setCurrentIndex(i);
         };
         connect(flow, &AiSongFlow::planReady, this,
-                [planCard, openInPlanEditor, selectTab](const orch::PlanDraft& d, const QString& mglText, const QString& source) {
+                [planCard, planHost, flow, selectTab](const orch::PlanDraft& d, const QString& mglText, const QString& source) {
                     (void)planCard->showProposedPlan(mglText, source);
-                    openInPlanEditor(d, tr("the AI plan"));
+                    // MG-3985: keeps what the editor holds of this AI plan, or shows the plan saved last for it.
+                    if (auto* editor = qobject_cast<PlanEditorPanel*>(planHost->ensurePanel())) editor->openAiPlan(flow->attempt(), d);
+                    emit flow->reviewChanged();
                     selectTab("plan_card");
                 });
         // MG-3775: on (re)open at generate or approve, the plan card shows the approved plan instead of staying empty.

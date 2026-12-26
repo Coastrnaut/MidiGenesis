@@ -488,6 +488,17 @@ void AiSongFlow::setUsePlanValue(const std::string& field, bool use) {
     if (!use && it != acceptPlanValue_.end()) acceptPlanValue_.erase(it);
 }
 
+QString AiSongFlow::reviewLine() const {
+    if (step_ != composer::AiFlowStep::Review || !proposal_) return {};
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    QString line = reviewed ? reviewed->line : tr("Approve uses the AI's plan as it came.");
+    if (reviewed && !reviewed->refusal.isEmpty()) return line;
+    QStringList fields;
+    for (const auto& d : planValueConflicts()) fields << qs(d.field);
+    if (!fields.isEmpty()) line += tr(" The boxes below decide: %1.").arg(fields.join(QStringLiteral(", ")));
+    return line;
+}
+
 bool AiSongFlow::approvePlan() {
     if (isBusy()) return false;
     ws::WorkspaceService* svc = song();
@@ -520,8 +531,13 @@ bool AiSongFlow::approvePlan() {
             return false;
         }
     }
-    const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
-    orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    // MG-3985: the Plan editor's content when it comes from this AI plan, saved or not; another plan stops the approval.
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    if (reviewed && !reviewed->refusal.isEmpty()) {
+        setStatus(tr("Not approved: %1 Nothing was started or sent.").arg(reviewed->refusal));
+        return false;
+    }
+    orch::PlanDraft draft = reviewed ? reviewed->draft : proposal_->draft;
     draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
     draft.brief.tuning = proposal_->draft.brief.tuning;
     // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
@@ -782,6 +798,14 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
         flow_->chooseLayers(value >= orch::kMinSongLayers ? value : 0);
         refreshLayers();
     });
+    // MG-3985: which plan Approve uses (shown at plan review only).
+    reviewLine_ = new QLabel(this);
+    reviewLine_->setObjectName(QStringLiteral("aiSongReviewLine"));
+    reviewLine_->setAccessibleName(tr("Plan that Approve uses"));
+    reviewLine_->setWordWrap(true);
+    reviewLine_->setTextFormat(Qt::PlainText);
+    lay->addWidget(reviewLine_);
+    connect(flow_, &AiSongFlow::reviewChanged, this, [this] { refreshReviewLine(); });
     // MG-1280: the per-field plan value choices (shown at plan review only).
     choices_ = new QWidget(this);
     choices_->setObjectName(QStringLiteral("aiSongPlanValueChoices"));
@@ -920,6 +944,12 @@ void AiSongFlowPanel::refreshChoices() {
     choices_->setVisible(!conflicts.empty());
 }
 
+void AiSongFlowPanel::refreshReviewLine() {
+    const QString line = flow_->reviewLine();
+    reviewLine_->setText(line);
+    reviewLine_->setVisible(!line.isEmpty());
+}
+
 void AiSongFlowPanel::refreshLayers() {
     const int chosen = flow_->layers();
     const QSignalBlocker quiet(layers_);
@@ -976,6 +1006,7 @@ void AiSongFlowPanel::refresh() {
         case composer::AiFlowStep::Approve: primary_->setText(tr("Show the changes")); break;
     }
     refreshLayers();
+    refreshReviewLine();
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
     // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.

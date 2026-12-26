@@ -30,6 +30,8 @@ public:
     bool previewFromBrief();   // false when the brief cannot be planned (the card says why)
     // MG-592: shows a stored AI plan proposal (MGL text) as a preview card naming its source; writes nothing.
     bool showProposedPlan(const QString& mglText, const QString& source);
+    // MG-3985: the card shows a plan proposal (not a preview, the song's stored plan or an approved plan).
+    bool showsProposedPlan() const { return proposed_ && card_.has_value(); }
     // MG-3775: the approved (adopted) plan of the AI song flow, shown on reopen; `source` names it. Writes nothing.
     bool showApprovedPlan(const QString& mglText, const QString& source);
     void setAdvancedVisible(bool visible);
@@ -57,6 +59,7 @@ private:
     QPushButton* preview_ = nullptr;
     QPushButton* edit_ = nullptr;
     std::optional<composer::PlanCard> card_;
+    bool proposed_ = false;  // MG-3985
 };
 
 }  // namespace mg::gui

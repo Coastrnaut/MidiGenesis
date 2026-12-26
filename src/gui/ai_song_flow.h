@@ -31,6 +31,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "plan_editor_panel.h"
 
 class QLabel;
 class QPushButton;
@@ -58,7 +59,7 @@ public:
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
-    using DraftSource = std::function<std::optional<orch::PlanDraft>()>;
+    using ReviewSource = std::function<std::optional<ReviewedPlan>()>;
 
     AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent = nullptr);
     ~AiSongFlow() override;
@@ -78,8 +79,11 @@ public:
     // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
     void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
-    // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
-    void setReviewSource(DraftSource f) { review_ = std::move(f); }
+    // MG-3985: the plan editor's answer for the AI plan in review: its form, or why approval stops. No answer (there is no
+    // editor) = the stored proposal unchanged; the line says so.
+    void setReviewSource(ReviewSource f) { review_ = std::move(f); }
+    // The line before approval: which plan it uses, or why it isn't possible; empty outside the review step.
+    QString reviewLine() const;
 
     composer::AiFlowStep step() const { return step_; }
     QString statusText() const { return status_; }
@@ -152,6 +156,7 @@ signals:
     void fallbackRequired(const QString& reason);
     void generationStarted();
     void planValueChoicesChanged();  // MG-1280
+    void reviewChanged();            // MG-3985: reviewLine() may read differently now
     void planSectionsChanged();      // MG-3775
     // MG-3775: on (re)open at generate or approve, the adopted plan as MGL for the plan card, with its source.
     void adoptedPlanReady(const QString& mgl, const QString& source);
@@ -191,7 +196,7 @@ private:
     std::function<void(int)> writeLayers_;
     std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
-    DraftSource review_;
+    ReviewSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
     QString status_;
     QString fallbackReason_;
@@ -247,6 +252,7 @@ private:
     void refresh();
     void refreshChoices();
     void refreshLayers();
+    void refreshReviewLine();  // MG-3985
     void refreshRoles();
     void refreshSections();  // MG-3775
     QListWidget* sections_ = nullptr;
@@ -261,6 +267,7 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    QLabel* reviewLine_ = nullptr;  // MG-3985
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;
