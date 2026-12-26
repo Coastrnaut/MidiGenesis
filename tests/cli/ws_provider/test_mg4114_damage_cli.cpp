@@ -28,6 +28,10 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "ws_cli.h"
 
+#ifdef Q_MOC_RUN  // the raw strings of the server tests make moc miss the test class; it needs only the names of the slots
+#undef MG_WS_MCP_EXE
+#endif
+
 using namespace mg;
 
 namespace {
