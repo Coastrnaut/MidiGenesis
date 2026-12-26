@@ -1118,7 +1118,7 @@ namespace {
 // lock, one at a time, so two deliveries never save over each other. `write` false: only the checks.
 Result<bool> withStoreLock(const std::string& file, const std::function<Result<bool>()>& step) {
     platform::NamedProcessLock lock(recordLockName(pathFromUtf8(file)));
-    if (!lock.tryLock(std::chrono::seconds(10)))
+    if (!waitForLock(lock, std::chrono::seconds(10)))
         return failR<bool>("factory.busy", "another delivery is using " + file + "; deliver the song again");
     return step();
 }

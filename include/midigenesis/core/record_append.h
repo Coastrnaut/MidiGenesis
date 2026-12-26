@@ -41,6 +41,9 @@ struct RecordLine {
 // Every non-empty line, in order. A missing log has none. Errors: those of platform::readLimited (at most 64 MiB).
 Result<std::vector<RecordLine>> readRecordLines(const std::filesystem::path& file);
 
+// Waits for the lock, but never longer than `limit`. false: another program holds it, or it could not be made (createFailed()).
+bool waitForLock(platform::NamedProcessLock& lock, std::chrono::milliseconds limit);
+
 // The same name for every spelling of one file (relative, absolute, other letter case).
 std::string recordLockName(const std::filesystem::path& file);
 

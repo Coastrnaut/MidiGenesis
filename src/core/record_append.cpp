@@ -9,9 +9,8 @@
 #include "midigenesis/core/project.h"
 
 namespace mg {
-namespace {
 
-bool waitFor(platform::NamedProcessLock& lock, std::chrono::milliseconds limit) {
+bool waitForLock(platform::NamedProcessLock& lock, std::chrono::milliseconds limit) {
     const auto end = std::chrono::steady_clock::now() + limit;
     while (!lock.acquire(false)) {
         if (lock.createFailed() || std::chrono::steady_clock::now() >= end) return false;
@@ -19,8 +18,6 @@ bool waitFor(platform::NamedProcessLock& lock, std::chrono::milliseconds limit) 
     }
     return true;
 }
-
-}  // namespace
 
 std::string recordLockName(const std::filesystem::path& file) {
     std::error_code ec;
@@ -34,7 +31,7 @@ std::string recordLockName(const std::filesystem::path& file) {
 Result<std::uintmax_t> appendRecordLine(const std::filesystem::path& file, const RecordCheck& check, const RecordAppendOptions& options) {
     using R = Result<std::uintmax_t>;
     platform::NamedProcessLock lock(options.lockName.empty() ? recordLockName(file) : options.lockName);
-    if (!waitFor(lock, options.lockWait))
+    if (!waitForLock(lock, options.lockWait))
         return R::fail("io.lock_timeout", lock.createFailed() ? "the lock of this log could not be made; nothing was written"
                                                               : "another program is using this log; nothing was written");
     auto text = check();
