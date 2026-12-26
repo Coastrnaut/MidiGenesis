@@ -81,6 +81,13 @@ MG_TEST_MAIN_ARGS(diversity_reference_check, int argc, char** argv) {
         CHECK(!u.duplicateRateKnown && !u.nearestKnown && !u.referenceMeanPairKnown);
         CHECK(!u.duplicateRateDeltaKnown && !u.meanNearestDeltaKnown && !u.meanPairDeltaKnown);
         CHECK(u.batchMeanPairKnown && u.betweenMeanKnown);
+        // One fingerprinted batch song: the batch's own figures and every difference are unknown; the reference figures and
+        // the mean between the sets stay known.
+        auto single = analyzeBatchDiversity({batch()[0]}, refs(), options());
+        CHECK(single.ok() && !single.value().duplicateRateKnown && !single.value().nearestKnown);
+        const ReferenceComparison& b = single.value().referenceComparison;
+        CHECK(!b.duplicateRateDeltaKnown && !b.meanNearestDeltaKnown && !b.meanPairDeltaKnown && !b.batchMeanPairKnown);
+        CHECK(b.duplicateRateKnown && b.nearestKnown && b.referenceMeanPairKnown && b.betweenMeanKnown);
         // A reference without a fingerprint (one note) is left out: the result equals the run without it.
         auto withShort = refs();
         Composition tiny;
