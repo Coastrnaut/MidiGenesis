@@ -749,7 +749,7 @@ This internal report does not claim:
 9. Determinism beyond one machine and build, or for the LLM step. Accepted LLM results are recorded but not shown to be
    reproducible.
 10. Independent reproduction, edit safety beyond the paths tested, a privacy guarantee, tamper-evident provenance,
-    originality or legal non-infringement.
+    originality or legal non-infringement. The reference-overlap screen and the album near-duplicate guard also say "clear" when nothing could be compared, for example for a song with drums only or a line under 7 notes. "Clear" therefore means "no hit", not "checked and free of copies".
 11. Novelty of the architecture as a whole, or that any component is "first".
 12. That any RC1 result is confirmatory, or that the later studies confirm or extend an RC1 result.
 13. Any listening result.
