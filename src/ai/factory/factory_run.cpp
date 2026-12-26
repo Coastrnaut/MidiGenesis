@@ -851,6 +851,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             }
             if (s.state == "sending") {
                 s.cls = "uncertain";
+                s.notSentAgain = !r;
                 s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
                                  : std::string("the record of this song is missing or can't be read, so it is not sent again in this plan; check the account for this song, then "
                                                "make a new plan for it if you still need it");  // MG-4833
@@ -2006,10 +2007,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
 
     auto states = cellStates(run);
     if (!states.ok() && halt.empty()) return R(states.error());
-    int open = 0;
+    int open = 0, lost = 0;
     for (const auto& s : states.ok() ? states.value() : std::vector<CellState>{})  // MG-3910: run.json may be gone after a wait
         if (s.state == "pending" || s.state == "uncertain" || s.state == "failed" || s.state == "refused" || s.state == "incomplete")
-            ++open;  // MG-4047: refused; MG-3386: incomplete
+            ++open, lost += s.notSentAgain ? 1 : 0;  // MG-4047: refused; MG-3386: incomplete
     if (!halt.empty()) {
         res.state = halt;
         res.code = haltCode;
@@ -2035,7 +2036,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     } else {
         res.state = "incomplete";
         res.code = "factory.uncertain";
-        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete; rerun them only with `factory rerun`";
+        res.message = std::to_string(open) + " cells are pending, uncertain, refused, failed or incomplete";
+        if (lost < open) res.message += "; rerun them only with `factory rerun`";
+        if (lost > 0)  // MG-4833
+            res.message += (lost < open ? ", except " + std::to_string(lost) : "; " + std::to_string(lost)) +
+                           " without a record: not sent again in this plan; check the account for them, then make a new plan for those you still need";
         res.exitCode = 3;
     }
     if (superseded) {  // FR-002: the new owner keeps the folder's status; this runner only logs its end

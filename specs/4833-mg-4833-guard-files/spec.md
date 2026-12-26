@@ -225,6 +225,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   with `factory release --run DIR --author NAME`; the old file is kept under another name; nothing was sent".
 - W12, batch, next step of a song without its record: "the record of this song is missing or can't be read, so it is not sent again in this plan; check the
   account for this song, then make a new plan for it if you still need it".
+- W13, batch, last line of a run: "<n> cells are pending, uncertain, refused, failed or incomplete<; rerun them only with `factory rerun`, except
+  <k> | ; <k>> without a record: not sent again in this plan; check the account for them, then make a new plan for those you still need".
 - Reasons: "it can't be opened", "it is not a file", "it is too large", "it is damaged", "it is damaged: 1 amount can't be read", "it counts in a way
   that this version doesn't know", "a newer
   version of MidiGenesis wrote it", and for a release "it does not say who released the batch", "it does not say when the batch was

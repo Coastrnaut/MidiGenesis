@@ -6,7 +6,7 @@
 
 **Tests**: required. Each guarded rule has a plant (quickstart.md) that must turn the named test red.
 
-**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W12 only;
+**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W13 only;
 the formats of existing files do not change.
 
 ## Phase 1: Setup
@@ -49,7 +49,7 @@ the formats of existing files do not change.
 
 - [ ] T016 Build and run the tests of specs/4833-mg-4833-guard-files/quickstart.md; keep the log
 - [ ] T017 Run the plants F1 to F6 and G1 to G14 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
-- [ ] T018 The owner says yes to W1 to W6 and W8 to W12 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
+- [ ] T018 The owner says yes to W1 to W6 and W8 to W13 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
 
 ## Dependencies
 

@@ -674,6 +674,9 @@ MG_TEST_MAIN(factory_drills_check) {
             check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
                       d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && !fs::exists(recordOf(d, 1)),
                   "after the decision the open songs go on and this one is not sent again: " + tag);
+            const auto last = d.go(arm, pool(4), one);
+            check(last.ok() && has(last.value().message, "1 without a record: not sent again in this plan") && !has(last.value().message, "rerun"),
+                  "the run's last line names no rerun for it: " + tag);
         }
         {  // the list of the started songs is there but can't be read
             Drill d(root / "guard-events");

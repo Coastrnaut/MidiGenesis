@@ -554,6 +554,7 @@ struct CellState {
     std::string code;
     std::string cls;         // MG-3668
     std::string nextAction;
+    bool notSentAgain = false;  // MG-4833: a send without a readable record: no rerun in this plan, only a new plan
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
     Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
