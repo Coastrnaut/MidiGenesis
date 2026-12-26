@@ -89,7 +89,7 @@ BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& ba
     QString info = batchStartedText(going);
     if (wholeProgram) info += QLatin1Char(' ') + words("If you stop the batch, the studio closes when they have ended.");
     if (endsHere)
-        info += QLatin1Char(' ') + (wholeProgram ? words("After that, this version can't go on with a stopped batch.")
+        info += QLatin1Char(' ') + (wholeProgram ? words("After that, the studio can't go on with a stopped batch.")
                                                  : words("A stopped batch can go on with Resume, but only until the studio closes."));
     box.setInformativeText(info);
     // No letters: a message box takes a bare letter as its button.
@@ -106,7 +106,7 @@ BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& ba
 bool askWaitingBatchClose(QWidget* parent, const BatchLeft& batch, const QString& folder) {
     QMessageBox box(QMessageBox::Question, words("A batch of songs isn't finished"), leftText(batch), QMessageBox::NoButton, parent);
     box.setObjectName(QStringLiteral("factoryBatchWaitsBox"));
-    box.setInformativeText(words("If you close the studio now, this version can't go on with this batch. The songs made so far stay in %1.").arg(folder));
+    box.setInformativeText(words("If you close the studio now, the studio can't go on with this batch later. The songs made so far stay in %1.").arg(folder));
     auto* closeIt = box.addButton(words("Close the studio"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(words("Back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);

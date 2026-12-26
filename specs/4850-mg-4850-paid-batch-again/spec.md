@@ -122,7 +122,7 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 12. **Given** a batch whose Pause was asked while songs are under way, **When** the question comes, **Then** it says that the others wait for
     Resume, not that they go on being sent.
 13. **Given** a batch that is paused or waits for Release, **When** the person closes the studio, **Then** a question says what is left and that
-    this version can't go on with the batch afterwards; Enter and Esc keep the studio open. A hidden one says "waits for Release" or "paused".
+    the studio can't go on with the batch afterwards; Enter and Esc keep the studio open. A hidden one says "waits for Release" or "paused".
 14. **Given** a running batch and a song with unsaved changes, **When** the person closes the studio and stays because of the song, **Then** the
     batch was not asked about and goes on.
 15. **Given** a hidden running batch, **When** the studio is killed and started again, **Then** nothing is sent; the songs under way are
@@ -170,10 +170,10 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-015**: The end of a Windows session MUST pause every running batch, in memory first and then with its file, without a question and
   without holding the session up. A window that ends while Pause was asked MUST NOT turn it into a Stop.
 - **FR-016**: Closing the studio MUST say what is left of a batch that is paused or waits for Release, and ask. The batch question MUST come after
-  the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that this
-  version can't go on with the batch after the studio has closed.
+  the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
+  studio can't go on with the batch after the studio has closed.
 - **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, was paused or waited
-  for Release then: the number of songs not sent yet, the songs without a certain outcome, the folder, and how to go on or that this version
+  for Release then: the number of songs not sent yet, the songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing.
 - **FR-017**: A song that the event log names as started MUST count as uncertain when its folder is missing, and MUST NOT be sent by Resume,
   Release or a new start.
