@@ -2131,7 +2131,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
                                                          "exports, so choose a folder outside it. Nothing was changed"});
         if (!takeAlbumExportLock(exportLock, target.parent_path()))  // MG-4458 FR-003 (owner wording)
-            return refuse(c, {"ws.cli.busy", "another album export to this folder is running; try again when it has finished. Nothing was changed"});
+            return refuse(c, {"ws.cli.busy", "another album export to this folder is running; try again when it has finished. Nothing was changed"},
+                          kExitRefused);  // the exit code of ws.cli.exists (7)
         leftovers = albumLeftovers(target);
         std::vector<fs::path> setAside;
         for (const auto& l : leftovers)
