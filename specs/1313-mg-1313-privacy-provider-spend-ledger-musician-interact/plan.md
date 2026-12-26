@@ -1,12 +1,12 @@
 # Implementation Plan: What a person sets for the AI roles holds in the run
 
-**Branch**: builder's own | **Date**: 2026-12-23 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-1313-role-settings-hold` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/1313-mg-1313-privacy-provider-spend-ledger-musician-interact/spec.md`
 
 ## Summary
 
-A run takes the saved settings of the roles at its start, gives no AI to a role that is set to offline or to another AI, applies the saved limits, and lets a person set the total. It names each role that stays offline and why.
+A run takes the saved settings of the roles at its start, gives no AI to a role that is set to offline or to another AI, and applies the saved limits. It names each role that stays offline and why.
 
 ## Technical Context
 
@@ -14,7 +14,7 @@ A run takes the saved settings of the roles at its start, gives no AI to a role 
 
 **Primary Dependencies**: none new
 
-**Storage**: the resume record of a run gets two optional fields; the song store is unchanged
+**Storage**: the resume record of a run gets one optional field; the session record's list of offline roles (MG-4735) is used as it is; the song store is unchanged
 
 **Testing**: CTest; core check with a recording stand-in, window tests offscreen
 
@@ -26,7 +26,7 @@ A run takes the saved settings of the roles at its start, gives no AI to a role 
 
 **Constraints**: without settings and changes every request byte for byte as today; no text for an AI and no consent text changes
 
-**Scale/Scope**: 7 source files, 3 test files, 2 pages
+**Scale/Scope**: 7 source files, 4 test files, 1 page
 
 ## Constitution Check
 
@@ -40,16 +40,32 @@ After the design: no change, no violation.
 
 ## Design
 
-- **Core rule**: `SessionConfig` gets `roleLimits`, a map from role to `{bool offline; std::string reason; ProviderBudget-like maxRequests, maxOutputTokens}`. `runLimitsFor(stored, connection)` in
-  `role_configuration.cpp` builds it from the stored settings and the connection of the run, and uses `roleProviderBudget`. An empty map is today's behaviour.
-- **Use**: `Coordinator::contextFor` returns no provider for an offline role and takes the lowest of the limits; `attachTools` caps the calls of a loop with the role's number (1 left: a single request without tools, as
-  today when too few calls are left); `fairCallShare` doesn't count offline roles. The analysis batch is offline already.
-- **Told**: before the start the plan line and the message of "Compose with AI steps" list the offline roles with their reasons. `Coordinator` keeps the list of roles that found the run limit used up (not only the first,
-  as the log line does) and both windows add it to the final status.
-- **Settings read once**: `MainWindow` hands the panel a function that returns the stored settings or an error, beside today's list of roles without tools. An error stops a run with the AI.
-- **Run limit**: `StartParams.outputTokens` (8,192), a field in both windows, into `SessionBudget.outputTokensPerSession`.
-- **Resume record**: `output_tokens` and `role_limits`; absent means 8,192 and an empty map.
-- **Role settings**: one line when nothing is saved.
+- **Core rule**: `SessionConfig::roleLimits`, a map from role to `RoleRunLimit {offline, reason, maxRequests, maxOutputTokens}`. `runLimitsFor(stored, connection)` in `role_configuration.cpp` builds it from the stored settings and the
+  profile id of the run's connection, and uses `roleProviderBudget`. An empty map is the behaviour of before. `addHandedOffline` adds the roles handed over in this session.
+- **Use**: `Coordinator::contextFor` returns no provider for an offline role and takes the lowest of the limits; `attachTools` caps the calls of a loop with the role's number (1 left: a single request without tools, as when too few calls are
+  left); `fairCallShare` doesn't count offline roles. The parallel analysis batch is offline already.
+- **Settings read once**: `ComposerSessionService::readRoleSettings`, before the consent question. An error stops a run with the AI.
+- **Same AI?** `ProviderAccess::profile` and `AiSongFlow::Connection::profile` carry the profile id (kind, address and model). An unknown one counts as another AI.
+- **Told**: `roleNotice()` is part of the status when the run starts and resumes, and of the message of "Compose with AI steps". `offlineRoles()` starts with the roles that are offline by setting, so the end of the run and the reopened song
+  name them through MG-4735's list.
+- **Resume**: `role_limits` in the resume record; absent means an empty map. `stricterLimits` joins it with the settings of now. A resumed run plays its stored answers through the same counters before it sends anything, so requests sent before
+  the stop count. MG-4765 refuses a resume whose AI is gone; that doesn't apply when every role is offline by setting.
+- **Role settings**: one line when nothing is saved; 4 requests are offered when an AI is chosen for a role with 0.
+
+## Joining
+
+1. The branch starts from the line that holds MG-4735 and MG-4749 (check/g7-d at 59279c8bda), because all three change `ComposerSessionService::start` and the resume record.
+2. MG-1374 joins after it. Its mark in `ProviderBudget`, set by `roleProviderBudget`, has to become a field of `RoleRunLimit`, set in `runLimitsFor`, kept by `stricterLimits` and the resume record, and set in `contextFor`. Git shows no conflict
+   for this; the test with 4,096 saved, 1,024 as first value and 8,192 as the connection's limit does.
+3. MG-4589 joins last, with the owner's yes. It adds the total of the run to the same record.
+
+## Sentences
+
+New in this feature, for the owner: "Offline by the saved settings: %1."; the four reasons in data-model.md; "Not started: the saved settings of the roles can't be read (%1), so the program can't tell which roles are set to offline. Nothing was
+sent. The run can start without the AI."; "Offline: every role of this run is offline by its saved settings; nothing is sent."; "%1: nothing is saved for this role. It follows the run."; "A new run takes these settings."; the paragraph in the
+guide.
+
+Not built, for the owner (FR-009): "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it."
 
 ## Project Structure
 
@@ -66,10 +82,10 @@ specs/1313-mg-1313-privacy-provider-spend-ledger-musician-interact/
 ```text
 include/midigenesis/orchestration/{coordinator,role_configuration}.h
 src/orchestration/coordinator.cpp, src/orchestration/roles/role_configuration.cpp
-src/gui/{composer_session,ai_song_flow,role_config_panel,mainwindow}.cpp and headers
-tests/orchestration/role_run_limits_check.cpp (new), registered in tests/composer.cmake
-tests/gui/{test_role_tool_option,test_role_config_panel}.cpp and the present test of the AI song steps
-docs/guides/ai-composer.md, docs/guides/quickstart.md
+src/gui/{composer_session,ai_song_flow,ai_connection,role_config_panel,mainwindow}.cpp and headers
+tests/orchestration/role_run_limits_check.cpp (new), registered in tests/ai_song_flow.cmake; tests/support/role_recorder.h (new)
+tests/gui/{test_role_tool_option,test_role_config_panel,test_ai_song_flow_roles}.cpp
+docs/guides/ai-composer.md
 ```
 
 **Structure Decision**: no new product file.

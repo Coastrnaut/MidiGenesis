@@ -1,29 +1,27 @@
-# Feature Specification: What a person sets for the AI roles holds in the run: offline, requests, length of an answer, total of the run
+# Feature Specification: What a person sets for the AI roles holds in the run: offline, requests, length of an answer
 
-**Feature Branch**: builder's own (spec written on `spec/wave-b`)
+**Feature Branch**: `feat/mg-1313-role-settings-hold`
 
-**Created**: 2026-12-23
+**Created**: 2026-12-23, brought up to date on 2026-12-26
 
 **Status**: Draft
 
 **Input**: MG-1313: "set role answer length session output caps: main product exposes role length, tool turns and session total [fail: Settings stored but not applied to requests]"
 
-## The fault in this version (read on 2026-12-23 at 420db9ac30, not run)
+**Scope (lead, 2026-12-24)**: the total of a run, its field and the sentence about its end are MG-4589. The row's wish for tool turns is built (MG-1593). This feature keeps the saved settings of the roles.
 
-1. **A role that is saved as offline still asks the AI.** *View > Roles > Role settings* says after a choice of "offline": "Lead composer will use the native algorithms (offline)"
-   (`src/orchestration/roles/role_configuration.cpp:158`). A run of the roles, in the Session tab or from "Compose with AI steps", reads only the roles whose tools are switched off, and leaves the offline ones out of that list
-   (`src/gui/mainwindow.cpp:595-606`). The run then gives the connected AI to every role that may use one (`src/orchestration/coordinator.cpp:486-503`). So the part of the song that such a role works on is sent.
-2. **Requests per task and output tokens per request are saved and never used.** The function that turns them into limits (`roleProviderBudget`, `role_configuration.cpp:196-201`) has no caller.
-3. **The total of a run can't be set.** It is always 8,192 output tokens (`include/midigenesis/orchestration/coordinator.h:61`). "Compose with AI steps" announces up to 32 calls (`src/gui/ai_song_flow.cpp:496-504`), which leaves 256
-   tokens for each. When the total is used up, the other roles run offline; only the run log says so (`coordinator.cpp:494-511`).
+## The fault in this version (read, not run)
 
-The row's wish for tool turns is built (MG-1593).
+1. **A role that is saved as offline still asks the AI.** Role settings says after a choice of "offline" that the role will use the program's own algorithms. A run of the roles, in the Session tab or from "Compose with AI steps", reads only the
+   roles whose tools are switched off. It then gives the connected AI to every role that may use one, so the part of the song that such a role works on is sent, and may be paid for.
+2. **Requests and output tokens are saved and never used.** Nothing in a run reads them.
 
 ## Words
 
-- **Output tokens**: what the AI writes; the provider counts and charges them. **Run limit**: the most that all answers of one run may use together.
-- **Saved settings of a role**: what the person stored in Role settings for this song. A role without saved settings follows the run, as today.
-- **Connection of the run**: the AI that the run was started with and that the person agreed to.
+- **Output tokens**: what the AI writes; the provider counts and charges them.
+- **Saved settings of a role**: what the person stored in Role settings for this song. A role without saved settings follows the run, as before.
+- **Connection of the run**: the AI, with its address and model, that the run was started with and that the person agreed to.
+- **Offline role**: the program's own algorithms do its work; nothing is sent for it.
 
 ## Clarifications
 
@@ -31,13 +29,18 @@ The row's wish for tool turns is built (MG-1593).
 
 Unattended run: each question was answered with the careful default (lead's standing rule); all are reversible.
 
-- Q: What does a run do with a role whose saved settings name another AI than the connection of the run? → A: The role runs offline, and the run says so before it starts. It is never sent to an AI that the person did not choose
-  for it, and the run never switches the AI.
-- Q: Does a role without saved settings become offline, because the form shows "offline" for it? → A: No. It follows the run, as today; the form gets a line that says so.
-- Q: Do saved settings raise a limit of the run? → A: No. The lowest of all limits holds: the role's, the run's and the connection's.
-- Q: Do the first values change? → A: No. 8,192 stays; a higher one would make a run dearer without a question.
-- Q: Does the Session tab get a second field for the length of an answer? → A: No. That field exists in Role settings; it only has to work.
-- Q: Is it certain that no other way starts a role with a real AI? → A: No. The command line was read at the places that create a session; the tools for assistants were not read one by one (Assumptions).
+- Q: What does a run do with a role whose saved settings name another AI than the connection of the run? → A: The role runs offline, and the run says so before it starts. It is never sent to an AI that the person did not choose for it, and
+  the run never switches the AI.
+- Q: Does a role without saved settings become offline, because the form shows "offline" for it? → A: No. It follows the run; the form gets a line that says so.
+- Q: Do saved settings raise a limit of the run? → A: No. The lowest of the role's, the run's and the connection's limit holds.
+- Q: Is it certain that no other way starts a role with a real AI? → A: No (Assumptions).
+
+### Session 2026-12-26
+
+- Q: Which AI counts as another one? → A: Another kind, address or model. A newer model of the same provider counts, too. That is careful with money; the text for it waits for the owner (FR-009).
+- Q: Does a resumed run start counting a role's requests anew? → A: No. Requests that were sent before the stop count (FR-002).
+- Q: What if the person agrees, after a crash, to ask again for an answer that was lost? → A: That repeat is the person's own decision at that moment and is sent. It takes the place of the lost request and isn't counted a second time.
+- Q: Where are the offline roles kept? → A: In the one list of the session record that MG-4735 made (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,17 +48,21 @@ Unattended run: each question was answered with the careful default (lead's stan
 
 A person saves "offline" for the lead composer, then starts a run with the AI.
 
-**Why this priority**: today music is sent although the window said that it would not be.
+**Why this priority**: music is sent, and may be paid for, although the window said that it would not be.
 
 **Independent Test**: a stand-in for the AI records every request with its role; the setting is made in the Role settings window.
 
 **Acceptance Scenarios**:
 
-1. **Given** the lead composer is saved as offline, **When** a run with the AI starts from the Session tab or from "Compose with AI steps", **Then** no request carries that role, and the plan line names it as offline by the person's setting.
-2. **Given** a role is saved with another AI than the connection of the run, **Then** it runs offline, and the message before the start names the role and the reason.
+1. **Given** the lead composer is saved as offline, **When** a run with the AI starts from the Session tab or from "Compose with AI steps", **Then** no request carries that role, and the status names it as offline by the person's setting before the first request.
+2. **Given** a role is saved with another AI than the connection of the run, **Then** it runs offline, and the status before the first request names the role and the reason.
 3. **Given** the saved settings can't be read, **Then** the run doesn't start with the AI, and the message says why. Nothing is sent.
-4. **Given** no saved settings, **Then** the requests are those of today.
-5. **Given** a role without saved settings, **Then** the form says: "Nothing is saved for this role. It follows the run."
+4. **Given** no saved settings, **Then** the requests are those of before.
+5. **Given** a role without saved settings, **Then** the form says that nothing is saved for this role and that it follows the run.
+6. **Given** a role whose tasks the person handed over to offline in this session, **Then** it sends nothing in a later run of the session either.
+7. **Given** a run with offline roles has ended, **When** the song is opened again, **Then** these roles and their reason are still named.
+
+---
 
 ### User Story 2 - Requests and length of an answer hold (Priority: P1)
 
@@ -65,59 +72,54 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 
 **Acceptance Scenarios**:
 
-1. **Given** 2 requests and 512 output tokens, **When** the run comes to that role, **Then** it sends at most 2 requests, tool turns and second reviews included, and none asks for more than 512.
+1. **Given** 2 requests and 512 output tokens, and tool work that would take 5 turns, **When** the run comes to that role, **Then** it sends at most 2 requests, tool turns and second reviews included, none asks for more than 512, and the
+   program's own algorithms finish the bass.
 2. **Given** 2,000 output tokens and a connection that allows 1,500 per request, **Then** 1,500 holds.
 3. **Given** 0 requests with an AI chosen, **Then** the role sends nothing and is named as in Story 1.
-
-### User Story 3 - The total of a run can be set, and its end is told (Priority: P2)
-
-**Why this priority**: it decides how much of a paid run comes from the AI.
-
-**Independent Test**: a stand-in that uses its full allowance in each answer.
-
-**Acceptance Scenarios**:
-
-1. **Given** the Session tab and the step with the roles in "Compose with AI steps", **Then** both show a field "Output tokens for the whole run" with 8,192, and the message with the number of calls names it.
-2. **Given** 20,000, **When** the run goes on, **Then** the counted sum never exceeds 20,000, and the usage line shows "/20000".
-3. **Given** the limit is reached, **When** the run ends, **Then** the status names the roles that ran offline because of it; if it is not reached, no such sentence appears.
-4. **Given** a stopped run, **When** it is resumed after a restart, **Then** its run limit and the saved settings that held at its start hold again. A record of an older version means 8,192 and no settings of roles.
+4. **Given** a role with 2 saved requests sent 1 before the run was stopped, **When** the run is resumed, **Then** it sends at most 1 more.
 
 ### Edge Cases
 
 - The person saves other settings while a run goes on: the run keeps those of its start; the next run takes the new ones.
-- Run limit 0: nothing is sent, and the panel says before the start that all roles run offline.
-- The provider reports no token counts: each answer counts with its full allowance, as today.
-- All chosen roles are offline by setting: no consent question and no connection is needed; the run is announced as offline.
-- A song without a project store: no settings can be saved, so the run follows today's rules.
+- The person saves stricter settings between a stop and the resume: the stricter of both hold.
+- All chosen roles are offline by setting: no consent question is asked, nothing is sent, and the run is announced as offline. A resumed run in which that is so by now ends offline as well.
+- A record of an older version holds no settings of roles: the settings of now hold for the rest of the run.
+- An older program ignores the settings in a newer record and would resume without them. The guide names this.
+- A record whose role settings can't be read isn't offered for resuming.
+- A song without a folder: no settings can be saved, so the run follows the rules of before.
+- The full disk: MG-4749 decides whether a run starts when its record can't be stored.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A run MUST send no request for a role that is saved as offline, with 0 requests, or with another AI than the connection of the run, or whose tasks the person handed over to offline in this session, and MUST name each such role with its reason before the first request.
-- **FR-002**: The saved number of requests and the saved output tokens per request MUST hold in every request of the role in a run, inside tool loops and second reviews too. The lowest of all limits holds.
-- **FR-003**: Saved settings that can't be read MUST stop a run with the AI before anything is sent.
-- **FR-004**: The Session tab and "Compose with AI steps" MUST offer the run limit (0 to 65,536, at first 8,192) with label, description and keyboard order, and name it before the start.
-- **FR-005**: The final status MUST name the roles that ran offline because the run limit was used up. The log line of today stays.
-- **FR-006**: The record of a stopped run MUST hold the run limit and the role settings of its start; resuming uses them.
-- **FR-007**: Without saved settings and with the first value, every request MUST stay byte for byte as today. No text sent to an AI and no consent text changes.
-- **FR-008**: Role settings MUST say when nothing is saved for the role, and that a new run takes the saved settings without "Apply". The guides MUST say what the settings do in a run, and what happens when the run limit is reached.
+- **FR-001**: A run MUST send no request for a role that is saved as offline, with 0 requests, or with another AI than the connection of the run, or whose tasks the person handed over to offline in this session. It MUST name each such role with its reason before the first request.
+- **FR-002**: The saved number of requests and the saved output tokens per request MUST hold in every request of the role in a run, inside tool work and second reviews too. The lowest of all limits holds. After a stop and a resume, requests that the role had already sent MUST count against its number.
+- **FR-003**: Saved settings that can't be read MUST stop a run with the AI before anything is sent and before the consent question.
+- **FR-004**, **FR-005**: moved to MG-4589 (the total of a run and the sentence about its end).
+- **FR-006**: The record of a stopped run MUST hold the role settings of its start, and resuming uses them. The roles that were offline by setting and their reason MUST be in the session record's list of offline roles from MG-4735; there is no second list.
+- **FR-007**: Without saved settings every request MUST stay byte for byte as before. No text sent to an AI and no consent text changes.
+- **FR-008**: Role settings MUST say when nothing is saved for the role, and that a new run takes the saved settings. The guide MUST say what the settings do in a run. When a person chooses an AI for a role whose number of requests is 0, the form MUST offer 4.
+- **FR-009**: When only the model differs, the text SHOULD name both models and say what to do. The sentence is new and waits for the owner; until then the role is named as "saved with another AI".
+
+### Key Entities
+
+- **Role settings of a run**: for each role: offline or not and why, the number of requests, the output tokens of one answer. Fixed when the run starts and kept with its record.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: 0 requests carry a role that is saved as offline, in both ways to start a run.
-- **SC-002**: With own values, no request and no sum exceeds them in a run of 32 calls.
-- **SC-003**: With nothing saved and nothing changed, the recorded requests are identical to those of today.
-- **SC-004**: Every role that ran offline against the choice of the run is named with its reason: by setting before the run, by the limit after it.
+- **SC-002**: With own values, 0 requests of a role exceed its saved number or length, stops and resumes included.
+- **SC-003**: With nothing saved, the recorded requests are identical to those of before.
+- **SC-004**: 100 % of the roles that ran offline by setting are named with a reason before the first request and after the song is opened again.
 
 ## Assumptions
 
-- Other ways to a role, as far as they were checked on 2026-12-23, by reading and not by a run: `studio auto` refuses every provider but "offline" and "mock". At the places read in `studio song`, the album run, the plan editor and the
-  actions on a selection, a session with its tasks is created and no role is started. A text search of the program's source found saved role settings used only in the studio's windows. The tools for assistants were not read one by one, so a way to
-  a role there is not ruled out. SC-001 speaks of the two ways of this spec only.
+- **Order of joining**: MG-4735, MG-4749, MG-1313, MG-1374, MG-4589. MG-1374 lets a saved length replace a role's own first value, also a larger one, through a mark beside the number. This feature hands only the number to the run. A plain merge of both drops
+  the mark without a conflict: MG-1374 has to carry it through the role settings of a run and test 4,096 saved, 1,024 as first value and 8,192 as the connection's limit: 4,096 must be sent.
+- Other ways to a role, as far as they were checked on 2026-12-23, by reading and not by a run: the automatic command of the command line refuses every provider but the offline and the test one. The other places that create a session start no
+  role. The tools for assistants were not read one by one, so a way to a role there is not ruled out. SC-001 speaks of the two ways of this spec only.
 - "Apply to unfinished tasks" in Role settings stays as it is; it concerns the tasks of a session, not a run.
-- No command line starts such a run; the builder checks this against the parity map.
-- Whether 8,192 is a good first value for "Compose with AI steps" is a question for the owner.
-- Same places: MG-4103 and MG-4399 (what is kept of a stopped run, on main), MG-4324 (settings text), MG-1307 (cancel).
+- MG-4735 counts the requests of a window and MG-4749 stops a run; neither reads the settings of a role.

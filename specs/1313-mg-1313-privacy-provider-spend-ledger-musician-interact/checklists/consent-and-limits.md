@@ -28,5 +28,5 @@
 
 ## Edge Case Coverage
 
-- [ ] CHK009 Are unreadable settings, settings changed during a run, a run limit of 0 and all roles offline covered? [Edge Case, Spec §Edge Cases, §FR-003]
-- [ ] CHK010 Is it stated what an older record of a stopped run means, and what an older program does with a new one? [Edge Case, Spec §User Story 3; data-model.md]
+- [ ] CHK009 Are unreadable settings, settings changed during a run or between a stop and the resume, and all roles offline covered? [Edge Case, Spec §Edge Cases, §FR-003]
+- [ ] CHK010 Is it stated what an older record of a stopped run means, and what an older program does with a new one? [Edge Case, Spec §Edge Cases; data-model.md]

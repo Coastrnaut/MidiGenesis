@@ -7,3 +7,4 @@
 - **R4 Refused: treat roles without a record as offline.** Every song without Role settings would lose its AI roles.
 - **R5 Second reviews.** `remainder()` in `coordinator.cpp` already passes on what is left of calls and tokens, so the role's limits hold there if `contextFor` sets them.
 - **R6 A second fact.** The offline question: with all chosen roles offline there is no request, so no consent question is asked. This is decided before `grantProvider`.
+- **R7 The ledger's test name.** The row asks for a test "backlog.cap_0027.ac01..."; the test is orchestration.role_run_limits. The lead can note it; one name is enough.

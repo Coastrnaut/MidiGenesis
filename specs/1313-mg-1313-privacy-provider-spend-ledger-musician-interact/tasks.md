@@ -34,29 +34,29 @@
   connection with 1,500 against 2,000: 1,500; 0 requests: none (FR-002)
 - [ ] T010 [US2] The limits in `contextFor` and `attachTools` of src/orchestration/coordinator.cpp, through `roleProviderBudget` (FR-002)
 
-## Phase 4: User Story 3 - The total of a run can be set, and its end is told (P2)
+## Phase 4: Resume and what is kept (P1)
 
-**Goal**: the run limit is the person's. **Independent test**: the window tests below.
+**Goal**: the settings hold after a stop, and the offline roles stay named. **Independent test**: test_role_tool_option.
 
-- [ ] T011 [US3] Test in tests/gui/test_role_tool_option.cpp: 20,000 typed: the sum stays below it in 32 calls and the usage line shows it; 0: nothing sent, said before the start [planted: the field not handed to the run]
-  (FR-004)
-- [ ] T012 [US3] Test in tests/gui/test_ai_song_flow_roles.cpp: the field and its number in the message; a small limit: the status names each role that ran offline because of it; a large one: no such sentence [planted: only the
-  first role named] (FR-004, FR-005)
-- [ ] T013 [US3] Test in tests/gui/test_role_tool_option.cpp: a stopped run resumed with a new window keeps limit and role settings, though other settings were saved meanwhile; a record without the fields: 8,192 and none
-  [planted: the fields not written] (FR-006)
-- [ ] T014 [US3] The field in src/gui/composer_session.cpp and src/gui/ai_song_flow.cpp; the list of roles in src/orchestration/coordinator.cpp; the two fields of data-model.md in the resume record (output_tokens 0 to 65,536; requests 0
-  to 20; output_tokens of a role 0 or 256 to 32,768)
+- [ ] T011 [US2] Test in tests/gui/test_role_tool_option.cpp: a run stopped after 1 of 2 saved requests of a role and resumed with a new window sends at most 1 more for it, though looser settings were saved meanwhile; a record without the
+  field takes the settings of now; a record whose field can't be read isn't offered [planted: the field not written; the count starting at 0 on resume] (FR-002, FR-006)
+- [ ] T012 [US1] Test in tests/gui/test_role_tool_option.cpp: after the run and after reopening the song the offline role and its reason are named [planted: `offlineRoles` without the roles offline by setting] (FR-006, SC-004)
+- [ ] T013 [US2] `role_limits` in the resume record, `stricterLimits`, `offlineRoles` in src/gui/composer_session.cpp and src/orchestration/roles/role_configuration.cpp
+- [ ] T014 [US2] Test in tests/gui/test_role_tool_option.cpp: a resume after every role was set to offline ends offline, asks nothing and sends nothing [planted: MG-4765's refusal not asked for the case] (Edge Cases)
 
 ## Phase 5: Pages and proof
 
-- [ ] T015 docs/guides/ai-composer.md (Role settings, "Compose with AI steps", Session tab) and docs/guides/quickstart.md (budget usage): what the settings do in a run, the run limit, what an older program does with the record (FR-008)
-- [ ] T016 Run each planted fault once: exactly its own test turns red
-- [ ] T017 Targeted run: the tests of quickstart.md, test_ai_song_flow, test_composer_session, test_composer_session_ext, core.ai_song_flow, the accessibility checks of the two windows, the documentation checks of docs/guides
+- [ ] T015 docs/guides/ai-composer.md: what the settings do in a run, and what an older program does with the record (FR-008)
+- [ ] T016 Run each planted fault once: exactly its own test turns red; name the log
+- [ ] T017 Targeted run: the tests of quickstart.md, test_ai_song_flow, test_composer_session, test_composer_session_ext, test_composer_resume_run, test_mg4735_one_count, test_mg4765_resume_model, test_mg4783_crash_says_sent,
+  test_run_controls_stop_sends, core.ai_song_flow; name the log
+- [ ] T018 The owner has read the new sentences of plan.md (FR-001, FR-003, FR-008, FR-009)
+- [ ] T019 When MG-1374 joins: its mark is carried as plan.md says, and the test with 4,096, 1,024 and 8,192 is green (Assumptions)
 
 ## Dependencies
 
-T001 first. In each story the tests come before the code. US1 before US2 (same place in the coordinator). US3 needs US1 for the resume record only.
+T001 first. In each story the tests come before the code. US1 before US2 (same place in the coordinator). Phase 4 needs both. Joining order: MG-4735, MG-4749, MG-1313, MG-1374, MG-4589.
 
 ## Implementation strategy
 
-US1 and US2 together are the correction and can be merged alone. US3 is an addition.
+US1, US2 and phase 4 are one correction and join together.
