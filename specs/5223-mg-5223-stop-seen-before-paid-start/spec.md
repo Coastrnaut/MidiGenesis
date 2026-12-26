@@ -32,6 +32,10 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Does that wait slow a batch down? → A: Only when two songs meet there, and only for the rest of the first song's closing. A shared reading takes milliseconds.
   When the reading fails, the run pauses today as well.
 - Q: Is the usage read again after such a wait? → A: Yes, the job starts from its first look. A shared reading that is still valid is used, as today.
+- Q: Does this also hold on a route without a usage reading (the API, the stand-in route)? → A: Yes. There is one look right before the song is booked, and a start
+  waits for a song that is being closed. Without a reading the two looks fall together.
+- Q: How long can a start wait? → A: As long as the closing of the other song takes today: milliseconds with a shared reading, else at most the time limit of the
+  usage reading and its tries. There is no new time limit and no new line, because the run's own rules end that closing.
 - Q: Does the person see something new? → A: No. Codes, texts, exit codes, event kinds and records stay as they are; there is only one song less.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -134,6 +138,7 @@ The stops that forbid a new paid start, with the code that each has today:
 - **FR-003**: After such a wait the job MUST begin again with its first look, and the usage MUST be read again by the rules of today.
 - **FR-004**: A song that was already booked when the stop came MUST NOT be cut. Its reply is stored as today.
 - **FR-005**: Codes, texts, exit codes, event kinds, record fields and the rule which stop outranks which MUST stay as they are.
+- **FR-009**: FR-001, FR-002 and FR-004 MUST hold on every route, also on one that reads no usage.
 - **FR-006**: The wait MUST end by itself on every path: the other song is closed, fails or is refused, or its record cannot be written. No job waits for itself.
 - **FR-007**: A batch without a stop MUST send every song exactly once, with any number of jobs, also with the wait for a reset.
 - **FR-008**: Nothing is sent twice: a song that was kept from starting MUST have no attempt, so the next run can send it.
@@ -149,6 +154,7 @@ The stops that forbid a new paid start, with the code that each has today:
 | FR-003, FR-006, FR-007 | `core.factory_run` (extended): the same barrier with a good reply, two and three jobs: 4 sends, one each | E: the wait never ends when a record cannot be written |
 | FR-004 | `core.factory_run` (extended): song 2 already booked when song 1 is refused: song 2 is stored as replied | the existing MG-4562 case |
 | FR-005 | existing `core.factory_run`, `cli.factory_auto_usage` and `cli.factory_unsaved_two_jobs` cases stay unchanged | a changed code or text |
+| FR-009 | `core.factory_run` (extended): the mock route with two jobs; song 1's record cannot be rewritten; no song starts while it is being closed | D |
 | FR-008 | every new case: no attempt folder for the song that was kept back | as A |
 
 Every new test waits for a signal of the other side, never for a time. A time limit only ends a broken run, and then the test is red.
