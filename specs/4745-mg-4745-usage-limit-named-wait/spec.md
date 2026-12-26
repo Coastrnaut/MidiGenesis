@@ -172,7 +172,7 @@ Someone lets a batch run over night. The weekly limit stops it. Whatever came be
 - **FR-002**: When the factory ends the program at a continuation and the cell's record of the stream names a limit, the outcome MUST be that limit. The factory MUST
   take it from that record, not from the raw output.
 - **FR-003**: Without a result line, a usage limit MUST be named only when, after the last model output, Claude Code's own message names it, or a rejected event came
-  without extra usage. Otherwise MG-4725's "not known" stands, and its message MUST say that the limit was named before the last answer. With an error result line,
+  without extra usage. A line after the last model output that can't be read may be an answer, so then no limit is named either. Otherwise MG-4725's "not known" stands, and its message MUST say that the limit was named before the last answer. With an error result line,
   its words or a sign after the last model output name the limit. An answer with a good result line is an answer, whatever event came before it.
 - **FR-004**: `cli.model_swap` MUST stay for every model other than the expected one. `<synthetic>` MUST NOT count as a model.
 - **FR-005**: Every text that came MUST be kept as today (`reply-N.txt`, `limit_text`), and all files MUST be named, each once.

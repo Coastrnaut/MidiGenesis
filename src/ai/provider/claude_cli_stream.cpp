@@ -194,6 +194,38 @@ CliLimit cliLimitFromEvent(const std::string& type, std::int64_t resetsAt, const
     return limit;
 }
 
+std::string cliLimitName(const CliLimit& l) {
+    if (l.kind == "session" || l.kind == "weekly") return "the " + l.kind + " usage limit";
+    if (l.kind == "credit") return "a spend or credit limit";
+    if (l.kind == "model") return l.model.empty() ? "the usage limit of this model" : "the usage limit of the model family " + l.model;
+    return "the usage limit";
+}
+
+ProviderFailure cliLimitFailure(const CliLimit& l) {
+    const std::string& k = l.kind;
+    const std::string what = k == "session"  ? "the session limit of the login was reached"
+                             : k == "weekly" ? "the weekly limit of the login was reached"
+                             : k == "credit" ? "a spend or credit limit was reached"
+                             : k == "model"  ? "the limit for the model family " + l.model + " was reached"
+                                             : "the subscription usage limit was reached";
+    ProviderFailure f = makeFailure(FailureKind::SpendLimit, k == "unknown" ? "cli.usage_limit" : "cli." + k + "_limit",
+                                    what + (l.resetText.empty() ? std::string() : "; Claude Code wrote: resets " + l.resetText));
+    f.retryable = false;
+    return f;
+}
+
+CliLimit cliLimitFromJson(const Json& j) {
+    CliLimit l;
+    if (!j.isObject()) return l;
+    l.kind = j["kind"].asString();
+    l.source = j["source"].asString();
+    l.words = j["words"].asString();
+    l.model = j["model"].asString();
+    l.resetText = j["reset_text"].asString();
+    if (j["resets_at"].isNumber()) l.resetsAt = j["resets_at"].asInt();
+    return l;
+}
+
 Json cliLimitJson(const CliLimit& l) {
     return Json(JsonObject{{"kind", Json(l.kind)}, {"source", Json(l.source)}, {"words", Json(l.words)}, {"model", Json(l.model)},
                            {"reset_text", Json(l.resetText)}, {"resets_at", l.resetsAt > 0 ? Json(l.resetsAt) : Json()}});
@@ -221,8 +253,8 @@ CliLimit cliLimitOfReply(std::string_view stream) {
     return parseCliStream(stream, offered, false).limit;
 }
 
-// Judges the lines that can be read. malformedLine: the first line that is no JSON object, or 0.
-static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpectations& expect, bool mock, int& malformedLine) {
+// Judges the lines that can be read. goesOn: the output goes on after `stream`. malformedLine: the first line that is no JSON object, or 0.
+static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpectations& expect, bool mock, bool goesOn, int& malformedLine) {
     CliStreamRecord rec;
     rec.mock = mock;
     StructuredResponse& resp = rec.response;
@@ -240,6 +272,10 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
     std::string modelSwapSeen;
     std::string lastAssistantText;
     std::string modelText, ownText;  // MG-4047: the last text of the model, and of Claude Code itself
+    // MG-4745: only what follows the last model output says that the request was refused; an answer after it was served.
+    std::size_t afterModel = 0;                 // the first byte after the last line of the model
+    std::string ownAfterModel, ownBeforeModel;  // Claude Code's own last text after it, and before it
+    bool unreadAfterModel = goesOn;             // something after it can't be read
     std::vector<ToolCall> lastToolCalls;
     std::string lastAssistantStop;
     TokenUsage assistantSum;
@@ -262,6 +298,7 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
         auto parsed = Json::parse(line);
         if (!parsed.ok() || !parsed.value().isObject()) {
             if (malformedLine == 0) malformedLine = lineNo;
+            unreadAfterModel = true;
             if (nl == stream.size()) break;
             continue;
         }
@@ -318,6 +355,13 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
                 }
             }
             if (!text.empty()) (own ? ownText : modelText) = text;
+            if (own && !text.empty()) ownAfterModel = text;
+            if (!own) {
+                afterModel = std::min(pos, stream.size());
+                if (!ownAfterModel.empty()) ownBeforeModel = std::move(ownAfterModel);
+                ownAfterModel.clear();
+                unreadAfterModel = goesOn;
+            }
             if (!own && !text.empty()) rec.modelTextSeen = true;
             lastAssistantText = std::move(text);
             lastToolCalls = std::move(calls);
@@ -422,9 +466,32 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
                 return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served more than one model in one cell");
     }
 
+    // MG-4745: the usage limit that Claude Code's words or a rejected rate-limit event of `part` name.
+    auto limitIn = [&](const std::string& words, std::string_view part, bool resultLine) {
+        CliLimit found = cliLimitFromText(words, pinned);
+        const std::string t = lower(words);
+        if (has(t, "output token maximum") || has(t, "context limit reached")) return found;  // a limit of one request: the event is another matter
+        const auto event = readingFromStream(part);
+        // Without a result line a rejected window with extra usage proves nothing: the request may have gone on and be charged.
+        if (event && event->rejected && (resultLine || !event->usingOverage)) return cliLimitFromEvent(event->rejectedType, event->rejectedResetsAt, found);
+        if (!found.kind.empty() && found.resetsAt == 0)  // an earlier event may still give the reset time of the same limit
+            if (const auto any = readingFromStream(stream); any && any->rejected)
+                if (const CliLimit e = cliLimitFromEvent(any->rejectedType, any->rejectedResetsAt, found); e.kind == found.kind) return e;
+        return found;
+    };
     if (!rec.sawResult) {
+        // A line that can't be read may hold an answer that followed the sign: then nothing is certain.
+        if (!unreadAfterModel) rec.limit = limitIn(ownAfterModel, stream.substr(afterModel), false);
+        if (!rec.limit.kind.empty()) {
+            resp.ok = false;
+            resp.failure = cliLimitFailure(rec.limit);
+            return rec;
+        }
+        if (const CliLimit before = limitIn(ownBeforeModel, stream.substr(0, afterModel), true); !before.kind.empty())
+            rec.limitBefore = "; " + cliLimitName(before) + " was named before the last answer";
         rec.errorKey = cliErrorKey("the cli output ended without a result event");  // MG-5006 FR-011
-        return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");
+        return fail(FailureKind::MalformedResponse, "cli.uncertain",
+                    "the CLI output ended without a result event; the outcome is unknown" + rec.limitBefore);
     }
 
     const std::string resultText = result["result"].asString();
@@ -434,22 +501,13 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
         return fail(FailureKind::LimitExceeded, "cli.max_budget", "the CLI stopped at a dollar budget");
     if (rec.isError || rec.resultSubtype.rfind("error", 0) == 0) {
         // MG-4047: only Claude Code's own words name a limit. A result that repeats the model's text is an answer.
-        const std::string& words = resultText.empty() || resultText == modelText ? ownText : resultText;
-        rec.limit = cliLimitFromText(words, pinned);
-        const std::string t = lower(words);
-        if (!has(t, "output token maximum") && !has(t, "context limit reached"))  // a limit of one request: the event is another matter
-            if (const auto event = readingFromStream(stream); event && event->rejected)
-                rec.limit = cliLimitFromEvent(event->rejectedType, event->rejectedResetsAt, rec.limit);
+        const bool resultWords = !resultText.empty() && resultText != modelText;
+        const std::string& words = resultWords ? resultText : ownText;
+        // MG-4745: a sign that an answer of the model follows is no refusal of this request.
+        rec.limit = limitIn(resultWords ? resultText : ownAfterModel, stream.substr(afterModel), true);
         if (!rec.limit.kind.empty()) {
-            const std::string& k = rec.limit.kind;
-            const std::string what = k == "session"  ? "the session limit of the login was reached"
-                                     : k == "weekly" ? "the weekly limit of the login was reached"
-                                     : k == "credit" ? "a spend or credit limit was reached"
-                                     : k == "model"  ? "the limit for the model family " + rec.limit.model + " was reached"
-                                                     : "the subscription usage limit was reached";
-            fail(FailureKind::SpendLimit, k == "unknown" ? "cli.usage_limit" : "cli." + k + "_limit",
-                 what + (rec.limit.resetText.empty() ? std::string() : "; Claude Code wrote: resets " + rec.limit.resetText));
-            resp.failure.retryable = false;
+            resp.ok = false;
+            resp.failure = cliLimitFailure(rec.limit);
             return rec;
         }
         if (rec.safetyStop) {  // MG-4119: after the limits, before every rule that leads to a rerun
@@ -521,7 +579,7 @@ static CliStreamRecord judgeReadableLines(std::string_view stream, const CliExpe
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
     int malformedLine = 0;
     const bool tooLarge = stream.size() > kCliMaxStreamBytes;
-    CliStreamRecord rec = judgeReadableLines(tooLarge ? stream.substr(0, stream.rfind('\n', kCliMaxStreamBytes - 1) + 1) : stream, expect, mock, malformedLine);
+    CliStreamRecord rec = judgeReadableLines(tooLarge ? stream.substr(0, stream.rfind('\n', kCliMaxStreamBytes - 1) + 1) : stream, expect, mock, tooLarge, malformedLine);
     if (malformedLine == 0 && !tooLarge) return rec;
     const std::string where = tooLarge ? std::string("is larger than 64 MiB") : "line " + std::to_string(malformedLine) + " is not a JSON object";
     StructuredResponse& resp = rec.response;
@@ -663,7 +721,7 @@ bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself
     if (!rec.otherErrorClass.empty()) return false;  // research ruling 262: an error class not known here stays uncertain
     rec.errorKey.clear();
     rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "no_result"};
-    rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
+    rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network) + rec.limitBefore);
     rec.response.failure.retryable = false;
     return true;
 }
