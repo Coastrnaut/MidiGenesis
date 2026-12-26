@@ -400,8 +400,13 @@ namespace {
 std::atomic<std::atomic<bool>*> keyStop{nullptr};  // null: no key is held
 std::atomic<const std::string*> keyFirst{nullptr}, keySecond{nullptr};
 std::atomic<bool> keyAsked{false}, keyEnd{false};
-static_assert(std::atomic<bool>::is_always_lock_free && std::atomic<const std::string*>::is_always_lock_free);
+std::atomic<int> keyBusy{0};        // handlers at work; the key's object waits for them before it goes
+std::atomic<long long> keyLast{0};  // when Ctrl+C came last, in milliseconds
+static_assert(std::atomic<bool>::is_always_lock_free && std::atomic<const std::string*>::is_always_lock_free &&
+              std::atomic<int>::is_always_lock_free && std::atomic<long long>::is_always_lock_free);
 }  // namespace
+
+std::atomic<long long> StopKey::groups_[64];
 
 StopKey::StopKey(std::atomic<bool>& stop, std::string first, std::string second)
     : first_(std::move(first) + "\n"), second_(std::move(second) + "\n") {
@@ -419,23 +424,54 @@ StopKey::~StopKey() {
     if (!mine_) return;
     keyStop = nullptr;  // first: a handler that waits for the end of the work goes on
     listen(false);
+    while (keyBusy.load() > 0) std::this_thread::yield();
 }
 
 bool StopKey::asked() { return keyStop.load() && keyAsked; }
 bool StopKey::endNow() { return keyStop.load() && keyEnd; }
 
-void StopKey::pressed(bool end) {
-    std::atomic<bool>* stop = keyStop.load();
-    if (!stop) return;
-    if (keyEnd) quit();
-    end = keyAsked.exchange(true) || end;
-    stop->store(true);
+bool StopKey::holdGroup(long long pid) {
+    for (auto& g : groups_) {
+        long long none = 0;
+        if (pid > 0 && g.compare_exchange_strong(none, pid)) return true;
+    }
+    return false;
+}
+
+void StopKey::releaseGroup(long long pid) {
+    for (auto& g : groups_) {
+        long long held = pid;
+        if (pid > 0 && g.compare_exchange_strong(held, 0)) return;
+    }
+}
+
+void StopKey::pressed(Press press) {
+    ++keyBusy;
+    if (std::atomic<bool>* stop = keyStop.load()) take(press, *stop);
+    --keyBusy;
+}
+
+void StopKey::take(Press press, std::atomic<bool>& stop) {
+    if (press == Press::Key) {  // a key that is held down comes again and again: one press
+        const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        if (now - keyLast.exchange(now) < 1000 && keyAsked) return;
+    }
+    if (keyEnd) {
+        if (press == Press::Close) return;
+        quit();
+    }
+    const bool end = keyAsked.exchange(true) || press != Press::Key;
+    stop.store(true);
     if (end) {
         keyEnd = true;
         quitLater();
     }
     const std::string* text = end ? keySecond.load() : keyFirst.load();
     say(text->data(), text->size());
+}
+
+void StopKey::timeIsUp() {
+    if (endNow()) quit();
 }
 
 }  // namespace mg::platform

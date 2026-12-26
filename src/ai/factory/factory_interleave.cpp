@@ -269,6 +269,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (std::size_t r = 0; r < runs.size(); ++r)  // MG-3911: every run, before the first send of any
         if (auto s = checkConfigDir(plan.runs[r].run, runs[r].arm); !s.ok())
             return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+    const auto stopAsked = [&] { return opt.base.control && opt.base.control->stop; };  // MG-4848: Ctrl+C
     // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first
     // position, so a refused arm stops the interleave before any cell of any run is sent.
     for (std::size_t r = 0; r < runs.size(); ++r) {
@@ -279,6 +280,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
                 break;
             }
         if (!open) continue;
+        if (stopAsked()) break;
         auto checked = resolve(runs[r].arm, plan.runs[r].run);
         if (!checked.ok()) return R::fail(checked.error().code, "run " + plan.runs[r].name + ": " + checked.error().message);
     }
@@ -293,6 +295,13 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (const auto& p : order) {
         const std::size_t r = static_cast<std::size_t>(p.run);
         if (attempted(r, p.cell).first) continue;  // handled earlier: never sent again (resume, rerun, uncertain)
+        if (stopAsked()) {
+            res.state = halt = "stopped";
+            res.code = "factory.stop_asked";
+            res.message = "Stop was asked before position " + std::to_string(p.position);
+            res.exitCode = 5;
+            break;
+        }
         std::string model = runs[r].arm.model;
         std::transform(model.begin(), model.end(), model.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
         if (std::any_of(limitedModels.begin(), limitedModels.end(), [&](const std::string& m) { return model.find(m) != std::string::npos; })) {

@@ -248,6 +248,10 @@ namespace {
 // Starts the program for one short question about itself (`--version` or `--help`: no prompt, nothing sent to a model) and
 // waits for its end. The answer, or empty with `problem` saying why there is none.
 std::string askProgram(const CliProgram& prog, const char* question, int limitMs, std::string& problem) {
+    if (platform::StopKey::endNow()) {
+        problem = "was not asked, because you ended the run";
+        return {};
+    }
     QProcess p;
     p.setProgram(prog.program);
     p.setArguments(QStringList(prog.prefixArgs) << QString::fromLatin1(question));
@@ -258,8 +262,9 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
     for (const auto& [k, v] : buildCliEnvironment(parent, prog.extraEnv, 0))
         env.insert(QString::fromStdString(k), QString::fromStdString(v));
     p.setProcessEnvironment(env);
-    keepStopKeyAway(p);  // MG-4848: the first Ctrl+C lets the answer come, the second one ends the wait
+    ChildTree tree(p);  // MG-4848: the first Ctrl+C lets the answer come, the second one ends the program with all it started
     p.start();
+    tree.started();
     const auto ended = [&p, limitMs] {
         QElapsedTimer asked;
         asked.start();
@@ -270,7 +275,7 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
     if (!p.waitForStarted(10000)) {
         problem = "did not start";
     } else if (!ended()) {
-        problem = "did not end within " + std::to_string(limitMs / 1000) + " s";
+        problem = platform::StopKey::endNow() ? std::string("was ended with the run") : "did not end within " + std::to_string(limitMs / 1000) + " s";
     } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
         problem = "ended with code " + std::to_string(p.exitCode());
     } else {
@@ -279,6 +284,7 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
         problem = "printed nothing";
         return {};
     }
+    tree.end();
     p.kill();  // the program started here only
     p.waitForFinished(2000);
     return {};
@@ -383,6 +389,7 @@ std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesT
     if (changed || (prog.helpProbed && startsAnotherFile(prog.program))) {
         std::string problem;
         const std::string version = askVersion(prog, problem);
+        if (platform::StopKey::endNow()) return Error{"cli.ended_now", kCliEndedBeforeStart};  // MG-4848: not the program's fault
         if (version.empty())
             return Error{"cli.version_unreadable", "Claude Code was updated or replaced and its --version gave no answer (" + problem +
                                                        "); nothing was sent"};
@@ -392,6 +399,7 @@ std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesT
         }
     }
     if (!prog.helpProbed || changed || !prog.support.helpRead) (void)probeHelp(prog);
+    if (platform::StopKey::endNow()) return Error{"cli.ended_now", kCliEndedBeforeStart};
     if (auto f = ai::cliFlagsRefusal(prog.support, usesTools)) return Error{f->code, f->message};
     return std::nullopt;
 }
@@ -1629,6 +1637,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             std::optional<Error> offlineNow = offlineRefusal(offline_);
             if (!offlineNow && stopped()) offlineNow = stoppedWaiting;
             QProcess p;
+            ChildTree tree(p);  // MG-4848
             bool started = false;
             // MG-4227: waits for the report; Offline (also stored by another window) ends the wait. True: the program ended.
             const auto reportCame = [&] {
@@ -1657,8 +1666,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 for (const auto& a : argv) args << QString::fromStdString(a);
                 p.setProgram(program_->program);
                 p.setArguments(args);
-                keepStopKeyAway(p);  // MG-4848
                 p.start();
+                tree.started();
                 started = p.waitForStarted(10000);
                 if (started) p.closeWriteChannel();
             }
@@ -1671,6 +1680,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             } else if (!started) {
                 r = Error{"cli.usage.reader_failed", "Claude Code could not be started"};
             } else if (!reportCame()) {
+                tree.end();
                 p.kill();  // never left running (FR-011)
                 p.waitForFinished(5000);
                 if (offlineStop) r = Error{holdCode(offlineStop), holdChosen(offlineStop) + " while Claude Code read the usage, so the program was "

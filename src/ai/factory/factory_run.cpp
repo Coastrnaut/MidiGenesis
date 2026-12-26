@@ -1869,9 +1869,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                               "read stream.jsonl in the attempt folder, then rerun the failed cells";
             }
             res.errorKey = errorKey;
+            if (code == "cli.ended_now" && halt != "stopped") {  // MG-4848: the person ended the run, also when no song is left
+                halt = "stopped"; haltCode = "factory.stop_asked"; haltMessage = "you ended the run";
+            }
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty() && next < work.size() && opt.control && opt.control->stop) {
+                if (halt.empty() && opt.control && opt.control->stop) {
                     (void)personHolds();  // MG-4848: Stop ends the run; the next start reads the usage anew
                 } else if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
                 } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back

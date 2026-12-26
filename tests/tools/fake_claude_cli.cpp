@@ -279,7 +279,8 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             << args[0] << " " << (repeats ? std::string(repeats) : std::string("unset")) << " credentials=" << credentials << "\n";
     }
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
-        if (plantedHelp() == "hang") sleepForever();  // MG-4116
+        if (plantedHelp() == "hang_tree") startSilentChild();  // MG-4848
+        if (plantedHelp().rfind("hang", 0) == 0) sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
         return plantedHelp() == "fail" || helpFailedThisTime() ? 3 : 0;
     }
@@ -361,7 +362,10 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
     // MG-3662: the usage report. Prints the planted report named by FAKE_CLAUDE_FIXTURE and exits with
     // FAKE_CLAUDE_USAGE_EXIT (default 0); "usage_hang" never answers.
-    if (mode == "usage_hang") sleepForever();
+    if (mode == "usage_hang") {
+        if (!envOr("FAKE_CLAUDE_CHILD_PID").empty()) startSilentChild();  // MG-4848
+        sleepForever();
+    }
     // In any mode, `-p /usage` with FAKE_CLAUDE_USAGE_FIXTURE set prints that report (a send and its reading in one rig).
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {

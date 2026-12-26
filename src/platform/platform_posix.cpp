@@ -825,22 +825,19 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
 }
 
 // MG-4848: the stop key. The handler does only what a signal handler may do.
-static struct sigaction oldKey[3];
-static const int kKeySignals[3] = {SIGINT, SIGHUP, SIGALRM};
+static const int kKeySignals[] = {SIGINT, SIGHUP, SIGTERM, SIGALRM};
+static struct sigaction oldKey[std::size(kKeySignals)];
 
 static void onKeySignal(int signal) {
     const int kept = errno;
-    if (signal == SIGALRM) {
-        if (StopKey::endNow()) ::_exit(5);
-    } else {
-        StopKey::pressed(signal == SIGHUP);
-    }
+    if (signal == SIGALRM) StopKey::timeIsUp();
+    else StopKey::pressed(signal == SIGINT ? StopKey::Press::Key : StopKey::Press::Close);
     errno = kept;
 }
 
 void StopKey::listen(bool on) {
     if (!on) ::alarm(0);
-    for (int i = 0; i < 3; ++i) {
+    for (std::size_t i = 0; i < std::size(kKeySignals); ++i) {
         if (!on) {
             ::sigaction(kKeySignals[i], &oldKey[i], nullptr);
             continue;
@@ -861,6 +858,13 @@ void StopKey::say(const char* text, std::size_t size) {
 }
 
 void StopKey::quitLater() { ::alarm(8); }
-void StopKey::quit() { ::_exit(5); }
+void StopKey::quit() {
+    for (const auto& g : groups_)
+        if (const auto pid = static_cast<pid_t>(g.load()); pid > 0) {
+            ::kill(-pid, SIGKILL);
+            ::kill(pid, SIGKILL);  // it may not have made its group yet
+        }
+    ::_exit(5);
+}
 
 }  // namespace mg::platform

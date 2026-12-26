@@ -848,7 +848,7 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
 // returns, so it waits until the work has recorded what happened.
 static BOOL WINAPI onConsoleEvent(DWORD event) {
     const bool closing = event == CTRL_CLOSE_EVENT || event == CTRL_LOGOFF_EVENT || event == CTRL_SHUTDOWN_EVENT;
-    StopKey::pressed(event != CTRL_C_EVENT);
+    StopKey::pressed(closing ? StopKey::Press::Close : event == CTRL_BREAK_EVENT ? StopKey::Press::End : StopKey::Press::Key);
     for (int i = 0; closing && i < 80 && StopKey::endNow(); ++i) Sleep(50);
     return TRUE;
 }
@@ -866,12 +866,12 @@ void StopKey::say(const char* text, std::size_t size) {
 void StopKey::quitLater() {
     std::thread([] {
         std::this_thread::sleep_for(std::chrono::seconds(8));
-        if (endNow()) quit();
+        timeIsUp();
     }).detach();
 }
 
 void StopKey::quit() {
-    TerminateProcess(GetCurrentProcess(), 5);  // the job object of a running Claude Code closes with it (MG-3668)
+    TerminateProcess(GetCurrentProcess(), 5);  // the job objects of the started programs close with it (MG-3668)
     std::abort();                              // not reached
 }
 

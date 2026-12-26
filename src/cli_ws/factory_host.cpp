@@ -19,6 +19,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
 
@@ -82,6 +83,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
         } else {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
+            if (platform::StopKey::endNow()) return R::fail("cli.ended_now", kCliEndedBeforeStart);  // MG-4848
             if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
             f.program = *prog;
         }
@@ -147,7 +149,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (fake) {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS",
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS", "FAKE_CLAUDE_CHILD_PID",
                                                       "FAKE_CLAUDE_COUNT"}));
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.

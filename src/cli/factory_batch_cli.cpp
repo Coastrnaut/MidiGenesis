@@ -200,7 +200,8 @@ struct RunStopKey {
     platform::StopKey key{control->stop,
                           "Stopping: no further song starts. Songs under way are finished and stored. Press Ctrl+C again to end at once; "
                           "a song under way may then have been charged and is lost.",
-                          "Ending now. A song under way is recorded as uncertain: it may have been charged, and only factory rerun sends it again."};
+                          "Ending now. If a song is under way and its whole answer has not come, it is recorded as uncertain: it may have been "
+                          "charged, and only factory rerun sends it again."};
 };
 
 void sayHowToStop(std::ostream& err, const std::string& run) {
@@ -210,8 +211,19 @@ void sayHowToStop(std::ostream& err, const std::string& run) {
     err << std::flush;
 }
 
-void sayStopped(std::ostream& err, const std::string& code) {
-    if (code == "factory.stop_asked") err << "Stopped by Ctrl+C. The same command goes on with the songs that were not sent.\n";
+void sayStopped(std::ostream& err, const std::string& code, bool rerun = false) {
+    if (code != "factory.stop_asked") return;
+    if (rerun) err << "Stopped by Ctrl+C. factory status shows what became of the song. The same command sends it again, which may be charged again.\n";
+    else err << "Stopped by Ctrl+C. The same command goes on with the songs that have no attempt yet. A song that is uncertain or refused is "
+                "sent only by factory rerun; factory status names them.\n";
+}
+
+// A route that was not ready when the person ended the run: a stop, not an error.
+int refuseOrStopped(std::ostream& err, const Error& e, bool rerun = false) {
+    if (e.code != "cli.ended_now") return refuse(err, e.code, e.message);
+    err << e.message << "\n";
+    sayStopped(err, "factory.stop_asked", rerun);
+    return 5;
 }
 
 // MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
@@ -276,7 +288,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     if (!io.dryRun) io.base.control = stopKey.emplace().control;
     auto res = fac::runInterleave(plan.value(), loader, resolver, io);
     stopKey.reset();
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    if (!res.ok()) return refuseOrStopped(err, res.error());
     const auto& r = res.value();
     out << "order sha256 " << r.orderSha256 << " (" << r.positions << " positions, seed " << plan.value().orderSeed << ")\n";
     for (const auto& [name, label, sha, cells] : r.plans)
@@ -629,7 +641,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
     stopKey.reset();
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
@@ -678,7 +690,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
         << r.sends << ")\n";
     if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
-    sayStopped(err, r.code);
+    sayStopped(err, r.code, sub == "rerun");
     return r.exitCode;
 }
 
