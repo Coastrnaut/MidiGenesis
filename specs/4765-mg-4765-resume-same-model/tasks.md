@@ -127,3 +127,8 @@ every resume of a flow's run. US4 and US5 join with them: without US4 a Yes to a
 - [x] T047 Name a second review that can't be asked for as made offline, with its reason, or stop when the run's own limit is used up, in src/orchestration/coordinator.cpp and contracts/resume-question.md per SC-006 (partial)
 - [x] T048 Store several decisions about lost answers together or not at all, in src/workspace/durable_tool_loop.cpp and src/gui/composer_session.cpp, with run id di in tests/core_standalone/role_loop_resume_check.cpp, per FR-014 (partial)
 - [ ] T049 Take out the wrapper around the model of a resumed run and the second number of turns of a stored loop, so that the plants goes-on-offline and 412-stored-turns-cut-by-the-limit turn a test red, in src/orchestration/coordinator.cpp and src/orchestration/durable_role_loops.cpp per plan: a resumed run stops without an answer (unrequested)
+
+## Open points for a later id
+
+- F8 of the outside reader has no test: `start()` releases the run's connection objects when it refuses the settings ("Cannot start: ..."). No test can see it from outside, because the
+  session keeps the last connection object until the next start after every run. Nothing is sent or lost there. A later id can drop that object at the end of a run and test both.
