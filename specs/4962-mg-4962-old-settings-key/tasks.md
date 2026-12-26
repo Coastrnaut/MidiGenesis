@@ -35,6 +35,7 @@ A box is ticked only when the thing is built and its test has passed.
 
 - [ ] T010 Plant each fault (patches outside the repository) and see the named test turn red: an unread store counts as empty; a kept key is erased; the panel says nothing (SC-003)
 - [ ] T011 Renew the generated lists in a separate last commit, when a list names something new
+- [ ] T012 Get the owner's choice between A and B in `specs/4962-mg-4962-old-settings-key/contracts/owner-choice.md`; no join before it. With B, change the code, tests, plants, spec and guide first
 
 ## Dependencies
 
