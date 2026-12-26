@@ -3,6 +3,29 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "chart-warnings-mg4575-mg4576",
+      "programs": [
+        "chart_warnings_place.cmake",
+        "range_before_render.cmake"
+      ],
+      "reason": "MG-4575 and MG-4576. A wrong exit code, a missing or changed warning, a changed MIDI hash or count, or too few charts ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
+    },
+    {
+      "id": "worktree-songs-mg4730",
+      "programs": [
+        "unindexed_songs.cmake",
+        "worktree_songs.cmake"
+      ],
+      "reason": "MG-4730. Every failed check is collected, and one or more of them ends the script with message(FATAL_ERROR) and the list (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "build-token-queue-mg4906",
+      "programs": [
+        "build_token_queue_test.cmake"
+      ],
+      "reason": "MG-4906. The first case that fails ends the script with message(FATAL_ERROR) (non-zero exit); the line build token queue: OK with the number of cases is the last line and differs from the lines of the single cases."
+    },
+    {
       "id": "dispositions-note-mg4203",
       "programs": [
         "dispositions_note.cmake"
