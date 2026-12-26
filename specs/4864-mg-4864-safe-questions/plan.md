@@ -56,7 +56,7 @@ specs/4864-mg-4864-safe-questions/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/question-list.md
-├── checklists/requirements.md
+├── checklists/requirements.md, checklists/safety.md
 └── tasks.md
 ```
 

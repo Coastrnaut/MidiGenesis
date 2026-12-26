@@ -40,7 +40,7 @@
 
 **Goal**: list and source agree. **Independent test**: `listMatchesSource`, `test_private_routes`.
 
-- [ ] T017 [US3] Write the list of every question box and its comparison with the source (FR-007, US3.1 to US3.3) in tests/gui/test_safe_questions.cpp
+- [ ] T017 [US3] Write the list of every question box and its comparison with the source, harmless presets included (FR-001, FR-007, US3.1 to US3.3) in tests/gui/test_safe_questions.cpp
 - [ ] T018 [P] [US3] Count the records that requests write and show that the count rises without the mark (FR-009, US3.4) in tests/gui/test_private_routes.cpp
 
 ## Phase 6: Polish
