@@ -29,11 +29,11 @@ A box is ticked only when the thing is built and its test has passed.
 **Goal**: the free check and the model list give the reason. **Independent test**: `test_real_validation_connect`.
 
 - [ ] T008 [US2] Ask the rule in the free check and in the model list, in `tests/tools/real_validation.cpp` (FR-005)
-- [ ] T009 [US2] Test the free check with another key and with the ring's own key in `tests/qt/test_real_validation_connect.cpp`
+- [ ] T009 [US2] Test the free check and the model list with another key and with the ring's own key in `tests/qt/test_real_validation_connect.cpp`
 
 ## Phase 5: Polish
 
-- [ ] T010 Plant a fault for each of the three checks (patches outside the repository) and see the named test turn red (SC-004)
+- [ ] T010 Plant a fault for each of the four checks (patches outside the repository) and see the named test turn red (SC-004)
 - [ ] T011 Renew the generated lists in a separate last commit, when a list names the tests or codes
 
 ## Dependencies
