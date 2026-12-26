@@ -98,7 +98,12 @@ struct VerbRequest {
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
     SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
+    // MG-4805: the sender's last look, asked directly before the request leaves, after every question and wait; the same as
+    // StructuredRequest::lastCheck. An error: nothing is sent. It may be asked more than once, from the thread that sends.
+    std::function<Status()> lastCheck;
 };
+// MG-4805: the code of a last look that found the person's Cancel or Stop.
+inline constexpr const char* kStoppedBeforeSendCode = "ai.verb.stopped";
 
 struct VerbPrepared {  // exactly one is set
     std::optional<VerbQuestion> question;

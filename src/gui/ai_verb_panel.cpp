@@ -26,6 +26,7 @@
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
 #include "private_line.h"
+#include "window_thread.h"
 
 namespace mg::gui {
 
@@ -33,6 +34,7 @@ namespace v = ai::verbs;
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
+constexpr const char* kEditsNotStoredCode = "ai.verb.edits_not_stored";
 
 QString fieldsText(const std::vector<v::Field>& fs) {
     QStringList l;
@@ -267,6 +269,7 @@ void AiVerbPanel::selectionFromControls() {
 }
 
 AiVerbPanel::~AiVerbPanel() {
+    *closing_ = true;  // MG-4805: a send that asks for the last look now gets its answer without this thread
     if (watcher_->isRunning()) {
         if (transport_) transport_->cancel();
         watcher_->waitForFinished();
@@ -582,22 +585,35 @@ bool AiVerbPanel::answerQuestion(int choice) {
     return prepare();
 }
 
-bool AiVerbPanel::stopBeforeSend() {
-    if (!song_) return false;
+std::optional<Error> AiVerbPanel::reasonNotToSend() {
+    if (!song_) return std::nullopt;
     const bool changes = request_->verb != v::Verb::Ask;
-    if (const QString why = beforeWrite_ && changes ? beforeWrite_() : QString(); !why.isEmpty()) {
-        setStatus(tr("%1 Nothing was sent.").arg(why));
-        return true;
-    }
+    if (const QString why = beforeWrite_ && changes ? beforeWrite_() : QString(); !why.isEmpty())
+        return Error{kEditsNotStoredCode, tr("%1 Nothing was sent.").arg(why).toStdString()};
     std::string lock;
     if (auto head = song_->snapshot(branch_); head.ok() && changes) lock = v::lockInTheWay(request_->verb, request_->scope, head.value().envelope.score);
-    if (lock.empty() && headToken() == preparedToken_) return false;
-    request_.reset();
-    if (outbound_) outbound_->clear();
-    setStatus(lock.empty() ? tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.")
-                           : tr("Nothing was sent (%1): %2").arg(QStringLiteral("ai.verb.locked"), q(lock)));
+    if (!lock.empty()) return Error{"ai.verb.locked", tr("Nothing was sent (%1): %2").arg(QStringLiteral("ai.verb.locked"), q(lock)).toStdString()};
+    if (headToken() == preparedToken_) return std::nullopt;
+    return Error{"ai.verb.song_changed",
+                 tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.").toStdString()};
+}
+
+bool AiVerbPanel::stopBeforeSend() {
+    const auto why = reasonNotToSend();
+    if (!why) return false;
+    if (why->code != kEditsNotStoredCode) {
+        request_.reset();
+        if (outbound_) outbound_->clear();
+    }
+    setStatus(q(why->message));
     updateHeader();
     return true;
+}
+
+// MG-4805: the last look of the running send. The transport asks it on its own thread, after its questions and waits.
+Status AiVerbPanel::lastLook() {
+    refusedLast_ = reasonNotToSend();
+    return refusedLast_ ? Status(*refusedLast_) : okStatus();
 }
 
 bool AiVerbPanel::confirmSend() {
@@ -659,6 +675,13 @@ bool AiVerbPanel::confirmSend() {
     copyNotice_->sending();
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
+    refusedLast_.reset();
+    auto stop = stopAsked_ = std::make_shared<std::atomic<bool>>(false);  // MG-4805: a Cancel counts from here on, whatever the route resets
+    req.lastCheck = [this, stop, closing = closing_] {
+        const Status stopped = Status::fail(v::kStoppedBeforeSendCode, "cancelled before the request left; nothing was sent");
+        const Status look = *stop ? stopped : inWindowThread<Status>(closing, [this] { return lastLook(); }, stopped);
+        return *stop ? stopped : look;
+    };
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();
@@ -667,6 +690,7 @@ bool AiVerbPanel::confirmSend() {
 
 void AiVerbPanel::cancel() {
     if (!watcher_->isRunning() || !transport_) return;  // an ended call has nothing left to stop
+    if (stopAsked_) *stopAsked_ = true;
     transport_->cancel();
     setStatus(tr("Cancelling; nothing will be written or resent."));
 }
@@ -705,7 +729,14 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         modelNote_->setText(q(ai::otherModelText(*modelServed_, modelAsked_)));
         modelNote_->show();
     }
-    if (r.cancelled) {
+    if (refusedLast_ && !r.ok && !r.cancelled) {  // MG-4805: the last look found a reason; nothing was sent
+        record("refused", refusedLast_->code);
+        request_.reset();
+        if (outbound_) outbound_->clear();
+        setStatus(q(refusedLast_->message));
+        return;
+    }
+    if (r.cancelled || r.failureCode == v::kStoppedBeforeSendCode) {
         record("cancelled", {});
         request_.reset();
         if (gotText_ && r.unusedReply && r.replyFile.empty())

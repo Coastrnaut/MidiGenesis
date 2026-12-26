@@ -674,7 +674,7 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4379_lost_settings_window|private_routes)$")
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -1930,6 +1930,17 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ph 1 _ph_slot)
         add_test(NAME backlog.mg_4806.${_ph_name} COMMAND mg_studio_tests test_mg4806_ai_plan_in_history ${_ph_slot})
         set_tests_properties(backlog.mg_4806.${_ph_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4805: one last look before a paid AI verb is sent (tests/gui/test_mg4805_last_look.cpp, offscreen; the stand-in program and
+    # scripted providers only).
+    foreach(_ll "stop_during_program_check;stopDuringProgramCheck" "cancel_before_api_send;cancelBeforeApiSend"
+                "song_changed_behind_consent;songChangedBehindConsent" "song_changed_behind_preview;songChangedBehindPreview"
+                "look_after_the_wait;lookAfterTheWait" "cancel_in_the_sentence_window;cancelInTheSentenceWindow")
+        list(GET _ll 0 _ll_name)
+        list(GET _ll 1 _ll_slot)
+        add_test(NAME backlog.mg_4805.${_ll_name} COMMAND mg_studio_tests test_mg4805_last_look ${_ll_slot})
+        set_tests_properties(backlog.mg_4805.${_ll_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4379: a lost or damaged protective setting is never read as permission. The stores are a text file and, on Windows, a

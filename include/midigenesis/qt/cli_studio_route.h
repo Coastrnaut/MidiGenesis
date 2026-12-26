@@ -75,6 +75,8 @@ struct CliRouteState {
 
 // One prepared send: what the preview shows. The outbound text is exactly what the program receives (system prompt as
 // --system-prompt, user text on standard input).
+inline constexpr const char* kCliStoppedBeforeStart = "cli.stopped";  // MG-4805: Stop came before Claude Code was started
+
 struct CliSendPreview {
     std::string projectId;
     QString projectDir;
@@ -86,6 +88,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
@@ -179,6 +182,9 @@ public:
     // the GUI thread; cancel() may be called from another thread.
     CliSendOutcome send(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading);
     void cancel();
+    // MG-4805: cancel() counts from here on. The window calls it when the person presses Send; a Stop between that press and the start
+    // of Claude Code then refuses with kCliStoppedBeforeStart: nothing is started or counted.
+    void forgetStop() { stopAsked_ = false; }
     // MG-4227, MG-4279: Offline or "Local only" (`by`) ends the running send. A complete answer that arrived is kept as the
     // result (cancel(), the person's own Stop, leaves it unused); otherwise the send reports net.offline or net.local_only and
     // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
@@ -284,6 +290,7 @@ private:
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
+    std::atomic<bool> stopAsked_{false};  // MG-4805: cancel() since the last send ended or forgetStop()
     NetworkCheck offline_;  // MG-4104
     std::function<bool()> modeChosen_;  // MG-4110
 };

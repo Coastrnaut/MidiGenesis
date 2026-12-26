@@ -601,6 +601,7 @@ GuardDecision CliStudioRoute::check(const CliSendPreview& p, const std::optional
 
 void CliStudioRoute::cancel() {
     std::lock_guard lock(m_);
+    stopAsked_ = true;
     if (current_) current_->cancel();
 }
 
@@ -622,9 +623,16 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     struct Done {
-        std::atomic<bool>& f;
-        ~Done() { f = false; }
-    } done{sending_};
+        std::atomic<bool>&stop, &f;
+        ~Done() { stop = false, f = false; }
+    } done{stopAsked_, sending_};
+    const auto stopped = [&] {  // MG-4805: also a Stop while the program was asked about itself
+        if (!stopAsked_) return false;
+        out.decision = GuardDecision{};
+        out.decision.code = kCliStoppedBeforeStart;
+        out.decision.message = "you stopped it before Claude Code started; nothing was sent";
+        return true;
+    };
     if (const auto no = privateRefusal(p.content)) {  // MG-4338: a mark set after the preview counts
         out.decision.code = no->code;
         out.decision.message = no->message;
@@ -665,6 +673,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         logRefusal(p, out.decision, {}, envNames());
         return out;
     }
+    if (stopped()) return out;
     // 1. At Send.
     {
         const auto names = envNames();
@@ -719,6 +728,14 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
         }
         applyDecision(d);
+        // MG-4805: the last look, before the call is counted: the song and the person's Cancel, then Stop.
+        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
+            out.decision = GuardDecision{};
+            out.decision.code = look.error().code;
+            out.decision.message = look.error().message;
+            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
+        }
+        if (stopped()) return makeFailure(FailureKind::PolicyRefused, out.decision.code, out.decision.message);
         const std::int64_t t = now();
         const std::int64_t call = state_.personalCallsStarted + 1;
         if (state_.settings.proofRun != ProofRun::None && !prog.fake) {
@@ -801,6 +818,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.response.failure = offlineStopped(started, by);
     out.started = started;
     if (!started) {
+        if (out.decision.allow && stopped()) return out;  // MG-4805: stopped after the look, while the provider still prepared the start
         if (out.decision.allow) {  // refused inside the provider (consent, preflight, flags) before the start
             out.decision.allow = false;
             out.decision.code = out.response.failure.code;

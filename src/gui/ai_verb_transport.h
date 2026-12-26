@@ -89,7 +89,15 @@ public:
         }
         cancelled_ = false;
         provider_->resetCancel();
+        if (request.lastCheck)  // MG-4805: after the reset, so a Cancel that it wiped still counts
+            if (const Status look = request.lastCheck(); !look.ok()) {
+                VerbSendResult refused;
+                refused.failureCode = look.error().code;
+                refused.failureText = look.error().message;
+                return refused;
+            }
         ai::StructuredRequest req;
+        req.lastCheck = request.lastCheck;
         req.maxTokens = maxTokens_;
         req.role = "ai_verb";
         req.content = request.content;

@@ -436,6 +436,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
 }
 
 ProofEPanel::~ProofEPanel() {
+    *stopNow_ = true;
     if (sending_ && runTransport_) runTransport_->cancel();
 }
 
@@ -711,6 +712,9 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         req.sentence = sentence;
         req.text = request;
         req.content = ai::SongContent::askedIn(marks);  // MG-4338
+        req.lastCheck = [stop = self->stopNow_] {  // MG-4805: a Stop that the route's reset would wipe
+            return *stop ? Status::fail(ai::verbs::kStoppedBeforeSendCode, "stopped before the request left; nothing was sent") : okStatus();
+        };
         t->setProject(projectId, QString());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
@@ -727,7 +731,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, r.reply, r.callRecordId, r.unusedReply && r.replyFile.empty()});  // MG-4046
         if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
         // MG-4260 FR-032 (reader HH 1): a setting that stopped the send (Offline, Local only, a removed host) is named
-        if (r.cancelled || cancelled) {
+        if (r.cancelled || cancelled || r.failureCode == ai::verbs::kStoppedBeforeSendCode) {
             const bool bySetting = r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings";
             return {cp::DispatchStatus::Cancelled, bySetting ? r.failureText : std::string()};
         }
@@ -775,6 +779,7 @@ bool ProofEPanel::confirmSend() {
     replyFolder_.clear();
     openReplyFolder_->hide();
     stopped_ = false;
+    stopNow_ = std::make_shared<std::atomic<bool>>(false);
     sending_ = true;
     modelNote_->clear();
     modelNote_->hide();
@@ -918,6 +923,7 @@ void ProofEPanel::settingsChanged(const QString& note) {
 
 void ProofEPanel::cancelSend() {
     if (!sending_ || !runTransport_) return;
+    *stopNow_ = true;
     stopped_ = true;  // a reply that arrived all the same starts no repair
     runTransport_->cancel();
     setStatus(tr("Stopping the send; nothing will be written or resent."));

@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -210,6 +211,7 @@ private:
     };
     std::optional<Offline> offline_;
     bool sending_ = false, stopped_ = false;
+    std::shared_ptr<std::atomic<bool>> stopNow_ = std::make_shared<std::atomic<bool>>(false);  // MG-4805: stopped_ for the sending thread
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;
