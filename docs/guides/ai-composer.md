@@ -1180,7 +1180,8 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
   the section stops.
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
-- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`; set it for this run only.
+- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`. Set it for this run only: `0` also lets the run use
+  your stored keys.
 
 ```powershell
 $env:MG_NO_LIVE_CALLS = '0'

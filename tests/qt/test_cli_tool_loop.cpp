@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QScopeGuard>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <algorithm>
 #include <chrono>
@@ -468,6 +469,44 @@ private slots:
         // ... and the variable still stops it.
         qputenv("MG_NO_LIVE_CALLS", "1");
         QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, planted, consented).result.failure.code, std::string("provider.live_refused"));
+    }
+    // MG-4742: a folder with the program's name in the working folder must not hide an unmarked program of that name in PATH.
+    // The program is a copy of a harmless system tool that prints the computer's name or nothing.
+    void aFolderWithTheProgramsNameHidesNothing() {
+        QTemporaryDir work, bin;
+#ifdef _WIN32
+        const QString tool = qEnvironmentVariable("SystemRoot") + "/System32/hostname.exe", suffix = ".exe";
+#else
+        const QString tool = QStandardPaths::findExecutable("true"), suffix;
+#endif
+        QVERIFY(QFile::copy(tool, bin.filePath("mg4742probe" + suffix)));
+        QVERIFY(QDir(work.path()).mkdir("mg4742probe"));
+        const QByteArray path = qgetenv("PATH");
+        const QString folder = QDir::currentPath();
+        const auto restore = qScopeGuard([&] {
+            qputenv("PATH", path);
+            QDir::setCurrent(folder);
+            qputenv("MG_NO_LIVE_CALLS", "1");
+        });
+        qputenv("PATH", QDir::toNativeSeparators(bin.path()).toLocal8Bit() + QDir::listSeparator().toLatin1() + path);
+        QVERIFY(QDir::setCurrent(work.path()));
+        CliInvocation inv;
+        inv.program = "mg4742probe";
+        inv.workingDir = work.path().toStdString();
+        inv.env = allowListedEnvironment();
+        inv.wallClockMs = 20000;
+        for (const bool guard : {true, false}) {
+            if (guard) qputenv("MG_NO_LIVE_CALLS", "1");
+            else qunsetenv("MG_NO_LIVE_CALLS");
+            const CliRun run = ProcessCliInvoker().run(inv, {});
+            QVERIFY2(!run.started, guard ? "started with the variable at 1" : "started without the variable");
+            QCOMPARE(run.refusal, std::string("provider.live_refused"));
+        }
+        // Only the folder, no such program: nothing starts and nothing is refused.
+        inv.program = "mg4742absent";
+        QVERIFY(QDir(work.path()).mkdir("mg4742absent"));
+        const CliRun none = ProcessCliInvoker().run(inv, {});
+        QVERIFY(!none.started && none.refusal.empty());
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
     // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other

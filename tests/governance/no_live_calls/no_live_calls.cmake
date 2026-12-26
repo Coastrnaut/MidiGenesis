@@ -7,7 +7,8 @@ cmake_minimum_required(VERSION 3.25)
 # 2. Plant: the same list plus one test without the switch; the check must fail and name it.
 # 3. MG-4742 plant: a small real CTest project whose tests carry the switch and change it through
 #    ENVIRONMENT_MODIFICATION; each must be named. Its test that changes another variable must not be.
-# 4. MG-4742: the three workflows set the switch for every step and never to another value; two planted copies fail.
+# 4. MG-4742: the three workflows set the switch for every step, never to another value, and a command that starts with an
+#    emptied or changed environment (env -...) sets it itself; three planted copies fail.
 foreach(v CTEST BUILD_DIR REPO_CHECK WORK WORKFLOWS)
     if(NOT ${v})
         message(FATAL_ERROR "no_live_calls: ${v} is required")
@@ -78,7 +79,8 @@ foreach(change IN LISTS changes)
     endif()
 endforeach()
 
-# 4. `out` is empty when the text of a workflow sets the switch in its top-level env and names it nowhere else.
+# 4. `out` is empty when the text of a workflow sets the switch in its top-level env, names it nowhere else except as the first
+# value of an `env -i`, and has no other `env -...`.
 function(workflow_problem out text)
     string(REPLACE "\r\n" "\n" text "${text}")
     set(problem "")
@@ -86,9 +88,12 @@ function(workflow_problem out text)
         set(problem "its top-level env does not set MG_NO_LIVE_CALLS: '1'")
     else()
         string(REPLACE "MG_NO_LIVE_CALLS: '1'\n" "" rest "${text}")
+        string(REPLACE "env -i MG_NO_LIVE_CALLS=1 " "" rest "${rest}")
         string(TOUPPER "${rest}" rest)
         if(rest MATCHES "MG_NO_LIVE_CALLS")
             set(problem "it names MG_NO_LIVE_CALLS with another value")
+        elseif(rest MATCHES "[^A-Z0-9_]ENV[ \t]+-")
+            set(problem "it starts a command with an emptied environment (env -i) without MG_NO_LIVE_CALLS=1 as its first value")
         endif()
     endif()
     set(${out} "${problem}" PARENT_SCOPE)
@@ -109,4 +114,8 @@ workflow_problem(problem "${text}\n        env:\n          MG_NO_LIVE_CALLS: '0'
 if(NOT problem MATCHES "another value")
     message(FATAL_ERROR "no_live_calls: a step that turns the switch off was not detected")
 endif()
-message("no_live_calls_env: OK tests=${n} planted=1 changes=4 workflows=3 planted-workflows=2")
+workflow_problem(problem "${text}\n        run: env -i PATH=/usr/bin planted\n")
+if(NOT problem MATCHES "emptied environment")
+    message(FATAL_ERROR "no_live_calls: a step that empties the environment was not detected")
+endif()
+message("no_live_calls_env: OK tests=${n} planted=1 changes=4 workflows=3 planted-workflows=3")

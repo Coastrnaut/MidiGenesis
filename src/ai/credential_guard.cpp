@@ -18,6 +18,8 @@ std::optional<Error> credentialRefusal(std::string_view target) {
                                              "); the stored key was not read or changed"};
 }
 
+bool defaultKeyRingRecordAllowed(std::string_view targetPrefix) { return !credentialRefusal(targetPrefix); }
+
 namespace {
 
 class GuardedKeyVault final : public KeyVault {

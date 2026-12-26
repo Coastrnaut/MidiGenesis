@@ -8,6 +8,7 @@
 #include "../support/mg4741_counting_stores.h"
 #include "midigenesis/qt/ai_account.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/localserver.h"
 
 using namespace mg;
@@ -123,6 +124,13 @@ private slots:
         QCOMPARE(int(account.keyState()), int(KeyState::Stored));
         QVERIFY(account.removeKey().value());
         QVERIFY(api->calls() > 0 && api->items.empty());
+    }
+
+    // The studio's window for the key ring: no default record in a test run. Only the path is asked for.
+    void windowHasNoDefaultRecord() {
+        QVERIFY(defaultKeyRingLedgerPath().isEmpty());
+        qunsetenv("MG_NO_LIVE_CALLS");
+        QVERIFY(defaultKeyRingLedgerPath().endsWith(QLatin1String("/keyring-ledger.json")));
     }
 
 private:

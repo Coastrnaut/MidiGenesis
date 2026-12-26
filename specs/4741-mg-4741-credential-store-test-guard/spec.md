@@ -117,7 +117,9 @@ answers, codes and messages as before.
   No log line is written for it.
 - **FR-004**: A refused write or delete MUST fail with the code `cred.live_refused` and a message that names the variable and
   says that nothing was changed. The message MUST NOT contain the key.
-- **FR-005**: The command-line key ring MUST follow FR-001 to FR-004 for every label of its real ring.
+- **FR-005**: The command-line key ring MUST follow FR-001 to FR-004 for every label of its real ring. With the guard on and no
+  test prefix, neither the key commands nor the studio's key window may use the person's key-ring record (labels, caps, spend,
+  terms) as their default: a command then asks for `--ledger` with `studio.host.no_key_store`, and the window shows an empty ring.
 - **FR-006**: Server tokens and the studio's key ring MUST be covered by the same rule, because they are kept in the same store.
 - **FR-007**: Without the variable (or with another value), every answer, code, message and call to the operating system MUST be
   the same as before this feature.
@@ -141,6 +143,8 @@ answers, codes and messages as before.
 - **SC-003**: With the guard off, each read, write and delete reaches the stand-in once, for the real target names too.
 - **SC-004**: Each refusal has a planted fault (the check taken out) that turns its test red without reaching a real store.
 - **SC-005**: Every existing test whose result changes because it had seen the real key is named in the delivery report.
+- **SC-006**: With the guard on, `keys caps` and `keys terms` without `--ledger` are refused, and a planted record in
+  the studio's place keeps every byte.
 
 ## Assumptions
 

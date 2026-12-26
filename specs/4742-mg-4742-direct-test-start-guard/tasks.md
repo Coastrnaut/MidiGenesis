@@ -60,6 +60,8 @@
 - [ ] T015 [US1] Add `onlyStandInsStartWithoutTheVariable` to `tests/qt/test_cli_tool_loop.cpp` with a file that is no program (SC-006)
 - [ ] T016 [US1] Refuse unmarked programs in `tests/tools/cli_bridge/cli_tool_loop.cpp` unless the caller asked for a real one; ask for it in `tests/tools/real_validation.cpp` only when the run is not a mock (FR-009)
 - [ ] T017 [US1] Keep the variable as given in `tests/tools/real_validation_main.cpp` through `tests/support/mg_headless.h`, and check it in `tests/cmake/real_run_split_test.cmake` (FR-010)
+- [ ] T018 [US1] Resolve the program once and start exactly the file whose marker was read, in `tests/tools/cli_bridge/cli_tool_loop.cpp`; test `aFolderWithTheProgramsNameHidesNothing` in `tests/qt/test_cli_tool_loop.cpp` (FR-009, SC-006)
+- [ ] T019 [US3] Set the variable on the two `env -i` lines of `.github/workflows/linux-ci.yml` and refuse any other `env -...` in `tests/governance/no_live_calls/no_live_calls.cmake`, with a planted copy (FR-005, SC-003)
 
 ## Phase 7: Polish and evidence
 

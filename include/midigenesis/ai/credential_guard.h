@@ -23,6 +23,10 @@ bool isTestCredentialTarget(std::string_view target);
 // The refusal for `target`, or nullopt when the store may go on. The message holds neither the target nor a key.
 std::optional<Error> credentialRefusal(std::string_view target);
 
+// The same question for the record of the key ring whose credentials are named `targetPrefix` + label (labels, caps, spend,
+// terms): false when a test run must not get the person's record as its default.
+bool defaultKeyRingRecordAllowed(std::string_view targetPrefix);
+
 // The key-ring store `inner`, whose credentials are named `targetPrefix` + label, behind the rule. Labels and keys are
 // checked first, so a malformed one keeps its own code.
 std::shared_ptr<KeyVault> guardedKeyVault(std::shared_ptr<KeyVault> inner, std::string targetPrefix);

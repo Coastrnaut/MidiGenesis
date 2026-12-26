@@ -514,7 +514,8 @@ Result<studio::KeyRingAccess> openKeyRing() {
 #ifdef _WIN32
     studio::KeyRingAccess a;
     const std::string test = testPrefix();
-    // MG-4741: with MG_NO_LIVE_CALLS=1 only a test prefix reaches the Credential Manager.
+    // MG-4741: with MG_NO_LIVE_CALLS=1 only a test prefix reaches the Credential Manager, and without one there is no
+    // default record: the command asks for --ledger.
     const std::string prefix = test.empty() ? std::string(kRingPrefix) : test;
     a.vault = ai::guardedKeyVault(std::make_shared<Win32KeyVault>(prefix), prefix);
     // The studio's ledger (QStandardPaths::AppLocalDataLocation of organisation MidiGenesis, application MidiGenesis
@@ -526,7 +527,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
         a.defaultLedger.clear();  // a test run without a test ledger must pass --ledger
     } else {
         const std::string base = envText("LOCALAPPDATA");
-        if (!base.empty()) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
+        if (!base.empty() && ai::defaultKeyRingRecordAllowed(prefix)) a.defaultLedger = pathToUtf8(pathFromUtf8(base) / "MidiGenesis" / "MidiGenesis Studio" / "keyring-ledger.json");
     }
     a.readClipboard = readClipboardText;
     return a;
@@ -550,7 +551,7 @@ Result<studio::KeyRingAccess> openKeyRing() {
     a.vault = ai::guardedKeyVault(std::make_shared<MacKeyVault>(std::string(kRingPrefix)), std::string(kRingPrefix));  // MG-4741
     {
         const std::string home = envText("HOME");
-        if (!home.empty())
+        if (!home.empty() && ai::defaultKeyRingRecordAllowed(kRingPrefix))
             a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
                                          "keyring-ledger.json");
     }

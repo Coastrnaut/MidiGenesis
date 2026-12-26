@@ -19,8 +19,8 @@
 - **Decision**: a top-level `env:` entry in all three.
 - **Rationale**: direct starts found: Windows "Diagnose test_studio per function" and "Rerun failed Qt tests with their QTest log"; Linux "Runner C
   runtime (glibc) vs the Linux pin sets" (`mg_core_tests r7_stats_check math_runtime`); macOS the same start in the core job. One entry covers these
-  and later steps. The Linux package step starts the installed studio with an emptied environment (`env -i`): it is the product, not a
-  test program, and stays as it is.
+  and later steps. The Linux package step starts the installed programs with an emptied environment (`env -i`), so it sets
+  the variable again on those two lines; the check refuses any other `env -...`.
 - **Alternatives considered**: an entry in each step (a new step would forget it).
 
 ## R4 The second list of settings
