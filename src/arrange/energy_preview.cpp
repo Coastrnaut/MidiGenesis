@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <numeric>
 #include <tuple>
 
 #include "midigenesis/analysis/section_texture.h"
@@ -57,7 +58,17 @@ std::vector<SectionPreviewRow> sectionEnergyPreview(const Composition& song, con
     std::vector<SectionPreviewRow> rows;
     if (song.sections.empty()) return rows;
     const auto parts = analysis::partTrajectories(song);
-    for (std::size_t si = 0; si < song.sections.size(); ++si) {
+    // Song order: a stored song may hold its sections, and its controller events, out of time order.
+    std::vector<std::size_t> order(song.sections.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return song.sections[a].startBar < song.sections[b].startBar; });
+    std::vector<std::vector<ControlEvent>> controls;
+    for (const auto& t : song.tracks) {
+        controls.push_back(t.controls);
+        std::stable_sort(controls.back().begin(), controls.back().end(), [](const ControlEvent& a, const ControlEvent& b) { return a.tick < b.tick; });
+    }
+    for (std::size_t k = 0; k < order.size(); ++k) {
+        const std::size_t si = order[k];
         const auto& s = song.sections[si];
         SectionPreviewRow row;
         row.index = si;
@@ -71,17 +82,18 @@ std::vector<SectionPreviewRow> sectionEnergyPreview(const Composition& song, con
                 row.measured = e.measuredMean;
             }
         for (std::size_t ti = 0; ti < song.tracks.size() && ti < parts.size(); ++ti) {
-            const bool now = parts[ti].sounding[si], before = si > 0 && parts[ti].sounding[si - 1];
+            const bool now = parts[ti].sounding[si], before = k > 0 && parts[ti].sounding[order[k - 1]];
             if (now && !before) row.entering.push_back(partName(song.tracks[ti]));
             if (!now && before) row.leaving.push_back(partName(song.tracks[ti]));
         }
         // [section start, next section start), the last up to its own end.
         const Tick from = song.timeMap.barToTick(s.startBar);
-        const Tick to = si + 1 < song.sections.size() ? song.timeMap.barToTick(song.sections[si + 1].startBar) : song.timeMap.barToTick(s.startBar + s.bars);
-        for (const auto& t : song.tracks) {
+        const Tick to = k + 1 < order.size() ? song.timeMap.barToTick(song.sections[order[k + 1]].startBar) : song.timeMap.barToTick(s.startBar + s.bars);
+        for (std::size_t ti = 0; ti < song.tracks.size(); ++ti) {
+            const auto& t = song.tracks[ti];
             std::map<std::tuple<int, int>, std::vector<int>> series;  // (kind, number) -> values in time order
             std::vector<int> programs;
-            for (const auto& c : t.controls) {
+            for (const auto& c : controls[ti]) {
                 if (c.tick < from || c.tick >= to) continue;
                 if (c.type == ControlType::ControlChange) series[{0, c.a}].push_back(c.b);
                 else if (c.type == ControlType::PitchBend) series[{1, 0}].push_back(c.b);
@@ -110,7 +122,7 @@ std::vector<SectionPreviewRow> sectionEnergyPreview(const Composition& song, con
             // Each program change inside the section, from the program in effect before it (the last earlier change,
             // else the track's program).
             int before = t.program;
-            for (const auto& c : t.controls)
+            for (const auto& c : controls[ti])
                 if (c.type == ControlType::ProgramChange && c.tick < from) before = c.a;
             for (int p : programs) {
                 if (p != before) row.programChanges.push_back(plainName(t) + " program " + std::to_string(before) + " -> " + std::to_string(p));

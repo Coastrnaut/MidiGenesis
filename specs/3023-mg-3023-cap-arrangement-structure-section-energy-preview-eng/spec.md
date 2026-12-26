@@ -72,7 +72,7 @@ in the chorus.
 
 - **SC-001**: The planted song's four rows match the planted entries, exits and the single chorus volume motion exactly (backlog.mg_3023.ac01_preview_layers_controllers).
 - **SC-002**: A planted run that drops the controller motions (or the exits) is rejected by the test (backlog.mg_3023.ac01_planted).
-- **SC-003**: The preview of a 200-bar, 16-track song is built in under 100 ms.
+- **SC-003**: The preview of a 200-bar, 16-track song, its energy curve included, is built in under 100 ms (backlog.mg_3023.sc003_timing, run alone and outside the gate).
 
 ## Assumptions
 
@@ -81,4 +81,4 @@ in the chorus.
 
 ## Notes
 
-- **GUI split (studio window slot)**: showing the preview in the energy curve panel of the studio (src/gui) is a separate split for the studio window slot; this feature delivers the Qt-free view and its text.
+- **GUI split (studio window slot)**: showing the preview in the energy curve panel of the studio (src/gui) is split MG-4729 (reserved, studio window slot); this feature delivers the Qt-free view and its text.
