@@ -14,7 +14,8 @@
 //                        this file before it goes on, so a test can see whether it was ended in time
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
 //   FAKE_CLAUDE_MODE=exit_now:N  MG-4698: exits with N (0..255) right after the FAKE_CLAUDE_COUNT line, before it reads
-//                        standard input, and writes no record (a program that ended by itself; amendment 002 of specs/1205)
+//                        standard input, and writes no record (a program that ended by itself; a usage read is answered
+//                        as before; amendment 002 of specs/1205)
 //   FAKE_CLAUDE_REQUESTS MG-4698: file that gets "start" for each start (before exit_now and before standard input is
 //                        read) and "request <sha256>" each time standard input has been read to its end, before any
 //                        record or reply, so a test sees whether a started program got a request (amendment 002 of specs/1205)
@@ -328,7 +329,9 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     const std::string mode = envOr("FAKE_CLAUDE_MODE", "replay");
     const std::string requests = envOr("FAKE_CLAUDE_REQUESTS");  // MG-4698
     if (!requests.empty()) std::ofstream(requests, std::ios::binary | std::ios::app) << "start\n";
-    if (mode.rfind("exit_now:", 0) == 0) return toInt(mode.substr(9), 0, 255, 0);  // MG-4698: ends before reading the request
+    // MG-4698: ends before reading the request (a usage read, `-p /usage`, is answered as before)
+    if (mode.rfind("exit_now:", 0) == 0 && std::find(args.begin(), args.end(), "/usage") == args.end())
+        return toInt(mode.substr(9), 0, 255, 0);
     const std::string fixture = envOr("FAKE_CLAUDE_FIXTURE");
     const std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
     if (!requests.empty())  // MG-4698: a request reached the fake
