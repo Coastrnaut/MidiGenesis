@@ -310,8 +310,10 @@ key are as before and the marker is unchanged.
   checked for the immutable and append-only flags (macOS `UF_IMMUTABLE`, `SF_IMMUTABLE`, `UF_APPEND`, `SF_APPEND`; Linux the
   immutable and append-only attributes) and the folder for write access; any hit, an entry that is a folder or a link, or a
   check that cannot be made keeps the copy whole. When a removal still fails part way, it stops at once and reports the
-  removed and the kept names (FR-005). Planted tests (FR-009): (q) Windows, one old file held open by the test without
-  share-delete; (r) Windows, deletion of one old file denied by an ACL (deny delete on the file and delete-child on the
+  removed and the kept names (FR-005). Planted tests (FR-009), each set up while the export waits just before its final
+  removal (a second test-only pause, `MG_TEST_ALBUM_EXPORT_REMOVE_GATE`, read only when set, written and waited for like
+  FR-014's), except (s): (q) Windows, one old file held open by the test without share-delete (holding it before the run
+  would stop the rename of T instead, ALB-055); (r2) Windows, one old file read-only; (r) Windows, deletion of one old file denied by an ACL (deny delete on the file and delete-child on the
   folder); (s) macOS, one old file locked with `chflags uchg` (Linux prints a skip: setting the immutable attribute needs
   root); each: exit 0, the album in place, `old_folder_kept` named, no `old_files_removed`, and every old file with its bytes
   under the kept name; (t) a top-level `.DS_Store` in an unchanged old export: replaced; in a refused one: kept with its bytes.

@@ -27,6 +27,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <functional>
 #include <fstream>
 #include <map>
 #include <optional>
@@ -36,7 +37,16 @@
 #include <vector>
 
 #ifndef _WIN32
+#include <sys/stat.h>
 #include <unistd.h>
+#else
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #endif
 
 namespace fs = std::filesystem;
@@ -819,6 +829,121 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
         check(treeOf(target) == before, "ALB-068", "ALB-068 the target that appeared is unchanged:" + treeDiff(before, treeOf(target)));
         check(namesStarting(dirOf, "new.mgtmp-").empty() && namesStarting(dirOf, "new.mgold-").empty(), "ALB-068",
               "ALB-068 no run-owned folder left");
+    }
+
+    // ALB-069..ALB-072 (J4721d, FR-015, FR-013): a file that cannot be removed keeps the whole set-aside copy, and a
+    // .DS_Store does not count against an unchanged export. `during` runs while the export waits just before its final
+    // removal (MG_TEST_ALBUM_EXPORT_REMOVE_GATE), on the set-aside folder; `undo` runs on the kept folder before clean-up.
+    const auto keptWhole = [&](const std::string& id, const std::string& name, const std::function<void(const fs::path&)>& before,
+                               const std::function<void(const fs::path&)>& during, const std::function<void(const fs::path&)>& undo) {
+        const fs::path c = exportCopy(name);
+        const fs::path gate = c.parent_path() / "gate";
+        const Tree oldTree = treeOf(c);
+        if (before) before(c);
+        mgh::RunSpec spec;
+        spec.program = exe;
+        spec.args = {"album", "export", text(wsPath), "--out", text(c), "--overwrite", "--json"};
+        spec.env = {{"MG_TEST_ALBUM_EXPORT_REMOVE_GATE", text(gate)}};
+        spec.timeoutSeconds = 120;
+        mgh::Session s(spec);
+        bool waiting = false;
+        for (int i = 0; i < 600 && s.started() && !waiting; ++i) {
+            waiting = fs::exists(u8path(text(gate) + ".waiting"), ec);
+            if (!waiting) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        check(waiting, id, id + " the export reached the pause before its final removal");
+        const std::vector<std::string> aside = namesStarting(c.parent_path(), "export.mgold-");
+        const fs::path setAside = aside.size() == 1 ? c.parent_path() / u8path(aside[0]) : fs::path{};
+        if (during && !setAside.empty()) during(setAside);
+        mgh::writeBytes(gate, "go\n");
+        const int rc = s.wait(120);
+        const std::string outText = s.stdoutRest();
+        const std::string errText = s.stderrText();
+        std::string kept;
+        bool removedListed = false;
+        try {
+            const JsonValue doc = mgh::parseJson(outText);
+            if (const JsonValue* k = doc.find("old_folder_kept")) kept = k->text;
+            removedListed = doc.find("old_files_removed") != nullptr;
+        } catch (const mgh::JsonError&) {
+        }
+        const fs::path keptPath = u8path(kept);
+        check(rc == 0 && !kept.empty() && keptPath == setAside, id,
+              id + " exit 0 and old_folder_kept names the set-aside folder: rc=" + std::to_string(rc) + " " + outText + errText);
+        check(!removedListed, id, id + " no old file was removed, so none is listed: " + outText);
+        check(errText.find("the old folder could not be removed and is kept as") != std::string::npos, id, id + " the notice: " + errText);
+        check(folderNames(c) == expected, id, id + " the target holds exactly the album files: " + pyStrList(folderNames(c)));
+        if (!kept.empty()) {
+            if (undo) undo(keptPath);
+            check(treeOf(keptPath) == oldTree, id, id + " the kept folder holds every old file with its bytes:" + treeDiff(oldTree, treeOf(keptPath)));
+            fs::remove_all(keptPath, ec);  // made by this export, under the test's own folder
+        }
+    };
+#ifdef _WIN32
+    {
+        HANDLE held = INVALID_HANDLE_VALUE;
+        keptWhole("ALB-069", "c69", nullptr,
+                  [&](const fs::path& aside) {  // another program holds one old file open without share-delete
+                      held = ::CreateFileW((aside / L"01-ignition.mid").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+                      check(held != INVALID_HANDLE_VALUE, "ALB-069", "ALB-069 the test opened one old file");
+                  },
+                  [&](const fs::path&) {
+                      if (held != INVALID_HANDLE_VALUE) ::CloseHandle(held);
+                      held = INVALID_HANDLE_VALUE;
+                  });
+    }
+    {
+        const char* root = std::getenv("SystemRoot");
+        const std::string icacls = std::string(root ? root : "C:\\Windows") + "\\System32\\icacls.exe";
+        const auto acl = [&](const fs::path& p, const std::vector<std::string>& args) {
+            mgh::RunSpec spec;
+            spec.program = icacls;
+            spec.args = {text(p)};
+            spec.args.insert(spec.args.end(), args.begin(), args.end());
+            spec.timeoutSeconds = 60;
+            const auto r = mgh::run(spec);
+            if (r.exitCode != 0) std::printf("note: icacls rc=%d %s\n", r.exitCode, r.out.c_str());
+            return r.exitCode == 0;
+        };
+        keptWhole("ALB-070", "c70", nullptr,
+                  [&](const fs::path& aside) {  // deletion of one old file denied: delete on the file, delete-child on the folder
+                      check(acl(aside / "01-ignition.mgl", {"/deny", "*S-1-1-0:(DE)"}) && acl(aside, {"/deny", "*S-1-1-0:(DC)"}), "ALB-070",
+                            "ALB-070 the test set its deny entries");
+                  },
+                  [&](const fs::path& kept) {
+                      acl(kept, {"/remove:d", "*S-1-1-0"});
+                      acl(kept / "01-ignition.mgl", {"/remove:d", "*S-1-1-0"});
+                  });
+        keptWhole("ALB-070", "c70b", nullptr,
+                  [&](const fs::path& aside) {  // a read-only old file
+                      check(::SetFileAttributesW((aside / L"02-long-watch.mgl").c_str(), FILE_ATTRIBUTE_READONLY) != 0, "ALB-070",
+                            "ALB-070 the test made one old file read-only");
+                  },
+                  [&](const fs::path& kept) { ::SetFileAttributesW((kept / L"02-long-watch.mgl").c_str(), FILE_ATTRIBUTE_NORMAL); });
+    }
+    std::printf("ALB-071 skipped: chflags is macOS only\n");
+#elif defined(__APPLE__)
+    keptWhole("ALB-071", "c71",
+              [&](const fs::path& c) {  // the Mac's case: one old file locked in the Finder before the export
+                  check(::chflags((c / "01-ignition.mid").c_str(), UF_IMMUTABLE) == 0, "ALB-071", "ALB-071 the test locked one old file");
+              },
+              nullptr, [&](const fs::path& kept) { ::chflags((kept / "01-ignition.mid").c_str(), 0); });
+#else
+    std::printf("ALB-071 skipped: setting the immutable attribute needs root on Linux\n");
+#endif
+    // ALB-072 (FR-013): a .DS_Store beside an unchanged export does not stop the replace; beside mix.wav it stays.
+    {
+        const fs::path c = exportCopy("c72");
+        mgh::writeBytes(c / ".DS_Store", "Finder view state\n");
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        check(j.code == 0 && folderNames(c) == expected, "ALB-072",
+              "ALB-072 an unchanged old album with a .DS_Store is replaced: " + shown(j.doc, j.err) + " " + pyStrList(folderNames(c)));
+        const fs::path r = exportCopy("c72b");
+        mgh::writeBytes(r / ".DS_Store", "Finder view state\n");
+        mgh::writeBytes(r / "mix.wav", "the person's own mix\n");
+        refusedUnchanged(exe, {"album", "export", text(wsPath), "--out", text(r), "--overwrite"}, r, "ws.cli.exists", "ALB-072",
+                         "album export --overwrite onto an old album plus mix.wav and a .DS_Store");
     }
 
     // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
