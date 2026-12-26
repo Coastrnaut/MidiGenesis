@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-3988: where the brief and the AI plan differ in tempo, metre or key, a value in the reviewed plan that equals neither is used whatever the box says; keys are compared as keys; an unreadable key stops approval. Changing the field in the Plan editor to the plan's value ticks the box, to the brief's value unticks it; filling by the program changes no box; a saved plan opened again with the plan's value ticks it (ruling 361). The line before approval names each value. The record says editor_value. The key's box has its own name. The command line shares the rule."
 
+## Clarifications
+
+### Session 2026-12-26
+
+No person was asked; each answer is a reversible lead decision.
+
+- Q: Which key is used when the person empties the key field while brief and plan differ in key? → A: The box decides, as for an unchanged field; the line names the key. An empty field is no typed value.
+- Q: Does a third value change the box? → A: No. The box stays as it is, the typed value is used, and the line says so.
+- Q: Does showing a saved plan with the brief's value untick a box that the person ticked? → A: No. The form always starts with the brief's value, so it says nothing about the box.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A typed third value is used (Priority: P1)
