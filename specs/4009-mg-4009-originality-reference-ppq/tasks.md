@@ -1,0 +1,45 @@
+# Tasks: A reference melody given to the originality check can state its time grid (MG-4009)
+
+**Input**: specs/4009-mg-4009-originality-reference-ppq/ (spec, plan, research, data-model, contracts, quickstart)
+**Tests**: required, written first and seen red.
+
+## Phase 1: Setup
+
+- [ ] T001 Add tests/core_standalone/mg4009_screen_ppq_check.cpp (mg_mcp, built like r6_mcp_screen_check) with the cases `read`, `named`, `refused` and `album`, registered in tests/originality_screen.cmake as `mcp.screen_reference_ppq`, `mcp.screen_reference_ppq_named`, `mcp.screen_reference_ppq_refused` and `core.album_screen_ppq`
+
+## Phase 2: Foundational
+
+- [ ] T002 Add the optional `ppq` to `ScreenSource` in include/midigenesis/analysis/originality_screen.h, and in src/analysis/originality_screen.cpp one function that gives the grid and its source (data-model.md), used at :131, :448 and in `referenceSong` :66 (FR-002)
+
+## Phase 3: User Story 1 - The melody counts in its own grid (P1)
+
+**Independent test**: `mcp.screen_reference_ppq`, `core.album_screen_ppq`
+
+- [ ] T003 [US1] Write the case `read`: a long reference melody that shares one passage with the song, long enough for the exact run and short enough to stay under the overlap threshold, sent through `score.screen` in 480, 960 and 96 ticks with its grid; outcome, overlap, run and bars equal in all three; one call with three references in different grids; see it red
+- [ ] T004 [US1] Write the case `album`: two songs in 960 ticks with such a passage give the same `a_vs_b` and `b_vs_a` as in 480; see it red
+- [ ] T005 [US1] Add the field and the text of contracts/reference-ppq.md to the tool in src/mcp/tools/inspection_tools.cpp and pass it on (FR-001, FR-006)
+- [ ] T006 [US1] Pass the song's grid in `screenSide` in src/analysis/album/album_duplicates.cpp:108-112 (FR-007)
+
+## Phase 4: User Story 2 - An assumed grid is named (P1)
+
+**Independent test**: `mcp.screen_reference_ppq_named`
+
+- [ ] T007 [US2] Write the case `named`: without the field the report equals the one without this feature plus `ppq` 480 and `ppq_source` assumed; in the core, a stated grid gives "stated" and a source with a song "song"; see it red
+- [ ] T008 [US2] Write the two keys on every source in src/analysis/originality_screen.cpp (FR-003, FR-004)
+
+## Phase 5: User Story 3 - A wrong grid is refused (P2)
+
+**Independent test**: `mcp.screen_reference_ppq_refused`
+
+- [ ] T009 [US3] Write the case `refused`: 0, -480 and 32768 through the tool, and in the core a source with a song in 480 and a stated 960; each refusal names the label; an equal grid passes; see it red
+- [ ] T010 [US3] Add the check to `originalityScreenJson` (FR-005); the input form of the tool keeps wide limits, so that the refusal with the label is the one that the caller sees
+
+## Phase 6: Polish
+
+- [ ] T011 Renew tests/fixtures/mcp/interop/tools.catalog.txt and the generated tool and interface lists with their tools; update `score.screen` in docs/mcp/README.md
+- [ ] T012 Planted faults, one build each, noted in plan.md "Results": the tool passes 480 on instead of a valid grid (only `read` red), `ppq_source` left out (only `named` red), the check left out (only `refused` red), the album route without the grid (only `album` red)
+- [ ] T013 Run `screen|originality|album_dup|r6_mcp|mcp_interop|reference_guard`
+
+## Dependencies
+
+T001 and T002 first; User Story 1, 2 and 3 in this order; then T011 to T013. T006 can be done beside T005.
