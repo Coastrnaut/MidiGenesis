@@ -71,7 +71,8 @@ a request.
 2. **Given** the same run, **When** song 3 is refused, **Then** the run pauses with song 3's next step naming the rerun
    command, and songs 4 to 10 have no attempt record.
 3. **Given** the paused run, **When** the person starts the runner again, presses Enter or Esc, or restarts the program,
-   **Then** nothing is sent; only `factory rerun` for song 3 sends it.
+   **Then** song 3 is not sent again (a started runner goes on with songs 4 to 10, as after every pause); only
+   `factory rerun` for song 3 sends it.
 4. **Given** the planted job failure, **When** the call is refused, **Then** the started program is no longer running
    when the refusal is reported (the fake program ends at once; a program still running after 5 seconds is the case of
    FR-002, whose refusal says so).
@@ -142,7 +143,8 @@ nothing changes.
 - **FR-004**: The song factory MUST map `cli.job_object` to a refused cell (nothing was sent) of category `job_object`
   whose run pauses, with a next step that names the rerun command; the other songs of the run MUST NOT be tried.
 - **FR-005**: A refused `cli.job_object` cell MUST NOT be sent again by itself; a restart of the runner, Enter, Esc or a
-  restart of the program send nothing, and only `factory rerun` sends it (as for every refused cell).
+  restart of the program send nothing for it, and only `factory rerun` sends it (as for every refused cell). A runner
+  the person starts again goes on with the songs that were not sent, as after every pause.
 - **FR-006**: Calls that do not ask for the job object (the studio route), calls whose job object is made, and runs off
   Windows MUST behave exactly as before.
 - **FR-007**: A test seam MUST let the test runner plant the job failure for one call of the fake program, and the fake
@@ -159,13 +161,13 @@ nothing changes.
 
 ### Measurable Outcomes
 
-- **SC-001**: With a planted job failure on song 3 of 10, exactly one song (song 3) has an attempt record, it reads
-  refused with `cli.job_object` and "nothing was sent", the run is paused, and the fake program received 0 requests for
-  song 3 and 0 for songs 4 to 10.
+- **SC-001**: With a planted job failure on song 3 of 10, songs 1 and 2 replied, song 3's one attempt record reads
+  refused with `cli.job_object` and "nothing was sent", the run is paused, songs 4 to 10 have no attempt record, and the
+  fake program received exactly 2 requests (songs 1 and 2) and 0 for songs 3 to 10.
 - **SC-002**: A fake program that exits at once with a fixed code is reported with that code in 100% of runs and never as
   `cli.job_object`.
-- **SC-003**: After the refusal, 0 sends happen on a restart of the runner, on Enter or on Esc; 1 send happens on
-  `factory rerun` for song 3.
+- **SC-003**: After the refusal, 0 sends of song 3 happen on a restart of the runner, on Enter or on Esc (a restarted
+  runner sends songs 4 to 10 once each); 1 send of song 3 happens on `factory rerun` for song 3.
 - **SC-004**: The existing Claude Code runner, factory route and studio route tests pass unchanged.
 - **SC-005**: Each planted fault is caught: the old "go on without the job" path, a refusal that counts as started, a
   refusal reported after the request was written, a refusal of the program that ended by itself, and a factory mapping
