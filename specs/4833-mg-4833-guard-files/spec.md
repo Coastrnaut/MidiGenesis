@@ -149,8 +149,9 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   the usage log, the proof budget or a recorded call of a song shows an earlier use. Plant G1: ask for none of these →
   `goneWithEarlierRecords` red.
 - **FR-006**: "Start with new settings" MUST be offered only while the settings file is unreadable or gone, MUST say on the first press
-  what is lost, and MUST act on the second press only. The new settings MUST
-  keep the lines that show that a proof run was chosen (plant G13: drop them → `newSettingsKeepTheProofLines` red). Plant G2: act on the first press → `startWithNewSettings` red.
+  what is lost, and MUST act on the second press only (plant G2: act on the first press →
+  `startWithNewSettings` red). The new settings MUST keep the lines that show that a proof run was chosen (plant G13: drop them →
+  `newSettingsKeepTheProofLines` red).
 - **FR-007**: A send through the Claude API MUST look at every cost record: this song's (`route.api.cost_record`), each other song's and
   the shared one of earlier versions (`route.api.limit_unreadable`). A record counts as gone when a recorded call is booked in it or a
   decision about it is recorded. Plant G3: a record that is gone is a first start; plants G6, G7, G8: leave out this song's, the other
@@ -194,7 +195,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 - W3, after the first press: "Your call cap and the consents are then gone and the call count starts at 0. A file that can't be read is
   kept under another name. Press the button again to do it."
 - W4: "New Claude Code settings saved. Claude Code is off; turn it on above to use it."
-- W5: "Claude Code's settings can be read again and are shown now. Nothing was changed."
+- W5: "Claude Code's settings can be read again and are shown now. Nothing was changed." When a second program holds the lock: "Another
+  program may be starting new Claude Code settings. Nothing was changed; try again."
 - W6: "The Claude API is not used: <the cost record of this song | the cost record of another song | the shared cost record of earlier
   versions> <path> <can't be read (reason) | is missing, although earlier records show that it was there>, so it is not known how much of
   the cost limit is left. Nothing was sent. Put the file back if you have a copy, or start a new cost record in its place: its earlier

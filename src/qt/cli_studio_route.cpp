@@ -264,8 +264,8 @@ Status CliStudioRoute::startNewSettings() {
     std::filesystem::path canon = std::filesystem::weakly_canonical(file, ec);
     if (ec) canon = file;
     platform::NamedProcessLock lock("mgnewsettings-" + sha256Hex(pathToUtf8(canon)).substr(0, 32));
-    if (!lock.acquire(true) && !lock.createFailed())
-        return Error{"cli.settings.write", "Another program is starting new Claude Code settings. Nothing was changed; try again."};
+    if (!lock.acquire(true))
+        return Error{"cli.settings.write", "Another program may be starting new Claude Code settings. Nothing was changed; try again."};
     Stored stored;
     const auto e = readStored(stored);
     if (!e) {
