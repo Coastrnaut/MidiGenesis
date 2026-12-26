@@ -43,6 +43,10 @@ until that log exists.
 - [ ] T016 [US3] Name the run in both status lines and say what it sent when the saved session can't be read, in src/gui/composer_session.cpp, with savedSessionUnreadable in tests/gui/test_mg4783_crash_says_sent.cpp (FR-009)
 - [ ] T017 [US3] Add olderProgramReadsTheRecord in tests/gui/test_mg4783_crash_says_sent.cpp (FR-010)
 
+- [ ] T018 [US1] Call answered requests charged, count the others apart and leave them out at 0, in src/gui/composer_session.cpp, with the kill between an answer and the next request (afterAnAnswer) and the whole texts in tests/gui/test_mg4783_crash_says_sent.cpp (FR-003)
+- [ ] T019 [US3] Promise "not sent again" for complete records only, in every line that offers Resume, in src/gui/composer_session.cpp, with the whole text in earlierVersion and the field after another kind of model in anotherKindOfModel (FR-011)
+- [ ] T020 [US1] Refuse the start of a paid run, and end one that goes on after a decision, when its record can't be stored, in src/gui/composer_session.cpp and src/gui/composer_session.h, with startNotStored, goingOnNotStored and afterThePlanDecision in tests/gui/test_mg4783_crash_says_sent.cpp (FR-012)
+
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [ ] T013 [P] Add one sentence to "Interrupted work" in docs/guides/ai-composer.md

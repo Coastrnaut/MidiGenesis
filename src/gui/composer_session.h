@@ -399,7 +399,12 @@ private:
     orch::LoopTaskResolver loopTaskResolver_;
     QString planText_;  // the plan text of the current run (startFromPlanText)
     void loadResumeRecord();
-    void saveResumeRecord();
+    static std::string resumeRecordText(const ResumeRecord& record);
+    Status saveResumeRecord();
+    void putBackRecord(std::optional<ResumeRecord> before);  // MG-4783: after a record that could not be saved
+    bool keepGoingRecord();    // MG-4783: before the run goes on after a decision; false: a paid run must send nothing more
+    bool paidRun_ = false;     // the run of coordinator_ sends requests that can cost money
+    QString resumeHint(const QString& choose) const;  // MG-4783: with what is known about the answers it already paid for
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
 
     struct PlanOffer {

@@ -14,6 +14,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <memory>
 #include <optional>
 #include <set>
@@ -23,6 +24,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/service.h"
@@ -38,33 +40,38 @@ const char* kPlan =
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
 const QString kResumeKey = QStringLiteral("composer.resume");
+const QString kKept = QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again.");
+const QString kMayPayAgain = QStringLiteral(" Choose Resume interrupted run to continue it. Answers that the song does not hold may be asked and paid for again.");
 const QString kNothing = QStringLiteral("nothing was sent");
 
 QString counts(int answered, int open) {
-    return QStringLiteral("Requests answered: %1. Without a saved answer: %2; these may have been sent and charged.").arg(answered).arg(open);
+    return QStringLiteral("Requests answered: %1%2.").arg(answered).arg(answered > 0 ? QStringLiteral(" (charged)") : QString()) +
+           (open > 0 ? QStringLiteral(" Sent without a saved answer: %1 (may have been charged).").arg(open) : QString());
 }
 
-// MOCK: answers every request except number `holdAt`, which it holds until the process is ended.
+// MOCK: answers every request except number `holdAt`, which it holds until the process is ended. Not `paid`: a model that is free.
 class PaidMock final : public ai::ModelProvider {
 public:
-    explicit PaidMock(int holdAt) : holdAt_(holdAt) {}
+    explicit PaidMock(int holdAt, bool paid = true) : holdAt(holdAt), paid_(paid) {}
+    std::atomic<int> holdAt;
     std::atomic<int> requests{0};
     std::atomic<bool> held{false};
     std::string name() const override { return "mock-paid"; }
-    bool isMock() const override { return false; }
+    bool isMock() const override { return !paid_; }
     ai::ProviderCapabilities capabilities() const override {
-        auto c = ai::localCompatibleCapabilities(true);
+        auto c = ai::localCompatibleCapabilities(paid_);
         c.requiresConsent = false;
         return c;
     }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
-        if (++requests == holdAt_) {
+        if (++requests == holdAt) {
             held = true;
             std::this_thread::sleep_for(std::chrono::minutes(4));
         }
         ai::StructuredResponse r;
         r.ok = true;
+        r.isMock = !paid_;
         r.providerName = name();
         r.usage = {10, 5, 0, 0, true};
         r.text = R"({"commentary":"Checked the song."})";
@@ -73,13 +80,16 @@ public:
     }
 
 private:
-    int holdAt_;
+    bool paid_;
 };
 
 struct Kill {
     int inRequest = 1;  // 0: before the first request leaves
     bool fromBrief = false;
     bool savedSessionFirst = false;  // an offline session was finished and saved before the run
+    bool betweenRequests = false;    // after the answer of request `inRequest`, before the next one leaves
+    bool afterThePlan = false;       // in the first request after the person rejected the lead's plan
+    bool tools = false;
 };
 
 // The song folder's database as another program sees it.
@@ -99,6 +109,28 @@ bool sql(const QString& song, const QString& statement, int* changed = nullptr) 
     return ok;
 }
 
+// Waits until the run's plan awaits the person; its row, or -1.
+int waitingPlan(ComposerSessionService& svc) {
+    if (!QTest::qWaitFor([&] { return !svc.isRunning(); }, 120000) || !svc.coordinator() ||
+        svc.coordinator()->status() != orch::SessionStatus::AwaitingApproval)
+        return -1;
+    const auto& all = svc.coordinator()->proposals();
+    for (std::size_t i = 0; i < all.size(); ++i)
+        if (all[i].status == orch::ProposalStatus::Staged) return static_cast<int>(i);
+    return -1;
+}
+
+// The song folder takes no checkpoint, so no draft can be saved.
+const QString kNoSave = QStringLiteral("CREATE TRIGGER mg4783 BEFORE INSERT ON checkpoints BEGIN SELECT RAISE(ABORT, 'full'); END");
+
+ComposerSessionService::StartParams paidRun() {
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 32;
+    return p;
+}
+
 }  // namespace
 
 class TestMg4783CrashSaysSent : public QObject {
@@ -113,6 +145,10 @@ private slots:
     void recordsUnreadable();
     void savedSessionUnreadable();
     void olderProgramReadsTheRecord();
+    void afterThePlanDecision();
+    void anotherKindOfModel();
+    void startNotStored();
+    void goingOnNotStored();
     void earlierVersion_data();
     void earlierVersion();
     void childRunsThenWaits();
@@ -120,6 +156,7 @@ private slots:
 private:
     void runAndKill(const QString& song, const Kill& at);
     void reopen(const QString& song, QString* said);
+    int received_ = 0;  // the requests that the killed studio's mock received
 };
 
 // Starts the studio process and ends it by force when it says that it reached the point.
@@ -131,6 +168,9 @@ void TestMg4783CrashSaysSent::runAndKill(const QString& song, const Kill& at) {
     env.insert(QStringLiteral("MG_4783_HOLD"), QString::number(at.inRequest));
     if (at.fromBrief) env.insert(QStringLiteral("MG_4783_BRIEF"), QStringLiteral("1"));
     if (at.savedSessionFirst) env.insert(QStringLiteral("MG_4783_SAVED"), QStringLiteral("1"));
+    if (at.betweenRequests) env.insert(QStringLiteral("MG_4783_BETWEEN"), QStringLiteral("1"));
+    if (at.afterThePlan) env.insert(QStringLiteral("MG_4783_PLAN"), QStringLiteral("1"));
+    if (at.tools) env.insert(QStringLiteral("MG_4783_TOOLS"), QStringLiteral("1"));
     child.setProcessEnvironment(env);
     child.setProcessChannelMode(QProcess::ForwardedChannels);
     child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_mg4783_crash_says_sent"), QStringLiteral("childRunsThenWaits")});
@@ -141,7 +181,8 @@ void TestMg4783CrashSaysSent::runAndKill(const QString& song, const Kill& at) {
     QVERIFY(child.waitForFinished(30000));
     QFile f(ready);
     QVERIFY(f.open(QIODevice::ReadOnly));
-    QCOMPARE(f.readAll().toInt(), at.inRequest);  // the requests the mock received
+    received_ = f.readAll().toInt();
+    if (!at.afterThePlan) QCOMPARE(received_, at.inRequest);
 }
 
 void TestMg4783CrashSaysSent::childRunsThenWaits() {
@@ -157,9 +198,19 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
         QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
         QVERIFY(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value());
     }
-    auto model = std::make_shared<PaidMock>(hold);
+    const bool between = qEnvironmentVariableIsSet("MG_4783_BETWEEN"), afterPlan = qEnvironmentVariableIsSet("MG_4783_PLAN");
+    auto model = std::make_shared<PaidMock>(between || afterPlan ? -1 : hold);
     std::atomic<bool> before{false};
-    if (hold == 0)  // the run is stored as started; its first request waits for its place and never leaves
+    std::promise<ws::SessionId> session;
+    if (between)  // each role looks for its place before its request: the one after request `hold` never finds it
+        svc.setDurableLoopTaskResolver([&before, &model, hold, sid = session.get_future().share()](ws::WorkspaceStore& store, std::string_view role) {
+            if (model->requests >= hold) {
+                before = true;
+                std::this_thread::sleep_for(std::chrono::minutes(4));
+            }
+            return orch::sessionRoleTask(sid.get())(store, role);
+        });
+    if (hold == 0 && !afterPlan)  // the run is stored as started; its first request waits for its place and never leaves
         svc.setDurableLoopTaskResolver([&before](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> {
             before = true;
             std::this_thread::sleep_for(std::chrono::minutes(4));
@@ -167,14 +218,24 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
         });
     ComposerSessionService::StartParams p;
     p.useProvider = true;
-    p.useTools = false;
+    p.useTools = qEnvironmentVariableIsSet("MG_4783_TOOLS");
     p.providerCalls = 32;
-    p.roles = orch::aiSongSessionRoles();
+    if (!afterPlan) p.roles = orch::aiSongSessionRoles();  // the default session has a plan that the person decides
     if (qEnvironmentVariableIsSet("MG_4783_BRIEF")) {
         svc.setProviderSupplier([model] { return ComposerSessionService::ProviderAccess{model, {}, {}}; });
         QVERIFY2(svc.startFromBrief(p), qPrintable(svc.statusText()));
     } else {
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, model), qPrintable(svc.statusText()));
+    }
+    if (between) {
+        const auto record = Json::parse(doc.draft(kResumeKey).value_or(QString()).toStdString());
+        session.set_value(ws::SessionId::parse(record.value()["session"].asString()).value());
+    }
+    if (afterPlan) {
+        const int row = waitingPlan(svc);
+        QVERIFY2(row >= 0, qPrintable(svc.statusText()));
+        model->holdAt = model->requests + 1;
+        QVERIFY2(svc.rejectRow(row), qPrintable(svc.statusText()));
     }
     QTRY_VERIFY_WITH_TIMEOUT(before.load() || model->held.load(), 120000);
     QSaveFile f(song + QStringLiteral(".ready"));
@@ -240,21 +301,26 @@ void TestMg4783CrashSaysSent::beforeTheFirstRequest() {
 
 void TestMg4783CrashSaysSent::requestOnItsWay() {
     KILL_AND_REOPEN((Kill{1}), said);
-    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + counts(0, 1) +
-                       QStringLiteral(" Choose Resume interrupted run to continue it; answered requests are not sent again."));
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + counts(0, 1) + kKept);
 }
 
 void TestMg4783CrashSaysSent::afterAnAnswer() {
-    KILL_AND_REOPEN((Kill{3}), said);
-    QVERIFY2(said.contains(counts(2, 1)) && said.contains(QStringLiteral("Resume interrupted run")), qPrintable(said));
-    QVERIFY2(!said.contains(kNothing), qPrintable(said));
+    const QString start = QStringLiteral("AI run RUN was interrupted before its first save. ");
+    {
+        KILL_AND_REOPEN((Kill{3}), said);
+        QCOMPARE(said, start + counts(2, 1) + kKept);
+    }
+    {
+        KILL_AND_REOPEN((Kill{2, false, false, true}), said);  // every request was answered: nothing else may have been charged
+        QCOMPARE(said, start + QStringLiteral("Requests answered: 2 (charged).") + kKept);
+    }
 }
 
 // A session was saved before the run: the line of the restored session does not say "nothing was sent" either.
 void TestMg4783CrashSaysSent::restoredSession() {
     KILL_AND_REOPEN((Kill{1, false, true}), said);
     QVERIFY2(said.startsWith(QStringLiteral("Restored the saved composer session")) && said.contains(QStringLiteral("opening it sent nothing.")), qPrintable(said));
-    QVERIFY2(said.contains(counts(0, 1)) && !said.contains(kNothing), qPrintable(said));
+    QVERIFY2(said.endsWith(QStringLiteral(" AI run RUN was interrupted. ") + counts(0, 1) + kKept) && !said.contains(kNothing), qPrintable(said));
 }
 
 // The run can't be resumed: what it sent is named all the same, with the reason.
@@ -297,7 +363,7 @@ void TestMg4783CrashSaysSent::recordsUnreadable() {
     QString said;
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
-    QVERIFY2(said.contains(QStringLiteral("Its records of sent requests can't be read (ws.toolloop.integrity): requests may have been sent and charged.")), qPrintable(said));
+    QVERIFY2(said.contains(QStringLiteral("Some records of sent requests in this song can't be read (ws.toolloop.integrity): this run may have sent requests that were charged.")), qPrintable(said));
     QVERIFY2(!said.contains(kNothing), qPrintable(said));
 }
 
@@ -376,7 +442,91 @@ void TestMg4783CrashSaysSent::earlierVersion() {
     QString said;
     reopen(song, &said);
     if (QTest::currentTestFailed()) return;
-    QVERIFY2(said.contains(sentence) && !said.contains(kNothing), qPrintable(said));
+    // No promise about answers that the song does not hold.
+    QCOMPARE(said, QStringLiteral("AI run RUN was interrupted before its first save. ") + sentence + kMayPayAgain);
+}
+
+// The first part of the run ended when its plan waited; a crash in the part after the decision is said like any other.
+void TestMg4783CrashSaysSent::afterThePlanDecision() {
+    KILL_AND_REOPEN((Kill{0, false, false, false, true}), said);
+    QVERIFY(received_ >= 2);
+    QVERIFY2(said.contains(QStringLiteral(" AI run RUN was interrupted. ") + counts(received_ - 1, 1)), qPrintable(said));
+}
+
+// A paid run that goes on with a free model: its records are no longer complete, so the record does not say that they are.
+void TestMg4783CrashSaysSent::anotherKindOfModel() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    Kill at{0};
+    at.tools = true;
+    runAndKill(song, at);
+    if (QTest::currentTestFailed()) return;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    ComposerSessionService svc(&doc);
+    svc.setReplacePrompter([](int) { return true; });
+    svc.restoreFromWorkspace();
+    const auto field = [&doc] { return Json::parse(doc.draft(kResumeKey).value_or(QString()).toStdString()).value(); };
+    QCOMPARE(field()["requests"].asString(), std::string("recorded"));
+    QVERIFY2(svc.resumeRun(std::make_shared<PaidMock>(-1, false)), qPrintable(svc.statusText()));
+    QVERIFY(!field().contains("requests"));
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+}
+
+// The song can't store that a paid run starts: it does not start, and the run before it stays the one that is named.
+void TestMg4783CrashSaysSent::startNotStored() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    runAndKill(song, Kill{1});
+    if (QTest::currentTestFailed()) return;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        ComposerSessionService svc(&doc);
+        svc.setReplacePrompter([](int) { return true; });
+        svc.restoreFromWorkspace();
+        const QString earlier = svc.resumeInfo().runId;
+        QVERIFY(!earlier.isEmpty());
+        QVERIFY(sql(song, kNoSave));
+        auto model = std::make_shared<PaidMock>(-1);
+        auto p = paidRun();
+        p.roles = orch::aiSongSessionRoles();
+        const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QCOMPARE(model->requests.load(), 0);
+        QVERIFY(!started);
+        QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not started: the song could not store that this run starts")) &&
+                     svc.statusText().endsWith(QStringLiteral("Nothing was sent.")), qPrintable(svc.statusText()));
+        QCOMPARE(svc.resumeInfo().runId, earlier);
+        QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
+    }
+    QString said;
+    reopen(song, &said);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(said.contains(counts(0, 1)), qPrintable(said));
+}
+
+// The person decides the plan, but the song can't store that the paid run goes on: nothing more is sent.
+void TestMg4783CrashSaysSent::goingOnNotStored() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(song).ok());
+    ComposerSessionService svc(&doc);
+    svc.setReplacePrompter([](int) { return true; });
+    auto model = std::make_shared<PaidMock>(-1);
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), paidRun(), model), qPrintable(svc.statusText()));
+    const int row = waitingPlan(svc);
+    QVERIFY2(row >= 0, qPrintable(svc.statusText()));
+    const int before = model->requests;
+    QVERIFY(before > 0);
+    QVERIFY(sql(song, kNoSave));
+    (void)svc.rejectRow(row);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QCOMPARE(model->requests.load(), before);
+    QVERIFY2(svc.statusText().contains(QStringLiteral("The song could not store that the run goes on")) &&
+                 svc.statusText().contains(QStringLiteral("so nothing more was sent.")), qPrintable(svc.statusText()));
+    QVERIFY(sql(song, QStringLiteral("DROP TRIGGER mg4783")));
 }
 
 MG_QTEST_MAIN(test_mg4783_crash_says_sent, TestMg4783CrashSaysSent)

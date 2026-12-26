@@ -352,7 +352,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::noteOffer() {
 QString ComposerSessionService::songOpenAgain(const QString& run, int waiting) const {
     return tr("The song of run %1 is open again. ").arg(run) +
            (waiting > 0 ? tr("%n change(s) from its answers await your approval. ", nullptr, waiting) : QString()) +
-           (resumeInfo().available ? tr("Choose Resume interrupted run to go on; answered requests are not sent again.") : QString());
+           (resumeInfo().available ? resumeHint(tr("Choose Resume interrupted run to go on")) : QString());
 }
 
 // The run has ended. Its answers were stored with its own version of the song, or the person reads that they are not.
@@ -849,7 +849,9 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     restored_.reset();
     // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
     followRecord();
+    paidRun_ = static_cast<bool>(cfg.recorder);
     if (durable || (cfg.recorder && durableSession_)) {  // MG-4783: a paid run without a kept plan too: what it sent stays findable
+        const auto before = resume_;
         ResumeRecord r;
         r.requests = cfg.recorder ? "recorded" : "free";
         if (resume_ && resume_->run == runId_ && resume_->requests != r.requests) r.requests.clear();  // resumed with another kind of model
@@ -866,10 +868,18 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.params = params_;
         r.padBassGuard = planGuard_;
         resume_ = r;
-        saveResumeRecord();
+        // MG-4783 (ruling 300): a paid run doesn't start unless the song can name it after a crash.
+        if (const Status st = saveResumeRecord(); !st.ok() && paidRun_) {
+            putBackRecord(before);
+            engineNotice_.clear();
+            (void)restoreFromWorkspace();  // the session before it is listed again
+            setStatus(tr("Not started: the song could not store that this run starts: %1 (%2). Nothing was sent.").arg(q(st.error().message), q(st.error().code)));
+            emit updated();
+            return false;
+        }
     } else if (resume_ && resume_->state != "done") {
         resume_->state = "done";
-        saveResumeRecord();
+        (void)saveResumeRecord();
     }
     if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
     cfg.openSong = [song = openSong_] { return song->get(); };
@@ -1312,12 +1322,28 @@ bool ComposerSessionService::rejectRow(int row) {
 void ComposerSessionService::afterDecision() {
     coordinator_->refresh();
     if (coordinator_->status() == orch::SessionStatus::AwaitingApproval && !coordinator_->planWaits()) {
+        if (!keepGoingRecord()) return;
         runAsync();  // the plan was decided: continue the session on the then-current score
         return;
     }
     finishRefresh();
     persist();
     emit updated();
+}
+
+// MG-4783 (ruling 300): the first part of the run ended with its record done; the part after the decision sends again.
+bool ComposerSessionService::keepGoingRecord() {
+    if (!resume_ || resume_->run != runId_ || resume_->state == "running") return true;
+    const auto before = resume_;
+    resume_->state = "running";
+    const Status st = saveResumeRecord();
+    if (st.ok() || !paidRun_) return true;
+    putBackRecord(before);
+    const QString decided = note_.isEmpty() ? QString() : note_ + QLatin1Char(' ');
+    cancel();
+    setStatus(decided + tr("The song could not store that the run goes on (%1), so nothing more was sent. ").arg(q(st.error().code)) + status_);
+    emit updated();
+    return false;
 }
 
 namespace {
@@ -1804,7 +1830,7 @@ bool ComposerSessionService::restoreFromWorkspace() {
             setStatus(tr("AI run %1 was interrupted before its first save; nothing was sent. Choose Resume interrupted run to continue it.").arg(run));
         else if (!sent.isEmpty())
             setStatus(tr("AI run %1 was interrupted before its first save.").arg(run) + QLatin1Char(' ') + sent + QLatin1Char(' ') +
-                      (resumable.available ? tr("Choose Resume interrupted run to continue it; answered requests are not sent again.")
+                      (resumable.available ? resumeHint(tr("Choose Resume interrupted run to continue it"))
                                            : tr("It can't be resumed: %1.").arg(resumable.reason)));
         if (resumable.available || !sent.isEmpty()) emit updated();
         return false;
@@ -1829,8 +1855,12 @@ bool ComposerSessionService::restoreFromWorkspace() {
                   .arg(q(restored_->status))
                   .arg(open));
     if (const QString said = offlineRolesText(restored_->offlineRoles); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
-    if (resumable.available)
-        setStatus(status_ + tr(" AI run %1 was interrupted: choose Resume interrupted run to continue it.").arg(run) + (sent.isEmpty() ? QString() : QLatin1Char(' ') + sent));
+    if (resumable.available && sent.isEmpty())
+        setStatus(status_ + (offline ? tr(" AI run %1 was interrupted: choose Resume interrupted run to continue it.")
+                                     : tr(" AI run %1 was interrupted; it sent nothing. Choose Resume interrupted run to continue it.")).arg(run));
+    else if (resumable.available)
+        setStatus(status_ + tr(" AI run %1 was interrupted.").arg(run) + QLatin1Char(' ') + sent + QLatin1Char(' ') +
+                  resumeHint(tr("Choose Resume interrupted run to continue it")));
     else if (!sent.isEmpty())  // MG-4783
         setStatus(status_ + tr(" AI run %1 was interrupted.").arg(run) + QLatin1Char(' ') + sent + QLatin1Char(' ') + tr("It can't be resumed: %1.").arg(resumable.reason));
     else if (restored_->status == "interrupted")  // MG-4103: a run stopped mid-way; its stored answers are listed
@@ -1841,24 +1871,30 @@ bool ComposerSessionService::restoreFromWorkspace() {
 
 // ---------------------------------------------------------------- MG-611 follow-up: resumable runs
 
-void ComposerSessionService::saveResumeRecord() {
-    if (!resume_ || !doc_->workspaceService()) return;
+void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
+    if (before) resume_ = std::move(before);
+    else resume_->state = "done";  // it never ran
+    // Kept for the next save that works, in place of the record of the run that did not go on.
+    if (recordBranch_ == doc_->activeBranchId()) (void)doc_->setDraftDirty(QString::fromUtf8(kResumeDraftKey), q(resumeRecordText(*resume_)));
+}
+
+std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record) {
     Json j = Json::object();
     j["schema"] = kResumeSchema;
-    j["run"] = resume_->run;
-    j["session"] = resume_->session;
-    j["plan"] = resume_->plan.size() <= kMaxResumePlanBytes ? resume_->plan : std::string();
-    j["origin"] = resume_->origin;
-    j["state"] = resume_->state;
-    j["base_token"] = resume_->baseToken;
-    j["base_song"] = resume_->baseSong;  // MG-4749: absent in older records
-    j["base_music"] = resume_->baseMusic;
+    j["run"] = record.run;
+    j["session"] = record.session;
+    j["plan"] = record.plan.size() <= kMaxResumePlanBytes ? record.plan : std::string();
+    j["origin"] = record.origin;
+    j["state"] = record.state;
+    j["base_token"] = record.baseToken;
+    j["base_song"] = record.baseSong;  // MG-4749: absent in older records
+    j["base_music"] = record.baseMusic;
     Json locks = Json::array();
-    for (const auto& l : resume_->baseLocks) locks.push(l);
+    for (const auto& l : record.baseLocks) locks.push(l);
     j["base_locks"] = locks;
-    if (!resume_->requests.empty()) j["requests"] = resume_->requests;  // MG-4783: absent in older records
-    if (resume_->padBassGuard) j["pad_bass_guard"] = *resume_->padBassGuard;  // MG-1544: absent in older records
-    const auto& p = resume_->params;
+    if (!record.requests.empty()) j["requests"] = record.requests;  // MG-4783: absent in older records
+    if (record.padBassGuard) j["pad_bass_guard"] = *record.padBassGuard;  // MG-1544: absent in older records
+    const auto& p = record.params;
     Json pj = Json::object();
     pj["genre"] = p.genre.toStdString();
     pj["duration_seconds"] = p.durationSeconds;
@@ -1874,8 +1910,14 @@ void ComposerSessionService::saveResumeRecord() {
         pj["roles"] = rs;
     }
     j["params"] = pj;
-    auto st = doc_->saveDraftOn(recordBranch_, QString::fromUtf8(kResumeDraftKey), q(j.dump()));
+    return j.dump();
+}
+
+Status ComposerSessionService::saveResumeRecord() {
+    if (!resume_ || !doc_->workspaceService()) return okStatus();
+    auto st = doc_->saveDraftOn(recordBranch_, QString::fromUtf8(kResumeDraftKey), q(resumeRecordText(*resume_)));
     if (!st.ok()) setStatus(status_ + tr(" (resume record not saved: %1)").arg(q(st.error().code)));
+    return st;
 }
 
 void ComposerSessionService::loadResumeRecord() {
@@ -1922,9 +1964,16 @@ void ComposerSessionService::settleResumeRecord() {
     auto open = orch::openRunLoops(svc->store(), runId_);
     const bool cancelled = coordinator_ && coordinator_->status() == orch::SessionStatus::Cancelled;
     resume_->state = (cancelled || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
-    saveResumeRecord();
+    (void)saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
-        setStatus(status_ + tr(" The AI run did not finish; choose Resume interrupted run to continue it (answered turns are not sent again)."));
+        setStatus(status_ + QLatin1Char(' ') + resumeHint(tr("The AI run did not finish; choose Resume interrupted run to continue it")));
+}
+
+// MG-4783: an answer that the song does not hold can't be used again. Only complete records allow the promise.
+QString ComposerSessionService::resumeHint(const QString& choose) const {
+    if (!resume_ || !resume_->params.useProvider || resume_->requests == "free") return choose + QLatin1Char('.');
+    if (resume_->requests == "recorded") return choose + tr("; answered requests are not sent again.");
+    return choose + tr(". Answers that the song does not hold may be asked and paid for again.");
 }
 
 // MG-4783: read only, from the run's own send records. "Nothing" (empty) only when they are readable, complete and hold no send.
@@ -1933,7 +1982,7 @@ QString ComposerSessionService::interruptedRunSent() const {
     auto* song = doc_->workspaceService();
     if (!song) return {};
     const auto sent = orch::runSends(song->store(), resume_->run);
-    if (!sent.ok()) return tr("Its records of sent requests can't be read (%1): requests may have been sent and charged.").arg(q(sent.error().code));
+    if (!sent.ok()) return tr("Some records of sent requests in this song can't be read (%1): this run may have sent requests that were charged.").arg(q(sent.error().code));
     const bool noCharge = resume_->requests == "free", complete = resume_->requests == "recorded";
     const int answered = sent.value().answered, open = sent.value().unanswered;
     if (answered + open == 0) {
@@ -1941,11 +1990,10 @@ QString ComposerSessionService::interruptedRunSent() const {
         return noCharge ? tr("Requests may have been sent; its model does not charge.")
                     : tr("The song does not show whether it sent requests: some may have been sent and charged.");
     }
-    QString said = (noCharge ? tr("Requests answered: %1. Sent without a saved answer: %2; its model does not charge.")
-                         : tr("Requests answered: %1. Without a saved answer: %2; these may have been sent and charged."))
-                       .arg(answered)
-                       .arg(open);
-    if (!noCharge && !complete) said += QLatin1Char(' ') + tr("There may be more: not every request was recorded.");
+    if (noCharge) return tr("Requests answered: %1. Sent without a saved answer: %2; its model does not charge.").arg(answered).arg(open);
+    QString said = (answered > 0 ? tr("Requests answered: %1 (charged).") : tr("Requests answered: %1.")).arg(answered);
+    if (open > 0) said += QLatin1Char(' ') + tr("Sent without a saved answer: %1 (may have been charged).").arg(open);
+    if (!complete) said += QLatin1Char(' ') + tr("There may be more: not every request was recorded.");
     return said;
 }
 
@@ -2201,7 +2249,7 @@ void ComposerSessionPanel::build() {
     approve_ = button(tr("Approve"), "sessionApprove", tr("Approve the selected change"));
     reject_ = button(tr("Reject"), "sessionReject", tr("Reject the selected change"));
     resume_ = button(tr("Resume interrupted run"), "sessionResumeRun", tr("Resume the interrupted AI run"));  // MG-611 follow-up
-    resume_->setAccessibleDescription(tr("Continues the interrupted AI run from its saved records; answered turns are not sent again."));
+    resume_->setAccessibleDescription(tr("Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again."));
     resume_->setToolTip(resume_->accessibleDescription());
     root->addLayout(buttons);
 
