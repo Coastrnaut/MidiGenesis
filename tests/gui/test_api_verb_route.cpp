@@ -626,7 +626,7 @@ private slots:
             answerRecovery(w);
             QVERIFY(w.openProject(file).ok());
             QCOMPARE(int(shown.size()), 5);
-            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), reserved 0.0200 USD, mock, never charged")),
+            QVERIFY2(shown[4].second.contains(QStringLiteral("2026-12-25 06:40 UTC - claude-file-model (key studio), mock, never charged")),
                      qPrintable(shown[4].second));
             QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QStringLiteral("studio-song"));  // no workspace: the panel's key
             w.close();

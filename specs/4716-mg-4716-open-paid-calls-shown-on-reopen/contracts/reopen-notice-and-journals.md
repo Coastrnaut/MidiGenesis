@@ -57,8 +57,8 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > These requests ended without a charge, but their record was not closed. No amount is held for them.
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
+> [and N older ones]
 >
-> [and N more]
 > [Some lines could not be read.]
 > [The record of earlier Claude API requests can't be read.]
 

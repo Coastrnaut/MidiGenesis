@@ -712,6 +712,7 @@ void damagedRecordCase() {
             EXPECT(notice.find("the record of its costs is damaged or can't be read, so earlier requests can't be checked.") != std::string::npos);
             const SendOutcome no = r->send(kProject, kText, mg::ai::SongContent::noSong());
             EXPECT(!no.ok && !no.providerCalled && no.failureCode == "route.api.record_missing" && p->seen.size() == sent);
+            EXPECT(no.failureText.find("if it can't be read, put it back from a backup too. Once it can be read, the studio can send again") != std::string::npos);
         }
         // A first send: the record is there before the reservation is made.
         const fs::path d = start("record_before_reservation");
@@ -904,7 +905,7 @@ void reopenNoticeTextCase() {
     // RECHECK c 4: the newest 20, newest first, then the group's older count.
     EXPECT(t.find("2026-12-25 07:04 UTC - m (key studio), reserved 1.0000 USD\n2026-12-25 07:03 UTC") != std::string::npos);
     EXPECT(t.find("2026-12-25 06:45 UTC") != std::string::npos && t.find("2026-12-25 06:44 UTC") == std::string::npos);
-    EXPECT(t.size() >= 18 && t.substr(t.size() - 18) == "\nand 5 older ones");
+    EXPECT(t.size() >= 17 && t.substr(t.size() - 17) == "\nand 5 older ones");
     OpenCallsRead torn = one;
     torn.damagedLines = {4};
     const std::string rest = " Requests may be missing here. Check your Claude account before you send anything again.";
@@ -954,7 +955,7 @@ void reopenNoticeTextCase() {
     const std::string o = reopenNoticeText(order);
     EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:45 UTC") != std::string::npos &&
            o.find("2026-12-25 06:44 UTC") == std::string::npos);
-    EXPECT(o.size() >= 18 && o.substr(o.size() - 18) == "\nand 5 older ones");
+    EXPECT(o.size() >= 17 && o.substr(o.size() - 17) == "\nand 5 older ones");
     OpenCallsRead hidden;
     for (int i = 0; i < 20; ++i) hidden.calls.push_back(call(300 + i, t0 + (60 + i) * 60000, OpenCallGroup::Held));
     for (int i = 0; i < 5; ++i) hidden.calls.push_back(call(400 + i, t0 + i * 60000, OpenCallGroup::NotInRecord));

@@ -251,7 +251,10 @@ std::string missingRecordText(const std::string& file, bool costUnreadable) {
                                          "earlier requests can't be checked.")
                            : std::string("This song's record of Claude API requests is missing, but the record of its costs shows earlier requests.")) +
            " No request for this song is sent through the Claude API until you put the file back or make an empty one. The missing file is " + file + ". Put it back from a backup. If you have none, look in your Claude account for earlier "
-                          "requests, then make an empty file with this name: the studio can send again, and it no longer lists the earlier requests.";
+                          "requests, then make an empty file with this name" +
+           (costUnreadable ? std::string(". The record of its costs is budget-journal.jsonl in the same folder; if it can't be read, put it back from a "
+                                         "backup too. Once it can be read, the studio can send again, and it no longer lists the earlier requests.")
+                           : std::string(": the studio can send again, and it no longer lists the earlier requests."));  // RECHECK d 3
 }
 
 OpenCallsRead openCallsOf(const fs::path& folder, const std::string& projectId) {
@@ -426,7 +429,8 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
                 text += "\n\nThese requests ended with no known outcome, and their record was not closed." + charged +
                         " Their reserved amount still counts against your cost limit. The studio did not send them again and will not send them again by itself.";
                 break;
-            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them." + std::string(real ? " Their cost counts against your cost limit." : "");  // RECHECK c 11 break;
+            case OpenCallGroup::Booked: text += "\n\nThese requests were answered and booked, but their record was not closed. No amount is held for them." + std::string(real ? " Their cost counts against your cost limit." : "");
+                break;  // RECHECK c 11
             case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
         }
         text += "\n";

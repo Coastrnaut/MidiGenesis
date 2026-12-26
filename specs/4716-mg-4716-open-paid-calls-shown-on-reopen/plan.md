@@ -122,8 +122,8 @@ folder and project id, calls them and shows the text; the CLI only calls the exi
    `mock`, `journal`, `group` and `resentAt` (Design 7).
    `readLines` (`:35-46`) skips torn lines silently today; `openCallsOf` uses a counting variant so the notice can say a line
    could not be read. A missing folder or file is not an error and creates nothing. `openCalls` is kept for its tests.
-2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls,
-   then "and N more", the group wording of Design 7 and the unreadable sentences. `MainWindow::showOpenApiCalls()` runs at the
+2. **The notice** (FR-001..FR-004, OD-2): `reopenNoticeText(read)` (Qt-free) returns the exact contract text, at most 20 calls (the newest,
+   newest first in each group, "and N older ones" per group), the group wording of Design 7 and the unreadable sentences. `MainWindow::showOpenApiCalls()` runs at the
    end of the shared after-open step `afterSongAttached()` (`mainwindow.cpp:1927-1953` at b2732d09d5, MG-4350 "the same for
    every door": `openSongWorkspace` and the New Song ways through `workspaceAttached`, `:166-170`) and after a successful
    `openProject` (`:1688`; File > Open `:953-956`, the library `:2942-2943`) when no workspace is attached. MIDI import

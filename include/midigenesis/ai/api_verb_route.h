@@ -140,7 +140,7 @@ std::string newerLinesText(const std::vector<std::size_t>& lines);
 // RECHECK c 3: costUnreadable when the cost record is damaged or can't be read (earlier requests can't be checked).
 std::string missingRecordText(const std::string& file, bool costUnreadable = false);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
-// nothing to show. At most 20 calls are listed, then "and N more".
+// nothing to show. At most 20 calls are listed, the newest; each group lists newest first and ends "and N older ones".
 std::string reopenNoticeText(const OpenCallsRead& read);
 // MG-4716: the calls with no known outcome (held and no known outcome): the status count and MG-4666's number.
 std::size_t unknownOutcomeCount(const OpenCallsRead& read);
