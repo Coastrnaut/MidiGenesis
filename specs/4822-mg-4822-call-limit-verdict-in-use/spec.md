@@ -79,8 +79,8 @@ INPUT     (1) a role task with --max-turns 2 whose model keeps asking for tools 
 SEES      (1) call_limit in the result; the warning when it fails (2) "Waiting 2 s before asking ... Nothing has been sent yet; Cancel step now costs nothing.",
           then "Step 2 of 5: asking ...", then the plan; after Cancel in the wait "Cancelled while waiting: ... was not sent and costs nothing." (3) "... was held back: ... N s are left ... nothing was sent. Retry this step ..."
 STORED    (1) nothing new (2, 3) the attempts, as today
-KILL      in the wait of a plan request: nothing of it is stored or booked, the restart offers Retry this step; in a composer session the request held back is already
-          recorded, so the restart says that it may have been sent; nothing is sent at the next start
+KILL      in the wait of a plan request: nothing of it is stored or booked, the restart offers Retry this step; in a composer session and in the AI verbs tab the request held back
+          is already recorded, so the restart says that it may have been sent; nothing is sent at the next start
 NOT       a factory run or a one-request command: today's behaviour
 TEST      backlog.mg_4822.ac01 to ac12, gate tier, offscreen
 ```
