@@ -398,7 +398,11 @@ endif()
 # token and writes one "taken" line with at least 1 s.
 set(_wd "${WORK}/waits-taken")
 file(MAKE_DIRECTORY "${_wd}")
-execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
+# The commands form a pipe. The first one writes nothing into it: off Windows a write after the second has ended would
+# kill it (SIGPIPE).
+file(WRITE "${_wd}.cmake" "execute_process(COMMAND \"${CMAKE_COMMAND}\" \"-DTOKEN_DIR=${_wd}\" -DSLOTS=1 -P \"${_wrap}\" -- "
+     "\"${CMAKE_COMMAND}\" -E sleep 4 OUTPUT_QUIET RESULT_VARIABLE r)\nif(NOT r STREQUAL \"0\")\n  message(FATAL_ERROR \"exit \${r}\")\nendif()\n")
+execute_process(COMMAND "${CMAKE_COMMAND}" -P "${_wd}.cmake"
                 COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_wd} -DSLOTS=1 -P "${_wrap}" -- "${CMAKE_COMMAND}" -E sleep 4
                 RESULTS_VARIABLE _rcs OUTPUT_QUIET ERROR_VARIABLE _err)
 _wait_lines("${_wd}" _l)
