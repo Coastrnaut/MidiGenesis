@@ -18,7 +18,7 @@ rule, and writes nothing in a dry run.
 
 **Storage**: files named by the person
 
-**Testing**: CTest `cli.range`, `cli.output_never_input`, `cli.r7_theory_fixtures`, `cli.r7_theory_fixtures_generate`
+**Testing**: CTest `cli.range`, `cli.output_never_input`, `cli.r7_theory_fixtures`, `cli.r7_theory_fixtures_generate`, `backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview`
 
 **Target Platform**: Windows x64 (record), Linux and macOS (development CI)
 
@@ -28,7 +28,7 @@ rule, and writes nothing in a dry run.
 
 **Constraints**: contents, names, hashes and exit codes of successful runs stay; no new wording
 
-**Scale/Scope**: two source files, three test scripts
+**Scale/Scope**: two source files, four test scripts
 
 ## Constitution Check
 
@@ -58,7 +58,7 @@ Post-design check: unchanged, pass.
 
 ```text
 src/cli/studio/{studio_range.cpp,studio_theory_fixtures.cpp}
-tests/cli/{range_cli.cmake,output_never_input.cmake}
+tests/cli/{range_cli.cmake,output_never_input.cmake,studio/album_cues/album_cues.cmake}
 tests/theory/fixtures/theory_fixtures_check_cli.cmake
 ```
 
@@ -72,7 +72,7 @@ tests/theory/fixtures/theory_fixtures_check_cli.cmake
 | `fixtures-unasked`: the fixtures don't ask the shared check | `cli.output_never_input` |
 | `check-after-first-write`: the check moves into the write loop | `cli.output_never_input` |
 | `manifest-unnamed`: the manifest is not named as read | `cli.r7_theory_fixtures` |
-| `project-not-asked`: the table is only checked against the inputs | `cli.r7_theory_fixtures` (it has the host with projects) |
+| `project-not-asked`: the table is only checked against the inputs | `backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview` (it has a project) |
 
 ## Golden files
 

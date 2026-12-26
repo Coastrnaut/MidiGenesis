@@ -1,7 +1,7 @@
 # Quickstart: MG-5064
 
 ```text
-ctest --preset agent-ninja-release -R "^cli\.(range|output_never_input|r7_theory_fixtures|r7_theory_fixtures_generate|r8_explicit_inputs)"
+ctest --preset agent-ninja-release -R "^cli\.(range|output_never_input|r7_theory_fixtures|r7_theory_fixtures_generate|r8_explicit_inputs)|cap_0563"
 midigenesis_studio_core studio range variants --list list.txt --seeds 1 --ops C0,C1 --out out --dry-run
 ```
 
