@@ -30,6 +30,8 @@ struct FactoryCliRouteFacts {
     // MG-4462: the login's stored usage hold (CliStudioRoute::storedUsageHold), asked by the runner before each song and again right
     // before the program starts, after the program check (MG-4116) and the Offline look. Unset: no hold (tests of other rules).
     std::function<std::optional<mg::Error>()> usageHold;
+    // MG-4858: CliStudioRoute::recordStart, called last before each start. Every product caller sets it with usageHold.
+    std::function<std::optional<mg::Error>()> usageStart;
 };
 
 // MG-4116: may the factory use this program for an arm that names `armVersion` (none: the arm is made from the program as it

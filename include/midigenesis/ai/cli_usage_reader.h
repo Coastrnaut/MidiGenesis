@@ -154,6 +154,8 @@ std::string usageTimeText(std::int64_t t);
 // The pause texts: the reason, the failures in a row, when the next read is due (or that a person must clear the
 // stop) and what a person can do (contracts/folder-limit.md).
 std::string usageFolderLimitText(const SharedUsage& s, std::int64_t now);
+// What follows "a person can wait": typed figures help, except after the record was lost (MG-4858).
+std::string usageOrTypeIt(const SharedUsage& s);
 std::string usageFolderStopText(const SharedUsage& s);
 std::string usageFailuresText(const SharedUsage& s);
 // sha256 hex of "claude-config:" + the settings folder given to Claude Code (CLAUDE_CONFIG_DIR), or of

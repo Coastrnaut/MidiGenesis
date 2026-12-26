@@ -933,7 +933,8 @@ sha256 of the settings folder, so the name shows no account or path), and one lo
 or counts (MG-4198). A login with no file of its own takes over the MG-4108 file `midigenesis-claude-usage-shared-v3.json`
 once if that file names it, and ignores it if it names another login; this build never writes, renames or removes it. A
 state file that cannot be read (damaged, another schema, no login named) stops every read of that login
-(`cli.usage.state_unreadable`) and is left as it is: check it, then repair or remove it. These files lie in the user's own data
+(`cli.usage.state_unreadable`) and is left as it is: it may hold a stop or an
+extra-usage hold, so look at the usage page at Claude before removing it; the usage is then read once. These files lie in the user's own data
 (MG-4858; Windows: `AppData\Local\MidiGenesis\MidiGenesis Studio\claude-usage`), the same folder for the studio, the command line
 and the factory. Earlier versions kept them in the temporary folder: a record there is taken over at the first look, of each
 value the stricter one counts, and the old file is left as it is. When a login's file is missing although earlier calls were

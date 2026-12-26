@@ -355,7 +355,6 @@ SharedUsage stricterUsage(SharedUsage own, const SharedUsage& old) {
     }
     own.nextReadDue = std::max(own.nextReadDue, old.nextReadDue);
     own.startSeq = std::max(own.startSeq, old.startSeq);
-    if (old.openStart && (!own.openStart || old.openStart->at > own.openStart->at)) own.openStart = old.openStart;
     if (old.modelReplyStop && (!own.modelReplyStop || old.modelReplyStop->at < own.modelReplyStop->at)) own.modelReplyStop = old.modelReplyStop;
     if (old.extraUsageAt > own.extraUsageAt) {
         own.extraUsageAt = old.extraUsageAt;
@@ -393,8 +392,12 @@ std::string usageFailuresText(const SharedUsage& s) {
 std::string usageFolderLimitText(const SharedUsage& s, std::int64_t now) {
     return usageFailuresText(s) + ", so no usage read starts until " + usageTimeText(s.nextReadDue) + " (in " +
            std::to_string((std::max<std::int64_t>(0, s.nextReadDue - now) + 59) / 60) +
-           " min), then one single read; nothing is sent meanwhile. A person can wait, or enter a reading with "
-           "`midigenesis_ws factory usage --run DIR --five-hour P --weekly P`";
+           " min), then one single read; nothing is sent meanwhile. A person can wait" + usageOrTypeIt(s);
+}
+
+std::string usageOrTypeIt(const SharedUsage& s) {
+    if (s.readAnew) return "; figures typed in are not enough, because the record of this login's usage was lost";
+    return ", or enter a reading with `midigenesis_ws factory usage --run DIR --five-hour P --weekly P`";
 }
 
 std::string usageFolderStopText(const SharedUsage& s) {

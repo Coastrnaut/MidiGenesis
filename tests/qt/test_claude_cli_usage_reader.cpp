@@ -1403,7 +1403,7 @@ private slots:
             auto r = l->route->readUsage();
             QVERIFY2(!r.ok() && r.error().code == kUsageStateUnreadableCode, c.name);
             const QString m = QString::fromStdString(r.error().message);
-            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("repair or remove") && m.contains("nothing is sent"), qPrintable(m));
+            QVERIFY2(m.contains(QFileInfo(path).fileName()) && m.contains("only you may clear") && m.contains("extra usage") && m.contains("remove the file") && m.contains("nothing is sent"), qPrintable(m));
             QCOMPARE(countLines(share.filePath("starts.txt")), 0);
             auto cleared = l->route->clearSuspectedStop();
             QVERIFY2(!cleared.ok() && cleared.error().code == kUsageStateUnreadableCode, c.name);
@@ -2090,6 +2090,15 @@ private slots:
         QVERIFY(QDir::cleanPath(two->usageShareFolder()) != QDir::cleanPath(folder));
     }
 
+    // FR-001: the folder's one rule, with a planted data root.
+    void theHoldsFolderIsTheUsersData() {
+        QTemporaryDir root;
+        const QString folder = CliStudioRoute::usageHoldsFolder(true, root.path());
+        QCOMPARE(QDir::cleanPath(folder), QDir::cleanPath(root.filePath("MidiGenesis/MidiGenesis Studio/claude-usage")));
+        QCOMPARE(CliStudioRoute::usageHoldsFolder(true, QString()), QString());  // no data folder: no place is guessed
+        QCOMPARE(QDir::cleanPath(CliStudioRoute::usageHoldsFolder(false, root.path())), QDir::cleanPath(QDir::tempPath()));
+    }
+
     // FR-011 (MG-4693): a help text that another program planted in the temporary folder confirms nothing.
     void aPlantedHelpInTheTemporaryFolderIsNotUsed() {
         Rig r;
@@ -2215,6 +2224,96 @@ private slots:
         QVERIFY(!u.ok() && u.error().code == kUsageStateUnreadableCode);
         QCOMPARE(r.starts().size(), 0);
         QCOMPARE(readAll(oldIn(root)), QByteArray("{ half a rec"));
+        // What was in it is unknown for good once the temporary folder is emptied: a second program with typed figures is held.
+        QVERIFY(cleanTemp(root));
+        Rig batch;
+        openWithOld(batch, root);
+        QCOMPARE(codeOf(batch), QString::fromLatin1(kUsageStateMissingCode));
+    }
+
+    // FR-012: what changes between the look at Send and the start still counts: a hold that another program writes, and a record that goes.
+    void aHoldAtTheLastMomentCounts() {
+        for (const bool holdAppears : {true, false}) {
+            QTemporaryDir root;
+            Rig r;
+            studioSendRig(r, "");
+            QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+            r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+            QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);
+            QVERIFY(QFileInfo::exists(ownIn(root)));
+            const auto startsBefore = r.starts().size();
+            r.t += 60;
+            const auto preview = r.prepare();
+            int looks = 0;
+            r.route->setOfflineCheck([&] {  // asked at Send, before the first look at the hold, and again right before the start
+                if (++looks == 2) {
+                    SharedUsage held;
+                    held.extraUsageAt = r.t - 5;
+                    if (holdAppears) plant(ownIn(root), held);
+                    else QFile::remove(ownIn(root));
+                }
+                return NetworkHold{};
+            });
+            const auto sent = r.route->send(preview, typedAt(r));
+            QVERIFY2(looks >= 2, "the last look asks nothing");
+            QVERIFY(!sent.started);
+            QCOMPARE(QString::fromStdString(sent.decision.code), holdAppears ? QString("cli.usage.extra_usage") : QString::fromLatin1(kUsageStateMissingCode));
+            QCOMPARE(r.starts().size(), startsBefore);
+        }
+    }
+
+    // FR-012: while another program holds the record's lock nothing starts.
+    void withoutTheLockNothingStarts() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        QVERIFY(QDir().mkpath(root.filePath("data/claude-usage")));
+        r.route->setUsageShareFolder(root.filePath("data/claude-usage"));
+        QLockFile other(root.filePath("data/claude-usage/midigenesis-claude-usage-shared.lock"));
+        QVERIFY(other.tryLock(1000));
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QFileInfo::exists(ownIn(root)));
+        other.unlock();
+        QVERIFY(r.route->send(r.prepare(), typedAt(r)).started);  // still a first start
+    }
+
+    // FR-002: versions before MG-4198 kept one record for the folder. Each kind of hold that stands only there is taken over; the
+    // record of another login is not.
+    void holdsOnlyInTheOldestRecordCount() {
+        enum class Hold { ExtraUsage, Stop, Failures };
+        for (const Hold hold : {Hold::ExtraUsage, Hold::Stop, Hold::Failures}) {
+            QTemporaryDir root;
+            Rig r;
+            openWithOld(r, root);
+            const QString v3 = root.filePath("temp/") + kUsageSharedFileNameV3;
+            SharedUsage s;
+            if (hold == Hold::ExtraUsage) s.extraUsageAt = r.t - 3600;
+            if (hold == Hold::Stop) s.modelReplyStop = SharedUsage::Stop{r.t - 7200, 3};
+            if (hold == Hold::Failures) s.failedReads = 5;
+            {
+                QFile f(v3);
+                const std::string text = sharedUsageText(s, usageLoginKey("another login"));
+                QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text.data(), static_cast<qint64>(text.size())) == static_cast<qint64>(text.size()));
+            }
+            QCOMPARE(codeOf(r), QString());
+            QVERIFY(!QFileInfo::exists(ownIn(root)));
+            plant(v3, s);
+            QCOMPARE(codeOf(r), hold == Hold::ExtraUsage ? QString("cli.usage.extra_usage") : QString());
+            QVERIFY(cleanTemp(root));
+            const auto own = recordIn(ownIn(root), r.t);
+            QVERIFY(own.has_value());
+            QCOMPARE(own->extraUsageAt, s.extraUsageAt);
+            QCOMPARE(own->modelReplyStop.has_value(), hold == Hold::Stop);
+            QCOMPARE(usageFailuresInRow(*own), hold == Hold::Failures ? 5 : 0);
+            if (hold == Hold::Stop) {
+                auto u = r.route->readUsage();
+                QVERIFY(!u.ok() && u.error().code == kUsageModelReplySuspectedCode);
+            }
+            QCOMPARE(r.starts().size(), 0);
+        }
     }
 
     // US3 scenario 4: a login that never sent anything sends with typed figures; from then on it has a record.

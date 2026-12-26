@@ -25,6 +25,7 @@
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/shell/review_hub.h"
 #include "midigenesis/shell/settings_catalog.h"
 #include "command_palette.h"
@@ -1170,6 +1171,11 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.usageHold = [win]() -> std::optional<Error> {  // MG-4462: the Run page's hold, asked again right before each start
             auto route = studioCliRoute(win);
             return route ? route->storedUsageHold() : std::nullopt;
+        };
+        f.usageStart = [win]() -> std::optional<Error> {  // MG-4858
+            auto route = studioCliRoute(win);
+            if (!route) return Error{ai::kUsageStateUnreadableCode, "the studio window was closed, so the usage hold could not be checked; nothing was started"};
+            return route->recordStart();
         };
         return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };

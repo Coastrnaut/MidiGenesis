@@ -480,7 +480,7 @@ void stricterCases() {
     });
     SharedUsage open;
     open.openStart = SharedUsage::Start{4, t - 3, 1, 1};
-    both(open, none, [](const SharedUsage& s) { return s.openStart && s.openStart->n == 4; });
+    EXPECT(!stricterUsage(none, open).openStart && stricterUsage(open, none).openStart);  // nobody would close the earlier version's start here
     SharedUsage anew;
     anew.readAnew = true;
     both(anew, none, [](const SharedUsage& s) { return s.readAnew; });

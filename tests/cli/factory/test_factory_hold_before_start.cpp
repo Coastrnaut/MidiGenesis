@@ -14,6 +14,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QLockFile>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <cstdio>
@@ -258,6 +259,30 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
               "MG-4858: a lost record pauses (exit 4): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
         Out three = run(ws, withFake(c.args, fake), c.env);  // --auto-usage reads the usage anew and goes on
         check(three.code == 0 && started(c, 2) && started(c, 3), "MG-4858: after a reading the songs are sent: " + three.out.toStdString());
+    }
+    // ---- MG-4858: a batch with typed figures whose reply names no limit makes the record itself; once it is lost, nothing is sent ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env);
+        check(started(c, 1), "MG-4858: typed figures, cell 1 is sent: " + one.out.toStdString());
+        check(QFileInfo::exists(c.state), "MG-4858: the batch's own start left a record");
+        check(QFile::remove(c.state), "MG-4858: the record is removed");
+        typedFigures(c);
+        Out two = run(ws, withFake(c.args, fake), c.env);
+        const QString code = QString::fromLatin1(mg::ai::kUsageStateMissingCode);
+        check(two.code == 4 && two.out.contains(code) && refusedWith(c, 2, code) && !started(c, 3),
+              "MG-4858: the lost record of a batch pauses (exit 4): exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+    }
+    // ---- MG-4858: another program holds the record's lock: the start cannot be recorded, so there is none ----
+    {
+        Case c = fresh(true);
+        typedFigures(c);
+        QLockFile other(c.share + "/midigenesis-claude-usage-shared.lock");
+        check(other.tryLock(1000), "MG-4858: another program holds the record's lock");
+        Out one = run(ws, withFake(c.args, fake), c.env);
+        check(one.code == 4 && one.out.contains(QString::fromLatin1(mg::ai::kUsageStartUnwritableCode)) && !started(c, 1) && !started(c, 2),
+              "MG-4858: without the lock the batch pauses and starts nothing: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
     }
     // ---- FR-007: no credential canary in any output or any file of the runs ----
     bool canaryFound = gAllOutput.contains(QString::fromLatin1(kCanary));

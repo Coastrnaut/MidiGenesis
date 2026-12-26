@@ -219,6 +219,12 @@ public:
     // refusal when the file cannot be read. MG-4858: a record of an earlier version in the temporary folder is taken over first;
     // cli.usage.state_missing when the login's record was lost, until a reading succeeds. nullopt: no hold.
     std::optional<Error> storedUsageHold() const;
+    // MG-4858: the last look before a paid start, for every way to start Claude Code (the send window, the factory on the command line,
+    // the Run page, the Ask view): the stored hold once more, then, under the write lock, the used mark and the record. A refusal starts nothing.
+    std::optional<Error> recordStart() const;
+    // MG-4858: the folder of the usage holds: in the user's own data (`dataRoot`; "" when the system names none), and the temporary folder
+    // only while no live call is allowed.
+    static QString usageHoldsFolder(bool liveCallsAllowed, const QString& dataRoot);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
     void setOldUsageFolder(const QString& dir) { oldShareDir_ = dir; }  // test seam (MG-4858), beside setUsageShareFolder only
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
@@ -283,11 +289,12 @@ private:
     std::optional<Error> takeOverOldUsage() const;
     bool makeShareFolder() const;
     QString usedMark() const;                           // beside the share folder: this login had a record
-    void noteUsed() const;
+    bool noteUsed() const;                              // false: it could not be written
+    mg::Error unreadableState(const QString& file, const std::string& why) const;  // notes the login as used: removing the file is not "no hold"
     bool usedBefore() const;                            // any sign of earlier calls of this login; true when it can't be told
     mg::ai::SharedUsage newRecord() const;              // readAnew when usedBefore()
     Error lostRecord() const;
-    std::optional<Error> keepUsageRecord() const;       // before a send starts: the record exists, or a refusal
+    std::optional<Error> holdInRecord() const;          // storedUsageHold without the takeover
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773

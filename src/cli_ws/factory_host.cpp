@@ -100,6 +100,10 @@ mg::cli::HostRoutes factoryHostRoutes() {
             std::lock_guard<std::mutex> lock(holder->m);
             return holder->route->storedUsageHold();
         };
+        f.usageStart = [holder]() -> std::optional<Error> {
+            std::lock_guard<std::mutex> lock(holder->m);
+            return holder->route->recordStart();
+        };
         // MG-3915, MG-4116: the version, the arm's effort and the flags are checked here, before consent and before any send,
         // by the one check the studio's factory pages use too.
         return makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);
