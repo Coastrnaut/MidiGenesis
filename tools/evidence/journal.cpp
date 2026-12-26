@@ -80,8 +80,8 @@ std::vector<fs::path> filesUnder(const fs::path& folder) {
     std::vector<fs::path> out;
     std::error_code ec;
     if (!fs::is_directory(folder, ec)) return out;
-    for (fs::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec))
-        if (it->is_regular_file(ec)) out.push_back(it->path());
+    for (const auto& f : listAll(folder))  // MG-5003
+        if (f.regular) out.push_back(f.path);
     return out;
 }
 
@@ -89,8 +89,7 @@ mg::Json outputsOf(const fs::path& out, const std::vector<fs::path>& paths) {
     mg::Json o = mg::Json::object();
     std::error_code ec;
     for (const auto& p : paths)
-        if (fs::is_regular_file(p, ec))
-            if (const auto h = fileSha256(p)) o[relativeUtf8(p, out)] = mg::Json(*h);
+        if (fs::is_regular_file(p, ec)) o[relativeUtf8(p, out)] = mg::Json(sha256OrRefuse(p, relativeUtf8(p, out)));
     return o;
 }
 

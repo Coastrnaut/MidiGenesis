@@ -194,11 +194,11 @@ Command packetCommand() {
         // leak scan of the listener folder
         mg::Json leaks = mg::Json::array(), notScannable = mg::Json::array(), scanned = mg::Json::array();
         std::vector<std::pair<std::string, std::string>> files;  // name, bytes
-        for (auto it = fs::recursive_directory_iterator(outDir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-            if (!it->is_regular_file(ec)) continue;
-            std::string rel = pathToUtf8(fs::relative(it->path(), outDir, ec));
+        for (const auto& f : listAll(outDir)) {  // MG-5003: a part of the files is not "no leak"
+            if (!f.regular) continue;
+            std::string rel = pathToUtf8(fs::relative(f.path, outDir, ec));
             std::replace(rel.begin(), rel.end(), '\\', '/');
-            files.emplace_back(rel, readBytes(it->path()).value_or(""));
+            files.emplace_back(rel, bytesOrRefuse(f.path, rel));
         }
         std::sort(files.begin(), files.end());
         for (const auto& s : strings) {

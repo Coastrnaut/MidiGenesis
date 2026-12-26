@@ -17,6 +17,7 @@
 #include "coverage.h"
 #include "experiments.h"
 #include "files.h"
+#include "release.h"
 #include "licences.h"
 #include "freeze.h"
 #include "frozen_paths.h"
@@ -779,14 +780,7 @@ Json releaseAssemble(const Options& a) {
     Json statuses = Json::object();
     for (const auto& r : listOf(at(ct, "reasons")).asArray()) statuses[pyStr(at(r, "id"))] = at(r, "after");
     m["claim_statuses"] = statuses;
-    Json outputs = Json::object();
-    for (fs::recursive_directory_iterator it(out, ec), end; !ec && it != end; it.increment(ec)) {
-        std::error_code e2;
-        if (!it->is_regular_file(e2)) continue;
-        const std::string name = pathToUtf8(it->path().filename());
-        if (name == "README.md" || name == "release-manifest.json") continue;
-        outputs[pathToUtf8(fs::path(it->path().lexically_relative(out).generic_string()))] = Json(sha256(readBytes(it->path()).value_or("")));
-    }
+    const Json outputs = releaseOutputs(out);
     m["outputs"] = outputs;
     m["licences"] = licenceMap(outputs);  // MG-1247
     bool findings = !pyEqual(drift["outcome"], Json("clean")) ||
@@ -986,6 +980,18 @@ Json releaseCheck(const Options& a) {
 }
 
 }  // namespace
+
+Json releaseOutputs(const fs::path& out) {
+    Json outputs = Json::object();
+    for (const auto& f : listAll(out)) {
+        if (!f.regular) continue;
+        const std::string name = pathToUtf8(f.path.filename());
+        if (name == "README.md" || name == "release-manifest.json") continue;
+        const std::string rel = pathToUtf8(f.path.lexically_relative(out));
+        outputs[rel] = Json(sha256OrRefuse(f.path, rel));
+    }
+    return outputs;
+}
 
 Command releaseCommand() {
     Command c;

@@ -515,9 +515,8 @@ std::int64_t outputCount(const EntryInput& in, const std::string& dir, const std
     std::error_code ec;
     const fs::path root = in.runDir / "canary" / "out" / pathFromUtf8(dir);
     if (!fs::is_directory(root, ec)) return 0;
-    for (fs::recursive_directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec))
-        if (it->is_regular_file(ec))
-            if (const auto b = readBytes(it->path())) n += static_cast<std::int64_t>(countOf(*b, c));
+    for (const auto& f : listAll(root))  // MG-5003
+        if (f.regular) n += static_cast<std::int64_t>(countOf(bytesOrRefuse(f.path, relativeUtf8(f.path, root)), c));
     return n;
 }
 

@@ -185,13 +185,12 @@ std::vector<IndexRow> readIndex(const fs::path& file) {
 std::string listingSha256(const fs::path& dir) {
     std::vector<std::string> rows;
     std::error_code ec;
-    for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        const auto b = readBytes(it->path());
-        std::string rel = pathToUtf8(fs::relative(it->path(), dir, ec));
+    for (const auto& f : listAll(dir)) {  // MG-5003
+        if (!f.regular) continue;
+        std::string rel = pathToUtf8(fs::relative(f.path, dir, ec));
         std::replace(rel.begin(), rel.end(), '\\', '/');
-        rows.push_back(rel + "\t" + std::to_string(b ? b->size() : 0) +
-                       "\t" + (b ? sha256(*b) : std::string()) + "\n");
+        const std::string b = bytesOrRefuse(f.path, rel);
+        rows.push_back(rel + "\t" + std::to_string(b.size()) + "\t" + sha256(b) + "\n");
     }
     std::sort(rows.begin(), rows.end());
     std::string all;

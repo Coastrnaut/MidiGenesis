@@ -49,8 +49,12 @@ std::vector<std::string> filesUnder(const fs::path& folder) {
     std::vector<std::string> rel;
     std::error_code ec;
     if (!fs::is_directory(folder, ec)) return rel;
-    for (fs::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec))
-        if (it->is_regular_file(ec)) rel.push_back(pathToUtf8(it->path().lexically_relative(folder)));
+    try {
+        for (const auto& f : listAll(folder))  // MG-5003
+            if (f.regular) rel.push_back(pathToUtf8(f.path.lexically_relative(folder)));
+    } catch (const EvidenceError& e) {
+        throw OpError("io", "op.io.list", e.what());
+    }
     return rel;
 }
 

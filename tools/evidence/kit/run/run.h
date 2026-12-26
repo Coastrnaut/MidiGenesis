@@ -39,6 +39,8 @@ std::filesystem::path freshCellWorkspace(const std::filesystem::path& root, cons
 // MG-1764: the sha256 of the folder listing: one line per entry, `<path>\t<dir|bytes>\t<sha256 or ->`, paths relative to
 // `dir` with `/` separators, in byte order, each line LF-terminated.
 std::string workspaceListingSha256(const std::filesystem::path& dir);
+// The files of a run folder outside the places of its cells; compared before and after a cell to find stray files.
+std::set<std::string> filesOutside(const std::filesystem::path& root);
 // MG-1322: kit campaign-check (campaign.cpp), read-only.
 Command campaignCheckCommand();
 std::vector<Command> runCommands();  // kit plan | run | parity | overhead | operations | campaign-check

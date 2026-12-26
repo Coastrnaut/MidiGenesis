@@ -88,23 +88,18 @@ mg::Json actualEnvironment() {
     return e;
 }
 
+}  // namespace
+
 std::set<std::string> filesOutside(const fs::path& root) {
     std::set<std::string> out;
-    std::error_code ec;
-    for (auto it = fs::recursive_directory_iterator(root, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
-        if (ec) break;
-        const std::string rel = pathToUtf8(fs::relative(it->path(), root, ec));
-        if (rel == "artifacts" || rel == "work" || rel == "responses" || rel == "requests") {
-            it.disable_recursion_pending();
-            continue;
-        }
-        if (it->is_regular_file(ec) && rel != "attempts.jsonl" && rel != "result.json" && rel != "index.csv" &&
+    const auto own = [](const std::string& rel) { return rel == "artifacts" || rel == "work" || rel == "responses" || rel == "requests"; };
+    for (const auto& f : listAll(root, own)) {  // MG-5003
+        const std::string rel = pathToUtf8(f.path.lexically_relative(root));
+        if (f.regular && rel != "attempts.jsonl" && rel != "result.json" && rel != "index.csv" &&
             rel != "plan.json") out.insert(rel);
     }
     return out;
 }
-
-}  // namespace
 
 fs::path freshCellWorkspace(const fs::path& root, const std::string& cellId) {
     const fs::path work = root / "work" / pathFromUtf8(cellId);
@@ -119,13 +114,13 @@ fs::path freshCellWorkspace(const fs::path& root, const std::string& cellId) {
 
 std::string workspaceListingSha256(const fs::path& dir) {
     std::vector<std::string> rows;
-    std::error_code ec;
-    for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-        const std::string rel = relativeUtf8(it->path(), dir);
-        if (it->is_directory(ec)) rows.push_back(rel + "\tdir\t-");
-        else {
-            const auto b = readBytes(it->path());
-            rows.push_back(rel + "\t" + std::to_string(b ? b->size() : 0) + "\t" + (b ? sha256(*b) : std::string("-")));
+    for (const auto& f : listAll(dir)) {  // MG-5003
+        const std::string rel = relativeUtf8(f.path, dir);
+        if (f.folder) {
+            rows.push_back(rel + "\tdir\t-");
+        } else {
+            const std::string b = bytesOrRefuse(f.path, rel);
+            rows.push_back(rel + "\t" + std::to_string(b.size()) + "\t" + sha256(b));
         }
     }
     std::sort(rows.begin(), rows.end());
