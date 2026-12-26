@@ -33,9 +33,9 @@
 ## Going on, and not going on
 
 - [x] CHK014 Is "not sent again" after Yes measurable, and is the reason why the model isn't part of a request's identity documented? [Measurability, Spec §SC-003, research.md R1]
-- [ ] CHK015 Are all reasons for "no AI can be used" listed, each with the same result? [Completeness, Spec §FR-007]
-- [ ] CHK016 Is it consistent everywhere that an AI run without an AI doesn't go on offline? [Consistency, Spec §FR-007, US3, Clarifications]
-- [ ] CHK017 Is "the run stays resumable" specified for each refusal? [Coverage, Spec §FR-004, §FR-007]
+- [x] CHK015 Are all reasons for "no AI can be used" listed, each with the same result? [Completeness, Spec §FR-007]
+- [x] CHK016 Is it consistent everywhere that an AI run without an AI doesn't go on offline? [Consistency, Spec §FR-007, US3, Clarifications]
+- [x] CHK017 Is "the run stays resumable" specified for each refusal? [Coverage, Spec §FR-004, §FR-007]
 - [x] CHK018 Can each success criterion be decided by counting requests, questions or names? [Acceptance Criteria, Spec §SC-001 to SC-004]
 
 ## Notes
