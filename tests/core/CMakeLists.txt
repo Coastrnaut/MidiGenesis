@@ -2913,7 +2913,7 @@ mg_test_program(mg_core_tests checked_writes_check core_standalone/checked_write
     "${PROJECT_SOURCE_DIR}/src/cli/seam_preview_cli.cpp" "${PROJECT_SOURCE_DIR}/src/cli/factory_post_cli.cpp")
 target_link_libraries(checked_writes_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(checked_writes_check)
-add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check)
+add_test(NAME core.checked_writes COMMAND mg_core_tests checked_writes_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.checked_writes PROPERTIES PASS_REGULAR_EXPRESSION "checked_writes_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests factory_record_check core/test_factory_record.cpp)
 target_link_libraries(factory_record_check PRIVATE mg_core)

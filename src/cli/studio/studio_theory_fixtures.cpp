@@ -351,7 +351,9 @@ Result<Json> cmdWriteManifest(Invocation& inv) {
     if (!written.ok()) return written;
     if (!inv.dryRun) {
         const std::string& mb = files.value().at("manifest.json");
-        if (!platform::saveAtomic(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", mb))
+        const Status st = platform::saveAtomic(pathFromUtf8(inv.params["out"].asString()) / "manifest.json", mb);
+        if (!st && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);
+        else if (!st)
             return Result<Json>::fail("studio.io.output", "manifest.json could not be written; the dev files are left in place");
     }
     Json out = written.value();

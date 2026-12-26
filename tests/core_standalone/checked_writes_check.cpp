@@ -52,7 +52,7 @@ bool noLeftovers(const fs::path& d) {
 
 // The next saves of a file with this name fail while the object lives.
 struct FailingWrite {
-    explicit FailingWrite(const char* name) { platform::setSaveFaultForTest(platform::SaveStep::Flush, name); }
+    explicit FailingWrite(const char* name, platform::SaveStep step = platform::SaveStep::Flush) { platform::setSaveFaultForTest(step, name); }
     ~FailingWrite() { platform::setSaveFaultForTest(platform::SaveStep::None); }
     FailingWrite(const FailingWrite&) = delete;
     FailingWrite& operator=(const FailingWrite&) = delete;
@@ -67,6 +67,9 @@ struct Ran {
         return false;
     }
 };
+
+// The file got its name, but the disk did not confirm the folder: that counts as written, and the person reads a remark.
+const char* const kNotConfirmed = "the folder could not be flushed";
 
 Ran command(int (*run)(int, char**), std::vector<std::string> args) {
     std::vector<char*> argv;
@@ -129,6 +132,13 @@ int seamPreview(const fs::path& d) {
         CHECK(!fs::exists(out / name));
         CHECK(noLeftovers(out));
     }
+    {
+        const FailingWrite unconfirmed("tension.mid", platform::SaveStep::FolderFlush);
+        const Ran r = command(runSeamPreviewCommand, {"midigenesis", "seam-preview", "--seam", "1", "--out", (d / "noted").string(), (d / "seam.mgproj").string()});
+        CHECK(r.code == 0);
+        CHECK(r.says(kNotConfirmed));
+        CHECK(fs::exists(d / "noted" / "tension.mid") && fs::exists(d / "noted" / "seam-preview.json"));
+    }
     const Ran r = command(runSeamPreviewCommand, {"midigenesis", "seam-preview", "--seam", "1", "--out", (d / "good").string(), (d / "seam.mgproj").string()});
     if (r.code != 0) std::printf("checked_writes_check: seam-preview: %s\n", r.text.c_str());
     CHECK(r.code == 0);
@@ -154,6 +164,13 @@ int metricCards(const fs::path& d) {
         CHECK(r.says("cannot write the page " + page));
         CHECK(bytes(d / page) == older);
         CHECK(noLeftovers(d));
+    }
+    {
+        const FailingWrite unconfirmed(page.c_str(), platform::SaveStep::FolderFlush);
+        const Ran r = studio(args);
+        CHECK(r.code == 0);
+        CHECK(r.says(kNotConfirmed));
+        CHECK(bytes(d / page) == good);
     }
     CHECK(studio(args).code == 0);
     CHECK(bytes(d / page) == good);
@@ -181,6 +198,27 @@ int provenance(const fs::path& d) {
     CHECK(again.code == 2);
     CHECK(again.says("exists; records are never replaced"));
     CHECK(bytes(out) == record);
+
+    // `step` writes through the same place.
+    put(d / "before.mgchart", "before\n");
+    put(d / "after.mgchart", "after\n");
+    Json parent = JsonObject{{"schema", "mg.provenance.forward/1"}, {"title", "One"}, {"credited", JsonObject{{"chart_sha256", sha256Hex("before\n")}}}};
+    parent["sha256"] = sha256Hex(parent.dump());
+    put(d / "parent.json", parent.dump());
+    const fs::path next = d / "step.json";
+    const std::vector<std::string> step = {"midigenesis", "factory", "provenance", "step", "--parent-record", (d / "parent.json").string(), "--operation", "edit",
+                                           "--before-chart", (d / "before.mgchart").string(), "--after-chart", (d / "after.mgchart").string(), "--out", next.string()};
+    {
+        const FailingWrite failing("step.json");
+        const Ran r = command(runFactoryPostCommand, step);
+        CHECK(r.code == 3);
+        CHECK(r.says("[provenance.io] cannot write " + next.string()));
+        CHECK(!fs::exists(next));
+    }
+    const Ran stepped = command(runFactoryPostCommand, step);
+    if (stepped.code != 0) std::printf("checked_writes_check: provenance step: %s\n", stepped.text.c_str());
+    CHECK(stepped.code == 0);
+    CHECK(fs::exists(next));
     return 0;
 }
 
@@ -241,12 +279,20 @@ int picks(const fs::path& root) {
         CHECK(!fs::exists(run / factory::kPlayFirstDir / name));
         CHECK(noLeftovers(run));
     }
+    const fs::path run = root / "run-noted";
+    CHECK(song(run));
+    const FailingWrite unconfirmed("picks.json", platform::SaveStep::FolderFlush);
+    std::string note;
+    CHECK(factory::pickPlayFirst(run.string(), 1, &note).ok());
+    CHECK(note.find(kNotConfirmed) != std::string::npos);
+    CHECK(fs::exists(run / factory::kPlayFirstDir / "picks.json"));
     return 0;
 }
 
-int theoryFixtures(const fs::path& d) {
+int theoryFixtures(const fs::path& d, const fs::path& repo) {
     const auto args = [&](const char* out) { return std::vector<std::string>{"theory", "fixtures", "generate", "--split", "dev", "--out", (d / out).string(), "--json"}; };
-    fs::create_directories(d);
+    fs::create_directories(d / "good");
+    fs::create_directories(d / "fail");
     const Ran good = studio(args("good"));
     if (good.code != 0) std::printf("checked_writes_check: fixtures: %s\n", good.text.c_str());
     CHECK(good.code == 0);
@@ -254,6 +300,24 @@ int theoryFixtures(const fs::path& d) {
     for (const auto& e : fs::recursive_directory_iterator(d / "good"))
         if (e.is_regular_file() && (name.empty() || e.path().filename() < name)) name = e.path().filename();
     CHECK(!name.empty());
+    {
+        const FailingWrite unconfirmed(name.string().c_str(), platform::SaveStep::FolderFlush);
+        fs::create_directories(d / "noted");
+        const Ran r = studio(args("noted"));
+        CHECK(r.code == 0);
+        CHECK(r.says(kNotConfirmed));
+    }
+    const std::vector<std::string> manifest = {"theory", "fixtures", "write-manifest", "--root", repo.string(), "--definitions",
+                                               (repo / "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md").string(), "--out", (d / "manifest").string(), "--json"};
+    fs::create_directories(d / "manifest");
+    {
+        const FailingWrite failing("manifest.json");
+        const Ran r = studio(manifest);
+        CHECK(r.code == 3);
+        CHECK(r.says("manifest.json could not be written"));
+        CHECK(!fs::exists(d / "manifest" / "manifest.json"));
+        CHECK(noLeftovers(d / "manifest"));
+    }
     const FailingWrite failing(name.string().c_str());
     const Ran r = studio(args("fail"));
     CHECK(r.code == 3);
@@ -264,9 +328,52 @@ int theoryFixtures(const fs::path& d) {
     return 0;
 }
 
+// `studio audibility plan`: a mix that changes between its hash and its copy stops the plan, and no plan is written. A job
+// file whose folder the disk did not confirm counts as written, with a remark.
+int audibilityPlan(const fs::path& d) {
+    put(d / "template.RPP", "<REAPER_PROJECT 0.1 \"7.22/win64\"\n>\n");
+    put(d / "kit" / "levels.tsv", "15\t0.0\n");
+    const std::string mix = "15\t-1.5\n";
+    put(d / "mix" / "006" / "gain.tsv", mix);
+    const std::string tpl = sha256Hex(bytes(d / "template.RPP"));
+    const Json cell = JsonObject{
+        {"schema", "mg.audibility.cell/1"},
+        {"template", JsonObject{{"rpp_sha256", tpl}, {"fx_state_sha256", sha256Hex("levels.tsv\t" + sha256Hex("15\t0.0\n") + "\n")}, {"reaper_version", "7.22/win64"}}},
+        {"title", "006"}, {"mix_sha256", sha256Hex("gain.tsv\t" + sha256Hex(mix) + "\n")}, {"track", "15 Organ"}, {"key", 47}, {"trigger", 47},
+        {"velocity", 20}, {"gate_s", 1}, {"cc", JsonObject{{"cc7", Json()}, {"cc11", 0}, {"bend", Json()}, {"cc11_curve", JsonArray{}}, {"cc11_plateau_s", Json()}}},
+        {"keyswitch", Json()}};
+    const std::string cells = Json(JsonObject{{"schema", "mg.audibility.cells/1"}, {"cells", JsonArray{cell}}}).dump();
+    put(d / "cells.json", cells);
+    const std::string permit = Json(JsonObject{{"schema", "mg.audibility.permit/1"}, {"offline", true}, {"expires_utc", "2026-12-16T21:00:00Z"},
+                                               {"cells_sha256", sha256Hex(cells)}, {"cell_count", 1}, {"template_sha256", tpl}}).dump();
+    put(d / "permit.json", permit);
+    CHECK(platform::setEnv("MG_AUDIBILITY_PERMIT", sha256Hex(permit)));
+    const auto plan = [&](const char* root) {
+        fs::create_directories(d / root);
+        return studio({"audibility", "plan", (d / "cells.json").string(), "--template", (d / "template.RPP").string(), "--kit", (d / "kit").string(), "--mix",
+                       (d / "mix").string(), "--permit", (d / "permit.json").string(), "--root", (d / root).string(), "--clock", "2026-12-16T20:00:00Z", "--json"});
+    };
+    platform::setBeforeSaveForTest("cell.json", [&] { put(d / "mix" / "006" / "gain.tsv", "15\t-9.0\n"); });
+    const Ran changed = plan("changed");
+    platform::setBeforeSaveForTest("", {});
+    CHECK(changed.code == 3);
+    CHECK(changed.says("studio.io.audibility"));
+    CHECK(changed.says("the mix of title 006 changed while the plan was made; run the plan again"));
+    CHECK(!fs::exists(d / "changed" / "jobs.tsv") && !fs::exists(d / "changed" / "plan.json"));
+    put(d / "mix" / "006" / "gain.tsv", mix);
+    const FailingWrite unconfirmed("jobs.tsv", platform::SaveStep::FolderFlush);
+    const Ran noted = plan("noted");
+    if (noted.code != 0) std::printf("checked_writes_check: audibility: %s\n", noted.text.c_str());
+    CHECK(noted.code == 0);
+    CHECK(noted.says(kNotConfirmed));
+    CHECK(fs::exists(d / "noted" / "jobs.tsv"));
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(checked_writes_check) {
+MG_TEST_MAIN_ARGS(checked_writes_check, int argc, char** argv) {
+    if (argc != 2) return 2;
     const mgtest::ScopedTempDir tmp("mg4760_");
     CHECK(tmp.ok());
     int failed = 0;  // every writer runs, so that a plant shows all the cases it turns red
@@ -274,7 +381,8 @@ MG_TEST_MAIN(checked_writes_check) {
     failed += metricCards(tmp.path() / "cards");
     failed += provenance(tmp.path() / "provenance");
     failed += picks(tmp.path() / "picks");
-    failed += theoryFixtures(tmp.path() / "theory");
+    failed += theoryFixtures(tmp.path() / "theory", argv[1]);
+    failed += audibilityPlan(tmp.path() / "audibility");
     if (failed == 0) std::printf("checked_writes_check: OK\n");
     return failed == 0 ? 0 : 1;
 }
