@@ -14,7 +14,7 @@ Rules:
 
 - The steps of a version are in storage order, a saved-state step first.
 - A step repeats the state before it (rejected after rejected) only when a `candidate.rejected` record says so; the inbox's and the command line's own records beside it add no step.
-- A saved-state step exists only when no event names the version.
+- A saved-state step is added as the oldest step, and only when the recorded steps don't already begin with a rejection.
 - The version is rejected when its last step is a rejection. Without a step it is open.
 
 ## State
