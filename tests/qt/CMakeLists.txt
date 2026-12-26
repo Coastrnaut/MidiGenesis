@@ -2349,7 +2349,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
     foreach(_case "earlier_changes_stay;resumedRunKeepsEarlierChanges" "no_model_no_change;resumeWithoutItsModelChangesNothing"
-            "lead_composer_not_offered;leadComposerRunIsNotOffered")
+            "lead_composer_not_offered;leadComposerRunIsNotOffered" "saved_before_resume;changesOnlyInMemoryAreSavedFirst"
+            "offline_work_stays_apart;offlineWorkDoesNotReplaceAnEarlierChange" "storing_fails;earlierChangesStayWhenStoringFails")
         list(GET _case 0 _name)
         list(GET _case 1 _slot)
         add_test(NAME backlog.mg5022.${_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_slot})
