@@ -400,6 +400,44 @@ private slots:
         QVERIFY2(linesOf(route->usageLogFile())[0].contains("cli.usage.read_stopped"), qPrintable(linesOf(route->usageLogFile())[0]));
         QCOMPARE(route->programStarts(), 0);
     }
+    // A running send may be charged: Escape and the close button leave the window open until the send has ended or was
+    // stopped. A window that is destroyed all the same stops the send and waits for its end.
+    void aRunningSendKeepsTheWindow() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "silent_hang"}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        {
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.enterReading(12, 34);
+            dlg.show();
+            dlg.sendButton()->click();
+            QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 1, 20000);
+            QTest::keyClick(&dlg, Qt::Key_Escape);
+            QVERIFY(dlg.isVisible());
+            QVERIFY(!dlg.close());
+            QVERIFY(dlg.isVisible() && !dlg.outcome() && route->sending());
+            QVERIFY2(dlg.statusText().contains("Press Stop to stop it"), qPrintable(dlg.statusText()));
+            dlg.findChild<QPushButton*>("cliPreviewStop")->click();
+            QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+            QVERIFY(dlg.outcome()->started && !dlg.outcome()->response.ok);
+            QCOMPARE(route->programStarts(), 1);  // the stopped send counts
+            QTest::keyClick(&dlg, Qt::Key_Escape);
+            QVERIFY(!dlg.isVisible());
+        }
+        QElapsedTimer t;
+        {
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.enterReading(12, 34);
+            dlg.sendButton()->click();
+            QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 2, 20000);
+            t.start();
+        }
+        QVERIFY2(t.elapsed() < 10000, qPrintable(QString::number(t.elapsed())));
+        QVERIFY(!route->sending());
+        QCOMPARE(route->programStarts(), 2);
+    }
     // MG-4439 US3: figures that the person enters end the reading; its result never takes their place.
     void enteredFiguresEndTheReading() {
         QTemporaryDir tmp;

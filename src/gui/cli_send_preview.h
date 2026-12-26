@@ -53,6 +53,10 @@ public:
     const std::optional<qt::CliSendOutcome>& outcome() const { return outcome_; }
     const qt::CliSendPreview& preview() const { return preview_; }
 
+    // Escape, the window's close button and Cancel. Not while a send runs: it may be charged, and its answer and its call
+    // number are shown by this window. Stop ends the send, then the window can be closed.
+    void reject() override;
+
 signals:
     void sendFinished();  // outcome() is set
 
