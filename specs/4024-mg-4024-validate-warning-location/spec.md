@@ -224,11 +224,13 @@ None changes. The feature adds words to messages and writes no notes.
 - Bars count from 1 and ticks from 0, as in the other commands.
 - The place stands after the message, so that lines still begin with file and line and editors can jump to them.
 - MG-4560 and MG-4569 bring new warnings. Their lines stand in the tables from the start, and a line without a code does no harm, so the order of
-  joining doesn't matter: unheard harmony (a plan check gives it), a note that can't be kept in its register and a lost chord tone (only a full
+  joining doesn't matter, except unheard harmony: MG-4569 adds its row to the first table in the same change. They are: unheard harmony (a plan check gives it), a note that can't be kept in its register and a lost chord tone (only a full
   build), an anchor that is left out (only with a base song). When the first of them is in the program, its case is tested.
 - The studio's editor, and the studio's window for composing with an AI, show the messages of the same check, but no place: they print each message in the
   short form, as today. Showing the place there isn't part of this feature. The same holds for `midigenesis_ws studio mgl validate`
-  and the other `studio` commands that check a plan: they give the line and the JSON path, no bar.
+  and the other `studio` commands that check a plan: they give the line and the JSON path, no bar. The same holds for `mgl fix-preview`.
+- MG-4837 brings `lint.harmony.cadence_not_realised`. It has a row in the first table. When a harmony has several cadences, each message has the bar
+  of its own cadence, not the first one of the harmony.
 - `mgl compile` isn't a plan check; its extra messages about the finished notes aren't covered.
 - MG-1405, the predecessor, has passed. MG-4024 does not depend on MG-4586.
 - Nobody was asked; the choices are the recommended, reversible defaults.

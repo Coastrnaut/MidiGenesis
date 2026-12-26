@@ -115,14 +115,14 @@ std::vector<mgl::LintFinding> cadenceFindings(const std::string& text, bool engi
 
 int lint() {
     bool listed = false;
-    const auto narrow = cadenceFindings(cadencePlan("G4"), true, &listed);
+    const auto narrow = cadenceFindings(cadencePlan("F4"), true, &listed);
     for (const auto& f : narrow) std::printf("%s\n", mgl::formatLintFinding(f).c_str());
     TG_CHECK(narrow.size() == 1 && listed);
     TG_CHECK(narrow[0].severity == mgl::Severity::Warning && narrow[0].location.line == 5 && narrow[0].path == "/harmonies/0/cadences");
     TG_CHECK(narrow[0].message.find("CADENCE AUTHENTIC at score bar 8 is declared but not realised: track PAD misses") == 0);
     TG_CHECK(narrow[0].hint.find("register") != std::string::npos);
-    TG_CHECK(cadenceFindings(cadencePlan("D5"), true, &listed).empty() && !listed);   // realised: silent
-    TG_CHECK(cadenceFindings(cadencePlan("G4"), false, &listed).empty() && !listed);  // the default lint is unchanged
+    TG_CHECK(cadenceFindings(cadencePlan("G4"), true, &listed).empty() && !listed);   // realised: silent
+    TG_CHECK(cadenceFindings(cadencePlan("F4"), false, &listed).empty() && !listed);  // the default lint is unchanged
     return 0;
 }
 
