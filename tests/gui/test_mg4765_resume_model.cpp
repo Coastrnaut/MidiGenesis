@@ -255,6 +255,7 @@ private slots:
     void modelChangedWhileAsked();
     void toolsSwitchedOffAsks();
     void lostRequestAsksToo();
+    void unusableAnswerAsks();
     void goingBackToTheSettingsAsks();
     void runLimitStopsByName();
     void noRunCallsLeftIsNotResumed();
@@ -629,7 +630,7 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the
-// run goes on; without an answer again the run stops at that role. With other settings the question about asking again follows.
+// run goes on; without an answer again the run stops at that role. With other settings the same decision holds.
 void TestMg4765ResumeModel::lostRequestAsksToo() {
     Song song;
     auto& s = song.s;
@@ -670,13 +671,41 @@ void TestMg4765ResumeModel::lostRequestAsksToo() {
         const auto all = orch::aiSongSessionRoles();
         return std::set<std::string>(all.begin(), all.end());
     });
-    Presser answer(QStringLiteral("Retry"));  // the second question has no such button: Escape
+    {
+        Presser answer({});
+        pressResume(s);
+        QCOMPARE(answer.asked.size(), 1);
+        notResumed(s, before, 3);
+        if (QTest::currentTestFailed()) return;
+    }
+    Presser answer(QStringLiteral("Retry"));  // is the answer for the changed request too: no second question
+    interruptAt(s, 1);
     pressResume(s);
-    QCOMPARE(answer.asked.size(), 2);
-    QVERIFY2(answer.asked.back().contains(" role(s) were asked and the song holds no answer; they would be asked again: ") &&
-                 answer.asked.back().contains("The earlier request may have been charged. That can cost money again."),
-             qPrintable(answer.asked.back()));
-    notResumed(s, before, 3);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(answer.asked.size() == 1, answer.asked.join('\n').toUtf8() + "\n" + song.told());
+}
+
+// Something came back, but it was not what the role asked for, so the song holds no answer. It was paid for all the same.
+void TestMg4765ResumeModel::unusableAnswerAsks() {
+    Song song;
+    auto& s = song.s;
+    song.tools = false;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    s.requests.answer = "OK";
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    const QString before = record(s);
+    song.tools = true;
+    choose(s, qt::ProviderChoice::Claude, QString::fromLatin1(kStudioModel));
+    Presser answer(QStringLiteral("Cancel"));
+    pressResume(s);
+    QVERIFY2(answer.asked.size() == 1, answer.asked.join('\n').toUtf8() + "\n" + song.told());
+    QVERIFY2(answer.asked.front().contains(" role(s) were asked and the song holds no answer; they would be asked again: ") &&
+                 answer.asked.front().contains("The earlier request may have been charged. That can cost money again."),
+             qPrintable(answer.asked.front()));
+    notResumed(s, before, 2);
 }
 
 // Ruling 412: other settings, and then the first ones again. What was sent in between counts, and nothing is paid twice without the question.

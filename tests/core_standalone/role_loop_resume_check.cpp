@@ -710,7 +710,6 @@ MG_TEST_MAIN(role_loop_resume_check) {
             auto c = f.records("de");
             c.resumed = resume;
             c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) { return std::optional(task); };
-            c.retryChosen = [](std::string_view) { return true; };
             c.mayAskAgain = [&](const RoleAskedAgain&) { return ++asked > 0; };
             SessionConfig cfg;
             cfg.roles = {kHarmonicAnalystRole};

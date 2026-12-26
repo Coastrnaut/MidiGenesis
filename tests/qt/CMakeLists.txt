@@ -2302,7 +2302,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "same_model_is_not_asked;sameModelIsNotAsked" "flow_names_its_model;flowNamesItsModel" "local_model_has_its_name;localModelHasItsName"
                 "no_ai_is_not_resumed;noAiIsNotResumed" "consent_refused;consentRefused" "older_record_is_asked;olderRecordIsAsked"
                 "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
-                "lost_request_asks_too;lostRequestAsksToo" "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
+                "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks" "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
                 "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
                 "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
