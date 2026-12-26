@@ -86,16 +86,15 @@ def main():
                 for seed in SEEDS:
                     jobs.append((preset, role, e, seed))
     print(len(jobs), "jobs", flush=True)
-    recs = []
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    failed = 0
+    with ThreadPoolExecutor(max_workers=4) as ex, open(os.path.join(OUT, "sweep.jsonl"), "w") as f:
         for i, r in enumerate(ex.map(one, jobs)):
-            recs.append(r)
+            f.write(json.dumps(r) + "\n")  # each row at once, so a stopped sweep keeps what it has
+            f.flush()
+            failed += not r["ok"]
             if i % 500 == 0:
                 print(i, flush=True)
-    with open(os.path.join(OUT, "sweep.jsonl"), "w") as f:
-        for r in recs:
-            f.write(json.dumps(r) + "\n")
-    print("done", len(recs), sum(1 for r in recs if not r["ok"]), "failed")
+    print("done", len(jobs), failed, "failed")
 
 
 if __name__ == "__main__":
