@@ -651,6 +651,38 @@ MG_TEST_MAIN(factory_drills_check) {
             check(refused(d.go(arm, pool(4), one), d, 4, "factory.record_unreadable", "record.json"), "another lost record asks again: " + tag);
         }
 
+        // MG-4833 B1: the folder of all songs, or of one song, is gone; events.log still says that a song was sent
+        for (const bool all : {true, false}) {
+            const std::string tag = all ? "every folder" : "one folder";
+            Drill d(root / (all ? "guard-folder-all" : "guard-folder-one"));
+            const std::string sha = d.go(arm, pool(4), capped).value().planSha256;
+            (void)writeConsent(d.run, sha, d.clock, kTestProgramSha256);
+            d.planted.answer = costly;
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(4), first).ok() && d.planted.sends == 1, "one song is sent first: " + tag);
+            const fs::path songDir = recordOf(d, 1).parent_path().parent_path();
+            fs::remove_all(all ? songDir.parent_path() : songDir, ec);
+            check(refused(d.go(arm, pool(4), one), d, 1, "factory.record_unreadable", "record.json"), "a song without its folder stops the next start: " + tag);
+            check(spendSoFar(d.run, 1).usdEq == 1.0 && startedSends(d.run) == 1, "it counts as sent, at the worst case: " + tag);
+            const auto states = cellStates(d.run);
+            check(states.ok() && states.value()[0].attempt == 1 && states.value()[0].cls == "uncertain" && states.value()[1].attempt == 0,
+                  "it is uncertain and the others are open: " + tag);
+            check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
+                      d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && !fs::exists(recordOf(d, 1)),
+                  "after the decision the open songs go on and this one is not sent again: " + tag);
+        }
+        {  // the list of the started songs is there but can't be read
+            Drill d(root / "guard-events");
+            d.consent(arm, 2);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(2), first).ok() && d.planted.sends == 1, "one song is sent first");
+            fs::remove(d.run / "events.log");
+            fs::create_directory(d.run / "events.log");
+            check(refused(d.go(arm, pool(2), one), d, 1, "factory.record_unreadable", "events.log"), "an unreadable events.log stops the next start");
+        }
+
         // row 4: without its record nobody knows whether the safety check stopped the song: factory rerun sends nothing, also approved
         for (const bool gone : {true, false}) {
             const std::string tag = gone ? "missing" : "damaged";

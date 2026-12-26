@@ -18,6 +18,7 @@
 #include <tuple>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
@@ -447,12 +448,17 @@ struct PlannedCaps {
 Result<PlannedCaps> plannedCaps(const std::filesystem::path& runDir, const Json& plan);
 // The attempts of a run whose record is missing or cannot be read, or whose session limit has no readable reset time.
 struct LostRecord {
-    int cell = 0;     // 0: the folder of all cells
+    int cell = 0;     // 0: the folder of all cells (attempt 0) or events.log (attempt 1)
     int attempt = 0;  // 0: the folder of a cell
     std::filesystem::path file;
     std::string sentence;  // names the file and what is the matter
 };
 std::vector<LostRecord> lostRecords(const std::filesystem::path& runDir);
+// The runner writes a "start" line with the song and the attempt into events.log before each send. These are the (cell, attempt)
+// pairs with such a line whose attempt folder is gone: they were sent, whatever the folder shows.
+std::vector<std::pair<int, int>> startedWithoutFolder(const std::filesystem::path& runDir);
+// The last attempt of a song, by its folders and by events.log; 0 only for a song that was never started.
+int lastStartedAttempt(const std::filesystem::path& runDir, int cell);
 // factory.record_unreadable for the first lost record that the approval of this plan does not list.
 Status checkRecords(const std::filesystem::path& runDir, const std::string& planSha256);
 // The person's approval lists the lost records it goes on without: consent.json, key lost_records.

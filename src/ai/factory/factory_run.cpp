@@ -60,11 +60,7 @@ std::string cellFolderName(int n) {
 fs::path cellDir(const fs::path& run, int n) { return run / "cells" / cellFolderName(n); }
 fs::path attemptDir(const fs::path& run, int n, int k) { return cellDir(run, n) / ("attempt-" + std::to_string(k)); }
 
-int lastAttempt(const fs::path& run, int n) {
-    int k = 0;
-    while (fs::exists(attemptDir(run, n, k + 1))) ++k;
-    return k;
-}
+int lastAttempt(const fs::path& run, int n) { return lastStartedAttempt(run, n); }
 
 StructuredRequest requestFor(const Arm& arm, const std::string& text, const std::string& system = std::string()) {
     StructuredRequest r;
@@ -582,6 +578,11 @@ Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUs
 Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     Spend sp;
     std::error_code ec;
+    for (const auto& [cell, attempt] : startedWithoutFolder(runDir)) {  // MG-4833: sent, although its folder is gone
+        (void)cell, (void)attempt;
+        sp.usdEq += cellWorstUsdEq;
+        ++sp.atWorst;
+    }
     if (!fs::exists(runDir / "cells", ec)) return sp;
     for (const auto& c : fs::directory_iterator(runDir / "cells", ec))
         for (const auto& a : fs::directory_iterator(c.path(), ec)) {
@@ -688,9 +689,9 @@ std::string planSha256(const Json& pin) {
 
 
 std::int64_t startedSends(const fs::path& run) {
-    std::int64_t n = 0;
+    std::int64_t n = static_cast<std::int64_t>(startedWithoutFolder(run).size());
     std::error_code ec;
-    if (!fs::exists(run / "cells")) return 0;
+    if (!fs::exists(run / "cells")) return n;
     for (const auto& c : fs::directory_iterator(run / "cells", ec))
         for (const auto& a : fs::directory_iterator(c.path(), ec))
             if (a.path().filename().string().rfind("attempt-", 0) == 0) ++n;  // MG-4833: also one whose record is gone

@@ -19,11 +19,7 @@ std::string cellFolderName(int n) {
     return std::string(s.size() < 3 ? 3 - s.size() : 0, '0') + s;
 }
 fs::path attemptDir(const fs::path& run, int n, int k) { return run / "cells" / cellFolderName(n) / ("attempt-" + std::to_string(k)); }
-int lastAttempt(const fs::path& run, int n) {
-    int k = 0;
-    while (fs::exists(attemptDir(run, n, k + 1))) ++k;
-    return k;
-}
+int lastAttempt(const fs::path& run, int n) { return lastStartedAttempt(run, n); }
 Result<Json> loadJsonFile(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
     if (!t.ok()) return Result<Json>(t.error());

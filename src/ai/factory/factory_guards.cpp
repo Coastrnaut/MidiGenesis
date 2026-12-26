@@ -2,6 +2,11 @@
 // attempt whose record is lost, and a pilot release that names nobody stop the run before its next send. See midigenesis/ai/factory.h.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <mutex>
+#include <set>
+#include <sstream>
+#include <utility>
 
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
@@ -38,8 +43,71 @@ int numberOf(const std::string& name) {
     if (name.empty() || name.size() > 9 || !std::all_of(name.begin(), name.end(), [](unsigned char c) { return c >= '0' && c <= '9'; })) return 0;
     return std::stoi(name);
 }
+int attemptOf(const fs::path& folder) {
+    const std::string name = pathToUtf8(folder.filename());
+    return name.rfind("attempt-", 0) == 0 ? numberOf(name.substr(8)) : 0;
+}
+fs::path cellFolder(const fs::path& runDir, int cell) {
+    char name[16];
+    std::snprintf(name, sizeof name, "%03d", cell);
+    return runDir / "cells" / name;
+}
+
+using Started = std::set<std::pair<int, int>>;
+
+Started startedIn(const std::string& log) {
+    Started out;
+    std::istringstream lines(log);
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream row(line);
+        std::string time, kind, cell, attempt;
+        if (!std::getline(row, time, '\t') || !std::getline(row, kind, '\t') || !std::getline(row, cell, '\t') || !std::getline(row, attempt, '\t')) continue;
+        if (kind == "start" && numberOf(cell) > 0 && numberOf(attempt) > 0) out.emplace(numberOf(cell), numberOf(attempt));
+    }
+    return out;
+}
+
+// The start lines of events.log. Every song of a run asks for them, so the last log read is kept until the file changes.
+Started startedAttempts(const fs::path& runDir) {
+    static std::mutex m;
+    static fs::path lastFile;
+    static std::uintmax_t lastSize = 0;
+    static fs::file_time_type lastTime;
+    static Started last;
+    const fs::path file = runDir / "events.log";
+    std::error_code ec;
+    const auto size = fs::file_size(file, ec);
+    if (ec) return {};
+    const auto time = fs::last_write_time(file, ec);
+    std::lock_guard<std::mutex> lock(m);
+    if (!ec && file == lastFile && size == lastSize && time == lastTime) return last;
+    const guard::Look log = guard::look(file, kMaxRecordBytes);
+    if (log.state != guard::State::Readable) return {};
+    const Started now = startedIn(log.text);
+    if (!ec && log.text.size() == size) lastFile = file, lastSize = size, lastTime = time, last = now;
+    return now;
+}
 
 }  // namespace
+
+std::vector<std::pair<int, int>> startedWithoutFolder(const fs::path& runDir) {
+    std::vector<std::pair<int, int>> out;
+    for (const auto& [cell, attempt] : startedAttempts(runDir)) {
+        std::error_code ec;
+        if (!fs::exists(cellFolder(runDir, cell) / ("attempt-" + std::to_string(attempt)), ec) && !ec) out.emplace_back(cell, attempt);
+    }
+    return out;
+}
+
+int lastStartedAttempt(const fs::path& runDir, int cell) {
+    int last = 0;
+    std::error_code ec;
+    for (fs::directory_iterator it(cellFolder(runDir, cell), ec), end; !ec && it != end; it.increment(ec)) last = std::max(last, attemptOf(it->path()));
+    const Started started = startedAttempts(runDir);
+    if (auto after = started.upper_bound({cell, 999999999}); after != started.begin())
+        if (--after; after->first == cell) last = std::max(last, after->second);
+    return last;
+}
 
 Result<PlannedCaps> plannedCaps(const fs::path& runDir, const Json& plan) {
     using R = Result<PlannedCaps>;
@@ -81,13 +149,22 @@ std::vector<LostRecord> lostRecords(const fs::path& runDir) {
         std::sort(found.begin(), found.end());
         return found;
     };
+    const auto recordLost = [&](int cell, int attempt, const guard::Look& look) {
+        const fs::path file = cellFolder(runDir, cell) / ("attempt-" + std::to_string(attempt)) / "record.json";
+        out.push_back(LostRecord{cell, attempt, file, guard::sentence(look, file, "the record")});
+    };
+    guard::Look gone;
+    gone.state = guard::State::Gone;
+    // Without the log nobody knows whether a song without a folder was sent.
+    const guard::Look log = guard::look(runDir / "events.log", kMaxRecordBytes);
+    if (!log.usable()) out.push_back(LostRecord{0, 1, runDir / "events.log", guard::sentence(log, runDir / "events.log", "the list of the started songs")});
+    for (const auto& [cell, attempt] : startedWithoutFolder(runDir)) recordLost(cell, attempt, gone);
     if (!fs::exists(cells, ec) && !ec) return out;
     for (const fs::path& c : folders(cells, 0)) {
         const int cell = numberOf(pathToUtf8(c.filename()));
         if (cell == 0 || !fs::is_directory(c, ec)) continue;
         for (const fs::path& a : folders(c, cell)) {
-            const std::string name = pathToUtf8(a.filename());
-            const int attempt = name.rfind("attempt-", 0) == 0 ? numberOf(name.substr(8)) : 0;
+            const int attempt = attemptOf(a);
             if (attempt == 0 || !fs::is_directory(a, ec)) continue;
             const fs::path file = a / "record.json";
             // The attempt's folder is made with its record, just before the send: a folder without one means that something was sent.
