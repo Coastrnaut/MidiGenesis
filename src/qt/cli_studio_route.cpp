@@ -1637,7 +1637,7 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
 }
 
 // MG-3929: a write of the shared file that failed after its retries: one usage-log line with the error (no figure).
-void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) {
+void CliStudioRoute::logShareWriteFailure(const std::string& error, std::int64_t at) const {
     if (dataDir_.isEmpty()) return;  // a route that only looks at the holds has no log of its own
     Json e(JsonObject{{"schema", Json(std::string("mg.cli_usage_share_write_failed/1"))}, {"at", Json(at)},
                       {"error", Json(error)}, {"shared_file_trusted", Json(sharedTrusted(usageStatePath()))}});

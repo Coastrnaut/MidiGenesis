@@ -263,7 +263,7 @@ private:
     mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
-    void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
+    void logShareWriteFailure(const std::string& error, std::int64_t at) const;  // MG-3929
     void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason) const;  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
