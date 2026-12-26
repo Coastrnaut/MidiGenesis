@@ -10,8 +10,8 @@
 
 namespace mg::orch {
 
-enum class InterruptedMaterial { None, Plan, RoleToolCall, RoleAnswer };
-std::string interruptedMaterialName(InterruptedMaterial m);  // none | plan | role_tool_call | role_answer
+enum class InterruptedMaterial { None, Plan, RoleToolCall, RoleAnswer, Unknown };
+std::string interruptedMaterialName(InterruptedMaterial m);  // none | plan | role_tool_call | role_answer | unknown
 
 enum class DeliveryStatus { Delivered, DeliveredPartial, NoAnswer, NoViableCandidate };
 std::string deliveryStatusName(DeliveryStatus s);  // delivered | delivered_partial | no_answer | no_viable_candidate
@@ -21,10 +21,10 @@ std::string clipCauseName(ClipCause c);  // none | output_limit | reasoning_exha
 
 struct ReplyFacts {
     std::string role;
-    InterruptedMaterial material = InterruptedMaterial::RoleAnswer;  // what the reply carried (named only when cut off)
+    InterruptedMaterial material = InterruptedMaterial::None;  // what the reply carried; None = not given (named only when cut off)
     int httpStatus = 200;
-    std::string stopReason = "end_turn";  // max_tokens = cut off at the output limit
-    bool usageReported = false;
+    std::string stopReason = "end_turn";  // max_tokens on an HTTP 200 reply = cut off at the output limit
+    bool usageReported = false;           // false: the token counts below are not read
     std::int64_t outputTokens = 0, reasoningTokens = 0;
     std::int64_t visibleChars = 0;  // length of the visible answer (0 = empty)
     int candidateCount = -1;        // -1: not a candidate reply
@@ -40,10 +40,14 @@ struct RoleDiagnosis {
     ClipCause cause = ClipCause::None;
     bool recoverable = false;
     int recoveredNotes = 0;
+    bool usageReported = false;  // false: the use is "not reported", never 0
+    std::int64_t outputTokens = 0, reasoningTokens = 0;
 };
-// Reasoning exhaustion: cut off, empty visible answer and reasoning tokens >= 90% of output tokens (output > 0).
+// A reply that is not HTTP 200 delivered nothing: no_answer, no notes, no material and no cause, whatever its other facts.
+// Reasoning exhaustion: cut off, usage reported, empty visible answer and reasoning tokens >= 90% of output tokens (output > 0).
 RoleDiagnosis diagnoseReply(const ReplyFacts& r);
-Json roleDiagnosisToJson(const RoleDiagnosis& d);  // role, status, material, cause, recoverable_notes ("yes"|"no"), recovered_notes
+Json roleDiagnosisToJson(const RoleDiagnosis& d);  // role, status, material, cause, recoverable_notes ("yes"|"no"), recovered_notes,
+                                                   // output_tokens, reasoning_tokens (numbers, or "not reported")
 
 struct BriefOutcome {
     std::string briefId;
@@ -53,7 +57,7 @@ struct BriefOutcome {
 // {briefs: [{brief, status, roles: [{role, status, cause}]}], totals: {delivered, delivered_partial, no_answer,
 // no_viable_candidate, no_candidate}}. A brief without a route-ok plan is no_candidate with no role entries.
 Json batchReport(const std::vector<BriefOutcome>& briefs);
-// Distinct non-empty lineage ids.
+// Distinct lineage ids. A reply without an id is not counted: it can be neither matched to a lineage nor called a new one.
 int countLineages(const std::vector<ReplyFacts>& replies);
 
 enum class FallbackSupply { None, Notes, CommentaryOnly };

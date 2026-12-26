@@ -32,6 +32,7 @@ void planted(const std::string& name, bool caught) {
 ReplyFacts cut(const std::string& role, std::int64_t visible, int notes, std::int64_t out = 4096, std::int64_t reasoning = 300) {
     ReplyFacts r;
     r.role = role;
+    r.material = InterruptedMaterial::RoleAnswer;
     r.stopReason = "max_tokens";
     r.usageReported = true;
     r.outputTokens = out;
@@ -65,6 +66,30 @@ bool replyHolds(const DiagFn& fn) {
     planCut.material = InterruptedMaterial::Plan;
     ReplyFacts toolCut = cut("bass_specialist", 300, 0);
     toolCut.material = InterruptedMaterial::RoleToolCall;
+    // The material is not given: unknown, never guessed.
+    ReplyFacts notGiven = cut("bass_specialist", 300, 0);
+    notGiven.material = InterruptedMaterial::None;
+    if (fn(notGiven).material != InterruptedMaterial::Unknown || interruptedMaterialName(fn(notGiven).material) != "unknown") return false;
+    // An HTTP error is no cut at the output limit, whatever else the facts say: nothing was delivered.
+    ReplyFacts httpError = cut("bass_specialist", 1800, 24);
+    httpError.httpStatus = 529;
+    const auto error = fn(httpError);
+    if (error.status != DeliveryStatus::NoAnswer || error.cause != ClipCause::None || error.material != InterruptedMaterial::None ||
+        error.recoverable || error.recoveredNotes != 0)
+        return false;
+    // Cut off without usage: the status is still set, the use is not reported and no reasoning share is claimed.
+    ReplyFacts noUsage = cut("bass_specialist", 1800, 24);
+    noUsage.usageReported = false;
+    ReplyFacts noUsageEmpty = cut("bass_specialist", 0, 0, 4096, 3900);
+    noUsageEmpty.usageReported = false;
+    const auto quiet = fn(noUsage), quietEmpty = fn(noUsageEmpty);
+    if (quiet.status != DeliveryStatus::DeliveredPartial || !quiet.recoverable || quiet.usageReported || quiet.outputTokens != 0 ||
+        quietEmpty.status != DeliveryStatus::NoAnswer || quietEmpty.cause != ClipCause::OutputLimit)
+        return false;
+    const Json quietJson = roleDiagnosisToJson(quiet), usedJson = roleDiagnosisToJson(reasoning);
+    if (quietJson["output_tokens"].dump() != "\"not reported\"" || quietJson["reasoning_tokens"].dump() != "\"not reported\"" ||
+        usedJson["output_tokens"].dump() != "4096" || usedJson["reasoning_tokens"].dump() != "3900")
+        return false;
     return partialYes.status == DeliveryStatus::DeliveredPartial && partialYes.recoverable && partialYes.recoveredNotes == 24 &&
            partialNo.status == DeliveryStatus::DeliveredPartial && !partialNo.recoverable &&
            empty.status == DeliveryStatus::NoAnswer && empty.recoveredNotes == 0 && empty.cause == ClipCause::OutputLimit &&
@@ -91,6 +116,21 @@ int replyMode() {
     planted("truncated reply reported as delivered", !replyHolds([](const ReplyFacts& r) {
         RoleDiagnosis d = diagnoseReply(r);
         if (d.status == DeliveryStatus::DeliveredPartial) d.status = DeliveryStatus::Delivered;
+        return d;
+    }));
+    planted("HTTP error reported as a partial answer", !replyHolds([](const ReplyFacts& r) {
+        ReplyFacts f = r;
+        f.httpStatus = 200;
+        return diagnoseReply(f);
+    }));
+    planted("material not given reported as the role's answer", !replyHolds([](const ReplyFacts& r) {
+        RoleDiagnosis d = diagnoseReply(r);
+        if (d.material == InterruptedMaterial::Unknown) d.material = InterruptedMaterial::RoleAnswer;
+        return d;
+    }));
+    planted("use not reported shown as 0", !replyHolds([](const ReplyFacts& r) {
+        RoleDiagnosis d = diagnoseReply(r);
+        d.usageReported = true;
         return d;
     }));
     planted("empty answer counted with notes", !replyHolds([](const ReplyFacts& r) {
@@ -157,6 +197,12 @@ int batchMode() {
         resumed.push_back(f);
     }
     check(countLineages(resumed) == 3, "lineages counted once");
+    // Replies without a lineage id are not counted, neither as one lineage nor as one each.
+    auto withUnnamed = resumed;
+    withUnnamed.push_back(complete("lead_composer"));
+    withUnnamed.push_back(complete("arranger"));
+    check(countLineages(withUnnamed) == 3, "replies without a lineage id are not counted");
+    check(countLineages({complete("lead_composer"), complete("arranger")}) == 0, "no id at all: no lineage");
     planted("role reasons for briefs without a route-ok plan", !batchHolds([](const std::vector<BriefOutcome>& in) {
         auto copy = in;
         for (auto& b : copy)
