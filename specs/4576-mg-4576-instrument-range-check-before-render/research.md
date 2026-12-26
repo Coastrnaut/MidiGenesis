@@ -1,0 +1,35 @@
+# Research: MG-4576
+
+## R1. Today, by run on fc642405e1
+
+VIBES E3 F3 F6 and GTR A5 A#5: no message from `chart lint` or `midi-export`. By reading: `factory.judge.range` gives "N notes outside the range of LANE
+(from TIME)"; ranges exist for funk only.
+
+## R2. Whose range?
+
+- **Decision**: the judge's list, shared. **Rationale**: a second list would drift. **Alternative**: ranges from the key map only; there is none for funk.
+
+## R3. Kits
+
+- `mg.kit.keymap/1` knows silent and untested keys. Maps in the project: industrial full4 and full5.
+- **Decision**: accept any map file; ship none new. **Alternative**: write Music's kit into the program; its measurements are Music's, and kits change.
+
+## R4. Refuse or warn?
+
+- **Decision**: warn. The judge already decides (more than 8 notes and more than a tenth of the lane). **Alternative**: refuse; would block unattended runs.
+
+## R5. After Music's answer and research's reading
+
+- **Finding**: by Music's count, finished renders have notes on keys where the kit is silent, mostly chord-guitar notes above the last sounding key. It's
+  worked out from the keys, not heard in each render. The counts and the map stay outside the project.
+- **Three states.** **Decision**: a key is silent only if tested. **Alternative**: `keyState` as it is; it calls keys silent that nobody tested when a map
+  lacks `probed`.
+- **Lanes by number.** **Decision**: exact code, exact name, then number. **Finding** (research's script): the word match gives GTR no lane with a map of
+  codes, and SYNB, GTS, EP and TENOR another instrument's lane. **Alternative**: only exact names; then a map with other words beside the number, as
+  real ones have, checks nothing.
+- **Lanes of the other dialect.** Number 11 is GTR in funk and SEQ in industrial, number 9 SYNB and BASS (`src/mgl/chart_reader.cpp`). **Decision**: tell a map of
+  the other dialect by its exact names.
+- **Kit hash.** **Decision**: `--kit FILE`. **Alternative**: a hash as text; easier to mistype, and the file is at hand where one renders.
+- **Bar.** **Decision**: `hit.written`. An early note on beat 1 starts in the bar before.
+- **`studio chart check --lanes`** takes the caller's list and gives the error `chart.lane.out_of_range` with a line and no bar. **Decision**: leave it.
+- **Alone.** The feature needs no version of the chart language and no other chart feature. `HitPlace::written` exists.
