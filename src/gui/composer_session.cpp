@@ -786,7 +786,7 @@ bool ComposerSessionService::mayAskAgain(const orch::RoleAskedAgain& role) {
     if (role.callsLeft > 0) {
         if (askAgain_->agreed.count(role.role)) return true;
         const QStringList answered = role.answered ? QStringList{title} : QStringList(), open = role.withoutAnswer ? QStringList{title} : QStringList();
-        if (inWindowThread<bool>(closing_, [this, answered, open] { return askAgainPrompter_ && askAgainPrompter_(answered, open, paidRun_); }, false)) {
+        if (inWindowThread<bool>(closing_, [this, answered, open] { return askAgainPrompter_ && askAgainPrompter_(answered, open, paidRun_, std::nullopt); }, false)) {
             askAgain_->agreed.insert(role.role);
             return true;
         }
@@ -821,7 +821,15 @@ QString ComposerSessionService::askAgainRefusal(const orch::SessionConfig& cfg, 
         return tr("Not resumed: with the settings of now these roles would be asked again, but their calls for this run are used up: %1. Set the "
                   "tools, the output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent "
                   "by this Resume.").arg(spent.join(QStringLiteral(", ")));
-    if (askAgainPrompter_ && askAgainPrompter_(answered, open, ai::mayCharge(*cfg.provider))) {
+    // Ruling 412: the run's own limit counts every request that it sent.
+    const auto sent = orch::runSends(doc_->workspaceService()->store(), runId_);
+    if (!sent.ok()) return tr("Not resumed: the run's records can't be read (%1). Nothing was sent by this Resume.").arg(q(sent.error().code));
+    const int left = std::max(0, cfg.budget.providerCallsPerSession - sent.value().counted);
+    if (left == 0)
+        return tr("Not resumed: with the settings of now these roles would be asked again, but this run has no calls left: %1. Set the tools, the "
+                  "output limit and the model as they were and resume again, or start a new run. The run is kept. Nothing was sent by this Resume.")
+            .arg(titles.join(QStringLiteral(", ")));
+    if (askAgainPrompter_ && askAgainPrompter_(answered, open, ai::mayCharge(*cfg.provider), left < titles.size() ? std::optional(left) : std::nullopt)) {
         for (const auto& r : roles.value()) askAgain_->agreed.insert(r.role);
         return {};
     }
@@ -940,6 +948,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     // MG-4749: also with the tools off. MG-4765: a resumed run finds its stored answers with a free model too.
     if (cfg.provider && (resuming_ || ai::mayCharge(*cfg.provider))) cfg.recorder = cfg.tools ? cfg.tools->runner : recordingRunner();
     cfg.resumed = resuming_;
+    if (resuming_ && cfg.provider)
+        if (const auto records = loopRecords()) cfg.storedRequest = orch::storedRequests(*records);
     cfg.mustStop = [again = askAgain_] { return !again->stoppedAt.isEmpty(); };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
@@ -2167,10 +2177,17 @@ QString ComposerSessionService::withoutAnswerText() const {
         return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
+    const QString at = roleTitle(coordinator_->stoppedAt());
+    if (no->code == orch::kRunLimitCode || no->code == "tool.budget_exhausted")  // ruling 412: the run's own limit
+        return coordinator_->usage().providerCalls >= params_.providerCalls
+                   ? tr("Stopped at %1: this run has no calls left. Nothing more was sent and the run is kept.").arg(at)
+                   : tr("Stopped at %1: this run's limit of output tokens is used up. Nothing more was sent and the run is kept.").arg(at);
     const bool limit = (no->kind == ai::FailureKind::LimitExceeded && no->code != ai::kPriceMissingCode) || no->kind == ai::FailureKind::SpendLimit;
-    QString said = (limit ? tr("Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume "
-                               "interrupted run when the limit allows requests again.")
-                          : tr("Stopped: %1 can't be used now. The run is kept.").arg(modelText({providerModel_.toStdString(), providerProfile_.toStdString()}))) +
+    QString said = (limit ? tr("Stopped at %1: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume "
+                               "interrupted run when the limit allows requests again.").arg(at)
+                    : no->kind == ai::FailureKind::Cancelled
+                        ? tr("Stopped at %1: its request was stopped before an answer came. The run is kept.").arg(at)
+                        : tr("Stopped at %1: %2 can't be used now. The run is kept.").arg(at, modelText({providerModel_.toStdString(), providerProfile_.toStdString()}))) +
                    QLatin1Char(' ') + q(no->message);
     if (paidRun_ && !ai::failedBeforeSending(*no) && !ai::refusedByProvider(*no))
         said += tr(" The last request may have been charged; Resume asks you about it first.");
@@ -2288,7 +2305,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         if (recordBranch_ == doc_->activeBranchId()) i.lockChange = lockChangeText();
         return i;
     }
-    auto open = orch::openRunLoops(svc->store(), resume_->run);
+    auto open = orch::openRunLoops(svc->store(), resume_->run, true);
     if (!open.ok()) {
         i.reason = tr("the run's records cannot be read (%1)").arg(q(open.error().code));
         return i;
@@ -2296,10 +2313,12 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     i.openLoops = static_cast<int>(open.value().size());
     auto rd = svc->store().read();
     for (const auto& l : open.value()) {
-        if (l.status != ws::LoopStatus::DecisionNeeded || !l.unknownTurn) continue;
+        const auto turn = l.status == ws::LoopStatus::DecisionNeeded ? l.unknownTurn : l.failedTurn;
+        if (!turn) continue;
         LoopDecision d;
         d.loop = q(l.loop);
-        d.turn = *l.unknownTurn;
+        d.turn = *turn;
+        d.noAnswer = l.failedTurn == turn;
         d.task = l.task;
         if (rd.ok())
             if (auto t = rd.value()->task(l.task); t.ok() && t.value()) d.role = q(t.value()->role);
@@ -2578,13 +2597,14 @@ void ComposerSessionPanel::build() {
             return box.clickedButton() == go;
         });
     if (!svc_->hasAskAgainPrompter())  // MG-4765
-        svc_->setAskAgainPrompter([](const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge) {
+        svc_->setAskAgainPrompter([](const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge, std::optional<int> callsLeft) {
             QStringList said;
             if (!answered.isEmpty())
                 said << tr("%n role(s) that already answered would be asked again: %1.", nullptr, int(answered.size())).arg(answered.join(QStringLiteral(", ")));
             if (!withoutAnswer.isEmpty())
                 said << tr("%n role(s) were asked and the song holds no answer; they would be asked again: %1. The earlier request may have been charged.",
                            nullptr, int(withoutAnswer.size())).arg(withoutAnswer.join(QStringLiteral(", ")));
+            if (callsLeft) said << tr("This run may send only %n more request(s), so it stops before all of them are asked.", nullptr, *callsLeft);
             said << (mayCharge ? tr("That can cost money again.") : tr("The model that is chosen now does not charge."));
             QMessageBox box(QMessageBox::Warning, tr("Resume interrupted run"),
                             said.join(QLatin1Char(' ')) + QStringLiteral("\n\n") +
@@ -2615,11 +2635,12 @@ void ComposerSessionPanel::build() {
     if (!svc_->hasLoopDecisionPrompter()) {  // MG-611 follow-up: the person decides each lost-answer turn
         svc_->setLoopDecisionPrompter([](const ComposerSessionService::LoopDecision& d) {
             QMessageBox box(QMessageBox::Warning, tr("Answer lost"),
-                            tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged.\n\n"
-                               "Retry sends that turn again (it may be charged again and the new answer can differ). "
-                               "Abandon stops this role's loop; nothing more is sent for it.")
-                                .arg(d.turn)
-                                .arg(d.role.isEmpty() ? tr("a role") : d.role),
+                            (d.noAnswer ? tr("Turn %1 of %2 was sent, but no answer came. It may already have been charged.\n\n")
+                                        : tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged.\n\n"))
+                                    .arg(d.turn)
+                                    .arg(d.role.isEmpty() ? tr("a role") : d.role) +
+                            tr("Retry sends that turn again (it may be charged again and the new answer can differ). "
+                               "Abandon stops this role's loop; nothing more is sent for it."),
                             QMessageBox::NoButton, QApplication::activeWindow());
             auto* retry = box.addButton(tr("Retry (may charge again)"), QMessageBox::AcceptRole);
             auto* abandon = box.addButton(tr("Abandon"), QMessageBox::DestructiveRole);

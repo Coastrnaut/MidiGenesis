@@ -152,6 +152,7 @@ public:
         QString loop, role;
         int turn = 0;
         ws::TaskId task;
+        bool noAnswer = false;  // MG-4765: the request ended without an answer (time, a server fault, a stop); else the answer was not saved
     };
     struct ResumeInfo {
         bool available = false;
@@ -178,8 +179,8 @@ public:
     bool hasModelChangePrompter() const { return static_cast<bool>(modelPrompter_); }
     // MG-4765 (ruling 366): the requests of these roles have changed, so they would be asked again: `answered` hold an answer,
     // `withoutAnswer` were sent and have none. `mayCharge`: that can cost money again. True: ask them. Asked before anything is sent;
-    // without a prompter such a run is not resumed.
-    using AskAgainPrompter = std::function<bool(const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge)>;
+    // without a prompter such a run is not resumed. `callsLeft`: set when the run's limit leaves fewer requests than there are roles.
+    using AskAgainPrompter = std::function<bool(const QStringList& answered, const QStringList& withoutAnswer, bool mayCharge, std::optional<int> callsLeft)>;
     void setAskAgainPrompter(AskAgainPrompter f) { askAgainPrompter_ = std::move(f); }
     bool hasAskAgainPrompter() const { return static_cast<bool>(askAgainPrompter_); }
     void setLoopDecisionPrompter(LoopDecisionPrompter f) { loopPrompter_ = std::move(f); }

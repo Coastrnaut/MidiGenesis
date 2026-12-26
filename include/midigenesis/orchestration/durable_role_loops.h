@@ -22,6 +22,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/workspace/ids.h"

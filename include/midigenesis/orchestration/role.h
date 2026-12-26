@@ -21,6 +21,11 @@
 
 namespace mg::orch {
 
+struct StoredRequest {  // MG-4765, see storedRequests
+    bool withTools = false;
+    int maxTokens = 0;
+};
+
 struct RoleProfile {
     std::string id;     // role id used as change author, e.g. "lead_composer"
     std::string title;  // human-readable title

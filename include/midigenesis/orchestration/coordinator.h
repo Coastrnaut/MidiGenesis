@@ -73,11 +73,6 @@ class StopsWithoutAnswer;
 using KeepAnswerHook =
     std::function<std::optional<std::string>(const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer)>;
 
-struct StoredRequest {  // MG-4765, see storedRequests
-    bool withTools = false;
-    int maxTokens = 0;
-};
-
 struct SessionConfig {
     std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
     std::optional<CompositionBrief> brief;    // requires lead_composer
