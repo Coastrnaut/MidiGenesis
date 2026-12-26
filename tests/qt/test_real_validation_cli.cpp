@@ -12,6 +12,8 @@
 #include <QtTest>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
+#include <system_error>
 #include <thread>
 
 #include "../tools/real_validation.h"
@@ -303,9 +305,18 @@ void TestRealValidationCli::maxTurnsOnlyWhenTheHelpListsIt() {
     }
 }
 
-// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (its file is
-// renamed away and another one put in its place, as an updater does while the old one may still run): nothing starts from the
-// new file, and the run stops with the refusal.
+// The update of the two tests below: the new program file takes the old one's name in one rename, so there is never a moment
+// without a file at that path (two renames left one, and a loop that started then was refused by the live-call guard as
+// provider.live_refused instead of cli.flags_missing: gate 7, 9afc6dc16a). While the old file still runs, Windows refuses to
+// replace it; the caller tries again 2 ms later, and a cell that starts meanwhile starts from the old file, as before.
+static bool replaceInOneStep(const QString& from, const QString& to) {
+    std::error_code ec;
+    std::filesystem::rename(std::filesystem::path(from.toStdWString()), std::filesystem::path(to.toStdWString()), ec);
+    return !ec;
+}
+
+// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (another
+// file takes its name, replaceInOneStep): nothing starts from the new file, and the run stops with the refusal.
 void TestRealValidationCli::updatedProgramStartsNothing() {
     const QString copy = path("claude-copy.exe"), newer = path("claude-newer.exe"), out = path("updated");
     for (const QString& p : {copy, newer}) {
@@ -321,7 +332,7 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
@@ -365,7 +376,7 @@ void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
