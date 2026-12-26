@@ -2233,6 +2233,23 @@ private slots:
         QCOMPARE(startsWith(r, true), 0);
     }
 
+    // FR-008: a record that cannot be made (the folder's name is a file) lets nothing start, and the message names it.
+    void aFirstRecordThatCannotBeMadeStartsNothing() {
+        QTemporaryDir root;
+        Rig r;
+        studioSendRig(r, "");
+        const QString folder = root.filePath("claude-usage");
+        QFile f(folder);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("x") == 1);
+        f.close();
+        r.route->setUsageShareFolder(folder);
+        const auto sent = r.route->send(r.prepare(), typedAt(r));
+        QVERIFY(!sent.started);
+        QCOMPARE(QString::fromStdString(sent.decision.code), QString::fromLatin1(kUsageStartUnwritableCode));
+        QVERIFY2(QString::fromStdString(sent.decision.message).contains(folder), sent.decision.message.c_str());
+        QCOMPARE(r.starts().size(), 0);
+    }
+
     // US3 (ruling 294): the record is lost after a send. Typed figures send nothing until a reading succeeded; a failed reading and a
     // new start change nothing. `folderToo`: the whole folder is gone.
     void aLostRecordNeedsAReading() {

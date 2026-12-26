@@ -34,7 +34,7 @@ A box is ticked from a build or test log only.
 
 **Goal**: ruling 294. **Independent test**: send, remove the record, typed figures: refused until a reading succeeded.
 
-- [ ] T011 [US3] `aLostRecordNeedsAReading` (missing, then a failed reading, then a new start, then a good one) and `aFirstStartWorks` in tests/qt/test_claude_cli_usage_reader.cpp [missing-is-no-hold, failure-ends-it, no-record-at-first-send]
+- [ ] T011 [US3] `aLostRecordNeedsAReading` (missing, then a failed reading, then a new start, then a good one) `aFirstStartWorks` and `aFirstRecordThatCannotBeMadeStartsNothing` in tests/qt/test_claude_cli_usage_reader.cpp [missing-is-no-hold, failure-ends-it, no-record-at-first-send]
 - [ ] T012 [US3] `usedBefore()`, the used mark, `read_anew` and `keepUsageRecord()` in src/qt/cli_studio_route.cpp
 - [ ] T013 [US3] `usageHoldCode` in src/ai/factory/factory_run.cpp knows the new code; batch path in tests/cli/factory/test_factory_hold_before_start.cpp: song 1, record removed, typed figures: exit 4 and no start [factory-code]
 - [ ] T014 [US3] The refused press reads the usage: src/gui/cli_send_preview.cpp and tests/gui/test_cli_send_preview.cpp [press-refused-again]
