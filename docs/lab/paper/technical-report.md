@@ -744,7 +744,15 @@ crowding distance, so crowding does not keep diversity in the order itself. Comp
 by four different rules, and the command-line `campaign` evolves on the composite score alone. The composite is a
 fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by hand, encode the
 developers' preferences and are not fitted to listeners. For its melody metrics the analyzer reads only the first lead track (the highest pitched track if there is no lead), and
-on the pinned build, the metric `longform.theme_recurrence` is unknown (not measured) for MGL songs (`melody.motif_recurrence` in Section 5.6 is another metric), because their themes are not tagged as motifs; later builds tag them and measure it. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
+on the pinned build, the metric `longform.theme_recurrence` is unknown (not measured) for MGL songs (`melody.motif_recurrence` in Section 5.6 is another metric), because their themes are not tagged as motifs; later builds tag them and measure it.
+A recurrence rate alone cannot tell a loop from a developed theme. We checked this with a separate script that reads only the notes
+(exploratory; six made-up melodies and the pitched parts of 12 compiled plans at one seed). A theme played eight times and a theme alternating with one shifted copy both
+had 100% of their later notes inside a statement of the theme, although they held zero and one new form. A melody with eight different
+changes of the theme, with contrast between them, reached only 55%. We therefore count new forms, returns after other material
+and plain repeats apart. In the compiled plans, themes written in the plan came back. Lead parts written by the contour engines did not:
+0 to 3% of their later notes restated their first eight notes. Moving strong-beat notes onto the chord (SNAP) hid most
+developed statements from the script. None of this measures whether a listener hears the theme (exploratory, RP-728).
+ Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), so we treat every metric as a diagnostic, not a quality measure. Read against a genre or corpus band, a metric estimates how typical a piece is of that band, not its novelty, surprise or value. Two pieces of different genres can differ in a score through genre alone: when the program wrote 24 requests under eight genre presets each, the preset explained 84% of the variance of the composite (one seed, exploratory; `research-review-audit/scores-and-genre.md`). The pitch measures assume twelve-tone equal
 temperament, major or minor functional tonality, chord labels and a regular metre. Except the audio descriptors of
 the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
@@ -757,7 +765,7 @@ between engines that rests on one seed is therefore weak evidence.
 In another exploratory check, the parts of our own songs were paired again with parts of other songs. Of 28 comparisons of a
 metric with a pair of parts, only seven told the real pairs from the re-paired ones, six of them because one part is measured
 against the chord map; no rhythm or register measure did (14 to 26 songs each, so small effects would be missed;
-`research-review-audit/rp604-rp505-parts-against-repaired.md`). Those measures therefore do not show that parts answer each other.
+`research-review-audit/rp604-rp505-parts-against-repaired.md`). Those measures therefore do not show that parts answer each other. Register limits in the plan do keep parts apart: with the limits taken out of 28 plans, register collisions rose in 24 songs and fell in none (median 0.095 with limits, 0.348 without; same page). This shows distance between parts, not that they fit each other. No comparison with human music was made.
 
 #### Main paper 3.8: Reproduction and export (implemented, tested-repo, tested-X1)
 
@@ -1890,7 +1898,8 @@ tuning report. No human data was used. The study recorded **11 failures**:
   passed (100% lower, mean -0.456).
 - Gaming (single-metric random mutation, 40 proposals, 6 pieces): leap recovery (mean +0.232, maximum +1.000) and
   accent alignment (+0.159) were gameable, while other metrics moved slightly down. Phrase development and gap fill
-  were inflatable (+0.222, +0.150). Both gameable metrics are part of the MG-286 critique fitness.
+  were inflatable (+0.222, +0.150). The study file remade on 2026-12-18 (MG-3527) gives +0.140 (maximum
+  +0.450) for leap recovery and +0.121 for accent alignment, with the same flags. Both gameable metrics are part of the MG-286 critique fitness.
 - Rank stability of the MG-286 arm rankings, after a re-run: bootstrap agreement O1 0.55, O2 1.00, O3 0.51, O4 0.81,
   O5 0.49. After a later re-run on the MG-894 build: O3 0.36, O4 0.88, O5 0.41, with O1 and O2 unchanged. In both,
   only O4 gave a stable full ranking. O2 covers two arms that tie, so its 1.00 shows no stable order.
@@ -3444,8 +3453,11 @@ The notes below give the evidence behind some of these items. They are kept from
 - **Not cross-machine or LLM-level determinism** (X1, X8: one machine).
 - **Not a privacy guarantee, edit safety beyond X4, or safety for AI-proposed edits.**
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
-- **Not that realised plans have long-range structure.** No long-range structure measure was computed on realised
-  plans against a human reference, and the plan route was not compared with learned full-song generators.
+- **Not that realised plans have long-range structure.** In the study itself no long-range structure measure was computed
+  on realised plans against a human reference. A later exploratory run did so for 183 delivered songs beside 613 Lakh
+  files (RP-356): funk songs were level with their reference on the long-range measure, but shuffled bars gave most of
+  that value, and industrial songs repeated far fewer bars. The measures are not validated against listeners. The plan
+  route was not compared with a baseline without a brief or with learned full-song generators.
 - **Not that generated melodies are free of memorised material.** MGL's `THEME ... MOTIF` carries literal pitch
   sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them. The only
   screen compares output with a user-approved library, not with any model's training material. The 137 sequences were
@@ -5222,7 +5234,7 @@ Material: 36 original synthetic pieces (MG-273; three styles) + the MG-286 tunin
   O3 inconclusive.
 - **Gaming** (single-metric random mutation, 40 proposals, 6 pieces): leap recovery **gameable** (mean +0.232, max
   +1.000, others -0.029); accent alignment **gameable** (+0.159, others -0.038); O4 and O5 inflatable (+0.222,
-  +0.150); O1-O3 "resistant" only because no operator reaches them. Both gameable metrics are in the MG-286 critique
+  +0.150; remade 2026-12-18: leap recovery +0.140, max +0.450, accent alignment +0.121, same flags); O1-O3 "resistant" only because no operator reaches them. Both gameable metrics are in the MG-286 critique
   fitness.
 - **Rank stability** of MG-286 arm rankings: originally only O3 stable; after the MG-290 re-run (87-90 cases)
   bootstrap agreement O1 0.55, O2 1.00, O3 0.51, O4 0.81, O5 0.49 (record of 2026-11-30; remade on

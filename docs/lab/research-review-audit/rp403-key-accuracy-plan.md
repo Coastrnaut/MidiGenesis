@@ -1,0 +1,30 @@
+# RP-403: key accuracy on made-up passages (plan, frozen before the run)
+
+Replaces nothing: E52 stays "not run" (deviations.md item 67). This is a new, later entry.
+
+- **Why no product change is needed.** Protocol 1 in rp-loop-g.md waits for a generator option for 20 seeds. But
+  `studio theory key --batch` reads any `.mid` file with its own `acceptable` keys (studio_theory.cpp:350-460, studio_core.cpp:1317,
+  143b9de2cf). So the passages can come from a script outside the product. That also makes them independent of the product.
+- **Passages.** `rp403-make.py` writes 480: 24 keys x 20 seeds (2026122501 to 2026122520), 8 bars of 4/4, melody, chords, bass, ending V-I.
+  Each passage has its own random stream. All 480 differ even after moving them to one key; if one seed's 24 passages were transpositions
+  of each other, only about 40 would be different and the binomial test would be wrong.
+- **Clusters.** The seed, 20 of them. The validated minimum is 12.
+- **Commands** (two, offline): `midigenesis_ws studio theory key --batch --inputs list.json --estimator kk --mode notes_only --json`, then
+  `temperley`. `--mode notes_only` must be given: the default is `shipped`, and Protocol 1 left it out. E52's main measure was notes only.
+- **Main test, fixed now.** kk, at least 444 of 480 right (one-sided exact binomial against 0.90, p 0.036; 443 gives 0.051).
+  Power 0.71 if the true share is 0.93, 0.99 at 0.95. A tie or "undefined" counts as wrong. Report also the interval over the 20 seeds.
+- **Independent key check.** In the same script: scale fit, bass at start and end, leading tone, third. It shares no profile, correlation or
+  code with the product. On the 480 it names the built key every time. It uses the closing cadence that the script writes, so 480 of 480 shows
+  that the labels are right, not that it is a good key finder. Report the agreement between it and the product.
+- **Control.** `list-planted-wrong.json`: 24 passages with a label a fifth too high. The product must score near 0 there.
+- **Limits.** Clear, made-up passages with one style of writing. It says nothing about real songs, where the estimate named the asked key in
+  215 of 419 (RP-452). E52's own classes, lengths and chord-map conflicts are not repeated.
+
+## Frozen on 25 December 2026, before the product was run on the passages
+
+- Build: the published test build `build-proto-c3c9a59fe9` (not gated). Exploratory; E52 stays "not run".
+- Script `rp403-make.py`: sha256 fecad19296d48185fa1ae6e49389043d52c63a9cb109adad4ef475b4977b6fd5.
+- `list.json`: sha256 0467176c11eec179e832d9967345caf73ca2f8ec71753d9f997bce918991f6a8.
+- `list-planted-wrong.json`: sha256 35e7474a68fd675989d61ac3af8280b41cc8deb6901898b69a1b0c0147f35d71.
+- The files are kept outside the repository, in `C:/GIT/MidiGenesis-tmp/research-r/RPSET/out/RP-403/`.
+- The rule is not changed after the run. If a command refuses an input, the entry is reported as not run, with the reason.

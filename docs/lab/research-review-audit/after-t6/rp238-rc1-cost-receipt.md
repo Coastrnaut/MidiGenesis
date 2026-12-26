@@ -108,9 +108,46 @@ Sources (sha256 of the committed bytes, line ends LF):
 - [2] `docs/lab/paper/experiments.md` at d54c942d2, Sections 6.3 and 6.5:
   ac6e2262b0598af826f50c37f8ced35925e548de1148c1258eae38a36dc8f5e9
 
+## 6a. Cost per started cell (added 2026-12-25)
+
+USD at list price (deviation note 4), build 3190b5597. Not a provider bill.
+
+| Line | Started cells | Lowest | Middle | Highest | Sum | Against section 6 |
+|---|---:|---:|---:|---:|---:|---|
+| RP-031 stage 1 | 78 | 0.040348 | 0.069294 | 0.769500 | 9.235848 | same; the 79th attempt was refused before any request |
+| Supplement stage 2 | 432 | 0.034484 | 0.081326 | 0.724672 | 61.840040 | same |
+| R-1 | 90 | 0.000000 | 0.094556 | 0.174240 | 8.395776 | lower by 0.188600, the worst-case booking of the refused request |
+| R-2 | 60 | 0.035868 | 0.090752 | 0.260768 | 6.619792 | same |
+| R-3 | 30 | 0.155300 | 0.584796 | 0.749428 | 16.867320 | same (0.021040 of it is worst-case booking) |
+| R-4 | 60 | 0.097804 | 0.507340 | 0.812816 | 28.353344 | same |
+| R-5 | 300 | 0.034884 | 0.065996 | 0.180808 | 20.195320 | same |
+| R-6 | 15 | 0.130880 | 0.578560 | 0.679528 | 8.354504 | same |
+
+Reading the table:
+
+- A cell is a song, a brief or a single plan, depending on the arm. Stage 1 and stage 2 mix cheap plans with whole songs.
+- R-1 and R-3 stand on different bases. R-3's song includes its worst-case booking. R-1's refused cell stands at 0 in its
+  cell file. On R-3's basis, R-1 reads 0.049872, 0.095836 and 0.188600, with the sum 8.584376.
+- Stage 2 leaves out 72 rows in its files that repeat stage 1 cells (504 rows, 432 cells).
+
+Source: 174 run files outside this repository (`cells.jsonl`, and `result.json` for whole songs), named with their sha256
+in `C:/GIT/MidiGenesis-tmp/research-r/RPSET/out/RP-238/rp238-files.tsv`. The sha256 of that list is
+f0e8e45fe9ae61745ca2a1cd568cf599263ff6b580ccf1c11b5180cadf19abde. No wire log was opened.
+
 ## 7. Review
 
-Not yet reviewed. The reviewer re-reads every figure from [1] and [2] and must not be the writer of Section 6.
+Reviewed 25 December 2026 (EST) by a reader who wrote no part of section 6.
+Both cited files were read again at the named commits; both sha256 values are the same.
+**Figures: PASS.** All 8 paid rows agree with [1] and [2]: attempts, retries, successes, booked reconciled, the worst-case share and the
+request counts. The seven figures per success were divided again and agree to 6 decimals; R-1 has no success. The row of the 40 offline
+entries and the row of E43 and E63 agree with [1] ("Offline entries (42)": 25 + 10 + 5 and 2). No figure comes from a P line or the
+optimised build.
+**Second route:** the costs of all started cells were added up from the run files; all 8 lines agree to the last digit (section 6a).
+**One rule was not kept:** section 2 wants the price table named beside every figure that rests on token counts. Deviation note 4 names it.
+
+Second reading of section 6a, 25 December 2026 (EST), by a reader who wrote no part of it: PASS. All 174 file hashes match. An own script gave
+the same cells, lowest, middle, highest and sum on all 8 lines. R-1 is lower by one refused request, which its cell file counts as 0.
+Twenty cells recomputed from tokens were exact. Not visible in the named files: the refused 79th attempt of stage 1, which rests on [2].
 
 ## 8. Deviation notes
 
@@ -121,3 +158,9 @@ Not yet reviewed. The reviewer re-reads every figure from [1] and [2] and must n
    per attempt (count, minimum, median, maximum), and the sha256 of each run file.
 3. No provider billing export is in the records, so "billed" is uncertain under Section 2. The check record [1] uses
    the word "billed" for the price of reported usage; here that money is under "booked reconciled".
+4. 25 December 2026 (EST). Price behind "booked reconciled" and the figures per success: 4.00 USD per million input tokens and 20.00 per
+   million output tokens for `claude-opus-5-5`, `tests/tools/real_validation.cpp:173` at 3190b5597 (file sha256
+   dae6b9f5c9333df3c9140f1316360c64088efadf93bf7ce8b9c825c97818f140; its source line 153 names the provider's price page, read 2026-12-01).
+   With these prices the recorded cost of all 300 cells of R-5 comes out exactly.
+5. 25 December 2026 (EST). Cost per attempt and the sha256 per run file are now in section 6a, which closes two of the three open points of
+   note 2. The worst-case booking at request time stands only in the closed wire logs, so that column reads "uncertain: closed log".
