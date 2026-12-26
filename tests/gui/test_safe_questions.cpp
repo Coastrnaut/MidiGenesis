@@ -508,7 +508,7 @@ QStringList boxesIn(const QString& file, QString text) {
     text = lines.join(QLatin1Char('\n'));
     static const QRegularExpression start(QStringLiteral(
         R"(QMessageBox::(question|warning|information|critical|about)\s*\(|(?:new\s+QMessageBox|make_unique<QMessageBox>|QMessageBox\s+\w+)\s*[({])"));
-    static const QRegularExpression words(QStringLiteral(R"re(tr\("([^"]*)")re"));
+    static const QRegularExpression words(QStringLiteral(R"re((?:tr|words)\("([^"]*)")re"));
     static const QRegularExpression preset(QStringLiteral(R"([.>]setDefaultButton\(([^;]*)\);)"));
     static const QRegularExpression escape(QStringLiteral(R"([.>]setEscapeButton\(([^;]*)\);)"));
     std::vector<QRegularExpressionMatch> found;
