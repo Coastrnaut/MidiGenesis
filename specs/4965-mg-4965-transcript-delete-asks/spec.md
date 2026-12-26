@@ -109,3 +109,6 @@ A person said no earlier to deleting older transcripts. The button removes these
 - The question for a lower retention time and the question at the first start (MG-4173) are not changed.
 - Transcripts are not moved to a bin: deletion stays final, as the guides say. The guides' text stays true and is not changed.
 - MG-4864 owns the list of question boxes. It is on another branch, so the row is handed over and added where both meet.
+- Untested here, by the lead's rule: three places open the computer's real key store by themselves, so no test of this feature may open them: the Connect Claude
+  dialog (`ConnectClaudeDialog::forStudio`), the "Claude keys..." button (`src/gui/provider_studio.cpp:219`) and the check of the local connection
+  (`src/gui/ai_connection_wiring.cpp:134`).

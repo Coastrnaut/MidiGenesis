@@ -143,3 +143,6 @@ Taken in from research's reading (JPEND TT); nobody was asked, each answer is th
 
 ## Assumptions
 - Same place: MG-2980, MG-1459, MG-169, MG-105, MG-3659, MG-4170, MG-4043, MG-4077, MG-4036, MG-3931, MG-2213, MG-4107 (factory cells).
+- Untested here, by the lead's rule: three places open the computer's real key store by themselves, so no test of this feature may open them: the Connect Claude
+  dialog (`ConnectClaudeDialog::forStudio`), the "Claude keys..." button (`src/gui/provider_studio.cpp:219`) and the check of the local connection
+  (`src/gui/ai_connection_wiring.cpp:134`).
