@@ -31,7 +31,8 @@ tests/fixtures/brief_personal/planted.txt  six sentences with invented phone num
 
 ## Who calls it
 
-`scanBrief` is asked before the AI brief and the paid Write (src/orchestration/sentence_song.cpp) and by the question in the studio.
+`ai::personal::scan` is asked before the AI brief and the paid Write (src/orchestration/sentence_song.cpp) and by the question in the
+studio (src/gui/brief_editor.cpp).
 
 ## Results
 
