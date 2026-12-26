@@ -298,8 +298,8 @@ The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.
 but never counted, so no exit code changes.
 The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
 listed by `studio chart check` and not printed here.
-`--strict-warnings` makes any warning exit 5 before a file is written, except the warnings of the next two sentences. `--keymap MAP.json
-[--kit KITFILE]`, also for `chart lint`, names notes on keys that a kit does not sound; notes outside an instrument's range are named without it
+`--strict-warnings` makes any warning exit 5 before a file is written, except the warnings of the next two sentences.
+`--keymap MAP.json [--kit KITFILE]`, also for `chart lint`, names notes on keys that a kit does not sound; notes outside an instrument's range are named without it
 (MG-4576, [Notes out of range and silent keys](../mgl/chart.md#notes-out-of-range-and-silent-keys)); neither changes an exit code or a count. Both commands
 also name bends that fall back under a ringing note, lanes that `mute KIT` takes along and silences over 2 seconds, in the same way
 (MG-4575, [Bends that fall back, mutes and silences](../mgl/chart.md#bends-that-fall-back-mutes-and-silences)). A drum row longer than one bar that stops inside a
