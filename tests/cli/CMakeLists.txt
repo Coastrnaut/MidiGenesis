@@ -3331,6 +3331,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_stop_key COMMAND mg_qt_tests factory_stop_key)
     set_tests_properties(cli.factory_stop_key PROPERTIES PASS_REGULAR_EXPRESSION "factory_stop_key: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4745 cli.factory_limit_wait: a usage limit in every form through the real factory commands over the fake Claude
+    # program: named, waited for, never rerun by itself; older records get a note and stay as they are. Synthetic only.
+    mg_test_program(mg_qt_tests factory_limit_wait cli/factory/test_factory_limit_wait.cpp)
+    target_link_libraries(factory_limit_wait PRIVATE Qt6::Core)
+    target_compile_definitions(factory_limit_wait PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_limit_wait)
+    add_dependencies(factory_limit_wait midigenesis_ws)
+    add_test(NAME cli.factory_limit_wait COMMAND mg_qt_tests factory_limit_wait)
+    set_tests_properties(cli.factory_limit_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_limit_wait: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3911 cli.factory_config_dir: CLAUDE_CONFIG_DIR through the real factory commands over the fake Claude program, with
     # a planted credentials file that must stay unread. Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_config_dir cli/factory/test_factory_config_dir.cpp)

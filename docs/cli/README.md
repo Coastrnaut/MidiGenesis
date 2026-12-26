@@ -857,8 +857,18 @@ its runs before its first song. When the output can't be read, the message says 
 can't be read or written, the stop comes again at every start, and the message names that file.
 The stop belongs to one batch: a batch that runs in another program at the same time is not told.
 
-Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
-open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
+Claude Code's own error result counts, and, when no result line came, its own last message or a rejected rate-limit event
+without extra usage (MG-4745). The same words in a song or an ordinary answer do not count, and neither does a sign that an
+answer of Claude follows: extra usage may have paid for that answer. A continuation that the factory ends at a usage limit is
+recorded as that limit. The refused cell stays open: a later `factory run` sends the cells that were not sent, and only
+`factory rerun --cell N` sends the refused one again.
+
+The advice (`next_action`) is to wait for the reset, or, for a spend or credit limit, to add credit or change the limit in the
+account, because waiting alone may not help there. It names every file that holds text from before the limit and says when a
+second send uses allowance again; `limit_answers` in the record is the number of answers that came first (0: Claude refused the
+request before it answered). It names no rerun command. The Run page asks before it sends such a song again, unless no answer had
+come. Runs recorded before MG-4745 keep their files as they are: `factory status` and the Run page add a note, for example "cell 3
+was stopped by the weekly usage limit (recorded as cli.model_swap)", and `status --json` gives `limit_recorded_as`.
 A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names
 no time zone, so the program does not work out a clock time from it. When Claude Code gives the reset time in seconds
 (`resets_at`), a session limit also holds later runs and reruns of the folder, and all runs of an interleave, until that
