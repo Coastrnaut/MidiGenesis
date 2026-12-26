@@ -32,7 +32,7 @@ Group for new songs, at the studio's start or in the New song with AI window: th
 Line: `<yyyy-MM-dd HH:mm> UTC - <model> (key <label>), cost 0.0110 USD` or `, cost unknown`; a stand-in adds `, mock, never charged`.
 At most 20, then `and N more answers, named the next time`; only the listed ones are marked as told.
 
-More than 20 open requests (MG-4716): directly after them `and N more requests`.
+More than 20 open requests (MG-4716): the newest 20 are listed, and each group ends with `and N older ones`; the answers follow.
 
 Requests of the New song with AI window without a closing line (at each start, before MG-4716's groups; the group of requests that
 were on their way then begins with "They may have been charged."):
