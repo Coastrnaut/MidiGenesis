@@ -55,7 +55,7 @@ Post-design re-check: unchanged, pass.
 - **FR-004, FR-006**: `approve()` starts the pilot the first time and only records on an opened or stale batch.
 - **FR-005**: `resume()` clears both marks through `FactoryRunHold`, then starts, or returns to "waiting for release".
 - **FR-007**: `rerunSong()` with `FactoryRunPage::makeRerunQuestion`, the one existing question.
-- **FR-008**: a status bar button owned by `StudioShell`; the window stays alive while its batch is unfinished.
+- **FR-008**: `FactoryBatchStrip`, two status bar buttons owned by `StudioShell`; the window stays alive while its batch is unfinished.
 - **FR-009**: `MainWindow::closeEvent` asks through `StudioShell`; the pattern of the existing "The AI is still working" question.
 - **FR-010**: the window replaces the runner's text for the codes that name a command.
 - **FR-011**: `runnerAlive` of the folder's lock.
@@ -84,6 +84,8 @@ src/gui/factory_batch_list.h, factory_batch_list.cpp   (new)
 src/gui/studio_shell.h, studio_shell.cpp, mainwindow.h, mainwindow.cpp
 src/shell/levels.cpp                                  (the new menu entry's level)
 tests/gui/test_mg4850_batch_again.cpp                 (new)
+tests/gui/test_mg4850_close_batch.cpp                 (new; User Story 4)
+src/gui/factory_batch_strip.{h,cpp}                   (new; User Story 4)
 ```
 
 **Structure Decision**: reading a batch lives beside planning it, so both know the same files; the runner stays the only sender.

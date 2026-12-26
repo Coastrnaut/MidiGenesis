@@ -23,12 +23,17 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
 - "This batch was opened again. Nothing has been sent."
 - "[n] songs have no certain outcome or no song. Choose one and press Rerun song; nothing is sent again by itself."
 - "Another program is making this batch. Nothing can be sent from here until it ends."
-- Close during a run, in the status bar: "The batch goes on without its window. Show the batch brings it back."
-- Status bar button: "Show the batch"
+- Close, X or Esc during a run (ruling 315), title "A batch of songs is being made": "[N] songs of this batch are not made yet. They will go on
+  being sent to Claude Code." (none left: "No other song of this batch waits to be sent."), then "[N] songs have already started; they finish
+  first and can still cost." Answers "Stop after the current song", "Keep going", "Back" (preset, also Esc)
+- After "Keep going", in the status bar: "The batch goes on without its window. Show the batch brings it back."; buttons "Show the batch (12 of
+  15 songs)" and "Stop the batch"; after Stop: "The batch stops. [N] songs have already started; ..."
+- When a hidden run ends: "Batch of songs: [the first line of the batch window]"
+- Stop that can't be recorded: "The batch was not stopped: [reason]"
 - Menu: Tools > "Song &batches..."; list title "Song batches"; button "Open batch"
-- Closing the studio: title "A batch of songs is being made"; text "[It waits for N songs that have already started; these can still cost.]
-  If you stop the batch, no further song is sent, and the studio closes when these songs have ended. You can go on with the batch later:
-  Tools > Song batches."; answers "Stop the batch and close" and "Keep the studio open" (preset, also Esc)
+- Closing the studio: the same question without "Keep going", with "If you stop the batch, the studio closes when they have ended."; then in
+  the status bar "The studio closes when the batch has stopped. [N] songs have already started; ..." or "Not closed: a batch of songs is being
+  made."
 
 ## Consent words (own commit, wait for the owner's yes)
 
