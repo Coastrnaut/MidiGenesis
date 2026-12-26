@@ -307,7 +307,7 @@ Status CandidateFlow::reload() {
                     setAside(id, bytes.error().code, "the saved record cannot be fetched");
                     continue;
                 }
-                auto j = Json::parse(bytes.value());
+                auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
                 if (!j.ok()) {
                     setAside(id, "candidate.record", "the saved record is not a readable candidate");
                     continue;
@@ -342,7 +342,7 @@ Status CandidateFlow::reload() {
                 const std::string hash = payload.value()["record"].asString();
                 auto bytes = rd.value()->blobs().get(hash, ws::BlobKind::Candidate);
                 if (!bytes.ok()) continue;
-                auto j = Json::parse(bytes.value());
+                auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
                 if (!j.ok()) continue;
                 auto rec = candidateRecordFromJson(j.value());
                 if (!rec.ok()) continue;

@@ -9,6 +9,7 @@ Status tooLargeToStore(BlobKind kind, std::size_t bytes, std::size_t limit) {
     const char* what = kind == BlobKind::Score         ? "this version of the song"
                        : kind == BlobKind::Plan        ? "the plan of this version"
                        : kind == BlobKind::Constraints ? "the list of wishes of this version"
+                       : kind == BlobKind::Candidate   ? "the candidate"
                                                        : "this part of the song's record";
     return Status::fail("ws.blob.too_large", std::string(what) + " needs " + mebibytesText(bytes) + ", and a song folder holds at most " +
                                                  mebibytesText(limit) + " for each version; it was not saved");

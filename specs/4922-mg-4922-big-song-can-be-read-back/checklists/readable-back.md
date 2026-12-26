@@ -20,7 +20,7 @@
 ## Scenario And Edge Case Coverage
 
 - [ ] CHK006 Is it specified what happens to songs that are already saved and cannot be opened today? [Coverage, Spec §US1]
-- [ ] CHK007 Are the journal above 256 MiB, a single state above 256 MiB and a damaged last state each specified? [Edge Case, Spec §FR-005]
+- [ ] CHK007 Are a single state above 256 MiB, a damaged last state and a journal that mixes two songs each specified, and what the person is told? [Edge Case, Spec §FR-005]
 - [ ] CHK008 Is it specified for every refusal that the earlier file, the song folder and the edit in the window stay as they are? [Coverage, Spec §FR-004, §FR-007]
 
 ## Non-Functional Requirements

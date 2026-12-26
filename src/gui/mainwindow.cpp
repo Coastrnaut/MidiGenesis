@@ -4794,9 +4794,30 @@ Status MainWindow::runAutosave() {
         if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
         autosaveFailing_ = false;
         autosaveLabel_->clear();
+        delete autosaveTooLarge_.data();  // MG-4922: the song is protected again
+        autosaveTooLargeTold_ = false;
         return st;
     }
-    autosaveLabel_->setText(tr("Autosave failed"));
+    const bool tooLarge = st.error().code == "journal.too_large";
+    autosaveLabel_->setText(tooLarge ? tr("Autosave off: the song is too large") : tr("Autosave failed"));
+    if (tooLarge) {  // MG-4922: another try can't help, so it is said once, in a window that stops nothing
+        if (!autosaveTooLargeTold_) {
+            auto* box = new QMessageBox(QMessageBox::Warning, tr("Autosave is off for this song"),
+                                                tr("This song is too large for the autosave: %1.\n\nFrom now on your changes are not protected. If the studio or the "
+                                                   "computer stops, they are lost. Make the song smaller. The autosave goes on by "
+                                                   "itself when the song is small enough.")
+                                                    .arg(QString::fromStdString(st.error().message)),
+                                                QMessageBox::Ok, this);
+            box->setObjectName(QStringLiteral("autosaveTooLargeNotice"));
+            box->setTextFormat(Qt::PlainText);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->setModal(false);
+            box->show();
+            autosaveTooLarge_ = box;
+        }
+        autosaveTooLargeTold_ = autosaveFailing_ = true;
+        return st;
+    }
     if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
         autosaveFailing_ = true;
         statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")

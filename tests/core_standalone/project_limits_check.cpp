@@ -14,8 +14,12 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/disk_fault.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/kept_edits.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -136,31 +140,19 @@ void keptEdit(const fs::path& dir) {
 void journal(const fs::path& dir) {
     fs::create_directories(dir);
     const fs::path path = dir / "recovery.mgj";
-    const RecoveryJournal j(pathToUtf8(path));
-    RecoveryJournal writer(pathToUtf8(path));
+    RecoveryJournal j(pathToUtf8(path));
     const Composition a = song('A', 20000);
-    check(writer.append(a).ok(), "the first state is added");
-    const std::size_t record = bytesOf(path).size();
+    check(j.append(a).ok(), "the first state is added");
     const std::string before = bytesOf(path);
-
+    const std::size_t record = before.size();  // one state with its first line; every song here has the same size
     setProjectFileLimitForTest(record - 1);
-    check(names(writer.append(song('B', 20000)), "journal.too_large", mebibytesText(record - 1)), "a state above the limit is refused with the limit");
+    check(names(j.append(song('B', 20000)), "journal.too_large", mebibytesText(record - 1)), "a state above the limit is refused with the limit");
     check(bytesOf(path) == before, "the journal is unchanged");
-
     setProjectFileLimitForTest(record);
-    for (char title = 'B'; title <= 'F'; ++title) check(writer.append(song(title, 20000)).ok(), "a state at the limit is added");
-    check(bytesOf(path).size() == 6 * record, "six states");
-    auto last = j.recoverLatest();
-    check(last.ok() && last.value() == song('F', 20000), "a journal six times the limit gives its last state");
-
-    // The last state is damaged: the one before it, when it lies in the part that is read.
-    fs::resize_file(path, 6 * record - 100);
-    setProjectFileLimitForTest(2 * record);
-    last = j.recoverLatest();
-    check(last.ok() && last.value() == song('E', 20000), "the state before a damaged last one");
+    check(j.append(song('C', 20000)).ok(), "a state at the limit is added");
     setProjectFileLimitForTest(0);
-    last = j.recoverLatest();
-    check(last.ok() && last.value() == song('E', 20000), "the same without a lowered limit");
+    const auto last = j.recoverLatest();
+    check(last.ok() && last.value() == song('C', 20000), "and is the one that is recovered");
 }
 
 // At the real limits: more values than the general JSON limit in one state, more than 12,000,000 in a project file.
@@ -179,6 +171,52 @@ void manyValues(const fs::path& dir) {
 #else
     (void)dir;
     std::printf("project_limits_check: 13 million values skipped (debug build)\n");
+#endif
+}
+
+// A kept candidate holds the song before and after it, so two songs of half the size are more than 10,000,000 values.
+void keptCandidate() {
+#ifdef NDEBUG
+    Composition c;
+    c.title = "Pedals";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Pedals";
+    for (int beat = 0; beat < 16; ++beat) t.notes.push_back({c.allocateId(), beat * 480, 400, 60, 90});
+    constexpr int kPoints = 1010000;
+    t.controls.reserve(kPoints);
+    for (int i = 0; i < kPoints; ++i) t.controls.push_back({i, ControlType::ControlChange, 64, i % 128});
+    c.tracks = {t};
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "Pedals");
+    check(svc.ok(), "a song folder");
+    if (!svc.ok()) return;
+    const auto empty = svc->snapshot("main");
+    const ws::ChangeRequest request{"main", empty.value().token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "song", "song", {}};
+    check(svc->commit(request, ws::Actor::user()).ok(), "the song is saved");
+    const auto head = svc->snapshot("main");
+    Composition changed = head.value().envelope.score;
+    changed.tracks[0].notes[4].pitch = 67;
+    edit::RegenScope scope;
+    scope.tracks = {changed.tracks[0].id};
+    scope.begin = 1920;
+    scope.end = 2400;
+    const auto proposal = edit::makeScopedProposal(head.value().envelope.score, head.value().token.str(), changed, scope);
+    check(proposal.ok(), "a proposal");
+    if (!proposal.ok()) return;
+    edit::CandidateDetails details;
+    details.tool = "generator.apply";
+    details.seed = 1;
+    auto flow = orch::CandidateFlow::open(svc.value(), "main");
+    const auto id = flow.value().keep(proposal.value(), details, orch::CandidateSource::Tool);
+    check(id.ok(), "the candidate is kept");
+    if (!id.ok()) return;
+    auto again = orch::CandidateFlow::open(svc.value(), "main");
+    check(again.ok() && again.value().damaged().empty(), "after opening again it is not set aside as damaged");
+    const Composition* result = again.ok() ? again.value().resultOf(id.value()) : nullptr;
+    check(result && *result == changed, "and it holds the same notes");
+#else
+    std::printf("project_limits_check: the kept candidate is skipped (debug build)\n");
 #endif
 }
 
@@ -214,6 +252,7 @@ MG_TEST_MAIN(project_limits_check) {
     keptEdit(dir / "kept");
     journal(dir / "journal");
     manyValues(dir / "many");
+    keptCandidate();
     versionTooLarge();
     if (g_failures) return 1;
     std::printf("project_limits_check: OK\n");

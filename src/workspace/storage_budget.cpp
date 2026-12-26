@@ -107,7 +107,7 @@ Result<Facts> facts(StoreReader& rd) {
         if (!j.ok() || !j->isObject() || j.value()["choice"].asString() != "reject" || !j.value()["candidate"].isString()) continue;
         auto rec = rd.blobs().get(j.value()["candidate"].asString(), BlobKind::Candidate);
         if (!rec.ok()) continue;
-        auto rj = Json::parse(rec.value());
+        auto rj = Json::parse(rec.value(), Json::ownTextLimits(kMaxBlobBytes));
         if (!rj.ok() || !rj->isObject()) continue;
         if (auto rev = RevisionId::parse(rj.value()["candidateRevision"].asString()); rev.ok()) f.modeRejected.insert(rev.value());
     }

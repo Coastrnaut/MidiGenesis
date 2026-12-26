@@ -376,7 +376,7 @@ Result<FindingsView> buildFindingsView(ws::WorkspaceService& song, SessionServic
                     note("rationale record " + shortHash(hash), bytes.error());
                     continue;
                 }
-                auto j = Json::parse(bytes.value());
+                auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
                 if (!j.ok() || j.value()["schema"].asString() != kCandidateRationaleSchema || !j.value()["findings"].isArray()) {
                     note("rationale record " + shortHash(hash), Error{"orch.rationale.record", "malformed"});
                     continue;

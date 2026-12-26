@@ -552,6 +552,8 @@ private:
     QLabel* autosaveLabel_ = nullptr;  // MG-3913: "Autosave failed" during a failure streak, empty otherwise
     bool askingRecovery_ = false;      // MG-4877: the question about a recovery file is open
     bool autosaveFailing_ = false;     // MG-3913: inside a failure streak
+    QPointer<QWidget> autosaveTooLarge_;  // MG-4922: says once that a song is too large for the journal
+    bool autosaveTooLargeTold_ = false;
     QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure

@@ -11,6 +11,7 @@ No stored format changes.
 | | values on reading | 12,000,000 | 38,347,923 (cannot be reached by a written file) |
 | kept edit | bytes on writing | none | 256 MiB, refused with `ws.kept.write` |
 | | values on reading | 12,000,000 | 134,217,729 (cannot be reached) |
-| journal state | bytes on writing | none | 256 MiB with its header, refused with `journal.too_large` |
+| kept candidate, note change | bytes on writing, values on reading | 64 MiB; 10,000,000 values | 64 MiB; values that fit into it |
+| journal state | bytes on writing | none | 256 MiB, refused with `journal.too_large` |
 | | bytes and values on reading | 64 MiB, 10,000,000 | 256 MiB, 134,217,729 |
-| journal file | bytes on reading | 256 MiB, else refused | the last 256 MiB |
+| journal file | bytes | MG-4496: cut down to two states above 64 MiB | the same |

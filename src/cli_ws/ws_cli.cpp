@@ -1592,7 +1592,7 @@ int cmdCandidate(Ctx& c, const Args& a) {
     const std::string parent = a.get("id"), branch = a.get("branch", "main");
     auto text = readText(a.get("from"), 64u * 1024u * 1024u);
     if (!text.ok()) return refuse(c, {"ws.cli.usage", "the score file cannot be read: " + text.error().message + "; nothing was kept"}, kExitUsage);
-    auto parsed = Json::parse(text.value());
+    auto parsed = Json::parse(text.value(), Json::ownTextLimits(kMaxBlobBytes));
     if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (write one with midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE); nothing was kept"}, kExitUsage);
     auto score = compositionFromJson(parsed.value());
     if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);

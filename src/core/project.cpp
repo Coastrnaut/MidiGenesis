@@ -380,7 +380,10 @@ Status RecoveryJournal::append(const Composition& c) {
     const std::string body = toJson(c).dump();
     const std::string record = journalRecord(body);
     // FR-007: a song that reading couldn't give back is refused before anything else, so a cut never drops the earlier readable song.
-    bool tooLarge = record.size() > limits_.maxBytes;
+    if (const std::size_t most = std::min<std::size_t>(limits_.maxBytes, g_projectFileLimit); record.size() > most)  // MG-4922: said with the sizes
+        return Status::fail("journal.too_large", "this state of the song needs " + mebibytesText(record.size()) + ", and the recovery journal can hold at most " +
+                                                     mebibytesText(most) + "; it was not added");
+    bool tooLarge = false;
     // Ruling 510, R2: reading also counts elements. Each takes at least one byte and one more between two, so a body of n elements
     // has at least 2n - 1 bytes: below 2 x maxElements bytes the limit can't be passed and the parse is left out.
     if (!tooLarge && body.size() + 1 > 2 * limits_.maxElements) tooLarge = !Json::parse(body, limits_).ok();

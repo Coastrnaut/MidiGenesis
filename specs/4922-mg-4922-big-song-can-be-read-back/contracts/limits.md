@@ -7,6 +7,6 @@
 | `midigenesis_ws export --format mgproj` | nothing is written | 6 | `project.too_large` |
 | `midigenesis` commands that write a project | nothing is written | as for a failed write | `project.too_large` |
 | studio: Save, recovery copy | nothing is written; the message is shown | - | `project.too_large` |
-| studio: autosave of a song without a folder | the journal is unchanged; the message is shown | - | `journal.too_large` |
+| studio: autosave of a song without a folder | the journal is unchanged; a window says it once, the label stays | - | `journal.too_large` |
 
 An earlier file under the same name keeps its bytes after each refusal.
