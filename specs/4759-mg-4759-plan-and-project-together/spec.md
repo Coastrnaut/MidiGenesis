@@ -63,7 +63,7 @@ folder). Both files are then exactly as they were, and the message says so.
 2. **Given** `--out-plan` naming the project or the patch file, or `--out-project` naming the plan or the patch file, **When** patch or
    fill runs, **Then** it exits 2 and nothing is written.
 3. **Given** `--out-plan` naming the plan and `--out-project` naming the project, **When** patch or fill runs, **Then** both are
-   replaced and the command exits 0, as today.
+   replaced, the command exits 0, as today, and standard error says that the project was replaced and names the backup.
 
 ### User Story 3 - Compile, import and generate leave no half-written set (Priority: P2)
 
