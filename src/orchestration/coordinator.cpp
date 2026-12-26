@@ -1078,7 +1078,14 @@ SessionStatus Coordinator::run() {
         if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
             for (auto& pv : out.provenance) {
                 if (!pv.failure) continue;
-                if (pv.failure->code == "tool.loop_limit") pv.limitText = pv.failure->message;  // it answered, but came to no end: named
+                if (pv.failure->code == "tool.loop_limit") {  // it answered, but came to no end
+                    int used = usage_.providerCalls;
+                    for (const auto& x : out.provenance) used += x.calls;
+                    if (used >= config_.budget.providerCallsPerSession)  // because the run has no calls left
+                        pv.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, kRunLimitCode, "the run's limit leaves no request");
+                    else
+                        pv.limitText = pv.failure->message;  // its own number of turns: the offline part is named with it
+                }
                 if (!leavesRoleOpen(*pv.failure)) continue;
                 stopReason_ = pv.failure;
                 stop = true;

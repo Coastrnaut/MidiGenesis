@@ -200,12 +200,16 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const int own = isNew ? 0 : fit->countedSends;
         const bool runSpent = opts.sendsAllowed && *opts.sendsAllowed - used - own <= 0;  // the run's limit, also when the role has calls left
         if (isNew && runSpent) return noneLeft();
+        const int most = opts.sendsAllowed && !had.empty() ? std::clamp(std::max(asksNow, had.front().maxIterations), 1, 32) : asksNow;
+        if (opts.sendsAllowed) {  // every stored answer is used, however few requests the run has left; only new ones are limited
+            if (!isNew) o.loop.maxIterations = most;
+            o.maxSends = std::clamp(*opts.sendsAllowed - used, 0, most);
+        }
         o.beforeNewSend = [&noneLeft, runSpent]() { return runSpent ? std::optional(noneLeft().failure) : std::nullopt; };
         if (had.size() > (isNew ? 0u : 1u)) {
             const int limit = had.front().maxIterations;  // the one that the role's first request was started with
             before.callsLeft = std::max(0, limit - used - own);
-            o.maxSends = std::clamp(limit - used, 0, asksNow);
-            if (opts.sendsAllowed) o.maxSends = std::clamp(*opts.sendsAllowed - used, 0, *o.maxSends);
+            o.maxSends = std::clamp(limit - used, 0, *o.maxSends);
             if (isNew) o.loop.maxIterations = std::max(1, *o.maxSends);
             o.beforeNewSend = [&c, &noneLeft, runSpent, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
                 if (runSpent) return noneLeft().failure;

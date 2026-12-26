@@ -603,6 +603,90 @@ MG_TEST_MAIN(role_loop_resume_check) {
               !ai::noAnswerFromModel(ai::makeFailure(ai::FailureKind::LimitExceeded, "tool.arguments_truncated", "")),
           "a limit gives no answer; a cut-off answer is one");
 
+    // ---- MG-4765 (ruling 412): the run's limit stops new requests, never a stored answer ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (run limit)");
+        const auto run = [&](const char* id, ai::ModelProvider& p, int calls, std::int64_t tokens) {
+            auto c = f.records(id);
+            c.resumed = true;
+            const auto stored = storedRequests(c);
+            auto cfg = resumed(p, f.policy(std::move(c)));
+            cfg.storedRequest = stored;
+            cfg.budget.providerCallsPerSession = calls;
+            if (tokens > 0) cfg.budget.outputTokensPerSession = tokens;
+            struct Out {
+                CreateResult st = CompositionState::create(project());
+                std::unique_ptr<Coordinator> run;
+            };
+            auto out = std::make_unique<Out>();
+            out->run = std::make_unique<Coordinator>(*out->st.state, cfg);
+            out->run->run();
+            return out;
+        };
+        const auto none = [] { return ai::ScriptedModelProvider("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4)); };
+        ai::ScriptedModelProvider all("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
+        runSession(all, f.policy("co"));
+        check(all.calls() == 4 && f.loop("co").status == ws::LoopStatus::FinishedOk && f.loop("co").withTools, "all four answers are stored");
+        for (const auto& [calls, tokens] : {std::pair<int, std::int64_t>{1, 0}, {8, 6}}) {
+            auto p = none();
+            const auto out = run("co", p, calls, tokens);
+            check(p.calls() == 0 && out->run->status() != SessionStatus::Cancelled && toolAuthor(*out->run) && out->run->usage().replayedTurns == 4,
+                  tokens ? "the stored answers are used when the run's output tokens are used up" : "the stored answers are used when the run has no calls left");
+        }
+        auto p1 = f.policy("cp");
+        InterruptingProvider first(p1->cancelled, 2, turns(1, 4));
+        runSession(first, p1);
+        for (const int calls : {1, 2}) {
+            auto p = none();
+            const auto out = run("cp", p, calls, 0);
+            check(p.calls() == 0 && out->run->status() == SessionStatus::Cancelled && out->run->stoppedAt() == kRole && out->run->noAnswer() &&
+                      out->run->noAnswer()->code == kRunLimitCode,
+                  "a role that needs another request stops the run, which names it");
+            for (const auto& x : out->run->proposals()) check(x.author.kind == ProposalAuthorKind::Provider, "nothing is made offline because of the limit");
+            check(f.loop("cp").status == ws::LoopStatus::InProgress && f.loop("cp").deliveredSends == 2, "the run is kept");
+        }
+        ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), turns(3, 4));
+        run("cp", rest, 8, 0);
+        check(rest.calls() == 2 && f.loop("cp").status == ws::LoopStatus::FinishedOk, "with calls left it goes on at turn 3");
+    }
+
+    // ---- MG-4765 (ruling 412): a request of the first part that ended without an answer is asked about, not replaced offline ----
+    for (const auto kind : {ai::FailureKind::Timeout, ai::FailureKind::ServerError, ai::FailureKind::Cancelled, ai::FailureKind::NotFound}) {
+        for (const auto choice : {ws::Resolution::Retry, ws::Resolution::Abandon}) {
+            const bool refusedByIt = kind == ai::FailureKind::NotFound;
+            Fixture f;
+            check(f.setup(), "fixture (failed first)");
+            auto script = turns(1, 2);
+            script.push_back(failed(kind, "test.no_answer", kind == ai::FailureKind::ServerError ? 500 : refusedByIt ? 404 : 0));
+            ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script));
+            runSession(first, f.policy("cv"));
+            check(first.calls() == 3 && f.loop("cv").status == ws::LoopStatus::FinishedFailed, "the first part goes on offline, as before");
+            check(f.loop("cv").failedTurn == (refusedByIt ? std::nullopt : std::optional<int>(3)), "the request may have been charged, unless the provider refused it");
+            check(openRunLoops(f.store, "cv").value().empty(), "a first run that ended is not open because of it");
+            check(openRunLoops(f.store, "cv", true).value().size() == (refusedByIt ? 0u : 1u), "Resume lists it for the person");
+            const auto again = [&](ai::ModelProvider& p) {
+                auto c = f.records("cv");
+                c.resumed = true;
+                auto st = CompositionState::create(project());
+                Coordinator coord(*st.state, resumed(p, f.policy(std::move(c))));
+                coord.run();
+                return std::pair(coord.status() == SessionStatus::Cancelled ? coord.stoppedAt() : std::string(), coord.usage().providerCalls);
+            };
+            ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), turns(3, 4));
+            if (!refusedByIt) {
+                check(again(rest).first == kRole && rest.calls() == 0, "undecided: the run stops at the role and names it");
+                check(ws::resolveUnknownTurn(f.store, f.task, roleLoopId("cv", kRole, 1), choice, ws::Actor::user(), choice == ws::Resolution::Retry).ok(), "the person decides");
+                check(openRunLoops(f.store, "cv", true).value().size() == (choice == ws::Resolution::Retry ? 1u : 0u), "decided once");
+            }
+            const auto [stopped, calls] = again(rest);
+            const bool sends = refusedByIt || choice == ws::Resolution::Retry;
+            check(stopped.empty() && rest.calls() == (sends ? 2 : 0), "Retry sends it again, Abandon nothing; a refused request is sent again");
+            if (sends) check(f.loop("cv").status == ws::LoopStatus::FinishedOk && !f.loop("cv").failedTurn, "and the loop ends with its result");
+            if (refusedByIt) break;
+        }
+    }
+
     // ---- MG-4765: a change keeps the name of the model that made it ----
     for (const bool named : {true, false}) {
         Fixture f;

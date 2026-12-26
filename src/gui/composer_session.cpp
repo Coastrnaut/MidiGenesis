@@ -2178,7 +2178,9 @@ QString ComposerSessionService::withoutAnswerText() const {
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
     const QString at = roleTitle(coordinator_->stoppedAt());
-    if (no->code == orch::kRunLimitCode || no->code == "tool.budget_exhausted")  // ruling 412: the run's own limit
+    if (no->code == "budget.calls" && coordinator_->usage().providerCalls < params_.providerCalls)
+        return tr("Stopped at %1: its calls for this run are used up. Nothing more was sent and the run is kept.").arg(at);
+    if (no->code == orch::kRunLimitCode || no->code == "budget.calls" || no->code == "tool.budget_exhausted")  // ruling 412: the run's own limit
         return coordinator_->usage().providerCalls >= params_.providerCalls
                    ? tr("Stopped at %1: this run has no calls left. Nothing more was sent and the run is kept.").arg(at)
                    : tr("Stopped at %1: this run's limit of output tokens is used up. Nothing more was sent and the run is kept.").arg(at);
