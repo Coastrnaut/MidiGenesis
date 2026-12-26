@@ -531,7 +531,7 @@ void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
     late.content = mg::ai::SongContent::noSong();
     auto before = currentVerbTransport();
     QVERIFY(before);
-    before->setProject(song->info().id.str());
+    before->setProject(song->info().id.str(), {});
     const auto lateResult = before->send(late);
     QVERIFY2(lateResult.failureCode == "journal.over_pot", lateResult.failureCode.c_str());
     auto other = small;

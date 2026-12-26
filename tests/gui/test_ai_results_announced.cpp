@@ -2,6 +2,7 @@
 // refusals and limits interrupt. Alt+R never approves, releases, starts, resumes or repeats. The announcement events that the
 // studio raises are counted; no screen reader runs. Stand-ins and temporary folders only: no provider, key store or personal file.
 #include "mg_test_main.h"
+#include <QComboBox>
 #include <QAccessible>
 #include <QApplication>
 #include <QDir>
@@ -42,6 +43,7 @@
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/document_bridge.h"
