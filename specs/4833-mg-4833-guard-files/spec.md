@@ -42,7 +42,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 - Q: Which cost records does a send need? → A: All of them: this song's, the other songs' and the shared one of earlier versions. A record is gone when a call is booked in it or a decision about it is recorded. A song that never sent anything has none and sends as today.
 - Q: What does "start a new cost record" replace? → A: Only the one record that the question names. Its old bytes are kept beside it, and the other records stay as they are. Its calls that can still be read keep counting; amounts that can't be read no longer count, and the question says how many.
-- Q: How is a batch song treated that `events.log` names as started, but whose folder is gone? → A: As sent, with an uncertain outcome, at the planned worst case. The next start stops until the person approves the plan again, and no start sends it again.
+- Q: How is a batch song treated that `events.log` names as started, but whose folder is gone? → A: As sent, with an uncertain outcome, at the planned worst case. The next start stops until the person approves the plan again. That plan never sends it again, also not as a rerun; the way out is to check the account and make a new plan for that song.
+- Q: And when its start line is damaged? → A: The same when the line still names the song. When it names none, and no attempt with a folder or another line explains it, every song without a trace counts as sent.
 - Q: When is a damaged line in the middle of a cost record "never sent"? → A: Only when it is a clean beginning of a record, which the program continued after. Any other line without a readable amount is an unknown amount and stops the reservation.
 - Q: Who owns the rule for a resend beside a damaged list of calls, and the unique call numbers? → A: MG-4776 (its FR-008 and its code). FR-010 and FR-011 here are withdrawn.
 
@@ -127,7 +128,9 @@ MG-4776 owns the rule for a resend beside a damaged list of calls, with its code
 - A torn last line of the cost record (the computer stopped while writing): what it was for was never sent, so without an amount it is
   no reason to stop. An amount that it names counts, as today. The same holds for such a line that the program went on after, when it
   is a clean beginning of a record. An opening amount is never taken as "never sent".
-- `events.log` of a batch is there but can't be read: it is not known which songs were sent, so the start stops like for a lost record.
+- `events.log` of a batch is there but can't be read, or a damaged line of it may be a start line of an unknown song: it is not known which
+  songs were sent. The start stops like for a lost record, and after the approval no song without a folder is sent on a guess.
+- A damaged line that can't be a start line, or whose attempt is known from its folder or another line, stops nothing.
 - A song whose calls are all booked in the shared record of an earlier version: it needs no own record, only the shared one.
 - An older MidiGenesis that is already installed keeps today's behaviour.
 
@@ -173,7 +176,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   these.
 - **FR-019**: A song that `events.log` names as started, but whose attempt folder is gone, MUST count like a lost record (FR-013): sent,
   uncertain, at the planned worst case. An `events.log` that can't be read MUST stop the start in the same way. Plant G9: do not read
-  the start lines → `core.factory_drills` red.
+  the start lines → `core.factory_drills` red. A damaged start line MUST count in the same way (Edge Cases). Plant G14: pass it over →
+  `core.factory_drills` red.
 - **FR-014**: A rerun MUST be refused when it is not known whether a safety check stopped the song (`factory.safety_stop_unknown`).
   No approval lifts this. Plant F4.
 - **FR-015**: A release MUST count only when it names who released the batch and when (`factory.release_unreadable`). Plant F5.
@@ -210,11 +214,17 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   holds no cost cap, although the approval beside it names one", then the same ways out.
 - W9, batch, record: "cell <n>: the record <path> <…>, so its cost, a limit it met or a safety stop is not known. Put back a copy of the
   file, or check the account and approve the plan again with `factory consent --run DIR --plan-sha256 SHA` to go on without it: a cost
-  that can't be read then counts at the planned worst case; nothing was sent".
+  that can't be read then counts at the planned worst case, and this song is not sent again in this plan; make a new plan for it if you
+  still need it; nothing was sent". For `events.log`: "the list of the started songs <path> <…>, so it is not known which songs were
+  sent. <the same ways out> …, and a song without a folder is not sent again in this plan; make a new plan for the songs you still need;
+  nothing was sent".
 - W10, batch, rerun: "cell <n>: <path> is missing or can't be read, so it is not known whether Claude's safety check stopped this song. It
-  is not sent again. Put back a copy of the file, write the brief differently in a new plan, or leave the song out; nothing was sent".
+  is not sent again in this plan. Put back a copy of the file, or check the account for this song and then make a new plan for it, with
+  the brief written differently; nothing was sent".
 - W11, batch, release: "the pilot's release <path> <…>, so the rest of the batch is not released. Read the pilot songs and release it again
   with `factory release --run DIR --author NAME`; the old file is kept under another name; nothing was sent".
+- W12, batch, next step of a song without its record: "the record of this song is gone, so it is not sent again in this plan; check the
+  account for this song, then make a new plan for it if you still need it".
 - Reasons: "it can't be opened", "it is not a file", "it is too large", "it is damaged", "it is damaged: 1 amount can't be read", "it counts in a way
   that this version doesn't know", "a newer
   version of MidiGenesis wrote it", and for a release "it does not say who released the batch", "it does not say when the batch was
@@ -226,7 +236,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
 
 - **SC-001**: In every case of the tests in which a guarded file is unreadable or gone, 0 calls are sent and 0 bytes of the file change.
 - **SC-002**: With 3.40 USD booked and one damaged line, the room under a 5.00 USD limit is 1.60 USD or less, also for a second program.
-- **SC-003**: Each of the 19 plants turns its named test red.
+- **SC-003**: Each of the 20 plants turns its named test red.
 - **SC-004**: In 100% of the refusals the person reads the file's path and at least one way out.
 - **SC-005**: The existing tests of the batch, the cost record and the Claude API route pass; only one planted call of an earlier version in
   the reopen test gets the shared record that such a version had. Of the Claude Code tests only the one about renaming the file changes.
@@ -240,5 +250,5 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   song budget and the quiet time of the experiment runner are MG-4874. Both use the reader of this feature.
 - Two programs that can both read the settings file and overwrite each other's copy: MG-4321.
 - When a cost record, its list of calls and its decisions are gone together, nothing shows an earlier use, and it counts as a first start.
-  The same holds for a batch folder without its song folders and without `events.log`.
+  The same holds for a batch folder without its song folders and without `events.log`, and for one song when its folder and the whole log are gone.
 - A batch song without its record can't be rerun either, because it is not known whether a safety check stopped it (FR-014).

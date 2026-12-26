@@ -840,7 +840,9 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             if (r && (*r)["joined"]["resolved"].asBool(false) && (*r)["joined"]["seams"].size() > 0)  // MG-4250 FR-014
                 s.joinNotAccepted = withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"]["accepted_by"].asString().empty();
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
-            if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
+            std::error_code gone;
+            const bool folder = fs::exists(attemptDir(runDir, s.number, s.attempt), gone);  // MG-4833: no folder, so no runner is at it
+            if (s.state == "sending" && runnerLive && !recovered && folder) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
                 s.code.clear();
                 s.nextAction = "the live runner is sending this cell; wait for its outcome (do not rerun)";
@@ -849,7 +851,9 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             }
             if (s.state == "sending") {
                 s.cls = "uncertain";
-                s.nextAction = "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number);
+                s.nextAction = r ? "the send has no outcome (interrupted); check the account, then factory rerun --cell " + std::to_string(s.number)
+                                 : std::string("the record of this song is gone, so it is not sent again in this plan; check the account for this song, then "
+                                               "make a new plan for it if you still need it");  // MG-4833
             }
             if (s.state == "sending") s.state = "uncertain";
             // MG-3675 FR-005: a recovery is a separate file; it is the attempt's outcome when the record never ended.

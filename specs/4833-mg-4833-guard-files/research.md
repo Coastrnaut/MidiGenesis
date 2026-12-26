@@ -45,4 +45,7 @@
 ## R8 A batch song without its folder
 - **Decision**: the start lines of `events.log` are the second witness. The program writes one before each send.
 - **Rationale**: the log lies beside the song folders, so it survives when they are deleted.
-- **Limit**: a damaged start line can't name its song and is skipped; a log that can't be opened stops the start.
+- **A damaged start line**: when it still names its song, that song counts as sent. When it doesn't, the start lines are counted against
+  the attempts that a folder or another line shows. If one start line is left over, any song without a trace may be the one, so none of
+  them is sent. A cut-off line that can't be a start line, and a damaged line whose attempt is known, stop nothing.
+- **Alternatives considered**: stop at every damaged line: a computer crash in the middle of another event would end the plan.

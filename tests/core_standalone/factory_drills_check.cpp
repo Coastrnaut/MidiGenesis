@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <mutex>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -668,6 +669,8 @@ MG_TEST_MAIN(factory_drills_check) {
             const auto states = cellStates(d.run);
             check(states.ok() && states.value()[0].attempt == 1 && states.value()[0].cls == "uncertain" && states.value()[1].attempt == 0,
                   "it is uncertain and the others are open: " + tag);
+            check(has(states.value()[0].nextAction, "check the account") && has(states.value()[0].nextAction, "new plan") &&
+                      !has(states.value()[0].nextAction, "rerun"), "the way out is a new plan, not a rerun: " + tag);
             check(writeConsent(d.run, sha, d.clock, kTestProgramSha256).ok() && readJson(d.run / "consent.json")[kLostRecordsKey].size() == 1 &&
                       d.go(arm, pool(4), one).ok() && d.planted.sends == 4 && !fs::exists(recordOf(d, 1)),
                   "after the decision the open songs go on and this one is not sent again: " + tag);
@@ -681,6 +684,55 @@ MG_TEST_MAIN(factory_drills_check) {
             fs::remove(d.run / "events.log");
             fs::create_directory(d.run / "events.log");
             check(refused(d.go(arm, pool(2), one), d, 1, "factory.record_unreadable", "events.log"), "an unreadable events.log stops the next start");
+            d.consent(arm, 2);
+            (void)d.go(arm, pool(2), one);
+            check(d.planted.sends == 1, "and also after the decision a song without a folder is not sent on a guess");
+        }
+        // a damaged line: each case spoils events.log after song 1 was sent
+        struct Line {
+            const char* name;
+            std::string from, to;  // in the start line of song 1
+            bool folderGone;       // the folder of song 1, and its other lines
+            int sends;             // after the next start, without a new decision
+            int afterDecision;
+        };
+        const std::vector<Line> lineCases = {
+            {"song readable", "start\t1\t1\t", "st#rt\t1\t1\t", true, 1, 3},       // only song 1 is uncertain
+            {"attempt lost", "start\t1\t1\tsending", "start\t1\t", true, 1, 3},
+            {"song lost", "start\t1\t1\t", "start\t#\t1\t", true, 1, 1},           // it may be any song without a folder
+            {"zero bytes", "start\t1\t1\tsending", std::string(8, '\0'), true, 1, 1},
+            {"song lost, folder there", "start\t1\t1\t", "start\t#\t1\t", false, 3, 3},  // the folder explains the line
+            {"another event cut off", "", "", false, 3, 3},
+        };
+        for (std::size_t i = 0; i < lineCases.size(); ++i) {
+            const Line& c = lineCases[i];
+            const std::string tag = c.name;
+            Drill d(root / ("guard-line-" + std::to_string(i)));
+            d.consent(arm, 3);
+            RunOptions first = one;
+            first.onlyCell = 1;
+            check(d.go(arm, pool(3), first).ok() && d.planted.sends == 1, "one song is sent first: " + tag);
+            std::istringstream lines(readFile(d.run / "events.log"));
+            std::string log;
+            bool spoiled = c.from.empty();
+            for (std::string line; std::getline(lines, line);) {
+                const auto at = c.from.empty() ? std::string::npos : line.find(c.from);
+                if (at != std::string::npos) line.replace(at, c.from.size(), c.to), spoiled = true;
+                else if (c.folderGone && has(line, "\t1\t1\t")) continue;  // nothing else names the song
+                log += line + "\n";
+            }
+            if (c.from.empty()) log += "2026-12-25T21:44:35Z\tfirst_ou";  // the next event is written right behind it
+            check(spoiled, "precondition: the line is there: " + tag);
+            writeFile(d.run / "events.log", log);
+            if (c.folderGone) fs::remove_all(recordOf(d, 1).parent_path().parent_path(), ec);
+            const auto next = d.go(arm, pool(3), one);
+            check(d.planted.sends == c.sends && next.ok() == (c.sends == 3), "the next start: " + tag);
+            if (next.ok()) continue;
+            check(next.error().code == "factory.record_unreadable" && has(next.error().message, "new plan") && !has(next.error().message, "rerun"),
+                  "it stops and says what helps: " + tag);
+            d.consent(arm, 3);
+            (void)d.go(arm, pool(3), one);
+            check(d.planted.sends == c.afterDecision && !fs::exists(recordOf(d, 1)), "after the decision song 1 is not sent again: " + tag);
         }
 
         // row 4: without its record nobody knows whether the safety check stopped the song: factory rerun sends nothing, also approved

@@ -212,7 +212,8 @@ Result<std::string> knownSafetyStop(const fs::path& run, int cell) {
         return Result<std::string>::fail("factory.safety_stop_unknown",
                                          "cell " + std::to_string(cell) + ": " + pathToUtf8(native.make_preferred()) +
                                              " is missing or can't be read, so it is not known whether Claude's safety check stopped this song. It is not "
-                                             "sent again. Put back a copy of the file, write the brief differently in a new plan, or leave the song out; nothing was sent");
+                                             "sent again in this plan. Put back a copy of the file, or check the account for this song and then make a new "
+                                             "plan for it, with the brief written differently; nothing was sent");
     };
     auto rec = loadJsonFile(dir / "record.json");
     if (!rec.ok() || !rec.value().isObject()) return unknown(dir / "record.json");

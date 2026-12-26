@@ -455,7 +455,8 @@ struct LostRecord {
 };
 std::vector<LostRecord> lostRecords(const std::filesystem::path& runDir);
 // The runner writes a "start" line with the song and the attempt into events.log before each send. These are the (cell, attempt)
-// pairs with such a line whose attempt folder is gone: they were sent, whatever the folder shows.
+// pairs that the log names and whose attempt folder is gone: they were sent, whatever the folder shows. When the log can't be read,
+// or a damaged line may be a start line and no known attempt explains it, every planned song without a trace counts as attempt 1.
 std::vector<std::pair<int, int>> startedWithoutFolder(const std::filesystem::path& runDir);
 // The last attempt of a song, by its folders and by events.log; 0 only for a song that was never started.
 int lastStartedAttempt(const std::filesystem::path& runDir, int cell);

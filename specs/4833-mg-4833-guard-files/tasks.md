@@ -6,7 +6,7 @@
 
 **Tests**: required. Each guarded rule has a plant (quickstart.md) that must turn the named test red.
 
-**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W11 only;
+**Rules for every task**: no provider is contacted; every file lies in the test's own temporary folder; visible texts are W1 to W6 and W8 to W12 only;
 the formats of existing files do not change.
 
 ## Phase 1: Setup
@@ -40,7 +40,7 @@ the formats of existing files do not change.
 
 **Goal**: no song is sent on a guess. **Independent Test**: `core.factory_drills`
 
-- [ ] T012 [US4] Write the five rows (cap, records, reset time, safety stop, release) and the rows about `events.log` (every folder gone, one folder gone, the log can't be read) in tests/core_standalone/factory_drills_check.cpp
+- [ ] T012 [US4] Write the five rows (cap, records, reset time, safety stop, release) and the rows about `events.log` (every folder gone, one folder gone, the log can't be read, six damaged lines) in tests/core_standalone/factory_drills_check.cpp
 - [ ] T013 [US4] Write the checks, and read the start lines of `events.log`, in src/ai/factory/factory_guards.cpp and declare them in include/midigenesis/ai/factory.h
 - [ ] T014 [US4] Refuse the start, record the decisions and count lost records at the worst case in src/ai/factory/factory_run.cpp and src/ai/factory/factory_cells.cpp
 - [ ] T015 [US4] Name lost records and an unreadable release in src/ai/factory/factory_watch.cpp and src/cli/factory_batch_cli.cpp
@@ -48,8 +48,8 @@ the formats of existing files do not change.
 ## Phase 6: Polish
 
 - [ ] T016 Build and run the tests of specs/4833-mg-4833-guard-files/quickstart.md; keep the log
-- [ ] T017 Run the plants F1 to F6 and G1 to G13 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
-- [ ] T018 The owner says yes to W1 to W6 and W8 to W11 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
+- [ ] T017 Run the plants F1 to F6 and G1 to G14 of specs/4833-mg-4833-guard-files/quickstart.md red, each one alone, and take them back; keep the logs
+- [ ] T018 The owner says yes to W1 to W6 and W8 to W12 in specs/4833-mg-4833-guard-files/spec.md. If the owner changes a sentence, change it in the code and in spec.md, and change the tests that compare a part of it (tests/ai/budget/api_verb_route_check.cpp, tests/core_standalone/factory_drills_check.cpp, tests/core_standalone/guard_file_check.cpp, tests/gui/test_send_rights.cpp, tests/gui/test_mg4793_unreadable_cli_route.cpp, tests/qt/test_claude_cli_settings_unreadable.cpp), then run T016 again
 
 ## Dependencies
 

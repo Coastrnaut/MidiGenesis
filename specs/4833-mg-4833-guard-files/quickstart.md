@@ -26,6 +26,7 @@ Expected: all pass. No provider is contacted; every file lies in a temporary fol
 | G5 | damaged lines count only as reservations (today) | `core.budget_journal_faults` |
 | G6, G7, G8 | this song's, the other songs', the shared cost record is left out of the look | `core.api_verb_route` |
 | G9 | the start lines of `events.log` are not read (today) | `core.factory_drills`, "a song without its folder" |
+| G14 | a damaged start line is passed over (today) | `core.factory_drills`, the cases "attempt lost", "song lost" |
 | G10 | every damaged line without its end counts as never sent | `core.budget_journal_faults` |
 | G11 | a damaged first line hides the others | `core.api_verb_route` |
 | G12 | the question doesn't say what no longer counts | `core.api_verb_route` |
