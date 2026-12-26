@@ -7,7 +7,6 @@
 #include <QFileInfo>
 #include <QTcpServer>
 #include <QTemporaryDir>
-#include <atomic>
 #include <cmath>
 #include <QtTest>
 #include <functional>
@@ -15,6 +14,7 @@
 
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/qt/credentials.h"
 
@@ -65,7 +65,8 @@ public:
     QString backendName() const override { return "counting (test)"; }
     mutable int reads = 0;
 };
-// A server on this computer that counts who connects and closes at once.
+// A server on this computer that counts who connects and closes at once. It is a registered stand-in: with
+// MG_NO_LIVE_CALLS=1 (every CTest run) the program could reach it, so a count of 0 means that nobody tried.
 class CountingServer {
 public:
     CountingServer() {
@@ -76,7 +77,7 @@ public:
             }
         });
     }
-    bool start() { return server_.listen(QHostAddress::LocalHost); }
+    bool start() { return server_.listen(QHostAddress::LocalHost) && ai::registerPlantedStandInPort(server_.serverPort()); }
     QString url() const { return QStringLiteral("http://127.0.0.1:%1").arg(server_.serverPort()); }
     int connections() {
         QCoreApplication::processEvents();
@@ -565,11 +566,9 @@ void TestRealValidationAuthz::connectCountsAsClaude() {
 void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
     // Were an option accepted, no provider could be asked either: resume and resolve stop without --db, the others run with
     // stand-ins. The local address leads to a server of this test that counts who connects.
-    QTcpServer counter;
-    QVERIFY(counter.listen(QHostAddress::LocalHost));
-    std::atomic<int> connections{0};
-    QObject::connect(&counter, &QTcpServer::newConnection, &counter, [&] { ++connections; });
-    const QString url = QStringLiteral("http://127.0.0.1:%1").arg(counter.serverPort());
+    CountingServer server;
+    QVERIFY(server.start());
+    const QString url = server.url();
     const std::vector<std::pair<const char*, QStringList>> rows = {
         {"production", {"--provider", "claude"}}, {"production", {"--provider", "local"}},      {"production", {"--model", "claude-opus-5-5"}},
         {"production", {"--variant", "offline"}}, {"resume", {"--dry-run", "yes"}},             {"resume", {"--variant", "offline"}},
@@ -588,9 +587,8 @@ void TestRealValidationAuthz::unreadOptionsCannotSwitchTheCheckOff() {
         if (QString(cmd) == "connect") args << "--claude" << "no";
         if (QString(cmd) == "spend-total") args << "--key-ring-ledger" << path("unread-ledger.json");
         const int code = run(cmd, args + option);
-        QCoreApplication::processEvents();
         QVERIFY2(code == 2, qPrintable(name));
-        QVERIFY2(spyZero() && connections == 0 && !QFileInfo::exists(out), qPrintable(name));
+        QVERIFY2(spyZero() && server.connections() == 0 && !QFileInfo::exists(out), qPrintable(name));
     }
     // The commands that read them keep them.
     for (const char* cmd : {"fullsong", "bench", "aisong", "production"}) QVERIFY2(mgrv::optionNamesFor(cmd).count("dry-run"), cmd);
@@ -738,7 +736,13 @@ void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
         QVERIFY2(nothingSent(dry) && !QFileInfo::exists(dry + "-spend.jsonl"), qPrintable(name + " (dry run)"));
         ++dryRuns;
     }
-    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, server.connections());
+    const int counted = server.connections();
+    // The counter works: a run that may ask the local address does reach it.
+    run("connect", {"--mock", "yes", "--claude", "no", "--local-url", url, "--out", path("every-control")});
+    const int reached = server.connections();
+    std::printf("control: %d connections when asking is allowed\n", reached);
+    QVERIFY(reached > 0);
+    std::printf("every command: %d of %d rows without an approval, %d dry runs, %d connections\n", i, int(rows.size()), dryRuns, counted);
     QCOMPARE(i, int(rows.size()));
     QCOMPARE(dryRuns, 11);
 }
