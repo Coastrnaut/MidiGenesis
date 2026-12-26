@@ -134,6 +134,11 @@ add_test(NAME cli.analyze_markov_compare COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGE
          "-DPLAN=${PROJECT_SOURCE_DIR}/tests/cli/fixtures/mg2288-motifs.mgl" "-DWORK=${MG_CLI_OUT}/markov_compare_mg2288"
          -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_markov_compare_mg2288.cmake")
 set_tests_properties(cli.analyze_markov_compare PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_markov_compare: OK" TIMEOUT 300)
+# MG-4739: a song without chords has no chord-tone share: null with the reason; a song with chords keeps its output.
+add_test(NAME cli.analyze_no_chords COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DFIXTURES=${PROJECT_SOURCE_DIR}/tests/cli/fixtures" "-DWORK=${MG_CLI_OUT}/analyze_no_chords_mg4739"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_no_chords_mg4739.cmake")
+set_tests_properties(cli.analyze_no_chords PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_no_chords: OK" TIMEOUT 300)
 # MG-3043 coverage, MG-3045 density, MG-3042 dynamics, MG-3000 context, MG-3027 phrases, MG-3003 motifReference, MG-3041
 # byRole: each report through the real `midigenesis analyze` on a planted plan; none with --all; nothing written.
 foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:context phrases:phrases motif_reference:motifReference by_role:byRole)
