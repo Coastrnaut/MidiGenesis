@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <atomic>
 #include <cmath>
 #include <QtTest>
 #include <functional>
@@ -78,6 +79,7 @@ private slots:
     void sharedOptionsPerCommand();
     void mockOnlyOptionsNeedMock();
     void resolveAsksByItsChoice();
+    void everyCommandAsksAndNoDryRunSends();
 
 private:
     // A fake paid record for `command`; fields overridden by `edit`.
@@ -97,6 +99,19 @@ private:
             if (edit) edit(j);
         }));
         return path(name);
+    }
+    // A repository folder with two fake test prompts, for the dry runs of bench and aisong.
+    QString mockRepo() const {
+        const QString repo = path("mock-repo");
+        (void)QDir().mkpath(repo + "/docs/lab/engineering/protocol/prompts");
+        {
+            QFile f(repo + "/docs/lab/engineering/protocol/prompts/tuning.json");
+            if (!f.open(QIODevice::WriteOnly)) return {};
+            f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"FAKE prompts for a test","prompts":[)"
+                    R"({"id":"P001","text":"A fake test brief in C major","hints":{"genre":"pop","tempo":100}},)"
+                    R"({"id":"P002","text":"Another fake test brief in A minor","hints":{"genre":"ambient","tempo":70}}]})");
+        }
+        return repo;
     }
     QString refusal(const QString& out, const char* key) const {
         return QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))[key].asString());
@@ -311,15 +326,8 @@ void TestRealValidationAuthz::optionRowsPerCommand() {
 
 void TestRealValidationAuthz::dryrunBenchAndAisongSendNothing() {
     // T027 (SC-001): the bench and aisong dry runs price their cells from a mock prompt file and send nothing.
-    const QString repo = path("mock-repo");
-    QVERIFY(QDir().mkpath(repo + "/docs/lab/engineering/protocol/prompts"));
-    {
-        QFile f(repo + "/docs/lab/engineering/protocol/prompts/tuning.json");
-        QVERIFY(f.open(QIODevice::WriteOnly));
-        f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"FAKE prompts for a test","prompts":[)"
-                R"({"id":"P001","text":"A fake test brief in C major","hints":{"genre":"pop","tempo":100}},)"
-                R"({"id":"P002","text":"Another fake test brief in A minor","hints":{"genre":"ambient","tempo":70}}]})");
-    }
+    const QString repo = mockRepo();
+    QVERIFY(!repo.isEmpty());
     for (const char* provider : {"claude", "local"}) {
         const QString out = path(QString("bench-dry-%1").arg(provider));
         const QString arms = QString(provider) == "claude" ? "claude-direct-mgl,claude-tools" : "local-llm,local-llm-tools";
@@ -616,11 +624,80 @@ void TestRealValidationAuthz::resolveAsksByItsChoice() {
         QCOMPARE(run("resolve", QStringList{"--provider", "claude", "--choice", "abandon", "--out", out} + more), 2);
         QVERIFY(!QFileInfo::exists(out));
     }
+    // An expired record left on the command line does not block giving up either.
+    const QString old = paidRecord("resolve-old.json", "resolve", [](Json& j) { j["not_after_utc"] = "2026-12-02T00:00:00Z"; });
+    QCOMPARE(run("resolve", {"--provider", "claude", "--choice", "abandon", "--authorization", old, "--out", path("resolve-ask-old")}), 2);
+    QVERIFY(!QFileInfo::exists(path("resolve-ask-old")));
+    // production takes both options or neither, and only the two words, before any lane.
+    for (const QStringList& bad : {QStringList{"--resolve", "held-1", "--choice", "giveup"}, QStringList{"--resolve", "held-1"}, QStringList{"--choice", "abandon"}}) {
+        const QString out = path(QString("resolve-ask-%1").arg(++i));
+        QCOMPARE(run("production", QStringList{"--mock", "yes", "--out", out, "--work", out + "-work"} + bad), 2);
+        QVERIFY(!QFileInfo::exists(out) && !QFileInfo::exists(out + "-work"));
+    }
     // Another word is not taken for "retry".
     QCOMPARE(run("resolve", {"--provider", "claude", "--choice", "giveup", "--out", path("resolve-ask-word")}), 2);
     QVERIFY(!QFileInfo::exists(path("resolve-ask-word")));
     QVERIFY(spyZero());
     mgrv::testing::setAuthorizationClock(std::nullopt);
+}
+
+void TestRealValidationAuthz::everyCommandAsksAndNoDryRunSends() {
+    // Every command that can send, once per provider: without an approval it stops, and its dry run sends nothing. Stand-ins
+    // everywhere; where a command takes a local address, it leads to a server of this test, on this computer only, that
+    // counts who connects.
+    QTcpServer counter;
+    QVERIFY(counter.listen(QHostAddress::LocalHost));
+    std::atomic<int> connections{0};
+    QObject::connect(&counter, &QTcpServer::newConnection, &counter, [&] {
+        ++connections;
+        while (auto* s = counter.nextPendingConnection()) s->abort();
+    });
+    const QString url = QStringLiteral("http://127.0.0.1:%1").arg(counter.serverPort()), repo = mockRepo();
+    QVERIFY(!repo.isEmpty());
+    struct Row { const char* cmd; QStringList args; };
+    const std::vector<Row> rows = {
+        {"fullsong", {"--provider", "claude", "--variant", "plan_only"}},
+        {"fullsong", {"--provider", "claude", "--variant", "tool_use"}},
+        {"fullsong", {"--provider", "claude", "--variant", "plan_feedback"}},
+        {"fullsong", {"--provider", "local", "--variant", "plan_only"}},
+        {"fullsong", {"--provider", "local", "--variant", "tool_use"}},
+        {"fullsong", {"--provider", "local", "--variant", "plan_feedback"}},
+        {"bench", {"--provider", "claude", "--arms", "claude-direct-mgl", "--repo", repo}},
+        {"bench", {"--provider", "local", "--arms", "local-llm", "--repo", repo}},
+        {"aisong", {"--provider", "claude", "--brief-id", "P002", "--repo", repo}},
+        {"aisong", {"--provider", "local", "--brief-id", "P002", "--repo", repo}},
+        {"production", {}},
+        {"connect", {"--claude", "yes"}},
+        {"connect", {"--claude", "no"}},
+        {"resume", {"--provider", "claude"}},
+        {"resume", {"--provider", "local"}},
+        {"resolve", {"--provider", "claude"}},
+        {"resolve", {"--provider", "local"}}};
+    int i = 0;
+    for (const auto& r : rows) {
+        const std::set<std::string> takes = mgrv::optionNamesFor(r.cmd);
+        const QString name = QString(r.cmd) + " " + r.args.join(' ');
+        QStringList base = r.args;
+        if (takes.count("mock")) base << "--mock" << "yes";  // resume and resolve have none; they get no --db
+        if (takes.count("local-url")) base << "--local-url" << url;
+        if (takes.count("windows")) base << "--windows" << "first-window-per-track";
+        auto nothingSent = [&](const QString& out) {
+            QCoreApplication::processEvents();
+            return spyZero() && connections == 0 && !QFileInfo::exists(QDir(out).filePath("wire.jsonl"));
+        };
+        const QString out = path(QString("every-%1").arg(++i));
+        QStringList ask = base + QStringList{"--require-authorization", "yes", "--out", out};
+        if (takes.count("work")) ask << "--work" << out + "-work";
+        QVERIFY2(run(r.cmd, ask) == 3, qPrintable(name));
+        QVERIFY2(refusal(out, "code") == "auth.missing", qPrintable(name));
+        QVERIFY2(nothingSent(out), qPrintable(name));
+        if (!takes.count("dry-run")) continue;
+        const QString dry = out + "-dry";
+        QStringList plan = base + QStringList{"--dry-run", "yes", "--out", dry, "--spend-file", dry + "-spend.jsonl"};
+        if (takes.count("work")) plan << "--work" << dry + "-work";
+        QVERIFY2(run(r.cmd, plan) == 0, qPrintable(name + " (dry run)"));
+        QVERIFY2(nothingSent(dry) && !QFileInfo::exists(dry + "-spend.jsonl"), qPrintable(name + " (dry run)"));
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

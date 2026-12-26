@@ -2608,9 +2608,9 @@ int parseBackend(const Args& a, const std::string& cmd) {
     }
     // MG-4538: a mock run needs no approval, so it may start the project's stand-ins only, never the real program.
     if (c->mock && a.get("dry-run") != "yes" && a.get("preflight") != "yes")
-        for (const QString& p : {c->program, a.get("cli-loop-program")})
+        for (const QString& p : {c->program, a.get("cli-loop-program"), a.get("cli-bridge-program")})
             if (!p.isEmpty() && !isClaudeStandIn(p)) {
-                std::fprintf(stderr, "real.cli_program: a --mock yes run starts only the project's stand-in for claude; nothing was started\n");
+                std::fprintf(stderr, "real.cli_program: a --mock yes run starts only the project's stand-in programs; nothing was started\n");
                 return 2;
             }
     const std::string version = a.get("cli-version").trimmed().toStdString();
@@ -9439,6 +9439,13 @@ int authorizationGate(Args& a, const QString& cmd) {
         std::fprintf(stderr, "usage: --choice retry|abandon\n");
         return 2;
     }
+    if (production && (a.v.count("choice") || a.v.count("resolve"))) {  // both or neither; before any lane is built
+        const QString choice = a.get("choice");
+        if (a.get("resolve").isEmpty() || (choice != "retry" && choice != "abandon")) {
+            std::fprintf(stderr, "usage: --resolve REQUEST-ID --choice retry|abandon\n");
+            return 2;
+        }
+    }
     const bool givesUp = (production && givesUpHeldRequest(a)) || (resolve && a.get("choice") == "abandon");
     const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
     const bool required = !givesUp && (mock ? *requireOpt : !dry);
@@ -9465,6 +9472,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     if (consent != "granted" && consent != "denied") return 2;
     if (consent == "denied" && claude && !givesUp)
         return refuse("consent.denied", "", "cloud consent was denied; no request is sent and no other provider is used");
+    if (givesUp) return 0;  // sends nothing, so a record is neither needed nor judged: an expired one must not block it
     if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
     QFile f(file);
     if (!f.open(QIODevice::ReadOnly)) return refuse("auth.malformed", "record", "the file could not be read");

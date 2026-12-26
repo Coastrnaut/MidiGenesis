@@ -117,6 +117,7 @@ QString writeApproval(const QString& path, const std::function<void(QJsonObject&
                   {"commands", QJsonArray{mgsmoke::kSmokeCommand}}, {"not_before_utc", utc(-1)}, {"not_after_utc", utc(1)},
                   {"approved_by", "owner"}, {"approval_quote", "FAKE quote for a test"}, {"approved_utc", utc(-2)}};
     if (edit) edit(o);
+    QFile::remove(mgsmoke::usedMarkerOf(path));  // a new record
     QFile f(path);
     if (f.open(QIODevice::WriteOnly)) f.write(QJsonDocument(o).toJson());
     return path;
@@ -165,6 +166,7 @@ private slots:
     void approvedModelIds();
     void noFittingApprovalNothingIsReadOrSent();
     void anotherSnapshotIsNotTheApprovedModel();
+    void anApprovalIsGoodForOneStart();
     void endpointGateRefusesBeforeAnyRequest();
     void modelOutsideScopeIsRefused();
     void scopeGuardRefusesExtraRequests();
@@ -231,6 +233,21 @@ void TestProviderSmoke::anotherSnapshotIsNotTheApprovedModel() {
     QVERIFY(r.ok());
     QCOMPARE(r.value().evidence.claude.status, QString("blocked"));
     QCOMPARE(claude.requests.size(), 1);  // the model list only, no plan request
+}
+
+void TestProviderSmoke::anApprovalIsGoodForOneStart() {
+    MockHttpServer claude;
+    claude.script = {claudeModels({"claude-sonnet-5-5"}), claudeModels({"claude-sonnet-5-5"})};  // the approved model is not listed: one request a start
+    QTemporaryDir keys, root;
+    const auto cfg = configFor(claude, nullptr, writeKeyFile(keys));
+    QVERIFY(mgsmoke::runSmoke(cfg, root.path()).ok());
+    QCOMPARE(claude.requests.size(), 1);
+    const int dirs = topLevelDirs(root.path());
+    const auto again = mgsmoke::runSmoke(cfg, root.path());
+    QVERIFY(!again.ok());
+    QVERIFY2(again.error().code == "auth.already_used", again.error().code.c_str());
+    QCOMPARE(claude.requests.size(), 1);
+    QCOMPARE(topLevelDirs(root.path()), dirs);
 }
 
 void TestProviderSmoke::endpointGateRefusesBeforeAnyRequest() {

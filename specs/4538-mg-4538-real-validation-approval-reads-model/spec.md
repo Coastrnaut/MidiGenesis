@@ -31,6 +31,9 @@ approval for a free local model with a cap of 0 USD let a paid Claude run throug
   starts only the project's stand-in. A dry run starts nothing and may name the real program.
 - Q: Does the old smoke tool `provider_smoke` need an approval? → A: Yes, the same check, before it reads the key file, for exactly the
   model it uses. Whether the tool is retired is decided later.
+- Q: How often may one approval be used with `provider_smoke`? → A: Once. It books no spend, so its cap would otherwise hold per start only.
+- Q: Which test covers the fault of 8 December 2026 (`fullsong --dry-run yes` sent 44 requests)? → A: One test runs every command that can
+  send, without an approval and as a dry run, and counts requests and connections.
 - Q: Is a new sentence shown to a person in the studio? → A: No. This is a developer tool; its messages keep their present form.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -117,7 +120,8 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - `resolve --choice` with another word than retry or abandon: usage error, never taken for retry.
 
 - `--resolve ID --choice abandon` for a work folder without a campaign: refused with exit 3, no campaign is made.
-- A record that is given is always checked, also for a dry run and for giving up a request.
+- A record that is given is always checked, also for a dry run. Giving up a request does not look at it, so an expired one never blocks it.
+- `production` with only one of `--resolve` and `--choice`, or with another word: usage error before any lane is built.
 - A `--provider` value other than claude or local is a usage error for every command, so it cannot count as local.
 - A resumed campaign that was made under a higher cap: the cap of the present record binds.
 
@@ -143,10 +147,13 @@ The owner approves a run in a record. The tool starts a paid run only when that 
   provider is touched.
 - **FR-011**: `resolve` MUST need the approval for `--choice retry` (its default) and MUST NOT need it for `--choice abandon`.
 - **FR-012**: `--now-utc`, `--vault-prefix` and `--key-ring-ledger` MUST be usage errors without `--mock yes`, except on `spend-total`.
-- **FR-013**: A `--mock yes` run that is not a dry run MUST start only the project's stand-in for the claude program, checked before any
-  start.
+- **FR-013**: A `--mock yes` run that is not a dry run MUST start only the project's stand-in programs (claude, tool loop, tool bridge), checked
+  before any start.
 - **FR-014**: `provider_smoke` MUST check an approval record for command provider-smoke, exactly the model it uses, the given share and a cap of
   at least 0.50 USD before it reads the key file or sends anything.
+- **FR-015**: `provider_smoke` MUST mark a paid record as used before its first request and refuse it at the next start (auth.already_used).
+- **FR-016**: Every command that can send MUST be in one test that proves 0 requests and 0 connections without an approval and in its dry
+  run; `fullsong` in each variant that sends.
 - **FR-008**: A `--provider` value other than claude or local MUST be a usage error.
 - **FR-009**: Tests MUST use stand-in models and invented records only, and a planted return of each fault MUST turn them red.
 
@@ -161,7 +168,7 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 
 - **SC-001**: 0 requests and 0 lanes for each refused start.
 - **SC-002**: The cap of an approved run is at most the cap of the record in every tested combination.
-- **SC-003**: Each of the 11 planted faults turns at least one test red; without the fault every test passes.
+- **SC-003**: Each of the 14 planted faults turns at least one test red; without the fault every test passes.
 - **SC-004**: Every command that can contact Claude refuses a real start without an approval.
 
 ## Assumptions
@@ -176,5 +183,6 @@ The owner approves a run in a record. The tool starts a paid run only when that 
 - docs/lab/engineering/runs/o-wrap.sh is unchanged: o-run.sh and the records of lane O name its hash. The warning is in
   docs/lab/engineering/runs/cli-backend-runbook.md.
 - `mg_real_run` calls the same entry point as `real_validation`, so the one check covers both.
+- A copy of a `provider_smoke` record under another file name is not recognised as used; the marker stands beside the file.
 - `provider_smoke` books nothing in the spend ledger; 0.50 USD is above the cost of its two requests at the present price.
 - Messages, codes and the record's format stay as MG-1078 defined them.

@@ -203,6 +203,8 @@ struct SmokeOutput {
     SmokeEvidence evidence;
     QString runDir;
 };
+// MG-4538: a paid record is good for one start: this file beside it says that it was used (auth.already_used).
+inline QString usedMarkerOf(const QString& authorizationFile) { return authorizationFile + QStringLiteral(".used"); }
 // MG-4538: the approval record is checked first of all; without a fitting one nothing is read, made or sent (auth.*).
 // Refusals (bad endpoint, model outside the approved scope, output cap above 2048) happen before any directory or
 // request. Errors: smoke.endpoint, smoke.model_scope, smoke.output_cap, smoke.io, smoke.secret_in_evidence.

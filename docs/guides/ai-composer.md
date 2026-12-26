@@ -1165,7 +1165,8 @@ side by side. It spends the owner's tokens: run it once, only inside an approval
 Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
 
 - Approval: `--authorization FILE` names an approval record (`mg.auth/1`) for the command `provider-smoke`, the model used and
-  the share given with `--share`, with a cap of at least 0.50 USD. Without a fitting record the tool stops with exit code 3
+  the share given with `--share`, with a cap of at least 0.50 USD. A record is good for one start: the tool writes
+  `<record>.used` beside it and refuses it the next time. Without a fitting record the tool stops with exit code 3
   before it reads the key file, and nothing is sent.
 - Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
   host allowlisted. Anything else is refused before any connection.

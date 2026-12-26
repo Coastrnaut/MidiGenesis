@@ -35,10 +35,13 @@
 - [ ] T016 [US3] Test mockRunStartsOnlyTheStandIn in tests/qt/test_real_validation_cli.cpp; the mark in tests/tools/cli_bridge/claude_stand_in.h, both stand-ins and the check in tests/tools/real_validation.cpp (FR-013)
 - [ ] T017 [US5] Tests noFittingApprovalNothingIsReadOrSent and anotherSnapshotIsNotTheApprovedModel in tests/qt/test_provider_smoke.cpp, the check in tests/tools/provider_smoke_lib.cpp, docs/guides/ai-composer.md (FR-014)
 
-## Phase 6: Proof
+- [ ] T018 [US5] Test anApprovalIsGoodForOneStart in tests/qt/test_provider_smoke.cpp and the marker in tests/tools/provider_smoke_lib.cpp (FR-015)
+- [ ] T019 [US1] Test everyCommandAsksAndNoDryRunSends in tests/qt/test_real_validation_authz.cpp (FR-016)
+
+## Phase 7: Proof
 
 - [ ] T010 The new tests on the old tool: red, log kept in C:/GIT/MidiGenesis-tmp/slot4-next/ (FR-009)
-- [ ] T011 Eleven planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
+- [ ] T011 Fourteen planted faults, each red and then green again: pl4538-provider (T002), pl4538-model (T002), pl4538-cap (T002), pl4538-consent (T004), pl4538-connect (T004), pl4538-options (T006), pl4538-giveup (T008), pl4538-resolve (T015), pl4538-mockonly (T013), pl4538-standin (T016), pl4538-smoke (T017), pl4538-smokeused (T018), pl4538-dryrun (T019), pl4538-askfullsong (T019); patches and logs in C:/GIT/MidiGenesis-tmp/slot4-next/
 - [ ] T012 The suites of quickstart.md and the product guards
 
 ## Dependencies

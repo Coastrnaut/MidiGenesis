@@ -245,6 +245,15 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSec
         sec.blockedReason = "key file has no usable account" + (codes.isEmpty() ? QString() : " (" + codes.join(", ") + ")");
         return;
     }
+    // MG-4538: the tool books no spend, so an approval is good for one start. The marker is made before the first request, and
+    // without it nothing is sent.
+    QFile used(usedMarkerOf(cfg.authorizationFile));
+    if (!used.open(QIODevice::WriteOnly | QIODevice::NewOnly) || used.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8() + '\n') < 0 ||
+        !used.flush()) {
+        sec.status = "blocked";
+        sec.blockedReason = "auth.already_used: the approval record could not be marked as used; nothing was sent";
+        return;
+    }
     Redactor redact;
     for (const auto& s : secrets) redact.policy.secrets.push_back(s.toStdString());
     auto pool = std::make_shared<mg::ai::AccountPool>();
@@ -754,6 +763,8 @@ Status checkApproval(const SmokeConfig& cfg) {
     if (!v.ok) return Status::fail(v.code, (v.field.empty() ? "" : v.field + ": ") + v.message + "; nothing was sent");
     if (cfg.runClaude && rec.value().capMicros < kSmokeMinCapMicros)
         return Status::fail("auth.cap_too_low", "cap_usd: this run can cost up to 0.50 USD; nothing was sent");
+    if (cfg.runClaude && QFileInfo::exists(usedMarkerOf(cfg.authorizationFile)))
+        return Status::fail("auth.already_used", "this approval record was used for an earlier start; nothing was sent");
     return mg::okStatus();
 }
 }  // namespace

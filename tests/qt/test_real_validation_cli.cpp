@@ -174,6 +174,10 @@ void TestRealValidationCli::mockRunStartsOnlyTheStandIn() {
         QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
                                              "--cli-loop-program", other, "--out", loop, "--work", loop + "-work"}), 2);
         QVERIFY(!QFileInfo::exists(loop));
+        const QString bridge = path(QString("real-bridge-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-bridge-program", other, "--out", bridge, "--work", bridge + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(bridge));
     }
     // A dry run starts nothing, so it may name the real program.
     QCOMPARE(run("aisong", base + QStringList{"--dry-run", "yes", "--cli-program", other, "--out", path("real-dry")}), 0);
