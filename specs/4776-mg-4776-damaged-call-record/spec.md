@@ -95,7 +95,7 @@ A line was cut off. The person goes on and sends the next request.
 
 ### Functional Requirements
 
-- **FR-001**: A line of the record that can't be read as a record MUST be counted and kept with its line number by every part of the studio that reads this record. It MUST NOT be changed or removed.
+- **FR-001**: A line of the record that can't be read as a record MUST be counted, with its line number, wherever the studio shows a song's open requests, chooses a new request number or checks a resend. It MUST NOT be changed or removed.
 - **FR-002**: The notice of MG-4716 MUST name the damaged lines, say how many requests may be missing, and ask the person to check their Claude account before they send anything again. No second notice may be added.
 - **FR-003**: The status line of a window that asks no questions MUST say the same, also beside a number of open requests.
 - **FR-004**: A resend MUST be refused with its own code when a damaged line stands after the open line of that request, when no open line of that request is found and any line is damaged, or when the record can't be read.

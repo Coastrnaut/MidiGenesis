@@ -1,0 +1,28 @@
+# Contract: damaged lines in the record of requests
+
+## Texts (new wording, for the owner)
+
+One line:
+
+> Line 4 of this song's record of Claude API requests is damaged. One request may be missing here. Check your Claude account before you send anything again.
+
+Several lines (first five by number, then the number of the others):
+
+> Lines 1, 2, 3, 4, 5 and 2 more of this song's record of Claude API requests are damaged. Up to 7 requests may be missing here. Check your Claude account before you send anything again.
+
+Place: in MG-4716's notice where "Some lines could not be read." stood, before "The record of earlier Claude API requests can't be read."; and in the status line of a window that asks no questions, two spaces after what is there.
+
+Refusals, code `route.api.resend_record_damaged` (no product door shows them today):
+
+> line 2 of this song's record of Claude API requests is damaged, so call api-call-1 may have been answered or sent again already; check your Claude account; nothing was sent
+
+> this song's record of Claude API requests can't be read, so call api-call-1 can't be checked; nothing was sent
+
+## Order of a send
+
+1. Consent, limits and, for a resend, the first resend check.
+2. Take the cost limit lock; choose the number; write the reservation.
+3. For a resend: write the resend line; the check runs again under the record's lock. Refused: the reservation is settled as not sent.
+4. Write the open line; let the cost limit lock go.
+5. Call the provider; no lock is held.
+6. Write the closing line.
