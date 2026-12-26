@@ -22,4 +22,6 @@ Run 2026-12-11, about 18:15-18:30 EST.
 
 **Use for the paired study:** a backend difference counts as larger than noise only if it is outside these within-prompt ranges. Completion shows no spread here, since every cell finished. Song content differs on every run, so the paired comparison must use metric distributions, not hash identity.
 
+**Limit (added 2026-12-25):** no system text of ours was passed, so every cell ran with Claude Code's own standard prompt of version 2.1.332. The spread holds for this setting only, not for the factory songs, which were given our own system text.
+
 Hashes are in c2-index.csv. Transcripts stay in out/claude-code-arm/c2. No quality judgement is made.

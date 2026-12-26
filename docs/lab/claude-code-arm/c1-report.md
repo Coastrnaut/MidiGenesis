@@ -21,7 +21,7 @@ Song hashes: c1-index.csv. Transcripts stay in out/claude-code-arm/c1 (not commi
 ## What differs
 
 - **Completion.** The CLI finished 6 of 6 cells. On P001-P003 the API arm failed 9 of 9 at its tool-loop limit.
-  - The main reason is the loop budget: the CLI had a 40-turn cap and used 8-11 turns, while the product's tools arm stopped after 2 requests.
+  - The loop budget is a likely reason: the CLI had a 40-turn cap and used 8-11 turns, while the product's tools arm stopped after 2 requests. C1 cannot show that it is the main one, because the system prompt, the task text around the brief, the tools and the build differed as well (corrected 2026-12-25).
   - Claude Code also brings its own system prompt and its own reading of the MidiGenesis guide (guide_read), and each run took its own path through the tools.
 - **Tool path.** Each CLI cell read the composer guide, validated MGL 2-4 times (fixing its own errors), linted, compiled one candidate and saved it to a draft branch through `--grant-propose`. Nothing was merged into main; approval stays with the person.
 - **Cost.** The CLI estimates are 3-10 times the API arm's billed cost per cell, because it used more turns and read the guide. On the subscription these are notional figures that count against the weekly limit, not dollars.

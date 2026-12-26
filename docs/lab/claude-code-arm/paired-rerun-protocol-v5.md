@@ -23,7 +23,7 @@ A pair matches on:
 
 Each pair keeps the recorded cell's identity: line, lane, arm, cell id, seed label, attempt.
 
-Sampling controls the CLI does not expose are marked per pair as `not-matched:<control>`. They are temperature, top_p, seed, max_tokens per request, system prompt, and tool-choice forcing. They are listed, not imitated.
+Sampling controls the CLI does not expose are marked per pair as `not-matched:<control>`. They are temperature, top_p, seed, max_tokens per request, and tool-choice forcing. They are listed, not imitated. The system prompt can be set with `--system-prompt`; each pair gets the API cell's system text (corrected 2026-12-25; no run of this plan was found).
 
 ## 3. Same code
 

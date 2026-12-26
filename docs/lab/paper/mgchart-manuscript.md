@@ -275,7 +275,9 @@ scripts outside the app. For each song:
    - Sent prompts match their prompt files except industrial 009, whose file was edited after sending; its sent copy is
      the one archived with the reply.
 3. **Model call.** One headless `claude -p` call per song on the owner's subscription, model claude-opus-5-5 at high
-   effort, with a fixed system prompt, no tools and no MCP, isolation flags, and an empty working folder. The model wrote
+   effort, with a fixed system prompt, no tools and no MCP, isolation flags, and an empty working folder. The system prompt
+   was ours and was passed with `--system-prompt`. By Anthropic's documentation this replaces Claude Code's own standard
+   prompt. We did not see the final request, so we cannot rule out that Claude Code adds something else. The model wrote
    the whole chart as text in one reply. The run refused to start if any API key was set.
 4. **Post-processing.** A harness script made no model call. It took the reply (or a hand-written repair),
    built MIDI with the harness's Python builder, measured it with a numbers-only judge (ranges, ghost gaps, stuck notes,
@@ -1018,7 +1020,10 @@ replace the external harness that made the 400. The arms differ only in sheet an
 decision the legacy arm reproduces the 400's format guide but not their exact prompts, so it is a fresh paired run, not a
 re-creation of the 400. Each brief is sent to both arms, in randomised order. Only first attempts count; there is no
 repair turn. The Claude Code CLI route is the primary arm; the API route is a separate, descriptive arm and is never
-pooled with it. Every cell records the model id (claude-opus-5-5, effort high), the CLI version and flags, the arm label,
+pooled with it. The two routes differ in more than the way a request travels. Claude Code is a program of its own: it can
+add text, repeat a failed request and continue a reply that was cut off. Both routes must therefore be given the same fixed
+system text of ours, and each CLI cell must show that it was passed with `--system-prompt`. A difference between the routes
+is described, and not put down to one cause. Every cell records the model id (claude-opus-5-5, effort high), the CLI version and flags, the arm label,
 the assigned and actual route (a fallback is a route failure), request and reply hashes, and usage; attempt one is never
 overwritten. A change of model or CLI version stops the run.
 <!-- CT-C2; src: reframe-mgchart-study2.md §49 (owner direction on R2 generation; decision 206);
@@ -1328,7 +1333,7 @@ charts were counted at their first reply, with one attempt each in our records a
 before publication are invisible, so the industrial error gap may partly reflect survivorship, and today's judge (section 3.4) was not
 run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
 industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
-than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
+than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. The system text does not differ: the new songs were given the same one as the originals, through `--system-prompt` (for the industrial originals this is shown for songs 015 to 200; the record of the first 14 does not name it). (4) The protocol fixed a
 hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
 time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
 skipped or resent on its outcome. Each genre is compared with its own originals, which limits the effect here; on the
