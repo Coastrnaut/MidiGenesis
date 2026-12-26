@@ -8,8 +8,10 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/session_record.h"
 
 namespace mg::ws {
 namespace {
@@ -62,7 +64,7 @@ struct Facts {
     std::vector<RevisionRecord> revisions;  // ascending sequence
     std::vector<DecisionRecord> decisions;
     std::set<RevisionId> named;
-    std::set<RevisionId> modeRejected;
+    std::set<RevisionId> rejected;
     std::set<BranchId> checkpointed;
     std::optional<RevisionGraph> graph;  // set by facts()
 };
@@ -98,23 +100,10 @@ Result<Facts> facts(StoreReader& rd) {
         }
         for (const auto& [k, r] : names) f.named.insert(r);
     }
-    // Guided-mode patch rejections name an MG-363 candidate record; the record names the candidate version.
-    auto all = rd.events(kAllEvents);
-    if (!all.ok()) return all.error();
-    for (const auto& e : all.value()) {
-        if (e.kind != "mode.decision") continue;
-        auto j = Json::parse(e.payload);
-        if (!j.ok() || !j->isObject() || j.value()["choice"].asString() != "reject" || !j.value()["candidate"].isString()) continue;
-        auto rec = rd.blobs().get(j.value()["candidate"].asString(), BlobKind::Candidate);
-        if (!rec.ok()) continue;
-        auto rj = Json::parse(rec.value());
-        if (!rj.ok() || !rj->isObject()) continue;
-        if (auto rev = RevisionId::parse(rj.value()["candidateRevision"].asString()); rev.ok()) f.modeRejected.insert(rev.value());
-    }
-    // MG-509 reject-and-retain records: the newest record per candidate decides (marks only; eligibility unchanged).
-    auto kept = currentlyRejectedCandidates(rd);
-    if (!kept.ok()) return kept.error();
-    for (const auto& r : kept.value()) f.modeRejected.insert(r);
+    // Rejections of every place, unless withdrawn (marks only; eligibility unchanged).
+    auto rejected = currentlyRejectedCandidates(rd);
+    if (!rejected.ok()) return rejected.error();
+    for (const auto& r : rejected.value()) f.rejected.insert(r);
     for (const auto& br : f.branches) {
         auto c = rd.latestCheckpoint(br.id);
         if (!c.ok()) return c.error();
@@ -211,7 +200,7 @@ std::vector<CleanupCandidate> evaluate(StoreReader& rd, const Facts& f, bool com
             if (d.baseRevision == v.id || d.resultRevision == v.id) reasons.insert("decision");
             if (d.kind == DecisionKind::Reject && d.baseRevision == v.id) c.rejected = true;
         }
-        if (f.modeRejected.count(v.id)) c.rejected = true;
+        if (f.rejected.count(v.id)) c.rejected = true;
         if (f.named.count(v.id)) reasons.insert("named");
         if (f.checkpointed.count(b.id)) reasons.insert("checkpoint");
         if (compare) c.leftOver = leftOverOf(rd, f, v);
@@ -360,33 +349,91 @@ BudgetLevel budgetLevel(const StorageReport& report, const StorageBudget& budget
 }
 
 namespace {
-// MG-4888: a rejection from the window or from the command line.
-bool isRejection(const EventRecord& e) { return e.kind == kCandidateRejectedEvent || e.kind == kStudioProposalRejectedEvent; }
+// The object in a record, or an empty one when it is damaged or has another schema.
+Json recordOf(const std::string& payload, const char* schema) {
+    auto j = Json::parse(payload);
+    return j.ok() && j->isObject() && j.value()["schema"].asString() == schema ? j.value() : Json::object();
+}
+
+// MG-2900: the version that an inbox decision rejects. The decision names a candidate record, the record names the version.
+std::optional<RevisionId> rejectedInInbox(StoreReader& rd, const Json& decision) {
+    if (decision["choice"].asString() != "reject" || !decision["candidate"].isString()) return std::nullopt;
+    auto text = rd.blobs().get(decision["candidate"].asString(), BlobKind::Candidate);
+    if (!text.ok()) return std::nullopt;
+    auto record = Json::parse(text.value());
+    if (!record.ok() || !record->isObject()) return std::nullopt;
+    auto version = RevisionId::parse(record.value()["candidateRevision"].asString());
+    return version.ok() ? std::optional<RevisionId>(version.value()) : std::nullopt;
+}
+
+// MG-2900: programs before MG-2900 kept a rejection in the composer session only in its saved state.
+Status addSavedSessionRejections(StoreReader& rd, std::map<RevisionId, std::vector<RejectionStep>>& steps) {
+    auto branches = rd.branches();
+    if (!branches.ok()) return branches.error();
+    for (const auto& branch : branches.value()) {
+        auto saved = rd.latestCheckpoint(branch.id);
+        if (!saved.ok()) return saved.error();
+        if (!saved.value() || !saved.value()->draftHash) continue;
+        auto draft = rd.blobs().get(*saved.value()->draftHash, BlobKind::Draft);
+        auto bundle = draft.ok() ? DraftBundle::parse(draft.value()) : Result<DraftBundle>(DraftBundle{});
+        auto text = bundle.ok() ? bundle->get(kSessionDraftKey) : std::nullopt;
+        if (!text) continue;
+        auto session = parseSessionRecord(*text);
+        if (!session.ok()) continue;
+        for (const auto& p : session->proposals)
+            if (p.status == "rejected" && p.candidateRevision && !steps.count(*p.candidateRevision))
+                steps[*p.candidateRevision].push_back(RejectionStep{true, EventId{}, p.candidateHash, "user", {}, saved.value()->createdAt, 0});
+    }
+    return okStatus();
+}
 }  // namespace
 
-Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
+Result<std::map<RevisionId, std::vector<RejectionStep>>> rejectionSteps(StoreReader& rd) {
     auto all = rd.events(kAllEvents);  // newest first
     if (!all.ok()) return all.error();
-    std::set<std::string> decided;
-    std::vector<RevisionId> out;
-    for (const auto& e : all.value()) {
-        const bool rejected = isRejection(e);
-        if ((!rejected && e.kind != kCandidateReinstatedEvent) || !e.subject) continue;
-        if (!decided.insert(*e.subject).second) continue;  // an older record of a candidate already decided
-        if (!rejected) continue;
-        if (auto rev = RevisionId::parse(*e.subject); rev.ok()) out.push_back(rev.value());
+    std::map<RevisionId, std::vector<RejectionStep>> steps;
+    std::size_t order = 0;
+    for (auto e = all.value().rbegin(); e != all.value().rend(); ++e) {  // oldest first
+        ++order;
+        const bool shared = e->kind == kCandidateRejectedEvent, command = e->kind == kStudioProposalRejectedEvent;
+        const bool inbox = e->kind == "mode.decision", withdrawn = e->kind == kCandidateReinstatedEvent;
+        if (!shared && !command && !inbox && !withdrawn) continue;
+        const Json j = recordOf(e->payload, inbox ? "mg.mode.decision/1" : command ? "mg.studio.proposal/1" : kRejectionSchema);
+        if (withdrawn && j["schema"].isNull()) continue;  // a damaged withdrawal opens nothing
+        std::optional<RevisionId> version;
+        if (inbox) {
+            version = rejectedInInbox(rd, j);
+        } else if (e->subject) {
+            if (auto id = RevisionId::parse(*e->subject); id.ok()) version = id.value();
+        }
+        if (!version) continue;
+        auto& list = steps[*version];
+        // The command line's and the inbox's own record beside the shared record of the same decision is no second step.
+        if ((command || inbox) && !list.empty() && list.back().rejected) continue;
+        const std::string actor = command ? std::string("user") : j["actor"].asString();
+        list.push_back(RejectionStep{!withdrawn, e->id, j["candidate_hash"].asString(), actor, j[command ? "reason" : "rationale"].asString(), e->createdAt, order});
     }
+    if (auto s = addSavedSessionRejections(rd, steps); !s.ok()) return s.error();
+    return steps;
+}
+
+Result<std::vector<RevisionId>> currentlyRejectedCandidates(StoreReader& rd) {
+    auto steps = rejectionSteps(rd);
+    if (!steps.ok()) return steps.error();
+    std::vector<std::pair<std::size_t, RevisionId>> found;
+    for (const auto& [version, list] : steps.value())
+        if (list.back().rejected) found.emplace_back(list.back().order, version);
+    std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::vector<RevisionId> out;
+    for (const auto& f : found) out.push_back(f.second);
     return out;
 }
 
 Status refuseRejectedCandidate(StoreReader& rd, const RevisionId& candidate) {
-    auto evs = rd.eventsFor(candidate.str());  // oldest first: the newest disposition record decides
-    if (!evs.ok()) return evs.error();
-    for (auto e = evs.value().rbegin(); e != evs.value().rend(); ++e) {
-        if (e->kind == kCandidateReinstatedEvent) return okStatus();
-        if (isRejection(*e))
-            return Status::fail("ws.promote.rejected", "version " + candidate.str() + " was rejected; reinstate it before promoting it");
-    }
+    auto steps = rejectionSteps(rd);
+    if (!steps.ok()) return steps.error();
+    if (auto it = steps->find(candidate); it != steps->end() && it->second.back().rejected)
+        return Status::fail("ws.promote.rejected", "version " + candidate.str() + " was rejected; reinstate it before promoting it");
     return okStatus();
 }
 

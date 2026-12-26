@@ -9,38 +9,35 @@
 namespace mg::orch {
 namespace {
 
-constexpr const char* kStudioProposalSchema = "mg.studio.proposal/1";  // src/cli/studio/studio_proposal_records.h
-
-// The payload of a record, or an empty object when it is damaged. A damaged rejection still counts, without its reason (MG-4888):
-// the promotion check goes by the kind too, so the person sees why a version is refused and can withdraw the rejection.
-Json readable(const std::string& payload, const char* schema) {
-    auto j = Json::parse(payload);
-    return j.ok() && j->isObject() && j.value()["schema"].asString() == schema ? j.value() : Json::object();
+// What the shared reader (ws::rejectionSteps) says about one version.
+CandidateDisposition dispositionOf(const ws::RevisionId& candidate, const std::vector<ws::RejectionStep>& steps) {
+    CandidateDisposition d;
+    d.candidate = candidate;
+    for (const auto& s : steps) {
+        if (d.candidateHash.empty()) d.candidateHash = s.candidateHash;
+        d.history.push_back(RejectionEntry{s.rejected ? "rejected" : "reinstated", s.event, s.actor, s.reason, s.at});
+        d.rejected = s.rejected;
+    }
+    return d;
 }
 
 Result<CandidateDisposition> foldFor(ws::StoreReader& rd, const ws::RevisionId& candidate) {
-    auto evs = rd.eventsFor(candidate.str());  // oldest first
-    if (!evs.ok()) return evs.error();
-    CandidateDisposition d;
-    d.candidate = candidate;
-    for (const auto& e : evs.value()) {
-        if (e.kind == ws::kStudioProposalRejectedEvent) {  // MG-4888: the command line's record, alone in older songs
-            if (d.rejected) continue;                          // beside the candidate.rejected record of the same decision
-            const Json j = readable(e.payload, kStudioProposalSchema);
-            if (d.candidateHash.empty()) d.candidateHash = j["candidate_hash"].asString();
-            d.history.push_back(RejectionEntry{"rejected", e.id, ws::Actor::user().label(), j["reason"].asString(), e.createdAt});
-            d.rejected = true;
-            continue;
-        }
-        const bool rej = e.kind == ws::kCandidateRejectedEvent, re = e.kind == ws::kCandidateReinstatedEvent;
-        if (!rej && !re) continue;
-        const Json j = readable(e.payload, kRejectionSchema);
-        if (re && j["schema"].isNull()) continue;  // a damaged withdrawal opens nothing here
-        if (d.candidateHash.empty()) d.candidateHash = j["candidate_hash"].asString();
-        d.history.push_back(RejectionEntry{rej ? "rejected" : "reinstated", e.id, j["actor"].asString(), j["rationale"].asString(), e.createdAt});
-        d.rejected = rej;
-    }
-    return d;
+    auto all = ws::rejectionSteps(rd);
+    if (!all.ok()) return all.error();
+    const auto it = all->find(candidate);
+    return dispositionOf(candidate, it == all->end() ? std::vector<ws::RejectionStep>{} : it->second);
+}
+
+std::string payloadOf(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash, const std::string& actor,
+                      const std::string& rationale) {
+    Json p = Json::object();
+    p["schema"] = Json(kRejectionSchema);
+    p["candidate"] = Json(candidate.str());
+    p["candidate_hash"] = Json(candidateHash);
+    if (!recordHash.empty()) p["record"] = Json(recordHash);
+    p["actor"] = Json(actor);
+    p["rationale"] = Json(rationale);
+    return p.dump();
 }
 
 Status checkCaller(ws::WorkspaceService& service, const ws::Actor& caller, const std::string& rationale) {
@@ -79,14 +76,18 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
 
 std::string rejectionPayload(const ws::RevisionId& candidate, const std::string& candidateHash, const std::string& recordHash,
                              const ws::Actor& caller, const std::string& rationale) {
-    Json p = Json::object();
-    p["schema"] = Json(kRejectionSchema);
-    p["candidate"] = Json(candidate.str());
-    p["candidate_hash"] = Json(candidateHash);
-    if (!recordHash.empty()) p["record"] = Json(recordHash);
-    p["actor"] = Json(caller.label());
-    p["rationale"] = Json(rationale);
-    return p.dump();
+    return payloadOf(candidate, candidateHash, recordHash, caller.label(), rationale);
+}
+
+Status appendRejection(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws::RevisionId& candidate, const std::string& candidateHash,
+                       const std::string& recordHash, const std::string& actor, const std::string& rationale, ws::UtcTime at) {
+    auto now = foldFor(t, candidate);
+    if (!now.ok()) return now.error();
+    if (now->rejected) return okStatus();
+    auto eid = ids.next<ws::IdKind::Event>();
+    if (!eid.ok()) return eid.error();
+    return t.appendEvent(ws::EventRecord{eid.value(), ws::kCandidateRejectedEvent, candidate.str(),
+                                         payloadOf(candidate, candidateHash, recordHash, actor, rationale), at});
 }
 
 Result<CandidateDisposition> rejectCandidate(ws::WorkspaceService& service, ws::IdGenerator& ids, const CandidateSelection& selection,
@@ -151,14 +152,11 @@ Result<CandidateDisposition> candidateDisposition(ws::WorkspaceService& service,
 Result<std::vector<CandidateDisposition>> rejectedCandidates(ws::WorkspaceService& service) {
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
-    auto ids = ws::currentlyRejectedCandidates(*rd.value());
-    if (!ids.ok()) return ids.error();
+    auto all = ws::rejectionSteps(*rd.value());
+    if (!all.ok()) return all.error();
     std::vector<CandidateDisposition> out;
-    for (const auto& id : ids.value()) {
-        auto d = foldFor(*rd.value(), id);
-        if (!d.ok()) return d.error();
-        out.push_back(std::move(d).take());
-    }
+    for (const auto& [id, steps] : all.value())
+        if (steps.back().rejected) out.push_back(dispositionOf(id, steps));
     std::sort(out.begin(), out.end(), [](const CandidateDisposition& a, const CandidateDisposition& b) {
         return a.history.back().at.ms > b.history.back().at.ms;
     });
