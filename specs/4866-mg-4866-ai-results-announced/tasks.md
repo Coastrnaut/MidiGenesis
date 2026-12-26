@@ -8,44 +8,44 @@ A task is ticked only from a build or test log. Written code isn't enough.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `test_ai_results_announced` for the fake Claude Code program and the source path in tests/qt/CMakeLists.txt
+- [ ] T001 Register `test_ai_results_announced` for the fake Claude Code program and the source path, and link it with `Qt6::GuiPrivate`, in tests/qt/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 One function that announces a window's own words, from the window in use when the source is hidden, in src/gui/accessible_alerts.h and src/gui/accessible_alerts.cpp; the alert center uses it (FR-001, FR-008)
+- [ ] T002 One function that announces a window's own words, from the window in use when the source is hidden, or from the first visible window when another program is in front, in src/gui/accessible_alerts.h and src/gui/accessible_alerts.cpp; the alert center uses it (FR-001, FR-008)
 
 ## Phase 3: User Story 1 - A result is spoken (P1)
 
-**Goal**: one announcement for each result of the four windows. **Independent Test**: `aiPanel`, `briefPart`, `batchWindow`, `sendWindowRefuses`, `failedAction`.
+**Goal**: one announcement for each result of the four windows. **Independent Test**: `aiPanel`, `aiPanelCannotApply`, `briefPart`, `briefPartOffline`, `batchWindow`, `sendWindowRefuses`, `failedAction`.
 
-- [ ] T003 [US1] Tests of the AI panel and the brief part for an answer, a failure, a stop by the person and a stop by a setting, and of a Send that does nothing (US1.1, US1.2, US1.6, FR-003) in tests/gui/test_ai_results_announced.cpp
-- [ ] T004 [US1] Tests of the batch window, the Claude Code send window and Regenerate (US1.3, US1.4, US1.5), and of a batch window out of sight (Edge Cases), in tests/gui/test_ai_results_announced.cpp
-- [ ] T005 [P] [US1] Announce the results and refusals of the AI panel in src/gui/ai_verb_panel.cpp
-- [ ] T006 [P] [US1] Announce those of the brief part; a send that the person stopped doesn't interrupt, in src/gui/brief_editor.h and src/gui/brief_editor.cpp
-- [ ] T007 [P] [US1] Announce the end of each step of the batch window in src/gui/factory_ask_view.cpp
+- [ ] T003 [US1] Tests of the AI panel and the brief part for an answer, a failure, the cost limit, a stop by the person with and without an unsaved answer, a stop by a setting, a Send that does nothing, a refused Apply and the offline song (US1.1, US1.2, US1.6 to US1.8, FR-003) in tests/gui/test_ai_results_announced.cpp
+- [ ] T004 [US1] Tests of the batch window with a pilot without songs and a Stop between two steps, of the Claude Code send window, of Regenerate and of a partly refused Vary (US1.3 to US1.5, US1.9 to US1.11), and of a hidden batch window and another program in front (Edge Cases), in tests/gui/test_ai_results_announced.cpp
+- [ ] T005 [P] [US1] Announce the results and refusals of the AI panel, Apply included, in src/gui/ai_verb_panel.cpp
+- [ ] T006 [P] [US1] Announce those of the brief part, Apply and the offline song included; a send that the person stopped doesn't interrupt, in src/gui/brief_editor.h and src/gui/brief_editor.cpp
+- [ ] T007 [P] [US1] Announce the end of each step of the batch window, count the pilot songs that didn't arrive, and say what Stop did between two steps, in src/gui/factory_ask_view.h and src/gui/factory_ask_view.cpp
 - [ ] T008 [P] [US1] Announce refusals and "Claude Code is still working" in src/gui/cli_send_preview.h and src/gui/cli_send_preview.cpp
-- [ ] T009 [P] [US1] Announce what wasn't created in src/gui/context_action_dialog.cpp, and say that candidates wait only when they were stored, in src/gui/context_ai_actions.cpp (FR-004)
+- [ ] T009 [P] [US1] Announce what wasn't created, stored or listed in src/gui/context_action_dialog.cpp, and say that candidates wait only when all answers were stored, in src/gui/context_ai_actions.cpp (FR-004)
 
 ## Phase 4: User Story 2 - A refusal of the composer session is spoken (P2)
 
-**Goal**: every refusal interrupts, whatever its words. **Independent Test**: `composerRefusal`.
+**Goal**: every refusal interrupts, whatever its words, and is said once. **Independent Test**: `composerRefusal`, `composerRefusalBeforeOtherWords`, `refusedAndManual`, `restoredRefusal`.
 
-- [ ] T010 [US2] Test two refusals with the same words, and a refresh that says nothing (US2.1, US2.2, Edge Cases), in tests/gui/test_ai_results_announced.cpp
-- [ ] T011 [US2] Mark and count refusals in src/gui/composer_session.h and src/gui/composer_session.cpp, and announce by that mark in src/gui/accessible_alerts.cpp and src/gui/mainwindow.cpp (FR-005)
+- [ ] T010 [US2] Test two refusals with the same words, a refresh that says nothing, and a refusal in front of the session's line (US2.1, US2.2, Edge Cases) in tests/gui/test_ai_results_announced.cpp; a refused AI change in a running and a restored session, and a second rejection (US2.1, US2.3) in tests/gui/test_ai_change_announcement.cpp
+- [ ] T011 [US2] Mark, keep and count refusals in src/gui/composer_session.h and src/gui/composer_session.cpp ("grows by 1 with each refusal except a refused AI change; never falls"), and announce by that mark in src/gui/accessible_alerts.cpp and src/gui/mainwindow.cpp (FR-005)
 
 ## Phase 5: User Story 3 - The status bar shows a reached cost limit (P2)
 
-**Goal**: the state is seen. **Independent Test**: `test_verb_api_route_follows_limits`.
+**Goal**: the note stands beside the true state and goes in time. **Independent Test**: `limitIsNotedAndGoes`.
 
-- [ ] T012 [US3] Test the state, one announcement and 0 requests (US3.1) in tests/gui/test_verb_api_route_follows_limits.cpp
-- [ ] T013 [US3] Hand a cost limit refusal to the status bar (FR-006) in src/gui/api_verb_transport.h, src/gui/api_verb_transport.cpp, src/gui/ai_connection.cpp, src/gui/ai_connection_wiring.h and src/gui/ai_connection_wiring.cpp, with the sentence in src/ai/provider/connection_status.cpp
+- [ ] T012 [US3] Test with a connected local AI: the note, its unchanged state, no announcement by the bar, 0 requests; then the note goes after a higher limit and after a request with room (US3.1 to US3.3) in tests/gui/test_verb_api_route_follows_limits.cpp
+- [ ] T013 [US3] Hand each send's "no room" or "had room" to the status bar in src/gui/api_verb_transport.h, src/gui/api_verb_transport.cpp, src/gui/ai_connection_wiring.h and src/gui/ai_connection_wiring.cpp; take the note back with the panel's session in src/gui/ai_connection.h and src/gui/ai_connection.cpp; show it in src/gui/connection_status_indicator.h and src/gui/connection_status_indicator.cpp (FR-006)
 
 ## Phase 6: User Story 4 - Alt+R rejects or is harmless (P2)
 
 **Goal**: one meaning. **Independent Test**: `altRNeverSpends`.
 
-- [ ] T014 [US4] Test every written key and underlined letter R (US4.1 to US4.3) in tests/gui/test_ai_results_announced.cpp, and the pressed key in tests/gui/test_candidate_decisions_panel.cpp
-- [ ] T015 [P] [US4] Give the keys of contracts/announcements.md in src/gui/candidate_decisions_panel.cpp, src/gui/queue_controls_panel.cpp, src/gui/generator_browser.cpp, src/gui/factory_run_page.cpp, src/gui/factory_ask_view.cpp, src/gui/session_controls_bar.cpp and src/gui/energy_curve_panel.cpp (FR-007)
+- [ ] T014 [US4] Test every written key and underlined letter R against a list of looked-at words (US4.1 to US4.4) in tests/gui/test_ai_results_announced.cpp, and the pressed key in tests/gui/test_candidate_decisions_panel.cpp
+- [ ] T015 [P] [US4] Give the keys of contracts/announcements.md in src/gui/candidate_decisions_panel.cpp, src/gui/queue_controls_panel.cpp, src/gui/generator_browser.cpp, src/gui/factory_run_page.cpp, src/gui/factory_ask_view.cpp, src/gui/session_controls_bar.cpp, src/gui/energy_curve_panel.cpp, src/gui/export_assistant_dialog.cpp, src/gui/private_marks_panel.cpp and src/gui/storage_dialog.cpp (FR-007)
 - [ ] T016 [US4] Name the new keys in docs/cli/README.md, docs/guides/engines.md and resources/ux/ia-catalogue.json, with its checksum in resources/MANIFEST.json
 
 ## Phase 7: Polish

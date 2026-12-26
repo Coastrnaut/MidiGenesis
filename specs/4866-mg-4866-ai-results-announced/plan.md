@@ -8,7 +8,8 @@
 
 The announcement that the alert center makes today becomes a small function that any window can call for its own status line. The four AI
 windows call it once per result. The composer session counts its refusals, and the alert center announces when the count grows. The
-Claude API's way for the AI panel reports a reached cost limit to the status bar. Alt+R leaves every button that spends or repeats.
+Claude API's way for the AI panel tells the status bar when its cost limit stopped a request and when a request had room again; the bar
+notes it beside the state of the connected AI. Alt+R leaves every button that spends, repeats or removes.
 
 ## Technical Context
 
@@ -28,7 +29,7 @@ Claude API's way for the AI panel reports a reached cost limit to the status bar
 
 **Constraints**: no real provider; no focus change; `mg_core` stays free of Qt; consent wording unchanged
 
-**Scale/Scope**: about 18 source files with small changes, 1 new test, 5 tests and 2 guides with new keys
+**Scale/Scope**: about 21 source files with small changes, 1 new test, 6 changed tests and 2 guides with new keys
 
 ## Constitution Check
 
@@ -36,7 +37,7 @@ Claude API's way for the AI panel reports a reached cost limit to the status bar
 
 | Rule | Result |
 |---|---|
-| Core stays free of Qt | Pass: `src/gui`, and one sentence in `src/ai` |
+| Core stays free of Qt | Pass: only `src/gui` changes |
 | Offline by default, no silent fallback, no automatic resend | Pass: nothing is sent; a stop at the limit is said more clearly |
 | Minimal content in logs and announcements | Pass: only words that the window shows, nothing is stored |
 | Tooling is C++ and CMake | Pass |
@@ -62,10 +63,10 @@ specs/4866-mg-4866-ai-results-announced/
 src/gui/     accessible_alerts, ai_verb_panel, brief_editor, factory_ask_view, cli_send_preview, context_action_dialog,
              context_ai_actions, composer_session, mainwindow, api_verb_transport, ai_connection, ai_connection_wiring,
              candidate_decisions_panel, queue_controls_panel, generator_browser, factory_run_page, session_controls_bar,
-             energy_curve_panel
-src/ai/provider/connection_status.cpp   (the sentence for a reached limit)
+             energy_curve_panel, connection_status_indicator, export_assistant_dialog, private_marks_panel, storage_dialog
 resources/ux/ia-catalogue.json          (keys of the Run page and the batch window)
-tests/gui/   test_ai_results_announced.cpp (new); tests that press the old keys
+tests/gui/   test_ai_results_announced.cpp (new); test_verb_api_route_follows_limits.cpp, test_ai_change_announcement.cpp;
+             tests that press the old keys
 docs/        guides/engines.md, cli/README.md (keys)
 ```
 
