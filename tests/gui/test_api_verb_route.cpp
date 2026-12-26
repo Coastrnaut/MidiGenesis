@@ -34,6 +34,7 @@
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -540,18 +541,43 @@ private slots:
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }
+        // Converge T041: a call with no known outcome (settled uncertain) and one ended without a charge (rate limited) of this
+        // song, planted in its project journal, beside the held (killed) and booked ones.
+        {
+            const std::filesystem::path pdir = std::filesystem::path(apiFolder.toStdWString()) / "projects" / ar::projectKey(id);
+            auto j = ai::BudgetJournal::open(pdir / "budget-journal.jsonl");
+            QVERIFY(j.ok());
+            ai::PriceStamp st;
+            st.tableDate = "studio";
+            st.tableSha256 = std::string(64, 'a');
+            auto u = j.value().reserveAndDispatch(ar::kPot, 3000, st, std::nullopt, "api-call-70");
+            auto n = j.value().reserveAndDispatch(ar::kPot, 3000, st, std::nullopt, "api-call-71");
+            QVERIFY(u.ok() && n.ok());
+            QVERIFY(j.value().settle(u.value(), ai::SettleOutcome::Uncertain).ok());
+            QVERIFY(j.value().settle(n.value(), ai::SettleOutcome::RateLimited).ok());
+            for (const auto& [call, res] : {std::make_pair(70, u.value()), std::make_pair(71, n.value())})
+                appendLine(pdir / "calls.jsonl",
+                           R"({"schema":"mg.studio_api_call/1","event":"open","call":)" + std::to_string(call) + R"(,"id":"api-call-)" + std::to_string(call) +
+                               R"(","model":"claude-test-model","key_label":"studio","project":")" + ar::projectKey(id) +
+                               R"(","worst_micros":3000,"mock":true,"journal":"project","reservation":")" + res + R"(","at":1798180800000})");
+        }
         {
             MainWindow::Options quiet = windowOptions(d);
             quiet.workspaceRecoveryPrompt = false;  // asks no questions (as the smoke test)
             MainWindow w(quiet);
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 4);  // no box
-            const QString sentence = QStringLiteral("1 Claude API request(s) with no known outcome for this song; see the record before sending again.");
+            const QString sentence = QStringLiteral("2 Claude API request(s) with no known outcome for this song; see the record before sending again.");  // held + no known outcome
             QVERIFY2(w.statusBar()->currentMessage().endsWith(sentence), qPrintable(w.statusBar()->currentMessage()));
             // Added after the message already there (a kept-edits or MG-4667 message), never in its place.
             w.statusBar()->showMessage(QStringLiteral("An earlier message."));
-            QCOMPARE(w.showOpenApiCalls(id), std::size_t(1));
+            QCOMPARE(w.showOpenApiCalls(id), std::size_t(2));
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  ") + sentence);
+            // A song with 0 such calls whose record cannot be read: the unreadable sentence, added, no box.
+            QVERIFY(QDir().mkpath(QDir(apiFolder).filePath(QStringLiteral("projects/%1/calls.jsonl").arg(QString::fromStdString(ar::projectKey("unreadable-song"))))));
+            w.statusBar()->showMessage(QStringLiteral("An earlier message."));
+            QCOMPARE(w.showOpenApiCalls("unreadable-song"), std::size_t(0));
+            QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  The record of earlier Claude API requests can't be read."));
             QCOMPARE(int(shown.size()), 4);
             w.close();
         }
