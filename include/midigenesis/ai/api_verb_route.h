@@ -119,7 +119,7 @@ struct OpenCallsRead {
 // Reads only folder/projects/<projectKey(projectId)>/calls.jsonl. Never writes or creates; a missing folder or file gives
 // an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
-// MG-4776: names the damaged lines (the first five by number), how many requests may be missing, and what to check. Empty for none.
+// MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".

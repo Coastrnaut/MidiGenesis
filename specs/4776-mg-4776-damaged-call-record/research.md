@@ -17,7 +17,7 @@
 
 ### What counts as damaged
 
-- **Decision**: every line that isn't a record of this schema with an event and a call number.
+- **Decision**: every line that isn't a record of this schema with one of the three known events and a call number.
 - **Rationale**: a line that parses but is something else may be a damaged record too, and nobody can tell.
 - **Alternatives considered**: only lines that don't parse. Rejected: it would keep a silent gap.
 

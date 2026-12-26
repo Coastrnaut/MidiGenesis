@@ -4,11 +4,13 @@
 
 One line:
 
-> Line 4 of this song's record of Claude API requests is damaged. One request may be missing here. Check your Claude account before you send anything again.
+> Line 4 of this song's record of Claude API requests is damaged. Requests may be missing here. Check your Claude account before you send anything again.
+
+No number of requests is given: a line written behind a cut-off one is lost with it, so one damaged line can hide several requests.
 
 Several lines (first five by number, then the number of the others):
 
-> Lines 1, 2, 3, 4, 5 and 2 more of this song's record of Claude API requests are damaged. Up to 7 requests may be missing here. Check your Claude account before you send anything again.
+> Lines 1, 2, 3, 4, 5 and 2 more of this song's record of Claude API requests are damaged. Requests may be missing here. Check your Claude account before you send anything again.
 
 Place: in MG-4716's notice where "Some lines could not be read." stood, before "The record of earlier Claude API requests can't be read."; and in the status line of a window that asks no questions, two spaces after what is there.
 

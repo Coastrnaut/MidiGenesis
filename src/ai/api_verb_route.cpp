@@ -51,7 +51,8 @@ Result<CallsLog> readCalls(const fs::path& file) {
     CallsLog log;
     for (auto& line : lines.value()) {
         auto j = Json::parse(line.text);
-        const bool record = j.ok() && j.value().isObject() && j.value()["schema"].asString() == kCallSchema && j.value()["event"].isString() &&
+        const std::string event = j.ok() && j.value().isObject() ? j.value()["event"].asString() : std::string();
+        const bool record = (event == "open" || event == "close" || event == "resend") && j.value()["schema"].asString() == kCallSchema &&
                             j.value()["call"].isInt();
         if (record) log.records.push_back({line.number, j.value()});
         else log.damaged.push_back(std::move(line));
@@ -281,9 +282,8 @@ std::string damagedLinesText(const std::vector<std::size_t>& lines) {
     for (std::size_t i = 1; i < named; ++i) which += (i + 1 == lines.size() ? " and " : ", ") + std::to_string(lines[i]);
     if (lines.size() > kNamed) which += " and " + std::to_string(lines.size() - kNamed) + " more";
     const std::string record = " of this song's record of Claude API requests ";
-    return (lines.size() == 1 ? "Line " + which + record + "is damaged. One request may be missing here."
-                              : "Lines " + which + record + "are damaged. Up to " + std::to_string(lines.size()) + " requests may be missing here.") +
-           " Check your Claude account before you send anything again.";
+    return (lines.size() == 1 ? "Line " + which + record + "is damaged." : "Lines " + which + record + "are damaged.") +
+           " Requests may be missing here. Check your Claude account before you send anything again.";
 }
 
 std::string reopenNoticeText(const OpenCallsRead& read) {

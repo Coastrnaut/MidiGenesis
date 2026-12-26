@@ -580,7 +580,7 @@ private slots:
             QCOMPARE(w.statusBar()->currentMessage(), QStringLiteral("An earlier message.  The record of earlier Claude API requests can't be read."));
             // MG-4776: a cut-off line is named: alone, and beside the count of another song.
             const std::filesystem::path projects = std::filesystem::path(apiFolder.toStdWString()) / "projects";
-            const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. One request may be missing here. "
+            const QString damaged = QStringLiteral(" of this song's record of Claude API requests is damaged. Requests may be missing here. "
                                                    "Check your Claude account before you send anything again.");
             std::filesystem::create_directories(projects / ar::projectKey("damaged-song"));
             appendLine(projects / ar::projectKey("damaged-song") / "calls.jsonl", R"({"at":1798180800000,"call":80,"event":"op)");

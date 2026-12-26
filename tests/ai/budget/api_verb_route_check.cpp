@@ -572,7 +572,7 @@ void damagedRecordCase() {
         const OpenCallsRead read = openCallsOf(d, kProject);
         EXPECT(readAll(file(d)) == whole && fileCount(d) == files);  // reading changes and creates nothing
         EXPECT(read.calls.size() == 1 && read.calls[0].id == id && read.damagedLines == std::vector<std::size_t>{2});
-        EXPECT(reopenNoticeText(read).find("Line 2 of this song's record of Claude API requests is damaged. One request may be missing here.") != std::string::npos);
+        EXPECT(reopenNoticeText(read).find("Line 2 of this song's record of Claude API requests is damaged. Requests may be missing here.") != std::string::npos);
         // The damaged line is no longer the last one: the resend is still refused, and the message names the line.
         const SendOutcome still = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
         EXPECT(still.failureCode == "route.api.resend_record_damaged" && still.failureText.find("line 2 ") != std::string::npos && p->seen.size() == 2);
@@ -590,6 +590,35 @@ void damagedRecordCase() {
         // A whole line of another kind is damage too: it can't be told what it was.
         add(d, "{}\n[1]\n");
         EXPECT(openCallsOf(d, kProject).damagedLines.size() == 3);
+        // So is an event word that no version writes: it may have been the resend of this call.
+        EXPECT(openOne(r, d));
+        std::string odd = resendLine();
+        odd.replace(odd.find("\"resend\""), 8, "\"resent\"");
+        add(d, odd + "\n");
+        const std::size_t sent = p->seen.size();
+        const SendOutcome no = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
+        EXPECT(no.failureCode == "route.api.resend_record_damaged" && p->seen.size() == sent);
+        EXPECT(openCallsOf(d, kProject).damagedLines.size() == 4);
+        // The notice and the refusal hold no key, no folder and no word of the request.
+        for (const std::string& text : {reopenNoticeText(openCallsOf(d, kProject)), damagedLinesText({2}), no.failureText})
+            for (const std::string& secret : {key, std::string(kKeyText), std::string(kText), d.filename().string(), std::string("resent")})
+                EXPECT(!secret.empty() && text.find(secret) == std::string::npos);
+        EXPECT(r->send(kProject, kText, mg::ai::SongContent::noSong()).ok);  // a damaged line never stops a new send
+    }
+    {
+        // Written before this feature: a second open line right behind a cut-off one. One damaged line, two requests hidden.
+        const fs::path d = start("two_in_one_line");
+        const std::string cut = openLine(41, 1000);
+        writeLines(file(d), {cut.substr(0, cut.size() - 9) + openLine(42, 2000)});
+        const OpenCallsRead read = openCallsOf(d, kProject);
+        EXPECT(read.calls.empty() && read.damagedLines == std::vector<std::size_t>{1});
+        EXPECT(reopenNoticeText(read).find("is damaged. Requests may be missing here. Check your Claude account") != std::string::npos);
+        auto r = make(p, options(d));
+        EXPECT(r->grantConsent(kProject).ok());
+        for (const char* lost : {"api-call-41", "api-call-42"})
+            EXPECT(r->resend(kProject, lost, "k", kText, mg::ai::SongContent::noSong()).failureCode == "route.api.resend_record_damaged");
+        const SendOutcome next = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(next.ok && next.callRecordId == "api-call-43");
     }
     {
         // Another window uses the key between this window's first check and its record: refused, the reservation let go.
@@ -738,12 +767,12 @@ void reopenNoticeTextCase() {
     EXPECT(t.size() >= 12 && t.substr(t.size() - 12) == "\n\nand 5 more");
     OpenCallsRead torn = one;
     torn.damagedLines = {4};
-    const std::string rest = " Check your Claude account before you send anything again.";
-    const std::string oneDamaged = "Line 4 of this song's record of Claude API requests is damaged. One request may be missing here." + rest;
+    const std::string rest = " Requests may be missing here. Check your Claude account before you send anything again.";
+    const std::string oneDamaged = "Line 4 of this song's record of Claude API requests is damaged." + rest;
     EXPECT(reopenNoticeText(torn) == reopenNoticeText(one) + "\n\n" + oneDamaged);
     OpenCallsRead onlyTorn;
     onlyTorn.damagedLines = {4, 9};
-    EXPECT(reopenNoticeText(onlyTorn) == kTitle + "\n\nLines 4 and 9 of this song's record of Claude API requests are damaged. Up to 2 requests may be missing here." + rest);
+    EXPECT(reopenNoticeText(onlyTorn) == kTitle + "\n\nLines 4 and 9 of this song's record of Claude API requests are damaged." + rest);
     EXPECT(damagedLinesText({}).empty() && damagedLinesText({1, 2, 3}).rfind("Lines 1, 2 and 3 of", 0) == 0);
     EXPECT(damagedLinesText({1, 2, 3, 4, 5, 6, 7}).rfind("Lines 1, 2, 3, 4, 5 and 2 more of", 0) == 0);
     OpenCallsRead folder;

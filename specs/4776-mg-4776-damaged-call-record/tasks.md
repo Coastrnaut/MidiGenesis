@@ -12,13 +12,13 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 `readCalls` in `src/ai/api_verb_route.cpp`: a record has "schema `mg.studio_api_call/1`, `event` a word, `call` a whole number"; "anything else" is damaged and kept with its number; `openCallsOf`, `nextCallNumber`, `resendRefusal` and `openCalls` use it (FR-001, FR-007)
+- [ ] T002 `readCalls` in `src/ai/api_verb_route.cpp`: a record has "schema `mg.studio_api_call/1`, `event` one of open, close, resend, `call` a whole number"; "anything else" is damaged and kept with its number; `openCallsOf`, `nextCallNumber`, `resendRefusal` and `openCalls` use it (FR-001, FR-007)
 
 ## Phase 3: User Story 1 - The person is told that a request may be missing (P1)
 
 **Goal**: no damaged line is passed over. **Independent test**: half a line in a record; read notice and status line.
 
-- [ ] T003 [US1] Test: the texts for one, two, three and seven lines, and the unchanged notice without damage, in case `reopen_notice_text` of `tests/ai/budget/api_verb_route_check.cpp` (SC-002, FR-002)
+- [ ] T003 [US1] Test: the texts for one, two, three and seven lines, and the unchanged notice without damage, in case `reopen_notice_text` of `tests/ai/budget/api_verb_route_check.cpp` (SC-002, SC-005, FR-002, FR-011)
 - [ ] T004 [P] [US1] Test: the status line alone and beside a count in `tests/gui/test_api_verb_route.cpp` (FR-003)
 - [ ] T005 [US1] `OpenCallsRead::damagedLines` ("numbers of the damaged lines, from 1, in order") and `damagedLinesText` in `include/midigenesis/ai/api_verb_route.h` and `src/ai/api_verb_route.cpp`; `reopenNoticeText` uses it (FR-002, FR-011)
 - [ ] T006 [US1] The status line in `src/gui/mainwindow.cpp` (FR-003)
@@ -27,7 +27,7 @@
 
 **Goal**: one key, one resend. **Independent test**: a resend line cut at every character.
 
-- [ ] T007 [US2] Test: every cut, the damaged open line, damage before the open line, another window with the same key, in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` (SC-001, FR-004, FR-005)
+- [ ] T007 [US2] Test: every cut, the damaged open line, damage before the open line, an unknown event, two open lines in one damaged line, another window with the same key, in case `damaged_record` of `tests/ai/budget/api_verb_route_check.cpp` (SC-001, FR-004, FR-005)
 - [ ] T008 [US2] `resendRefusal` with `route.api.resend_record_damaged`, as in the table of data-model.md, in `src/ai/api_verb_route.cpp` (FR-004)
 - [ ] T009 [US2] The resend line is appended with the check repeated inside; a refusal settles the reservation as not sent, in `src/ai/api_verb_route.cpp` (FR-005)
 
@@ -40,9 +40,9 @@
 
 ## Phase 6: Polish and proof
 
-- [ ] T012 Build and run the tests of quickstart.md; the case `limit_lock_scope` of MG-4716 stays green (FR-009); name the logs in the report
+- [ ] T012 Build and run the tests of quickstart.md; the case `limit_lock_scope` of MG-4716 stays green (FR-009, SC-006); name the logs in the report
 - [ ] T013 Run the plants P1 to P4 of plan.md; the test must turn red at the named place
-- [ ] T014 Search `src` for callers of `ApiVerbRoute::resend`: none in the product (FR-010); find the product caller of each new function
+- [ ] T014 Search `src` for callers of `ApiVerbRoute::resend`: none in the product (FR-010, SC-007); find the product caller of each new function
 - [ ] T015 List the new wording of contracts/damaged-call-record.md for the owner in the report
 
 ## Dependencies

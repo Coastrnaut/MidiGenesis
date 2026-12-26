@@ -6,7 +6,7 @@ No stored format changes.
 
 | Line | Meaning here |
 |---|---|
-| schema `mg.studio_api_call/1`, `event` a word, `call` a whole number | a record, read as before |
+| schema `mg.studio_api_call/1`, `event` one of open, close, resend, `call` a whole number | a record, read as before |
 | whole last line without a line end | a record |
 | empty line | counted in the numbering, otherwise passed over |
 | anything else | damaged |

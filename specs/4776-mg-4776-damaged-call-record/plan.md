@@ -41,7 +41,7 @@ Checked again after the design: no change.
 
 ## Design by requirement
 
-- **FR-001, FR-007** `readCalls` parses each line; a line without this schema, an event name and a whole call number is damaged. A whole last line without its end counts as a record.
+- **FR-001, FR-007** `readCalls` parses each line; a line without this schema, one of the events open, close and resend, and a whole call number is damaged. A whole last line without its end counts as a record.
 - **FR-002** `damagedLinesText` writes the sentences; `reopenNoticeText` uses it in place of "Some lines could not be read."
 - **FR-003** `showOpenApiCalls` adds the same text to the status line, also after a count.
 - **FR-004** `resendRefusal` returns `route.api.resend_record_damaged` for a damaged line after the open line, for any damaged line when no line of the call is found, and for a record that can't be read. "Used" and "not uncertain" are answered first, since they are certain.
@@ -49,7 +49,7 @@ Checked again after the design: no change.
 - **FR-006** all three appends use `appendRecordLine`.
 - **FR-008** `nextCallNumber` also takes the numbers that damaged lines still show (`callNumberIn`). The cost limit lock, which every window takes before it chooses a number, is now let go after the open line is written, not before.
 - **FR-009** it is let go before the provider is called.
-- **FR-010** no door is added. **FR-011** the texts hold a line number and a call number only.
+- **FR-010** no door is added (SC-007, reading task). **FR-011** the texts hold a line number and a call number only (SC-005, test).
 - **FR-012** nothing in the send path looks at damaged lines except for the number.
 
 ## Project Structure
