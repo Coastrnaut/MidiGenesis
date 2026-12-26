@@ -15431,3 +15431,99 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4997 — Swing on a triplet grid isn't dropped without a word
 
 **Dependency:** none. **Spec slug:** mg-4997-triplet-swing-named. **Scope:** Swing on a triplet grid is dropped without a word. **Acceptance:** AC-1: planted swing on a triplet grid is kept or the drop is named.
+
+#### MG-4998 — The context action window says a request was sent and may be charged when its answer can't be stored
+
+**Dependency:** none. **Spec slug:** mg-4998-context-action-unstored-answer. **Scope:** The context action window doesn't say that a request was sent and may be charged when its answer can't be stored. **Acceptance:** AC-1: with a planted store failure the window says that the request was sent and may be charged, and that its answer arrived and couldn't be stored.
+
+#### MG-4999 — A Claude Code call that is silent for 120 s isn't stopped
+
+**Dependency:** none. **Spec slug:** mg-4999-cli-silent-call-not-stopped. **Scope:** A Claude Code call that is silent for 120 s is stopped (from MG-4080 AC-3, ruling 359: the idle limit is the 600 s wall limit, a notice after 300 s). **Acceptance:** AC-1: a planted call silent for 120 s keeps running; a notice comes after 300 s and the limit is 600 s.
+
+#### MG-5000 — Fitted words aren't lost by an approval
+
+**Dependency:** none. **Spec slug:** mg-5000-fitted-words-kept. **Scope:** Fitted words are lost by an approval (from MG-4327). **Acceptance:** AC-1: after a planted approval the fitted words are kept.
+
+#### MG-5001 — The paid repair has a sender
+
+**Dependency:** none. **Spec slug:** mg-5001-paid-repair-sender. **Scope:** The paid repair has no sender (from MG-4233). Blocked: its sender doesn't exist yet. **Acceptance:** AC-1: the paid repair is sent through a sender with consent, announced, and recorded before it leaves.
+
+#### MG-5002 — Rename a song
+
+**Dependency:** none. **Spec slug:** mg-5002-rename-song. **Scope:** A song can't be renamed (from MG-4098). **Acceptance:** AC-1: a person renames a song and its id, records and consents stay.
+
+#### MG-5003 — Six more folder walks report a folder that can't be listed
+
+**Dependency:** none. **Spec slug:** mg-5003-folder-walks-report-unlisted. **Scope:** Six more folder walks pass over a folder that can't be listed without a word (from MG-4089). **Acceptance:** AC-1: each of the six walks names a planted folder that can't be listed.
+
+#### MG-5004 — lineage.cpp writes each file's own hash
+
+**Dependency:** none. **Spec slug:** mg-5004-lineage-own-file-hash. **Scope:** lineage.cpp:180 writes the hash of result.json for each file, not each file's own hash (from MG-4089). **Acceptance:** AC-1: each file's record holds its own hash, checked against planted files.
+
+#### MG-5005 — The studio's "Not started" reason names the true cause
+
+**Dependency:** none. **Spec slug:** mg-5005-not-started-true-reason. **Scope:** The studio's "Not started" reason names the first warning, not the true cause (from MG-4102). **Acceptance:** AC-1: with a planted error and warning the reason is the first error; a warning is the reason only when there is no error, and is called a warning.
+
+#### MG-5006 — A batch stops after an isolation or API-key-source refusal
+
+**Dependency:** none. **Spec slug:** mg-5006-batch-stops-on-isolation-refusal. **Scope:** A batch goes on after cli.isolation_void or cli.api_key_source (ruling 360). **Acceptance:** AC-1: after a planted refusal the batch stops before the next send, names the rule and keeps the reply.
+
+#### MG-5007 — Enter in the AI action window never sends
+
+**Dependency:** none. **Spec slug:** mg-5007-ai-action-enter-no-send. **Scope:** Enter in the AI action window can send (ruling 299). **Acceptance:** AC-1: Enter in any field of the window only takes the value; Create is never the default button.
+
+#### MG-5008 — mgl compile --dry-run and mgl format --dry-run write nothing
+
+**Dependency:** none. **Spec slug:** mg-5008-mgl-dry-run-writes-nothing. **Scope:** mgl compile --dry-run and mgl format --dry-run write files. **Acceptance:** AC-1: with --dry-run no file is written or changed [planted].
+
+#### MG-5009 — The originality screen doesn't say "clear" when nothing could be compared
+
+**Dependency:** none. **Spec slug:** mg-5009-originality-screen-not-clear. **Scope:** The originality screen says "clear" when nothing could be compared. **Acceptance:** AC-1: with no comparable reference it says not_screened with a reason; with some left out it names them.
+
+#### MG-5010 — The card from MG-4101
+
+**Dependency:** none. **Spec slug:** mg-5010-mg4101-card. **Scope:** The card from MG-4101, after MG-4686. **Acceptance:** AC-1: as MG-4101's text for the card states.
+
+#### MG-5011 — Rejecting one of several paid alternatives leaves the others in Approvals
+
+**Dependency:** none. **Spec slug:** mg-5011-reject-one-alternative. **Scope:** Rejecting one of several paid alternatives removes the others from Approvals. **Acceptance:** AC-1: after a planted rejection of one alternative the others stay in Approvals.
+
+#### MG-5012 — A second unblinding never overwrites a listening result
+
+**Dependency:** none. **Spec slug:** mg-5012-unblinding-no-overwrite. **Scope:** A second unblinding can overwrite a listening result (ruling 363). **Acceptance:** AC-1: when results.csv or counts.json exists and differs, it refuses and names the file; a new name only when asked.
+
+#### MG-5013 — Student's t for small samples
+
+**Dependency:** none. **Spec slug:** mg-5013-students-t-small-samples. **Scope:** Small samples don't use Student's t (before MG-4027). **Acceptance:** AC-1: small samples use Student's t, checked against known values.
+
+#### MG-5014 — analyze can store its result
+
+**Dependency:** none. **Spec slug:** mg-5014-analyze-stores-result. **Scope:** analyze can't store its result (from MG-4025). **Acceptance:** AC-1: analyze stores its result where asked and says where.
+
+#### MG-5015 — The check of a current-format song keeps what it found when damage stops it
+
+**Dependency:** none. **Spec slug:** mg-5015-check-keeps-findings. **Scope:** The check of a current-format song loses what it found when damage stops it (sister of MG-4909; integrityProblems is shared with backup, restore and the write check). **Acceptance:** AC-1: a planted damage that stops the check keeps and names the findings so far.
+
+#### MG-5016 — library resolve doesn't treat a busy or damaged song at its place as gone
+
+**Dependency:** none. **Spec slug:** mg-5016-library-resolve-busy-song. **Scope:** library resolve treats a busy or damaged song at its remembered place as gone. **Acceptance:** AC-1: a planted busy or damaged song at its place is named as busy or damaged, not gone.
+
+#### MG-5017 — The project header says how Claude Code sends and why it is stopped
+
+**Dependency:** none. **Spec slug:** mg-5017-header-cli-route-words. **Scope:** The project header doesn't say how Claude Code sends or why it is stopped (the owner's words; from MG-4597 T012, branch feat/mg-4597-owner-words 8001d21866). Waits for the owner. **Acceptance:** AC-1: the header shows the owner's words for how Claude Code sends and why it is stopped.
+
+#### MG-5018 — Drafts just under 4 MiB can be read again after they were stored
+
+**Dependency:** none. **Spec slug:** mg-5018-draft-4mib-readable. **Scope:** Drafts just under 4 MiB can't be read again after they were stored (plan_bridge.cpp; by reading). **Acceptance:** AC-1: a planted draft just under 4 MiB is read back whole.
+
+#### MG-5019 — Closing a window that never had a song keeps a typed plan text or brief
+
+**Dependency:** none. **Spec slug:** mg-5019-window-close-keeps-typed-text. **Scope:** Closing a window that never had a song loses a typed plan text or brief. **Acceptance:** AC-1: a planted typed plan text or brief is kept or asked about on close.
+
+#### MG-5020 — The consent question names the song by its title
+
+**Dependency:** none. **Spec slug:** mg-5020-consent-names-song-title. **Scope:** The consent question names the song by its internal id, not its title (ApiRouteVerbTransport::askConsent). **Acceptance:** AC-1: the consent question names the song by its title.
+
+#### MG-5021 — An unreadable new-song draft is kept aside, not overwritten by an empty one
+
+**Dependency:** none. **Spec slug:** mg-5021-unreadable-draft-kept-aside. **Scope:** An unreadable new-song draft in the New song window is replaced by an empty one at the first Next, Back, Cancel or closing. **Acceptance:** AC-1: a planted unreadable draft is kept aside and named, and is never overwritten by an empty one.
