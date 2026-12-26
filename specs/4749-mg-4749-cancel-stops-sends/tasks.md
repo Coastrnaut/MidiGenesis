@@ -83,7 +83,19 @@
 - [ ] T039 [US3] Change on purpose the tests that expected the old behaviour: tests/gui/test_composer_session.cpp (anotherSongIsNotFollowed), tests/gui/test_mg4103_composer_keeps_each.cpp (branchChangeStops), tests/gui/test_unsaved_answer_kept.cpp (closingAsksWithoutAPlaceToSave)
 - [ ] T040 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a late answer that Resume does not find, the question about song and branch taken out, the resume record written on the branch shown, no stop when another song is shown, Reject without the comparison (SC-006)
 
+## Phase 10: A stored place for each paid answer, and changed locks (ruling 300)
+
+- [ ] T041 [US1] `ai::mayCharge` in src/ai/provider/provider.cpp and the mark `recorded` on a request, set in src/workspace/durable_tool_loop.cpp (FR-022)
+- [ ] T042 [US1] `ensureRoleTasks`, `answerSession` and the refusal `orch.run.no_place` in src/orchestration/durable_role_loops.cpp; check "stored place" in tests/core_standalone/run_send_gate_check.cpp (FR-022)
+- [ ] T043 [US1] `placeForAnswers` before the consent question, `recordingRunner` also with the tools off, and the refusal at the run's gate in src/gui/composer_session.cpp and src/orchestration/coordinator.cpp (FR-022)
+- [ ] T044 [US1] Tests everyPaidAnswerHasAPlace, noPlaceNoPaidRequest and the paid rows of noAnswerIsPaidTwice (closed, and ended by force) in tests/gui/test_run_controls_stop_sends.cpp (FR-022, SC-007, SC-008)
+- [ ] T045 [US4] `lockNames` and `lockNamesText` in src/workspace/lock_rule.cpp; `base_music` and `base_locks` in the resume record, `lockChangeText` and the Resume button in src/gui/composer_session.cpp; test lockAfterTheRunStarted in tests/gui/test_run_controls_stop_sends.cpp (FR-023)
+- [ ] T046 [US4] Change on purpose the text that tests/gui/test_composer_resume_run.cpp expects after a lock is added (FR-023)
+- [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named (SC-006)
+
 ## Dependencies
+
+Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T047 last.
 
 Phase 9 after Phase 8; T034 before T035; T040 last.
 
