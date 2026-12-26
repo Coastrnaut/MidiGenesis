@@ -15651,3 +15651,95 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5052 — Tests for AC-4 and AC-5 of MG-3504
 
 **Dependency:** none. **Spec slug:** mg-5052-mg3504-ac45-tests. **Scope:** Test-only item for AC-4 and AC-5 of MG-3504 (YNN). **Acceptance:** AC-1: a test for each of MG-3504's AC-4 and AC-5 runs in the gate.
+
+#### MG-5053 — After a whole merge of a model's branch the export mark and the piano roll follow one rule
+
+**Dependency:** none. **Spec slug:** mg-5053-model-merge-one-authorship-rule. **Scope:** After a whole merge of a model's branch the export mark names the model but the piano roll shows the notes as the person's. **Acceptance:** AC-1: after a planted whole merge the export mark and the piano roll name the same author by one rule | AC-2: stored versions are read, not rewritten.
+
+#### MG-5054 — Every refused answer can be opened, not only the newest 20
+
+**Dependency:** none. **Spec slug:** mg-5054-refused-answers-all-open. **Scope:** Only the newest 20 refused answers can be opened (sweep AB-5). **Acceptance:** AC-1: with 21 planted refused answers each can be opened.
+
+#### MG-5055 — Paid critiques and album opinions can be read in the window
+
+**Dependency:** none. **Spec slug:** mg-5055-critiques-readable-window. **Scope:** Paid critiques and album opinions can be read only on the command line (sweep AB-6). **Acceptance:** AC-1: a planted stored critique and album opinion can be read in the window.
+
+#### MG-5056 — Backups can be listed and deleted, and a named one shows its name
+
+**Dependency:** none. **Spec slug:** mg-5056-backups-listed-named. **Scope:** Backups cannot be listed or deleted, and a named one does not show its name (sweep AB-8). **Acceptance:** AC-1: planted backups are listed with their names and can be deleted after a question.
+
+#### MG-5057 — Saved drafts are named, not only counted
+
+**Dependency:** none. **Spec slug:** mg-5057-saved-drafts-named. **Scope:** Saved drafts are counted but not named (sweep AB-9). **Acceptance:** AC-1: planted saved drafts are listed by name.
+
+#### MG-5058 — The library has buttons for delete and favourite
+
+**Dependency:** none. **Spec slug:** mg-5058-library-delete-favourite-buttons. **Scope:** The library has delete and favourite code but no button for either (sweep AB-10). **Acceptance:** AC-1: a person deletes and marks a planted library entry through buttons; delete asks first.
+
+#### MG-5059 — The window never restores into or exports into the folder of a song
+
+**Dependency:** none. **Spec slug:** mg-5059-no-restore-into-song-folder. **Scope:** The window restores into, and exports into, the folder of a song (sweep AE-5). **Acceptance:** AC-1: a planted target inside a song folder is refused and named, as the command line already does.
+
+#### MG-5060 — Small word differences in batch, restore and consent
+
+**Dependency:** none. **Spec slug:** mg-5060-batch-restore-consent-words. **Scope:** Small differences in the words of batch, restore and consent (sweep AE-7). **Acceptance:** AC-1: the same case gives the same words in the window and on the command line.
+
+#### MG-5061 — candidate.discard keeps child candidates linked; tools refuse with a code; size limits are named
+
+**Dependency:** none. **Spec slug:** mg-5061-candidate-discard-children. **Scope:** candidate.discard leaves child candidates without a parent; ten tools refuse without a code; "Parse error" hides size limits (R289). **Acceptance:** AC-1: discarding a planted parent keeps its children linked or names them | AC-2: each of the ten tools refuses with a code | AC-3: a planted size limit is named.
+
+#### MG-5062 — Engines don't give identical twin tracks, and cpx_invertible_octave uses the seed
+
+**Dependency:** none. **Spec slug:** mg-5062-engines-no-twin-tracks. **Scope:** 63 engines give identical twin tracks; cpx_invertible_octave ignores the seed (R288). **Acceptance:** AC-1: two tracks of each of the 63 engines differ, or the twin is named | AC-2: two seeds give two results for cpx_invertible_octave | AC-3: songs made before keep their bytes.
+
+#### MG-5063 — Eight metric descriptions promise only what they measure
+
+**Dependency:** none. **Spec slug:** mg-5063-metric-descriptions-honest. **Scope:** Eight metric descriptions promise too much (R293). **Acceptance:** AC-1: each of the eight descriptions states only what its metric measures.
+
+#### MG-5064 — range variants and theory fixtures go through the shared output check
+
+**Dependency:** none. **Spec slug:** mg-5064-range-fixtures-output-check. **Scope:** range variants and theory fixtures write past the shared output check of MG-4917. **Acceptance:** AC-1: a planted output that the check refuses is refused for both commands.
+
+#### MG-5065 — Deleting an unlocked chord in front of a locked one is allowed
+
+**Dependency:** none. **Spec slug:** mg-5065-unlocked-chord-before-locked. **Scope:** Deleting an unlocked chord in front of a locked one is refused, because locks go by number. **Acceptance:** AC-1: deleting a planted unlocked chord before a locked one works and the locked chord stays locked.
+
+#### MG-5066 — F-sharp major's notes are spelled with sharps
+
+**Dependency:** none. **Spec slug:** mg-5066-fsharp-major-sharp-spelling. **Scope:** F-sharp major has six sharps but its notes are spelled with flats (XBB). **Acceptance:** AC-1: F-sharp major's notes are spelled with sharps.
+
+#### MG-5067 — context.exhausted doesn't say "Try again"
+
+**Dependency:** none. **Spec slug:** mg-5067-context-exhausted-words. **Scope:** context.exhausted says "Try again", which can't help (XCC). **Acceptance:** AC-1: context.exhausted says what can help instead.
+
+#### MG-5068 — The VOICING line of the MGL grammar is right
+
+**Dependency:** none. **Spec slug:** mg-5068-mgl-grammar-voicing-line. **Scope:** The VOICING line in docs/mgl/grammar.md:601 is wrong (XTT). **Acceptance:** AC-1: the VOICING line matches what the compiler accepts, checked by a test.
+
+#### MG-5069 — Replay of pinned invariants
+
+**Dependency:** none. **Spec slug:** mg-5069-pinned-invariants-replay. **Scope:** Replay of pinned invariants (research RP-618). **Acceptance:** AC-1: as research item RP-618 states.
+
+#### MG-5070 — A bridge between two kept sections
+
+**Dependency:** none. **Spec slug:** mg-5070-bridge-between-kept-sections. **Scope:** A bridge between two kept sections (research RP-622). **Acceptance:** AC-1: as research item RP-622 states.
+
+#### MG-5071 — Audition delay under load
+
+**Dependency:** none. **Spec slug:** mg-5071-audition-delay-under-load. **Scope:** Audition delay under load (research RP-598). **Acceptance:** AC-1: as research item RP-598 states.
+
+#### MG-5072 — A smaller scope offered before a send
+
+**Dependency:** none. **Spec slug:** mg-5072-smaller-scope-before-send. **Scope:** A smaller scope offered before a send (research RP-593). **Acceptance:** AC-1: as research item RP-593 states.
+
+#### MG-5073 — LM Studio's log default on Windows
+
+**Dependency:** none. **Spec slug:** mg-5073-lmstudio-log-default-windows. **Scope:** LM Studio's log default on Windows (research RP-526). **Acceptance:** AC-1: as research item RP-526 states.
+
+#### MG-5074 — An approval time that is unreadable or in the future
+
+**Dependency:** none. **Spec slug:** mg-5074-approval-time-unreadable-future. **Scope:** An approval time that is unreadable or in the future (research RP-717). **Acceptance:** AC-1: a planted unreadable or future approval time is refused and named.
+
+#### MG-5075 — Readers of spec folders are moved
+
+**Dependency:** none. **Spec slug:** mg-5075-spec-folder-readers-moved. **Scope:** Readers of spec folders are moved (research RP-327). **Acceptance:** AC-1: as research item RP-327 states.
