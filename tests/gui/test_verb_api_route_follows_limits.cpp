@@ -525,6 +525,24 @@ void TestVerbApiRouteFollowsLimits::limitIsNotedAndGoes() {
     QCOMPARE(int(status->status().provider), int(ai::ProviderKind::LocalCompatible));
     QCOMPARE(w.alertCenter()->history().size(), alertsBefore);
 
+    // A refusal of the session that is dropped before its message arrives says nothing about the new session.
+    ai::verbs::VerbRequest late;
+    late.text = kText;
+    late.content = mg::ai::SongContent::noSong();
+    auto before = currentVerbTransport();
+    QVERIFY(before);
+    before->setProject(song->info().id.str());
+    const auto lateResult = before->send(late);
+    QVERIFY2(lateResult.failureCode == "journal.over_pot", lateResult.failureCode.c_str());
+    auto other = small;
+    other.budgetMaxCost = 0.011;
+    storePrefs(ini, other);
+    QVERIFY(!conn->verbApiRoute());
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    QCoreApplication::processEvents();
+    QCOMPARE(status->text(), local);
+
+    status->setPanelLimitReached(true);
     auto more = small;  // a higher limit: the note says nothing about the next request
     more.budgetMaxCost = 5.0;
     storePrefs(ini, more);

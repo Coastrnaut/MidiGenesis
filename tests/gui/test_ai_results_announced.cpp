@@ -165,7 +165,10 @@ private slots:
     void aiPanel();
     void aiPanelSendDidNothing();
     void aiPanelCannotApply();
-    void briefPart_data() { results(); }
+    void briefPart_data() {
+        results();
+        QTest::newRow("cost limit") << true;
+    }
     void briefPart();
     void briefPartOffline();
     void batchWindow();
@@ -176,6 +179,11 @@ private slots:
     void anotherProgramInFront();
     void sendWindowRefuses();
     void sendWindowKeepsEscape();
+    void failedAction_data() {
+        QTest::addColumn<QString>("code");
+        QTest::newRow("failure") << QStringLiteral("test.stand_in");
+        QTest::newRow("cost limit") << QStringLiteral("journal.over_pot");
+    }
     void failedAction();
     void storedAction();
     void partlyRefusedAction();
@@ -552,11 +560,12 @@ struct Action {
 }  // namespace
 
 void TestAiResultsAnnounced::failedAction() {
+    QFETCH(QString, code);
     Action a;
     int sends = 0;
-    ContextActionDialog* dlg = a.open([&sends](const orch::ContextProviderCall&) -> Result<orch::ContextProviderReply> {
+    ContextActionDialog* dlg = a.open([&sends, code](const orch::ContextProviderCall&) -> Result<orch::ContextProviderReply> {
         ++sends;
-        return Error{"test.stand_in", "the stand-in answers nothing"};
+        return Error{code.toStdString(), "the stand-in answers nothing"};
     });
     QVERIFY(dlg);
     dlg->routeBox()->setCurrentIndex(dlg->routeBox()->findData(int(orch::ContextRoute::Provider)));

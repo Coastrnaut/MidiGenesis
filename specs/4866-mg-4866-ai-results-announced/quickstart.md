@@ -36,6 +36,7 @@ Expected: all pass, 0 requests at a real provider. What each window announces is
 | US3.1 | the status bar changes the state of the connected AI | `limitIsNotedAndGoes` |
 | US3.2 | the note stays after a new limit | `limitIsNotedAndGoes` |
 | US3.3 | the note stays after a request that had room | `limitIsNotedAndGoes` |
+| US3.2 | a late message of a dropped session marks the new one | `limitIsNotedAndGoes` |
 | US4.1, US4.3 | Alt+R restores a candidate again | `altRNeverSpends`, `test_candidate_decisions_panel` |
 | US4.2 | Alt+R releases the batch, or tries a task again | `altRNeverSpends` |
 | US4.4 | Alt+R removes the previewed files | `altRNeverSpends` |

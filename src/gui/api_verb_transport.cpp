@@ -131,7 +131,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.failureText = o.failureText;
     }
     const bool noRoom = o.failureCode == "journal.over_pot" || o.failureCode == "journal.over_global";
-    if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(noRoom);  // MG-4866
+    if (limitReached_ && (noRoom || o.providerCalled)) limitReached_(route_, noRoom);  // MG-4866
     return out;
 }
 
