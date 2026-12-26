@@ -941,7 +941,8 @@ void TestRunControlsStopSends::lateAnswerIsKept() {
     } else {
         s.w->document()->undo();
         QVERIFY2(s.run()->statusText().contains(QStringLiteral("is open again.")), qPrintable(s.run()->statusText()));
-        QVERIFY2(s.run()->statusText().contains(QStringLiteral("answered requests are not sent again")), qPrintable(s.run()->statusText()));
+        // MG-4783: no promise about answers for a free model, whose requests without tools are not recorded.
+        QVERIFY2(s.run()->statusText().endsWith(QStringLiteral("Choose Resume interrupted run to go on.")), qPrintable(s.run()->statusText()));
     }
     const auto info = s.run()->resumeInfo();
     QVERIFY2(info.available && info.decisions.empty(), qPrintable(info.reason));
