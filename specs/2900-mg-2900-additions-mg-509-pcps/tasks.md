@@ -55,3 +55,7 @@ T006 (core) and T007 (window) touch different files after T003.
 ## Implementation strategy
 
 The reader first (T002, T003): it already makes every older rejection restorable. Then the writers, then the window.
+
+## Phase 7: Convergence
+
+- [ ] T015 Keep the rejection of an older composer session as the first step of the history after a restore, in src/workspace/storage_budget.cpp per US2/AC2, FR-005 (partial)
