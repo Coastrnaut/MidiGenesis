@@ -723,7 +723,7 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
         if (auto s = change.credential(); !s.ok()) {
             std::string left = change.takeBack ? change.takeBack() : std::string();
             if (persist_ && !persist_(ledger_).ok() && change.notPutBack) left += (left.empty() ? "" : "; ") + change.notPutBack();
-            return bad(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
+            return Status::fail(s.error().code, s.error().message + "; " + (left.empty() ? "nothing was changed" : left));
         }
     }
     ledger_ = std::move(next);
