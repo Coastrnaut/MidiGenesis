@@ -138,6 +138,8 @@ private slots:
         QVERIFY(!store->read(kTestTarget).has_value());
         QVERIFY(!store->write(kTestTarget, kKey).ok());
         QVERIFY(store->remove(kTestTarget).ok() && !store->remove(kTestTarget).value());
+        const auto held = store->holds(kTestTarget);
+        QVERIFY(!held.ok() || !held.value());
         const auto refused = store->write(kClaudeCredentialTarget, kKey);  // MG-4741's refusal stays as it was
         QVERIFY(!refused.ok());
         QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("cred.live_refused"));

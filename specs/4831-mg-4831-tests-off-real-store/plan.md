@@ -29,7 +29,7 @@ Contract: [contracts/test-key-store.md](contracts/test-key-store.md).
 
 **Constraints**: no person's key can be reached or written to a file; MG-4741's guard unchanged; Qt-free core
 
-**Scale/Scope**: 1 product file, 8 test sources, 1 new test program, 2 new CMake scripts
+**Scale/Scope**: 3 product files, 8 test sources, 1 new test program, 2 new CMake scripts
 
 ## Constitution Check
 
@@ -48,6 +48,7 @@ Re-checked after the design: no change, no violation to justify.
 ## Project Structure
 
 ```text
+src/qt/credentials.cpp, include/midigenesis/qt/credentials.h   the closed default store of a test run (FR-015)
 src/cli_ws/studio_host.cpp                     the test key store on every platform; who gets which store
 cmake/gate.cmake                               marks the gate's own steps (MG_GATE_RUN)
 tests/qt/real_store/windows_real_store_check.cpp   new: the one test of the real Windows stores, and its clean-up

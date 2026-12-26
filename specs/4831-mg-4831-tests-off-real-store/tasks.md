@@ -57,7 +57,7 @@ names below `MidiGenesis/test/real-store/`.
 ## Phase 7: Polish and proof
 
 - [ ] T014 Build the touched targets and run the tests of quickstart.md; logs in `MidiGenesis-tmp/w-4831/`
-- [ ] T015 Plant faults one at a time and show each red without a real store: the test store takes any key; the prefix alone opens it; the gate script starts always; a test source names a Windows call; a practice run uses the real store; a record outside the test's folder is opened; the person's record inside the test's folder is opened; the warning is missing; the comparison with the real names is left out (SC-006)
+- [ ] T015 Plant faults one at a time and show each red without a real store: the test store takes any key; the prefix alone opens it; the gate script starts always; a test source names a Windows call; a practice run uses the real store; a record outside the test's folder is opened; the person's record inside the test's folder is opened; the warning is missing; a test run gets the computer's default store, seen on the stand-in; the comparison with the real names is left out (SC-006)
 - [ ] T016 Name the product caller of each new function in the converge record
 - [ ] T017 Renew the generated lists in a separate last commit
 - [ ] T018 First run in the gate: `real.windows_credential_store` and its clean-up pass, not skipped (SC-005 for a finished run). Ticked from the gate log; it also closes T019 of MG-4683

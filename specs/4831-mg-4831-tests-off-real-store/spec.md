@@ -157,7 +157,7 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   otherwise by the next run before it starts. Only entries of runs that have ended are removed.
 - **FR-010**: A check MUST fail when any other test source names a Windows credential call, creates the Windows store or the computer's
   default store without a stand-in, or names the setting of FR-007. The paid-run tool may create the real store in one place, for paid runs only;
-  one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks it nothing;
+  one test (`qt.r7_credential_store`) may create the default store to look at its type, and asks that store nothing;
   the test of FR-015 (`test_mg4741_credential_guard`) may create it over a stand-in.
 - **FR-011**: MG-4741's rule, its codes and its refusals MUST stay unchanged.
 - **FR-013**: While a test store is in use, every key command MUST say so in a warning, with the name of the setting to remove, so that a
@@ -166,7 +166,8 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
   (the folder of the test's record, or the folder named by FR-007's setting), and never the person's own record. Any other record is refused
   with `keyring.test_record_only` before it is read; it is neither shown nor changed.
 - **FR-015**: In a run marked as a test run, the program's default store MUST be one that holds nothing, saves nothing and never asks the
-  computer's store, whatever the name. MG-4741's refusals for the person's names stay the same. Only FR-006's test reaches the real store.
+  computer's store, whatever the name. MG-4741's refusals for the person's names stay the same. On Windows only FR-006's test
+  reaches the real store.
 - **FR-012**: For a person who uses none of the test settings, every answer, code and message MUST be the same as before.
 
 ### Key Entities
@@ -179,7 +180,7 @@ Someone writes a new test that asks Windows directly or opens the real store. Th
 
 ### Measurable Outcomes
 
-- **SC-001**: The number of tests that can reach the real key store falls from 11 to 1.
+- **SC-001**: On Windows the number of tests that can reach the real key store falls from 11 to 1.
 - **SC-002**: 0 test sources outside the one real-store test name a Windows credential call or open the real Windows store.
 - **SC-003**: 0 keys without the made-up mark are ever written by the test key store.
 - **SC-004**: In a run outside the gate and CI, the real-store test starts 0 programs.
@@ -206,7 +207,7 @@ With only `MG_NO_LIVE_CALLS=1`, the person's keys stay closed and no live call i
 | Can a made-up key look like a real one? | `keys list` shows it as present. Every key command warns that this is a test store and names the setting to remove. A script that ignores warnings does not see it |
 | Can the person's own keys be shown, changed or lost? | No. They and their record are not opened, also not with `--ledger` (FR-014). They seem to be gone until the setting is removed; the warning says so |
 | Can money be spent on the made-up key? | No. Only the key commands use this store, not the ones that send; and `MG_NO_LIVE_CALLS=1` refuses live calls |
-| Does the studio's window use it? | No. It does not read these settings |
+| Does the studio's window use it? | No. It never opens the test key store. With `MG_NO_LIVE_CALLS=1` it shows no stored key and saves or removes none; the person's keys stay where they are |
 
 What remains: someone who controls the person's environment can hide the key list or make the key commands refuse. That person could
 also replace the program, so this feature adds no new power. A switch that the installed program does not contain at all would need a
@@ -220,8 +221,12 @@ second program that is built only for tests; the tests would then no longer chec
   whose they are.
 - No test kills the real-store test on purpose, or makes the test's folder unwritable. That the clean-up step also runs after a kill is
   CTest's rule for such a step; which entries it removes is read from the code and from a finished run in the gate.
-- FR-015 depends on the mark of a test run, which the build files set for every test. A test program started by hand without it uses the real
-  store when it asks for the default one. The check of FR-010 finds such a call in a test source, but not a window opened without a store.
+- FR-015 depends on the mark of a test run. The build files set it for every test, and the test runners set it when it is missing. A test program
+  started with `MG_NO_LIVE_CALLS=0`, or one that doesn't start through these runners and has no mark, uses the real store when it asks for the default
+  one. The check of FR-010 finds such a call in a test source, but not a window opened without a store.
+- On Linux `qt.r7_credential_store` still saves, reads and removes one made-up key below `MidiGenesis/test/r7/` in the desktop keyring when one can be
+  reached; on macOS only with `MIDIGENESIS_TEST_KEYCHAIN=1`. If it is killed in between, that made-up key stays. The check of FR-010 does not look for
+  these two stores.
 - The program without a key store (`midigenesis_studio_core`) doesn't read the test settings. `keys list --ledger FILE` shows the labels in that
   file there, as it does without them; it changes nothing.
 - The command line's macOS store has no test against the real Keychain (rule of 2026-12-07).
@@ -231,4 +236,4 @@ second program that is built only for tests; the tests would then no longer chec
 - MG-4741 (the guard), MG-4756 and MG-4683 are part of the base.
 - The gate marks its own runs; CI is recognised by the mark that GitHub sets for every job. Someone who sets the mark by hand asks for
   the real test on purpose; it still uses only test names.
-- The studio's window never had a test switch and gets none; its tests pass it a store.
+- The studio's window has no switch for the test key store and gets none. Its tests pass it a store; without one it gets the store of FR-015.

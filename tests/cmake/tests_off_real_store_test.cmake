@@ -29,7 +29,8 @@ function(find_uses folder out)
             # where the computer's store would be.
             if(NOT (source STREQUAL "cli/studio/keys/keys_cli_check.cpp" AND line MATCHES "^setEnv\\(\"MIDIGENESIS_KEYRING_TEST_REAL_STORE\"") AND
                NOT (source STREQUAL "r7/linux_qt/test_r7_credential_store.cpp" AND line STREQUAL "auto store = makePlatformCredentialStore()") AND
-               NOT (source STREQUAL "qt/test_mg4741_credential_guard.cpp" AND line MATCHES "makePlatformCredentialStore\\(\\)"))
+               NOT (source STREQUAL "qt/test_mg4741_credential_guard.cpp" AND (line STREQUAL "const auto store = makePlatformCredentialStore()" OR
+                    line STREQUAL "QCOMPARE(makePlatformCredentialStore()->read(kTestTarget).value_or(QString()), kKey)")))
                 list(APPEND uses "${source}: ${line}")
             endif()
         endforeach()
