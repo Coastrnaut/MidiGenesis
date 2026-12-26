@@ -79,8 +79,9 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
 ### Edge Cases
 
 - Recovery happens under the same parent-folder lock, so two runs cannot both put a folder back.
-- A put-back that fails (the move is refused) changes nothing more: the run stops with the existing put-back failure text
-  naming the `.mgold-` folder, and nothing is deleted.
+- A put-back that fails (the move is refused) changes nothing more: the run is refused `ws.cli.io` with "the earlier album
+  set aside as '<folder>' could not be put back as '<T>': <reason>. Nothing was changed" (owner wording), and nothing is
+  deleted.
 - A leftover `.mgtmp-` folder is never put back (it may be half written); it is only named.
 - The lock name is derived from the parent folder's identity (as MG-1041's swap lock is), so two spellings of one folder
   share one lock.
@@ -92,7 +93,9 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
 
 - **FR-001**: Before its first check, the export MUST list the folders beside T named exactly `<T name>.mgold-` or
   `<T name>.mgtmp-` followed by 16 lower-case hex digits, other than the ones this run made, and name them in a notice and
-  the JSON array `leftover_folders` (sorted by name), in every outcome, refusals included. It MUST NOT change or remove any
+  the JSON array `leftover_folders` (full paths, sorted by name), in every outcome, refusals included; the notice is "note:
+  folders left by an earlier export that did not finish are kept: <up to three names> and <N> more" (owner wording; the
+  "and <N> more" part only when there are more). It MUST NOT change or remove any
   of them except by FR-002.
 - **FR-002**: When T does not exist and exactly one leftover `.mgold-` folder exists and it passes MG-4721's unchanged-export
   check (FR-013 there), the export MUST move it back to T first, name it in the notice "the earlier album '<T>' was found
@@ -105,10 +108,10 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
 - **FR-005**: A test-only pause between the two moves, read only when `MG_TEST_ALBUM_EXPORT_MOVE_GATE` is set, MUST work
   like MG-4721's pauses (writes `<file>.waiting`, waits up to 30 s for `<file>`), so a test can kill the export there.
 - **FR-006** (planted tests): each must go red with its own failure when its rule is removed, then green:
-  (a) kill between the two moves, then a second run: the old album is back as T with its bytes and named;
-  (b) two leftover `.mgold-` folders and no T: nothing moved, both named, both unchanged;
-  (c) a leftover `.mgtmp-` beside T: named and kept with its bytes;
-  (d) a second export to the same parent while the first holds the lock: refused `ws.cli.busy`, nothing changed.
+  (a, ALB-074) kill between the two moves, then a second run: the old album is back as T with its bytes and named;
+  (b, ALB-075) two leftover `.mgold-` folders and no T: nothing moved, both named, both unchanged;
+  (c, ALB-076) a leftover `.mgtmp-` beside T: named and kept with its bytes;
+  (d, ALB-077) a second export to the same parent while the first holds the lock: refused `ws.cli.busy`, nothing changed.
 
 ### Lead decisions (reversible)
 
