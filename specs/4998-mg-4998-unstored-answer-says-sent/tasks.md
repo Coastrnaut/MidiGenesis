@@ -26,6 +26,14 @@
 - [ ] T007 Plants in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4998/ with README.txt: reason-alone ("Not created: %1" kept after a request: T003 red), arrived-not-counted (arrived_ never raised: T003 red), charge-when-nothing-sent (the condition `asked_ > 0` dropped: T005 red).
 - [ ] T008 Syntax check of the changed .cpp files against a shared compile_commands; feature.json back to the base; the wording listed for the owner.
 
+## Status (2026-12-26, written, not built)
+
+- Code f6f81db349, tests e181e956d5; syntax check (cl /Zs) OK for both changed .cpp files. No box is ticked before a build log.
+- T004 is written with an unreadable answer from the stand-in (it comes back but is never handed over), not a store trigger;
+  the effect named in T004 is the same (sent, nothing handed over).
+- T004a (the plural slot) is not yet written; it stays open.
+- Plants: three in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4998/ with README.txt; git apply --check passed.
+
 ## Dependencies
 
 T001 → T002 → T003/T004/T004a/T005 → T006 → T007 → T008. US2 depends only on T002's condition.
