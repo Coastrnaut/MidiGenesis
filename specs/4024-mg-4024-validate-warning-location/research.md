@@ -35,3 +35,16 @@ column. No bar, no tick. By reading at 59a1d5d98b: the check is `checkPlan`; it 
 - `lint.too_many_findings` has line 0 for text plans too. **Decision**: `list_cut` as a line reason.
 - Severity in the registry isn't always the one of the finding. **Decision**: take the finding's.
 - `--lint --json` writes the key `validation`, by a third function. The contract named `diagnostics`; corrected.
+
+## R7. While writing the code (by reading at 7f5b04a1db, nothing built)
+
+- The AI in the studio is given answers of `mgl.validate`: it is in the tool set of the role for form (src/mcp/role_tools.cpp). So it sees the new object
+  `place`. The check text that a plan request gets back (src/orchestration/plan_tool_loop.cpp) uses line, code and message only and stays the same.
+- `mgl.arr.too_many_tracks` is given as a warning and as the error that stops the layout. **Decision**: it stands in the first table, with the reason
+  `plan_has_errors`. The plan had put it into the second.
+- The pointer isn't enough for more sites than the plan names: the register checks need the engine, the two loop messages the section, and
+  `mgl.compile.upbeat_silent` holds only the first time. They hand over what they know.
+- Other commands that print the same messages (`mgl compile`, replay) print no place. **Reason**: only a plan check completes it, and an object that isn't
+  complete is never written.
+- **Decision**: an error prints its place only when the bar is known; else each line of a broken plan would end with the same reason.
+- The lint had its own loop that laid out a theme. It's now one function, used by the lint and by the place, so that both find the same notes.

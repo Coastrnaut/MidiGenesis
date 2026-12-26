@@ -458,6 +458,26 @@ Parse errors carry codes such as `mgl.parse.expected`, `mgl.parse.unexpected_tok
 at the next statement keyword or a later line; item errors at `;`, `}`, the next item keyword or a later line.
 After parsing, the document is re-validated against the schema and the semantic rules (`midigenesis mgl validate`).
 
+### Where a warning is in the song
+
+`mgl validate` ends each warning with its place in the song, in brackets (MG-4024). The line and column of the plan stay at the start.
+
+| Printed | Meaning |
+|---|---|
+| `(bar 5, tick 7680)` | the first bar, counted from 1, and the tick, counted from the start of the song. A pickup is bar 0 |
+| `(first at bar 5, tick 7680; 3 places)` | it holds in three places; this is the first |
+| `(whole track, from bar 5, tick 7680)` | it is about the track, which starts to play there |
+| `(song bar 7, tick 12480; the message means bar 3 of theme T)` | the message counts the bars of a theme or harmony; the place gives the bar of the song |
+| `(whole song, no bar)` | it is about the title, the tempo, the length or another property of the whole song |
+| `(never played, no bar)` | no section plays this part of the plan |
+| `(bar not known: the plan has errors)` | repair the errors first |
+| `; no MGL line: the plan is JSON` | a JSON plan has a path in place of a line |
+| `(no bar and no line: the list was cut)` | there are more messages than the list holds |
+
+With `--json`, and in the answers of the MCP tools `mgl.validate`, `mgl.lint` and `mgl.format`, the same is in the object `place`: `lane`,
+`section`, `section_bar`, `song_bar`, `tick`, `places`, `scope`, and `bar_reason` or `line_reason` when something is missing. `names` tells whose
+bars the message counts. Errors have the object too; their printed line shows a place only when the bar is known.
+
 ## Reference: MGL 1 text grammar
 
 This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer
