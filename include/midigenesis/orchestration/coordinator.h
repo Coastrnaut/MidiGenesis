@@ -73,6 +73,11 @@ class StopsWithoutAnswer;
 using KeepAnswerHook =
     std::function<std::optional<std::string>(const std::string& role, const Snapshot& base, const std::vector<SessionProposal>& answer)>;
 
+struct StoredRequest {  // MG-4765, see storedRequests
+    bool withTools = false;
+    int maxTokens = 0;
+};
+
 struct SessionConfig {
     std::vector<std::string> roles;           // empty = defaultSessionRoles() (lead_composer first with a brief)
     std::optional<CompositionBrief> brief;    // requires lead_composer
@@ -103,6 +108,10 @@ struct SessionConfig {
     // made offline in its place, and the run ends as cancelled. `mustStop` (optional) names another reason, asked after each role.
     bool resumed = false;
     std::function<bool()> mustStop;
+    // MG-4765 (ruling 412): how a role was asked in an earlier part of the run. Used when less of the run's limit is left than then, so that its
+    // stored answer still fits; the limit stops new requests only.
+    std::function<std::optional<StoredRequest>(const std::string& role, int maxTokens)> storedRequest;
+    bool looksOnly = false;  // rolesAskedAgain: nothing is sent, so the run's limit stops nothing
 };
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
@@ -260,6 +269,7 @@ public:
     bool cancelRequested() const { return cancelRequested_.load(); }
     // MG-4765: why the model of a resumed run gave no answer; read it when the run has ended.
     std::optional<ai::ProviderFailure> noAnswer() const;
+    const std::string& stoppedAt() const { return stoppedAt_; }  // the role at which it ended for that reason
 
     SessionStatus status() const { return status_; }
     bool planWaits() const;  // MG-4749: the person has not decided the plan yet, and it can still be applied
@@ -285,6 +295,8 @@ public:
 private:
     struct StepOutput;
     std::unique_ptr<StopsWithoutAnswer> watch_;  // MG-4765: around the model of a resumed run
+    std::string stoppedAt_;
+    std::optional<ai::ProviderFailure> stopReason_;
     bool cancelled(const std::string& role, SessionStage stage);
     RoleContext contextFor(const std::string& role, bool allowProvider);
     // Fair share of the session's remaining provider calls for the role at next_: the remaining calls divided by the

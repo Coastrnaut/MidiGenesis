@@ -113,6 +113,7 @@ RoleContext remainder(const RoleContext& ctx, const Provenance& used) {
         }
     }
     if (c.budget.maxCalls == 0) c.provider = nullptr;
+    if (c.budget.sendsAllowed) *c.budget.sendsAllowed -= used.calls;
     return c;
 }
 
@@ -486,9 +487,18 @@ private:
     ai::ModelProvider& inner_;
 };
 
+namespace {
+// MG-4765 (ruling 412): without this answer a resumed run stops at the role: a limit, no answer in time, a server fault, a stopped request, or
+// records that can't be used. Not after "Abandon", and not when the model answered something that can't be used.
+bool leavesRoleOpen(const ai::ProviderFailure& f) {
+    if (f.code == "toolloop.abandoned") return false;
+    return f.code == "tool.budget_exhausted" || f.kind == ai::FailureKind::Cancelled || ai::noAnswerFromModel(f);
+}
+}  // namespace
+
 Coordinator::~Coordinator() = default;
 
-std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return watch_ ? watch_->failure : std::nullopt; }
+std::optional<ai::ProviderFailure> Coordinator::noAnswer() const { return watch_ && watch_->failure ? watch_->failure : stopReason_; }
 
 Coordinator::Coordinator(CompositionState& state, SessionConfig config) : state_(state), config_(std::move(config)) {
     if (auto bad = validateSessionConfig(config_)) {
@@ -524,18 +534,27 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     const auto& b = config_.budget;
     const int calls = std::min({b.providerCallsPerRole, b.providerCallsPerSession - usage_.providerCalls, std::max(1, fairCallShare())});
     const std::int64_t tokens = b.outputTokensPerSession - usage_.outputTokens;
-    if (calls <= 0 || tokens <= 0) {
+    const int left = b.providerCallsPerSession - usage_.providerCalls;
+    const bool earlier = config_.resumed || config_.looksOnly;  // MG-4765: answers of an earlier part may be stored
+    if ((calls <= 0 || tokens <= 0) && !(earlier && (config_.recorder || (config_.tools && config_.tools->runner)))) {
         logProviderSpent(role, *coordinatorStage(role));
         return ctx;
     }
     ctx.provider = config_.provider;
-    ctx.budget.maxCalls = calls;
-    ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
-    ctx.budget.maxLoopOutputTokens = tokens;  // MG-2975: what a second review of the same role may still use
+    ctx.budget.maxCalls = std::max(1, calls);
+    if (config_.resumed) ctx.budget.sendsAllowed = tokens > 0 ? std::max(0, left) : 0;
+    const int most = ctx.budget.maxOutputTokens;
+    ctx.budget.maxOutputTokens = tokens > 0 ? static_cast<int>(std::min<std::int64_t>(most, tokens)) : most;
+    if (earlier && config_.storedRequest && tokens < most)  // the stored answer fits only the request as it was
+        if (const auto was = config_.storedRequest(role, most); was && was->maxTokens > tokens) {
+            ctx.budget.maxOutputTokens = was->maxTokens;
+            if (config_.resumed) ctx.budget.sendsAllowed = 0;
+        }
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, tokens);  // MG-2975: what a second review of the same role may still use
     const ToolLoopRunner& recorder = config_.recorder || !config_.tools ? config_.recorder : config_.tools->runner;
     if (recorder)  // MG-4749: a run that can be resumed never pays twice for a single request
-        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req) {
-            return sendRecorded(run, role, p, req, mayGoOn);
+        ctx.budget.sendSingle = [run = recorder, mayGoOn = config_.mayGoOn, role](ai::ModelProvider& p, const ai::StructuredRequest& req, std::optional<int> allowed) {
+            return sendRecorded(run, role, p, req, mayGoOn, allowed);
         };
     return ctx;
 }
@@ -573,14 +592,18 @@ void Coordinator::attachTools(const std::string& role, SessionStage stage, const
     }
     const auto& b = config_.budget;
     // A tool loop gets at least kMinRoleToolTurns when they are left, otherwise the role's fair share of what remains.
-    const int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
-                                std::max(kMinRoleToolTurns, fairCallShare())});
+    int calls = std::min({std::max(b.providerCallsPerRole, policy->turns()), b.providerCallsPerSession - usage_.providerCalls,
+                          std::max(kMinRoleToolTurns, fairCallShare())});
+    if (calls < kMinRoleToolTurns && (config_.resumed || config_.looksOnly) && policy->runner) {  // MG-4765: asked with tools before, or not at all
+        const auto was = config_.storedRequest ? config_.storedRequest(role, ctx.budget.maxOutputTokens) : std::nullopt;
+        if (was ? was->withTools : calls <= 0) calls = kMinRoleToolTurns;  // `sendsAllowed` still holds
+    }
     if (calls < kMinRoleToolTurns) {
         log_.add(role, sessionStageName(stage), "tools", "single request: fewer than 2 provider calls left in the session budget");
         return;
     }
     ctx.budget.maxCalls = calls;
-    ctx.budget.maxLoopOutputTokens = b.outputTokensPerSession - usage_.outputTokens;
+    ctx.budget.maxLoopOutputTokens = std::max<std::int64_t>(0, b.outputTokensPerSession - usage_.outputTokens);
     ctx.tools = std::make_shared<RoleToolSession>(role, snap, policy);
     ctx.tools->setCancelCheck([this] { return cancelRequested(); });
     ctx.tools->setMayTakeTurn(config_.mayGoOn);  // MG-4749
@@ -1051,7 +1074,18 @@ SessionStatus Coordinator::run() {
         }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
-        if ((watch_ && watch_->failure) || (config_.mustStop && config_.mustStop())) {  // MG-4765: the role stays open; Resume asks it again
+        bool stop = (watch_ && watch_->failure) || (config_.mustStop && config_.mustStop());
+        if (config_.resumed && ctx.provider && !stop && !cancelRequested_.load())
+            for (auto& pv : out.provenance) {
+                if (!pv.failure) continue;
+                if (pv.failure->code == "tool.loop_limit") pv.limitText = pv.failure->message;  // it answered, but came to no end: named
+                if (!leavesRoleOpen(*pv.failure)) continue;
+                stopReason_ = pv.failure;
+                stop = true;
+                break;
+            }
+        if (stop) {  // MG-4765: the role stays open; Resume asks it again
+            stoppedAt_ = role;
             cancelRequested_ = true;
             out.findings.clear();
             out.proposals.clear();

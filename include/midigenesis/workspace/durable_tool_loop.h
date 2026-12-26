@@ -55,6 +55,11 @@ struct LoopInfo {
     int unansweredSends = 0;          // MG-4765: counted sends without an answer that no "Retry" of the person covers
     int maxIterations = 0;            // the call limit that the loop was started with
     std::optional<int> unknownTurn;   // the turn waiting for a person's decision (DecisionNeeded)
+    // MG-4765: a turn whose request ended without an answer (no answer in time, a server fault, stopped by the person) and may have been
+    // charged. The status stays as it is; a resumed run asks the person, and resolveUnknownTurn takes the answer.
+    std::optional<int> failedTurn;
+    bool withTools = false;           // the request offered tools
+    int maxTokens = 0;                // its output limit; 0 = not recorded (an earlier version)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code
     int lastSend = 0;                 // MG-4765: the place of its newest request among the task's records (0: none), to compare loops of one task

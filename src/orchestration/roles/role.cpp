@@ -456,6 +456,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                            RoleToolSession* tools) {
     ProviderAnswer out;
     // MG-1141: every failure carries one fallback reason code on the provenance; a used answer clears it.
+    std::optional<int> allowed = budget.sendsAllowed;  // MG-4765
+    if (allowed) *allowed -= prov.calls;
+    prov.failure.reset();
     auto failWith = [&](std::string reason, const char* code = kFallbackInvalidAnswer) {
         out.ok = false;
         out.failure = std::move(reason);
@@ -492,6 +495,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
+            opts.sendsAllowed = allowed;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
             // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
             // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
@@ -518,6 +522,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
             if (r.toolsWithheld) prov.toolsWithheld = true;  // MG-4554
+            if (!r.ok) prov.failure = r.failure;
             if (guard.sent() > 0) prov.stopReasonRaw = guard.lastStopRaw();
             if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure))
                 return failWith(providerFailureReason(r.failure), kFallbackCancelled);
@@ -551,7 +556,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req) : provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, allowed) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     prov.calls += resp.earlierCalls;  // MG-4765
@@ -569,6 +574,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         prov.usage.cacheReadInputTokens += resp.usage.cacheReadInputTokens;
     }
     if (!resp.ok) {
+        prov.failure = resp.failure;
         const std::string code = resp.failure.kind == ai::FailureKind::Cancelled ? std::string(kFallbackCancelled)
                                                                                 : failureCode(resp.failure, resp.stopReason);
         failWith(providerFailureReason(resp.failure));

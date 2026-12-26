@@ -53,6 +53,8 @@ public:
     virtual ~ToolLoopJournal() = default;
     // The saved answer for this provider call (1-based iteration), or nullopt to send.
     virtual std::optional<StructuredResponse> savedResponse(int iteration) = 0;
+    // MG-4765: a stored answer of this call is used even when nothing more may be sent (ToolLoopOptions::outputBudgetTokens).
+    virtual bool holdsAnswer(int iteration) const { (void)iteration; return false; }
     // Called immediately before the provider is called; a failure means nothing is sent.
     virtual std::optional<ProviderFailure> beforeSend(int iteration, const StructuredRequest& req) = 0;
     // Called with every provider answer (success or failure) before any tool of that answer runs.
@@ -65,6 +67,8 @@ public:
 
 struct ToolLoopOptions {
     int maxIterations = 8;           // provider calls per loop (1..32)
+    // MG-4765: what the run's own limit leaves for this role, its earlier requests in the run included; used by recording runners. Empty: no limit.
+    std::optional<int> sendsAllowed;
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;

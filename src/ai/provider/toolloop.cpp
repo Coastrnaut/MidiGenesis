@@ -156,11 +156,17 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         StructuredResponse r;
         StructuredRequest budgetReq;
         bool toolsOffered = true;
-        if (!budgeted(iteration, req, budgetReq, toolsOffered)) return exhausted();
+        const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
+        const bool withheldBefore = out.toolsWithheld;
+        if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
         if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
         if (!r.ok) {
             out.failure = r.failure;
             return out;
+        }
+        if (held && !r.toolCalls.empty()) {  // it was asked with the tools, whatever the budget is now
+            toolsOffered = !req.tools.empty();
+            out.toolsWithheld = withheldBefore;
         }
         out.stopReason = r.stopReason;
         out.stopReasonRaw = r.stopReasonRaw;

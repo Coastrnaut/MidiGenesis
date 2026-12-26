@@ -23,7 +23,8 @@ ai::ToolLoopResult loopFailure(const std::string& code, const std::string& messa
     ai::ToolLoopResult r;
     r.ok = false;
     const bool policy = code == "toolloop.decision_needed" || code == kNoPlaceCode || code == kAskAgainCode || code == kNoCallsLeftCode;
-    r.failure = ai::makeFailure(policy ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest, code, message);
+    const auto kind = code == kRunLimitCode ? ai::FailureKind::LimitExceeded : policy ? ai::FailureKind::PolicyRefused : ai::FailureKind::InvalidRequest;
+    r.failure = ai::makeFailure(kind, code, message);
     return r;
 }
 
@@ -139,9 +140,11 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             attempt = ++counters->byRole[std::string(role)];
         }
         const DurableRoleLoopConfig& c = *shared;
+        const auto noneLeft = [] { return loopFailure(kRunLimitCode, "the run's limit leaves no request; nothing was sent"); };
         auto inMemory = [&] {
             if (ai::mayCharge(provider))  // MG-4749
                 return loopFailure(kNoPlaceCode, "the song has no place to keep this answer, so nothing was sent");
+            if (opts.sendsAllowed && *opts.sendsAllowed <= 0) return noneLeft();
             return ai::runToolLoop(provider, req, tools, opts);
         };
         if (!c.openStore || !c.taskFor || !validRoleLoopRunId(c.runId)) return inMemory();
@@ -181,7 +184,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         for (auto l = had.begin(); l != had.end(); ++l) {
             if (l == fit) continue;
             const bool waits = l->status == ws::LoopStatus::DecisionNeeded;
-            const bool retry = waits && c.retryChosen && c.retryChosen(l->loop);
+            const bool retry = (waits || l->failedTurn) && c.retryChosen && c.retryChosen(l->loop);
             used += l->countedSends;
             before.answered = before.answered || l->turnsAnswered > 0;
             before.withoutAnswer = before.withoutAnswer || l->unansweredSends > (retry ? 1 : 0);
@@ -195,12 +198,17 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         if (isNew && static_cast<int>(had.size()) == kMaxRoleLoopGenerations)
             return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
         const int own = isNew ? 0 : fit->countedSends;
+        const bool runSpent = opts.sendsAllowed && *opts.sendsAllowed - used - own <= 0;  // the run's limit, also when the role has calls left
+        if (isNew && runSpent) return noneLeft();
+        o.beforeNewSend = [&noneLeft, runSpent]() { return runSpent ? std::optional(noneLeft().failure) : std::nullopt; };
         if (had.size() > (isNew ? 0u : 1u)) {
             const int limit = had.front().maxIterations;  // the one that the role's first request was started with
             before.callsLeft = std::max(0, limit - used - own);
             o.maxSends = std::clamp(limit - used, 0, asksNow);
+            if (opts.sendsAllowed) o.maxSends = std::clamp(*opts.sendsAllowed - used, 0, *o.maxSends);
             if (isNew) o.loop.maxIterations = std::max(1, *o.maxSends);
-            o.beforeNewSend = [&c, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
+            o.beforeNewSend = [&c, &noneLeft, runSpent, before, limit, newerSend]() -> std::optional<ai::ProviderFailure> {
+                if (runSpent) return noneLeft().failure;
                 const bool ask = newerSend && (before.answered || before.withoutAnswer);
                 const bool yes = (!ask && before.callsLeft > 0) || !c.mayAskAgain || c.mayAskAgain(before);
                 if (before.callsLeft == 0)
@@ -228,7 +236,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
 }
 
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
-                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn) {
+                                    const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> sendsAllowed) {
     // Keeps the whole answer of a request that is sent. No tool is offered, so a model without tool use will do.
     class KeepsAnswer final : public ai::ModelProvider {
     public:
@@ -255,6 +263,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
     ai::ToolLoopOptions opts;
     opts.maxIterations = 2;  // one request, and one more only when the person decides to repeat a lost one
     opts.mayTakeTurn = std::move(mayGoOn);
+    opts.sendsAllowed = sendsAllowed;
     const ai::ToolLoopResult r = runner(role, once, req, {}, opts);
     if (once.answer) {
         once.answer->earlierCalls = r.earlierCalls;
@@ -340,6 +349,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     config.recorder = runner;
     config.keepAnswer = {};
     config.mustStop = {};
+    config.looksOnly = true;
     config.resumed = false;
     config.mayGoOn = [left] { return !left->empty(); };  // every loop that sent something was looked at
     auto state = CompositionState::create(std::move(song));
@@ -348,7 +358,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     return R(*again);
 }
 
-Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId) {
+Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId, bool alsoFailed) {
     using R = Result<std::vector<ws::LoopInfo>>;
     if (!validRoleLoopRunId(runId)) return R::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
     auto all = ws::openLoops(store);
@@ -370,7 +380,41 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
         }
         out.push_back(l);
     }
+    if (alsoFailed) {
+        const auto every = ws::recordedLoops(store, prefix);
+        if (!every.ok()) return every.error();
+        const auto first = [](const std::string& loop) { return loop.substr(0, loop.rfind("-g")); };  // without "-g": the whole id
+        for (const auto& l : every.value()) {
+            if (!l.failedTurn || l.status == ws::LoopStatus::DecisionNeeded) continue;
+            // Another request of the role that was sent later: the person was asked about this one then.
+            const bool later = std::any_of(every.value().begin(), every.value().end(),
+                                           [&](const ws::LoopInfo& o) { return o.task == l.task && first(o.loop) == first(l.loop) && o.lastSend > l.lastSend; });
+            const bool listed = std::any_of(out.begin(), out.end(), [&](const ws::LoopInfo& o) { return o.task == l.task && o.loop == l.loop; });
+            if (!later && !listed) out.push_back(l);
+        }
+    }
     return R(std::move(out));
+}
+
+std::function<std::optional<StoredRequest>(const std::string&, int)> storedRequests(const DurableRoleLoopConfig& cfg) {
+    return [openStore = cfg.openStore, taskFor = cfg.taskFor, run = cfg.runId](const std::string& role, int maxTokens) -> std::optional<StoredRequest> {
+        if (!openStore || !taskFor || !validRoleLoopRunId(run)) return std::nullopt;
+        auto store = openStore();
+        if (!store.ok() || !store.value()) return std::nullopt;
+        const auto task = taskFor(*store.value(), role);
+        if (!task) return std::nullopt;
+        std::optional<StoredRequest> found;
+        for (int g = 1; g <= kMaxRoleLoopGenerations; ++g) {
+            const auto l = ws::loopStatus(*store.value(), *task, roleLoopId(run, role, 1, g));
+            if (!l.ok() || l.value().status == ws::LoopStatus::NotStarted) break;
+            if (l.value().countedSends == 0) continue;
+            if (!found) found.emplace();
+            found->withTools = found->withTools || l.value().withTools;
+            const int tokens = l.value().maxTokens > 0 ? l.value().maxTokens : maxTokens;  // an earlier version did not record it
+            if (tokens <= maxTokens) found->maxTokens = std::max(found->maxTokens, tokens);
+        }
+        return found;
+    };
 }
 
 Result<RunSends> runSends(ws::WorkspaceStore& store, std::string_view runId) {
@@ -381,6 +425,7 @@ Result<RunSends> runSends(ws::WorkspaceStore& store, std::string_view runId) {
     for (const auto& l : loops.value()) {
         n.answered += l.turnsAnswered;
         n.unanswered += l.deliveredSends - l.turnsAnswered;
+        n.counted += l.countedSends;
     }
     return n;
 }
