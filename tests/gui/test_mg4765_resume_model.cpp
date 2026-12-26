@@ -630,7 +630,7 @@ void TestMg4765ResumeModel::toolsSwitchedOffAsks() {
 }
 
 // A request of the first part got no answer and may have been charged. With the same settings too, the person decides about it before the
-// run goes on; without an answer again the run stops at that role. With other settings the same decision holds.
+// run goes on; without an answer again the run stops at that role. With other settings the role's paid second review isn't given up unsaid.
 void TestMg4765ResumeModel::lostRequestAsksToo() {
     Song song;
     auto& s = song.s;
@@ -679,11 +679,11 @@ void TestMg4765ResumeModel::lostRequestAsksToo() {
         if (QTest::currentTestFailed()) return;
     }
     Presser answer(QStringLiteral("Retry"));  // is the answer for the changed request too: no second question
-    interruptAt(s, 1);
     pressResume(s);
-    interrupted(s, 4);
-    if (QTest::currentTestFailed()) return;
     QVERIFY2(answer.asked.size() == 1, answer.asked.join('\n').toUtf8() + "\n" + song.told());
+    // The role's second review was answered with tools. Without them it would be another request, and "Retry" takes the role's last call.
+    QVERIFY2(service(s)->statusText().contains("these roles would be asked again, but their calls for this run are used up: "), song.told());
+    notResumed(s, before, 3);
 }
 
 // Something came back, but it was not what the role asked for, so the song holds no answer. It was paid for all the same.

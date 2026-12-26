@@ -770,12 +770,13 @@ MG_TEST_MAIN(role_loop_resume_check) {
             out->run->run();
             return out;
         };
+        const auto said = endTurn(R"({"commentary":"Checked the song."})");
         const auto lost = failed(ai::FailureKind::Timeout, "test.no_answer", 0);
         const auto wasSent = [&](bool tools, int review) { return ws::loopStatus(f.store, f.task, roleLoopId(id, kHarmonicAnalystRole, review, 1, tools)).value(); };
-        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {changed ? endTurn("{}") : lost, answered ? endTurn("{}") : failed(ai::FailureKind::NotFound, "test.gone", 404)});
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {changed ? said : lost, answered ? said : failed(ai::FailureKind::NotFound, "test.gone", 404)});
         run(config(first, false));
         check(first.calls() == 2 && wasSent(true, 1).countedSends == 1 && wasSent(false, 2).turnsAnswered == (answered ? 1 : 0), "the first part: a review with tools and one without");
-        ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(4, endTurn("{}")));
+        ai::ScriptedModelProvider rest("qwen-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>(4, said));
         if (changed) {
             const auto again = rolesAskedAgain(project(), config(rest, true), records(true));
             check(again.ok() && again.value().size() == 1 && again.value()[0].callsLeft == 0, "changed settings: Resume knows that the role's calls don't do for both reviews");
