@@ -14699,3 +14699,75 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4814 — A failed role run names its staged drafts
 
 **Dependency:** none. **Spec slug:** mg-4814-failed-role-run-names-drafts. **Scope:** A failed role run doesn't name its staged drafts in the plain text (studio_roles.cpp ~496; sweep M7), plus the four small notes of sweep M. **Acceptance:** AC-1: a planted failed run names its staged drafts in the plain text.
+
+#### MG-4815 — The send texts say that Claude Code adds its own standard instructions
+
+**Dependency:** none. **Spec slug:** mg-4815-cli-send-text-names-own-instructions. **Scope:** The send window, the consent text and the guide say that the text shown is exactly what is sent (cli_send_preview.cpp:69; sweep P-1), but Claude Code adds its own standard instructions, which the studio can't show. They say so. **Acceptance:** AC-1: the send window, the consent text and the guide each say that Claude Code adds its own standard instructions that the studio can't show.
+
+#### MG-4816 — A Claude Code send's working folder has no user name and is private to this user
+
+**Dependency:** none. **Spec slug:** mg-4816-cli-work-folder-private. **Scope:** The temporary working folder of a Claude Code send has no user name in its path and is readable only by this user. The text sent by the studio stays byte-identical. **Acceptance:** AC-1: the folder path holds no user name | AC-2: another user can't read the folder | AC-3: the sent text is byte-identical.
+
+#### MG-4817 — Claude Code sends carry our own system prompt
+
+**Dependency:** none. **Spec slug:** mg-4817-cli-own-system-prompt. **Scope:** Claude Code sends always carry a system prompt of our own in place of the program's standard one. New text version and new factory arm label; songs before and after are never pooled. **Acceptance:** AC-1: every Claude Code send carries our system prompt in place of the standard one | AC-2: the text version and arm label are new, and songs from before and after are never pooled.
+
+#### MG-4818 — A plan never retunes locked parts
+
+**Dependency:** none. **Spec slug:** mg-4818-plan-never-retunes-locks. **Scope:** lockViolations has no tuning check (compiler.cpp ~1551; sweep Q-1). Ruling 290: with locked pitched material a tuning change is refused like any lock violation and named; a plan without TUNING keeps the song's tuning and says so. All routes: plan editor, mgl compile --base, MCP compile, merge. **Acceptance:** AC-1: a planted tuning change over locked pitched material is refused and named on each route | AC-2: a plan without TUNING keeps the song's tuning and says so.
+
+#### MG-4819 — Changes that touch locked parts are named before approval
+
+**Dependency:** none. **Spec slug:** mg-4819-locked-part-changes-named. **Scope:** Instrument, channel, tempo, metre and key changes that touch locked parts are named before approval and in the result; they stay allowed (ruling 291). With MG-3558, MG-3561 and MG-3115 (widened to tempo, metre and key). **Acceptance:** AC-1: each such change is named before approval and in the result | AC-2: the change still goes ahead.
+
+#### MG-4820 — Compile says when fitted words of a locked part are dropped
+
+**Dependency:** none. **Spec slug:** mg-4820-compile-names-dropped-words. **Scope:** mgl compile --base and MCP compile say when fitted words of a locked part are dropped, and a locked note that moved to another track is a violation (sweep Q-4, Q-5). **Acceptance:** AC-1: dropped fitted words of a locked part are named [planted] | AC-2: a locked note moved to another track is a violation [planted].
+
+#### MG-4821 — The program asks for consent when the listener on this computer changed
+
+**Dependency:** none. **Spec slug:** mg-4821-listener-change-asks-consent. **Scope:** MG-1364 AC-3 moved here: the program recognises which listener answers on this computer and asks for consent when it changed (one reader per platform, about 8 places). Until it is built, no text promises that question. **Acceptance:** AC-1: a planted change of listener asks for consent before a send, on each platform | AC-2: until then no text promises the question.
+
+#### MG-4822 — Product code calls MG-1363's verdict and hold
+
+**Dependency:** MG-1363. **Spec slug:** mg-4822-mg1363-product-caller. **Scope:** Product code calls MG-1363's verdict and hold; today only tests do. MG-1363 is not recorded before that. **Acceptance:** AC-1: a product path calls the verdict and the hold, with a gate-tier test through it.
+
+#### MG-4823 — Removing the Claude key says when a key file still allows sends
+
+**Dependency:** none. **Spec slug:** mg-4823-key-removal-names-key-file. **Scope:** Removing the Claude key: the settings page says "Claude stays off" while a chosen key file still allows sends (ai_settings_page.cpp:349; sweep R-4). It names the file and offers to stop using it too. **Acceptance:** AC-1: with a key file chosen, removing the key names the file and offers to stop using it, and never says Claude stays off.
+
+#### MG-4824 — Remove local connection says when the token could not be deleted
+
+**Dependency:** none. **Spec slug:** mg-4824-local-token-delete-checked. **Scope:** "Remove local connection" doesn't say when the token could not be deleted (ai_settings_page.cpp ~385; sweep R-3). It says so and keeps the address until the token is gone. **Acceptance:** AC-1: a planted failed delete is named and the address is kept.
+
+#### MG-4825 — Delete all records of AI exchanges names what stays
+
+**Dependency:** none. **Spec slug:** mg-4825-delete-records-names-what-stays. **Scope:** The text of "Delete all records of AI exchanges" names what stays (ruling 292; transcript_controls.cpp ~269; sweep R-2). Nothing more is deleted. **Acceptance:** AC-1: the text names what stays | AC-2: what is deleted is unchanged.
+
+#### MG-4826 — MCP candidates are stored and the chart profile functions agree
+
+**Dependency:** none. **Spec slug:** mg-4826-mcp-candidates-stored-profiles-agree. **Scope:** MCP candidate.create, list and discard keep candidates only in memory (workspace_tools.cpp:375, MG-3590 FR-007 narrowed by amendment 001), so they are lost when the server ends; the studio and MCP chart profile functions differ (chart_analysis.cpp:468-505, MG-3598 FR-010); MG-3602 hashes the system text, template and format guide; fuzzing of both: the MIDI reader (smf.cpp:171) mutation-fuzzed, project fuzz 3000 mutants, no '|| true' (MG-125). **Acceptance:** AC-1: MCP candidates are still listed after the server restarts | AC-2: one profile function gives byte-identical results on a second profile | AC-3: the fuzz runs fail on a planted fault.
+
+#### MG-4827 — The window opens any song folder, also a copied or restored one
+
+**Dependency:** none. **Spec slug:** mg-4827-open-copied-song-folder. **Scope:** The window doesn't open every song folder, such as a copied or restored one, and the start screen doesn't recognise it (MG-2446 AC-1, MG-2457 AC-2, MG-2135 AC-3; mainwindow.cpp:959). **Acceptance:** AC-1: a copied and a restored song folder open in the window | AC-2: the start screen recognises them.
+
+#### MG-4828 — Key, model and spend refusals each give their own hint
+
+**Dependency:** none. **Spec slug:** mg-4828-failure-hints-in-window. **Scope:** A rejected key, a wrong model id and a provider's spend refusal don't get their own hint in the window: adviseFailure has no product caller (MG-177 FR-002). **Acceptance:** AC-1: each of the three failures shows its own hint in the window [planted each].
+
+#### MG-4829 — Missing screens for finished core parts
+
+**Dependency:** none. **Spec slug:** mg-4829-screens-for-core-parts. **Scope:** Missing screens for finished core parts: MG-2277, MG-2413 AC-1..3, MG-1472 AC-1, 3, 4 and 5, MG-2546, MG-1535, MG-2441. **Acceptance:** AC-1: each listed part is reachable from a screen, with a test per screen.
+
+#### MG-4830 — Moved promises without an owner are built or dropped
+
+**Dependency:** none. **Spec slug:** mg-4830-moved-promises-settled. **Scope:** Moved promises without an owner: MG-3482 AC-3 and AC-4, MG-1421 AC-3, MG-2503 AC-2 and AC-3, MG-2826 AC-4, MG-1010 AC06. **Acceptance:** AC-1: each listed promise is built or dropped, and named either way.
+
+#### MG-4831 — Tests never write made-up keys into the real credential store
+
+**Dependency:** none. **Spec slug:** mg-4831-tests-use-memory-key-store. **Scope:** Ten tests write made-up keys into the real Windows credential store (keys_cli_check.cpp, test_credentials.cpp:294, test_credentials_multikey.cpp:36; from MG-4741). They use an in-memory store, and no test file calls Windows directly past the guard. **Acceptance:** AC-1: the ten tests use an in-memory store | AC-2: a check finds no test file calling the Windows store past the guard.
+
+#### MG-4832 — The person is told before the run when a brief's key is not guarded
+
+**Dependency:** none. **Spec slug:** mg-4832-unguarded-key-told. **Scope:** When a brief names a key that the starting song is not read in, the person is not told that the key is not guarded (R269: 6 of 24 songs start without a key limit). They are told before the run; for the relative major or minor the shared scale is guarded instead. The score and today's key reading stay as they are. **Acceptance:** AC-1: such a brief gives the notice before the run | AC-2: for the relative key the shared scale is guarded | AC-3: score and key reading are unchanged.

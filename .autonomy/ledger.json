@@ -117156,7 +117156,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -117164,7 +117164,8 @@
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0024 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (codex-pcps-full-review:25)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G021 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Addition 2026-12-25 (sweep R-5): erased prompt words in the write-ahead log."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234835,13 +234836,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:19:07+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), what-each-ai-route-sends.md proposal 7"
+        "research, 2026-12-23 (docs/lab/research-review-audit on research/paper), what-each-ai-route-sends.md proposal 7",
+        "Addition 2026-12-25 (sweep P): the guide says Vary, Regenerate and Revise send real track names, but the code withholds them except names of one or two letters; composer roles also send a list of the locked music, which neither the consent text nor the guide names."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -241355,13 +241357,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-24T08:51:51+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)"
+        "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
+        "Addition 2026-12-25: word it so that MG-1876 AC-1 and AC-2 are built or named as dropped."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -242633,14 +242636,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-24T15:13:57+00:00",
+      "started_utc": "2026-12-24T15:18:23+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "decision 446, dialogue B; research R155 result-c.tsv row 137 (src/qt/cli_studio_route.cpp:822); alloc-after-q.md:817; R157: the Claude Code exception is shown only on the offline privacy page (privacy_summary.cpp:46); answers are saved as unencrypted .txt files (cli_studio_route.cpp:117-135, :822); tests/gui/test_verb_reply_kept.cpp:962-976 finds the new-song file before Apply, so that test pins the fault and its expectation must flip in the fix"
+        "decision 446, dialogue B; research R155 result-c.tsv row 137 (src/qt/cli_studio_route.cpp:822); alloc-after-q.md:817; R157: the Claude Code exception is shown only on the offline privacy page (privacy_summary.cpp:46); answers are saved as unencrypted .txt files (cli_studio_route.cpp:117-135, :822); tests/gui/test_verb_reply_kept.cpp:962-976 finds the new-song file before Apply, so that test pins the fault and its expectation must flip in the fix",
+        "Addition 2026-12-25 (sweep R-1, R-6): the raw call-N.stream.jsonl goes with \"Delete the reply\", and copies saved elsewhere are named; a discarded answer's .txt is covered too."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -242687,14 +242691,15 @@
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-24T15:13:57+00:00",
+      "started_utc": "2026-12-24T15:18:39+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "decision 446, dialogue B; research R155 result-c.tsv row 342 (src/workspace/service.cpp:1633-1637); alloc-after-q.md:820"
+        "decision 446, dialogue B; research R155 result-c.tsv row 342 (src/workspace/service.cpp:1633-1637); alloc-after-q.md:820",
+        "Addition 2026-12-25 (sweep R-7, not proved): a proposal's patch in the storage clean-up."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -245267,13 +245272,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:39:51+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "second read 05 money and lost work, reserved 2026-12-24; HIGH; build right after MG-4670. An earlier line of 2026-12-24 also used this number for MCP candidates kept in memory and the chart profile functions; that text has no id"
+        "second read 05 money and lost work, reserved 2026-12-24; HIGH; build right after MG-4670. An earlier line of 2026-12-24 also used this number for MCP candidates kept in memory and the chart profile functions; that text has no id",
+        "Additions 2026-12-25 (sweep E3): the save check sits directly before every paid send: Ask for a plan, AI actions, contextual actions, plan and compose, and a session that goes on after its plan is approved; built on feat/mg-4670-4708-lostwork. The first text once reserved under this number (MCP candidates in memory, chart profile functions, fuzzing) is now MG-4826."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -245869,13 +245875,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:44:41+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, reserved 2026-12-25; lost work"
+        "research, reserved 2026-12-25; lost work",
+        "Lead ruling 2026-12-25: refuse the removal for every closed folder git tracks (safe default); only songs whose bytes equal the commit count as safe; one check-only mode in worktree_cleanup.cmake that all removal places call."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246030,13 +246037,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:44:41+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep C, reserved 2026-12-25; lost work"
+        "research sweep C, reserved 2026-12-25; lost work",
+        "Addition 2026-12-25: a route row for midigenesis_ws reimport, whose fix is MG-4772."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -246056,13 +246064,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-25T23:44:41+00:00",
+      "updated_utc": "2026-12-26T00:16:21+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research sweep C, reserved 2026-12-25"
+        "research sweep C, reserved 2026-12-25",
+        "Addition 2026-12-25 (judge): newerNotes looks at all of the at most 50 versions and takes the oldest that fits; Run controls promotes only what the question showed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -248104,9 +248113,479 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4815",
+      "name": "The send texts say that Claude Code adds its own standard instructions",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4815-cli-send-text-names-own-instructions",
+      "spec_path": "specs/4815-mg-4815-cli-send-text-names-own-instructions",
+      "scope": "The send window, the consent text and the guide say that the text shown is exactly what is sent (cli_send_preview.cpp:69; sweep P-1), but Claude Code adds its own standard instructions, which the studio can't show. They say so",
+      "acceptance": "AC-1: the send window, the consent text and the guide each say that Claude Code adds its own standard instructions that the studio can't show",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep P-1, reserved 2026-12-25; privacy; waits for the owner (wording)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4816",
+      "name": "A Claude Code send's working folder has no user name and is private to this user",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4816-cli-work-folder-private",
+      "spec_path": "specs/4816-mg-4816-cli-work-folder-private",
+      "scope": "The temporary working folder of a Claude Code send has no user name in its path and is readable only by this user. The text sent by the studio stays byte-identical",
+      "acceptance": "AC-1: the folder path holds no user name | AC-2: another user can't read the folder | AC-3: the sent text is byte-identical",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep P, reserved 2026-12-25; privacy"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4817",
+      "name": "Claude Code sends carry our own system prompt",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4817-cli-own-system-prompt",
+      "spec_path": "specs/4817-mg-4817-cli-own-system-prompt",
+      "scope": "Claude Code sends always carry a system prompt of our own in place of the program's standard one. New text version and new factory arm label; songs before and after are never pooled",
+      "acceptance": "AC-1: every Claude Code send carries our system prompt in place of the standard one | AC-2: the text version and arm label are new, and songs from before and after are never pooled",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep P, reserved 2026-12-25; waits for the owner"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4818",
+      "name": "A plan never retunes locked parts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4818-plan-never-retunes-locks",
+      "spec_path": "specs/4818-mg-4818-plan-never-retunes-locks",
+      "scope": "lockViolations has no tuning check (compiler.cpp ~1551; sweep Q-1). Ruling 290: with locked pitched material a tuning change is refused like any lock violation and named; a plan without TUNING keeps the song's tuning and says so. All routes: plan editor, mgl compile --base, MCP compile, merge",
+      "acceptance": "AC-1: a planted tuning change over locked pitched material is refused and named on each route | AC-2: a plan without TUNING keeps the song's tuning and says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep Q-1, ruling 290, reserved 2026-12-25; locks"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4819",
+      "name": "Changes that touch locked parts are named before approval",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4819-locked-part-changes-named",
+      "spec_path": "specs/4819-mg-4819-locked-part-changes-named",
+      "scope": "Instrument, channel, tempo, metre and key changes that touch locked parts are named before approval and in the result; they stay allowed (ruling 291). With MG-3558, MG-3561 and MG-3115 (widened to tempo, metre and key)",
+      "acceptance": "AC-1: each such change is named before approval and in the result | AC-2: the change still goes ahead",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 291, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4820",
+      "name": "Compile says when fitted words of a locked part are dropped",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4820-compile-names-dropped-words",
+      "spec_path": "specs/4820-mg-4820-compile-names-dropped-words",
+      "scope": "mgl compile --base and MCP compile say when fitted words of a locked part are dropped, and a locked note that moved to another track is a violation (sweep Q-4, Q-5)",
+      "acceptance": "AC-1: dropped fitted words of a locked part are named [planted] | AC-2: a locked note moved to another track is a violation [planted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep Q-4 and Q-5, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4821",
+      "name": "The program asks for consent when the listener on this computer changed",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4821-listener-change-asks-consent",
+      "spec_path": "specs/4821-mg-4821-listener-change-asks-consent",
+      "scope": "MG-1364 AC-3 moved here: the program recognises which listener answers on this computer and asks for consent when it changed (one reader per platform, about 8 places). Until it is built, no text promises that question",
+      "acceptance": "AC-1: a planted change of listener asks for consent before a send, on each platform | AC-2: until then no text promises the question",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "moved from MG-1364 AC-3, reserved 2026-12-25; privacy"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4822",
+      "name": "Product code calls MG-1363's verdict and hold",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1363"
+      ],
+      "slug": "mg-4822-mg1363-product-caller",
+      "spec_path": "specs/4822-mg-4822-mg1363-product-caller",
+      "scope": "Product code calls MG-1363's verdict and hold; today only tests do. MG-1363 is not recorded before that",
+      "acceptance": "AC-1: a product path calls the verdict and the hold, with a gate-tier test through it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "the caller for MG-1363, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4823",
+      "name": "Removing the Claude key says when a key file still allows sends",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4823-key-removal-names-key-file",
+      "spec_path": "specs/4823-mg-4823-key-removal-names-key-file",
+      "scope": "Removing the Claude key: the settings page says \"Claude stays off\" while a chosen key file still allows sends (ai_settings_page.cpp:349; sweep R-4). It names the file and offers to stop using it too",
+      "acceptance": "AC-1: with a key file chosen, removing the key names the file and offers to stop using it, and never says Claude stays off",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep R-4, reserved 2026-12-25; money"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4824",
+      "name": "Remove local connection says when the token could not be deleted",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4824-local-token-delete-checked",
+      "spec_path": "specs/4824-mg-4824-local-token-delete-checked",
+      "scope": "\"Remove local connection\" doesn't say when the token could not be deleted (ai_settings_page.cpp ~385; sweep R-3). It says so and keeps the address until the token is gone",
+      "acceptance": "AC-1: a planted failed delete is named and the address is kept",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep R-3, reserved 2026-12-25; privacy"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4825",
+      "name": "Delete all records of AI exchanges names what stays",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4825-delete-records-names-what-stays",
+      "spec_path": "specs/4825-mg-4825-delete-records-names-what-stays",
+      "scope": "The text of \"Delete all records of AI exchanges\" names what stays (ruling 292; transcript_controls.cpp ~269; sweep R-2). Nothing more is deleted",
+      "acceptance": "AC-1: the text names what stays | AC-2: what is deleted is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "sweep R-2, ruling 292, reserved 2026-12-25; wording for the owner"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4826",
+      "name": "MCP candidates are stored and the chart profile functions agree",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4826-mcp-candidates-stored-profiles-agree",
+      "spec_path": "specs/4826-mg-4826-mcp-candidates-stored-profiles-agree",
+      "scope": "MCP candidate.create, list and discard keep candidates only in memory (workspace_tools.cpp:375, MG-3590 FR-007 narrowed by amendment 001), so they are lost when the server ends; the studio and MCP chart profile functions differ (chart_analysis.cpp:468-505, MG-3598 FR-010); MG-3602 hashes the system text, template and format guide; fuzzing of both: the MIDI reader (smf.cpp:171) mutation-fuzzed, project fuzz 3000 mutants, no '|| true' (MG-125)",
+      "acceptance": "AC-1: MCP candidates are still listed after the server restarts | AC-2: one profile function gives byte-identical results on a second profile | AC-3: the fuzz runs fail on a planted fault",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "the first text of MG-4707 (d451-095 and second read 01), number reused 2026-12-25; research is told about the profile function"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4827",
+      "name": "The window opens any song folder, also a copied or restored one",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4827-open-copied-song-folder",
+      "spec_path": "specs/4827-mg-4827-open-copied-song-folder",
+      "scope": "The window doesn't open every song folder, such as a copied or restored one, and the start screen doesn't recognise it (MG-2446 AC-1, MG-2457 AC-2, MG-2135 AC-3; mainwindow.cpp:959)",
+      "acceptance": "AC-1: a copied and a restored song folder open in the window | AC-2: the start screen recognises them",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4828",
+      "name": "Key, model and spend refusals each give their own hint",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4828-failure-hints-in-window",
+      "spec_path": "specs/4828-mg-4828-failure-hints-in-window",
+      "scope": "A rejected key, a wrong model id and a provider's spend refusal don't get their own hint in the window: adviseFailure has no product caller (MG-177 FR-002)",
+      "acceptance": "AC-1: each of the three failures shows its own hint in the window [planted each]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-177, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4829",
+      "name": "Missing screens for finished core parts",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4829-screens-for-core-parts",
+      "spec_path": "specs/4829-mg-4829-screens-for-core-parts",
+      "scope": "Missing screens for finished core parts: MG-2277, MG-2413 AC-1..3, MG-1472 AC-1, 3, 4 and 5, MG-2546, MG-1535, MG-2441",
+      "acceptance": "AC-1: each listed part is reachable from a screen, with a test per screen",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25; to be split per screen before building"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4830",
+      "name": "Moved promises without an owner are built or dropped",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4830-moved-promises-settled",
+      "spec_path": "specs/4830-mg-4830-moved-promises-settled",
+      "scope": "Moved promises without an owner: MG-3482 AC-3 and AC-4, MG-1421 AC-3, MG-2503 AC-2 and AC-3, MG-2826 AC-4, MG-1010 AC06",
+      "acceptance": "AC-1: each listed promise is built or dropped, and named either way",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4831",
+      "name": "Tests never write made-up keys into the real credential store",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4831-tests-use-memory-key-store",
+      "spec_path": "specs/4831-mg-4831-tests-use-memory-key-store",
+      "scope": "Ten tests write made-up keys into the real Windows credential store (keys_cli_check.cpp, test_credentials.cpp:294, test_credentials_multikey.cpp:36; from MG-4741). They use an in-memory store, and no test file calls Windows directly past the guard",
+      "acceptance": "AC-1: the ten tests use an in-memory store | AC-2: a check finds no test file calling the Windows store past the guard",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from MG-4741, reserved 2026-12-25; test safety"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4832",
+      "name": "The person is told before the run when a brief's key is not guarded",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4832-unguarded-key-told",
+      "spec_path": "specs/4832-mg-4832-unguarded-key-told",
+      "scope": "When a brief names a key that the starting song is not read in, the person is not told that the key is not guarded (R269: 6 of 24 songs start without a key limit). They are told before the run; for the relative major or minor the shared scale is guarded instead. The score and today's key reading stay as they are",
+      "acceptance": "AC-1: such a brief gives the notice before the run | AC-2: for the relative key the shared scale is guarded | AC-3: score and key reading are unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-26T00:14:16+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research R269, reserved 2026-12-25"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-25T23:57:54+00:00",
+  "updated_utc": "2026-12-26T00:16:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -248382,7 +248861,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 3528,
+    "count": 3546,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
