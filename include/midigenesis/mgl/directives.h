@@ -130,6 +130,8 @@ extern const char* const kMarkOnlyCode;  // "mgl.compile.mark_only", defined in 
 inline constexpr const char* kMarkOnlyText =
     "a mark for the score and for instruments with key switches; it doesn't change length or velocity. For a short note write a shorter "
     "LENGTH, for an accent a higher VELOCITY.";
+// MG-4837: what compile says about a CADENCE that no track realises; the lint picks these warnings out of a compile by it.
+inline constexpr const char* kCadenceNotRealised = " is declared but not realised";
 
 // MG-1518: HARMONY VOICING is heard since this feature. The compiler says so in one note and marks the song; a song without the mark
 // whose plan has a heard voicing was made before and has other chords.

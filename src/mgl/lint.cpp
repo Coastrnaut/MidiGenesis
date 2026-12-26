@@ -42,6 +42,7 @@ const char* kStrongBeat = "lint.theme.strong_beat_chord";
 const char* kDirective = "lint.directive.no_effect";  // MG-637
 const char* kKeyMismatch = "lint.theme.key_mismatch";  // MG-3760
 const char* kEnginePrecondition = "lint.engine.precondition";  // MG-3793
+const char* kCadence = "lint.harmony.cadence_not_realised";  // MG-4837
 
 constexpr int kMaxProbeSpan = 60;
 constexpr std::uint64_t kProbeSeed = 619;
@@ -855,6 +856,12 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
                 ++reported;
             }
             if (reported) report.rulesRun.emplace_back(kEnginePrecondition);
+            // MG-4837: a CADENCE that no track of this compile realises (its warning is printed by compile, not by validate).
+            const std::size_t before = c.out.size();
+            for (const auto& d : cr.diagnostics)
+                if (d.message.rfind("CADENCE ", 0) == 0 && d.message.find(kCadenceNotRealised) != std::string::npos)
+                    c.add(kCadence, Severity::Warning, d.location, d.path, d.message + " (compiled with seed 1)", d.hint);
+            if (c.out.size() > before) report.rulesRun.emplace_back(kCadence);
         }
     }
 

@@ -65,6 +65,7 @@ struct LintOptions {
     // lint.engine.precondition. Compiles the plan once (seed 1, engine fallback on) when the generator-free stages pass
     // within the compile limits; nothing of that compile is kept. Off by default: only the CLI `mgl validate --lint` and
     // MCP `mgl.lint` ask for it. The rule is listed in rulesRun only when it reports (lintRules() is unchanged).
+    // MG-4837: the same compile also gives a warning lint.harmony.cadence_not_realised for each CADENCE no track realises.
     bool engineCells = false;
 };
 

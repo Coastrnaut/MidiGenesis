@@ -45,7 +45,8 @@ std::vector<GrammarProduction> buildProductions() {
          "The title (1..256 bytes)."});
     add({"genre", "statement", R"('GENRE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
          {"mgl.sem.unknown_genre"}, {{"GENRE", kOncePerDocument}}, kStmt, {"GENRE POP"},
-         "The stated genre, an id of `midigenesis presets`; at most once. It is recorded and changes no note."});
+         "The stated genre, an id of `midigenesis presets`; at most once. A track with no ENGINE, THEME, IN material or PATCH takes the "
+         "preset's engine for its role, and a track with no INSTRUMENT or PROGRAM its instrument (note mgl.compile.genre_default)."});
     add({"style", "statement", R"('STYLE' , word)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected", "mgl.parse.bad_enum"},
          {"mgl.sem.bad_style"}, {{"STYLE", kOncePerDocument}}, kStmt, {"STYLE LOFI"},
          "MG-1959: the stated style, a free word of 1 to 32 letters, digits or underscores; at most once. It is recorded "
@@ -120,7 +121,7 @@ std::vector<GrammarProduction> buildProductions() {
     add({"chord", "value", "Identifier | Symbol", "", {"mgl.parse.bad_chord"}, {"mgl.sem.unknown_chord"}, {}, "MGL 1\nHARMONY { %s }\n",
          {"Dm7", "Bb/D", "V7/V", "bVII", "Bm7b5"}, "A chord symbol (root A-G, accidental, quality, /bass) or a roman numeral."});
     add({"repeat_count", "value", "Identifier", "", {"mgl.parse.bad_repeat"}, {}, {}, "MGL 1\nHARMONY { [ C | G ] %s }\n", {"x2", "x4"},
-         "x1..x999999 after a repeat group (default x1)."});
+         "x1..x64 after a repeat group (default x1)."});
     add({"harmony_item", "item",
          R"("VOICING" , voicing | "CADENCE" , cadence , [ "AT" , "BAR" , Integer ] | "MODULATE" , tonic_mode , "AT" , "BAR" , Integer | "LOCK" , bar_range)",
          "HarmonyStmt", {"mgl.parse.duplicate_item", "mgl.parse.bad_enum", "mgl.parse.bad_key", "mgl.parse.expected"},

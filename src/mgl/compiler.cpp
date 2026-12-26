@@ -330,7 +330,7 @@ std::string cadenceFault(const CadenceChecks& checks) {
 std::string cadenceAbout(const CadencePoint& cp, const Composition& c) {
     std::string type = cp.type;
     for (auto& ch : type) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-    return "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + " is declared but not realised";
+    return "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + kCadenceNotRealised;
 }
 std::string voicingText(const HarmonyStmt& h) { return "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)"; }
 
