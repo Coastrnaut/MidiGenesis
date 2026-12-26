@@ -202,7 +202,8 @@ void KeysPanel::removeSelected() {
     const auto agreed = [&](const std::string& why) {
         QString text = QString::fromStdString(why);
         if (!text.isEmpty()) text = text.left(1).toUpper() + text.mid(1) + QStringLiteral(".\n\n");
-        const QString ask = why.empty() ? tr("Remove the key \"%1\"? If this ring added the stored key, it is deleted on this computer for every ring and can't be brought back.") : tr("Remove %1?");
+        const QString ask = why.empty() ? tr("Remove the key \"%1\"? The stored key is deleted on this computer for every ring and "
+                                               "can't be brought back, unless this ring didn't add it or another entry uses it.") : tr("Remove %1?");
         if (confirm_(text + ask.arg(label))) return true;
         refresh();
         setStatus(tr("Nothing was removed."));

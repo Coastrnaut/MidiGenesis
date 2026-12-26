@@ -16,7 +16,7 @@ with the one it stored before it deletes. The order of the steps, the way back a
 
 **Primary Dependencies**: `ai::updateKeyRingLedger` and `platform::NamedProcessLock` (MG-4756), Win32 credentials, Keychain, Secret Service
 
-**Storage**: the person's key store; the key-ring record `mg.keyring_ledger/1` (format unchanged)
+**Storage**: the person's key store; the key-ring record `mg.keyring_ledger/1` (one new optional field per entry, `key_mark`; older programs refuse a record that has it)
 
 **Testing**: CTest programs with a key store in memory; records in the test's folder
 
@@ -35,7 +35,7 @@ with the one it stored before it deletes. The order of the steps, the way back a
 | Principle | Result |
 |---|---|
 | I Native toolchains | Pass: each platform's store answers the new question with its own "not found" |
-| II Local-first, deterministic core | Pass: no network; record bytes unchanged |
+| II Local-first, deterministic core | Pass: no network; a record without `key_mark` still loads |
 | III Modular engines | Pass: the rule is in the Qt-free `ai` module, behind the `KeyVault` port |
 | IV Verified MIDI | Not touched |
 | V Proportionate, honest verification | Pass: a test and a plant per fault |
@@ -83,7 +83,8 @@ nor in the store. All of it runs inside `apply`, on the fresh record. A store th
 ### Removal and leftovers
 
 MG-4756 deletes after the save and puts the record back on a fault. Here `removeKey` asks `stored` after a reported fault: "nothing is
-stored" makes the removal complete. `leftoverKeyNotices` and the panel ask `stored` instead of `has`, so that a damaged value shows too.
+stored" makes the removal complete. The panel asks before every removal, with Cancel as the default. `removeKey` compares the stored key with
+`key_mark` before it deletes, and refuses with `keyring.confirm_delete` when the record under the lock says that the person must be asked. `leftoverKeyNotices` and the panel ask `stored` instead of `has`, so that a damaged value shows too.
 
 ## Complexity Tracking
 
