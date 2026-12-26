@@ -277,6 +277,11 @@ bool ComposerSessionService::awayFromItsSong() const {
     return doc_->activeBranchId() != docBranch_ || (doc_->shownSong() != runSong_ && songChangedSinceStart());
 }
 
+// After a restart Undo or Restore can show a version that nobody has named: an older one of this song, or another song.
+bool ComposerSessionService::mayBeItsSong() const {
+    return awayFromItsSong() && doc_->activeBranchId() == docBranch_ && !(doc_->sureOfSong(doc_->shownSong()) && doc_->sureOfSong(runSong_));
+}
+
 // The changes of a run could not be applied to another song, so the run is stopped. The same music (the song loaded again)
 // leaves it going, and a paused run waits while the person looks at another branch: it sends nothing, and Resume compares.
 void ComposerSessionService::followShownSong() {
@@ -290,6 +295,10 @@ void ComposerSessionService::followShownSong() {
     } else {
         const bool waits = isPaused() && !docBranch_.isEmpty() && doc_->activeBranchId() != docBranch_;
         if (!isRunning() || leftSong_ || waits) return;
+        if (mayBeItsSong()) {  // the person decides: go back and resume, or cancel
+            if (provider_) (void)pause();
+            return;
+        }
         leftSong_ = true;
         cancel();
         setStatus(tr("Another song or branch is open now, so the run was stopped. ") + status_);
@@ -883,7 +892,11 @@ void ComposerSessionService::openSendGate() {
         if (stored)
             if (Status st = stored(); !st.ok()) return st;
         if (!provider_) return okStatus();
-        return inWindowThread<Status>(closing_, [this] { return awayFromItsSong() ? Status::fail(kLeftSongCode, "another song or branch is open") : okStatus(); },
+        return inWindowThread<Status>(closing_, [this] {
+            return !awayFromItsSong() ? okStatus()
+                   : mayBeItsSong()   ? Status::fail("orch.pause.paused", "the version shown may be of another song")
+                                      : Status::fail(kLeftSongCode, "another song or branch is open");
+        },
                                       Status::fail(orch::kRunStoppedCode, "the session closed"));
     };
     sendGate_ = std::make_shared<orch::RunSendGate>(
@@ -922,6 +935,9 @@ void ComposerSessionService::showPause() {
     showsPause_ = true;
     setStatus(requestInFlight() ? tr("Pausing: the request already sent finishes and its answer is kept; no new request starts.")
                                 : tr("Paused: nothing more is sent until you choose Resume in Run controls. The run then goes on with %1.").arg(providerModeText()));
+    if (mayBeItsSong())
+        setStatus(status_ + tr(" The version shown now may be of another song. To go on, go back to the version that the run was started from "
+                               "and choose Resume, or cancel the run."));
 }
 
 bool ComposerSessionService::pause() {

@@ -315,6 +315,8 @@ private slots:
     void noPlaceNoPaidRequest();
     void lockAfterTheRunStarted();
     void lastCheckAfterTheTurn();
+    void versionFromBeforeTheRestart_data();
+    void versionFromBeforeTheRestart();
 };
 
 void TestRunControlsStopSends::cancelInTheFirstRequest_data() {
@@ -1160,6 +1162,45 @@ void TestRunControlsStopSends::lastCheckAfterTheTurn() {
     QCOMPARE(chain->requests.load(), 1);
     QVERIFY(send({}).get().ok);  // the turn is free again
     QCOMPARE(chain->requests.load(), 2);
+}
+
+void TestRunControlsStopSends::versionFromBeforeTheRestart_data() {
+    QTest::addColumn<bool>("restore");
+    QTest::newRow("Undo") << false;
+    QTest::newRow("Restore version") << true;
+}
+
+// Two songs in one folder. After a restart the studio can't tell whether the older version is another song, so the run waits.
+void TestRunControlsStopSends::versionFromBeforeTheRestart() {
+    QFETCH(bool, restore);
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY(s.newSession());
+    const Composition first = s.w->document()->comp();
+    Composition second = first;
+    second.title = "Another song";
+    second.tracks[0].notes[0].pitch += 2;
+    QVERIFY(s.w->document()->loadSong(second, "Open project").ok());
+    s.close();
+    s.open();
+    auto* doc = s.w->document();
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
+    if (restore) QVERIFY(doc->restoreVersion(doc->historyEntries(0).at(1).revision));
+    else doc->undo();
+    QCOMPARE(QString::fromStdString(doc->comp().title), QString::fromStdString(first.title));
+    s.mock->released = true;
+    QTRY_VERIFY_WITH_TIMEOUT(!s.run()->requestInFlight(), 30000);
+    QTest::qWait(1500);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QVERIFY(s.run()->isPaused());
+    QVERIFY2(s.run()->statusText().contains(QStringLiteral("The version shown now may be of another song.")), qPrintable(s.run()->statusText()));
+    QVERIFY(!s.run()->resumePaused());
+    if (restore) doc->undo();
+    else doc->redo();
+    QVERIFY2(s.run()->resumePaused(), qPrintable(s.run()->statusText()));
+    ENDS(s);
+    QVERIFY(s.mock->requests.load() > 1);
 }
 
 // The Resume button names the lock and the way out. The answers stay, and with the locks as before the run goes on.

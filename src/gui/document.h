@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/private_marks.h"
@@ -245,7 +246,10 @@ public:
     QString activeBranch() const;    // name ("" in legacy mode)
     // MG-4044: true while changed() tells of another song and songLoaded() or projectOpened() has not said so yet.
     bool otherSongComing() const;
-    int shownSong() const;  // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number
+    // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
+    // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
+    int shownSong() const;
+    bool sureOfSong(int number) const;  // false: a number of that kind
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
     QStringList branchNames() const; // non-archived branches in creation order ("" list in legacy mode)
     const mg::tl::CarriedSelection* lastCarry() const { return lastCarry_.get(); }
@@ -524,6 +528,7 @@ private:
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
     void onCheckpointTimer();  // MG-343
     void startSong();          // MG-1562: what is shown now is a song of its own
+    void tellStored();         // the same for edits made here that are stored now
     void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
     void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
@@ -555,6 +560,10 @@ private:
     QString lastErrorCode_;
     // MG-1562: which song each version seen in this session belongs to, by a number made from its tracks and notes.
     std::map<std::uint64_t, int> songOf_;
+    std::map<std::uint64_t, int> numberOf_;  // MG-4749: see shownSong()
+    std::set<int> unsure_;
+    int number_ = 0;
+    bool readAgain_ = false;  // the version shown now was read from the history, not made here
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number

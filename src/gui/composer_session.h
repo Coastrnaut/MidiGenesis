@@ -293,6 +293,7 @@ private:
     bool awayFromItsSong() const;
     void followShownSong();
     void followRecord();
+    bool mayBeItsSong() const;  // away, but nobody can tell whether it is another song
     int runSong_ = 0;       // StudioDocument::shownSong() of the run
     QString recordBranch_;  // the branch of resume_
     void tellLeftSong();
