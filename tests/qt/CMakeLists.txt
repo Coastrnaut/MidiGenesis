@@ -2282,7 +2282,9 @@ if(MIDIGENESIS_BUILD_QT)
                   "ac05_song_changed_since;songChangedSince" "ac06_started_from_a_brief;startedFromABrief"
                   "ac07_records_unreadable;recordsUnreadable" "ac08_earlier_version;earlierVersion"
                   "ac09_saved_session_unreadable;savedSessionUnreadable"
-                  "ac10_older_program_reads_the_record;olderProgramReadsTheRecord")
+                  "ac10_older_program_reads_the_record;olderProgramReadsTheRecord"
+                  "ac11_after_the_plan_decision;afterThePlanDecision" "ac12_another_kind_of_model;anotherKindOfModel"
+                  "ac13_start_not_stored;startNotStored" "ac14_going_on_not_stored;goingOnNotStored")
         list(GET _said 0 _said_name)
         list(GET _said 1 _said_slot)
         add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})
@@ -2290,7 +2292,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     if(TEST test_mg4783_crash_says_sent)
-        set_tests_properties(test_mg4783_crash_says_sent PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+        set_tests_properties(test_mg4783_crash_says_sent PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1500)
     endif()
     if(TEST test_finding_audition)  # the glob's whole-program test drives the same transport
         set_tests_properties(test_finding_audition PROPERTIES RESOURCE_LOCK qt-offscreen)
