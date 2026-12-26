@@ -100,7 +100,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **FR-004**: No MUST be the default answer and the answer of Enter, Escape and closing. After No nothing is sent, the record and the
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
 - **FR-005**: After Yes the run MUST go on with the model that was named. Requests that were answered before MUST NOT be sent again.
-- **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in order, each once in a row.
+- **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
 - **FR-007**: When no AI can be used at Resume, a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
   run's model and the reason. The run stays resumable.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, with "not recorded" in the place of the first name.
