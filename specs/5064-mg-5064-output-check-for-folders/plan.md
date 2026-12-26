@@ -74,6 +74,10 @@ tests/theory/fixtures/theory_fixtures_check_cli.cmake
 | `manifest-unnamed`: the manifest is not named as read | `cli.r7_theory_fixtures` |
 | `project-not-asked`: the table is only checked against the inputs | `backlog.cap_0563.ac01_album_cue_sheet_and_transition_preview` (it has a project) |
 
+Without a plant: an interrupted replacement (FR-005). It goes through the shared atomic writer, whose own tests stop it at each step; a stop at
+the right moment can't be planted from the command line. Links and other spellings (edge case) are tested for the shared check in
+`cli.output_never_input`.
+
 ## Golden files
 
 None. No pinned hash, song or state changes.
