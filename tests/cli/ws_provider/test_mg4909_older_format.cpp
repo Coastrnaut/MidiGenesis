@@ -1,9 +1,10 @@
 // MG-4909: `midigenesis_ws health` and `validate` do not call a healthy song of an older format damaged. For every older
 // schema a song with several versions is built from the embedded migrations and the rows of a song of this build: both
-// commands exit 0, say that it is older, not damaged and when it is upgraded, and leave the folder byte for byte as it
-// was. A damaged song, of this format and of an older one, still exits 5; a newer one is refused (exit 7).
+// commands exit 0, say that it is older, what was not checked and when it is upgraded, and leave the folder byte for byte
+// as it was. The same in a protected folder and while another window upgrades the song. A damaged song, of this format and of an older one, still exits 5; a newer one is refused (exit 7).
 // In process through the command line's entry. Planted: the older format counted as damage again; its check left out.
 #include "mg_test_main.h"
+#include "protected_folder.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
@@ -14,6 +15,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <functional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -160,6 +162,14 @@ QStringList folderState(const QString& dir) {
 }
 
 bool has(const std::string& text, const char* part) { return text.find(part) != std::string::npos; }
+constexpr const char* kNotChecked = "No damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade.";
+
+// Sets the command line's test hook for one part of a test.
+struct OpenHook {
+    explicit OpenHook(std::function<void(ws::SqliteOptions&)> h) { wscli::readOnlyOpenHookForTest() = std::move(h); }
+    ~OpenHook() { wscli::readOnlyOpenHookForTest() = nullptr; }
+};
+bool upgrade(const QString& dir) { return ws::SqliteWorkspaceStore::open(u8(songFile(dir))).ok(); }
 
 }  // namespace
 
@@ -206,13 +216,13 @@ private slots:
             std::string said;
             QVERIFY2(allExit(dir, wscli::kExitOk, &said), qPrintable(dir));
             QVERIFY(has(said, "older format ("));
-            QVERIFY(has(said, "the history is checked after the upgrade"));  // the limit of this check, where the person reads it
-            QVERIFY(has(said, "not damaged; it is upgraded when you next open it, and a safety copy is made first"));
-            for (const char* never : {"integrity check (", "restore", "recover", "do not keep editing", "problem:"}) QVERIFY2(!has(said, never), never);
+            QVERIFY(has(said, kNotChecked));  // the limit of this check, where the person reads it
+            QVERIFY(has(said, "it is upgraded when you open it in the studio or change it, and a safety copy is made first"));
+            for (const char* never : {"not damaged", "integrity check (", "restore", "recover", "do not keep editing", "problem:"}) QVERIFY2(!has(said, never), never);
             for (const char* verb : {"health", "validate"}) {
                 const Json j = runWs({verb, u8(dir), "--json"}).json();
                 QVERIFY(j["ok"].asBool());
-                QVERIFY(has(j["olderFormat"]["message"].asString(), "the history is checked after the upgrade"));
+                QVERIFY(has(j["olderFormat"]["message"].asString(), kNotChecked));
                 QCOMPARE(j["problems"].size(), std::size_t{0});
                 QCOMPARE(static_cast<int>(j["olderFormat"]["schema"].asInt()), version);
                 QCOMPARE(static_cast<int>(j["olderFormat"]["current"].asInt()), ws::kSchemaVersion);
@@ -232,6 +242,115 @@ private slots:
             QVERIFY(has(r.out, "no problems found"));
             const Json j = runWs({"health", u8(dir), "--json"}).json();
             QVERIFY(j["ok"].asBool() && !j.contains("olderFormat"));
+        }
+    }
+
+    // A song in a folder without write rights and without journal files: the first read-only open fails there, and the
+    // answer is still the format. Once with that fault given by the test, once in a real protected folder.
+    void protectedFolder() {
+        const QString dir = tmp_.filePath(QStringLiteral("protected"));
+        QVERIFY(makeOlder(dir, source_, 3));
+        const QString newer = tmp_.filePath(QStringLiteral("protected-newer"));
+        QVERIFY(makeSong(newer));
+        { RawDb raw(songFile(newer)); QVERIFY(raw.exec(QStringLiteral("PRAGMA user_version = %1").arg(ws::kSchemaVersion + 1))); }
+        for (const QString& d : {dir, newer})
+            for (const char* helper : {"-wal", "-shm"}) QVERIFY(!QFile::exists(songFile(d) + QString::fromLatin1(helper)));
+        const auto answers = [&] {
+            std::string said;
+            QVERIFY(allExit(dir, wscli::kExitOk, &said));
+            QVERIFY(has(said, "older format (3") && has(said, kNotChecked));
+            const Out info = runWs({"info", u8(dir)});
+            QCOMPARE(info.code, wscli::kExitRefused);
+            QVERIFY2(has(info.err, "older format (3"), info.err.c_str());
+            said.clear();
+            QVERIFY(allExit(newer, wscli::kExitRefused, &said));
+            QVERIFY(has(said, "ws.schema.newer"));
+        };
+        {
+            const OpenHook fault([](ws::SqliteOptions& o) { o.simulatedReadOnlyOpenFailureForTest = "ws.store.permission"; });
+            answers();
+            if (QTest::currentTestFailed()) return;
+        }
+        const mg_test::ProtectedFolder a(dir), b(newer);
+        if (!a.applied() || !b.applied()) QSKIP("this user may write into every folder: the real protected folder was not tested");
+        answers();
+    }
+
+    // Another window upgrades the song between the two opens, or while it is checked.
+    void upgradedMeanwhile() {
+        for (const char* verb : {"validate", "health"}) {
+            const QString dir = tmp_.filePath(QStringLiteral("between-") + QString::fromLatin1(verb));
+            QVERIFY(makeOlder(dir, source_, 3));
+            int opens = 0;
+            const OpenHook hook([&](ws::SqliteOptions&) { if (++opens == 2) QVERIFY(upgrade(dir)); });
+            const Out r = runWs({verb, u8(dir)});
+            QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
+            QVERIFY2(!has(r.out, "problem:") && !has(r.out, "older format"), r.out.c_str());
+            QCOMPARE(opens, 3);
+        }
+        const QString during = tmp_.filePath(QStringLiteral("during"));
+        QVERIFY(makeOlder(during, source_, 3));
+        bool upgraded = false;
+        const OpenHook hook([&](ws::SqliteOptions& o) { o.duringOlderCheckForTest = [&] { upgraded = upgrade(during); }; });
+        const Out r = runWs({"validate", u8(during)});
+        QVERIFY2(r.code == wscli::kExitOk, (r.out + r.err).c_str());
+        QVERIFY(upgraded);
+        QVERIFY2(!has(r.out, "problem:") && has(r.out, "older format (3"), r.out.c_str());  // the state it began with
+        QVERIFY(has(runWs({"validate", u8(during)}).out, "no problems found"));
+    }
+
+    // A file that is busy or cannot be read may be healthy: "could not be checked", never "damaged".
+    void couldNotBeChecked() {
+        const QString dir = tmp_.filePath(QStringLiteral("busy"));
+        QVERIFY(makeOlder(dir, source_, 3));
+        for (const char* fault : {"ws.store.busy", "ws.store.io"}) {
+            const OpenHook hook([fault](ws::SqliteOptions& o) {
+                if (o.integrityCheckOnly) o.simulatedReadOnlyOpenFailureForTest = fault;
+            });
+            // The second open fails with the fault; an I/O fault without journal files is read as unchangeable instead.
+            const bool answered = std::string(fault) == "ws.store.io";
+            const Out v = runWs({"validate", u8(dir)});
+            const Json h = runWs({"health", u8(dir), "--json"}).json();
+            QCOMPARE(v.code, answered ? wscli::kExitOk : wscli::kExitValidation);
+            QVERIFY2(has(v.out, "could not be checked") != answered, v.out.c_str());
+            for (const char* never : {"restore", "recover", "damaged"}) QVERIFY2(!has(v.out, never), v.out.c_str());
+            QCOMPARE(QString::fromStdString(h["integrity"].asString()), answered ? QStringLiteral("ok") : QStringLiteral("unknown"));
+        }
+    }
+
+    // The song is open elsewhere: it is older, and saving is refused for that reason only.
+    void openElsewhere() {
+        const QString dir = tmp_.filePath(QStringLiteral("elsewhere"));
+        QVERIFY(makeOlder(dir, source_, 3));
+        auto lock = ws::ProjectLock::tryAcquire(u8(dir), "test");
+        QVERIFY(lock.ok() && lock.value().lock);
+        const Out r = runWs({"health", u8(dir), "--json"});
+        QCOMPARE(r.code, wscli::kExitRefused);
+        QCOMPARE(static_cast<int>(r.json()["olderFormat"]["schema"].asInt()), 3);
+        QCOMPARE(QString::fromStdString(r.json()["readOnly"].asString()), QStringLiteral("held_by_other_session"));
+    }
+
+    // What an older file can show is checked, and what is left out is said and found after the upgrade.
+    void recordsAreChecked() {
+        for (const int version : {1, ws::kSchemaVersion - 1}) {
+            const QString date = tmp_.filePath(QStringLiteral("date-%1").arg(version));
+            QVERIFY(makeOlder(date, source_, version));
+            { RawDb raw(songFile(date)); QVERIFY(raw.exec(QStringLiteral("UPDATE branches SET created_at = '2026-01-0x'"))); }
+            std::string said;
+            QVERIFY(allExit(date, wscli::kExitValidation, &said));
+            QVERIFY2(has(said, "branches.created_at"), said.c_str());
+            // A damaged older song: no advice that would upgrade it.
+            QVERIFY(has(said, "the song file is damaged") && has(said, "restore"));
+            for (const char* never : {"No damage found", "export an intact", "could not be opened", "midigenesis_ws backup"})
+                QVERIFY2(!has(said, never), never);
+            const QString record = tmp_.filePath(QStringLiteral("record-%1").arg(version));
+            QVERIFY(makeOlder(record, source_, version));
+            { RawDb raw(songFile(record)); QVERIFY(raw.exec(QStringLiteral("DELETE FROM events WHERE kind = 'revision.committed'"))); }
+            said.clear();
+            QVERIFY(allExit(record, wscli::kExitOk, &said));
+            QVERIFY(has(said, kNotChecked) && !has(said, "not damaged"));
+            QVERIFY(upgrade(record));
+            QCOMPARE(runWs({"validate", u8(record)}).code, wscli::kExitValidation);
         }
     }
 
@@ -292,7 +411,10 @@ private slots:
         QVERIFY(makeOlder(cut, source_, 3));
         QFile f(songFile(cut));
         QVERIFY(f.resize(f.size() / 2 / 4096 * 4096));
-        QVERIFY(allExit(cut, wscli::kExitValidation));
+        for (const char* helper : {"-wal", "-shm"}) QFile::remove(songFile(cut) + QString::fromLatin1(helper));
+        std::string said;
+        QVERIFY(allExit(cut, wscli::kExitValidation, &said));
+        QVERIFY(!has(said, "No damage found") && has(said, "restore"));
     }
 
     void newerFormatIsRefused() {

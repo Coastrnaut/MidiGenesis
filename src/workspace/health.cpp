@@ -14,7 +14,13 @@ namespace {
 
 std::string mib(std::uint64_t bytes) { return std::to_string(bytes / (1024ull * 1024ull)) + " MiB"; }
 
-HealthIssue corruptIssue(const std::vector<std::string>& problems) {
+HealthIssue corruptIssue(const std::vector<std::string>& problems, int olderSchema = 0) {
+    if (olderSchema > 0)  // MG-4909: exporting needs the upgrade, which would change the damaged song
+        return {"ws.health.corrupt",
+                "the stored data failed its integrity check (" + std::to_string(problems.size()) + " problem(s)); the song has an older format (" +
+                    std::to_string(olderSchema) + ")",
+                "nothing was changed; do not open or change this copy, because that would upgrade it - restore a backup into a new "
+                "workspace with midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio with File > Restore Backup as New Workspace"};
     return {"ws.health.corrupt",
             "the stored data failed its integrity check (" + std::to_string(problems.size()) + " problem(s)); saving is stopped",
             "the versions already saved are left exactly as they are; do not keep editing this copy - export an intact version "
@@ -84,7 +90,7 @@ HealthReport assessHealth(WorkspaceService* svc, const HealthFacts& f) {
     }
     if (f.olderSchema > 0 && f.integrity == IntegrityState::Ok)
         r.issues.push_back({"ws.health.older_format", olderFormatText(f.olderSchema), olderFormatChecked()});
-    if (f.integrity == IntegrityState::Problems) r.issues.push_back(corruptIssue(f.problems));
+    if (f.integrity == IntegrityState::Problems) r.issues.push_back(corruptIssue(f.problems, f.olderSchema));
     if (f.integrity == IntegrityState::Unknown) r.issues.push_back(unknownIssue());
     if (f.freeBytes && *f.freeBytes < f.minFreeBytes) r.issues.push_back(lowSpaceIssue(*f.freeBytes, f.minFreeBytes));
     if (f.lastSaveFailure) r.issues.push_back(saveFailedIssue(*f.lastSaveFailure));

@@ -73,6 +73,11 @@ int checkReport() {
     r = assessHealth(nullptr, older);
     CHECK(r.writesAllowed && r.issues.size() == 1 && hasIssue(r, "ws.health.older_format"));
     CHECK(healthToJson(r)["olderFormat"]["schema"].asInt() == 1);
+    older.integrity = IntegrityState::Problems;  // damaged: only a restore; an export would need the upgrade first
+    older.problems = {"record_check: malformed branches.created_at in 1 row(s)"};
+    r = assessHealth(nullptr, older);
+    CHECK(!r.writesAllowed && hasIssue(r, "ws.health.corrupt") && !healthToJson(r).contains("olderFormat"));
+    CHECK(r.issues.front().action.find("restore") != std::string::npos && r.issues.front().action.find("export") == std::string::npos);
 
     HealthFacts bad = ok;
     bad.integrity = IntegrityState::Problems;

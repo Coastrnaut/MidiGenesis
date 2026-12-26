@@ -4991,10 +4991,14 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
   changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
   the project lock.
-- A song of an older format is not damaged (MG-4909): `health` and `validate` check the file as it is, say `older format
-  (3; this program uses 12), not damaged; it is upgraded when you next open it, and a safety copy is made first`, exit 0
-  and upgrade nothing. `--json` adds `olderFormat` with `schema`, `current` and `message`. Damage in such a file is named and
-  exits 5. A song of a newer format is refused with `ws.schema.newer` (exit 7).
+- An older format alone is not damage (MG-4909): `health` and `validate` check the file as it is, say `older format (3; this
+  program uses 12); it is upgraded when you open it in the studio or change it, and a safety copy is made first` and `No
+  damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade.`, exit 0 and upgrade
+  nothing. `--json` adds `olderFormat` with `schema`, `current` and `message`; `health` then has no `lastCommit` and one
+  entry in `issues`, and `validate` has `auditChain.status` `not_checked`. Damage in such a file is named and exits 5. A song of
+  a newer format is refused with `ws.schema.newer` (exit 7); with `--json` the answer is then `{"ok": false, "error": ...}`.
+- A song that is busy or cannot be read is not called damaged: `health` gives `integrity` `unknown`, `validate` says that it
+  could not be checked (`couldNotCheck` with `--json`). Exit 5.
 - Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
   space or read-only reasons.
 - Every write of `midigenesis_ws` into an existing song (`command` write requests, `reimport`, `reference --add`, `compose`,

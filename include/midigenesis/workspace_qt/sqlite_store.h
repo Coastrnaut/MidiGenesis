@@ -60,6 +60,8 @@ struct SqliteOptions {
     // schema upgrade, or holds no tables yet, is opened without the schema gate (schemaPending() is then true) and is
     // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
     bool integrityCheckOnly = false;
+    // MG-4909 test only: called by olderFormat() after its first read (a test upgrades the song here).
+    std::function<void()> duringOlderCheckForTest;
 };
 
 // MG-4167: true while a connection of this process (any SqliteWorkspaceStore that is not closed, except an
@@ -149,12 +151,14 @@ public:
     // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean.
     Result<std::vector<std::string>> fileProblems();
     // MG-4909: for an integrity-check-only open that found an older format (schemaPending() is true): the format, and
-    // what is damaged. Checks what needs no upgrade: fileProblems(), the one song record and the recorded upgrade steps
-    // (the upgrade would refuse altered ones). The history is checked after the upgrade. Writes nothing.
-    // Errors: ws.store.invalid when the file is not an older format; mapped engine errors.
+    // what is damaged. Checks what needs no upgrade, in one read transaction: fileProblems(), the record checks whose
+    // columns the file has, the one song record and the recorded upgrade steps. The history and the log of AI exchanges
+    // are not checked. Changes nothing.
+    // Errors: ws.store.invalid when the file is not (or no longer) of an older format; ws.store.busy, ws.store.io,
+    // ws.store.permission when it could not be read: that says nothing about damage.
     struct OlderFormat {
         int schema = 0;
-        std::vector<std::string> problems;  // empty: older, not damaged
+        std::vector<std::string> problems;  // empty: no damage found
     };
     Result<OlderFormat> olderFormat();
     // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
@@ -180,6 +184,7 @@ private:
     explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
     static Result<std::unique_ptr<SqliteWorkspaceStore>> openImpl(const std::string& path, SqliteOptions options,
                                                                   bool immutable, bool simulateFailure);
+    Result<OlderFormat> olderFormatInTransaction();  // the check itself; olderFormat() opens and ends the transaction
     std::unique_ptr<Impl> impl_;
 };
 

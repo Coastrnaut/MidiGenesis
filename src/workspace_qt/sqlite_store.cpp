@@ -55,6 +55,7 @@ struct SqliteWorkspaceStore::Impl {
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
     QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
     std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
+    std::function<void()> duringOlderCheckForTest;  // MG-4909, see SqliteOptions
     bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
@@ -2053,7 +2054,8 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (!stamp.ok) return first;
     if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
     auto fallback = openImpl(path, options, true, false);
-    if (!fallback.ok()) return first;
+    // MG-4909: the retry read the file, so "older format" and "newer format" are the answer, not the first fault.
+    if (!fallback.ok() && fallback.error().code != "ws.store.read_only" && fallback.error().code != "ws.schema.newer") return first;
     if (options.readOnlyFallbackReadDoneForTest) options.readOnlyFallbackReadDoneForTest();
     if (!walWithoutSidecars(path) || !(fileStamp(path) == stamp)) return first;
     return fallback;
@@ -2075,6 +2077,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
     impl->readOnlyFallback = immutable;
+    impl->duringOlderCheckForTest = options.duringOlderCheckForTest;
     impl->path = qpath;
     // Chore F6-3: -wal/-shm left read-only by a read-only period (POSIX SQLite copies the database's mode bits to the
     // sidecars it creates) get the database's bits back before a writable open; Windows: nothing to do (the seam).
@@ -2424,6 +2427,33 @@ constexpr RecordCheck kRecordChecks[] = {
 };
 #undef MG_UTC_GLOB
 
+// Adds what the record checks find. `existingOnly` (MG-4909, a file of an older format): a check whose column the file
+// does not have yet is left out.
+static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly) {
+    for (const auto& c : kRecordChecks) {
+        if (existingOnly) {
+            const std::string what = c.what;  // "table.column"
+            const auto dot = what.find('.');
+            auto col = runSql(impl, "SELECT count(*) FROM pragma_table_info(?) WHERE name = ?", {text(what.substr(0, dot)), text(what.substr(dot + 1))});
+            if (!col.ok()) return col.error();
+            if (!col.value().next() || col.value().value(0).toLongLong() == 0) continue;
+        }
+        auto q = runSql(impl, c.sql);
+        if (!q.ok()) {
+            // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
+            // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors.
+            if (q.error().code == "ws.store.corrupt" || !out.empty()) {
+                out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
+                continue;
+            }
+            return q.error();
+        }
+        if (q.value().next() && q.value().value(0).toLongLong() > 0)
+            out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
+    }
+    return okStatus();
+}
+
 Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     std::vector<std::string> out;
     auto ic = runSql(*impl_, "PRAGMA integrity_check");
@@ -2439,20 +2469,7 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
                       str(fk.value().value(2)));
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
-    for (const auto& c : kRecordChecks) {
-        auto q = runSql(*impl_, c.sql);
-        if (!q.ok()) {
-            // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
-            // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors.
-            if (q.error().code == "ws.store.corrupt" || !out.empty()) {
-                out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
-                continue;
-            }
-            return q.error();
-        }
-        if (q.value().next() && q.value().value(0).toLongLong() > 0)
-            out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
-    }
+    if (auto s = addRecordProblems(*impl_, out, false); !s.ok()) return s.error();
     return out;
 }
 
@@ -2476,15 +2493,33 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::fileProblems() {
     if (!cols.ok()) return cols.error();
     if (cols.value().next() && cols.value().value(0).toLongLong() == 3) {
         SqlBlobStore blobs(*impl_, false);
-        for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
+        for (const auto& p : blobs.verifyAll()) {
+            // MG-4909: without a hash the objects could not be read; only a corrupt file makes that damage.
+            if (p.hash.empty() && p.code != "ws.store.corrupt") return Error{p.code, "the stored objects could not be read"};
+            out.push_back(p.code + " " + p.hash);
+        }
     }
     return out;
 }
 
 Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormat() {
     using R = Result<OlderFormat>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
+    // One read transaction: another window may upgrade the song meanwhile, and the check must see one state of it.
+    if (auto s = runPlain(*impl_, QStringLiteral("BEGIN")); !s.ok()) return s.error();
+    auto out = olderFormatInTransaction();
+    (void)runPlain(*impl_, QStringLiteral("ROLLBACK"));
+    return out;
+}
+
+Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTransaction() {
+    using R = Result<OlderFormat>;
+    // A file that another program holds, or that cannot be read, is not a damaged one: such a fault ends the check.
+    const auto unreadable = [](const Error& e) { return e.code != "ws.store.corrupt" && e.code != "ws.store.sql"; };
     auto version = pragmaInt(*impl_, "PRAGMA user_version");
     if (!version.ok()) return version.error();
+    if (impl_->duringOlderCheckForTest) impl_->duringOlderCheckForTest();
     if (!impl_->schemaPending || version.value() < 1 || version.value() >= kSchemaVersion)
         return R::fail("ws.store.invalid", "the song file does not have an older format");
     OlderFormat out;
@@ -2492,11 +2527,14 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormat() {
     auto file = fileProblems();
     if (!file.ok()) return file.error();
     out.problems = std::move(file).take();
+    if (auto s = addRecordProblems(*impl_, out.problems, true); !s.ok()) return s.error();
     auto song = pragmaInt(*impl_, "SELECT count(*) FROM workspace");
+    if (!song.ok() && unreadable(song.error())) return song.error();
     if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);
     else if (song.value() != 1) out.problems.push_back("song record: the file holds " + std::to_string(song.value()) + " song records instead of one");
     auto steps = runSql(*impl_, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
     if (!steps.ok()) {
+        if (unreadable(steps.error())) return steps.error();
         out.problems.push_back("upgrade steps: " + steps.error().code + ": " + steps.error().message);
         return out;
     }
@@ -2504,7 +2542,7 @@ Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormat() {
     while (steps.value().next()) recorded.emplace_back(steps.value().value(0).toInt(), str(steps.value().value(1)));
     for (const auto& m : migrations())
         if (m.version <= out.schema) expected.emplace_back(m.version, std::string(m.sha256));
-    if (recorded != expected) out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema));
+    if (recorded != expected) out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema) + "; the record of earlier upgrades was changed");
     return out;
 }
 

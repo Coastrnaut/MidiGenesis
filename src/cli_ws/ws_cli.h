@@ -7,11 +7,16 @@
 // and are refused while another session holds it. Exports are derivatives written outside the workspace directory.
 // No GUI. Network: only `studio critique s5a`, to a local model server on this computer and with recorded consent
 // (MG-1196, studio_host.cpp, ADR 0008); every other command makes no connection.
+#include <functional>
 #include <iosfwd>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
+
+namespace mg::ws {
+struct SqliteOptions;
+}
 
 namespace mg::wscli {
 
@@ -35,5 +40,9 @@ int exitCodeFor(const std::string& errorCode);
 // Runs one command line (args excludes the program name). Normal output goes to `out`, diagnostics to `err`;
 // `in` is read only by `command --request -`.
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in);
+
+// MG-4909 test only: called with the options of every read-only open before it runs, so that a test can upgrade the song
+// between two opens or give an open a fault. Empty in the program.
+std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest();
 
 }  // namespace mg::wscli
