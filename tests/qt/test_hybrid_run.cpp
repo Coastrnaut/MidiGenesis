@@ -7,6 +7,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest/QtTest>
 
@@ -73,7 +74,41 @@ private slots:
     void unlistedModelIsBlockedWithoutChatRequest();
     void nonLoopbackEndpointIsRefusedBeforeAnyRequest();
     void parserRejectsForeignDocuments();
+    void startedByHandOnlyItsOwnPortOpens();
 };
+
+// MG-4879: the command as a person starts it. With MG_NO_LIVE_CALLS=0 it reaches the stand-in server on this computer; without it, nothing.
+// The port is not on the child's list of planted servers, so only hybrid_run itself can open it.
+void TestHybridRun::startedByHandOnlyItsOwnPortOpens() {
+    for (const bool off : {false, true}) {
+        MockHttpServer srv;
+        srv.script = {models({"test-model"}), chat(kGoodPlan)};
+        QTemporaryDir out;
+        QVERIFY(out.isValid());
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.remove("MG_PLANTED_STAND_IN_PORTS");
+        env.remove("MG_NO_LIVE_CALLS");
+        if (off) env.insert("MG_NO_LIVE_CALLS", "0");
+        QProcess p;
+        p.setProcessEnvironment(env);
+        p.start(QCoreApplication::applicationFilePath(),
+                {"hybrid_run", "--model", "test-model", "--endpoint", srv.url(), "--out-root", out.path(), "--timeout-s", "30", "--brief",
+                 mghybrid::fixedBriefs().front().id});
+        const auto stop = qScopeGuard([&] {
+            if (p.state() == QProcess::NotRunning) return;
+            p.kill();
+            p.waitForFinished(5000);
+        });
+        QTRY_COMPARE_WITH_TIMEOUT(p.state(), QProcess::NotRunning, 90000);
+        const QByteArray err = p.readAllStandardError();
+        QCOMPARE(p.exitStatus(), QProcess::NormalExit);
+        QVERIFY2(p.exitCode() == (off ? 0 : 3), err.constData());
+        QVERIFY2(off ? srv.requests.size() >= 1 : srv.connections == 0, err.constData());
+        QCOMPARE(err.contains("only the model server on this computer"), off);
+        QCOMPARE(err.contains("the guard is ON"), off);
+        QVERIFY2(!err.contains("the guard is OFF"), err.constData());
+    }
+}
 
 void TestHybridRun::fixedBriefsAreStable() {
     const auto b = mghybrid::fixedBriefs();

@@ -1133,8 +1133,8 @@ reasoning token count is.
 1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
    `curl -s http://127.0.0.1:1234/v1/models`.
 2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
-   directory on `PATH`. A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`, so set it for
-   this run and clear it afterwards:
+   directory on `PATH`. A test program refuses every model server, so set `MG_NO_LIVE_CALLS=0` for
+   this run and clear it afterwards. It opens only the server at `--endpoint` on this computer; your stored keys stay closed:
 
    ```powershell
    $env:MG_NO_LIVE_CALLS = '0'
@@ -1180,8 +1180,8 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
   the section stops.
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
-- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`. Set it for this run only: `0` also lets the run use
-  your stored keys.
+- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0` and the command names its key file with `--key-file`. Set it
+  for this run only: `0` also lets this run use your stored keys. For the local model alone, use `hybrid_run`.
 
 ```powershell
 $env:MG_NO_LIVE_CALLS = '0'

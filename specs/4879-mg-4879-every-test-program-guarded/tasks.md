@@ -49,7 +49,7 @@ No project setup is needed.
 
 - [ ] T010 [P] Describe the rule in `docs/guides/build.md` and `docs/guides/ai-composer.md`; point MG-4742's FR-002, FR-004 and contract to the narrower rule for `0` (FR-010)
 - [ ] T011 Write the plants `guard-not-linked`, `start-object-idle`, `zero-followed-everywhere`, `hybrid-opens-always` outside the repository in `MidiGenesis-tmp/w-4879/plant.py` (SC-006)
-- [ ] T012 Configure, and read the program list `<build>/test-programs/Release.txt`: no `unknown`, one `paid` (SC-001)
+- [x] T012 Configure, and read the program list `<build>/test-programs/Release.txt`: no `unknown`, one `paid` (SC-001)
 - [ ] T013 Build in the shared build; run the three tests of `specs/4879-mg-4879-every-test-program-guarded/quickstart.md`; keep the logs in `MidiGenesis-tmp/w-4879/`
 - [ ] T014 Show each plant of T011 red with the test that it breaks (SC-003, SC-006)
 - [ ] T015 Run the evidence, ledger, oracle, DAW and governance tests that start these programs and list each result that differs from the parent commit (SC-005)

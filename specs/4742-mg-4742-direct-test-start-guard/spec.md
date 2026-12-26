@@ -120,7 +120,7 @@ A test that removes or changes the variable through the second list of settings 
 
 - **FR-001**: Each of the three test runners MUST set `MG_NO_LIVE_CALLS=1` when it is absent or empty, before the chosen test program
   starts; programs started from it inherit the value.
-- **FR-002**: Exactly `0` MUST leave the guard off, with one line on standard error. `1` MUST be kept silently.
+- **FR-002** (narrowed by MG-4879: only for the named paid path): Exactly `0` MUST leave the guard off, with one line on standard error. `1` MUST be kept silently.
 - **FR-003**: Any other value MUST be replaced by `1`, with one line on standard error that names the value.
 - **FR-004**: Each runner MUST be able to say the state of the guard: `<runner> --live-call-guard` prints
   `MG_NO_LIVE_CALLS=1 guard=on` or `MG_NO_LIVE_CALLS=0 guard=off` and ends with status 0.

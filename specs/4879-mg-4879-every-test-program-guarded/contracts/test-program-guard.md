@@ -11,6 +11,6 @@
   - `NAME: a test program without the guard`
   - `NAME: the guard is not on (VALUE): exit E, output 'O'`
   - `NAME: only mg_real_run may be a paid path outside the runners`
-  - `NAME: a program of unknown origin; define test programs under tests/`
+  - `NAME: a program of unknown origin, define test programs under tests/`
   - `NAME: a product program or tool carries the test guard`
   - `NAME: not built`

@@ -305,6 +305,9 @@ endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/CMakeLists.txt")
 
+# MG-4879: the start guard of every test program outside the runners, the build's program list and core.test_program_guard.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestPrograms.cmake")
+
 # MG-1204: shards 2..4 of the two heavy studio client checks (recorded by the client feature file).
 include("${CMAKE_CURRENT_SOURCE_DIR}/operator_shards.cmake")
 
