@@ -18,6 +18,17 @@ When the computer stops while a line is being written, or the disk damages one, 
 2. If it was a resend line, the same request could be sent a second time with the same key.
 3. If a line was cut off, the next line is written right behind it, and both are lost.
 
+## Clarifications
+
+### Session 2026-12-25
+
+The build agent took these defaults in an autonomous run. Each can be changed later.
+
+- Q: Must a damaged line that stands before the request's open line also stop a resend? → A: No. A request's lines always come after its open line, so an earlier damaged line can't be about it.
+- Q: Can the person mark a damaged line as checked, so that the notice stops? → A: Not in this feature. The notice comes at each opening, and the record is never changed. A way to settle it is listed for the lead.
+- Q: Does a damaged line count against the cost limit? → A: No. The amount is held by the budget journal, which is a separate record with its own checks.
+- Q: Does a damaged line in one song's record stop sends of that song or of others? → A: No. Only a resend of the same song is refused. A new send goes on as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person is told that a request may be missing (Priority: P1)
@@ -76,6 +87,7 @@ A line was cut off. The person goes on and sends the next request.
 - More than five damaged lines: the first five are named, then the number of the others.
 - The record can't be read at all: MG-4716's sentence about that stays, and a resend is refused.
 - The damaged line stays in the record, so the notice comes at each opening of the song.
+- A damaged line never stops a new send, and never counts against the cost limit; the budget journal holds the amount.
 - Two windows send at nearly the same time: they never get the same request number.
 - The record is in use elsewhere for more than 10 seconds: the send is refused and its reserved amount is let go, as for any record that can't be written.
 
@@ -94,6 +106,7 @@ A line was cut off. The person goes on and sends the next request.
 - **FR-009**: The lock of the studio-wide cost limit MUST NOT be held while a request is at the provider.
 - **FR-010**: This feature MUST NOT add a button or any other door that resends.
 - **FR-011**: The messages MUST NOT show a key, a folder or any text of a request.
+- **FR-012**: A damaged line MUST NOT stop a new send.
 
 ### Key Entities
 
