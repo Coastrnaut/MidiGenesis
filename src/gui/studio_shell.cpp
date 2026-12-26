@@ -560,7 +560,8 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     roll_->setAccessibleName(tr("Layered piano roll"));
     keys_ = new PianoKeyboardWidget(rollHost);
     keys_->attachRoll(roll_);
-    audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner());
+    // MG-4489: the layered roll's keys sound with its own active track, not the single-track roll's.
+    audition_ = std::make_unique<TransportAuditionOutput>(w_->keyAuditioner(), [this] { return rollEditor_ ? rollEditor_->layers().active() : StableId{0}; });
     keys_->setAuditionOutput(audition_.get());
     roll_->setAuditionOutput(audition_.get());  // MG-1560: heard only when switched on
     rollRow->addWidget(keys_);
