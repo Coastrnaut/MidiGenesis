@@ -29,6 +29,7 @@ struct BatchLeft {
     bool held = false;       // Pause was asked: what waits is not sent until Resume
     bool idle = false;       // nothing runs, whatever ended the step: what waits is not sent until Resume
     QString folder;          // the run folder, as the person reads it
+    bool onRunPage = false;  // of the batch window, with songs that wait for no Release: the Run page can go on with it
     bool startsLater = false;  // it can be started again after the studio has closed (the Run page)
 };
 // `going` comes from the runner itself (ai::factory::RunControl), the rest from the run folder.
@@ -38,6 +39,7 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going);
 bool songCanBeOpened(const std::filesystem::path& run, const ai::factory::CellState& song);
 std::filesystem::path songAttemptFolder(const std::filesystem::path& run, int cell, int attempt);
 
+QString onRunPageText();  // how to go on with such a batch on the Run page
 QString elsewhereText();  // the Run page or another program is making it
 QString songsStayText(const QString& folder);  // "The songs made so far stay in [folder]."
 QString batchStartedText(int going);  // "8 songs have already started; they finish first and can still cost."

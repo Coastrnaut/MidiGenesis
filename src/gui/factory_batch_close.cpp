@@ -70,6 +70,10 @@ QString leftText(const BatchLeft& l) {
 
 QString elsewhereText() { return words("The Run page or another program is making this batch. It may go on sending songs to Claude Code."); }
 
+QString onRunPageText() {
+    return words("The Run page can: choose the batch's folder in the Song factory, then press Continue and then Start on the Run page.");
+}
+
 QString songsStayText(const QString& folder) { return words("The songs made so far stay in %1.").arg(folder); }
 
 std::filesystem::path songAttemptFolder(const std::filesystem::path& run, int cell, int attempt) {
@@ -113,6 +117,8 @@ BatchLeft batchLeft(const std::filesystem::path& run, int going) {
         else ++l.waiting;
     }
     l.ended = std::max(0, tried - going);
+    l.onRunPage = l.waiting > 0 && l.later == 0 && std::filesystem::exists(run / "ask.json", ec) && std::filesystem::exists(run / "arm.json", ec) &&
+                  std::filesystem::exists(run / "cells.json", ec);
     return l;
 }
 
@@ -125,9 +131,13 @@ QString batchStartedText(int going) {
 BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& batches, bool wholeProgram) {
     QStringList text;
     int going = 0;
+    bool onRunPage = false;
     QStringList endsHere;  // the folders: the batch window opens no earlier batch yet
     for (const auto& l : batches) {
-        if (!l.startsLater) endsHere << l.folder;
+        if (!l.startsLater) {
+            endsHere << l.folder;
+            onRunPage = l.onRunPage;
+        }
         text << leftText(l);
         going += l.going;
     }
@@ -138,6 +148,7 @@ BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& ba
     if (!endsHere.isEmpty())
         info += QLatin1Char(' ') + (wholeProgram ? words("After that, the batch window can't go on with a stopped batch.")
                                                  : words("A stopped batch can go on with Resume, but only until the studio closes."));
+    if (wholeProgram && onRunPage) info += QLatin1Char(' ') + onRunPageText();
     if (!endsHere.isEmpty() && !wholeProgram && going > 0)
         info += QLatin1Char(' ') + words("Songs that Claude Code hasn't begun may be held; Resume doesn't send those again.");
     for (const QString& folder : endsHere) info += QLatin1Char(' ') + songsStayText(folder);
@@ -156,7 +167,8 @@ BatchCloseAnswer askBatchClose(QWidget* parent, const std::vector<BatchLeft>& ba
 bool askWaitingBatchClose(QWidget* parent, const BatchLeft& batch, const QString& folder) {
     QMessageBox box(QMessageBox::Question, words("A batch of songs isn't finished"), leftText(batch), QMessageBox::NoButton, parent);
     box.setObjectName(QStringLiteral("factoryBatchWaitsBox"));
-    box.setInformativeText(words("If you close the studio now, the batch window can't go on with this batch later.") + QLatin1Char(' ') + songsStayText(folder));
+    box.setInformativeText(words("If you close the studio now, the batch window can't go on with this batch later.") + QLatin1Char(' ') +
+                           (batch.onRunPage ? onRunPageText() + QLatin1Char(' ') : QString()) + songsStayText(folder));
     auto* closeIt = box.addButton(words("Close the studio"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(words("Back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);

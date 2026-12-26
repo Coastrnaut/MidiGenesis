@@ -77,6 +77,9 @@ Rerun song needs a chosen song that is held, failed, refused or uncertain. No bu
   is closed, and "The songs of the earlier batch stay in [folder]." when a new request takes its place
 - Batch window after Continue on the Run page: "Continue was pressed on the Run page, so the batch is no longer stopped. No song is sent from
   this window until you press Resume." Resume and Stop are both available.
+- Closing the studio and the box of the next start, when the batch waits for no Release and its folder has all its files: after "the batch
+  window can't go on ..." also "The Run page can: choose the batch's folder in the Song factory, then press Continue and then Start on the
+  Run page."
 
 ## Consent words (own commit, wait for the owner's yes)
 

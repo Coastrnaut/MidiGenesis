@@ -266,6 +266,7 @@ private slots:
     void unreadableRecordsAreSaid();
     void sessionEndPausesWithoutAsking();
     void nextStartNamesThePausedBatch();
+    void runPageGoesOnWithThePausedBatch();
     void nextStartNamesTheRunPageBatch();
     void pausedBatchIsNotSaidToGoOn();
     void waitingBatchIsNotLost();
@@ -512,6 +513,46 @@ void TestMg4850CloseBatch::nextStartNamesThePausedBatch() {
         QVERIFY(!noticeButton(last));
         QCOMPARE(last.valve->started.load(), 0);
     }
+}
+
+// What the box of the next start says works: the three songs never tried are made on the Run page, once each, and the others not again.
+void TestMg4850CloseBatch::runPageGoesOnWithThePausedBatch() {
+    int notUsed = 0;
+    QTemporaryDir d;
+    QString folder;
+    const QString how = QStringLiteral("The Run page can: choose the batch's folder in the Song factory, then press Continue and then Start on the Run page.");
+    {
+        Stage s({}, d.path());
+        s.begin();
+        if (QTest::currentTestFailed()) return;
+        folder = s.v->runDir();
+        QVERIFY(s.v->pause());
+        s.finish();
+        Answer a(QString(), Qt::Key_Escape);
+        QVERIFY(!s.w->close());
+        QCOMPARE(a.asked, 1);
+        QVERIFY2(a.info.contains(how), qPrintable(a.info));
+        emit qApp->commitDataRequest(reinterpret_cast<QSessionManager&>(notUsed));
+        s.w.reset();  // the program ends
+    }
+    const fs::path run = pathFromUtf8(folder.toStdString());
+    QCOMPARE(attempts(run), 12);
+    Stage next({}, d.path());
+    QToolButton* notice = noticeButton(next);
+    QVERIFY(notice);
+    Answer a(QStringLiteral("Back"));
+    notice->click();
+    QCOMPARE(a.asked, 1);
+    QVERIFY2(a.info.contains(how), qPrintable(a.info));
+    QCOMPARE(attempts(run), 12);
+    next.w->findChild<FactoryPanel*>()->setRunDir(folder);
+    auto* page = next.w->findChild<FactoryRunPage*>();
+    QVERIFY(page && page->resume());
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!page->running(), 60000);
+    const auto cells = fac::cellStates(run, true);
+    QVERIFY(cells.ok());
+    for (const auto& c : cells.value()) QVERIFY2(c.attempt == 1 && c.state == "replied", qPrintable(page->runStateText()));
 }
 
 // A batch of three songs on the Run page, one at a time: the first is under way.

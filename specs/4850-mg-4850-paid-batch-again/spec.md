@@ -223,7 +223,8 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
   ask: the songs never tried, those that are held, those that ended without a song or without a certain outcome, and which button comes first. An idle batch of
   the Run page is not asked about, because it can be started again. The batch question MUST come after
   the questions about AI answers and unsaved changes. Until an earlier batch can be opened (User Story 1), the questions MUST say that the
-  batch window can't go on with the batch after the studio has closed.
+  batch window can't go on with the batch after the studio has closed, and MUST name the Run page where that page can: the batch has songs
+  never tried that wait for no Release, and its folder describes the AI and the songs. FR-018's box says the same.
 - **FR-018**: After the end of a Windows session, every next start of the studio MUST name each batch that was being made, and each batch of the
   batch window that waited for the person then: the number of songs never tried, of songs that ended without a song, of held songs and of songs without a certain outcome, the folder, and how to go on or that the studio
   can't. It MUST stay until the batch is finished or the person puts it away, and it MUST send nothing. When the person calls the
