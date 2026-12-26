@@ -241,6 +241,57 @@ void notWritable(const fs::path& dir) {
     // A key still stored under a removed entry is named by the list.
     check(!has(b.run({"list"}).text, "is still stored") && b.vault->put("k2", key('2')).ok() && has(b.run({"list"}).text, "is still stored under \\\"k2\\\""), "the list names a leftover key");
 }
+// MG-4683: the record is lost, the key store is not. No key that was stored before is replaced or deleted.
+void lostRecord(const fs::path& dir) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    const auto file = [&](const std::string& name, const std::string& text) {
+        std::ofstream(dir / name, std::ios::binary) << text;
+        return mg::pathToUtf8(dir / name);
+    };
+    const std::string one = file("one.txt", key('7') + "\n"), swapped = file("swapped.txt", key('2') + "\n" + key('1') + "\n");
+    const std::string mixed = file("mixed.txt", key('1') + "\n" + key('7') + "\n" + key('8') + "\n");
+    const auto lose = [&](Bench& b) { check(fs::remove(mg::pathFromUtf8(b.record), ec), "the record is gone"); };
+    {
+        Bench b(dir / "add");
+        lose(b);
+        for (const bool dry : {true, false}) {
+            std::vector<std::string> args{"add", "k1", "--key-from", "stdin"};
+            if (dry) args.push_back("--dry-run");
+            const auto other = b.run(args, key('9'));
+            check(other.exit == 7 && other.env["error"]["code"].asString() == "keyring.label_stored" && b.vault->text("k1") == key('1'), "another key: " + other.text);
+            check(!has(other.text, key('9')) && !has(other.text, key('1')) && b.now().keys.empty(), "another key: no key is shown and the ring is empty");
+        }
+        b.vault->silent = true;
+        const auto silent = b.run({"add", "k3", "--key-from", "stdin"}, key('9'));
+        check(silent.exit == 3 && silent.env["error"]["code"].asString() == "keyring.store_unreadable", "a store that cannot say: " + silent.text);
+        const auto import = b.run({"import", "--file", one});
+        check(import.exit == 3 && has(import.text, "nothing was changed") && b.now().keys.empty(), "import, a store that cannot say: " + import.text);
+        b.vault->silent = false;
+        const auto same = b.run({"add", "k1", "--key-from", "stdin"}, key('1'));
+        check(same.exit == 0 && has(same.text, "was already stored under") && b.now().find("k1"), "the same key: " + same.text);
+    }
+    {
+        Bench b(dir / "import");
+        b.vault->place("key-1", key('1'));
+        b.vault->place("key-2", key('2'));
+        lose(b);
+        const auto r = b.run({"import", "--file", one});
+        check(r.exit == 0 && b.vault->text("key-1") == key('1') && b.vault->text("key-2") == key('2') && b.vault->text("key-3") == key('7'), "import passes over stored labels: " + r.text);
+        lose(b);
+        const int puts = b.vault->puts;
+        const auto back = b.run({"import", "--file", swapped});
+        check(back.exit == 0 && b.vault->puts == puts && b.now().find("key-1") && b.now().find("key-2") && !b.now().find("key-3") && has(back.text, "was already stored under"),
+              "import finds the keys that are stored: " + back.text);
+        // The store refuses the second new key: the first is taken back, the one from before stays.
+        lose(b);
+        check(b.vault->remove("key-3").ok(), "key-3 is free again");
+        b.vault->putsLeft = 1;
+        const auto half = b.run({"import", "--file", mixed});
+        check(half.exit != 0 && has(half.text, "nothing was changed") && b.now().keys.empty(), "half import: " + half.text);
+        check(b.vault->text("key-1") == key('1') && b.vault->text("key-2") == key('2') && !b.vault->has("key-3") && !b.vault->has("key-4"), "half import: the store is as before");
+    }
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(keys_race_check, int argc, char** argv) {
@@ -248,9 +299,13 @@ MG_TEST_MAIN_ARGS(keys_race_check, int argc, char** argv) {
     const fs::path dir = mg::pathFromUtf8(argv[1]);
     std::error_code ec;
     fs::remove_all(dir, ec);
-    whileTyping(dir / "typing");
-    whileLocked(dir / "locked");
-    notWritable(dir / "writing");
+    if (argc > 2 && std::string(argv[2]) == "lost-record") {
+        lostRecord(dir);
+    } else {
+        whileTyping(dir / "typing");
+        whileLocked(dir / "locked");
+        notWritable(dir / "writing");
+    }
     if (failures) {
         std::printf("keys_race_check: %d failure(s)\n", failures);
         return 1;

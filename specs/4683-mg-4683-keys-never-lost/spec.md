@@ -142,7 +142,7 @@ A person removes a key and one of the two steps fails.
 - **FR-008**: A removal MUST write the record first and delete the key only when the new record is in place (MG-4756 FR-006).
 - **FR-009**: When the key cannot be deleted, the entry MUST be put back as it was before, and the message MUST name the failed
   step. When it cannot be put back, the message MUST say that the entry is removed and the key is still stored
-  (MG-4756 FR-006). A deletion that reported a fault counts as done when the store then says that nothing is stored.
+  (MG-4756 FR-006). A deletion that reported a fault counts as done when the store then says that nothing is stored; a store that only says "nothing deleted" is asked too.
 - **FR-010**: `keys list` and the Keys panel MUST show when anything is still stored under the label of a removed entry, a damaged
   value included.
 - **FR-011**: No message, record or log MUST hold any part of a key. The record's format MUST stay the same.
@@ -158,10 +158,10 @@ A person removes a key and one of the two steps fails.
 New wording a person can see:
 
 1. `another key is already stored under "k1" on this computer; it was not replaced. Choose another label, or delete the old key first; the key you gave was not stored`
-2. `the key store could not say whether a key is already stored under "k1"; nothing was changed`
+2. `the key store could not say whether a key is already stored under "k1"; the key you gave was not stored` (import: `; nothing was changed`)
 3. `try again: another program is storing a key and did not finish within 5 seconds; nothing was changed`
 4. `this key was already stored under "k1"; the ring now uses it` (a notice, not an error)
-5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756)
+5. `the key given for "k1" is stored but has no entry in the ring, because it could not be deleted again; add the same key as "k1" and then remove it` (replaces text 6 of MG-4756; `may still be stored` when the store cannot say)
 
 The wording of a failed removal and of leftovers is MG-4756's (its texts 7 to 9).
 

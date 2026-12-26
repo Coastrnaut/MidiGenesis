@@ -37,6 +37,15 @@ std::optional<QString> SecretServiceCredentialStore::read(const QString& target)
     return out;
 }
 
+Result<bool> SecretServiceCredentialStore::holds(const QString& target) const {
+    if (!backend_) return Result<bool>::fail("cred.secret_service_unavailable", "the desktop keyring could not be reached");
+    SecretReply r = backend_->lookup(target);
+    wipe(r.secret);
+    if (r.status == SecretStatus::Ok) return true;
+    if (r.status == SecretStatus::NotFound) return false;
+    return Result<bool>::fail("cred.read_failed", "the desktop keyring could not say whether a key is stored");
+}
+
 Result<bool> SecretServiceCredentialStore::write(const QString& target, const QString& secret) {
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);

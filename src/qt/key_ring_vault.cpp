@@ -31,6 +31,12 @@ mg::Result<bool> CredentialKeyVault::remove(const std::string& label) {
 
 bool CredentialKeyVault::has(const std::string& label) const { return read(label).has_value(); }
 
+mg::Result<bool> CredentialKeyVault::stored(const std::string& label) const {
+    if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return s.error();
+    if (!store_) return mg::Result<bool>::fail("cred.unsupported", "no secure credential store is available");
+    return store_->holds(targetFor(label));
+}
+
 bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string& secret) const {
     auto k = read(label);
     if (!k) return false;

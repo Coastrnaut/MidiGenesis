@@ -256,6 +256,19 @@ public:
         CredFree(cred);
         return ok;
     }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        const std::wstring target = wide(prefix_ + label);
+        PCREDENTIALW cred = nullptr;
+        if (CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &cred)) {
+            if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+            CredFree(cred);
+            return true;
+        }
+        const DWORD err = GetLastError();
+        if (err == ERROR_NOT_FOUND) return false;
+        return Result<bool>::fail("cred.read_failed", "the Windows Credential Manager could not be asked (error " + std::to_string(err) + ")");
+    }
     // Chore C34: compares the stored blob with `secret` in constant time over the stored length; wipes the copy.
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         if (!ai::validateKeyLabel(label).ok()) return false;
@@ -355,6 +368,16 @@ public:
             std::fill(k.begin(), k.end(), '\0');
         });
         return ok;
+    }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        KeychainQuiet quiet;
+        CfHold q(query(label));
+        CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecMatchLimit, kSecMatchLimitOne);
+        const OSStatus st = SecItemCopyMatching((CFDictionaryRef)q.ref, nullptr);
+        if (st == errSecSuccess) return true;
+        if (st == errSecItemNotFound) return false;
+        return refusal(st, "cred.read_failed", "the macOS Keychain could not be asked", "Nothing was changed.").error();
     }
     // Chore C34: constant-time comparison over the stored length; the local copy is wiped.
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
@@ -456,6 +479,13 @@ public:
         const bool ok = !k.empty() && ai::validateKeySecret(k).ok();
         std::fill(k.begin(), k.end(), '\0');
         return ok;
+    }
+    Result<bool> stored(const std::string& label) const override {  // MG-4683
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        std::error_code ec;
+        const bool there = std::filesystem::exists(file(label), ec);
+        if (ec) return Result<bool>::fail("cred.read_failed", "the test key store could not be asked");
+        return there;
     }
     bool holdsSecret(const std::string& label, const std::string& secret) const override {
         if (!ai::validateKeyLabel(label).ok()) return false;

@@ -31,6 +31,8 @@ class CredentialStore {
 public:
     virtual ~CredentialStore() = default;
     virtual std::optional<QString> read(const QString& target) const = 0;
+    // MG-4683: whether anything is stored, a damaged value included. A fault when the store cannot say.
+    virtual Result<bool> holds(const QString& target) const { return read(target).has_value(); }
     virtual Result<bool> write(const QString& target, const QString& secret) = 0;  // validates first
     virtual Result<bool> remove(const QString& target) = 0;                       // true if something was deleted
     virtual QString backendName() const = 0;
@@ -48,6 +50,7 @@ Result<QString> readClaudeKey(const CredentialStore& store, const QString& targe
 class WindowsCredentialStore : public CredentialStore {
 public:
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Windows Credential Manager"; }
@@ -80,6 +83,7 @@ class SecretServiceCredentialStore : public CredentialStore {
 public:
     explicit SecretServiceCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Secret Service"; }
@@ -100,6 +104,7 @@ class KeychainCredentialStore : public CredentialStore {
 public:
     explicit KeychainCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "macOS Keychain"; }

@@ -18,21 +18,36 @@ class MemoryVault : public mg::ai::KeyVault {
 public:
     std::atomic<bool> failPut{false}, failRemove{false};
     std::atomic<int> putsLeft{1000};  // the store refuses after this many
+    // MG-4683: the store cannot be asked; it reports a fault although it stored or deleted; it says "nothing deleted".
+    std::atomic<bool> silent{false}, faultAfterPut{false}, faultAfterRemove{false}, deletesNothing{false};
+    std::atomic<int> puts{0};
+    void place(const std::string& label, const std::string& value) {  // as if another program had stored it
+        std::lock_guard<std::mutex> g(m_);
+        keys_[label] = value;
+    }
     mg::Status put(const std::string& label, const std::string& secret) override {
         auto v = mg::ai::validateKeySecret(secret);
         if (!v.ok()) return v.error();
         if (failPut || putsLeft-- <= 0) return mg::Status::fail("cred.write_failed", "planted: the store refused");
         std::lock_guard<std::mutex> g(m_);
         keys_[label] = v.value();
-        return mg::okStatus();
+        ++puts;
+        return faultAfterPut ? mg::Status::fail("cred.write_failed", "planted: stored, but a fault was reported") : mg::okStatus();
     }
     mg::Result<bool> remove(const std::string& label) override {
         if (failRemove) return mg::Result<bool>::fail("cred.delete_failed", "planted: the store refused");
         std::lock_guard<std::mutex> g(m_);
-        return keys_.erase(label) > 0;
+        if (deletesNothing) return false;
+        const bool gone = keys_.erase(label) > 0;
+        if (faultAfterRemove) return mg::Result<bool>::fail("cred.delete_failed", "planted: deleted, but a fault was reported");
+        return gone;
     }
-    bool has(const std::string& label) const override { return !text(label).empty(); }
-    bool holdsSecret(const std::string& label, const std::string& secret) const override { return text(label) == secret; }
+    bool has(const std::string& label) const override { return mg::ai::validateKeySecret(text(label)).ok(); }
+    mg::Result<bool> stored(const std::string& label) const override {
+        if (silent) return mg::Result<bool>::fail("cred.read_failed", "planted: the store is locked");
+        return !text(label).empty();
+    }
+    bool holdsSecret(const std::string& label, const std::string& secret) const override { return !silent && text(label) == secret; }
     std::string text(const std::string& label) const {
         std::lock_guard<std::mutex> g(m_);
         const auto it = keys_.find(label);

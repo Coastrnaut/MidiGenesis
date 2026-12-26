@@ -85,6 +85,16 @@ ai::HasCredential hasOf(const Ring& r) {
     return [vault](const std::string& label) { return vault && vault->has(label); };
 }
 
+// Whether anything is stored under a label, a damaged value included (MG-4683).
+ai::HasCredential storedOf(const Ring& r) {
+    auto vault = r.access.vault;
+    return [vault](const std::string& label) {
+        if (!vault) return false;
+        const auto s = vault->stored(label);
+        return s.ok() && s.value();
+    };
+}
+
 void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
@@ -94,7 +104,7 @@ void wipe(std::string& s) {
 R cmdKeysList(Invocation& inv) {
     auto ring = openRing(inv, true);
     if (!ring.ok()) return ring.error();
-    for (auto& notice : ai::leftoverKeyNotices(ring->ledger, hasOf(ring.value()))) inv.warnings.push_back(std::move(notice));
+    for (auto& notice : ai::leftoverKeyNotices(ring->ledger, storedOf(ring.value()))) inv.warnings.push_back(std::move(notice));
     return ai::keyRingView(ring->ledger, hasOf(ring.value()));
 }
 
@@ -147,9 +157,12 @@ R cmdKeysAdd(Invocation& inv) {
         auto saved = ai::addKeyToRing(ring->ledgerPath, *ring->access.vault, label, key, cap, ownerOverride);
         wipe(key);
         if (!saved.ok()) return saved.error();
-        next = std::move(saved).take();
+        if (saved->alreadyStored) inv.warnings.push_back(ai::alreadyStoredNotice(label));
+        next = std::move(saved->ledger);
     } else {
+        const auto free = ai::askStore(*ring->access.vault, label, key);
         wipe(key);
+        if (!free.ok()) return free.error();
         inv.warnings.push_back("dry run: the key was checked but neither stored nor added to the ring");
     }
     Json j = Json::object();
@@ -341,15 +354,22 @@ R cmdKeysImport(Invocation& inv) {
     }
     Json imported = Json::array(), skipped = Json::array(), refused = Json::array();
     std::vector<std::pair<std::string, std::string>> toStore;  // label, key
-    // Free labels, duplicates and the ring limit are judged on the ledger the import is saved to.
+    ai::KeyVault& vault = *ring->access.vault;
+    // Free labels, duplicates and the ring limit are judged on the ledger the import is saved to. MG-4683: a label is free
+    // when the store holds nothing under it either; a key that is stored already keeps its label.
     ai::KeyRingChange change;
     change.apply = [&](ai::KeyRingLedger& next) -> Status {
         int n = 0;
-        auto nextLabel = [&]() {
-            std::string l;
-            do l = prefix + "-" + std::to_string(++n);
-            while (next.find(l));
-            return l;
+        auto labelFor = [&](const std::string& key) -> Result<std::string> {
+            for (int i = 1; i <= 64; ++i)
+                if (const std::string l = prefix + "-" + std::to_string(i); !next.find(l) && vault.holdsSecret(l, key)) return l;
+            for (;;) {
+                const std::string l = prefix + "-" + std::to_string(++n);
+                if (next.find(l)) continue;
+                const auto free = ai::askStore(vault, l, key);
+                if (free.ok()) return l;
+                if (free.error().code != "keyring.label_stored") return Result<std::string>::fail(free.error().code, free.error().message + "; nothing was changed");
+            }
         };
         for (auto& l : lines) {
             if (!l.code.empty()) {
@@ -373,7 +393,9 @@ R cmdKeysImport(Invocation& inv) {
                 ai::wipeString(l.key);
                 continue;
             }
-            const std::string label = nextLabel();
+            auto chosen = labelFor(l.key);
+            if (!chosen.ok()) return chosen.error();
+            const std::string label = std::move(chosen).take();
             if (auto s = ai::addKey(next, label, cap, ownerOverride); !s.ok()) {
                 Json r = Json::object();
                 r["line"] = l.line;
@@ -392,15 +414,13 @@ R cmdKeysImport(Invocation& inv) {
         }
         return okStatus();
     };
-    std::vector<std::string> stored;
+    std::vector<ai::StoredCredential> stored;
     change.credential = [&]() -> Status {
-        for (const auto& [label, key] : toStore) {
-            if (auto put = ring->access.vault->put(label, key); !put.ok()) return put;
-            stored.push_back(label);
-        }
+        for (const auto& [label, key] : toStore)
+            if (auto put = ai::storeNewCredential(vault, label, key, stored); !put.ok()) return put;
         return okStatus();
     };
-    change.takeBack = [&] { return ai::takeBackCredentials(*ring->access.vault, stored); };  // nothing half imported
+    change.takeBack = [&] { return ai::takeBackCredentials(vault, stored); };  // nothing half imported
     change.notPutBack = [&] {
         std::vector<std::string> labels;
         for (const auto& [label, key] : toStore) labels.push_back(label);
@@ -409,6 +429,7 @@ R cmdKeysImport(Invocation& inv) {
     auto wipeAll = [&]() {
         for (auto& l : lines) ai::wipeString(l.key);
         for (auto& [label, key] : toStore) ai::wipeString(key);
+        for (auto& s : stored) ai::wipeString(s.secret);
     };
     ai::KeyRingLedger next = ring->ledger;
     const bool anyKey = std::any_of(lines.begin(), lines.end(), [](const ImportLine& l) { return !l.key.empty(); });
@@ -419,8 +440,13 @@ R cmdKeysImport(Invocation& inv) {
             return saved.error();
         }
         next = std::move(saved).take();
+        for (const auto& [label, key] : toStore)
+            if (std::none_of(stored.begin(), stored.end(), [&label = label](const auto& s) { return s.label == label; })) inv.warnings.push_back(ai::alreadyStoredNotice(label));
     } else {
-        (void)change.apply(next);  // only counts and refusals; it never fails
+        if (auto s = change.apply(next); !s.ok()) {
+            wipeAll();
+            return s.error();
+        }
         if (inv.dryRun) inv.warnings.push_back("dry run: the keys were checked but neither stored nor added to the ring");
     }
     wipeAll();

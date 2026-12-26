@@ -127,7 +127,8 @@ void KeysPanel::refresh() {
         const bool active = !k.removed && k.label == led.active;
         QString state = k.removed ? tr("removed") : k.exhausted ? tr("credit exhausted") : tr("usable");
         if (!k.removed && vault_ && !vault_->has(k.label)) state += tr(", credential missing");
-        if (k.removed && vault_ && vault_->has(k.label)) state += tr(", key still stored");
+        if (k.removed && vault_)
+            if (const auto left = vault_->stored(k.label); left.ok() && left.value()) state += tr(", key still stored");
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
         for (int c = 0; c < cells.size(); ++c) {
@@ -171,7 +172,9 @@ void KeysPanel::addFromClipboard() {
     refresh();  // MG-4756: what is on disk now, also after a refusal
     if (!saved.ok()) return setStatus(notDone(tr("The key was not added: %1"), saved.error()));
     label_->clear();
-    setStatus(tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap)));
+    QString text = tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap));
+    if (saved.value().alreadyStored) text += " " + QString::fromStdString(mg::ai::alreadyStoredNotice(label));
+    setStatus(text);
 }
 
 void KeysPanel::removeSelected() {

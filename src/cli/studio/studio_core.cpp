@@ -223,7 +223,7 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {
         if (code == "keyring.bad_label" || code == "keyring.cap_invalid" || startsWith(code, "cred.")) return kExitValidation;
         if (code == "keyring.ledger_corrupt") return kExitParse;
-        if (startsWith(code, "keyring.ledger_")) return kExitIo;  // read, write, busy, unconfirmed
+        if (startsWith(code, "keyring.ledger_") || startsWith(code, "keyring.store_")) return kExitIo;  // read, write, busy, unconfirmed
         return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
     }
     // MG-3706/MG-3707: range profile refusals (rule refusals and the optimisation guard) and malformed range inputs.

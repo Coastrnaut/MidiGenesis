@@ -173,6 +173,8 @@ public:
     virtual Status put(const std::string& label, const std::string& secret) = 0;  // validates the key shape first
     virtual Result<bool> remove(const std::string& label) = 0;                   // true if something was deleted
     virtual bool has(const std::string& label) const = 0;
+    // MG-4683: whether anything is stored under the label, a damaged value included. A fault when the store cannot say.
+    virtual Result<bool> stored(const std::string& label) const { return has(label); }
     // True when the credential of `label` holds exactly `secret` (chore C34 duplicate check of `studio keys import`).
     // Compares without printing or keeping the stored key. Vaults that cannot read back answer false.
     virtual bool holdsSecret(const std::string& label, const std::string& secret) const {
@@ -207,12 +209,30 @@ struct KeyRingUpdateOptions {
 // loadKeyRingLedger: keyring.ledger_busy, keyring.spend_lowered, keyring.change_invalid, keyring.ledger_write,
 // keyring.ledger_unconfirmed (the whole change is in place, but the disk did not confirm the ledger).
 Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const KeyRingChange& change, const KeyRingUpdateOptions& options = {});
+// Storing a key (MG-4683). Several ledgers can use one key store, so the store itself is asked, and nothing in it is ever
+// replaced. Contract: specs/4683-mg-4683-keys-never-lost/contracts/key-store.md.
+struct StoredCredential {
+    std::string label, secret;  // the caller wipes `secret`
+};
+// True: exactly this key is stored under the label; false: nothing is. Anything else: keyring.label_stored, or
+// keyring.store_unreadable when the store cannot say.
+Result<bool> askStore(const KeyVault& vault, const std::string& label, const std::string& secret);
+// Asks and stores as one step for all programs of the person (keyring.store_busy after `wait`). What this call may have
+// put into the store is added to `storedNow`, also when the store reported a fault; a key that was there already is not.
+Status storeNewCredential(KeyVault& vault, const std::string& label, const std::string& secret, std::vector<StoredCredential>& storedNow,
+                          std::chrono::milliseconds wait = kKeyRingLockWait);
+std::string alreadyStoredNotice(const std::string& label);
+
+struct AddedKey {
+    KeyRingLedger ledger;
+    bool alreadyStored = false;  // the store held exactly this key before
+};
 // Adds a key: its credential and its entry, or neither. The caller wipes `secret`.
-Result<KeyRingLedger> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
+Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
                                    std::int64_t capMicros = kDefaultKeyCapMicros, bool ownerOverride = false,
                                    const KeyRingUpdateOptions& options = {});
-// Deletes the credentials of `labels`, whose entries are not kept; names those that could not be deleted.
-std::string takeBackCredentials(KeyVault& vault, const std::vector<std::string>& labels);
+// Deletes each key whose entry is not kept, when the store still holds exactly that key; names those it could not delete.
+std::string takeBackCredentials(KeyVault& vault, const std::vector<StoredCredential>& keys, std::chrono::milliseconds wait = kKeyRingLockWait);
 std::string listedWithoutKey(const std::vector<std::string>& labels);  // the notPutBack text of an add or import
 // Removed entries under whose label a key is still stored: one sentence each, for `studio keys list`.
 std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const HasCredential& has);

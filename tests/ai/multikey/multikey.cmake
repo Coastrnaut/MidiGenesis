@@ -20,6 +20,15 @@ foreach(_part update session processes)
     set_tests_properties(backlog.mg_4756.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "key_ring_update_check: OK ${_part}" TIMEOUT 300)
 endforeach()
 
+# MG-4683: the key store is asked before a key is stored, and only a key this call stored is taken back.
+mg_test_program(mg_core_tests key_store_check "${_mg871_dir}/key_store_check.cpp")
+target_link_libraries(key_store_check PRIVATE mg_core)
+mg_apply_flags(key_store_check)
+foreach(_part store remove race)
+    add_test(NAME backlog.mg_4683.${_part} COMMAND mg_core_tests key_store_check ${_part} "${CMAKE_CURRENT_BINARY_DIR}/mg_4683/${_part}")
+    set_tests_properties(backlog.mg_4683.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "key_store_check: OK ${_part}" TIMEOUT 300)
+endforeach()
+
 # Planted-key scan over the ledger, the workspace journal, notices, failure texts and a portable archive (Qt: the
 # Windows credential store and the SQLite workspace).
 if(MIDIGENESIS_BUILD_QT)

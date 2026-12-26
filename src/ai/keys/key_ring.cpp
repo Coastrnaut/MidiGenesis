@@ -15,6 +15,7 @@
 #include <thread>
 
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -421,20 +422,33 @@ std::string ledgerLockName(const fs::path& p) {
     return "mgkeyring-" + sha256Hex(name).substr(0, 32);
 }
 
-Status busy(std::chrono::milliseconds wait) {
-    return bad("keyring.ledger_busy", "try again: another program is changing the key ring and did not finish within " +
-                                          std::to_string(std::chrono::duration_cast<std::chrono::seconds>(wait).count()) + " seconds; nothing was changed");
+std::string didNotFinish(const std::string& doing, std::chrono::milliseconds wait) {
+    return "try again: another program is " + doing + " and did not finish within " +
+           std::to_string(std::chrono::duration_cast<std::chrono::seconds>(wait).count()) + " seconds";
 }
 
 // The system frees the lock when its holder ends, so a program that crashed blocks no one.
-Status takeLock(platform::NamedProcessLock& lock, std::chrono::milliseconds wait) {
+bool takeLock(platform::NamedProcessLock& lock, std::chrono::milliseconds wait) {
     const auto end = std::chrono::steady_clock::now() + wait;
     while (!lock.acquire(false)) {
-        if (lock.createFailed()) return bad("keyring.ledger_busy", "the key ring could not be locked for this change; nothing was changed");
-        if (std::chrono::steady_clock::now() >= end) return busy(wait);
+        if (lock.createFailed() || std::chrono::steady_clock::now() >= end) return false;
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    return okStatus();
+    return true;
+}
+
+// One lock for the person's key store, whichever ledger a program uses. Always taken after a ledger's lock, never before.
+constexpr const char* kStoreLock = "mgkeyring-store";
+
+// Deleted, or nothing there. A store that says "nothing deleted" or reports a fault is asked again: only its "nothing is
+// stored" counts.
+Status deleteStored(KeyVault& vault, const std::string& label) {
+    const auto r = vault.remove(label);
+    if (r.ok() && r.value()) return okStatus();
+    const auto left = vault.stored(label);
+    if (left.ok() && !left.value()) return okStatus();
+    if (!r.ok()) return r.error();
+    return left.ok() ? bad("cred.delete_failed", "the key store did not delete the key") : Status(left.error());
 }
 
 // A change made from an old copy shows here: spend that goes down, a key that is gone or back again.
@@ -464,7 +478,9 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
     if (inside) return R::fail("keyring.ledger_busy", "the key ring is already being changed by this program; nothing was changed");
     const Inside mark(inside);
     platform::NamedProcessLock lock(ledgerLockName(pathFromUtf8(pathUtf8)));
-    if (auto s = takeLock(lock, options.lockWait); !s.ok()) return s.error();
+    if (!takeLock(lock, options.lockWait))
+        return R::fail("keyring.ledger_busy", (lock.createFailed() ? std::string("the key ring could not be locked for this change")
+                                                                   : didNotFinish("changing the key ring", options.lockWait)) + "; nothing was changed");
 
     auto fresh = loadKeyRingLedger(pathUtf8);
     if (!fresh.ok()) return fresh.error();
@@ -491,12 +507,43 @@ Result<KeyRingLedger> updateKeyRingLedger(const std::string& pathUtf8, const Key
     return next;
 }
 
-std::string takeBackCredentials(KeyVault& vault, const std::vector<std::string>& labels) {
+Result<bool> askStore(const KeyVault& vault, const std::string& label, const std::string& secret) {
+    if (vault.holdsSecret(label, secret)) return true;
+    const auto there = vault.stored(label);
+    if (!there.ok())
+        return Result<bool>::fail("keyring.store_unreadable", "the key store could not say whether a key is already stored under \"" + label + "\"");
+    if (there.value())
+        return Result<bool>::fail("keyring.label_stored", "another key is already stored under \"" + label +
+                                                              "\" on this computer; it was not replaced. Choose another label, or delete the old key first");
+    return false;
+}
+
+Status storeNewCredential(KeyVault& vault, const std::string& label, const std::string& secret, std::vector<StoredCredential>& storedNow,
+                          std::chrono::milliseconds wait) {
+    platform::NamedProcessLock lock(kStoreLock);
+    if (!takeLock(lock, wait)) return bad("keyring.store_busy", didNotFinish("storing a key", wait));
+    const auto same = askStore(vault, label, secret);
+    if (!same.ok()) return same.error();
+    if (same.value()) return okStatus();
+    storedNow.push_back({label, secret});
+    return vault.put(label, secret);
+}
+
+std::string alreadyStoredNotice(const std::string& label) { return "this key was already stored under \"" + label + "\"; the ring now uses it"; }
+
+std::string takeBackCredentials(KeyVault& vault, const std::vector<StoredCredential>& keys, std::chrono::milliseconds wait) {
+    if (keys.empty()) return {};
+    platform::NamedProcessLock lock(kStoreLock);
+    const bool locked = takeLock(lock, wait);
     std::string text;
-    for (const auto& label : labels)
-        if (!vault.remove(label).ok())
-            text += (text.empty() ? "" : "; ") + ("the credential of \"" + label + "\" is stored but has no entry in the ring, because it could not be deleted again; add \"" +
-                                                  label + "\" again and then remove it");
+    for (const auto& k : keys) {
+        const bool ours = vault.holdsSecret(k.label, k.secret);
+        if (ours && locked && deleteStored(vault, k.label).ok()) continue;
+        if (!ours && vault.stored(k.label).ok()) continue;  // nothing there, or another program's key
+        text += (text.empty() ? "" : "; ") + ("the key given for \"" + k.label + (ours ? "\" is stored" : "\" may still be stored") +
+                                              " but has no entry in the ring, because it could not be deleted again; add the same key as \"" + k.label +
+                                              "\" and then remove it");
+    }
     return text;
 }
 
@@ -515,22 +562,32 @@ std::string listedWithoutKey(const std::vector<std::string>& labels) {
     return text;
 }
 
-Result<KeyRingLedger> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
-                                   std::int64_t capMicros, bool ownerOverride, const KeyRingUpdateOptions& options) {
-    bool asked = false, stored = false;
+Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
+                              std::int64_t capMicros, bool ownerOverride, const KeyRingUpdateOptions& options) {
+    using R = Result<AddedKey>;
+    const std::string notStored = "; the key you gave was not stored";
+    auto valid = validateKeySecret(secret);
+    if (!valid.ok()) return R::fail(valid.error().code, valid.error().message + notStored);
+    std::string key = std::move(valid).take();
+    bool asked = false;
+    std::vector<StoredCredential> storedNow;
     KeyRingChange c;
-    c.apply = [&](KeyRingLedger& l) { return addKey(l, label, capMicros, ownerOverride); };
+    c.apply = [&](KeyRingLedger& l) -> Status {
+        if (auto s = addKey(l, label, capMicros, ownerOverride); !s.ok()) return s;
+        const auto free = askStore(vault, label, key);  // before the ledger is written; asked again when the key is stored
+        return free.ok() ? okStatus() : Status(free.error());
+    };
     c.credential = [&] {
         asked = true;
-        auto s = vault.put(label, secret);
-        stored = s.ok();
-        return s;
+        return storeNewCredential(vault, label, key, storedNow, options.lockWait);
     };
-    c.takeBack = [&] { return stored ? takeBackCredentials(vault, {label}) : std::string(); };
+    c.takeBack = [&] { return takeBackCredentials(vault, storedNow, options.lockWait); };
     c.notPutBack = [&] { return listedWithoutKey({label}); };
     auto r = updateKeyRingLedger(pathUtf8, c, options);
-    if (!r.ok() && !asked) return Result<KeyRingLedger>::fail(r.error().code, r.error().message + "; the key you gave was not stored");
-    return r;
+    wipeString(key);
+    for (auto& k : storedNow) wipeString(k.secret);
+    if (!r.ok()) return R::fail(r.error().code, r.error().message + (asked ? "" : notStored));
+    return AddedKey{std::move(r).take(), storedNow.empty()};
 }
 
 KeyRingStore keyRingStore(std::string pathUtf8) {
@@ -798,8 +855,7 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault) {
         return okStatus();
     };
     c.credential = [&]() -> Status {
-        auto r = vault.remove(label);
-        return r.ok() ? okStatus() : Status(r.error());
+        return deleteStored(vault, label);
     };
     c.notPutBack = [&] { return "\"" + label + "\" is removed from the ring, but its key is still stored on this computer; delete it in the system's key store"; };
     if (auto s = changeLocked(c); !s.ok()) return s;

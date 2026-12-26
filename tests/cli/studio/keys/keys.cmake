@@ -47,6 +47,8 @@ target_link_libraries(keys_race_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(keys_race_check)
 add_test(NAME backlog.mg_4756.commands COMMAND mg_core_tests keys_race_check "${CMAKE_CURRENT_BINARY_DIR}/mg_4756/commands")
 set_tests_properties(backlog.mg_4756.commands PROPERTIES PASS_REGULAR_EXPRESSION "keys_race_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg_4683.commands COMMAND mg_core_tests keys_race_check "${CMAKE_CURRENT_BINARY_DIR}/mg_4683/commands" lost-record)
+set_tests_properties(backlog.mg_4683.commands PROPERTIES PASS_REGULAR_EXPRESSION "keys_race_check: OK" TIMEOUT 300)
 
 # The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)

@@ -168,7 +168,7 @@ void updateCases(const fs::path& dir) {
             std::ofstream(mg::pathFromUtf8(file), std::ios::binary | std::ios::trunc) << "{";
             return vault.put("k4", kSecret);
         };
-        c.takeBack = [&] { return ai::takeBackCredentials(vault, {"k4"}); };
+        c.takeBack = [&] { return ai::takeBackCredentials(vault, {{"k4", kSecret}}); };
         auto blind = ai::updateKeyRingLedger(file, c, unconfirmed);
         CHECK(!blind.ok() && blind.error().code == "keyring.ledger_unconfirmed" && !has(blind.error().message, "nothing was changed") && vault.has("k4"));
     }
@@ -360,7 +360,7 @@ class EndingVault : public ai::KeyVault {
 public:
     mg::Status put(const std::string&, const std::string&) override { mg::platform::terminateNow(9); }
     mg::Result<bool> remove(const std::string&) override { mg::platform::terminateNow(9); }
-    bool has(const std::string&) const override { return true; }
+    bool has(const std::string&) const override { return false; }
 };
 }  // namespace
 

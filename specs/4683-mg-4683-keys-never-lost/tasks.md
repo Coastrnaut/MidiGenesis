@@ -12,7 +12,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else
+- [ ] T002 [P] Add `CredentialStore::holds` for the Windows, Secret Service and Keychain stores in include/midigenesis/qt/credentials.h, src/qt/credentials.cpp, src/qt/credentials_secret_service.cpp and src/qt/credentials_keychain.cpp: true, false for "not found", a fault for anything else; test in tests/qt/key_custody_recovery_check.cpp
 - [ ] T003 Answer `stored` in src/qt/key_ring_vault.cpp and in the three vaults of src/cli_ws/studio_host.cpp
 - [ ] T004 [P] Map `keyring.store_unreadable` and `keyring.store_busy` to the input/output exit code in src/cli/studio/studio_core.cpp
 - [ ] T005 [P] Let the vault double of tests/support/key_ring_writer.h refuse to answer, and report a fault although it stored or deleted

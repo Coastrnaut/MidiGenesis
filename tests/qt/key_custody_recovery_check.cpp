@@ -132,6 +132,20 @@ Outcome runSession(const QString& root, SecretStatus keyring, bool plant) {
 class TestKeyCustodyRecovery : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4683: before a ring key is stored the store is asked; only "not found" means that the label is free.
+    void onlyNotFoundMeansNothingIsStored() {
+        const auto ask = [](SecretStatus s) {
+            const auto backend = std::make_shared<FixedKeyring>(s);
+            const SecretServiceCredentialStore service(backend);
+            const KeychainCredentialStore keychain(backend);
+            const auto a = service.holds(QStringLiteral("t")), b = keychain.holds(QStringLiteral("t"));
+            if (a.ok() != b.ok()) return -2;
+            return a.ok() ? (a.value() && b.value() ? 1 : 0) : -1;
+        };
+        QCOMPARE(ask(SecretStatus::Ok), 1);
+        QCOMPARE(ask(SecretStatus::NotFound), 0);
+        for (const auto s : {SecretStatus::Unavailable, SecretStatus::Locked, SecretStatus::Failed}) QCOMPARE(ask(s), -1);
+    }
     void initTestCase() { qInstallMessageHandler(captureMessages); }
     void cleanupTestCase() { qInstallMessageHandler(nullptr); }
 

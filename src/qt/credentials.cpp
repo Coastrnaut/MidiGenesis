@@ -71,6 +71,18 @@ std::optional<QString> WindowsCredentialStore::read(const QString& target) const
     return out;
 }
 
+Result<bool> WindowsCredentialStore::holds(const QString& target) const {
+    PCREDENTIALW cred = nullptr;
+    if (CredReadW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0, &cred)) {
+        if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        CredFree(cred);
+        return true;
+    }
+    const DWORD err = GetLastError();
+    if (err == ERROR_NOT_FOUND) return false;
+    return Result<bool>::fail("cred.read_failed", "the Windows Credential Manager could not be asked (error " + std::to_string(err) + ")");
+}
+
 Result<bool> WindowsCredentialStore::write(const QString& target, const QString& secret) {
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
@@ -98,6 +110,7 @@ Result<bool> WindowsCredentialStore::remove(const QString& target) {
 }
 #else
 std::optional<QString> WindowsCredentialStore::read(const QString&) const { return std::nullopt; }
+Result<bool> WindowsCredentialStore::holds(const QString&) const { return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows"); }
 Result<bool> WindowsCredentialStore::write(const QString&, const QString&) { return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows"); }
 Result<bool> WindowsCredentialStore::remove(const QString&) { return false; }
 #endif

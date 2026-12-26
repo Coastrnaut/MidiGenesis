@@ -50,6 +50,15 @@ std::optional<QString> KeychainCredentialStore::read(const QString& target) cons
     return out;
 }
 
+Result<bool> KeychainCredentialStore::holds(const QString& target) const {
+    if (!backend_) return Result<bool>::fail("cred.keychain_unavailable", "the macOS Keychain could not be reached");
+    SecretReply r = backend_->lookup(target);
+    wipe(r.secret);
+    if (r.status == SecretStatus::Ok) return true;
+    if (r.status == SecretStatus::NotFound) return false;
+    return Result<bool>::fail("cred.read_failed", "the macOS Keychain could not say whether a key is stored");
+}
+
 Result<bool> KeychainCredentialStore::write(const QString& target, const QString& secret) {
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);

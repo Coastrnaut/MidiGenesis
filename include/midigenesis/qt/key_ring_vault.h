@@ -23,6 +23,7 @@ public:
     mg::Status put(const std::string& label, const std::string& secret) override;
     mg::Result<bool> remove(const std::string& label) override;
     bool has(const std::string& label) const override;
+    mg::Result<bool> stored(const std::string& label) const override;  // MG-4683
     bool holdsSecret(const std::string& label, const std::string& secret) const override;  // chore C34
     // The stored key of a label (validated shape) or nothing. Registered as a session secret for redaction.
     std::optional<QString> read(const std::string& label) const;

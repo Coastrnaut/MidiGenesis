@@ -229,6 +229,21 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     panel.addFromClipboard();
     QVERIFY(rowOf(t, "k6") >= 0);
     QVERIFY(vault->labels() == mgtest::liveLabels(record));
+
+    // MG-4683: a key is stored under a label this ring does not know. Another key is refused; the same key is used.
+    vault->place("k7", "sk-ant-api03-pretend-key-k7-000000");
+    label->setText("k7");
+    panel.addFromClipboard();
+    QVERIFY2(panel.statusText().contains("another key is already stored under \"k7\""), qPrintable(panel.statusText()));
+    QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && !now().find("k7"));
+    vault->place("k7", "sk-ant-api03-pretend-key-k9-000000");
+    panel.addFromClipboard();
+    QVERIFY2(now().find("k7") && panel.statusText().contains("was already stored under"), qPrintable(panel.statusText()));
+    // Something is still stored under a removed entry, a damaged value included.
+    QVERIFY(now().find("k2")->removed);
+    vault->place("k2", "damaged");
+    panel.refresh();
+    QCOMPARE(t->item(rowOf(t, "k2"), 5)->text(), QString("removed, key still stored"));
 }
 
 MG_TEST_MAIN_ARGS(test_r6_keys_panel, int argc, char** argv) {
