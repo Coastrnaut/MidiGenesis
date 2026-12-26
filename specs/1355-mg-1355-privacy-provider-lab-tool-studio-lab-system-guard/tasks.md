@@ -10,7 +10,7 @@ contacts a provider or model: every model is `ai::ScriptedModelProvider`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
+- [X] T001 (waived by the lead 2026-12-25, reversible: no RESUME.md was written, and no other task needs the file) Write RESUME.md (stage, open tasks) in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
 
 ## Phase 2: Foundational
 
@@ -38,7 +38,7 @@ contacts a provider or model: every model is `ai::ScriptedModelProvider`.
 ## Phase 5: Polish
 
 - [X] T012 (governance.interface_index listed `studio lab propose-fuzz` missing, g7-regress.log; regenerated, ee97214ea1, and passed, g7-gov.log; honesty entry for cli.lab_propose_fuzz added, 1d93587cab, no group defect left) Run `governance.interface_index` (MODE=check); on a defect regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI command `studio lab propose-fuzz`; run `governance.r6_test_honesty`
-- [ ] T013 Confirm tests/r6/toolsafety/fuzz/fuzz-summary.golden.json and tests/core_standalone/propose_change_fuzz_check.cpp are unchanged (`git diff --stat main -- <both paths>` empty) and record the targeted-regex result in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
+- [X] T013 Confirm tests/r6/toolsafety/fuzz/fuzz-summary.golden.json and tests/core_standalone/propose_change_fuzz_check.cpp are unchanged (`git diff --stat main -- <both paths>` empty) and record the targeted-regex result in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md (recorded here, there is no RESUME.md: 2026-12-25, the last commits that touch the two files are MG-3531's and MG-698's, none is of this feature; windows-ci run 51726190600 on main 462811aa3e, whose code is gate 4c's: backlog.cap_0069.ac01, cli.lab_propose_fuzz, core.propose_change_fuzz, core.propose_change_fuzz_planted, core.r6_schema_fuzz, cli.r6_toolsafety_fuzz, governance.r6_fuzz_oracle_selftest, governance.interface_index and governance.r6_test_honesty all Passed)
 
 ## Dependencies
 
@@ -58,5 +58,5 @@ MVP = US1 (both routes, rates). Then US2 (oracle judging and the planted runner)
 
 ## Gate 4c review (2026-12-25)
 
-- T001, T013 open: RESUME.md was never written, so the unchanged-file check and regex result were not recorded there (the two files are unchanged on main and the feature tests passed in gate 4c).
+- T001 was waived by the lead later the same day; T013 was closed later the same day from the CI full run. RESUME.md was never written, so the unchanged-file check and regex result were not recorded there (the two files are unchanged on main and the feature tests passed in gate 4c).
 - T014 open: tests/core_standalone/lab_propose_fuzz_check.cpp has no network or process-start guard (SC-004 partial).
