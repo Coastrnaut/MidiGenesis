@@ -1222,7 +1222,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 return kStop;
             }
         }
-        if (!opt.quietDir.empty() && (held(opt.quietDir / "QUIET") || held(opt.quietDir / "gate.lock"))) {  // FR-007
+        if (!opt.quietDir.empty() && (markHeld(opt.quietDir / "QUIET") || markHeld(opt.quietDir / "gate.lock"))) {  // FR-007
             if (!quietWaiting) appendEvent(run, now(), "quiet_wait", 0, 0, "waiting", estTime(now()));
             quietWaiting = true;
             return kWait;
