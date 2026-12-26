@@ -1,0 +1,33 @@
+# Earlier Changes Checklist: A resumed run keeps the earlier changes
+
+**Purpose**: Are the requirements on which earlier changes stay, when they are offered and when they are replaced complete and clear?
+**Created**: 2026-12-26
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: the boxes belong to an outside judge. `[x]` means that the requirement is well written, not that it is built.
+
+## Requirement Completeness
+
+- [ ] CHK001 Is "earlier change" defined so that changes without a stored draft are clearly outside? [Completeness, Spec §Key Entities, §Edge Cases]
+- [ ] CHK002 Is every way in which a resumed run can end covered: finished, cancelled, failed, out of budget, program closed or ended? [Coverage, Spec §FR-002, §FR-003, §FR-005]
+- [ ] CHK003 Is it stated what happens to changes that were already rejected or approved before the resume? [Coverage, Spec §Clarifications, §Edge Cases]
+
+## Requirement Clarity
+
+- [ ] CHK004 Is it clear when a change counts as replaced, and by what mark the two are matched? [Clarity, Spec §FR-004, §Assumptions]
+- [ ] CHK005 Is it clear when earlier changes are kept in the record but not offered? [Clarity, Spec §FR-006]
+- [ ] CHK006 Are the two counts, in the end text and while the run goes on, told apart? [Clarity, Spec §FR-008]
+
+## Requirement Consistency
+
+- [ ] CHK007 Do "nothing is lost" and "a finished run shows only its own changes" agree, and is it said where the dropped drafts stay? [Consistency, Spec §FR-001, §FR-005, §Assumptions]
+- [ ] CHK008 Do the requirements agree with MG-4749 (when Resume is offered) and MG-4319 (which draft stands for a change)? [Consistency, Spec §Assumptions]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK009 Can each success criterion be decided by counting, without knowing the code? [Measurability, Spec §SC-001 to §SC-004]
+- [ ] CHK010 Is it stated what a person can and can't do with the "session/" branches today? [Completeness, Spec §What was found]
+
+## Notes
+
+- `/speckit-implement` reads these boxes but never changes them.
