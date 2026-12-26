@@ -53,6 +53,10 @@ in full beside its target first, then renamed into place in the order given, and
 - Q: What changes in tests/cli/mgl_pair_together.cmake (MG-4759)? → A: Its expected file list at line 118 gains
   song.mgl.bak, because the plan now keeps a backup when it is replaced; the reason is named in the test (agreed with the
   MG-4870 agent).
+- Q: What happens to song create --resume when song.mid was written by an earlier stopped run? → A: The check of FR-003
+  treats it like any existing file: refused without --overwrite, naming song.mid; with --overwrite it is replaced together
+  with song.mgl. --resume itself does not pay again (unchanged).
+- Q: Is the order of the printed lines part of AC-3? → A: Yes; the lines are printed after all renames, in today's order.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,6 +102,7 @@ in full beside its target first, then renamed into place in the order given, and
 
 - The same path named for two outputs: refused by MG-4870's rule for equal paths before anything is written.
 - Two programs at once: the last one wins, as today.
+- song create --resume after a stopped run: an existing song.mid is refused without --overwrite, naming it.
 - MG-4870 joins first; MG-4302 and MG-4327 follow in studio_song.cpp and keep these fields.
 - MG-4792 later changes the patch and fill writer to take the plan along; this feature builds on the shared function, not
   on that branch.
