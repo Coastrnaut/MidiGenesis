@@ -13,7 +13,8 @@
 
 - [ ] T002 [US1] In storeCandidates (src/gui/context_action_dialog.cpp), when `!v.ok()`, no unfinished record and `asked_ > 0`, show the contract text (singular for 1, plural for N; "No answer could be stored: <reason>." when `arrived_ == 0`) instead of "Not created: %1" (FR-001, FR-002); the Create button and the ctx.stale refresh as today.
 - [ ] T003 [US1] Slot `firstStoreFails` in tests/gui/test_mg4400_earlier_answers_listed.cpp: the trigger on `candidate.stored` from the first answer; the model is asked once; the text starts "1 request was sent to the AI and may be charged. Its answer arrived but could not be stored: " and contains "no space left" and "Nothing is sent again by itself."; it never contains "Not created".
-- [ ] T004 [US1] Slot `noAnswerStoreFails` in the same file: the store fails before any answer is handed over (trigger on the action's first stored event) after one request; the text says the request was sent and "No answer could be stored: " and never "arrived".
+- [ ] T004 [US1] Slot `noAnswerStoreFails` in the same file: after one request the stand-in model returns no usable answer and the store's write of the action's request record fails (trigger on the `events` insert that follows the request), so no answer is handed over; the text says the request was sent and "No answer could be stored: " and never "arrived".
+- [ ] T004a [US1] Slot `severalSentStoreFails` in the same file: three alternatives, answers 1 and 2 refused by the stand-in (not stored, as MG-4400's refused answers), the store of answer 3 fails; the text starts "3 requests were sent to the AI and may be charged. Their answers arrived" and the model is asked 3 times. If the service lists the refused answers as unfinished (MG-4400 path), the slot records that the plural case is covered by MG-4400's text instead and research.md R4 says so.
 
 ## Phase 3: User Story 2 - Nothing sent, nothing changes (P2)
 
@@ -27,7 +28,7 @@
 
 ## Dependencies
 
-T001 → T002 → T003/T004/T005 → T006 → T007 → T008. US2 depends only on T002's condition.
+T001 → T002 → T003/T004/T004a/T005 → T006 → T007 → T008. US2 depends only on T002's condition.
 
 ## Implementation Strategy
 

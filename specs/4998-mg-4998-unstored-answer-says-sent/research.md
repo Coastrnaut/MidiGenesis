@@ -13,3 +13,8 @@
 
 ## R3 Create button
 - Decision: unchanged (spec clarification).
+
+## R4 The plural case
+- Decision: tested by slot severalSentStoreFails (T004a): earlier answers refused without being stored, the last one's
+  store fails. If MG-4400's unfinished path takes it, the plural is MG-4400's text and this research note says so after
+  the test log.
