@@ -103,9 +103,10 @@ A person chooses All tracks together, reads "hit" and exports the song.
 ### Visible wording (for the owner, not approved)
 
 - Page: "The bundle export writes originality_screen.json with the same references, in the mode chosen here."
-- Tool, field `mode`, read by an AI: "which notes are searched: top = the highest line of each pitched track (default); all_voice = also every voice line; combined
+- Tool, field `mode`, read by an AI. The field has no text on this branch and can't join without one; the proposal is on the branch
+  `feat/mg-5009-wording`: "which notes are searched: top = the highest line of each pitched track (default); all_voice = also every voice line; combined
   = all tracks read together, also inner voices".
-- Tool, its own sentence, read by an AI. It isn't changed on this branch and waits for the owner. Proposed in place of "and outcome hit or clear": "and the
+- Tool, its own sentence, read by an AI. It isn't changed on this branch; the proposal is on `feat/mg-5009-wording` and waits for the owner. Proposed in place of "and outcome hit or clear": "and the
   outcome: hit, clear (every reference was compared), not_all_compared, not_compared or not_screened. mode top searches only the highest line of each
   pitched track; all_voice and combined also search inner voices. Drums are never searched."
 
@@ -136,7 +137,8 @@ A person chooses All tracks together, reads "hit" and exports the song.
 ## Assumptions
 
 - The window's first choice stays Top line; changing it is MG-4008, which comes after this feature.
-- Joins together with MG-5009 and MG-4009, and only with the owner's yes to the tool's sentence, because an AI reads the result.
+- Joins together with MG-5009 and MG-4009, and only with the owner's yes to the tool's sentence and to the texts of `mode` and `ppq`, because an AI
+  reads them.
 - When a reference states no version, the report gives a checksum of its top line. Two references that differ only in inner voices get the same one. This is so
   today for song files too and isn't changed here.
 - The ledger asks for a comparison with stored output. The tests compare with a call that names `top` and state the expected result; a stored report

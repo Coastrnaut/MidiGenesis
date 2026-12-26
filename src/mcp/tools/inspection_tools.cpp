@@ -664,7 +664,7 @@ void registerInspectionTools(ToolRegistry& r) {
                                  {"provenance", stringSchema(1, 256, "declared provenance: original or approved:<note> (others are refused)")},
                                  {"notes", std::move(notesArr)},
                                  // MG-4009: wide limits here, so that the refusal with the label comes from the screen (1 to 32767)
-                                 {"ppq", intSchema(-1000000000, 1000000000, "ticks per quarter note of start and duration; 480 is assumed when left out")}},
+                                 {"ppq", intSchema(-1000000000, 1000000000, "")}},
                                 {"label", "provenance", "notes"});
         Json refs = Json::object();
         refs["type"] = Json("array");
@@ -673,8 +673,7 @@ void registerInspectionTools(ToolRegistry& r) {
         refs["items"] = std::move(ref);
         Json thr = numberSchema(0.000001, 1, "hit threshold in (0, 1]; default 0.35, uncalibrated until E04");
         Json mode = enumSchema({"top", "all_voice", "combined"},
-                               "which notes are searched: top = the highest line of each pitched track (default); all_voice = also every voice line; "
-                               "combined = all tracks read together, also inner voices");
+                               "");  // the text for this field and for ppq is on feat/mg-5009-wording until the owner's yes
         addTool(r, "score.screen", "Near-literal originality screen",
                 "Screens an opened project or candidate against reference melodies given inline (label, declared provenance "
                 "original or approved:<note>, notes) with the shipped near-literal n-gram detector (top line of each pitched "
