@@ -54,6 +54,12 @@ When the record of its costs is damaged or can't be read (MG-4716 RECHECK c 3, d
 
 > This song's record of Claude API requests is missing, and the record of its costs is damaged or can't be read, so earlier requests can't be checked. No request for this song is sent through the Claude API from the AI verbs until you put the file back or make an empty one. The missing file is FILE. Put it back from a backup. If you have none, look in your Claude account for earlier requests, then make an empty file with this name. The record of its costs is budget-journal.jsonl in the same folder; if it can't be read, put it back from a backup too. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again, and it no longer lists the earlier requests.
 
+When the record is there but empty (only blank space) and the record of its costs is damaged or can't be read (ruling 451, FR-016; lead wording for the owner's list):
+
+> This song's record of Claude API requests is empty, and the record of its costs is damaged or can't be read, so earlier requests can't be checked. No request for this song is sent through the Claude API from the AI verbs until it can be read. The record of its costs is budget-journal.jsonl in the same folder as FILE. Put it back from a backup. An older copy leaves out later costs; compare it with your Claude account. Once it can be read, the studio can send again.
+
+An empty record beside a cost record that can be read sends as before (US4 scenario 2).
+
 Each send keeps the song's title in a new small file `song.json` beside its record (`{"schema":"mg.studio_api_song/1","title":"SONG"}`). It stays on this computer, goes with the records (FR-015), and is never written when it looks like an access key. The consent record doesn't change, and it still holds no title.
 
 ## Order of a send
