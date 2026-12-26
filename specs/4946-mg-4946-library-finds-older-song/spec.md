@@ -25,8 +25,10 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Does the library upgrade an older song so that it can read it? → A: No. Looking a song up never changes it; the person upgrades it by
   opening it or changing it.
 - Q: Does an entry say that its song has an older format? → A: No. The person need not do anything about it, and `health` says it.
-- Q: Is a song that is busy or damaged at its remembered place kept as well? → A: Not in this feature; the lead hears of it as a possible
-  item of its own.
+- Q: Is a song that is busy or damaged at its remembered place kept as well? → A: Not in this feature; MG-5016 covers both cases.
+- Q: What do the numbers of an older song count? → A: Every stored version, also one that no branch reaches any more; for a song of the current
+  format the library counts those that a branch reaches. The entry doesn't say "interrupted" from the last session's own record, because
+  that record isn't read before the upgrade; a session that ended without closing the song is still named.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,7 +72,7 @@ and the time of its last change.
 - An older song whose record cannot be read: listed as unreadable, as today.
 - A song of a newer program version: as today.
 - A song that is upgraded by another program while the library reads it: read once more in its new format.
-- A song at its remembered place that is busy or damaged: as today it counts as not there. This feature doesn't change that.
+- A song at its remembered place that is busy or damaged: as today it counts as not there. MG-5016 changes that.
 
 ## Requirements *(mandatory)*
 

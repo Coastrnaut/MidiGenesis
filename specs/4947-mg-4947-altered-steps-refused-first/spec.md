@@ -18,6 +18,11 @@
 
 ## Clarifications
 
+### Session 2026-12-26
+
+- Q: Do the commands and the studio give the same code? → A: No. The command line gives `ws.schema.pin`; the studio makes its own check first
+  and gives `ws.health.corrupt`, its code for any damaged song.
+
 ### Session 2026-12-25
 
 Autonomous run: each question is answered with a documented default (reversible).
@@ -83,10 +88,10 @@ was neither upgraded nor changed.
 - **FR-001**: Before the safety copy and the first upgrade step, the program MUST compare the record of earlier upgrades with its own
   steps up to the song's format, and MUST refuse the song when they differ. This holds for every way that opens a song for writing.
 - **FR-002**: The refusal MUST leave the bytes of the song file and of its journal (`-wal`) unchanged and MUST NOT make a safety copy.
-- **FR-003**: The refusal MUST use the code `ws.schema.pin` and say what was changed, that the song was not upgraded, and that a backup can
+- **FR-003**: On the command line the refusal MUST use the code `ws.schema.pin` and say what was changed, that the song was not upgraded, and that a backup can
   be restored as a new song.
 - **FR-004**: The studio MUST make the whole check of an older song that `validate` makes (MG-4909) before the upgrade, and refuse the
-  song when it finds anything.
+  song with `ws.health.corrupt` when it finds anything.
 - **FR-005**: The architecture guide MUST say that such a song is refused before anything changes. Accepted when its section on schema
   upgrades says so and names the code.
 

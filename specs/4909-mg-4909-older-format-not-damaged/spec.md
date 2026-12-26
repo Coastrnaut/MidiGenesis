@@ -31,10 +31,17 @@ Autonomous run: each question is answered with a documented default (reversible)
   "not damaged".
 - Q: What does `health` do with a song of a newer format? → A: It refuses it with `ws.schema.newer` (exit 7), as `validate` does.
 - Q: What do the commands say when the song is busy, cannot be read, or is upgraded by another window meanwhile? → A: Busy or
-  unreadable: it could not be checked (exit 5), never "damaged". Upgraded meanwhile: the check reads one state of the file, and a
+  unreadable: it could not be checked (exit 5), never "damaged"; a file that another program holds: see the session of 2026-12-26. Upgraded meanwhile: the check reads one state of the file, and a
   command that finds the song upgraded between its steps starts once more.
 - Q: What does a person with a damaged older song do? → A: Restore a backup or import an archive as a new song. Without a backup, an export reads a
   temporary upgraded copy (MG-4961) and leaves the song as it is.
+
+### Session 2026-12-26
+
+- Q: What do the commands and the studio say when another program, for example a virus scanner, holds the song file, or when it is only online? →
+  A: The words and codes of MG-4859: "Another program ... is using the song file" (`ws.open.held`, exit 7) and "This song file is only
+  online" (`ws.open.online_only`, exit 3). "Could not be checked" (exit 5) stays for a song that a MidiGenesis session keeps busy, and for
+  a file that can't be read for another reason.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,6 +77,8 @@ before and after.
    command exits 0 and names no problem.
 8. **Given** the same song, **When** it is busy or cannot be read, **Then** `validate` says that it could not be checked, `health`
    gives `integrity` `unknown`, both exit 5, and neither says "damaged" nor offers a backup.
+9. **Given** the same song, **When** another program holds its file for longer than the wait of MG-4859, or the file is only online, **Then**
+   both commands refuse with `ws.open.held` (exit 7) or `ws.open.online_only` (exit 3), and neither says "damaged" nor offers a backup.
 
 ---
 
@@ -112,8 +121,8 @@ A person checks a song that is really damaged, in the current or an older format
 
 - The older song file is damaged so badly that it cannot be opened at all, for example cut off in the middle: exit 5, as today. Its
   format cannot be read, so the answer is the one for a damaged song of this format.
-- The studio opens an older song that another program holds: the open is refused with "could not be checked"; the song is not called
-  damaged and no backup is offered.
+- The studio opens an older song that a MidiGenesis session keeps busy: the open is refused with "could not be checked". Another program holds the
+  file: refused with the words of MG-4859. In both cases the song is not called damaged and no backup is offered.
 - A file with format 0 or none holds no finished song; it is not an older format, and the answers for it stay as today.
 - The older song is open in another window: `health` also reports that it can only be read here, as today, and exits 7.
 - Free space is below the margin: `health` reports it as today and exits 7; the older format is still named.
@@ -137,10 +146,11 @@ A person checks a song that is really damaged, in the current or an older format
   0, the `olderFormat` field and the answer "could not be checked". Accepted when each of these four stands in the command line
   guide and the architecture guide's restore procedure says that an older format alone is not damage.
 - **FR-007**: A song that cannot be opened for the check, or a song of an older format whose check cannot be finished, because it is
-  busy, unreadable or protected, and in which no damage was found, MUST be answered with "could not be checked" (exit 5; `--json`: `couldNotCheck`
+  busy, unreadable or protected, and in which no damage was found, MUST, unless another program holds the file or it is only online, be answered with "could not be checked" (exit 5; `--json`: `couldNotCheck`
   true in `validate`, `integrity` `unknown` in `health`), never as damaged. A song that another window upgrades during the command
   MUST be checked in one state, or once more from the start. The studio MUST refuse to open a song that is busy, unreadable or
-  protected at that moment with the same reason, and MUST NOT call it damaged or offer a backup.
+  protected at that moment with the same reason, and MUST NOT call it damaged or offer a backup. A file that another program holds or that
+  is only online MUST be answered as MG-4859 says (`ws.open.held`, exit 7; `ws.open.online_only`, exit 3).
 - **FR-008**: For a damaged song of an older format both MUST name the restore of a backup (`validate` also the import of an archive) into a
   new song and, unless the upgrade steps were altered, the export through a temporary copy (MG-4961), and MUST NOT name a command that
   would upgrade the song.

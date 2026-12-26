@@ -153,4 +153,6 @@ itself.
 - The check finds what `validate` finds in an older song; its known gaps (the history and the AI exchange log) stay as MG-4909 names them.
 - The lock file that a refused command leaves in the folder, as today, is no part of the song.
 - SC-003 is checked by hand, not by a test in the gate.
-- An export that is killed leaves its copy in the temporary folder, as the studio's dry run does.
+- An export that is killed leaves its copy, a whole copy of the song, in the person's temporary folder, in a folder whose name begins with
+  `mg-studio-dry-`, as the studio command's dry run does. This program doesn't remove it later; the person or the system's own clean-up of
+  the temporary folder does.
