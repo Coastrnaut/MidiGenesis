@@ -506,7 +506,8 @@ bool noAnswerFromModel(const ProviderFailure& f) {
         case FailureKind::MalformedResponse:
         case FailureKind::Refusal:
         case FailureKind::ContextExhausted: return false;
-        default: return f.code != kPrivacyTextTooLong;
+        default:  // a cut-off answer is an answer
+            return f.code != kPrivacyTextTooLong && f.code != "response.truncated" && f.code.rfind("tool.", 0) != 0;
     }
 }
 

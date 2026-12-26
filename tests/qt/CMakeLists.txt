@@ -2303,7 +2303,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "model_without_a_name_is_asked;modelWithoutANameIsAsked" "model_changed_while_asked;modelChangedWhileAsked"
                 "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
-                "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed")
+                "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
+                "limit_keeps_the_run;limitKeepsTheRun")
         list(GET _rm 0 _rm_name)
         list(GET _rm 1 _rm_slot)
         add_test(NAME backlog.mg_4765.${_rm_name} COMMAND mg_studio_tests test_mg4765_resume_model ${_rm_slot})

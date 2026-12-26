@@ -2133,7 +2133,10 @@ QString ComposerSessionService::withoutAnswerText() const {
         return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
-    QString said = tr("Stopped: %1 can't be used now. The run is kept.").arg(modelText({providerModel_.toStdString(), providerProfile_.toStdString()})) +
+    const bool limit = (no->kind == ai::FailureKind::LimitExceeded && no->code != ai::kPriceMissingCode) || no->kind == ai::FailureKind::SpendLimit;
+    QString said = (limit ? tr("Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume "
+                               "interrupted run when the limit allows requests again.")
+                          : tr("Stopped: %1 can't be used now. The run is kept.").arg(modelText({providerModel_.toStdString(), providerProfile_.toStdString()}))) +
                    QLatin1Char(' ') + q(no->message);
     if (!ai::failedBeforeSending(*no) && !ai::refusedByProvider(*no))
         said += tr(" The last request may have been charged; Resume asks you about it first.");
@@ -2551,7 +2554,9 @@ void ComposerSessionPanel::build() {
                             QMessageBox::NoButton, QApplication::activeWindow());
             box.setTextFormat(Qt::PlainText);
             auto* go = box.addButton(mayCharge ? tr("Ask again (may charge again)") : tr("Ask again"), QMessageBox::AcceptRole);
-            box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+            auto* cancel = box.addButton(QMessageBox::Cancel);
+            box.setDefaultButton(cancel);
+            box.setEscapeButton(cancel);
             box.exec();
             return box.clickedButton() == go;
         });

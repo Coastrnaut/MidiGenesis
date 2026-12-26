@@ -509,7 +509,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   Claude Code has its own usage limits.
 - **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
   before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
-  Nothing is asked again by itself. A resumed run stops there instead, and you can resume it again later.
+  Nothing is asked again by itself. A run that you continued with
+  **Resume interrupted run** stops at the limit instead: nothing is made offline, the session says so, and you can resume it again
+  when the limit allows requests.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the

@@ -236,6 +236,7 @@ private slots:
     void modelGoneKeepsTheRun();
     void decisionStoredAfterConsent();
     void noPriceIsNotResumed();
+    void limitKeepsTheRun();
 };
 
 void TestMg4765ResumeModel::anotherModelIsAsked() {
@@ -725,6 +726,34 @@ void TestMg4765ResumeModel::noPriceIsNotResumed() {
     QVERIFY2(answer.asked.isEmpty(), qPrintable(answer.asked.join('\n')));
     const QString said = service(s)->statusText();
     QVERIFY2(said.startsWith("Not resumed: claude-test-model (Claude API) can't be used now. The run is kept. no price is configured"), qPrintable(said));
+}
+
+// The person's request limit is reached while a resumed run goes on: it stops there, says so and names Resume.
+void TestMg4765ResumeModel::limitKeepsTheRun() {
+    Song song;
+    auto& s = song.s;
+    song.open(Way::Claude, true);
+    if (QTest::currentTestFailed()) return;
+    song.run();
+    if (QTest::currentTestFailed()) return;
+    Start how;
+    how.paidAddress = true;
+    how.maxRequests = 3;
+    s.setLimits(how);
+    pressResume(s);
+    interrupted(s, 3);  // one more, then the limit
+    if (QTest::currentTestFailed()) return;
+    const QString said = service(s)->statusText();
+    QVERIFY2(said.startsWith("Stopped: a usage limit was reached. The run is kept; its remaining roles were not made offline. Choose Resume interrupted run"),
+             qPrintable(said));
+    QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
+    how.maxRequests = 0;
+    s.setLimits(how);
+    interruptAt(s, 1);
+    pressResume(s);
+    interrupted(s, 4);
+    if (QTest::currentTestFailed()) return;
+    song.nothingAskedTwice();
 }
 
 MG_QTEST_MAIN(test_mg4765_resume_model, TestMg4765ResumeModel)

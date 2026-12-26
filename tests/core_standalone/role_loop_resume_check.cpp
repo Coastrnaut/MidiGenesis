@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -474,6 +475,11 @@ MG_TEST_MAIN(role_loop_resume_check) {
         next.run();
         check(back.calls() == 2 && f.loop("cg").status == ws::LoopStatus::FinishedOk, "once the model is back the loop goes on at turn 3");
     }
+
+    check(ai::noAnswerFromModel(ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.requests", "")) &&
+              !ai::noAnswerFromModel(ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "")) &&
+              !ai::noAnswerFromModel(ai::makeFailure(ai::FailureKind::LimitExceeded, "tool.arguments_truncated", "")),
+          "a limit gives no answer; a cut-off answer is one");
 
     // ---- MG-4765: a change keeps the name of the model that made it ----
     for (const bool named : {true, false}) {
