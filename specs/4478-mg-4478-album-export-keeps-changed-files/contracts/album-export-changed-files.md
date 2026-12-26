@@ -2,7 +2,8 @@
 
 | Case | Outcome | Text (owner wording) |
 |------|---------|-----|
-| Changed files not named in `--replace-changed` | `studio.output.exists`, exit 7, nothing written (dry run too) | "'<name>'[, '<name>'][, '<name>'][ and <N> more] changed since the last export and was kept; nothing was written. Name it with --replace-changed to replace it" |
+| One changed file not named in `--replace-changed` | `studio.output.exists`, exit 7, nothing written (dry run too) | "'<name>' changed since the last export and was kept; nothing was written. Name it with --replace-changed to replace it" |
+| Several changed files not named | as above | "'<name>', '<name>'[, '<name>'][ and <N> more] changed since the last export and were kept; nothing was written. Name them with --replace-changed to replace them" |
 | All changed files named | exported as before; the named files are replaced | (none) |
 | No changed files | exported as before | (none) |
 | No `--overwrite` | unchanged: any existing name is refused as today | (existing text) |

@@ -83,7 +83,8 @@ names the file and every file in DIR is unchanged.
   that name; a file that differs, is not listed, or is not a plain file is changed.
 - **FR-002**: When any changed file is not named in `--replace-changed`, the export MUST refuse with `studio.output.exists`
   (exit 7), name the changed files (sorted, up to three, then "and <N> more") in the owner wording of Story 1, and write
-  nothing.
+  nothing, a dry run included. With more than one name the wording is (owner wording) "'<a>', '<b>' [and <N> more] changed
+  since the last export and were kept; nothing was written. Name them with --replace-changed to replace them".
 - **FR-003**: `--replace-changed NAME[,NAME...]` MUST let exactly the named changed files be replaced.
 - **FR-004**: Files whose content equals the manifest's MUST be replaced as before; files the export does not write MUST not
   be read or changed.
