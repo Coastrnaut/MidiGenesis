@@ -60,7 +60,7 @@ include/midigenesis/qt/provider_factory.h, src/qt/provider_factory.cpp   the opt
 src/gui/mainwindow.cpp                                              the studio's connections switch it on
 include/midigenesis/orchestration/llm_song_plan.h, src/orchestration/llm_song_plan.cpp, src/gui/ai_song_flow.cpp   Retry this step after the refusal
 tests/cli/studio/roles/                                             the command
-tests/qt/test_budget_http.cpp, tests/gui/test_mg4822_rate_limit_wait.cpp, tests/qt/CMakeLists.txt   the wait
+tests/core_standalone/budget_limits_check.cpp, tests/gui/test_mg4822_rate_limit_wait.cpp, tests/qt/CMakeLists.txt   the wait
 docs/cli/README.md, docs/guides/ai-composer.md                      one paragraph each
 ```
 

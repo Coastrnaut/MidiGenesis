@@ -114,7 +114,7 @@ TEST      backlog.mg_4822.ac01 to ac06, gate tier, offscreen
   received, and the check's result is the expected one.
 - **SC-002**: A planted secret repeat is reported in 1 of 1 runs.
 - **SC-003**: After a rate limit with a named wait of 2 seconds, 0 requests arrive before the wait has passed and exactly 1 after the person's retry.
-- **SC-004**: With a named wait of 600 seconds, the refusal is shown within 1 second and 0 requests arrive.
+- **SC-004**: With a named wait of 600 seconds, the request is refused without any waiting and 0 requests arrive.
 
 ## Assumptions
 
