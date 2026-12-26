@@ -15,6 +15,18 @@ computer shares that store. If ring A lost its key "main" and ring B then stored
 B's key: B's account pays, and the cost is booked on A's list. Nothing says so. Since MG-4683 each entry holds a check value of the key it was made
 for, but the paid run never looks at it.
 
+## Clarifications
+
+### Session 2026-12-25
+
+No one was asked; each answer is a documented default that can be changed later.
+
+- Q: Should the run move on to the ring's next key instead of stopping? → A: No. A move to another key is a decision about money; the person first
+  learns that the stored key is another's (FR-002).
+- Q: Should an entry without a check value be refused? → A: No. Every ring from before MG-4683 would stop working, and nothing shows that its key is
+  another's (FR-006).
+- Q: Should the message show the last characters of the other key? → A: No. It belongs to someone else (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No one else's account pays (Priority: P1)
