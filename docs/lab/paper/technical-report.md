@@ -2719,7 +2719,10 @@ How to read the table:
   only. They are not an estimate of a difference between arms.
 - **Second attempts.** T2 had 22 songs refused for credit before any token. Each was run again as attempt 2. P3 had 2 cells
   run twice and P1-b had 1 row run twice (host restart or credit refusal). Each unit counts once, and the cost
-  includes every attempt.
+  includes every attempt. Both P3 cells had received paid answers before they stopped. Each was run again from its start, by
+  a ruling made before P3's results were computed, and the second attempt was accepted. If the direct cell's first attempt
+  counted as failed, P3's difference would be +0.342 (90% interval 0.247 to 0.428, method 10); if the tool cell's did,
+  +0.325 (0.231 to 0.411).
 - **P1 is two segments.** The output limit changed at row 74, and the briefs differ too. So there is no shared rate, and
   the table does not show an effect of the limit.
 - **P3 ran in seven parts** on two keys, because of the host restart and a credit refusal.
