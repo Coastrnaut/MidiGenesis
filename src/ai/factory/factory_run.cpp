@@ -1136,6 +1136,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex m;
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
+    std::string alsoShowed;  // MG-5006: what other songs showed after the run had stopped
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     res.errorKey = opt.lastErrorKey;  // MG-4047
     // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
@@ -1909,7 +1910,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const bool batchFault = oc.cls == "other" && oc.runEffect == "stop";
             const bool faultOwn = !ownFaultCode.empty() && halt == "stopped" && haltCode == ownFaultCode;
             // MG-5006: the run has stopped for another reason already; what this song showed is said too.
-            if (batchFault && halt == "stopped" && !faultOwn) haltMessage += "; cell " + std::to_string(cell->number) + " also showed: " + resp.failure.message;
+            if (batchFault && halt == "stopped" && !faultOwn) {
+                const std::string also = "; cell " + std::to_string(cell->number) + " also showed: " + resp.failure.message;
+                alsoShowed += also;
+                haltMessage += also;
+            }
             const std::string keptHalt = halt, keptCode = haltCode, keptMessage = haltMessage;
             if (!oc.runEffect.empty() && (halt.empty() || (halt == "paused" && oc.runEffect != "pause") || unsavedOwn || faultOwn)) {
                 const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
@@ -1967,6 +1972,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         haltMessage = at + " (" + code + "); the run stops, because the next song would meet the same; nothing was sent for this song; put right what the "
                                       "message says, then start the run again: it goes on with the songs that were not tried; factory rerun --cell " +
                                       std::to_string(cell->number) + " sends this one";
+                    haltMessage += alsoShowed;  // another song ended between this one's early stop and this line
                 } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
                     halt = "paused"; haltCode = "factory.network";
                     haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays +
