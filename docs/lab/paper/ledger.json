@@ -4607,7 +4607,7 @@
     "research/paper:docs/lab/paper/findings/RP-236-addenda.tsv"
    ],
    "findings_rows": 1,
-   "outcome": "owner: redline goes to the owner via the lead"
+   "outcome": "owner: redline goes to the owner via the lead 2026-12-25: The proposed wording was fitted to today's CLAUDE.md, because the draft of 10 December no longer matched it. Three sentences change, each found once on main at b52937101a; the only cycle word left is a file name that must stay. Nothing was edited. Open: the owner's yes in the lead session, then the commit."
   },
   {
    "id": "RP-237","superseded_by":"no item: given up (owner, question 4, 2026-12-23)",
@@ -4641,7 +4641,7 @@
    ],
    "spec": "specs/rp-238-mg-1010-ac06-rc1",
    "description": "Billed vs booked per RC1 entry from released files, frozen build only, never pooled (steer §5 item 6, CR-04: \"a post-X06 research receipt\"). Origin/state: new (steer §5.6, CR-04; b146 M1). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f.",
-   "outcome": "Receipt table filled for the 8 paid RC1 lines from two committed check records with sha256; offline entries and the two not-run entries listed; no P-line or optimised-build value. Left: From the wire logs in the private results folder (reading them was refused to this agent by the permission system): cost per attempt, worst-case booking, sha256 per run file; a provider billing export if one exists; the non-writer PASS 2026-12-23: 2026-12-23: Checked on build 336579c95f after gate 1: stays open: needs the closed wire logs and a non-writer review."
+   "outcome": "Receipt table filled for the 8 paid RC1 lines from two committed check records with sha256; offline entries and the two not-run entries listed; no P-line or optimised-build value. Left: From the wire logs in the private results folder (reading them was refused to this agent by the permission system): cost per attempt, worst-case booking, sha256 per run file; a provider billing export if one exists; the non-writer PASS 2026-12-23: 2026-12-23: Checked on build 336579c95f after gate 1: stays open: needs the closed wire logs and a non-writer review. 2026-12-25: A reader who did not write the receipt checked it: all figures of the 8 paid lines agree with the two cited files. The missing cost per attempt is now taken from 174 result files with hashes, and all 8 sums agree exactly. The receipt had not named its price table; the text for that is ready. Open: a second reader for the new table, and the commit."
   },
   {
    "id": "RP-239",
