@@ -201629,12 +201629,15 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YMM, NOT NEEDED): Retired: never used; its two subjects are MG-3551 and MG-1663 amendment 001. It is not counted as open or as passed, and the number is not used again."
+        "Research 2026-12-25 (outside read, group YMM, NOT NEEDED): Retired: never used; its two subjects are MG-3551 and MG-1663 amendment 001. It is not counted as open or as passed, and the number is not used again.",
+        "Lead 2026-12-26: RETIRED (unused id: absorbed by MG-1663 amendment 001; retired on research's list of 2026-12-26 (block 12-26 00:05 and 00:30), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "successor": "MG-1663",
+      "retired": "unused id: absorbed by MG-1663 amendment 001; retired on research's list of 2026-12-26 (block 12-26 00:05 and 00:30), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3555",
@@ -202259,12 +202262,14 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build."
+        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build.",
+        "Lead 2026-12-26: RETIRED (unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "retired": "unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3566",
@@ -202286,12 +202291,14 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build."
+        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build.",
+        "Lead 2026-12-26: RETIRED (unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "retired": "unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3567",
@@ -202313,12 +202320,14 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build."
+        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build.",
+        "Lead 2026-12-26: RETIRED (unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "retired": "unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3568",
@@ -202340,12 +202349,14 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build."
+        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build.",
+        "Lead 2026-12-26: RETIRED (unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "retired": "unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3569",
@@ -202367,12 +202378,14 @@
       "divergence": null,
       "notes": [
         "Reserved by the lead on 2026-12-12..14 (ledger-owed.md, ROSTER); not yet specified. Allocated in id order by the ledger helper on 2026-12-14",
-        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build."
+        "Research 2026-12-25 (outside read, group YLL, NOT NEEDED): retired: Never used: allocated on 2026-12-14 only to keep the ids in sequence (c2ecd92586); no item was ever reserved under this number. Nothing to build. Not to be reused: new work gets a new id. | next_action: None: retired, nothing to build.",
+        "Lead 2026-12-26: RETIRED (unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26); the state stays pending."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "retired": "unused id: no item was reserved under this number; retired on research's list of 2026-12-26 (block 12-26 00:05), lead instruction 2026-12-26"
     },
     {
       "id": "MG-3570",
