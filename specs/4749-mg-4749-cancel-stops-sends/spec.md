@@ -189,6 +189,15 @@ A person opened Run controls before the run started, or has several sessions in 
 - Q: What if the song takes no record of an answer that arrived? → A: The answer stays in the window and the run sends nothing more.
 - Q: What does making a song folder during a run do? → A: It stops the run as another song does, because the run began without that folder.
 
+### Session 2026-12-25, after research's judgement J4749d
+
+- Q: Do the tasks that hold paid answers belong to the plan that the person approved? → A: No. The approval, the next task and the end of
+  the session leave them out, and an approval stored before still counts.
+- Q: What does Resume do with a run that an older version of the studio started? → A: That version kept some answers only in memory. With a
+  paid model Resume names the roles without an answer in the song and asks before anything is sent; no answer means nothing is sent.
+- Q: Can a paid run that was started from a brief be resumed? → A: No. Its answers are kept in the song, but a new start asks for them again
+  and is paid for again. MG-4783 says so after a restart.
+
 ### Edge Cases
 
 - The saved session cannot be read before a request: nothing is sent, the run ends, and the text gives the reason.
@@ -268,14 +277,17 @@ A person opened Run controls before the run started, or has several sessions in 
   comparison of FR-005 fails. After changed locks alone it MUST go on and store its answers. A refused approval MUST leave the plan waiting.
 - **FR-022**: No request that may cost money MUST leave without a stored place for its answer. Before a paid run starts, every role that may
   use the model MUST have a task in a saved session of this song. If that is not possible, or the song is in no song folder, the run MUST NOT
-  start, nothing is sent, and the text says why. The gate MUST refuse a paid request that has no record, whatever way it comes.
+  start, nothing is sent, and the text says why. Such a task MUST NOT change the approval of the plan, the next task or the end of the session,
+  and Pause MUST be stored for a run that has no approved plan. For a run of an older version Resume MUST name the roles without an answer
+  and ask before a paid request. The gate MUST refuse a paid request that has no record, whatever way it comes.
 - **FR-023**: When only locks differ from the start of an interrupted run, Resume interrupted run MUST stay available to press, send nothing,
   and name the locks that were added or removed, the way out, and that the answers are kept. The stored answers stay listed. When the locks
   are the same again, it MUST go on.
 - **FR-024**: Every way to send a request MUST have one last question that the sender can give it, asked in this order: stopped, paused, then
-  this question. It is asked directly before each send: after its turn, after a wait for the rate limit, after the question about the cost
-  and after each Resume. Its refusal keeps its own code and text, ends only that request, gives the turn to the next one, and is recorded as
-  not sent. MG-4740 puts the check of the locks there. The questions of the Claude connection itself (preview, usage, consent) come later.
+  this question. It is asked after its turn, after a wait for the rate limit, after the question about the cost and after each Resume, and
+  again directly before each send, next to the connection: after consent and after every change of key or account. Its refusal keeps its own
+  code and text, ends only that request, gives the turn to the next one, and is recorded as not sent. MG-4740 gives the question about the
+  locks. The Claude Code window asks its own questions (preview, usage, consent) before it makes its request; MG-4740 asks after them.
 
 ### Key Entities
 
@@ -303,7 +315,8 @@ A person opened Run controls before the run started, or has several sessions in 
   those of the same run without an interruption.
 
 - **SC-008**: In a paid run, for an AI song and for the Session tab, with tools and without, the song holds as many answers as requests were
-  sent. Without a place, 0 requests are sent.
+  sent. Without a place, 0 requests are sent. An answer that could not be stored ends the run and is
+  the only exception.
 
 ## Assumptions
 
