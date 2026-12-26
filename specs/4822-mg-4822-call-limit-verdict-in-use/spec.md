@@ -1,0 +1,114 @@
+# Feature Specification: The call-limit check and the rate-limit wait are used by the product (MG-4822)
+
+**Feature Branch**: `feat/mg-4822-call-limit-verdict`
+
+**Created**: 2026-12-25
+
+**Status**: Draft
+
+**Input**: MG-4822 "Product code calls MG-1363's verdict and hold (today only tests do). MG-1363 is not recorded before that."
+
+## Background
+
+MG-1363 built two safeguards: a check that a tool run made exactly the requests its call limit allows, counted a second time where requests reach the provider,
+and a wait that keeps the next request back after a provider answered "too many requests". Only tests use them. So a hidden extra request in a role task would go
+unnoticed, and a person who chooses Retry this step right after a rate limit sends a request that the provider will probably refuse again.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A role task shows that it stayed within its call limit (Priority: P1)
+
+A person or an agent runs one role task from the command line. The result names how many requests reached the provider, counted apart from the run itself, how
+many the run counted, how many were reserved, and whether that fits the limit.
+
+**Why this priority**: an unseen extra request spends money and makes two runs incomparable.
+
+**Independent Test**: run role tasks with a stand-in provider: one that ends early, one that ends at the limit, one that is refused at the limit; read the result.
+
+**Acceptance Scenarios**:
+
+1. **Given** a task that ends before its limit, **When** it has run, **Then** the result names equal counts and says that the limit was kept.
+2. **Given** a task that reaches its limit and answers in the final turn, **When** it has run, **Then** the counts equal the limit plus one, and the limit was kept.
+3. **Given** a task whose final turn is not a usable answer, **When** it has run, **Then** the result says that the check failed, with the reason code, and a warning
+   names it; the command's own error is the one of today.
+4. **Given** a part of the program that repeats a request in secret, **When** a task runs, **Then** the check fails with the code of a hidden call, a warning names
+   both counts, and the event log has a line for it.
+5. **Given** a request that was refused on this computer before it left, **When** the task ends, **Then** no missing or hidden call is reported for it.
+
+---
+
+### User Story 2 - After a rate limit the next request waits as long as the provider asked (Priority: P1)
+
+The provider answered "too many requests" and named a wait. The person chooses Retry this step. The request leaves when the named time has passed.
+
+**Why this priority**: a request sent too early is refused again and can lengthen the block.
+
+**Independent Test**: a local stand-in server that answers 429 with a wait of two seconds, then a good answer; retry at once; compare the arrival times.
+
+**Acceptance Scenarios**:
+
+1. **Given** a rate-limited request with a named wait, **When** the person retries at once, **Then** exactly one more request arrives, not earlier than the wait.
+2. **Given** the same, **When** the person does nothing, **Then** no request is sent.
+3. **Given** a wait that is running, **When** the person cancels, **Then** nothing is sent; the request after that still waits for the rest.
+4. **Given** a named wait longer than the longest retry wait, **When** the person retries, **Then** the request is refused at once with the seconds left,
+   nothing is sent, and Retry this step stays offered; after the time has passed it is sent.
+5. **Given** an answer without a named wait, **When** the person retries, **Then** the request leaves at once, as today.
+
+### User path
+
+```
+PATH      midigenesis_ws studio role run (mock provider); studio (offscreen) > AI song > Retry this step
+INPUT     (1) a role task with --max-turns 2 whose model keeps asking for tools (2) a plan request answered 429, retry-after 2, then Retry (3) the same with retry-after 600
+SEES      (1) call_limit in the result; the warning when it fails (2) the plan, after the wait (3) "Nothing was sent: ... wait ... more seconds ... Retry this step ..."
+STORED    (1) nothing new (2, 3) the attempts, as today
+KILL      nothing new is stored or booked; ending the program ends the wait, and nothing is sent at the next start
+NOT       a factory run or a one-request command: today's behaviour
+TEST      backlog.mg_4822.ac01 to ac06, gate tier, offscreen
+```
+
+### Edge Cases
+
+- A dry run sends nothing and shows no check.
+- A run without a budget session reserves nothing in the ledger; its limit plus one final turn counts as reserved.
+- The connection is built anew (other limits, prices, song or network settings): the wait is forgotten, as is everything else of the old connection.
+- A spend refusal is no rate limit and starts no wait.
+- The wait would pass the session's time limit: refused at once, as MG-1363 has it.
+- The computer's clock is set during a wait: the wait uses elapsed time.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: `studio role run` MUST count the requests at the provider itself, below every other layer, with and without a budget session.
+- **FR-002**: Its result MUST name that count, the run's own count, the reserved requests, the limit, whether the limit was kept, and the reason codes if not.
+- **FR-003**: A failed check MUST add a warning and, when events were asked for, an event line. It MUST NOT change the outcome, the exit code, the proposals or the
+  stored records, and MUST NOT send or resend anything.
+- **FR-004**: A request refused on this computer before it left MUST NOT count as a missing or hidden call.
+- **FR-005**: The studio's AI connections MUST keep the next request back until the wait that the provider named in a rate-limit answer has passed.
+- **FR-006**: The wait MUST NOT send anything by itself, change the key, the provider or the model, or replace a consent or approval; it MUST end when the
+  person cancels.
+- **FR-007**: A remaining wait longer than the longest retry wait of the connection MUST be refused at once, with the seconds left and nothing sent.
+- **FR-008**: Retry this step MUST stay offered after such a refusal, for the same request.
+- **FR-009**: Routes that build a new connection for each request (the factory, one-request commands) keep today's behaviour.
+
+### Key Entities
+
+- **Call-limit check**: requests at the provider, requests the run counted, reserved requests, limit, kept or not, reason codes.
+- **Rate-limit wait**: the time until which one connection keeps its next request back.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In 4 of 4 role tasks (early end, end at the limit, refused at the limit, refused before sending) the shown count equals the requests the stand-in
+  received, and the check's result is the expected one.
+- **SC-002**: A planted secret repeat is reported in 1 of 1 runs.
+- **SC-003**: After a rate limit with a named wait of 2 seconds, 0 requests arrive before the wait has passed and exactly 1 after the person's retry.
+- **SC-004**: With a named wait of 600 seconds, the refusal is shown within 1 second and 0 requests arrive.
+
+## Assumptions
+
+- Built on MG-1363 (feat/group-22-ai-routes); joins with it or after it.
+- The longest retry wait is the connection's existing setting, 60 seconds by default.
+- The wait applies to one connection. The connection for songs and the one for single actions each have their own.
+- The new wording is a default until the owner has read it. No consent or privacy text changes.
