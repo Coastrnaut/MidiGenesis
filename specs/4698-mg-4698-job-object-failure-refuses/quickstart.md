@@ -8,8 +8,8 @@ never Claude Code, never a live provider.
    - `unchanged`: the same run without a seam gives the same records as before.
 2. `refused` (the first of the three): 10 songs, failure on
    song 3; songs 1-2 replied, song 3 refused `job_object` with "nothing was sent", the run paused, songs 4-10 without an
-   attempt; running the runner again sends nothing (the fake's count file unchanged); `factory rerun` of song 3 without
-   the seam sends once.
+   attempt; running the runner again sends songs 4-10 and never song 3 (the fake's `FAKE_CLAUDE_REQUESTS` lines);
+   `factory rerun --cell 3` sends song 3 once.
 3. Plants: each patch in `C:/GIT/MidiGenesis-tmp/spec-handover/planted-MG-4698-*.patch` turns at least one of the three
    tests red (tasks.md names each patch and the test it must turn red).
 4. Unchanged areas: `ctest --preset agent-ninja-release -R "^(test_claude_cli_|cli\.factory|test_factory_cli_route)"`
