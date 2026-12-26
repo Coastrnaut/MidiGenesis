@@ -37,9 +37,9 @@
 
 **Goal**: window or "Show the batch" is always visible. **Independent test**: Close with songs under way, show, Stop.
 
-- [ ] T012 [US4] The words on closing, the status bar button and the kept window in `src/gui/studio_shell.h` and `src/gui/studio_shell.cpp` (FR-008)
+- [ ] T012 [US4] The question of Close, X and Esc in `src/gui/factory_ask_view.h` and `src/gui/factory_ask_view.cpp`; "Show the batch" and "Stop the batch" in `src/gui/factory_batch_strip.h` and `src/gui/factory_batch_strip.cpp`; the kept window in `src/gui/studio_shell.h` and `src/gui/studio_shell.cpp` (FR-008)
 - [ ] T013 [US4] The question on closing the studio in `src/gui/mainwindow.h` and `src/gui/mainwindow.cpp` (FR-009)
-- [ ] T014 [US4] Test slots closedWindowComesBack and studioCloseAsks in `tests/gui/test_mg4850_batch_again.cpp`
+- [ ] T014 [US4] Test slots closeAsksAndStops, escAndEnterChangeNothing, keepGoingStaysInSight and studioCloseAsks in `tests/gui/test_mg4850_close_batch.cpp`, through the real windows
 
 ## Phase 6: User Story 3 - Make one song again (P2)
 
@@ -56,7 +56,7 @@
 
 ## Dependencies
 
-T001-T003 first. US1 before US2 and US3 (they need an opened batch); US4 needs T004 only. T011 last of the code.
+T001-T003 first. US1 before US2 and US3 (they need an opened batch); US4 needs none of them and joins first, on its own branch. T011 last of the code.
 
 ## Parallel example
 

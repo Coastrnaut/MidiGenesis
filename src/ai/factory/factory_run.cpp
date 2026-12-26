@@ -783,11 +783,12 @@ Status releaseRun(const fs::path& runDir, const std::string& author, std::int64_
 
 Status setFlag(const fs::path& runDir, const std::string& name, bool on) {
     std::error_code ec;
-    if (!fs::exists(runDir / "run.json", ec)) return Status::fail("factory.run", "not a factory run folder");
     // MG-4852: a failure names the file with its full path; the caller tells the person.
     const fs::path file = runDir / name;
     fs::path shown = file;
     const std::string named = "the " + name + " file " + pathToUtf8(shown.make_preferred());
+    if (!fs::exists(runDir / "run.json", ec))
+        return Status::fail("factory.run", named + (on ? " could not be written" : " could not be removed") + " (not a factory run folder: no run.json is there)");
     if (!on) {
         fs::remove(file, ec);
         if (ec) return Status::fail("factory.mark_not_removed", named + " could not be removed (" + ec.message() + ")");
@@ -1917,6 +1918,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             std::error_code ec;
             return fs::exists(p, ec);
         };
+        auto heldBy = [&run](const char* mark) {  // MG-4852: as at the gate, a mark that can't be examined counts as present
+            std::error_code ec;
+            return fs::exists(run / mark, ec) || static_cast<bool>(ec);
+        };
         appendEvent(run, since, "reset_wait", 0, 0, "paused", haltCode);
         show();
         if (opt.print) opt.print(Json(JsonObject{{"waiting", Json(haltCode)}, {"message", Json(haltMessage + message)}}).dump());
@@ -1927,9 +1932,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 superseded = true;
                 return end("stopped", "factory.runner_superseded", "another runner took this run folder over; this runner sends nothing more");
             }
-            if (present(run / "STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
+            if (heldBy("STOP")) return end("stopped", "factory.stop_file", "the STOP file is set");
             if (opt.control && opt.control->stop) return end("stopped", "factory.stop_asked", "Stop was asked");  // MG-4852
-            if (present(run / "PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
+            if (heldBy("PAUSE")) return end("paused", "factory.pause_file", "the PAUSE file is set");
             if (opt.control && opt.control->pause) return end("paused", "factory.pause_asked", "Pause was asked");
             const bool quiet = !opt.quietDir.empty() && (present(opt.quietDir / "QUIET") || present(opt.quietDir / "gate.lock"));
             if (notOurs == 0 && !quiet && now() >= nextPoll) {
@@ -1964,7 +1969,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  ? usageHeadroom(*last, usageEstimate(run, arm), arm, 0, work[next]->number)
                                                  : HeadroomRefusal{};  // MG-4573: under both limits, yet no room for one song
                 if (reachedLimit(*last, arm).empty() && room.code.empty()) {
-                    if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
+                    if (heldBy("STOP") || heldBy("PAUSE") || (opt.control && (opt.control->stop || opt.control->pause)))
+                        continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
                         return end("paused", "factory.plan_changed",

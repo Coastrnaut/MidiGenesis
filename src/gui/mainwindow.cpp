@@ -119,6 +119,7 @@
 #include "private_marks_panel.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
+#include "factory_ask_view.h"
 #include "semantic_icons.h"
 #include "midigenesis/shell/integration.h"
 #include "midigenesis/shell/theme.h"
@@ -3574,6 +3575,34 @@ bool MainWindow::mayStopSessionRequest() {
     return false;
 }
 
+// MG-4850 (ruling 315): the studio never closes on a batch of songs without asking, and it closes when the songs that have already
+// started have ended.
+bool MainWindow::mayStopBatch() {
+    QPointer<FactoryAskView> batch = shell_ ? shell_->factoryAskView() : nullptr;
+    if (!batch || !batch->running()) return true;
+    if (!closesWhenBatchEnds_) {
+        if (!batch->stopAsked()) {
+            const bool stop = batch->askToClose(true) == FactoryAskView::CloseAnswer::StopAfterCurrent;
+            if (!stop) {
+                statusBar()->showMessage(tr("Not closed: a batch of songs is being made."));
+                return false;
+            }
+            if (!batch || !batch->running()) return true;  // it ended while the question was open
+            if (!batch->stop()) {
+                statusBar()->showMessage(batch->statusText());
+                return false;
+            }
+        }
+        closesWhenBatchEnds_ = true;
+        connect(batch, &FactoryAskView::runFinished, this, [this] {
+            closesWhenBatchEnds_ = false;
+            close();
+        }, static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::SingleShotConnection));
+    }
+    statusBar()->showMessage(tr("The studio closes when the batch has stopped. %1").arg(FactoryAskView::startedText(batch->left().going)));
+    return false;
+}
+
 bool MainWindow::askToStopRequests() {
     QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
                     tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
@@ -3620,6 +3649,10 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
+    if (!mayStopBatch()) {  // MG-4850
+        e->ignore();
+        return;
+    }
     if (!mayStopSessionRequest()) {  // MG-4399
         e->ignore();
         return;

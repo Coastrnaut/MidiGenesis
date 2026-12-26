@@ -7,7 +7,8 @@
 // approval of the exact plan (owner decision 201) and runs the pilot through MG-3656's runner on a worker thread. The
 // rest waits for Release. Pause and Stop write the runner's PAUSE and STOP files. Close before Approve sends nothing
 // and records no approval. Consent, the usage guard (MG-3662 readings before every send), the spend-refusal stop, no
-// silent fallback or switch and no automatic resend are the runner's and stay as they are. MG-3661's factory panel
+// silent fallback or switch and no automatic resend are the runner's and stay as they are. MG-4850: while songs are being
+// made, Close, X and Esc ask first; FactoryBatchStrip shows a batch whose window is hidden. MG-3661's factory panel
 // reaches the same view (setPanelHook), so there is one path and one runner.
 #include <QDialog>
 #include <QFutureWatcher>
@@ -70,12 +71,27 @@ public:
     // MG-4852: true means that the request holds (no further song), also when its file could not be written; the window says so.
     bool pause();
     bool stop();
-    bool resume();  // false with the reason shown when a file stays; the batch is then still held
+    bool resume();  // ends a Pause and a Stop; false with the reason shown when a file stays, and the batch is then still held
     bool openDelivered(int cell);  // T006
     // MG-3914: re-reads the song list from the run folder (the MG-3772 liveness rule applies), outside a run step.
     void refreshSongList() { refreshSongs(); }
 
     bool running() const;
+    // MG-4850: the songs of the step that is going: not started yet, started and not ended, and those of the whole batch that ended.
+    struct Left {
+        int waiting = 0, going = 0, ended = 0, total = 0;
+    };
+    Left left() const;
+    bool stopAsked() const { return hold_.stopAsked(); }
+    QString askedNote() const { return hold_.note(); }  // why the file of a Stop or Pause could not be written; "" when it was
+    // MG-4850: songs or a decision are still to come, so a hidden window is kept and the main window shows the batch.
+    bool unfinished() const {
+        return running() || state_ == QLatin1String("waiting_for_release") || state_ == QLatin1String("paused") || state_ == QLatin1String("stopped");
+    }
+    // MG-4850 (ruling 315): the question before a batch window that is making songs closes. Enter and Esc mean Back.
+    enum class CloseAnswer { Back, KeepGoing, StopAfterCurrent };
+    CloseAnswer askToClose(bool wholeProgram);
+    static QString startedText(int going);  // "8 songs have already started; they finish first and can still cost."
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events
     QString runDir() const;
     QString planText() const;
@@ -105,8 +121,16 @@ public:
     static void setPanelHook(std::function<FactoryAskView*(QWidget* parent)> hook);
     static FactoryAskView* openFromPanel(QWidget* parent);
 
+public slots:
+    void reject() override;  // Close, X and Esc
+
 signals:
     void runFinished(const QString& state, const QString& code);
+    void batchChanged();  // MG-4850: a step started, a song ended, Stop was asked, or the window was shown or hidden
+
+protected:
+    void showEvent(QShowEvent* e) override;
+    void hideEvent(QHideEvent* e) override;
 
 private:
     void runStep();
@@ -116,6 +140,8 @@ private:
     void setStatus(const QString& text);
     void showWaiting();                  // MG-4852: Stop or Pause was asked and songs are still going
     void showAsked(const QString& text);  // MG-4852: the request, and why its file could not be written
+    void showHeld();                     // MG-4852: the batch is stopped or paused and nothing runs
+    QString heldText() const;
     void updateButtons();
     std::int64_t now() const;
 

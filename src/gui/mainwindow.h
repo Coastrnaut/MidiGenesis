@@ -438,6 +438,8 @@ private:
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
+    bool mayStopBatch();           // MG-4850: a batch of songs that is being made; false: not closed (yet)
+    bool closesWhenBatchEnds_ = false;
     bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,

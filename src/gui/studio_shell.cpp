@@ -140,6 +140,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "factory_batch_strip.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
@@ -2061,10 +2062,12 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
     askView_ = new FactoryAskView(std::move(*env), w_);
     FactoryAskView* made = askView_;
     connect(made, &QDialog::finished, this, [this, made](int) {
-        if (made->running()) return;  // keep the view while its runner works
+        if (made->unfinished()) return;  // MG-4850: kept while its runner works or it waits for the person; the status bar shows it
         if (askView_ == made) askView_ = nullptr;
         made->deleteLater();
     });
+    if (!batchStrip_) batchStrip_ = new FactoryBatchStrip(w_->statusBar());
+    batchStrip_->follow(made);
     (void)made->plan(request);  // a refusal is shown in the view, with its code
     made->show();
     made->raise();

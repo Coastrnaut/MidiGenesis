@@ -517,8 +517,15 @@ bool FactoryRunPage::pause() {
     const fs::path run = controlledFolder();
     if (run.empty()) return refuse("cli.usage", "choose a run folder first");
     hold_.useFolder(run);
-    auto s = hold_.askPause();
-    if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
+    auto s = hold_.askPause([this] {
+        if (!running_) return;
+        sayAsked(false);
+        state_->repaint();  // before the file, which can take long on a slow folder
+    });
+    if (!s.ok() && !running_) {  // a run of another program doesn't see it; every later start in this studio is held
+        QString why = hold_.note();
+        return refuse(s.error().code, why.toStdString());
+    }
     sayAsked(false);
     return true;
 }
@@ -528,8 +535,12 @@ bool FactoryRunPage::resume() {
     if (run.empty()) return refuse("cli.usage", "choose a run folder first");
     hold_.useFolder(run);
     auto s = hold_.clear(true);  // as `factory resume`: both flags cleared; Start runs on
-    if (!s.ok()) return refuse(s.error().code, s.error().message + "; the batch stays held");
-    post(tr("Pause and stop cleared; press Start to go on with the cells that have no outcome."));
+    if (!s.ok()) return refuse(s.error().code, s.error().message + "; the batch stays held. Close the program that uses the file, then press Continue again");
+    // MG-4852: a run that has already ended its round still ends; nobody can tell from here whether it has.
+    const QString said = running_ ? tr("Pause and stop cleared. If this run still ends, press Start to go on with the cells that have no outcome.")
+                                  : tr("Pause and stop cleared; press Start to go on with the cells that have no outcome.");
+    if (running_) setState(said);
+    post(said);
     return true;
 }
 
@@ -537,8 +548,15 @@ bool FactoryRunPage::stop() {
     const fs::path run = controlledFolder();
     if (run.empty()) return refuse("cli.usage", "choose a run folder first");
     hold_.useFolder(run);
-    auto s = hold_.askStop();
-    if (!s.ok() && !running_) return refuse(s.error().code, s.error().message);  // a run of another program doesn't see it
+    auto s = hold_.askStop([this] {
+        if (!running_) return;
+        sayAsked(true);
+        state_->repaint();  // before the file, which can take long on a slow folder
+    });
+    if (!s.ok() && !running_) {  // a run of another program doesn't see it; every later start in this studio is held
+        QString why = hold_.note();
+        return refuse(s.error().code, why.toStdString());
+    }
     sayAsked(true);
     return true;
 }

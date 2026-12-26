@@ -1,6 +1,6 @@
 # Feature Specification: A paid batch can be taken up again
 
-**Feature Branch**: `feat/mg-4852-4850-factory-window`
+**Feature Branch**: `feat/mg-4850-batch-window-close` (User Story 4, joins first), `feat/mg-4852-4850-factory-window` (the rest)
 
 **Created**: 2026-12-25
 
@@ -26,6 +26,8 @@ shows it again. MG-4852 made Stop and Pause certain; this feature is about going
   after a restart (FR-008).
 - Q: What happens when a new batch is asked for while an unfinished one is hidden? → A: The new one takes its place as today; the earlier
   one stays in the list (FR-002). While one runs, a new one is refused as today.
+- Q: What do Close, X and Esc do while songs are being made? → A: They ask (research's ruling 315, reversible): "Stop after the current
+  song", "Keep going" or "Back"; Enter and Esc mean Back. Closing the studio asks the same without "Keep going" (FR-008, FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -80,12 +82,18 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 
 **Acceptance Scenarios**:
 
-1. **Given** a running batch, **When** the person presses Close or Esc, **Then** the studio says that the batch goes on, and a visible
-   "Show the batch" brings the same window back.
-2. **Given** a hidden batch, **When** its run ends, **Then** the studio says how, and "Show the batch" stays until the batch is shown or done.
-3. **Given** a running batch, **When** the person closes the studio, **Then** a question says how many songs are under way and that they can
-   still cost; Enter and Esc keep the studio open and the batch running; the other answer stops the batch, and the studio closes when the
-   songs under way have ended.
+1. **Given** a running batch with 3 songs left and 8 under way, **When** the person presses Close, X or Esc, **Then** a question says that 3
+   songs are not made yet and will go on being sent, and that 8 have already started and can still cost.
+2. **Given** that question, **When** the person chooses "Stop after the current song", **Then** none of the 3 songs is started and the window
+   closes; if the Stop can't be recorded, the window stays and says why.
+3. **Given** that question, **When** the person presses Enter or Esc, however often, **Then** nothing changes: the window stays and the batch
+   goes on.
+4. **Given** that question, **When** the person chooses "Keep going", **Then** the window closes, and the main window shows "Show the batch",
+   which brings the same window back, and "Stop the batch", which stops it.
+5. **Given** a hidden batch, **When** its run ends, **Then** the studio says how, and "Show the batch" stays until the batch is shown or done.
+6. **Given** a running batch, **When** the person closes the studio, **Then** the same question comes without "Keep going"; Enter and Esc keep
+   the studio open and the batch running; "Stop after the current song" stops the batch, and the studio closes when the songs under way have
+   ended.
 
 ### Edge Cases
 
@@ -115,8 +123,9 @@ A person paid for a pilot, closed the window or the studio, and comes back to re
 - **FR-007**: Rerun song MUST be offered for a chosen held, failed, refused or uncertain song, and for one whose stored
   answer is missing or changed, and MUST make exactly one new attempt; for
   an uncertain song only after Yes to the existing question about a second charge.
-- **FR-008**: Close and Esc during a run MUST say that the batch goes on, and a control "Show the batch" MUST be visible while an unfinished
-  batch window is hidden.
+- **FR-008**: Close, X and Esc during a run MUST ask as in User Story 4, with the number of songs not made yet and of songs already started;
+  "Show the batch" MUST be visible while an unfinished batch window is hidden, and "Stop the batch" while its songs are being made. A Stop
+  that was already asked is not asked about again.
 - **FR-009**: Closing the studio during a run MUST ask as in User Story 4; Enter and Esc MUST change nothing.
 - **FR-010**: Messages of the window MUST name its own buttons for going on, not commands.
 - **FR-011**: A batch that another program is making MUST be shown without a way to send.
