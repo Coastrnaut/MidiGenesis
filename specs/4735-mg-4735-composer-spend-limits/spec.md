@@ -45,7 +45,8 @@ which stops each connection at N, so it holds for each connection but not for al
   this is announced: the log names the role and the limit, and before the person approves anything the result says how many roles were done offline and
   why. Nothing is asked again by itself (FR-011).
 - Q: Does that announcement last until the person approves? → A: Yes. It is stored with the session, each change made offline is marked in its
-  own row, and it is shown after a restart and after Cancel (outside judgement J4735b, FR-011).
+  own row, and it is shown after a restart and after Cancel (outside judgement J4735b, FR-011). It is stored together with each change, so that it is
+  there too when the program ends while the run is going (J4735c).
 - Q: How does the person know that the count starts with the window? → A: Both pages that hold a limit say "since this window opened", and so does the
   refusal. They also say that Claude Code is not counted (J4735b, FR-012).
 - Q: What holds when the parameters page is stored but cannot be read? → A: Paid requests are refused with the reason. It is never taken for "no
@@ -101,6 +102,9 @@ A person uses several pages of one window, one after the other. What one page us
 6. **Given** a song that can be written, **When** pages send, **Then** the song's cost record has one entry for each request that was sent (FR-009).
 7. **Given** a limit that was lost or cannot be read, or an answer that failed, **When** a page would send, **Then** a lost limit refuses the
    request, a failed one is not sent again by itself, and no other provider is contacted (FR-007).
+8. **Given** N-1 requests used in the flow and a limit of N on the parameters page, **When** the person opens the Provider studio or the parameters page, **Then** both say
+   that the limits count what all pages used since this window opened and that Claude Code is not counted; the studio shows N-1 requests and the limit N, and
+   a batch offer says what is left after the use of all pages (FR-012).
 
 ---
 
@@ -142,6 +146,9 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
    still says it, and the same changes are marked as made offline in their rows.
 4. **Given** the same run, **When** the person presses Cancel while nothing runs, **Then** the sentence and the marks are still there.
 5. **Given** the request limit of the Models panel stops the run, **When** it ends, **Then** the same sentence appears and names the Models panel.
+6. **Given** a run in which a limit has stopped a role and whose changes are stored as they arrive, **When** the program is killed while the run is going and the song is
+   opened again, **Then** the session's text says it, each stored change that was made offline is marked, and approving one names the offline engines as its maker
+   and not the provider.
 
 ### Edge Cases
 
@@ -158,6 +165,8 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
   person can therefore use the limit once on each way; as before, and told in the guide.
 - A composer run that is going keeps the limits it started with, from both pages. A changed limit holds from the next run; both pages say so.
 - A run is cancelled while its request is on its way: the request counts.
+- A composer run is paused (MG-4749): it holds nothing while it waits, and other pages can use the rest. A request that was on its way when the person paused stays held until
+  its answer. After Resume the run may meet the limit; its roles then go on offline and are announced.
 - A request does not leave the computer (refused, or it failed before sending): it does not count, and what was held for it is free again.
 - A request was sent and the connection broke, so that nobody knows what became of it: it counts at the estimate made before sending.
 - The provider answers with an error (HTTP status 400 or higher) and reports no use: it counts as one request without tokens and cost.
@@ -204,10 +213,11 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
   take their limits and their counts as they do today (planted fault). At least one goes through the window's button and reads the text shown.
 - **FR-011**: When a limit refuses a role's request in a composer run, the role MAY go on offline. The log MUST name the role and the limit, and
   the session's text MUST say before any approval how many roles were done offline, which and why. This MUST be stored with the session and be
-  shown after a restart and after Cancel, and each change made offline MUST be marked in its row. The request limit of the Models panel is
+  shown after a restart and after Cancel, also when the program ends while the run is going, and each change made offline MUST be marked in its row. Approving such a change
+  MUST name the offline engines as its maker. The request limit of the Models panel is
   included. Nothing is asked again by itself.
 - **FR-012**: Both pages that hold a limit MUST say that it counts what all pages used since this window opened, and that Claude Code is not counted. The Provider
-  studio MUST show what all pages used, and the batch offer MUST take it off what is left.
+  studio MUST show what all pages used and the limits that hold from both pages, and the batch offer MUST take it off what is left.
 
 ### Key Entities
 
@@ -230,6 +240,8 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
   time, cost, and each other page, the sentence, and the offline roles.
 - **SC-005**: On every page the refusal shows the kind of limit, its value, what is used, "nothing was sent" and the place of the limit.
 - **SC-006**: A batch with exactly enough room is sent and one with one unit too little is not, also while another batch is open.
+  One other refusal stays (MG-1330): with a cost limit, everything is also counted as if nothing were cached, and a batch that would pass the limit in that count is refused.
+  Its text begins with "counted as if nothing were cached" and has the limit, the amounts and the place.
 
 ## Assumptions
 
@@ -250,6 +262,9 @@ A limit stops a composer run in the middle. The roles that got no answer do thei
 | a total of its own in the Provider studio | goes; the studio reads the window's count |
 | the Models panel's request limit as part of the limits that are read again | comes in; the sentence must then name the Models panel as the place when that limit is the smallest |
 | the status check's own reduced limits beside the limits that are read again | the limits that are read again hold; the status check passes none of its own |
-| limits that are read again while work runs | stay, and then also stop a composer run that is going; the edge case about a going run changes with it |
+| limits that are read again while work runs | stay, and then also stop a composer run that is going. This is the one rule of this feature that changes: the edge case about a run that is going, the words "keeps the limits it started with" beside the limits and in the guide, and the test of T030 change with it |
 | its own codes for a cost that cannot be checked, and its own sentences | the codes come in; the sentence of FR-006 stays the one shown on every page |
-| tests of a count per page | are changed to the window's count; the tests of this feature stay in the gate tier unchanged |
+| tests of a count per page | are changed to the window's count; the tests of this feature stay in the gate tier, and only the one of T030 changes (row above) |
+
+**When MG-4749 joins** (Cancel and Pause reach a paid run; its branch contains this one): its gate asks before the budget layer looks, so a paused run holds nothing. When it stores the answers of a
+run that is closed while it is held, the marks and the reasons of offline roles go with them, as FR-011 says. Whoever adds a pace or a repeat after a rate limit must ask before the amount is held.

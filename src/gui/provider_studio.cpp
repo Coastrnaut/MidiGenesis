@@ -521,9 +521,10 @@ QString ProviderStudio::costText() const {
         s += tr(" An open batch counts as up to %1 requests and %2 %3 until its results are booked.")
                  .arg(waiting.requestsSent)
                  .arg(QString::number(waiting.knownCost, 'f', 6), prefs_.currency);
+    const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));  // MG-4735: the ones that hold, from both pages
     s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
-             .arg(prefs_.budgetMaxRequests)
-             .arg(prefs_.budgetMaxTotalTokens)
+             .arg(lim.maxRequests)
+             .arg(lim.maxTotalTokens)
              .arg(QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency);
     return s;
 }
@@ -736,7 +737,7 @@ QString ProviderStudio::sendBatch() {
     // MG-4735: held in the window's count before it leaves; bookBatches() below puts in place what became of it.
     const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));
     if (const auto over = countOf(mg::ai::ProviderKind::Claude)->holdBatch(lim, b.offered))
-        return say(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, {}, prefs_.currency.toStdString()))));
+        return say(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(mg::ai::ProviderKind::Claude)->including(), prefs_.currency.toStdString()))));
     b.sender.accept(offer);
     b.busy = true;
     const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
@@ -1298,7 +1299,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, spentCost, 0, 0, "session cost limit reached"};
     const bool approvedOver = over && approver_ && approver_(*over);
     if (over && !approvedOver) {
-        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, {}, prefs_.currency.toStdString()))));
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(way)->including(), prefs_.currency.toStdString()))));
         return Outcome::Failed;
     }
     mg::ai::BudgetLimits call;

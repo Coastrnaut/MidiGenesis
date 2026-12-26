@@ -19,9 +19,6 @@ std::string fmt(double v, const char* f = "%.6f") {
     return buf;
 }
 
-constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
-constexpr const char* kOpenBatchCostUnknown = "cost unknown: an open batch has no price";
-constexpr const char* kEarlierCostUnknown = "cost unknown: earlier attempts in this session have no price";
 
 std::string seconds(std::int64_t ms) { return std::to_string((ms + 999) / 1000) + " s"; }
 
@@ -538,9 +535,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     std::unique_lock<std::mutex> lock;
     if (count_) lock = std::unique_lock(count_->m_);
     const BudgetTotals t = count_ ? count_->totalsLocked() : ledger_.totals();
-    std::string including;  // MG-4735
-    if (count_ && count_->reserved_.requestsSent > 0) including = "a request that is still on its way";
-    else if (count_ && count_->batchesOpen_.requestsSent > 0) including = "a batch that is still open";
+    const std::string including = count_ ? count_->includingLocked() : std::string();  // MG-4735
     const bool openUnpriced = count_ && count_->batchesOpen_.unknownCostAttempts > 0;
     const PreflightEstimate est = preflightEstimate(req, prices_, model);
     const std::int64_t in = est.inputTokens;
@@ -654,6 +649,16 @@ void SpendCount::setBatches(const BudgetTotals& used, const BudgetTotals& open) 
     std::lock_guard lock(m_);
     batchesUsed_ = used;
     batchesOpen_ = open;
+}
+
+std::string SpendCount::including() const {
+    std::lock_guard lock(m_);
+    return includingLocked();
+}
+
+std::string SpendCount::includingLocked() const {
+    if (reserved_.requestsSent > 0) return "a request that is still on its way";
+    return batchesOpen_.requestsSent > 0 ? kBatchStillOpen : "";
 }
 
 BudgetLedger SpendCount::booked() const {

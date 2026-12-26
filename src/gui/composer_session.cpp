@@ -636,6 +636,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             return keepAnswerFromRun(role, base, answer);
         };
     runKept_.clear();
+    runOffline_.clear();
     notKept_.clear();
     modelChanges_.clear();  // MG-4558: set again below, once the run's roles are known
     recordSaved_ = true;
@@ -744,6 +745,7 @@ void ComposerSessionService::runAsync() {
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
     // the rows taken here, while idle, and nothing in them is approvable until the run ends.
     runRows_ = proposalRows();
+    runOffline_ = offlineRoles();  // MG-4735: of the part before a decision
     for (auto& r : runRows_) r.approvable = false;
     runBase_.reset();  // MG-4103: the version this run's answers are made from (stored there if the song moves on)
     if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();
@@ -930,7 +932,7 @@ bool ComposerSessionService::approveRestored(int row) {
         return false;
     }
     {
-        const bool offline = rec.providerMode.empty() || rec.providerMode == "offline";
+        const bool offline = p.offlineByLimit || rec.providerMode.empty() || rec.providerMode == "offline";  // MG-4735
         const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
         approvedAuthor_.reset();  // MG-4207: a saved session does not carry the exchange of its proposals (known limit)
         emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
@@ -1004,16 +1006,21 @@ void ComposerSessionService::afterDecision() {
     emit updated();
 }
 
+namespace {
+void addOfflineRole(std::vector<ws::SessionOfflineRole>& to, const std::string& role, const std::string& reason) {
+    if (reason.empty()) return;
+    const auto at = std::find_if(to.begin(), to.end(), [&role](const ws::SessionOfflineRole& x) { return x.role == role; });
+    if (at != to.end()) at->reason = reason;
+    else to.push_back({role, reason});
+}
+}  // namespace
+
 // MG-4735 (ruling 282): the roles of this run that a limit stopped and that went on offline, each once with its last reason.
 std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const {
+    if (isRunning()) return runOffline_;  // its thread owns the outcomes; keepAnswerNow() hands them over
     std::vector<ws::SessionOfflineRole> out;
-    if (!coordinator_ || isRunning()) return out;
-    for (const auto& o : coordinator_->roleOutcomes()) {
-        if (o.limitText.empty()) continue;
-        const auto at = std::find_if(out.begin(), out.end(), [&o](const ws::SessionOfflineRole& x) { return x.role == o.role; });
-        if (at != out.end()) at->reason = o.limitText;
-        else out.push_back({o.role, o.limitText});
-    }
+    if (coordinator_)
+        for (const auto& o : coordinator_->roleOutcomes()) addOfflineRole(out, o.role, o.limitText);
     return out;
 }
 
@@ -1028,10 +1035,8 @@ QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOf
 }
 
 namespace {
-QString offlineMark() { return ComposerSessionService::tr(" | made offline: a limit stopped the request"); }
-bool stoppedByLimit(const orch::Coordinator& c, const orch::SessionProposal& p) {
-    return std::any_of(c.roleOutcomes().begin(), c.roleOutcomes().end(),
-                       [&p](const orch::RoleOutcome& o) { return !o.limitText.empty() && o.role == p.role && o.stage == orch::sessionStageName(p.stage); });
+QString offlineMark(bool offlineByLimit) {
+    return offlineByLimit ? ComposerSessionService::tr(" | made offline: a limit stopped the request") : QString();
 }
 }  // namespace
 
@@ -1078,7 +1083,7 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
                           q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
                           q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)) +
                               (p.engineSwaps.empty() ? QString() : QStringLiteral(" | ") + q(gen::engineSwapNotice(p.engineSwaps))) +  // MG-4278
-                              (stoppedByLimit(*coordinator_, p) ? offlineMark() : QString()),  // MG-4735
+                              offlineMark(!p.limitText.empty()),  // MG-4735
                           awaiting(p.status)};
             rows.push_back(std::move(r));
         }
@@ -1086,14 +1091,15 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
             const auto& p = runKept_[i];
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
             rows.push_back({q(p.id), q(p.role), tr("stored"), QString(), q(p.status), QString(),
-                            p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary), open});
+                            p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"),
+                            q(p.summary) + offlineMark(p.offlineByLimit), open});
         }
     } else if (restored_) {
         for (const auto& p : restored_->proposals) {
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
             ProposalRow r{q(p.id), q(p.role), tr("saved"), QString(), q(p.status), QString(),
                           p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"),
-                          q(p.summary) + (p.offlineByLimit ? offlineMark() : QString()), open};
+                          q(p.summary) + offlineMark(p.offlineByLimit), open};
             rows.push_back(std::move(r));
         }
     }
@@ -1131,7 +1137,7 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
         pr.summary = p.summary.substr(0, ws::kMaxSessionText);
         pr.status = orch::proposalStatusName(p.status);
         pr.baseToken = docBase_.toStdString();
-        pr.offlineByLimit = !isRunning() && stoppedByLimit(c, p);  // MG-4735; while it runs its thread owns the outcomes
+        pr.offlineByLimit = !p.limitText.empty();  // MG-4735
         if (auto it = saved_.find(p.id); it != saved_.end()) {
             pr.candidateRevision = it->second.candidateRevision;
             pr.candidateHash = it->second.candidateHash;
@@ -1337,6 +1343,8 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         pr.candidateHash = saved->hash;
         pr.candidateBranch = saved->branch;
         pr.baseToken = docBase_.toStdString();
+        pr.offlineByLimit = !p.limitText.empty();  // MG-4735: known also when the program ends during the run
+        addOfflineRole(runOffline_, p.role, p.limitText);
         saved_[p.id] = pr;
         runKept_.push_back(pr);
         ++storedNow;

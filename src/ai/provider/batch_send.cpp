@@ -246,11 +246,8 @@ BatchRouteInput BatchSender::inputFor(const std::vector<BatchItem>& items) const
     in.uncachedAdds = w.uncached;
     // Submitted batches that are not booked yet count at their worst case.
     const BudgetTotals waiting = openWorst();
-    in.spent.requestsSent += waiting.requestsSent;
-    in.spent.inputTokens += waiting.inputTokens;
-    in.spent.outputTokens += waiting.outputTokens;
-    in.spent.knownCost += waiting.knownCost;
-    in.spent.unknownCostAttempts += waiting.unknownCostAttempts;
+    addTotals(in.spent, waiting);
+    in.open = waiting;
     for (const auto& [id, o] : open_) addUncachedEquivalent(in.uncachedBooked, worstOf(o.record.requests).uncached);
     return in;
 }

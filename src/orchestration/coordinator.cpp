@@ -637,9 +637,14 @@ void Coordinator::collect(const std::string& role, SessionStage stage, StepOutpu
     log_.add(role, st, "finding", std::to_string(taken) + " finding(s)" + (cs.empty() ? "" : ": " + joinLimited(cs, 6)));
     if (dropped) log_.add(role, st, "budget", "findings budget reached; " + std::to_string(dropped) + " finding(s) dropped");
     if (out.critic) critique_ = std::move(out.critic);
-    for (std::size_t i = 0; i < out.proposals.size(); ++i)
+    std::string limit;  // MG-4735: goes with each offline change, so that it is stored with it while the run goes on
+    for (const auto& p : out.provenance)
+        if (const auto o = roleOutcomeOf(p, st); !o.limitText.empty()) limit = o.limitText;
+    for (std::size_t i = 0; i < out.proposals.size(); ++i) {
         queue(role, stage, std::move(out.proposals[i].first), std::move(out.proposals[i].second),
               i < out.authors.size() ? out.authors[i] : ProposalAuthor{});
+        if (queued_.back().author.kind == ProposalAuthorKind::OfflineEngine) queued_.back().limitText = limit;
+    }
 }
 
 std::string Coordinator::queue(const std::string& role, SessionStage stage, ChangeRequest req, std::string summary, ProposalAuthor author) {

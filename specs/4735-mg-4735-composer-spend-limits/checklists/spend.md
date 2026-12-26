@@ -17,7 +17,7 @@ complete, clear and testable
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the beginning and the end of the count unambiguous? [Clarity, Spec FR-004]
+- [x] CHK005 Is the beginning and the end of the count unambiguous? [Clarity, Spec FR-004]
 - [x] CHK006 Is it clear that a request waits for nothing when the rest is held by another one? [Clarity, Spec Clarifications, User Story 3]
 - [x] CHK007 Is "largest possible use" defined well enough to be computed? [Clarity, Spec FR-003]
 
@@ -30,7 +30,7 @@ complete, clear and testable
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can every success criterion be decided by a count or an amount? [Measurability, Spec SC-001 to SC-004]
-- [x] CHK012 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
+- [ ] CHK012 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
 
 ## Scenario and Edge Case Coverage
 
@@ -45,6 +45,6 @@ complete, clear and testable
 
 ## Notes
 
-- Judged by research, an outside reader: report J4735b (specs at a921eac3f9). 15 boxes ticked as approved there; CHK005 and CHK017 stay open until it reads the repaired text.
+- Judged by research, an outside reader: report J4735b (specs at a921eac3f9). 15 boxes ticked as approved there; Third reading J4735c (specs at 8118f5e8f3): CHK005 ticked, CHK012 opened again (FR-012 had no scenario), CHK017 stays open.
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied.
 - `/speckit-implement` reads the boxes and does not change them.
