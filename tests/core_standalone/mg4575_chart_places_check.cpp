@@ -172,7 +172,7 @@ int bendFallsBack() {
         {{" unit=4", "BEND 3 0 > -2 1", "1:4:A4:90"}, "BEND 4 -2 > -2 0.92"},
         {{" unit=6", "BEND 1 0 > 1 1", "1:2:A4:90", 1, "", "", "6/8"}, "BEND 2 1 > 1 0.95"},
         {{" late=50", "BEND 5 0 > -2 4", "1:12:A4:90", 1, "", "", "6/8"}, "BEND 9 -2 > -2 4"},
-        {{" late=50", "BEND 9 0 > -2 2", "1:12:A4:90"}, "BEND 11 -2 > -2 2.2"}, 
+        {{" late=50", "BEND 9 0 > -2 2", "1:12:A4:90"}, "BEND 11 -2 > -2 2.2"},
         {{"", "BEND 5 0 > 1 2", "2:8:A4:90", 1, "", "SWING 66\n"}, "BEND 7 1 > 1 3.02"},                         // the off-beat note comes 0.32 later
         {{"", "BEND 13 0 > -2 4", "13:8:A4:90", 2, kThree, ""}, "BEND 2:1 -2 > -2 3.7"},                      // the bend ends on the bar line
         {{"", "BEND 13 0 > -2 4", "13:8:A4:90", 2, "", ""}, "after a line BAR 2: BEND 1 -2 > -2 3.7"},

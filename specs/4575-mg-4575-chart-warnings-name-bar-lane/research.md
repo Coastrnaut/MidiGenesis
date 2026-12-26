@@ -39,3 +39,12 @@
 
 - That list goes into the check, its rules version, the stored record and `factory.judge.warnings`. **Decision**: fields of the built song, as `takeWins`.
   **Alternative**: notes under a new rules version, as in MG-4501; more work and nothing gained for a warning that two commands print.
+
+## R8. Who reads the export's error output (T001, read at b4f2027054)
+
+- `midi-export` prints each unplayed control on standard error already, as `warning CODE: line N: TEXT`, and counts it in `warnings=N`. The place goes into this line; it isn't
+  printed a second time.
+- tests/cli/chart_early_note_bytes.cmake compares the hash of the error output of 240 exports with a table made before. It now takes out what has been added since then: the place of an
+  unplayed control, and the lines of MG-4575 and MG-4576. The table stays.
+- tests/cli/chart_diagnostics.cmake looks for `SEVERITY CODE: line N: `, which stays. tests/cli/chart_bytes_mg3527.cmake doesn't compare the output of `midi-export` or `chart lint`.
+- The review scripts pass on the first 360 characters of the error output of a refused export. The new warnings come after the last refusal.
