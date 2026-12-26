@@ -18,8 +18,10 @@
 #include <QPushButton>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
 
+#include <atomic>
 #include "ai_settings_page.h"
 #include "claude_cli_test_util.h"
 #include "cli_route_settings_panel.h"
@@ -498,6 +500,58 @@ private slots:
         QCOMPARE(route->programStarts(), 1);
         QCOMPARE(startsIn(tmp).size(), person.before + 1);  // nothing was sent again
         QVERIFY(!route->sending());
+    }
+    // MG-4936: Stop holds from the press of Send on. The stand-in is slow to start: the send waits in the look at the environment,
+    // which comes before the call is counted, until Stop was pressed.
+    void earlyStopStartsNothing() {
+        QTemporaryDir tmp;
+        std::shared_ptr<CliStudioRoute> route = openCounted(tmp, true);
+        QVERIFY(route);
+        std::atomic<bool> armed{false}, waits{false}, go{false};
+        CliProgram p = *route->program();
+        p.environmentSource = [&armed, &waits, &go, inner = p.environmentSource] {
+            if (armed && QThread::currentThread() != qApp->thread()) {
+                waits = true;
+                for (int i = 0; i < 1000 && !go; ++i) QThread::msleep(10);
+            }
+            return inner();
+        };
+        route->setProgram(p);
+        CliRouteVerbTransport transport(route, tmp.filePath("data"));
+        transport.setProject("proj-1", tmp.filePath("project"));
+        qsizetype before = 0;
+        bool sent = false, stopped = false;
+        QTimer person;
+        connect(&person, &QTimer::timeout, &person, [&] {
+            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!dlg) return;
+            if (!sent) {
+                dlg->enterReading(12, 34);
+                before = startsIn(tmp).size();
+                sent = armed = true;
+                dlg->sendButton()->click();
+            } else if (waits && !stopped) {
+                stopped = true;
+                dlg->findChild<QPushButton*>("cliPreviewStop")->click();
+                go = true;
+            }
+        });
+        person.start(20);
+        const VerbSendResult r = transport.send(askRequest());
+        person.stop();
+        QVERIFY(sent && stopped);
+        QVERIFY(r.cancelled && !r.ok);
+        QVERIFY2(r.callRecordId.empty(), r.callRecordId.c_str());
+        QCOMPARE(r.callNote, std::string("The send was stopped before Claude Code started, so nothing was sent."));
+        QCOMPARE(startsIn(tmp).size(), before);
+        QCOMPARE(route->programStarts(), 0);
+        auto next = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(next.ok());
+        CliSendPreviewDialog dlg(*route, next.value());  // an old Stop doesn't stop the next send
+        dlg.setSynchronous(true);
+        dlg.enterReading(12, 34);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
     }
     // MG-4936: Escape, then the close button, during a slow send: the window stays, the send finishes once, its reply is kept.
     void slowSendKeepsItsReply() {

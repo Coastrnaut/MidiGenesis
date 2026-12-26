@@ -346,6 +346,7 @@ QString CliSendPreviewDialog::pressSend() {
     stop_->setEnabled(true);
     setStatus(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
     stopAsked_ = false;
+    route_.forgetStop();  // MG-4805: from here on Stop belongs to this send
     job_ = std::make_shared<CliSendJob>();
     const auto reading = reading_;
     if (synchronous_) {

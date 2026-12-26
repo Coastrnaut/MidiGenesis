@@ -103,6 +103,11 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
+    if (!r.started && r.decision.code == qt::kCliStoppedBeforeStart) {  // MG-4805: the person's Stop
+        out.cancelled = true;
+        out.callNote = QObject::tr("The send was stopped before Claude Code started, so nothing was sent.").toStdString();  // MG-4936
+        return out;
+    }
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
         out.failureText = r.decision.message;
