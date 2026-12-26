@@ -269,7 +269,7 @@ int said() {
     // The longest of them: a billable model without a price, with a long name.
     Scripted real;
     BudgetedProvider billed(real, l, prices());
-    billed.setUnpricedPolicy(true, false);
+    billed.setUnpricedAdmission({true, false});
     const std::string unpriced = billed.send(request("claude-some-long-model-name-20260101-extended-thinking-preview")).failure.message;
     CHECK(unpriced.find("nothing was sent") != std::string::npos && real.sends == 0);
     CHECK(("budget: tool loop failed: budget.price_missing after 10 call(s): " + unpriced + "; stop_reason max_tokens").size() <= 300);
