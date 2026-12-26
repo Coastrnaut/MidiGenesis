@@ -500,7 +500,7 @@ private slots:
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QCOMPARE(int(shown.size()), 1);
             QCOMPARE(w.openApiCallCount(), std::size_t(1));
-            QCOMPARE(shown[0].first, QStringLiteral("Claude API requests with no known outcome"));
+            QCOMPARE(shown[0].first, QStringLiteral("Claude API requests whose record wasn't closed"));  // ruling 329
             QVERIFY2(shown[0].second.contains(QStringLiteral(" - claude-test-model (key studio), reserved ")), qPrintable(shown[0].second));
             QVERIFY(shown[0].second.contains(QStringLiteral("The studio did not send them again and will not send them again by itself.")));
             QCOMPARE(QString::fromStdString(w.verbApiProjectId()), QString::fromStdString(id));  // the key the AI panel sends with
@@ -520,6 +520,11 @@ private slots:
             QVERIFY(ro.openSongWorkspace(song, QStringLiteral("Reopen")).ok());
             QVERIFY(ro.document()->workspaceReadOnly());
             QCOMPARE(int(shown.size()), 3);
+            // Ruling 329 (T046, G-code 1): the other window holds the song for writing, so its requests may still be running:
+            // never called lost here; the writable window keeps the owner's sentence.
+            QVERIFY2(shown[1].second.contains(QStringLiteral("The studio closed while these requests for this song were being sent.")), qPrintable(shown[1].second));
+            QVERIFY2(!shown[2].second.contains(QStringLiteral("The studio closed")), qPrintable(shown[2].second));
+            QVERIFY(shown[2].second.contains(QStringLiteral("These requests may still be running in another window.")));
             ro.close();
             w.close();
         }

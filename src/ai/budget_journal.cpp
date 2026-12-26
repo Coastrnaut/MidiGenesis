@@ -825,7 +825,10 @@ Result<JournalReadOut> BudgetJournal::readOut() {
 Result<JournalReadOut> BudgetJournal::readTotalsNoWrite(const fs::path& path) {
     using R = Result<JournalReadOut>;
     std::error_code ec;
-    if (!fs::exists(path, ec)) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
+    const bool there = fs::exists(path, ec);
+    // MG-4716 ruling 329 (G-code 3, FR-008): only a journal known not to exist is "not found"; a failed check is unreadable.
+    if (ec) return R::fail("journal.unreadable", "the journal at '" + path.generic_string() + "' could not be checked (" + ec.message() + ")");
+    if (!there) return R::fail("journal.not_found", "no journal at '" + path.generic_string() + "'");
     auto text = platform::readLimited(path, kMaxJournalBytes);
     if (!text) return R::fail(text.error().code == "io.too_large" ? "journal.invalid" : "journal.io_open", text.error().message);
     auto r = replayText(text.value(), path.generic_string());

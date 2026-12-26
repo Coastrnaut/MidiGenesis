@@ -111,7 +111,7 @@ journal holds the new reservation, the shared file is byte-identical with no `.q
 - [X] T021 Review every item of checklists/requirements.md and checklists/money.md against spec.md, plan.md and the contract; tick only items met, fix the spec or plan for the rest (spec gaps named in money.md CHK005, CHK024, CHK030), and report 100% ticked before /speckit-analyze is re-run (evidence: C:/GIT/MidiGenesis-tmp/spec-handover/mg-4716/ checklists money.md 34/34, requirements.md 16/16 ticked (count at implement start))
 - [ ] T022 [P] Report to the lead: the MG-4303 finding (earlier-sends list omits API route calls, src/workspace/private_present.cpp:155-180) and the open owner decisions OD-1 and OD-2
 - [ ] T023 Targeted tests (cycle-time rule 2) per quickstart.md through the tokens: `core.api_verb_route`, `test_api_verb_route`, `cli.proof_d_record`, the journal test, the studio and CLI suites (src/gui and src/cli changed) and `ctest --preset agent-ninja-product` (tests/ changed)
-- [ ] T024 Run /speckit-converge, write converge.md in specs/4716-mg-4716-open-paid-calls-shown-on-reopen/, and commit
+- [ ] T024 Run /speckit-converge, write converge.md in specs/4716-mg-4716-open-paid-calls-shown-on-reopen/, and commit — T024 is replaced by T039 and T045; no converge.md is kept.
 
 ---
 
@@ -188,3 +188,21 @@ Evidence for T028-T037, T039 and T041-T044 (2026-12-25, tree w-4716): red at 843
 plant P2), green at 3f3c5a8f05 (w/green3-tests.log: api_verb_route_check all and keyed_resend, test_api_verb_route 10/10,
 budget_journal_faults, proof_d_record), and the plants P1-P19, each red for its own failure and restored
 (w/plants-summary.md, w/plant-P*.log, patches spec-handover/mg-4716-JP*.patch). T039: the Skill appended Phase 9 (T041-T045).
+
+## Phase 10: Third revision after research's JPEND G-code and the lead's ruling 329 (2026-12-25)
+
+Source: `C:/GIT/MidiGenesis-tmp/research-r/JPEND/G-code.md`; spec Clarifications "third revision", plan item 7, contract
+`reopenNoticeText`. Tests first: each must go red against e00b044c7c with its own failure before T052-T055.
+
+- [ ] T046 [P] [US1] In tests/gui/test_api_verb_route.cpp add a case: a `hold_open` child keeps the song open for writing, a second window opens it read-only; the box text MUST NOT contain "The studio closed" and MUST contain "These requests may still be running in another window."; nothing is sent (G-code 1)
+- [ ] T047 [P] [US1] In tests/ai/budget/api_verb_route_check.cpp change the missing-journal-file case (open_call_states, around :824-832) to expect group NotInRecord, "Their cost isn't in the spending record, so it isn't counted against your cost limit." and no "still counts"; add an entry-not-found case with the same expectation (G-code 2a)
+- [ ] T048 [P] [US1] In tests/ai/budget/api_verb_route_check.cpp reopen_notice_text: a notice with only a Booked call has the title "Claude API requests whose record wasn't closed" and no "no known outcome"; a RecordUnreadable call says "The spending record can't be read. No paid request is sent until it can." and no "still counts" (G-code 2b, 2c)
+- [ ] T049 [P] [US1] In tests/ai/budget/api_verb_route_check.cpp open_call_states: a `resend` line whose new open line was never written gives `resentAt == -1` and no "sent again by you"; with the new open line it gives the resend's time (G-code 2d)
+- [ ] T050 [P] [US3] In tests/ai/budget/api_verb_route_check.cpp add case `limit_exists_error`: another project's journal whose existence check reports an error (POSIX: a project folder with mode 000; Windows: the test seam `Options::existsErrorForTest` naming that path) makes the send refuse with `route.api.limit_unreadable` and 0 provider calls; `BudgetJournal::readTotalsNoWrite` gives `journal.unreadable` there (G-code 3, FR-008)
+- [ ] T051 [US2] In tests/ai/budget/api_verb_route_check.cpp limit_lock_scope: a second thread sends in `afterReservationForTest`; the two calls get different call numbers. MG-4776 (63cc421281) owns the fix; keep the test here only if it passes on this branch, otherwise name it in the report and leave it to MG-4776 (G-code 4)
+- [ ] T052 [US1] In include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp add the groups NotInRecord and RecordUnreadable ("data-model.md: not found (or the journal file known not to exist) → NotInRecord; journal unreadable (its existence check failing included) → RecordUnreadable"), the order Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge, the single title, `reopenNoticeText(read, songOpenElsewhere)` with the other-window held sentences, and `resentAt` only when the new call's open line exists; `unknownOutcomeCount` counts the four unknown groups
+- [ ] T053 [US3] In src/ai/budget_journal.cpp (`readTotalsNoWrite`, around :793) and the limit sum in src/ai/api_verb_route.cpp use the error-code form of `exists`: an error is `journal.unreadable` and refuses with `route.api.limit_unreadable`, never zero; add `Options::existsErrorForTest`
+- [ ] T054 [US1] In src/gui/mainwindow.cpp `showOpenApiCalls` pass `songOpenElsewhere` (the song was attached read-only because another window holds its write lock) to `reopenNoticeText`
+- [ ] T055 [P] Describe the reopen notice (its six groups, that nothing is sent again) and the per-song budget journal with the studio-wide cost limit in docs/guides/privacy-security.md and docs/guides/ai-composer.md (G-code 7)
+- [ ] T056 Plants P20-P25 as patches in C:/GIT/MidiGenesis-tmp/spec-handover/: P20 held wording ignores songOpenElsewhere (T046), P21 not found back to Held (T047), P22 old title (T048), P23 resend mark without the new open line (T049), P24 existence error counted as zero (T050), P25 RecordUnreadable keeps "still counts" (T048); each red with its own failure, then restored; logs in spec-handover/mg-4716/w/
+

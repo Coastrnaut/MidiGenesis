@@ -49,6 +49,9 @@ struct Options {
     std::function<void()> afterLimitSumForTest;
     // MG-4716 test seam: runs once the reservation is stored, with the limit lock still held. Empty in the product.
     std::function<void()> afterReservationForTest;
+    // MG-4716 ruling 329 (T050): when set and true for a journal path, the cost limit sum treats that journal's existence check as
+    // failed (a folder without access rights), as Windows tests cannot make one.
+    std::function<bool(const std::filesystem::path&)> journalExistsErrorForTest;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -90,10 +93,10 @@ struct SendOutcome {
     std::optional<std::int64_t> recordedExchange;
 };
 
-// MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched, not found
-// or unreadable), no known outcome (settled uncertain: still held), booked (charged), no charge (rate limited, spend refused,
-// not sent).
-enum class OpenCallGroup { Held, NoKnownOutcome, Booked, NoCharge };
+// MG-4716: how an open line's reservation stands in its journal (journalRequestDetails): held (reserved, dispatched), no known
+// outcome (settled uncertain: still held), not in the spending record (no entry, or the journal file known not to exist),
+// spending record can't be read, booked (charged), no charge (rate limited, spend refused, not sent). The notice's order.
+enum class OpenCallGroup { Held, NoKnownOutcome, NotInRecord, RecordUnreadable, Booked, NoCharge };
 struct OpenCall {
     std::string id;
     std::int64_t call = 0;
@@ -122,7 +125,8 @@ struct OpenCallsRead {
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // MG-4716: the reopen notice (owner wording, OD-2): the first line is the box title, the rest the body. Empty when there is
 // nothing to show. At most 20 calls are listed, then "and N more".
-std::string reopenNoticeText(const OpenCallsRead& read);
+// songOpenElsewhere: this window opened the song read-only because another window holds it for writing (ruling 329).
+std::string reopenNoticeText(const OpenCallsRead& read, bool songOpenElsewhere = false);
 // MG-4716: the calls with no known outcome (held and no known outcome): the status count and MG-4666's number.
 std::size_t unknownOutcomeCount(const OpenCallsRead& read);
 // MG-4716: the journal that holds the reservation of an open line: `"journal": "project"` gives the project's journal,
