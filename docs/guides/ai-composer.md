@@ -253,7 +253,9 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 
 ## Interrupted work
 
-When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
+When you reopen a project with unfinished provider work, nothing is sent. The Session tab says what the interrupted run
+had sent before: how many requests were answered, and how many have no saved answer and may have been charged. It says
+"nothing was sent" only when the song's own records show it. The resume overview lists:
 
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.

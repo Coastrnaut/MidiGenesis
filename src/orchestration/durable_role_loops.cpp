@@ -219,4 +219,16 @@ Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::s
     return R(std::move(out));
 }
 
+Result<RunSends> runSends(ws::WorkspaceStore& store, std::string_view runId) {
+    if (!validRoleLoopRunId(runId)) return Result<RunSends>::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
+    auto loops = ws::recordedLoops(store, std::string(runId) + "-");
+    if (!loops.ok()) return loops.error();
+    RunSends n;
+    for (const auto& l : loops.value()) {
+        n.answered += l.turnsAnswered;
+        n.unanswered += l.deliveredSends - l.turnsAnswered;
+    }
+    return n;
+}
+
 }  // namespace mg::orch

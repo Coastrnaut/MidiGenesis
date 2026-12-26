@@ -102,6 +102,9 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
 Result<LoopInfo> loopStatus(WorkspaceStore& store, const TaskId& task, std::string_view loopId);
 // Every loop of every task of every session that is not finished, in task then start order. Read-only.
 Result<std::vector<LoopInfo>> openLoops(WorkspaceStore& store);
+// MG-4783: every recorded loop whose id starts with `prefix`, finished ones too. Read-only. A tool-loop record that cannot be
+// read is an error (ws.toolloop.integrity), never a loop left out.
+Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_view prefix);
 
 // The person's decision on the unknown turn of a loop. Errors: ws.toolloop.not_permitted (not a user),
 // ws.toolloop.state (no unknown turn), ws.toolloop.choice (send is not offered), ws.toolloop.confirmation (billable

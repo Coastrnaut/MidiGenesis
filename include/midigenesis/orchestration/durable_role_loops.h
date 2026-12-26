@@ -74,4 +74,12 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
 // The unfinished loops of a run (in progress or waiting for a decision), from ws::openLoops. Read-only.
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId);
 
+// MG-4783: what one run sent, over all its recorded loops (finished and replaced ones too). A request that was refused on this
+// computer before it left counts nowhere. Read-only; records that cannot be read are an error, never a zero.
+struct RunSends {
+    int answered = 0;    // requests with a stored answer
+    int unanswered = 0;  // requests that left, or may have left, without a stored answer
+};
+Result<RunSends> runSends(ws::WorkspaceStore& store, std::string_view runId);
+
 }  // namespace mg::orch

@@ -240,6 +240,11 @@ MG_TEST_MAIN(role_loop_resume_check) {
         runSession(first, f.policy("cu", 6, 5));  // 5 calls: room for one authorized re-send
         check(first.calls() == 2, "turn 2 was sent before the crash");
         const auto lost = f.loop("cu");
+        const auto counted = runSends(f.store, "cu");  // MG-4783
+        check(counted.ok() && counted.value().answered == 1 && counted.value().unanswered == 1, "one answered, one without a stored answer");
+        const auto other = runSends(f.store, "c");
+        check(other.ok() && other.value().answered == 0 && other.value().unanswered == 0, "another run's sends are not counted");
+        check(!runSends(f.store, "C-1").ok(), "a run id that cannot be one is an error, not a zero");
         check(lost.status == ws::LoopStatus::DecisionNeeded && lost.unknownTurn == 2, "turn 2 has an unknown outcome");
 
         ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), turns(2, 4));
@@ -302,6 +307,33 @@ MG_TEST_MAIN(role_loop_resume_check) {
         auto g2 = ws::loopStatus(f.store, f.task, roleLoopId("cc", kRole, 1, 2));
         check(g2.ok() && g2.value().status == ws::LoopStatus::FinishedOk, "generation 2 recorded");
         check(openRunLoops(f.store, "cc").value().empty(), "the superseded loop is not open work");
+        const auto n = runSends(f.store, "cc");  // MG-4783: both generations were sent
+        check(n.ok() && n.value().answered == 6 && n.value().unanswered == 0, "the sends of a superseded loop count (2 + 4)");
+    }
+
+    // ---- MG-4783: a refusal before the request left counts nowhere; unreadable records are an error ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (sends)");
+        ai::StructuredResponse refused;
+        refused.ok = false;
+        refused.failure = ai::makeFailure(ai::FailureKind::PolicyRefused, "mock.refused", "refused before the request");
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {refused});
+        runSession(first, f.policy("cr"));
+        const auto l = f.loop("cr");
+        check(l.sends == 1 && l.deliveredSends == 0, "the refusal is recorded as not sent");
+        auto n = runSends(f.store, "cr");
+        check(n.ok() && n.value().answered == 0 && n.value().unanswered == 0, "a refused request is not a send");
+        auto tx = std::move(f.store.write()).take();
+        ws::EventRecord e;
+        e.id = ws::processIdGenerator().next<ws::IdKind::Event>().value();
+        e.kind = "toolloop.dispatched";
+        e.subject = f.task.str();
+        e.payload = "not readable";
+        e.createdAt = ws::utcNow();
+        check(tx->appendEvent(e).ok() && tx->commit().ok(), "damage");
+        n = runSends(f.store, "cr");
+        check(!n.ok() && n.error().code == "ws.toolloop.integrity", "unreadable records are an error, never a zero");
     }
 
     if (failures) return 1;

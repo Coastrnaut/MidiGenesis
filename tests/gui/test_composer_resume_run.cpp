@@ -265,6 +265,9 @@ void TestComposerResumeRun::interruptedRunResumesAtTheNextTurn() {
         return {};
     });
     svc2.restoreFromWorkspace();
+    // MG-4783: a model that does not charge: the two answered turns are named, no charge is.
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("Requests answered: 2. Sent without a saved answer: 0; its model does not charge.")) &&
+                 !svc2.statusText().contains(QStringLiteral("nothing was sent.")), qPrintable(svc2.statusText()));
     QCOMPARE(second->calls(), 0);  // nothing is sent or prepared on reopen
     QCOMPARE(supplierAsked.load(), 0);
     const auto info = svc2.resumeInfo();
