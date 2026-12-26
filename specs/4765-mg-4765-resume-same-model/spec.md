@@ -31,8 +31,8 @@ Answered with the recommended default, as CLAUDE.md asks; each one can be revers
   model asks again.
 - Q: How is a model named in the question? → A: By its name, followed by the way it is reached: "Claude API" or "local AI" (a model on
   this computer or on the network).
-- Q: What if the run was resumed and nothing was sent by the new model, because the person refused consent? → A: The record keeps the
-  earlier model.
+- Q: What if the person says Yes and then refuses the consent question? → A: The run isn't resumed and its record is unchanged, the
+  same as when no AI is available.
 
 ## User Scenarios & Testing
 
@@ -99,8 +99,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
 - **A turn whose answer was lost**: the question about the model comes first, then the known question about that turn; so a repeat
   can't go to another model unseen.
 - **Consent**: a Yes here is no consent to contact a service. The known consent question still comes when the model needs it; when
-  the person refuses it, nothing is sent, as today.
-- **The person says Yes and the run then stays offline** (consent refused): the record keeps A as its model, since B did nothing.
+  the person refuses it, the run is not resumed, nothing is sent, and the record is unchanged.
 - **A window that can't ask** (no question can be shown): the run is not resumed; the text names both models.
 - **The model name changes only in spaces around it**: the same model.
 
@@ -118,7 +117,7 @@ No AI is available when the person presses Resume, or the run was recorded by a 
   song are unchanged, the run stays resumable, and the text says to choose the run's model and to resume again.
 - **FR-005**: After Yes the run MUST go on with the model that was named. Requests that were answered before MUST NOT be sent again.
 - **FR-006**: After Yes the record MUST name the new model as the run's model and keep every earlier one, in the order they worked (A, then B, then A again gives A and B as earlier ones).
-- **FR-007**: When no AI can be used at Resume, a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
+- **FR-007**: When no AI can be used at Resume (none is set up, none can be reached by its settings, or consent was refused), a run that uses AI MUST NOT be resumed and MUST NOT go on offline; the text names the
   run's model and the reason. The run stays resumable.
 - **FR-008**: A record that names no model MUST lead to the question of FR-003, with "not recorded" in the place of the first name.
 - **FR-009**: A model on this computer MUST be known to the session by the name in the Models panel, not as "unreported".
