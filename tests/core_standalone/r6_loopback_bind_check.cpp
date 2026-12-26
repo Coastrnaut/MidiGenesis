@@ -69,6 +69,9 @@ MG_TEST_MAIN(r6_loopback_bind_check) {
         printWarnings("US2-1", w);
         check(hasWarning(w, "ai.local.bind_all_interfaces", "0.0.0.0") && hasWarning(w, "ai.local.bind_all_interfaces", "::"),
               "US2-1 bind_all_interfaces for 0.0.0.0 and ::");
+        // MG-1364 AC-3: no caller asks for consent because of a warning yet (MG-4821), so no warning promises the question.
+        for (const auto& obs : {o, BindObservation{"localhost", {"192.168.1.30"}, {"192.168.1.20"}}, BindObservation{"localhost", {}, {}}})
+            for (const auto& x : localBindWarnings(obs)) check(x.message.find("consent") == std::string::npos, "US2-1 " + x.code + " promises no consent question");
         check(consentRequired(ProviderKind::LocalCompatible, false, exempt, o), "US2-1 consent required");
     }
     // US2-2: listens on a network address.
