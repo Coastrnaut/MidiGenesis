@@ -11,5 +11,5 @@
   Names: "output limit (A recorded, B now)", "reasoning setting (A recorded, B now)" ("none" when not set), "grammar (none recorded, one now)", "cache mark (set recorded, not
   set now)".
 - US6, not proven: "the request differs from record N in its prompt, text, model or offered tools, or in a setting (output limit, reasoning setting, grammar or cache mark)
-  (request hash mismatch, fingerprint version V)", and when the run holds another output limit: "; the output limit differs: 4096 recorded, 2048 now".
+  (request hash mismatch, fingerprint version V)", and for the first record, when the run holds another output limit: "; it differs in its output limit (4096 recorded, 2048 now)".
 - US7: "Not approved: the region locks stored in this song cannot be read, so no plan can keep them. Nothing was started or sent, and the plan is kept: open the song's lock list or go back to a version whose locks can be read."

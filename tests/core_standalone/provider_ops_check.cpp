@@ -13,6 +13,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/core/project.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -343,9 +344,98 @@ int fingerprintVersionStep() {
     }
     return 0;
 }
+// MG-4362 US6: a replay that only another setting stops names that setting with the recorded and the present value.
+int replaySettingsStep() {
+    const auto recorded = [](const StructuredRequest& r) {
+        ScriptedModelProvider inner("scripted", localCompatibleCapabilities(false), {ok()});
+        SessionAudit audit;
+        audit.sessionId = "mg4362";
+        RecordingProvider rec(inner, audit, true, PrivacyPolicy{});
+        (void)rec.send(r);
+        return audit;
+    };
+    const auto refusal = [](const SessionAudit& a, const StructuredRequest& r) {
+        ReplayProvider replay(a);
+        const auto out = replay.send(r);
+        return !out.ok && out.failure.code == "replay.diverged" ? out.failure.message : std::string("not refused");
+    };
+    const auto has = [](const std::string& s, const char* part) { return s.find(part) != std::string::npos; };
+
+    auto first = request();
+    first.maxTokens = 4096;
+    first.reasoning = "high";
+    const SessionAudit audit = recorded(first);
+    CHECK(audit.records.size() == 1 && ReplayProvider(audit).send(first).ok);
+    CHECK(!auditToJson(audit)["records"].asArray()[0].contains("request_settings"));  // nothing new is stored
+
+    auto limit = first;
+    limit.maxTokens = 2048;
+    std::string said = refusal(audit, limit);
+    std::printf("output limit: %s\n", said.c_str());
+    CHECK(has(said, "only in its output limit (4096 recorded, 2048 now) ("));
+    CHECK(!has(said, "reasoning setting") && !has(said, "grammar") && !has(said, "cache mark"));
+
+    auto thinking = first;
+    thinking.reasoning.clear();
+    CHECK(has(refusal(audit, thinking), "only in its reasoning setting (high recorded, none now) ("));
+
+    auto grammar = first;
+    grammar.grammar = StructuredRequest::Grammar{"check.grammar", "gbnf", "root ::= \"a\"", sha256Hex("root ::= \"a\"")};
+    CHECK(has(refusal(audit, grammar), "only in its grammar (none recorded, one now) ("));
+
+    auto mark = first;
+    mark.cachePrefix = true;
+    CHECK(has(refusal(audit, mark), "only in its cache mark (not set recorded, set now) ("));
+    CHECK(has(refusal(recorded(mark), first), "only in its cache mark (set recorded, not set now) ("));
+
+    auto two = limit;
+    two.reasoning = "low";
+    CHECK(has(refusal(audit, two), "only in its output limit (4096 recorded, 2048 now) and reasoning setting (high recorded, low now) ("));
+
+    // Planted fault 4362-replay-hides-the-text: another text is never hidden behind the limit.
+    auto text = limit;
+    text.turns[0].text = "different";
+    said = refusal(audit, text);
+    std::printf("limit and text: %s\n", said.c_str());
+    CHECK(!has(said, " only in ") && has(said, "prompt, text, model or offered tools") && has(said, "output limit (4096 recorded, 2048 now)"));
+
+    // A setting and another tool result.
+    auto tool = first;
+    ChatTurn call;
+    call.role = "assistant";
+    call.toolCalls = {{"t1", "song_read", Json::object()}};
+    ChatTurn answer;
+    answer.role = "user";
+    answer.toolResults = {{"t1", R"({"revision":1})", false}};
+    tool.turns.push_back(call);
+    tool.turns.push_back(answer);
+    auto result = tool;
+    result.turns[2].toolResults[0].content = R"({"revision":2})";
+    result.maxTokens = 2048;
+    CHECK(has(refusal(recorded(tool), result), "only in its output limit (4096 recorded, 2048 now) and in a tool call or tool result ("));
+
+    // An audit without the run's setup holds no limit: it is never given as 0.
+    SessionAudit bare = audit;
+    bare.runSetup.reset();
+    said = refusal(bare, limit);
+    CHECK(!has(said, " only in ") && has(said, "output limit") && !has(said, "0 recorded"));
+
+    // A record of before fingerprint version 2 names the setting too.
+    SessionAudit old = audit;
+    old.records[0].requestHashVersion = 1;
+    old.records[0].requestHashV1.clear();
+    old.records[0].requestHash = requestHash(first, 1);
+    CHECK(has(refusal(old, limit), "only in its output limit (4096 recorded, 2048 now) (request hash mismatch, fingerprint version 1"));
+    return 0;
+}
 }  // namespace
 
-MG_TEST_MAIN(provider_ops_check) {
+MG_TEST_MAIN_ARGS(provider_ops_check, int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "replay_settings") {
+        if (int rc = replaySettingsStep()) return rc;
+        std::printf("provider_ops_check: OK replay_settings\n");
+        return 0;
+    }
     if (int rc = declaredCapabilityStep()) return rc;
     if (int rc = budgetStep()) return rc;
     if (int rc = resilienceStep()) return rc;
