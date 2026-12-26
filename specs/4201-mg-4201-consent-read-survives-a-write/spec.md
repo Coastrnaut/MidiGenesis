@@ -4,9 +4,9 @@
 **Created**: 2026-12-22
 **Status**: Draft
 **Input**: Batch P's follow-up found that recording consent for several songs at once sometimes fails with
-`ws.consent.store_io` "the consent store cannot be opened" (consent_single_store.cpp:220, `songFailures` not 0; it passes
-alone). The cause was proven on 2026-12-22 at 22:45 EST. A run with many writers at once refused one song for every failed
-run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
+`ws.consent.store_io` "the consent store cannot be opened" (the batch reports failed songs; it passes alone). The cause
+was proven on 2026-12-22 at 22:45 EST. A run with many writers at once refused one song for every failed run with that
+code (the proof run's notes are kept outside the repository).
 
 ## Clarifications
 
@@ -14,6 +14,17 @@ run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 
 - Q: Should the fix move the consent check's early read under the store's lock, or should every read of the store try again? → A: Every read tries again. The early read stays outside the lock (it refuses a damaged store before a song is touched), and provider lookups, which read the same way, get the same protection (FR-001).
 - Q: Which failures does a read try again? → A: Only a store file that exists but cannot be opened. A failure to check whether the file exists, and a file that opens but is damaged, are refused at once as today (FR-001, FR-003).
+
+### Session 2026-12-26
+
+Requirements review of 2026-12-25; answers are the recommended options, taken autonomously under the owner's standing
+rule (decision 449) as reversible decisions.
+
+- Q: Why is User Story 3 priority P2? → A: It guards against a loss the fix could cause but that was never seen: the
+  found fault refused consents, it never lost recorded ones, so US1 and US2 come first (User Story 3).
+- Q: How does the specification name the many-writers test? → A: By its CTest name and mode: the mode `many` of the
+  consent single-store check, and the shared-store test `backlog.mg4201.ac01_programs_share_one_store`; it never names a
+  source file, line, internal counter or task id (Input, FR-006, US1, US3, SC-004, Dependencies).
 
 ## Background: what was found
 
@@ -36,7 +47,7 @@ while other songs write the same store.
 
 **Why this priority**: this is the fault that was found. It makes batches fail without anything being wrong.
 
-**Independent Test**: 12 rounds of 8 programs at once on one shared store (T009), against the fixed build. Every run passes, and no song is refused with
+**Independent Test**: 12 rounds of 8 programs at once on one shared store (`backlog.mg4201.ac01_programs_share_one_store`), against the fixed build. Every run passes, and no song is refused with
 `ws.consent.store_io`.
 
 **Acceptance Scenarios**:
@@ -72,11 +83,14 @@ counts as consent.
 A consent that was recorded stays recorded, however many programs write at the same time (limits: the two older cases in
 the AC-4 section).
 
-**Independent Test**: after the shared-store run (T009), every song that passed has its consent in the store.
+**Why this priority**: P2, because the found fault refused consents and never lost one; this story guards against a
+loss the retry could cause, after US1 and US2.
+
+**Independent Test**: after the shared-store run (`backlog.mg4201.ac01_programs_share_one_store`), every song that passed has its consent in the store.
 
 **Acceptance Scenarios**:
 
-1. **Given** the shared-store run (T009), **When** it ends, **Then** every consent each program recorded is in the store.
+1. **Given** the shared-store run (`backlog.mg4201.ac01_programs_share_one_store`), **When** it ends, **Then** every consent each program recorded is in the store.
 
 ### Edge Cases
 
@@ -114,9 +128,9 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 - **FR-004**: Every write MUST keep today's order: lock, read, change and replace. No consent written by one program may
   be lost by another's write (limits: the two older cases in the AC-4 section).
 - **FR-005**: Nothing else changes: no new command, option, message or stored field.
-- **FR-006**: The many-writers run MUST stay repeatable: r6_consent_single_store's concurrent mode (in CTest) prints the
+- **FR-006**: The many-writers run MUST stay repeatable: the consent single-store check's mode `many` (in CTest) prints the
   code of the first refusal per song, and the proof runs it 12 rounds of 8 at once, each program on a store of its own;
-  the shared-store run is T009 (AC-1).
+  the shared-store run is `backlog.mg4201.ac01_programs_share_one_store` (AC-1).
 
 ### Key Entities
 
@@ -134,7 +148,7 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
   a single attempt, fails this check.
 - **SC-003**: A store unopenable for longer than the wait ends with `ws.consent.store_io` after the wait. A damaged store
   ends with `ws.consent.store_damaged` without waiting. Neither gives consent.
-- **SC-004**: After the shared-store run (T009), the store holds every consent the programs recorded.
+- **SC-004**: After the shared-store run (`backlog.mg4201.ac01_programs_share_one_store`), the store holds every consent the programs recorded.
 
 ## Assumptions
 
@@ -145,5 +159,5 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 
 ## Dependencies
 
-- MG-3889 / batch P's consent single store (r6_consent_single_store and its concurrent mode).
+- MG-3889 / batch P's consent single store (the consent single-store check and its mode `many`).
 - fix/q-load-tests (faf0a80cfd): prints the code of the first refusal per song.
