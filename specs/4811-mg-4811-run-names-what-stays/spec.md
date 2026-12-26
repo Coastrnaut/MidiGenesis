@@ -19,6 +19,14 @@ Autonomous run: these are the author's defaults, not answers of the owner; each 
 - Q: May the check before the first line refuse a file that could still be written? → A: It refuses only what at that moment is a folder, is marked read-only (Windows) or is held open by another program without permission to replace it (Windows). A short lock is tried again for as long as the real write would.
 - Q: What does a run on a copy (`--input`, or a dry run) say? → A: That it worked on a copy, never that the song was changed.
 
+### Session 2026-12-26
+
+After the outside judge's reading; again the author's defaults.
+
+- Q: What does a run on a copy say about the draft of `--atomic`? → A: That nothing was kept. The copy is thrown away at the end, and the draft with it.
+- Q: Another program saves the song between two lines; is that a line that was kept? → A: No. Only a version that is new after a line, compared with the moment right before that line, counts.
+- Q: Can a line change the target branch in spite of `--atomic`? → A: Yes, accepting a stored proposal always writes to `main`. Such a line is counted and named, also with `--atomic`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A missing transcript doesn't lead to doubled edits (Priority: P1)
@@ -51,6 +59,9 @@ Someone runs a script without `--atomic`; line 4 is refused. Lines 2 and 3 stay 
 1. **Given** two lines that changed the song, **When** the next one is refused, **Then** the answer says that 2 lines were kept, names the newest version and says that repeating the script applies them again.
 2. **Given** `--atomic`, **When** a line is refused, **Then** the answer says that the script didn't change `main` and names the draft that was kept.
 3. **Given** no line changed the song, **When** a line is refused, **Then** nothing about kept lines is said.
+4. **Given** a run on a copy (`--dry-run` or `--input`), with or without `--atomic`, **When** a line is refused after others changed the copy, **Then** the answer says that the script ran on a copy and that nothing was kept, and it names no draft.
+5. **Given** `--atomic` and another program that saves on `main` between two lines, **When** a later line is refused, **Then** the answer says that the script didn't change `main` and names the draft.
+6. **Given** `--atomic` and another program that saves on `main` before the commit, **When** the commit is refused, **Then** the answer says that nothing was committed, that the script didn't change `main`, and names the draft.
 
 ---
 
@@ -74,8 +85,9 @@ Someone passes `--overwrite` for a transcript that is a folder, is read-only or 
 - Lines work on several branches: each branch with a new version is named.
 - `--continue-on-error`: every changing line counts, also those after the refused one.
 - A refused line that itself changed the song counts.
-- The versions can't be read: nothing about kept lines is claimed.
-- A run on a copy: the answer says so and never warns about repeating.
+- The versions can't be read: no number of kept lines is claimed; the answer says to look at the song before the script is run again.
+- A run on a copy: the answer says so, says that nothing was kept, names no draft and never warns about repeating.
+- Another program saves on a branch that a line of the script changed: the version that is named is the newest one after the last line.
 
 ## Requirements *(mandatory)*
 
@@ -84,15 +96,17 @@ Someone passes `--overwrite` for a transcript that is a folder, is read-only or 
 - **FR-001**: No answer of `studio run` may say that the song wasn't changed after a line or a commit of this run changed it.
 - **FR-002**: When the transcript can't be written after changing lines, the answer MUST name each changed branch with its newest version, say that only the transcript is missing, name its file and cause, and say not to run the script again.
 - **FR-003**: When a line is refused without `--atomic`, the answer MUST give the number of lines that changed the song, the changed branches with their newest versions, and say that repeating the script applies them again. It MUST say nothing of this when no line changed the song.
-- **FR-004**: With `--atomic` and nothing committed, both answers MUST say that the script didn't change the target branch and name the draft.
+- **FR-004**: With `--atomic` and nothing committed, the answers to a refused line, a refused commit and a missing transcript MUST name the draft, and MUST say that the script didn't change the target branch unless one of its lines did.
 - **FR-005**: The answer of a failed transcript write MUST carry the run's result (outcome, counts, draft, commit), with the transcript marked as not written.
 - **FR-006**: Before the first line the transcript's place MUST be tried: a file can be made in its folder, and an existing file of that name can be replaced. Trying MUST leave an existing file unchanged and leave no file behind.
 - **FR-007**: The general message of a failed output file MUST name the file and MUST NOT speak about the song.
 - **FR-008**: Error codes, exit codes and the transcript's format stay as they are.
+- **FR-009**: On a copy every answer after a refusal MUST say that nothing was kept, and MUST NOT name a draft as kept.
+- **FR-010**: A version that another program saves between two lines MUST NOT be counted as a line of the script.
 
 ### Key Entities
 
-- **Kept line**: a script line after which a branch has another newest version.
+- **Kept line**: a script line after which a branch other than the draft has another newest version than right before it.
 - **Transcript**: the output file with one record per line.
 
 ## Success Criteria *(mandatory)*
@@ -106,6 +120,6 @@ Someone passes `--overwrite` for a transcript that is a folder, is read-only or 
 ## Assumptions
 
 - The sentences are defaults for the owner; they're listed in contracts/texts.md.
-- The number of a changed line is found by comparing the newest versions before and after it. Another program that changes the song in the same moment is counted too; the named version is right in any case.
+- The number of changed lines is found by comparing the newest versions right before and right after each line. A save by another program while a line is running can't be told apart from that line and is counted; between lines it isn't.
 - `song create --out` and `chart calibrate` get their own sentences in MG-4834.
 - Undoing the kept lines automatically is out of scope; `--atomic` exists for that.

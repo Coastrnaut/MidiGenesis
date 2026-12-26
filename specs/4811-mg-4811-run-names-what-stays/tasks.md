@@ -28,6 +28,10 @@
 - [ ] T007 [US2] Cases S6 and S7 in tests/cli/studio/script/studio_script_core_check.cpp (SC-001)
 - [ ] T008 [US2] The note about kept lines in src/cli/studio/studio_script.cpp (FR-003, FR-004)
 
+- [ ] T014 [US2] Cases S8 (copy, with and without `--atomic`), S9 (another program saves between two lines) and S10 (it saves before the commit) in tests/cli/studio/script/studio_script_core_check.cpp (SC-001)
+- [ ] T015 [US2] On a copy nothing is named as kept, also in the two texts of a refused commit, in src/cli/studio/studio_script.cpp (FR-004, FR-009)
+- [ ] T016 [US2] Compare the versions right before and right after each line and name the newest at the end in src/cli/studio/studio_script.cpp (FR-003, FR-010)
+
 ## Phase 5: User Story 3 - A transcript that can't be written is found before the first line (P2)
 
 **Goal**: no line runs. **Independent test**: `place_tried_first`
@@ -43,7 +47,7 @@
 
 ## Dependencies & Execution Order
 
-T001 to T003 first. US1 and US2 share T003; US3 stands alone. T012 and T013 last.
+T001 to T003 first. US1 and US2 share T003; US3 stands alone. T014 to T016 come after T008. T012 and T013 last.
 
 ## Parallel Example
 

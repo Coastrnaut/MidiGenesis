@@ -219,9 +219,10 @@ std::optional<Heads> headsOf(WorkspaceService& svc) {
     return out;
 }
 
-// MG-4811: compares the newest versions before and after a line.
-void noteChanges(ScriptRun& run, std::optional<Heads>& before, WorkspaceService& svc) {
-    auto after = headsOf(svc);
+// MG-4811: compares the newest versions right before and right after a line, so a save by another program between two lines
+// isn't taken for the script's own.
+void noteChanges(ScriptRun& run, const std::optional<Heads>& before, WorkspaceService& svc) {
+    const auto after = headsOf(svc);
     if (!before || !after) {
         run.versionsKnown = false;
         return;
@@ -234,7 +235,15 @@ void noteChanges(ScriptRun& run, std::optional<Heads>& before, WorkspaceService&
         changed = true;
     }
     if (changed) ++run.changedLines;
-    before = std::move(after);
+}
+
+// MG-4811: after the last line: the versions that are named are the newest now, whoever saved them.
+void renewChanges(ScriptRun& run, WorkspaceService& svc) {
+    if (run.changed.empty()) return;
+    const auto now = headsOf(svc);
+    if (!now) return;
+    for (auto& [name, head] : run.changed)
+        if (const auto at = now->find(name); at != now->end()) head = at->second;
 }
 
 std::string changesText(const ScriptRun& run) {
@@ -245,23 +254,24 @@ std::string changesText(const ScriptRun& run) {
 
 bool onCopy(const Invocation& inv) { return inv.dryRun || !inv.inputPath.empty(); }
 
-// MG-4811: added to the error of a refused line (contracts/texts.md).
+// MG-4811: added to the error of a refused line or commit (contracts/texts.md).
 std::string keptNote(const Invocation& inv, const ScriptRun& run, const std::string& target) {
-    if (!run.versionsKnown) return {};
+    if (onCopy(inv))  // the copy is thrown away, and the draft with it
+        return run.changed.empty() && run.draft.empty() && run.versionsKnown ? "" : "; the script ran on a copy; nothing was kept, and the song itself was not changed";
+    const std::string draft = run.draft.empty() ? "" : "; the draft '" + run.draft + "' was kept";
+    if (!run.versionsKnown) return "; look at the song before you run the script again: it may have changed" + draft;
     if (!run.changed.empty()) {
-        if (onCopy(inv)) return "; the script ran on a copy; the song itself was not changed";
         const bool one = run.changedLines == 1;
         return "; " + std::to_string(run.changedLines) + (one ? " line changed the song and was kept (" : " lines changed the song and were kept (") +
-               changesText(run) + "); running the script again applies " + (one ? "it" : "them") + " again";
+               changesText(run) + "); running the script again applies " + (one ? "it" : "them") + " again" + draft;
     }
-    if (!run.draft.empty()) return "; the script did not change '" + target + "'; the draft '" + run.draft + "' was kept";
-    return {};
+    return draft.empty() ? "" : "; the script did not change '" + target + "'" + draft;
 }
 
 // MG-4811: what is true about the song when the transcript could not be written (contracts/texts.md).
 std::string missingTranscriptText(const Invocation& inv, const ScriptRun& run, const std::string& target, const std::string& file, const std::string& cause) {
     const std::string missing = "the transcript " + file + " was not written (" + cause + ")";
-    if (onCopy(inv)) return "the script ran on a copy; the song itself was not changed; " + missing;
+    if (onCopy(inv)) return "the script ran on a copy; nothing was kept, and the song itself was not changed; " + missing;
     if (!run.changed.empty())
         return "the song was changed (" + changesText(run) + "); only " + missing + "; do not run the script again: its edits would be applied twice";
     if (!run.versionsKnown) return "the lines ran; look at the song before you run the script again; " + missing;
@@ -299,7 +309,6 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
     opt.store = inv.store;  // MG-767: store-backed lines (studio auto) use the same project
     opt.ids = inv.ids;
     opt.now = inv.now;
-    std::optional<Heads> newest = headsOf(inv.service);
     for (std::size_t i = 0; i < lines.size(); ++i) {
         const std::size_t lineNo = i + 1;
         const Json& line = lines[i];
@@ -309,6 +318,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
         record["command"] = line["command"];
         record["request"] = line;
         Executed ex;
+        const std::optional<Heads> before = headsOf(inv.service);  // MG-4811
         auto resolved = resolve(line, run.envelopes, lineNo);
         Json request;
         std::optional<Error> early;
@@ -356,7 +366,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
                     inv.arrived->replies.push_back(std::move(r));
                 }
         }
-        noteChanges(run, newest, inv.service);  // also after a refused line
+        noteChanges(run, before, inv.service);  // also after a refused line
         const bool ok = ex.exit == kExitOk;
         record["request_sha256"] = hashOf(request);
         record["exit"] = Json(static_cast<std::int64_t>(ex.exit));
@@ -382,6 +392,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
         callProbe("line", static_cast<int>(lineNo));
         if (!ok && !continueOnError) break;
     }
+    renewChanges(run, inv.service);
     if (run.failed > 0) {
         run.outcome = "failed";
         return run;
@@ -391,7 +402,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
         return run;
     }
     const auto notCommitted = [&](const Error& e) -> Result<ScriptRun> {
-        run.commitError = Error{e.code, e.message + "; the target was not changed; the draft '" + run.draft + "' was kept"};
+        run.commitError = e;  // what stays is added by keptNote
         run.outcome = "failed";
         return run;
     };
@@ -406,7 +417,7 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
     if (!now.ok()) return notCommitted(now.error());
     if (now->revision.id.str() != start.revision.id.str()) {
         run.commitError = Error{"ws.service.stale", "the target branch '" + target + "' moved since the script started (head " +
-                                                        now->revision.id.str() + "); nothing was committed; the draft '" + run.draft + "' was kept"};
+                                                        now->revision.id.str() + "); nothing was committed"};
         run.outcome = "failed";
         return run;
     }
@@ -503,7 +514,7 @@ Result<Json> cmdRun(Invocation& inv) {
     Json transcript;
     if (written.ok()) {
         transcript = written.value();
-        if (r.firstError) refused->message += keptNote(inv, r, target);
+        if (refused) refused->message += keptNote(inv, r, target);
     } else {  // MG-4811: the lines ran; the error says what stays, and the result comes with it
         transcript = Json::object();
         transcript["format"] = "jsonl";

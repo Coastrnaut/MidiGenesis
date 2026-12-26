@@ -13,4 +13,6 @@ Build target: `mg_core_tests`. Tests: `ctest --preset agent-ninja-release -R "^(
 |---|---|
 | The run returns the writer's own error, as before | names_what_stays |
 | No line counts as changing | names_what_stays |
+| The copy is asked about only when a branch other than the draft changed | names_what_stays (S8) |
+| The versions are compared with those at the start of the run | names_what_stays (S9) |
 | The check before the first line doesn't try to replace | place_tried_first |

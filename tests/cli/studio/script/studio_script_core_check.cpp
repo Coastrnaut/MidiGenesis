@@ -502,7 +502,7 @@ void staysChecks() {
         for (auto& x : pins()) args.push_back(x);
         const auto r = studioInput(args, g_song);
         st::setScriptProbeForTest({});
-        expect(r, "S5 on a copy", 3, "studio.io.output", {"the script ran on a copy; the song itself was not changed", t}, {"song was changed", again});
+        expect(r, "S5 on a copy", 3, "studio.io.output", {"the script ran on a copy; nothing was kept, and the song itself was not changed", t}, {"song was changed", again});
     }
     {
         const std::string p = newProject("s6");
@@ -522,6 +522,57 @@ void staysChecks() {
         expect(r, "S7 line refused, nothing changed", 2, "studio.usage.base_revision", {"line 2 (lock remove) failed"}, {"kept", "again applies"});
         const auto a = runScript(newProject("s7-atomic"), script("s7a.jsonl", {R"({"command":"info"})", kFailLine}), {"--atomic"});
         expect(a, "S7 atomic", 2, "studio.usage.base_revision", {"the script did not change 'main'; the draft 'script-"}, {"again applies"});
+    }
+    // A copy is thrown away, and the draft with it. Planted fault: the copy is asked about only when a branch changed.
+    const std::string copy = "the script ran on a copy; nothing was kept, and the song itself was not changed";
+    auto refusedLast = censusLines();
+    refusedLast.push_back(kFailLine);
+    for (const bool atomic : {true, false}) {
+        const std::string p = newProject(atomic ? "s8-atomic" : "s8");
+        const Json before = head(p);
+        const std::string file = script("s8.jsonl", refusedLast);
+        std::vector<std::string> extra = {"--dry-run"};
+        if (atomic) extra.push_back("--atomic");
+        expect(runScript(p, file, extra), "S8 dry run", 2, "studio.usage.base_revision", {"line 6 (lock remove) failed", copy}, {"was kept (", "' was kept", "again applies"});
+        EXPECT(head(p) == before && studio({"info"}, p).env["result"]["branches"].size() == 1, "S8 no draft is left in the song");
+        std::vector<std::string> args = {"run", "--script", file, "--transcript", transcriptPath()};
+        if (atomic) args.push_back("--atomic");
+        for (auto& x : pins()) args.push_back(x);
+        expect(studioInput(args, g_song), "S8 --input", 2, "studio.usage.base_revision", {"line 6 (lock remove) failed", copy}, {"was kept (", "' was kept", "again applies"});
+    }
+    // Another program saves on main between two lines. Planted fault: the versions are compared from line to line.
+    const auto otherSaves = [](const std::string& p, std::string_view at, int after) {
+        st::setScriptProbeForTest([p, at = std::string(at), after](std::string_view point, int line) {
+            if (point != at || line != after) return;
+            studio({"lock", "add", "--kind", "region", "--start-bar", "10", "--end-bar", "11", "--reason", "other writer", "--base-revision",
+                    head(p)["revision"].asString()},
+                   p);
+        });
+    };
+    {
+        const std::string p = newProject("s9-atomic");
+        const std::size_t n0 = versions(p);
+        otherSaves(p, "line", 2);
+        const auto r = runScript(p, script("s9a.jsonl", refusedLast), {"--atomic"});
+        st::setScriptProbeForTest({});
+        EXPECT(versions(p) == n0 + 1, "S9 only the other program's version is on main");
+        expect(r, "S9 atomic", 2, "studio.usage.base_revision", {"line 6 (lock remove) failed", "the script did not change 'main'; the draft 'script-"},
+               {"changed the song", "again applies"});
+    }
+    {
+        const std::string p = newProject("s9");
+        const std::string add = R"({"command":"lock add","params":{"kind":"region","start_bar":"4","end_bar":"6","reason":"script check"},"base_revision":{"$ref":"1.revision"}})";
+        otherSaves(p, "line", 2);
+        const auto r = runScript(p, script("s9.jsonl", {R"({"command":"info"})", add, R"({"command":"info"})", kFailLine}), {});
+        st::setScriptProbeForTest({});
+        expect(r, "S9 per line", 2, "studio.usage.base_revision", {"1 line changed the song and was kept (main is now " + head(p)["revision"].asString() + ")"}, {unchanged});
+    }
+    {
+        const std::string p = newProject("s10");
+        otherSaves(p, "commit", 0);
+        const auto r = runScript(p, script("s10.jsonl", censusLines()), {"--atomic"});
+        st::setScriptProbeForTest({});
+        expect(r, "S10 main moved before the commit", 7, "ws.service.stale", {"nothing was committed; the script did not change 'main'; the draft 'script-"}, {"again applies"});
     }
 }
 
