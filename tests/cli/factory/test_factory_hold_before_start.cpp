@@ -274,7 +274,7 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(one.code == 5 && one.out.contains("factory.weekly_limit") && !one.out.contains("model_swap") && started(c, 1) && !started(c, 2),
               "MG-5006: a usage limit in that text is a usage limit: exit " + std::to_string(one.code) + "\n" + one.out.toStdString());
     }
-    // ---- MG-5006 FR-010: a line that is no JSON object hides no API key, open session or unreadable login; alone it stops nothing ----
+    // ---- MG-5006 FR-010: a line that is no JSON object hides no API key, open session or unreadable login; alone it stops at the second in a row ----
     {
         const QByteArray stray = "a plugin prints {this\n";
         const auto fixtureText = [&](const char* name) { return read(QString(MG_CLAUDE_CLI_FIXTURES "/") + name); };
@@ -291,7 +291,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         Case c = fresh(false);
         write(c.share + "/stray.jsonl", stray + fixtureText("success.jsonl"));
         Out one = run(ws, withFake(c.args, fake), QStringList(c.env) << "FAKE_CLAUDE_FIXTURE=" + c.share + "/stray.jsonl");
-        check(started(c, 1) && started(c, 2) && started(c, 3), "MG-5006: a stray line alone is that song's failure: " + one.out.toStdString());
+        check(one.code == 5 && one.out.contains("factory.repeated_error") && started(c, 1) && started(c, 2) && !started(c, 3),
+              "MG-5006: a stray line alone is that song's failure, and the second in a row stops the batch: " + one.out.toStdString());
     }
     // ---- MG-5006 FR-003, FR-004: an error class that no rule knows stops at once; an error during the run, or no output, at the second in a row ----
     {

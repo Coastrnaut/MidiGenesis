@@ -33,7 +33,8 @@ A box is ticked from a build or test log only.
 - [ ] T008 [US2] A code that no rule names, a server error of another route and a program that can't be started stop the batch, in tests/core_standalone/factory_run_check.cpp [unknown-goes-on]
 - [ ] T009 [US2] Each failure of one song (refusal, malformed, timeout and the rest of FR-004, one case per code): the next song is sent, in tests/core_standalone/factory_run_check.cpp [every-failure-stops]
 - [ ] T018 [US2] An error kind that this program does not know: `unknown_error_class` in the stream facts, code `cli.unknown_error`, in src/ai/provider/claude_cli_stream.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_hold_before_start.cpp [unknown-class-goes-on]
-- [ ] T019 [US2] FR-011: an error key for an error during the run, an output without a result and no output, in the same two files; tests there and in tests/qt/test_claude_cli_stream.cpp [only-error-result-counts]
+- [ ] T019 [US2] FR-011: an error key for an error during the run, an output without a result, no output and an unreadable line, in the same two files; tests there and in tests/qt/test_claude_cli_stream.cpp [only-error-result-counts, stray-line-never-counts]
+- [ ] T021 [US1] Not covered by a test yet: an interleave of several runs and `--wait-for-reset` together with such a fault, and a program that ends between reply and stop; tests in tests/core_standalone/factory_run_check.cpp
 - [ ] T020 [US2] FR-006: the text for a song that never started, in src/ai/factory/factory_run.cpp and tests/core_standalone/factory_run_check.cpp [not-started-is-paid]
 
 ## Phase 5: What is not another model (FR-009)

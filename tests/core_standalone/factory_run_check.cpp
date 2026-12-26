@@ -813,7 +813,7 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && res.value().code == "factory.unknown_failure" && res.value().exitCode == 5 && r.planted.sends == 1 && res.value().message.find("planted_class") != std::string::npos,
                   "MG-5006: an unknown error class stops the batch: " + (res.ok() ? res.value().message : res.error().code));
         }
-        for (const char* code : {"cli.execution_error", "cli.uncertain"}) {
+        for (const char* code : {"cli.execution_error", "cli.uncertain", "cli.malformed"}) {
             Runner r;
             r.run = root / ("twice-" + std::string(code).substr(4));
             r.planted.answer = [&](int n) {

@@ -2007,7 +2007,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             // MG-4047: the same unknown error twice in a row is no accident of one cell; a new wording never fails a whole plan.
             // MG-5076: an error during execution and a call that wrote nothing count in the same way.
-            const std::string errorKey = code == "cli.error_result" || code == "cli.execution_error" || code == "cli.uncertain" ? out.errorKey : std::string();
+            const bool keyed = code == "cli.error_result" || code == "cli.execution_error" || code == "cli.uncertain" || code == "cli.malformed";
+            const std::string errorKey = keyed ? out.errorKey : std::string();
             if (!errorKey.empty() && errorKey == res.errorKey && halt.empty()) {
                 halt = "stopped"; haltCode = "factory.repeated_error";
                 haltMessage = "cell " + std::to_string(cell->number) + " ended with the same unknown error as the cell before it; the run stops; "

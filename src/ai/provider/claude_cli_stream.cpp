@@ -540,7 +540,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     resp.stopReasonRaw.clear();
     resp.stopReason = StructuredResponse{}.stopReason;
     rec.stopReasonInferred = false;
-    rec.errorKey.clear();
+    // MG-5006: the same key whatever the line's number, so that the second such song in a row stops a batch.
+    rec.errorKey = cliErrorKey(tooLarge ? "the cli output is too large" : "the cli output has a line that is not a json object");
     resp.failure = makeFailure(FailureKind::MalformedResponse, "cli.malformed", "the CLI output " + where);
     return rec;
 }

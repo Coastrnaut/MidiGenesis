@@ -446,6 +446,10 @@ private slots:
         const QString nothing = key(parseCliStream("", pinned(), true)), cutOff = key(parseFixture("truncated.jsonl")), during = key(parseFixture("exec_error.jsonl"));
         QVERIFY(!nothing.isEmpty() && !cutOff.isEmpty() && !during.isEmpty());
         QVERIFY(nothing != cutOff && cutOff != during && nothing != during);
+        const QByteArray good = readAll(fixture("success.jsonl"));
+        const auto stray = [&](const QByteArray& text) { return key(parseCliStream(std::string_view(text.constData(), static_cast<std::size_t>(text.size())), pinned(), true)); };
+        QVERIFY(!stray("no json\n" + good).isEmpty());
+        QCOMPARE(stray("no json\n" + good), stray(good + "other words\n"));  // whatever the line says and where it stands
         QByteArray other = readAll(fixture("exec_error.jsonl"));
         other.replace("\"result\":\"\"", "\"result\":\"\",\"errors\":[\"Planted trouble\"]");
         QVERIFY(key(parseCliStream(std::string_view(other.constData(), static_cast<std::size_t>(other.size())), pinned(), true)) != during);
