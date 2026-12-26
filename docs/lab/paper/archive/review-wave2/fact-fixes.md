@@ -1,7 +1,7 @@
 # Fact-audit fix log (RP-180, T012)
 
 Five independent fact-audit agents checked 586 statements of `manuscript.md` (slices A-E, `fact-audit-{A..E}.json`):
-531 verified, 30 wrong, 5 unverifiable. The lead applied every fix below on 2026-12-05. No measured X1-X8 result
+551 verified, 30 wrong, 5 unverifiable. The lead applied every fix below on 2026-12-05. No measured X1-X8 result
 changed: the wrong numbers were a timing remark, a token share rounded down, post-pin fix counts that had gone stale,
 and descriptive counts; all results stay attributed to f30c9b8d.
 

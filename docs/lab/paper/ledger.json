@@ -3553,7 +3553,7 @@
    "status": "done",
    "evidence": [
     "docs/lab/paper/archive/review-wave2/citation-health.json/.md: 665 register works, 644 looked up (21 without identifier or not indexed), 0 retracted, 58 versions of record found, 0 reference changes needed (citation-health-lead.md), 302 counted works with a citing page, 285 with citing works from 2025 on",
-    "docs/lab/paper/archive/review-wave2/fact-audit-{A..E}.json: 586 statements (531 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
+    "docs/lab/paper/archive/review-wave2/fact-audit-{A..E}.json: 586 statements (551 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
     "docs/lab/paper/archive/review-wave2/{cc,pl,rse,law,daw}.{md,json}: 49 objections (20 major), every claim read by two referees; evidence/literature/review-round16-*.json: 58 candidates verified, 14 false or overstated referee statements",
     "docs/lab/paper/archive/review-wave2/objections.md and answers-H1..H6.md: all 49 answered (a 2, a+b 1, b 32, c 14); 7 counted links added (385 to 392), 31 contrary or context entries; 20 claims x 4 reasons kept",
     "integrate.py, build_sources.py --offline, test_integrate_redteam.py and scripts/r6/paper/citation_integrity.py pass",
