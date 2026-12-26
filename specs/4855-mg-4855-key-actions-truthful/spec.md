@@ -79,6 +79,8 @@ The person opens the AI settings or starts a request while the key store can't b
    **Then** the text says that the key store can't be read right now, and it asks for no key.
 2. **Given** a store that says that nothing is stored, **When** the person looks at the same places, **Then** the texts are as before.
 3. **Given** a store that can't be read, **When** the person tests the stored key, **Then** nothing is sent, and the same reason is shown.
+4. **Given** a store that can't be read, **When** the person removes the key and that fails, **Then** the key's state still says that the store
+   can't be read, never that no key is stored (MG-4823 leaves this line to this feature).
 
 ### Edge Cases
 

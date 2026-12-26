@@ -55,7 +55,10 @@ public:
         items[t] = s;
         return true;
     }
-    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    Result<bool> remove(const QString& t) override {
+        if (unreadable) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
+        return items.erase(t) > 0;
+    }
     QString backendName() const override { return "memory (test)"; }
 };
 
@@ -336,6 +339,11 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
             QVERIFY2(text.contains("key store can't be read right now"), qPrintable(text));
             QVERIFY2(!text.contains("No ") && !text.contains("no Claude key") && !text.contains("paste") && !text.contains("connect Claude"), qPrintable(text));
         }
+        // The same line after a removal that failed (for MG-4823): the key may still be there, and it is.
+        const QString said = page.removeKey(), line = label(page, "aiKeyState");
+        QVERIFY2(said.startsWith("The key could not be removed"), qPrintable(said));
+        QVERIFY2(line.contains("key store can't be read right now") && !line.contains("No Claude key is stored"), qPrintable(line));
+        QCOMPARE(store->items[kTarget], QString(kOld));
     }
     store->unreadable = false;
     store->items.clear();
