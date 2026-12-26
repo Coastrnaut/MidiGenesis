@@ -182652,19 +182652,53 @@
       "spec_path": "specs/3000-mg-3000-cap-evaluation-metrics-analysis-screen-eng",
       "scope": "Wrong-target asks grouped by capability evaluation-metrics|analysis-screen (1 asks)",
       "acceptance": "AC-1: per-role accents, local key and metre map shown with coverage; oracle: pass when \"per-role accents, local key and metre map shown with coverage\" holds; planted run where it does not (test must reject) [pending_amend CX012-0036]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "c2fe184ad3629e57a05de81be0b6832f090d5fe4",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-26T21:55:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/configure.log",
+          "log_sha256": "39f58b23340387f76da8d01a5eec078b59a5f3ab191f23950525ff280230300f",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(analysis\\.song_context_(accents|keys|metres|planted)|cli\\.analyze_context)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/build-release.log",
+          "log_sha256": "455bb34ab44411548e1bbfbd58e5d8553e65d50e8dc168bf7dd32c36e0b49eb2",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(analysis\\.song_context_(accents|keys|metres|planted)|cli\\.analyze_context)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261226T203601Z/test-product.log",
+          "log_sha256": "73cd2f25ba1508ed34c16f30a7ea925372286059177bac9d0406a42581deb3e3",
+          "kind": "native-windows",
+          "run_id": "20261226T203601Z",
+          "tests": "^(analysis\\.song_context_(accents|keys|metres|planted)|cli\\.analyze_context)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261226T203601Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "full review bundle: pending_amend CX012-0036",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G065 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Gate 8 (MG-1807 run 20261226T203601Z, gated commit c2fe184ad3; the second gate 8 run, after the first run 20261226T193411Z on 8fb5b826d4 had five red tests; this run 4909 passed, 8 skipped, none failed, no rerun, known-flaky empty). Its own tests passed on the first attempt: analysis.song_context_accents, _keys, _metres, _planted and cli.analyze_context. Outside reading 2026-12-26, converged (06753dc78b closes every gap); requirements.md (16 of 16) and report.md (21 of 21) read by the outside reader on main 93f1e22543, all met. Correction: the older sentence that nothing is built no longer holds; its code is in the gated commit."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -264361,7 +264395,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-26T21:50:29+00:00",
+  "updated_utc": "2026-12-26T21:55:40+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
