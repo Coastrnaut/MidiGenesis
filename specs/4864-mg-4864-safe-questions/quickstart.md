@@ -13,7 +13,7 @@ Expected: all pass, 0 requests at a real provider.
 | US1.1 | the question about an imported song presets Yes (three places) | `importedSong*` |
 | US1.2 | the offer returns Yes for any answer | `claudeAfterLocalFailure` |
 | US1.3 | each paid consent box presets Allow | `apiConsent`, `cliConsent` |
-| US1.4 | a wiring ignores the dialog's answer | `consentDialogWirings` |
+| US1.4 | a wiring ignores the dialog's answer | `consentDialogOf*` |
 | US1.5 | "Answer lost" presets the resend | `answerLost` |
 | US1.6 | the repair question presets Yes | `repairRequest` |
 | US1.7 | the rerun question presets Yes | `rerunCell` |
