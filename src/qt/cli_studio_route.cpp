@@ -712,20 +712,20 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
     };
     cfg.run.beforeStart = [&](const std::vector<std::string>& args, const std::string& auth) -> ProviderFailure {
+        // MG-4805: the last look, before the call is counted: the song and the person's Cancel; Stop is asked once more below. It
+        // waits for the window, where settings can change meanwhile, so Offline, the guard and the counter are read after it.
+        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
+            out.decision = GuardDecision{};
+            out.decision.code = look.error().code;
+            out.decision.message = look.error().message;
+            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
+        }
         if (auto off = offlineRefusal(offline_)) {  // MG-4227: Offline chosen since Send was pressed; nothing starts or counts
             GuardDecision d;
             d.code = off->code;
             d.message = off->message;
             out.decision = d;
             return makeFailure(FailureKind::PolicyRefused, d.code, d.message);
-        }
-        // MG-4805: the last look, before the call is counted: the song and the person's Cancel; Stop is asked once more below. It
-        // waits for the window, where settings can change meanwhile, so the guard and the counter read them after it.
-        if (const Status look = p.lastCheck ? p.lastCheck() : okStatus(); !look.ok()) {
-            out.decision = GuardDecision{};
-            out.decision.code = look.error().code;
-            out.decision.message = look.error().message;
-            return makeFailure(FailureKind::PolicyRefused, look.error().code, look.error().message);
         }
         const auto names = envNames();
         GuardDecision d = decideSend(facts(p, reading, args, names));
