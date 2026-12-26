@@ -22,11 +22,13 @@ on:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'  # ledger/record-only pushes, as windows-ci and macos-ci
   pull_request:
     paths-ignore:
       - 'docs/lab/**'
       - 'specs/rp-*/**'
       - '*.md'
+      - '.autonomy/**'  # ledger/record-only pushes, as windows-ci and macos-ci
   workflow_dispatch:
 permissions:
   contents: read
