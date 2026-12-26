@@ -314,6 +314,13 @@ std::int64_t ApiVerbRoute::knownSpendMicros() const {
 
 Status ApiVerbRoute::startNewCostRecord() {
     const fs::path file = journalFile(o_);
+    // One decision at a time: the second program looks again and finds the new record.
+    std::error_code ec;
+    fs::path canon = fs::weakly_canonical(file, ec);
+    if (ec) canon = file;
+    platform::NamedProcessLock lock("mgcostrecord-" + sha256Hex(pathToUtf8(canon)).substr(0, 32));
+    if (!lock.acquire(true) && !lock.createFailed())
+        return Status::fail("route.api.cost_record", "another program is starting a new cost record; try again");
     const guard::Look l = lookAtCostRecord(o_);
     if (l.usable()) return okStatus();  // it was put back meanwhile: it counts
     const std::int64_t booked = knownSpendMicros();
