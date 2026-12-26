@@ -36,6 +36,13 @@
 
 - [X] T012 Move `canon_at_octave` to the "rounded" group of the engine table in research.md: its leader uses `Contour::Wave`, which calls `pmath::sin`
 
+## CI proof of SC-002 (2026-12-25)
+
+regression.x1_census and regression.x8_contour_wave_census Passed on all three platforms: Windows, windows-ci run 51726190600 at
+462811aa3e; Linux, linux-ci run 51774708724 at 9621cf70ef; macOS, macos-ci run 51725470315, job 159915426595 (Qt-free core) at
+462811aa3e. The last two runs are red as a whole for other tests (cli.group4.auto_fresh_end_to_end on Linux,
+core.gate_core_step_dropped_list on macOS); the two census tests are green in them.
+
 ## Dependencies
 
 T001-T002 before T005-T007 (baseline). T003 before T005-T007. T009 after T005-T007 (the tree must be clean). T011 last.

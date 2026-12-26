@@ -1,5 +1,6 @@
 #pragma once
 // MidiGenesis Studio shell (MG-107) with session resilience (MG-122) and accessibility options (MG-119).
+#include <QDateTime>
 #include <QStringList>
 #include <QMainWindow>
 #include <QPointer>
@@ -96,6 +97,7 @@ public:
         // MG-406: the application picks the shell with shell::chooseShell (Studio 2.0 unless --shell=classic); a window
         // built in code without this option stays classic, so classic tests keep testing the classic studio.
         QString shell;
+        std::optional<QDateTime> startedAt;  // the start time in the window's budget period; empty = now (tests: two windows at one time)
     };
     explicit MainWindow(QWidget* parent = nullptr);
     explicit MainWindow(const Options& opt, QWidget* parent = nullptr);
@@ -579,7 +581,7 @@ private:
     ExtensionsDialog* extDialog_ = nullptr;
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
-    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z", one budget period per window
+    QString spendPeriod_;  // MG-833: "studio <UTC start time>Z <12 random hex digits>", one budget period per window
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
