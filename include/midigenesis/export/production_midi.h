@@ -91,6 +91,10 @@ struct ProductionOptions {
     std::string failAfterFile;
     std::function<void()> beforeFailure;  // MG-1520 test hook: called just before that simulated failure; empty = off
 };
+// MG-1786: the one default of the production export for the studio window and the headless `studio export --format
+// production`: the name, the "none" articulation map at ppq, every non-empty track, program changes on. Callers change only
+// what the person chose, so the two routes cannot drift.
+ProductionOptions defaultProductionOptions(const std::string& name, int ppq);
 // MG-1040: what one clip holds and what its edges did (stems.json v3 `clips[]`). Ticks of pickups and tails are
 // absolute song ticks; sustain edge ticks are local clip ticks.
 struct ClipNote { std::size_t track = 0; int pitch = 0; Tick start = 0, end = 0, cutEnd = 0; };  // track 1-based
