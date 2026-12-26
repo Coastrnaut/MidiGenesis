@@ -1913,7 +1913,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4428: an edited candidate of a model shows the person's and the model's notes apart (offscreen, stand-in model).
     foreach(_em "ac01_window_two_authors;windowEditHasTwoAuthors" "ac02_file_two_authors;fileEditHasTwoAuthors"
-            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons")
+            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons"
+            "fr007_redo_discard_keep_marks;redoAndDiscardKeepTheMarks")
         list(GET _em 0 _em_name)
         list(GET _em 1 _em_slot)
         add_test(NAME backlog.mg_4428.${_em_name} COMMAND mg_studio_tests test_mg4428_edited_candidate_marks ${_em_slot})
