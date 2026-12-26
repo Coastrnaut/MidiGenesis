@@ -12,8 +12,10 @@
 #include <QDoubleSpinBox>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
+#include <QTimer>
 #include <QtTest>
 
 #include <filesystem>
@@ -74,6 +76,7 @@ class TestKeysPanel : public QObject {
     Q_OBJECT
 private slots:
     void rolloverAmountsAndKeyboard();
+    void deleteAsksAndEnterKeepsTheKey();
     void anotherProgramChangesTheRing();
 };
 
@@ -152,6 +155,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     panel.setCapSelected();
     QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("10.000000 USD"));
     t->selectRow(rowOf(t, "k3"));
+    panel.setConfirm([](const QString&) { return true; });
     panel.removeSelected();
     QVERIFY(!vault->has("k3"));
     QVERIFY(t->item(rowOf(t, "k3"), 5)->text().contains("removed"));
@@ -165,6 +169,44 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
 }
 
 // MG-4756: the panel is open while another program changes the ring. Both changes stay and the table shows what is on disk.
+// MG-4683: Delete never removes a key at once. The window's own question names the label, and Enter means Cancel.
+void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
+    const std::string record = (g_dir + "/asks/ring.json").toStdString();
+    std::error_code ec;
+    std::filesystem::remove_all((g_dir + "/asks").toStdString(), ec);
+    auto vault = std::make_shared<mgtest::MemoryVault>();
+    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-pretend-key-") + label + "-000000").ok());
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(record), [] { return QString(); });
+    panel.show();
+    panel.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&panel));
+    int asked = 0;
+    bool yes = false, cancelIsDefault = false;
+    QString question;
+    QTimer answer;
+    connect(&answer, &QTimer::timeout, &panel, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || !box->isVisible()) return;
+        ++asked;
+        question = box->text();
+        cancelIsDefault = box->defaultButton() && box->defaultButton() == box->button(QMessageBox::Cancel);
+        if (yes) box->button(QMessageBox::Yes)->click();
+        else QTest::keyClick(box, Qt::Key_Enter);
+    });
+    answer.start(20);
+    panel.table()->selectRow(rowOf(panel.table(), "k1"));
+    QTest::keyClick(&panel, Qt::Key_Delete);
+    QTRY_COMPARE(panel.statusText(), QString("Nothing was removed."));
+    QVERIFY2(asked == 1 && cancelIsDefault && question.contains("k1"), qPrintable(question));
+    QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
+    // Yes removes this key and no other.
+    yes = true;
+    panel.table()->selectRow(rowOf(panel.table(), "k1"));
+    QTest::keyClick(&panel, Qt::Key_Delete);
+    QTRY_VERIFY(!vault->has("k1"));
+    QVERIFY(asked == 2 && ai::loadKeyRingLedger(record).value().find("k1")->removed && vault->has("k2"));
+}
+
 void TestKeysPanel::anotherProgramChangesTheRing() {
     const std::string record = (g_dir + "/shared/ring.json").toStdString();
     std::error_code ec;
@@ -182,6 +224,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
         if (meanwhile) meanwhile();
         return QString("sk-ant-api03-pretend-key-k9-000000");
     });
+    panel.setConfirm([](const QString&) { return true; });
     auto* t = panel.table();
     auto* cap = panel.findChild<QDoubleSpinBox*>("keysCap");
     auto* label = panel.findChild<QLineEdit*>("keysLabel");
@@ -257,7 +300,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     panel.removeSelected();
     QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));
     QVERIFY(vault->text("k7") == "sk-ant-api03-pretend-key-k7-000000" && now().find("k7")->removed);
-    // An entry from an older version: the panel asks before it deletes the key for every ring, and No changes nothing.
+    // An entry from an older version: the panel says that the key is deleted for every ring, and Cancel changes nothing.
     {
         auto l = now();
         l.find("k3")->mark.clear();
@@ -275,8 +318,8 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     t->selectRow(rowOf(t, "k3"));
     panel.removeSelected();
     QVERIFY(!vault->has("k3") && now().find("k3")->removed);
-    // Nobody has to be asked while "K8A" shares the key of "k8a". Another program removes "K8A" while the panel waits for the lock:
-    // the panel asks then, with the ring unlocked, and No changes nothing.
+    // Only the short question is asked while "K8A" shares the key of "k8a". Another program removes "K8A" while the panel waits for the lock:
+    // the panel asks again then, with the ring unlocked, and Cancel changes nothing.
     label->setText("k8a");
     panel.addFromClipboard();
     {
@@ -292,6 +335,7 @@ void TestKeysPanel::anotherProgramChangesTheRing() {
     question.clear();
     bool unlocked = false;
     panel.setConfirm([&](const QString& q) {
+        if (!q.contains("for every ring")) return true;  // the question that every removal asks
         question = q;
         std::thread([&] { unlocked = ai::updateKeyRingLedger(record, capTo("k1", 21'000'000)).ok(); }).join();
         return false;

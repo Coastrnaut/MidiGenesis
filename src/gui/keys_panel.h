@@ -31,7 +31,7 @@ public:
     QString summaryText() const;  // the window's summary: what the ring governs and what governs the studio's own sends
 
     QString statusText() const;
-    // MG-4683: asks before a key is deleted for every ring (default: a message box, with No as the default answer).
+    // MG-4683: asks before every removal (default: a message box, with Cancel as the default answer).
     void setConfirm(std::function<bool(const QString& question)> confirm) { confirm_ = std::move(confirm); }
     void setRemovalSave(mg::ai::KeyRingUpdateOptions options) { removalSave_ = std::move(options); }  // test switch; no product caller
     QTableWidget* table() const { return table_; }
@@ -40,7 +40,7 @@ public:
 public slots:
     void refresh();
     void addFromClipboard();  // label from the label field, cap from the cap box
-    void removeSelected();
+    void removeSelected();  // asks first
     void setCapSelected();
 
 private:

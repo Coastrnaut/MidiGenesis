@@ -44,7 +44,7 @@ KeysPanel::KeysPanel(std::shared_ptr<mg::ai::KeyVault> vault, QString ledgerPath
     : QWidget(parent), vault_(std::move(vault)), ledgerPath_(std::move(ledgerPath)), clipboard_(std::move(clipboard)),
       now_(now ? std::move(now) : std::function<QDateTime()>([] { return QDateTime::currentDateTimeUtc(); })) {
     confirm_ = [this](const QString& question) {
-        return QMessageBox::question(this, tr("Remove a Claude key"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+        return QMessageBox::question(this, tr("Remove a Claude key"), question, QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) == QMessageBox::Yes;
     };
     setObjectName("keysPanel");
     setAccessibleName(tr("Claude keys"));
@@ -198,14 +198,21 @@ void KeysPanel::removeSelected() {
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
     std::string told;  // MG-4683: whether the stored key was deleted or kept
-    auto removed = session.removeKey(label.toStdString(), *vault_, &told);
-    if (!removed.ok() && removed.error().code == "keyring.confirm_delete") {  // nothing is changed or locked while the person decides
-        QString text = QString::fromStdString(removed.error().message);
-        text[0] = text[0].toUpper();
-        if (!confirm_(text + tr(".\n\nRemove %1?").arg(label))) {
-            refresh();
-            return setStatus(tr("Nothing was removed."));
-        }
+    // A deleted key can't be brought back, so every removal asks first. Nothing is changed or locked while the person decides.
+    const auto agreed = [&](const std::string& why) {
+        QString text = QString::fromStdString(why);
+        if (!text.isEmpty()) text = text.left(1).toUpper() + text.mid(1) + QStringLiteral(".\n\n");
+        if (confirm_(text + tr("Remove %1?").arg(label))) return true;
+        refresh();
+        setStatus(tr("Nothing was removed."));
+        return false;
+    };
+    const mg::ai::RingKey* entry = l.value().find(label.toStdString());
+    const std::string why = mg::ai::removalQuestion(l.value(), label.toStdString());
+    if (entry && !entry->removed && !agreed(why)) return;
+    auto removed = session.removeKey(label.toStdString(), *vault_, &told, !why.empty());
+    if (!removed.ok() && removed.error().code == "keyring.confirm_delete") {  // the ring changed meanwhile: now the key would go for every ring
+        if (!agreed(removed.error().message)) return;
         removed = session.removeKey(label.toStdString(), *vault_, &told, true);
     }
     refresh();
