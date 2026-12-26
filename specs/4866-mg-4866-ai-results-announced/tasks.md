@@ -19,7 +19,7 @@ A task is ticked only from a build or test log. Written code isn't enough.
 **Goal**: one announcement for each result of the four windows. **Independent Test**: `aiPanel`, `briefPart`, `batchWindow`, `sendWindowRefuses`, `failedAction`.
 
 - [ ] T003 [US1] Tests of the AI panel and the brief part for an answer, a failure, a stop by the person and a stop by a setting, and of a Send that does nothing (US1.1, US1.2, US1.6, FR-003) in tests/gui/test_ai_results_announced.cpp
-- [ ] T004 [US1] Tests of the batch window, the Claude Code send window and Regenerate (US1.3, US1.4, US1.5) in tests/gui/test_ai_results_announced.cpp
+- [ ] T004 [US1] Tests of the batch window, the Claude Code send window and Regenerate (US1.3, US1.4, US1.5), and of a batch window out of sight (Edge Cases), in tests/gui/test_ai_results_announced.cpp
 - [ ] T005 [P] [US1] Announce the results and refusals of the AI panel in src/gui/ai_verb_panel.cpp
 - [ ] T006 [P] [US1] Announce those of the brief part; a send that the person stopped doesn't interrupt, in src/gui/brief_editor.h and src/gui/brief_editor.cpp
 - [ ] T007 [P] [US1] Announce the end of each step of the batch window in src/gui/factory_ask_view.cpp

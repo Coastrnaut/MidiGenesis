@@ -55,13 +55,14 @@ namespace {
 struct Said {
     QString text;
     bool interrupts = false;
+    QObject* from = nullptr;
 };
 std::vector<Said>* g_said = nullptr;
 void record(QAccessibleEvent* e) {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     if (!g_said || e->type() != QAccessible::Announcement) return;
     auto* a = static_cast<QAccessibleAnnouncementEvent*>(e);
-    g_said->push_back({a->message(), a->politeness() == QAccessible::AnnouncementPoliteness::Assertive});
+    g_said->push_back({a->message(), a->politeness() == QAccessible::AnnouncementPoliteness::Assertive, e->object()});
 #else
     Q_UNUSED(e);
 #endif
@@ -150,6 +151,7 @@ private slots:
     void briefPart();
     void batchWindow();
     void batchWindowThatCannotStart();
+    void batchWindowOutOfSight();
     void sendWindowRefuses();
     void sendWindowKeepsEscape();
     void failedAction();
@@ -280,6 +282,28 @@ void TestAiResultsAnnounced::batchWindowThatCannotStart() {
     view.approveButton()->click();
     QVERIFY(view.waitIdle(60000));
     SAID_ONCE(heard, view.statusText(), true);
+}
+
+// The batch window is no longer shown when the pilot ends: the window in use says it.
+void TestAiResultsAnnounced::batchWindowOutOfSight() {
+    QTemporaryDir d;
+    auto env = batchEnv(d);
+    env.resolve = [](const fac::Arm& arm, const fs::path&) { return fac::makeMockRoute(arm); };
+    QWidget inUse;
+    FactoryAskView view(env);
+    const auto request = ai::parseBatchRequest("make 5 funk songs");
+    QVERIFY(request.ok() && request.value());
+    QVERIFY2(view.plan(*request.value()), qPrintable(view.statusText()));
+    view.show();
+    Listener heard;
+    view.approveButton()->click();
+    view.hide();
+    inUse.show();
+    inUse.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&inUse));
+    QVERIFY(view.waitIdle(60000));
+    SAID_ONCE(heard, view.statusText(), false);
+    QCOMPARE(heard.said[0].from, static_cast<QObject*>(&inUse));
 }
 
 namespace {

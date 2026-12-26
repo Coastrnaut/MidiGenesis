@@ -133,6 +133,8 @@ A person who uses a screen reader hears that paid work ended and how, without se
 ## Assumptions
 
 - The tests count the events that the studio raises. No screen reader is run; how one speaks them is not shown.
+- The composer session's refusals share one way of being shown. The tests provoke one kind twice; the others are read, not run. That a window
+  which is gone announces nothing is read as well: its waiting for the result ends with it.
 - New keys, as defaults for the owner: Reject Alt+R and Restore Alt+Z in the candidate decisions; Retry Alt+Y in the task queue; Reset
   parameters Alt+Z in the generator browser; Approve this plan Alt+W on the Run page; Release Alt+E and Resume Alt+U in the batch window;
   Resume Alt+U in the run controls; Request generation Alt+Q in the energy curve.

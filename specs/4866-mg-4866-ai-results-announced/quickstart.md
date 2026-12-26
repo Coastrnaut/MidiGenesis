@@ -16,6 +16,7 @@ Expected: all pass, 0 requests at a real provider. What each window announces is
 | FR-003 | a Send that does nothing is not announced | `aiPanelSendDidNothing` |
 | US1.3 | the end of a step in the batch window isn't announced | `batchWindow` |
 | US1.3 | a fault in the batch window isn't announced | `batchWindowThatCannotStart` |
+| Edge case | a hidden window announces its own result | `batchWindowOutOfSight` |
 | US1.4 | the send window announces nothing | `sendWindowRefuses`, `sendWindowKeepsEscape` |
 | US1.5 | the action window announces nothing | `failedAction` |
 | US1.5, FR-004 | the studio says that candidates wait although none was stored | `failedAction` |
