@@ -259,7 +259,7 @@ private slots:
         QVERIFY(s.open()->makeButton()->isEnabled());
     }
 
-    // The classic window has no notices: its status line names the menu entry.
+    // The classic window has no notices: its status line names the kept song (MG-4843), and the plan stays in the list.
     void lockInTheClassicWindow() {
         QTemporaryDir t;
         const QDir d(t.path());
@@ -282,7 +282,8 @@ private slots:
         QVERIFY(s.ends(s.compose(), "done"));
         QCOMPARE(title(s.w), std::string("Mine"));
         QVERIFY2(s.w.statusText().contains("the song was not replaced"), qPrintable(s.w.statusText()));
-        QVERIFY2(s.w.statusText().contains("Generate > Kept AI plans"), qPrintable(s.w.statusText()));
+        QVERIFY2(s.w.statusText().contains("Generate > \"Use the composed song\""), qPrintable(s.w.statusText()));
+        QCOMPARE(unused(d), std::vector<std::string>{kPlan});
         QVERIFY(lock(false));
         s.open()->makeButton()->click();
         QTRY_COMPARE_WITH_TIMEOUT(title(s.w), std::string("Night Drive"), 60000);

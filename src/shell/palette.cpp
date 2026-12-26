@@ -300,6 +300,7 @@ const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAlias
         {"actionPrivateParts", {"hide from ai", "confidential", "privacy"}},
         {"actionPadBassGuard", {"stuck note", "held note repair"}},
         {"actionKeptPlans", {"lost ai answer", "paid plan"}},  // MG-4802
+        {"actionUseComposedSong", {"place kept song", "song not in place"}},  // MG-4843
     };
     return k;
 }

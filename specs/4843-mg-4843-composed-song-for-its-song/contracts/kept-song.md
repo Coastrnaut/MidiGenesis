@@ -8,7 +8,7 @@ Reasons (after "Compose: " in the status line, and in the notice):
 
 A song without a title is named "Untitled".
 
-After it, in both layouts: "The composed song is kept until you compose again or close the studio; "Use the composed song" puts it in place." In the classic layout "Generate > Use the composed song" stands in place of "Use the composed song".
+After it, in both layouts: "The composed song is kept until you compose again or close the studio; "Use the composed song" puts it in place." In the classic layout Generate > "Use the composed song" stands in place of "Use the composed song".
 
 Menu: Generate > "Use the composed song" (Alt+G, U), in both layouts; on only while a song is kept.
 

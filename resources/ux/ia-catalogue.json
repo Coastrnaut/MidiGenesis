@@ -4303,6 +4303,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionUseComposedSong",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Use the composed song",
+   "purpose": "Put a composed song that is kept in the place of the open song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Use the composed song",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Use the composed song"
+   ],
+   "keys": "Alt+G, U",
+   "help": "On only while a composed song is kept: another song, branch or version was open when it was ready, or a lock refused it. Nothing is composed or sent again.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCompose",
    "kind": "action",
    "shells": [

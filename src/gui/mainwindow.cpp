@@ -1193,6 +1193,8 @@ void MainWindow::buildMenus() {
     });
     act(gen, tr("&Kept AI plans..."), "actionKeptPlans", QKeySequence(), [this] { showKeptPlans(); })
         ->setStatusTip(tr("Read the AI's plans that were paid for, and make a song from one without asking the AI again"));
+    act(gen, tr("&Use the composed song"), "actionUseComposedSong", QKeySequence(), [this] { (void)useComposedSong(); });  // MG-4843
+    showComposedSongAction();
     // MG-1544: the pad and bass guard. New songs have it unless it is unticked (kept in the settings). A saved song keeps
     // its own setting until the person ticks or unticks the entry.
     auto* guard = act(gen, tr("&Pad and bass guard"), "actionPadBassGuard", QKeySequence(), [] {});
@@ -1714,6 +1716,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
                                 std::vector<KeptPlan> plans) {
     auto result = std::make_shared<Composition>();
     auto answers = std::make_shared<PlanAnswers>(plansFolder());  // MG-4802: only a paid Compose hands it on
+    const ComposePlace place = composePlace();  // MG-4843
     auto failCode = std::make_shared<std::string>();  // MG-3780: the failed job's stable code (written before the job ends)
     int id = jobs_->start(name, [fn = std::move(fn), result, failCode, answers](JobContext ctx) -> QString {
         ctx.received = [answers](const ai::StructuredResponse& r) { return answers->receive(r); };
@@ -1728,7 +1731,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs, answers, plans](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs, answers, plans, place](int jid, const QString& state) {
         if (jid != id) return;
         // MG-4802: said after the text of the job's end, which would otherwise hide it.
         std::vector<KeptPlan> arrived = answers->plans();
@@ -1739,7 +1742,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         fallbackNotices_.clear();
         padBassRepairs_.clear();
         if (state == QLatin1String("done")) {  // only a completed job touches the document
-            ComposedSong made{id, name, *result, {}, {}, announcePlanFallback(*result)};  // MG-4051: told once, also when the song is only kept
+            ComposedSong made{id, name, *result, {}, {}, announcePlanFallback(*result), {}, place};  // MG-4051: told once, also when the song is only kept
             if (fallbacks)
                 for (const auto& line : *fallbacks) made.fallbacks << QString::fromStdString(line);
             if (repairs)
@@ -1748,8 +1751,9 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             const auto prov = result->metadata.find("planProvenance");
             const bool fromAi = prov != result->metadata.end() && prov->second != "algorithmic";
             if (!fromAi) made.plans.clear();  // made offline: the answers stay unused
-            // A song that is in place used its plans; one that is offered itself needs no second offer.
-            if (placeComposedSong(std::move(made)).ok() ? fromAi : fromAi && keptSong_ && keptSong_->job == id) arrived.clear();
+            if (const QString why = otherPlaceText(place); !why.isEmpty()) keepComposedSong(std::move(made), why);
+            else (void)placeComposedSong(std::move(made));
+            if (fromAi) arrived.clear();  // the song is in place, or it is offered itself: its plans need no second offer
             return;
         }
         if (state == QLatin1String("cancelled")) {
@@ -1766,24 +1770,53 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
     return id;
 }
 
+MainWindow::ComposePlace MainWindow::composePlace() const {
+    const QString version = doc_->revisionToken();  // first: it stores the edits that wait
+    return {doc_->shownSong(), doc_->workspaceFolder(), doc_->activeBranchId(), version, QString::fromStdString(doc_->comp().title), doc_->activeBranch()};
+}
+
+QString MainWindow::otherPlaceText(const ComposePlace& was) const {
+    const ComposePlace now = composePlace();
+    const QString title = was.title.isEmpty() ? tr("Untitled") : was.title;
+    if (now.folder == was.folder && now.branch != was.branch)  // before the song: another branch can show another song
+        return tr("the song was not put in place: it was made for the branch %1 of \"%2\", and another branch is open now.").arg(was.branchName, title);
+    if (now.folder != was.folder || now.song != was.song)
+        return tr("the song was not put in place: it was made for \"%1\", and another song is open now.").arg(title);
+    if (now.version != was.version) return tr("the song was not put in place: \"%1\" was changed while it was made.").arg(title);
+    return QString();
+}
+
+void MainWindow::showComposedSongAction() {
+    auto* use = findChild<QAction*>(QStringLiteral("actionUseComposedSong"));
+    if (!use) return;
+    use->setEnabled(keptSong_.has_value());
+    use->setStatusTip(keptSong_ ? tr("Put the composed song that is kept in the place of the open song; nothing is composed or sent again")
+                                : tr("No composed song is kept"));
+}
+
+// MG-3935, MG-4843: the open song stays; the composed one can be used until the next one is kept or the window closes.
+void MainWindow::keepComposedSong(ComposedSong made, const QString& why) {
+    auto* hub = findChild<NotificationHub*>();  // not in the classic window, where only the menu offers the kept song
+    keptReason_ = why;
+    statusBar()->showMessage((hub ? tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
+                                       "\"Use the composed song\" puts it in place.")
+                                  : tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
+                                       "Generate > \"Use the composed song\" puts it in place.")).arg(keptReason_) + made.planFallback);
+    if (keptSong_ && keptSong_->job != made.job) {
+        if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        tellKeptPlans(keptSong_->plans, false);  // MG-4802
+    }
+    if (hub) hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
+    keptSong_ = std::move(made);
+    showComposedSongAction();
+    emit keptSongChanged();
+}
+
 // MG-3935. The kept song goes through here again, so it is told in the same words as a song that was accepted at once.
 Status MainWindow::placeComposedSong(ComposedSong made) {
-    auto* hub = findChild<NotificationHub*>();  // not in the classic window, which has no button for the kept song either
+    auto* hub = findChild<NotificationHub*>();
     if (const Status st = replaceSong(made.song, tr("Compose")); !st.ok()) {
-        keptReason_ = notReplacedText(st.error());
-        if (!hub) {
-            statusBar()->showMessage(tr("Compose: %1 Then compose again.").arg(keptReason_) + made.planFallback);
-            return st;
-        }
-        statusBar()->showMessage(tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
-                                    "\"Use the composed song\" puts it in place.").arg(keptReason_) + made.planFallback);
-        if (keptSong_ && keptSong_->job != made.job) {
-            (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
-            tellKeptPlans(keptSong_->plans, false);  // MG-4802
-        }
-        hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
-        keptSong_ = std::move(made);
-        emit keptSongChanged();
+        keepComposedSong(std::move(made), notReplacedText(st.error()));
         return st;
     }
     plansUsed(made.plans);
@@ -1792,6 +1825,7 @@ Status MainWindow::placeComposedSong(ComposedSong made) {
         if (keptSong_->job != made.job) tellKeptPlans(keptSong_->plans, false);  // MG-4802: another song took its place
         keptSong_.reset();
         keptReason_.clear();
+        showComposedSongAction();
         emit keptSongChanged();
     }
     QString msg = tr("Compose %1").arg(QStringLiteral("done"));
@@ -1886,6 +1920,12 @@ int MainWindow::composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& pl
 
 Status MainWindow::useComposedSong() {
     if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
+    // MG-4843: the person decides, so the place is not compared again; but no other unsaved project goes without a question.
+    if (keptSong_->madeFor.song != doc_->shownSong()) {
+        const int job = keptSong_->job;
+        if (const Status st = askBeforeOtherSong(tr("Use the composed song"), true); !st.ok()) return st;
+        if (!keptSong_ || keptSong_->job != job) return Status::fail("compose.none_kept", "another composed song is kept now");  // it came while the question was open
+    }
     return placeComposedSong(*keptSong_);
 }
 
