@@ -15,6 +15,7 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -249,6 +250,13 @@ public:
     // MG-4749: which of this session's songs is shown, by its content; an edit keeps the number. A version that Undo, Redo, Restore or
     // another program brings, and that this session has not shown before, may be of another song: it gets a number of its own.
     int shownSong() const;
+    // MG-4749: for a run's thread, which may not read the song. `change` grows with every change of the song, version or branch shown;
+    // `underWay` is above 0 while something that can show another song goes on.
+    struct ShownMark {
+        std::atomic<std::uint64_t> change{1};
+        std::atomic<int> underWay{0};
+    };
+    std::shared_ptr<const ShownMark> shownMark() const { return shownMark_; }
     bool sureOfSong(int number) const;  // false: a number of that kind
     int lastSong() const { return songs_; }  // a sure number above it belongs to a song that was opened later
     QString activeBranchId() const;  // "brn_..." ("" in legacy mode)
@@ -570,6 +578,8 @@ private:
     bool readAgain_ = false;  // the version shown now was read from the history, not made here
     int song_ = 0, songs_ = 0;  // the song shown; how many there were
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()
+    std::shared_ptr<ShownMark> shownMark_ = std::make_shared<ShownMark>();
+    struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
