@@ -954,6 +954,109 @@ void mg4721Cases(const std::string& exe, const fs::path& work, const fs::path& w
                          "album export --overwrite onto an old album plus mix.wav and a .DS_Store");
     }
 
+    // ALB-074..ALB-077 (MG-4458): leftovers of a stopped export are named and kept; the only unchanged set-aside copy is put
+    // back first; one export per parent folder at a time.
+    const auto namesIn = [](const JsonOut& j, const char* key) {
+        std::vector<std::string> names;
+        if (j.doc)
+            if (const JsonValue* v = j.doc->find(key))
+                for (const auto& item : v->items) names.push_back(text(u8path(item.text).filename()));
+        return names;
+    };
+    const auto pauseAt = [&](mgh::Session& s, const fs::path& gate) {
+        bool waiting = false;
+        std::error_code wec;
+        for (int i = 0; i < 600 && s.started() && !waiting; ++i) {
+            waiting = fs::exists(u8path(text(gate) + ".waiting"), wec);
+            if (!waiting) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        return waiting;
+    };
+    {  // ALB-074: killed between the two moves, then two more runs
+        const fs::path c = exportCopy("c74");
+        const fs::path dirOf = c.parent_path();
+        const Tree oldTree = treeOf(c);
+        {
+            mgh::RunSpec spec;
+            spec.program = exe;
+            spec.args = {"album", "export", text(wsPath), "--out", text(c), "--overwrite", "--json"};
+            spec.env = {{"MG_TEST_ALBUM_EXPORT_MOVE_GATE", text(dirOf / "gate")}};
+            spec.timeoutSeconds = 120;
+            mgh::Session s(spec);
+            check(pauseAt(s, dirOf / "gate"), "ALB-074", "ALB-074 the export reached the pause between the two moves");
+        }  // the Session ends here and kills the export
+        const std::vector<std::string> aside = namesStarting(dirOf, "export.mgold-");
+        const std::vector<std::string> tmps = namesStarting(dirOf, "export.mgtmp-");
+        check(!fs::exists(c, ec) && aside.size() == 1 && tmps.size() == 1, "ALB-074",
+              "ALB-074 after the kill T is missing, one set-aside copy and one temporary folder are left: " + pyStrList(folderNames(dirOf)));
+        // Without --overwrite: the copy is put back first, then the export is refused as for any existing target.
+        const JsonOut first = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
+        check(first.code != 0 && errorCode(first) == "ws.cli.exists", "ALB-074", "ALB-074 the run without --overwrite is refused ws.cli.exists: " + shown(first.doc, first.err));
+        check(first.err.find("after a stopped export and is put back") != std::string::npos && !aside.empty() &&
+                  first.err.find(aside[0]) != std::string::npos,
+              "ALB-074", "ALB-074 the notice names the put-back folder: " + first.err);
+        check(treeOf(c) == oldTree, "ALB-074", "ALB-074 T holds the old album with its bytes again:" + treeDiff(oldTree, treeOf(c)));
+        check(!tmps.empty() && first.err.find(tmps[0]) != std::string::npos, "ALB-074", "ALB-074 the left temporary folder is named: " + first.err);
+        const JsonOut second = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        check(second.code == 0 && folderNames(c) == expected && namesStarting(dirOf, "export.mgold-").empty(), "ALB-074",
+              "ALB-074 the next --overwrite replaces it: " + shown(second.doc, second.err) + " " + pyStrList(folderNames(dirOf)));
+        check(namesIn(second, "leftover_folders") == tmps && namesStarting(dirOf, "export.mgtmp-") == tmps, "ALB-074",
+              "ALB-074 the left temporary folder is named in leftover_folders and kept: " + shown(second.doc, second.err));
+        if (tmps.size() == 1) fs::remove_all(dirOf / u8path(tmps[0]), ec);  // left by this test's killed run
+    }
+    {  // ALB-075: two set-aside copies and no T: nothing is moved, both are named and kept
+        const fs::path c = exportCopy("c75");
+        const fs::path dirOf = c.parent_path();
+        const fs::path one = dirOf / "export.mgold-0123456789abcdef";
+        const fs::path two = dirOf / "export.mgold-fedcba9876543210";
+        fs::copy(c, two, fs::copy_options::recursive, ec);
+        fs::rename(c, one, ec);
+        const Tree oneTree = treeOf(one), twoTree = treeOf(two);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c)});
+        check(j.code == 0 && folderNames(c) == expected && j.doc && j.doc->find("restored_folder") == nullptr, "ALB-075",
+              "ALB-075 T is written as a first export, nothing put back: " + shown(j.doc, j.err));
+        check(namesIn(j, "leftover_folders") == std::vector<std::string>{"export.mgold-0123456789abcdef", "export.mgold-fedcba9876543210"},
+              "ALB-075", "ALB-075 both copies are named: " + shown(j.doc, j.err));
+        check(!oneTree.empty() && treeOf(one) == oneTree && treeOf(two) == twoTree, "ALB-075", "ALB-075 both copies are unchanged");
+    }
+    {  // ALB-076: a temporary folder left beside T is named and kept; a folder whose name only looks similar is not named
+        const fs::path c = exportCopy("c76");
+        const fs::path dirOf = c.parent_path();
+        const fs::path left = dirOf / "export.mgtmp-00000000000000aa";
+        const fs::path similar = dirOf / "export.mgold";
+        fs::create_directories(left, ec);
+        fs::create_directories(similar, ec);
+        mgh::writeBytes(left / "01-ignition.mid", "half written\n");
+        mgh::writeBytes(similar / "notes.txt", "the person's own folder\n");
+        const Tree leftTree = treeOf(left), similarTree = treeOf(similar);
+        const JsonOut j = runJson(exe, {"album", "export", text(wsPath), "--out", text(c), "--overwrite"});
+        check(j.code == 0 && folderNames(c) == expected, "ALB-076", "ALB-076 the export replaces T: " + shown(j.doc, j.err));
+        check(namesIn(j, "leftover_folders") == std::vector<std::string>{"export.mgtmp-00000000000000aa"} &&
+                  j.err.find("folders left by an earlier export that did not finish are kept") != std::string::npos,
+              "ALB-076", "ALB-076 only the left temporary folder is named: " + shown(j.doc, j.err));
+        check(treeOf(left) == leftTree && treeOf(similar) == similarTree, "ALB-076", "ALB-076 both folders are unchanged");
+    }
+    {  // ALB-077: a second export to the same parent folder while the first holds its lock
+        const fs::path dirOf = plant / "c77";
+        fs::create_directories(dirOf, ec);
+        mgh::RunSpec spec;
+        spec.program = exe;
+        spec.args = {"album", "export", text(wsPath), "--out", text(dirOf / "a"), "--json"};
+        spec.env = {{"MG_TEST_ALBUM_EXPORT_GATE", text(dirOf / "gate")}};
+        spec.timeoutSeconds = 120;
+        mgh::Session s(spec);
+        check(pauseAt(s, dirOf / "gate"), "ALB-077", "ALB-077 the first export reached its pause");
+        const auto started = std::chrono::steady_clock::now();
+        const JsonOut b = runJson(exe, {"album", "export", text(wsPath), "--out", text(dirOf / "b")});
+        const auto took = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+        check(b.code != 0 && errorCode(b) == "ws.cli.busy" && errorMessage(b).find("another album export to this folder is running") != std::string::npos,
+              "ALB-077", "ALB-077 the second export is refused ws.cli.busy: " + shown(b.doc, b.err));
+        check(took < 15.0, "ALB-077", "ALB-077 the refusal came within 15 s: " + std::to_string(took));
+        check(!fs::exists(dirOf / "b", ec) && namesStarting(dirOf, "b.mgtmp-").empty(), "ALB-077", "ALB-077 the second export wrote nothing");
+        mgh::writeBytes(dirOf / "gate", "go\n");
+        check(s.wait(120) == 0 && folderNames(dirOf / "a") == expected, "ALB-077", "ALB-077 the first export finishes: " + s.stderrText());
+    }
+
     // ALB-055 (Windows): setting the old target aside fails while a file in it is open; nothing is changed.
 #ifdef _WIN32
     {

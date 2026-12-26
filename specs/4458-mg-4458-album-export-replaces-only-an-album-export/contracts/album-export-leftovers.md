@@ -6,7 +6,7 @@ contracts/album-export-target.md.
 | Case | Outcome | Text (owner wording) |
 |------|---------|-----|
 | Another export to T's parent holds the lock for 10 s, or the lock cannot be created | refused `ws.cli.busy`, same exit code as `ws.cli.exists`, nothing written | "another album export to this folder is running; try again when it has finished. Nothing was changed" |
-| Leftover folders beside T | any outcome; stderr notice; JSON `leftover_folders` | "note: folders left by an earlier export that did not finish are kept: <up to three names> and <N> more" |
+| Leftover folders beside T | any outcome: stderr notice; on success also JSON `leftover_folders` | "note: folders left by an earlier export that did not finish are kept: <up to three names> and <N> more" |
 | T missing, exactly one leftover `.mgold-` passes the FR-013 check | put back first, then the usual flow; JSON `restored_folder` | "the earlier album '<T>' was found set aside as '<folder>' after a stopped export and is put back" |
 | T missing, several `.mgold-`, or one that fails the check | nothing moved; all named as leftovers; T written as a first export | (leftover notice) |
 | The put-back rename fails | refused `ws.cli.io`, nothing else changed | "the earlier album set aside as '<folder>' could not be put back as '<T>': <reason>. Nothing was changed" |

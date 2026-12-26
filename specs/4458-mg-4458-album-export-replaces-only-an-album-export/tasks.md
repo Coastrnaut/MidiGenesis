@@ -26,7 +26,7 @@
 **Independent test**: ALB-076.
 
 - [ ] T008 [US2] In tests/scripts/album_cli_check.cpp add ALB-076: a planted `<T>.mgtmp-<16 hex>` with a file and a `<T>.mgold` (no hex, not a leftover) beside an unchanged T; `--overwrite`: the `.mgtmp-` is named in the notice and `leftover_folders` and unchanged, the `.mgold` is neither named nor changed
-- [ ] T009 [US2] In src/cli_ws/ws_cli.cpp print the leftover notice (owner wording, up to three names and "and <N> more") and add `leftover_folders` (full paths, sorted, only when not empty) in every outcome, refusals included (FR-001)
+- [ ] T009 [US2] In src/cli_ws/ws_cli.cpp print the leftover notice (owner wording, up to three names and "and <N> more") and add `leftover_folders` (full paths, sorted, only when not empty) in the success reply; the notice in every outcome, refusals included (FR-001)
 
 ## Phase 5: User Story 3 - one export per folder at a time (P2)
 

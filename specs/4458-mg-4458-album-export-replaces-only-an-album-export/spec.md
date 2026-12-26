@@ -23,6 +23,7 @@ the same time could also interleave their checks and moves.
 
 - Q: When a stopped export left T missing and one unchanged set-aside copy, should the next run with `--overwrite` put it back and then replace it in the same run? → A: Yes (reversible lead decision): the put-back is always done first and named, and the run then behaves exactly as if T had been there, so `--overwrite` replaces it and a run without it is refused `ws.cli.exists` with T back in place.
 - Q: When T is missing and the only set-aside copy fails the unchanged-export check (a person changed or added files in it), what does the export do? → A: It leaves that copy untouched and named, and writes T as a first export (reversible lead decision): the person's changed copy is never moved or removed, and the new album does not overwrite it.
+- Q: Where are leftovers named when the export is refused? → A: In the stderr notice; the JSON `leftover_folders` array is part of the success reply only, because every refusal uses the shared error object (reversible lead decision during implement).
 - Q: How does a busy refusal end? → A: Like the other album export refusals: the same exit code as `ws.cli.exists`, with the error object `ws.cli.busy` in `--json`, nothing written (reversible lead decision).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -93,7 +94,8 @@ the second waits up to 10 seconds and then is refused busy, changing nothing.
 
 - **FR-001**: Before its first check, the export MUST list the folders beside T named exactly `<T name>.mgold-` or
   `<T name>.mgtmp-` followed by 16 lower-case hex digits, other than the ones this run made, and name them in a notice and
-  the JSON array `leftover_folders` (full paths, sorted by name), in every outcome, refusals included; the notice is "note:
+  the JSON array `leftover_folders` (full paths, sorted by name; in the success reply, since a refusal's JSON is the shared
+  error object), with the notice on stderr in every outcome, refusals included; the notice is "note:
   folders left by an earlier export that did not finish are kept: <up to three names> and <N> more" (owner wording; the
   "and <N> more" part only when there are more). It MUST NOT change or remove any
   of them except by FR-002.
