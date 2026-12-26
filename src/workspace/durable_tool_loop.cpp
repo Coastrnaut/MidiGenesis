@@ -176,6 +176,7 @@ struct LoopLog {
     std::optional<bool> finishedOk;
     std::string finishCode;
     int records = 0;
+    int startedAt = 0;
     int lastSend = 0;
     bool withTools = false;
     int maxTokens = 0;
@@ -198,6 +199,7 @@ Result<LoopLog> readLog(StoreReader& rd, const TaskId& task, std::string_view lo
         if (e.kind == kStarted) {
             if (log.started) return corrupt("started twice");
             log.started = true;
+            log.startedAt = place;
             log.digest = p["request_digest"].asString();
             log.maxIterations = static_cast<int>(p["max_iterations"].asInt(8));
             log.withTools = p["tools"].isArray() && !p["tools"].asArray().empty();
@@ -253,6 +255,7 @@ LoopInfo infoOf(const TaskId& task, std::string loop, const LoopLog& log) {
     i.loop = std::move(loop);
     i.requestDigest = log.digest;
     i.maxIterations = log.maxIterations;
+    i.started = log.startedAt;
     i.lastSend = log.lastSend;
     i.withTools = log.withTools;
     i.maxTokens = log.maxTokens;

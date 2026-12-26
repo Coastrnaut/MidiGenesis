@@ -216,13 +216,14 @@ QString SessionControlsBar::storeRunPause(const mg::ws::SessionId& session) {
 
 bool SessionControlsBar::pauseRun() {
     storeNote_.clear();
-    if (!run_->pause()) {
+    if (!run_->holdSends()) {
         refresh();
         return false;
     }
     if (runSession_)
         if (const QString why = storeRunPause(*runSession_); !why.isEmpty())
             storeNote_ = QLatin1Char(' ') + tr("The pause could not be saved: %1.").arg(why);
+    (void)run_->pause();  // shown only now: the pause is stored, or the text says that it is not
     refresh();
     return true;
 }
@@ -276,9 +277,10 @@ bool SessionControlsBar::cancelRun() {
 
 bool SessionControlsBar::closeWithRun() {
     storeNote_.clear();
-    (void)run_->pause();  // false: it is being stopped already
+    (void)run_->holdSends();  // false: it is being stopped already
     if (runSession_) {
         const auto r = controls_.saveAndClose(*runSession_, mg::orch::TaskActor::user());
+        (void)run_->pause();
         refresh();
         if (!r.ok()) {
             setStatus(tr("Not closed: %1").arg(QString::fromStdString(r.error().message)) + QLatin1Char(' ') + tr("The run is paused; Resume goes on."));
@@ -286,6 +288,7 @@ bool SessionControlsBar::closeWithRun() {
         }
         setStatus(tr("Saved. The studio closes now."));
     } else {
+        (void)run_->pause();
         refresh();
         setStatus(tr("The studio saves the song and closes now."));
     }

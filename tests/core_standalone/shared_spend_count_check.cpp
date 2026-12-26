@@ -30,11 +30,11 @@ public:
     std::string name() const override { return "scripted"; }
     bool isMock() const override { return true; }
     ProviderCapabilities capabilities() const override { return offlineCapabilities(); }
-    StructuredResponse send(const StructuredRequest&) override {
+    StructuredResponse send(const StructuredRequest& req) override {
         ++sends;
         if (onSend) onSend();
         StructuredResponse r;
-        r.model = "test-model";
+        r.model = req.model;  // a model without a price costs an unknown amount
         r.providerName = name();
         if (failure) {
             r.failure = *failure;

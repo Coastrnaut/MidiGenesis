@@ -2259,7 +2259,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "resume_after_an_edit;resumeAfterAnEdit" "save_and_close_paid;saveAndCloseDuringAPaidRequest"
                 "no_answer_paid_twice;noAnswerIsPaidTwice" "opened_again;openedAgain" "late_answer_kept;lateAnswerIsKept"
                 "reject_in_another_song;rejectThePlanInAnotherSong" "resume_on_another_branch;resumeOnAnotherBranch"
-                "another_branch;anotherBranch" "song_asked_alone;songAskedAlone"
+                "another_branch;anotherBranch" "song_asked_alone;songAskedAlone" "window_busy;windowBusy" "change_under_way;changeUnderWay"
                 "every_paid_answer_has_a_place;everyPaidAnswerHasAPlace" "switched_off_work_has_a_place;switchedOffWorkHasAPlace"
                 "plan_stays_approved;planStaysApproved" "older_run_asks;olderRunAsksBeforeItPaysAgain"
                 "last_check_next_to_the_connection;lastCheckNextToTheConnection" "no_place_no_paid_request;noPlaceNoPaidRequest"
@@ -2267,7 +2267,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "last_check_after_the_turn;lastCheckAfterTheTurn"
                 "version_from_before_the_restart;versionFromBeforeTheRestart"
                 "plan_waits_on_another_branch;planWaitsOnAnotherBranch" "reject_the_plan_after_a_lock;rejectThePlanAfterALock"
-                "answer_not_recorded;answerNotRecorded")
+                "song_opened_over_an_older_version;songOpenedOverAnOlderVersion" "answer_not_recorded;answerNotRecorded")
         list(GET _sc 0 _sc_name)
         list(GET _sc 1 _sc_slot)
         add_test(NAME backlog.mg4749.${_sc_name} COMMAND mg_studio_tests test_run_controls_stop_sends ${_sc_slot})

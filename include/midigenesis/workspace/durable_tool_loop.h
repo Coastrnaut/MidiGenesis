@@ -62,6 +62,7 @@ struct LoopInfo {
     int maxTokens = 0;                // its output limit; 0 = not recorded (an earlier version)
     std::string requestDigest;
     std::string finishCode;           // finished loops: "" (ok) or the failure code
+    int started = 0;                  // MG-4765: the place of its first record among the task's records
     int lastSend = 0;                 // MG-4765: the place of its newest request among the task's records (0: none), to compare loops of one task
 };
 

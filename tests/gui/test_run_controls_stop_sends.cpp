@@ -36,6 +36,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
@@ -208,7 +209,12 @@ struct Studio {
         p.useProvider = true;
         p.useTools = tools;
         p.providerCalls = 32;
-        if (!allRoles) p.roles = orch::aiSongSessionRoles();
+        p.roles = orch::aiSongSessionRoles();
+        if (allRoles) {  // the lead composer makes a plan first
+            p.roles = orch::defaultSessionRoles();
+            p.roles.insert(p.roles.begin(), orch::kLeadComposerRole);
+            p.leadBrief.emplace().durationSeconds = 30;
+        }
         if (sid && tools && !paid) useOneTask(*sid);
         run()->setDurableLoopSession(sid);
         return run()->startFromPlanText(QString::fromUtf8(kPlan), p, through ? through : mock);
@@ -228,12 +234,15 @@ struct Studio {
     }
     // The answered requests that the tasks of the session hold.
     int recorded(const ws::SessionId& sid) const {
+        std::vector<std::pair<ws::TaskId, std::string>> loops;
+        {  // the song file takes one reader at a time, and loopStatus opens its own
+            auto r = std::move(store().store().read()).take();
+            for (const auto& t : r->tasks(sid).value())
+                for (const auto& e : r->eventsFor(t.id.str()).value())
+                    if (e.kind == "toolloop.started") loops.emplace_back(t.id, Json::parse(e.payload).value()["loop"].asString());
+        }
         int n = 0;
-        auto r = std::move(store().store().read()).take();
-        for (const auto& t : r->tasks(sid).value())
-            for (const auto& e : r->eventsFor(t.id.str()).value())
-                if (e.kind == "toolloop.started")
-                    n += ws::loopStatus(store().store(), t.id, Json::parse(e.payload).value()["loop"].asString()).value().turnsAnswered;
+        for (const auto& [task, loop] : loops) n += ws::loopStatus(store().store(), task, loop).value().turnsAnswered;
         return n;
     }
     ws::SessionStatus stored(const ws::SessionId& sid) const {
@@ -263,7 +272,12 @@ QString pressCancel(SessionControlsBar* bar) {
 
 #define SAYS(bar, words) QVERIFY2((bar)->statusText().contains(QStringLiteral(words)), qPrintable((bar)->statusText()))
 #define SAYS_NOT(bar, words) QVERIFY2(!(bar)->statusText().contains(QStringLiteral(words)), qPrintable((bar)->statusText()))
-#define ENDS(s) QTRY_VERIFY_WITH_TIMEOUT(!(s).run()->isRunning(), 60000)
+// The run has ended and the window has been told of it.
+#define ENDS(s)                                                     \
+    do {                                                            \
+        QTRY_VERIFY_WITH_TIMEOUT(!(s).run()->isRunning(), 60000);   \
+        QCoreApplication::processEvents();                          \
+    } while (0)
 
 // Every second role uses no tools, so the run sends single requests and tool turns.
 bool startMixedRun(Studio& s, std::shared_ptr<CountingMock> m, const ws::SessionId& sid) {
@@ -332,6 +346,8 @@ private slots:
     void lateAnswerIsKept();
     void rejectThePlanInAnotherSong();
     void anotherBranch();
+    void windowBusy();
+    void changeUnderWay();
     void songAskedAlone_data();
     void songAskedAlone();
     void resumeOnAnotherBranch();
@@ -493,7 +509,13 @@ void TestRunControlsStopSends::pauseAndResume() {
     QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid) && s.holding());
     SessionControlsBar* bar = s.controls();
     QVERIFY(bar && button(bar, "sessionPause")->isEnabled() && !button(bar, "sessionResume")->isEnabled());
+    QStringList tooEarly;
+    const auto watch = connect(s.run(), &ComposerSessionService::updated, this, [&] {
+        if (s.run()->statusText().contains("Paus") && s.stored(*sid) != ws::SessionStatus::Paused) tooEarly << s.run()->statusText();
+    });
     button(bar, "sessionPause")->click();
+    disconnect(watch);
+    QVERIFY2(tooEarly.isEmpty(), qPrintable(tooEarly.join('|')));  // the song holds the pause before anybody reads of it
     SAYS(bar, "Pausing: the request already sent finishes and its answer is kept; no new request starts.");
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("Paused: nothing more is sent")), 30000);
@@ -862,6 +884,7 @@ void TestRunControlsStopSends::otherSong() {
     Composition other = mgtest::modeSong();
     other.title = "Another song";
     other.tracks[0].notes[0].pitch += 2;
+    if (!folder) QVERIFY(doc->loadSong(mgtest::modeSong(), "own").ok());  // a window without a folder starts with an empty song
     if (way == "undo") QVERIFY(doc->loadSong(other, "before").ok() && doc->loadSong(mgtest::modeSong(), "own").ok());
     const auto sid = folder ? s.newSession() : std::nullopt;
     QCOMPARE(sid.has_value(), folder);
@@ -1004,6 +1027,47 @@ void TestRunControlsStopSends::anotherBranch() {
     QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
     ENDS(s);
     QCOMPARE(1 + s.mock->requests.load(), whole);
+}
+
+// The window is busy and answers nothing: the first request leaves all the same, and an edit does not stop it.
+void TestRunControlsStopSends::windowBusy() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(1), sid));
+    QVERIFY(s.w->document()->apply("an edit", [](Composition& c) { c.tracks[0].notes[0].velocity ^= 1; return okStatus(); }));
+    for (int i = 0; i < 400 && !s.mock->held; ++i) QThread::msleep(25);  // no event is processed here
+    QVERIFY(s.mock->held);
+    s.mock->released = true;
+    ENDS(s);
+    QCOMPARE(s.run()->coordinator()->status() == orch::SessionStatus::Cancelled, false);
+}
+
+// Another song is on its way into the window and nobody has been told of it yet: the turn that is due then is not sent.
+void TestRunControlsStopSends::changeUnderWay() {
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    QVERIFY(sid && s.w->document()->flushAutosave());
+    QVERIFY(s.start(std::make_shared<CountingMock>(1), sid, true) && s.holding());
+    QCOMPARE(s.mock->toolTurns.load(), 1);  // its next turn needs nothing from the window but this question
+    auto* doc = s.w->document();
+    Composition other = doc->comp();
+    other.title = "Another song";
+    other.tracks[0].notes[0].pitch += 2;
+    int during = -1;
+    const auto hold = connect(doc, &StudioDocument::saveStateChanged, this, [&] {  // stored, and changed() comes after this
+        if (during >= 0 || doc->comp().title != other.title) return;
+        s.mock->released = true;
+        QThread::msleep(1500);
+        during = s.mock->requests.load();
+    });
+    QVERIFY(doc->loadSong(other, "Open project").ok());
+    disconnect(hold);
+    QCOMPARE(during, 1);
+    ENDS(s);
+    QCOMPARE(s.mock->requests.load(), 1);
+    QCOMPARE(s.run()->coordinator()->status(), orch::SessionStatus::Cancelled);
 }
 
 void TestRunControlsStopSends::songAskedAlone_data() {
@@ -1175,6 +1239,10 @@ void TestRunControlsStopSends::planStaysApproved() {
         sid = s.run()->runSession();
         QVERIFY(sid);
         QCOMPARE(approved(s), session);
+        orch::SessionService sessions(s.store().store());  // the run's own session holds only places for answers: no plan to approve
+        const auto inbox = orch::buildApprovalInbox(s.store(), sessions);
+        QVERIFY(inbox.ok());
+        for (const auto& i : inbox.value().items) QVERIFY(i.session != *sid || i.kind != orch::InboxItemKind::Plan);
         SessionControlsBar* bar = s.controls();
         QVERIFY(bar);
         button(bar, "sessionPause")->click();
@@ -1439,6 +1507,9 @@ void TestRunControlsStopSends::answerNotRecorded() {
     QCOMPARE(s.mock->requests.load(), holdAt);
     const bool answer = kind == "toolloop.turn_answered";
     QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
+    // the person learns what became of the paid answer, and nothing says that it is kept
+    QCOMPARE(s.run()->statusText().contains(QStringLiteral("That answer is lost. It may already have been charged. ")), answer);
+    if (answer) QVERIFY2(!s.run()->statusText().contains(QStringLiteral("answered turns are not sent again")), qPrintable(s.run()->statusText()));
     QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
 
@@ -1452,7 +1523,7 @@ void TestRunControlsStopSends::versionFromBeforeTheRestart() {
     QTemporaryDir d;
     Studio s(d);
     QVERIFY(s.newSession());
-    if (branch) QVERIFY(s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    if (branch) QVERIFY(s.w->document()->flushAutosave() && s.store().createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
     const Composition first = s.w->document()->comp();
     Composition second = first;
     second.tracks[0].notes[0].pitch += 2;

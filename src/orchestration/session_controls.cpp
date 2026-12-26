@@ -111,7 +111,8 @@ Result<SessionControlState> SessionControls::state(const ws::SessionId& session)
     s.session = session;
     s.mode = v.record.mode;
     s.status = v.record.status;
-    for (const auto& t : v.tasks) ++s.counts[static_cast<std::size_t>(t.state)];
+    for (const auto& t : v.tasks)
+        if (!isAnswerTask(t.key)) ++s.counts[static_cast<std::size_t>(t.state)];  // MG-4749: places for answers, never finished
     PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
     auto ps = pc.state(session);
     if (!ps.ok()) return ps.error();
@@ -225,12 +226,15 @@ Result<SessionControlState> SessionControls::noteRun(const ws::SessionId& sessio
     j["schema"] = kRunStartedSchema;
     j["reason"] = "going";
     j["mode"] = std::string(ws::sessionModeName(st.value().mode));
-    auto tx = song_->store().write();
-    if (!tx.ok()) return tx.error();
-    auto eid = ids_->next<ws::IdKind::Event>();
-    if (!eid.ok()) return eid.error();
-    if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok()) return s.error();
-    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    {  // the song file takes one transaction at a time: this one ends before the state is read
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error();
+        auto eid = ids_->next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok())
+            return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    }
     return state(session);
 }
 

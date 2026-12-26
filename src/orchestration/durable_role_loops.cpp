@@ -54,8 +54,11 @@ std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws:
     std::vector<std::string> out;
     for (const auto& role : roles) {
         const auto task = taskFor(store, role);
-        const auto first = task ? ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1)) : Result<ws::LoopInfo>(Error{"none", ""});
-        if (!first.ok() || first.value().status == ws::LoopStatus::NotStarted) out.push_back(role);
+        const auto known = [&](bool tools) {
+            const auto first = ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1, tools));
+            return first.ok() && first.value().status != ws::LoopStatus::NotStarted;
+        };
+        if (!task || (!known(true) && !known(false))) out.push_back(role);
     }
     return out;
 }
@@ -107,7 +110,7 @@ bool validRoleLoopRunId(std::string_view runId) {
            std::all_of(runId.begin(), runId.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
 }
 
-std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation) {
+std::string roleLoopId(std::string_view runId, std::string_view role, int attempt, int generation, bool tools) {
     std::string r;
     for (char c : role) {
         const char l = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
@@ -118,7 +121,7 @@ std::string roleLoopId(std::string_view runId, std::string_view role, int attemp
     if (generation > 1) tail += "-g" + std::to_string(generation);
     const std::size_t room = ws::kMaxLoopIdBytes - std::min(ws::kMaxLoopIdBytes, runId.size() + 1 + tail.size());
     if (r.size() > room) r.resize(room);
-    return std::string(runId) + "-" + r + tail;
+    return std::string(runId) + (tools ? "-" : "_") + r + tail;
 }
 
 namespace {
@@ -129,6 +132,27 @@ std::size_t generationAt(const std::string& loop) {
                    std::all_of(loop.begin() + static_cast<std::ptrdiff_t>(g + 2), loop.end(), [](char c) { return c >= '0' && c <= '9'; })
                ? g
                : std::string::npos;
+}
+// Is `loop` a record of this run: "<run>-..." (a tool loop) or "<run>_..." (MG-4749: a request without tools)?
+bool ofRun(const std::string& loop, std::string_view run) {
+    return loop.size() > run.size() && loop.compare(0, run.size(), run) == 0 && (loop[run.size()] == '-' || loop[run.size()] == '_');
+}
+// The role and the attempt of a record. Requests with and without tools, and later generations, are other settings of the same one.
+std::string sameRequest(const std::string& loop, std::string_view run) { return loop.substr(run.size() + 1, generationAt(loop) - run.size() - 1); }
+
+// MG-4765 (ruling 412): everything that one attempt of a role sent in this run, with tools and without, in the order in which it began.
+Result<std::vector<ws::LoopInfo>> generationsOf(ws::WorkspaceStore& store, const ws::TaskId& task, std::string_view run, std::string_view role, int attempt) {
+    using R = Result<std::vector<ws::LoopInfo>>;
+    std::vector<ws::LoopInfo> had;
+    for (const bool tools : {true, false})
+        for (int g = 1; g <= kMaxRoleLoopGenerations; ++g) {
+            auto info = ws::loopStatus(store, task, roleLoopId(run, role, attempt, g, tools));
+            if (!info.ok()) return info.error();
+            if (info.value().status == ws::LoopStatus::NotStarted) break;
+            had.push_back(std::move(info).take());
+        }
+    std::stable_sort(had.begin(), had.end(), [](const auto& a, const auto& b) { return a.started < b.started; });
+    return R(std::move(had));
 }
 }  // namespace
 
@@ -184,13 +208,9 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         o.openWithoutAnswer = c.resumed;
         // MG-4765 (ruling 412): everything that the role sent in this run, whichever settings it was sent with, is read before anything is
         // sent. A generation is one request; the settings can also go back to an earlier one.
-        std::vector<ws::LoopInfo> had;
-        while (static_cast<int>(had.size()) < kMaxRoleLoopGenerations) {
-            auto info = ws::loopStatus(store, *task, roleLoopId(c.runId, role, attempt, static_cast<int>(had.size()) + 1));
-            if (!info.ok()) return loopFailure(info.error().code, info.error().message);
-            if (info.value().status == ws::LoopStatus::NotStarted) break;
-            had.push_back(std::move(info).take());
-        }
+        auto stored = generationsOf(store, *task, c.runId, role, attempt);
+        if (!stored.ok()) return loopFailure(stored.error().code, stored.error().message);
+        const std::vector<ws::LoopInfo> had = std::move(stored).take();
         const std::string digest = ws::loopRequestDigest(req, tools);
         const auto fit = std::find_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return l.requestDigest == digest; });
         const bool isNew = fit == had.end();
@@ -212,7 +232,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             if (waits && !retry)
                 return loopFailure("toolloop.decision_needed", "loop '" + l->loop + "' waits for your decision about a turn whose answer was lost; nothing was sent");
         }
-        if (isNew && static_cast<int>(had.size()) == kMaxRoleLoopGenerations)
+        if (isNew && static_cast<int>(had.size()) >= kMaxRoleLoopGenerations)
             return loopFailure("ws.toolloop.changed", "the role's request changed too often in this run; nothing was sent");
         const int own = isNew ? 0 : fit->countedSends;
         // The run's limit, also when the role has calls left. Counted from the records: they hold the requests of the roles that come later, too.
@@ -253,11 +273,12 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
                 o.beforeNewSend = {};
             }
         }
-        const std::string id = isNew ? roleLoopId(c.runId, role, attempt, static_cast<int>(had.size()) + 1) : fit->loop;
+        const auto alike = std::count_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return (l.loop[c.runId.size()] == '-') == !tools.empty(); });
+        const std::string id = isNew ? roleLoopId(c.runId, role, attempt, static_cast<int>(alike) + 1, !tools.empty()) : fit->loop;
         auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
         if (!r.ok()) return loopFailure(r.error().code, r.error().message);
         if (c.observe) c.observe(role, id, r.value());
-        if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(r.value().replyNotRecorded);
+        if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(std::string(role), r.value().replyNotRecorded);
         r.value().result.earlierCalls = used + std::max(0, own - r.value().replayedTurns);
         return r.value().result;
     };
@@ -333,11 +354,11 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     {
         auto store = loops.openStore();
         if (!store.ok()) return store.error();
-        auto all = ws::recordedLoops(*store.value(), loops.runId + "-");
+        auto all = ws::recordedLoops(*store.value(), loops.runId);
         if (!all.ok()) return all.error();
         for (const auto& l : all.value()) {
-            if (l.countedSends == 0) continue;
-            left->insert(l.loop.substr(0, generationAt(l.loop)));
+            if (l.countedSends == 0 || !ofRun(l.loop, loops.runId)) continue;
+            left->insert(sameRequest(l.loop, loops.runId));
         }
     }
     if (left->empty()) return R(std::vector<RoleAskedAgain>{});
@@ -361,7 +382,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
                             std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req,
                             const std::vector<ai::ClientTool>& tools, const ai::ToolLoopOptions& opts) {
         auto r = inner(role, provider, req, tools, opts);
-        left->erase(roleLoopId(run, role, ++(*turns)[std::string(role)]));
+        left->erase(sameRequest(roleLoopId(run, role, ++(*turns)[std::string(role)]), run));
         return r;
     };
     SendsNothing nobody(*config.provider);
@@ -386,36 +407,23 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
 Result<std::vector<ws::LoopInfo>> openRunLoops(ws::WorkspaceStore& store, std::string_view runId, bool alsoFailed) {
     using R = Result<std::vector<ws::LoopInfo>>;
     if (!validRoleLoopRunId(runId)) return R::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
-    auto all = ws::openLoops(store);
-    if (!all.ok()) return all.error();
-    const std::string prefix = std::string(runId) + "-";
+    const auto every = ws::recordedLoops(store, runId);
+    if (!every.ok()) return every.error();
     std::vector<ws::LoopInfo> out;
-    for (auto& l : all.value()) {
-        if (l.loop.rfind(prefix, 0) != 0) continue;
-        // A loop superseded by its next generation (the request changed and a fresh loop was started) is not open work, unless it waits for the
-        // person: the settings went back to it (MG-4765, ruling 412).
-        std::string next = l.loop + "-g2";
-        if (const auto g = generationAt(l.loop); g != std::string::npos)
-            next = l.loop.substr(0, g) + "-g" + std::to_string(std::stoi(l.loop.substr(g + 2)) + 1);
-        if (next.size() <= ws::kMaxLoopIdBytes && l.status != ws::LoopStatus::DecisionNeeded) {
-            auto later = ws::loopStatus(store, l.task, next);
-            if (!later.ok()) return later.error();
-            if (later.value().status != ws::LoopStatus::NotStarted) continue;
-        }
-        out.push_back(l);
-    }
-    if (alsoFailed) {
-        const auto every = ws::recordedLoops(store, prefix);
-        if (!every.ok()) return every.error();
-        const auto first = [](const std::string& loop) { return loop.substr(0, generationAt(loop)); };
-        for (const auto& l : every.value()) {
-            if (!l.failedTurn || l.status == ws::LoopStatus::DecisionNeeded) continue;
-            // Another request of the role that was sent later: the person was asked about this one then.
-            const bool later = std::any_of(every.value().begin(), every.value().end(),
-                                           [&](const ws::LoopInfo& o) { return o.task == l.task && first(o.loop) == first(l.loop) && o.lastSend > l.lastSend; });
-            const bool listed = std::any_of(out.begin(), out.end(), [&](const ws::LoopInfo& o) { return o.task == l.task && o.loop == l.loop; });
-            if (!later && !listed) out.push_back(l);
-        }
+    for (const auto& l : every.value()) {
+        if (!ofRun(l.loop, runId)) continue;
+        const auto followedBy = [&](auto later) {
+            return std::any_of(every.value().begin(), every.value().end(), [&](const ws::LoopInfo& o) {
+                return o.task == l.task && ofRun(o.loop, runId) && sameRequest(o.loop, runId) == sameRequest(l.loop, runId) && later(o);
+            });
+        };
+        // A loop that a changed request took the place of is not open work, unless it waits for the person: the settings went back to
+        // it (MG-4765, ruling 412).
+        const bool open = l.status == ws::LoopStatus::DecisionNeeded ||
+                          (l.status == ws::LoopStatus::InProgress && !followedBy([&](const ws::LoopInfo& o) { return o.started > l.started; }));
+        // A request that ended without an answer, unless the role sent another one later: the person was asked about this one then.
+        const bool failed = alsoFailed && l.failedTurn && !followedBy([&](const ws::LoopInfo& o) { return o.lastSend > l.lastSend; });
+        if (open || failed) out.push_back(l);
     }
     return R(std::move(out));
 }
@@ -428,13 +436,13 @@ std::function<std::optional<StoredRequest>(const std::string&, int)> storedReque
         const auto task = taskFor(*store.value(), role);
         if (!task) return std::nullopt;
         std::optional<StoredRequest> found;
-        for (int g = 1; g <= kMaxRoleLoopGenerations; ++g) {
-            const auto l = ws::loopStatus(*store.value(), *task, roleLoopId(run, role, 1, g));
-            if (!l.ok() || l.value().status == ws::LoopStatus::NotStarted) break;
-            if (l.value().countedSends == 0) continue;
+        const auto had = generationsOf(*store.value(), *task, run, role, 1);
+        if (!had.ok()) return std::nullopt;
+        for (const auto& l : had.value()) {
+            if (l.countedSends == 0) continue;
             if (!found) found.emplace();
-            found->withTools = found->withTools || l.value().withTools;
-            const int tokens = l.value().maxTokens > 0 ? l.value().maxTokens : maxTokens;  // an earlier version did not record it
+            found->withTools = found->withTools || l.withTools;
+            const int tokens = l.maxTokens > 0 ? l.maxTokens : maxTokens;  // an earlier version did not record it
             if (tokens <= maxTokens) found->maxTokens = std::max(found->maxTokens, tokens);
         }
         return found;
@@ -443,10 +451,11 @@ std::function<std::optional<StoredRequest>(const std::string&, int)> storedReque
 
 Result<RunSends> runSends(ws::WorkspaceStore& store, std::string_view runId) {
     if (!validRoleLoopRunId(runId)) return Result<RunSends>::fail("orch.loops.run_id", "a run id is 1..16 of [a-z0-9]");
-    auto loops = ws::recordedLoops(store, std::string(runId) + "-");
+    auto loops = ws::recordedLoops(store, runId);
     if (!loops.ok()) return loops.error();
     RunSends n;
     for (const auto& l : loops.value()) {
+        if (!ofRun(l.loop, runId)) continue;
         n.answered += l.turnsAnswered;
         n.unanswered += l.deliveredSends - l.turnsAnswered;
         n.counted += l.countedSends;
