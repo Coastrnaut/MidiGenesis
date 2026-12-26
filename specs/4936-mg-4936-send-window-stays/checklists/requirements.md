@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Each item was judged against this spec on 2026-12-25 by its author.
+- The boxes are open: nobody has judged this spec yet. An outside judge ticks them.

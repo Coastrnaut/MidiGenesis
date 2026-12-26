@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Closing the window during a Claude Code send asks first
+# Specification Quality Checklist: The studio says what became of a stopped paid call
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-25
@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Each item was judged against this spec on 2026-12-25 by its author.
+- The boxes are open: nobody has judged this spec yet. An outside judge ticks them.
