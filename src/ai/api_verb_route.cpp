@@ -372,16 +372,23 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
     // Wording: specs/4716-mg-4716-open-paid-calls-shown-on-reopen/contracts/reopen-notice-and-journals.md (the held group is
     // owner wording, OD-2; the other groups, "sent again by you" and "mock, never charged" are lead wording for the owner).
     std::string text = "Claude API requests whose record wasn't closed";  // ruling 329: one title for every notice
+    // RECHECK c 4: every group with calls is named; the 20 listed lines go to the newest calls, newest first in each group,
+    // and a group says how many older ones it has.
     constexpr std::size_t kListed = 20;
-    std::size_t listed = 0;
+    std::vector<const OpenCall*> newest;
+    for (const OpenCall& c : read.calls) newest.push_back(&c);
+    const auto newerFirst = [](const OpenCall* a, const OpenCall* b) { return a->at != b->at ? a->at > b->at : a->call > b->call; };
+    std::stable_sort(newest.begin(), newest.end(), newerFirst);
+    if (newest.size() > kListed) newest.resize(kListed);
+    const std::set<const OpenCall*> listedCalls(newest.begin(), newest.end());
     for (const OpenCallGroup g : {OpenCallGroup::Held, OpenCallGroup::NoKnownOutcome, OpenCallGroup::NotInRecord, OpenCallGroup::EntryDamaged, OpenCallGroup::RecordUnreadable,
                                   OpenCallGroup::Booked, OpenCallGroup::NoCharge}) {
         std::vector<const OpenCall*> in;
         bool real = false;
         for (const OpenCall& c : read.calls)
             if (c.group == g) in.push_back(&c), real = real || !c.mock;
-        if (in.empty() || listed >= kListed) continue;
-        std::stable_sort(in.begin(), in.end(), [](const OpenCall* a, const OpenCall* b) { return a->at != b->at ? a->at < b->at : a->call < b->call; });  // oldest first
+        if (in.empty()) continue;
+        std::stable_sort(in.begin(), in.end(), newerFirst);  // newest first
         const std::string charged = real ? " They may have been charged." : "";
         const std::string notAgain = " The studio did not send them again and will not send them again by itself.";
         const std::string counts = " Their reserved amount still counts against your cost limit." + notAgain;
@@ -418,18 +425,21 @@ std::string reopenNoticeText(const OpenCallsRead& read) {
             case OpenCallGroup::NoCharge: text += "\n\nThese requests ended without a charge, but their record was not closed. No amount is held for them."; break;
         }
         text += "\n";
+        std::size_t older = 0;
         for (const OpenCall* c : in) {
-            if (listed >= kListed) break;
-            ++listed;
+            if (listedCalls.count(c) == 0) {
+                ++older;
+                continue;
+            }
             text += "\n" + utcMinute(c->at) + " - " + c->model + " (key " + c->keyLabel + ")";
             if (holds) text += c->worstMicros >= 0 ? ", reserved " + usd(c->worstMicros) : std::string(", reserved amount unknown");
             if (c->resentAt >= 0) text += ", sent again by you " + utcMinute(c->resentAt);
             if (c->mock) text += ", mock, never charged";
         }
+        if (older > 0) text += "\nand " + std::to_string(older) + (older == 1 ? " older one" : " older ones");
     }
     std::string tail;
     const auto add = [&tail](const std::string& t) { tail += (tail.empty() ? "" : "\n") + t; };
-    if (read.calls.size() > listed) add("and " + std::to_string(read.calls.size() - listed) + " more");
     if (!read.damagedLines.empty()) add(damagedLinesText(read.damagedLines));  // MG-4776
     if (!read.newerLines.empty()) add(newerLinesText(read.newerLines));
     if (!read.missingRecord.empty()) add(missingRecordText(read.missingRecord, read.missingRecordCostUnreadable));

@@ -900,9 +900,10 @@ void reopenNoticeTextCase() {
     std::size_t listed = 0;
     for (std::size_t at = t.find(" UTC - "); at != std::string::npos; at = t.find(" UTC - ", at + 1)) ++listed;
     EXPECT(listed == 20);
-    EXPECT(t.find("2026-12-25 06:40 UTC - m (key studio), reserved 1.0000 USD\n") != std::string::npos);
-    EXPECT(t.find("2026-12-25 06:59 UTC") != std::string::npos && t.find("2026-12-25 07:00 UTC") == std::string::npos);
-    EXPECT(t.size() >= 12 && t.substr(t.size() - 12) == "\n\nand 5 more");
+    // RECHECK c 4: the newest 20, newest first, then the group's older count.
+    EXPECT(t.find("2026-12-25 07:04 UTC - m (key studio), reserved 1.0000 USD\n2026-12-25 07:03 UTC") != std::string::npos);
+    EXPECT(t.find("2026-12-25 06:45 UTC") != std::string::npos && t.find("2026-12-25 06:44 UTC") == std::string::npos);
+    EXPECT(t.size() >= 18 && t.substr(t.size() - 18) == "\nand 5 older ones");
     OpenCallsRead torn = one;
     torn.damagedLines = {4};
     const std::string rest = " Requests may be missing here. Check your Claude account before you send anything again.";
@@ -938,20 +939,27 @@ void reopenNoticeTextCase() {
     const std::string g = reopenNoticeText(groups);
     std::printf("four-group notice:\n%s\n", g.c_str());  // shown in the log for the reviewer
     EXPECT(g == kTitle + "\n\n" + kHeldHead +
-                    "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
-                    "\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
+                    "\n\n2026-12-25 06:42 UTC - m (key studio), reserved 0.0110 USD, sent again by you 2026-12-25 06:43 UTC"
+                    "\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD, mock, never charged"
                     "\n\n" + kUnknownHead + "\n\n2026-12-25 06:40 UTC - m (key studio), reserved 0.0110 USD"
                     "\n\n" + kBookedHead + "\n\n2026-12-25 06:40 UTC - m (key studio), mock, never charged"
                     "\n\n" + kNoChargeHead + "\n\n2026-12-25 06:41 UTC - m (key studio)");
     EXPECT(unknownOutcomeCount(groups) == 3);
-    // 25 calls over two groups: 20 lines in group order (all 15 held, then the 5 oldest of no known outcome), then "and 5 more".
+    // RECHECK c 4: 25 calls over two groups: the 20 newest (all 15 held, the 5 newest of no known outcome); that group says
+    // "and 5 older ones". A group none of whose calls are among the 20 newest is still named with its count.
     OpenCallsRead order;
     for (int i = 0; i < 10; ++i) order.calls.push_back(call(100 + i, t0 + i * 60000, OpenCallGroup::NoKnownOutcome));
     for (int i = 0; i < 15; ++i) order.calls.push_back(call(200 + i, t0 + (30 + i) * 60000, OpenCallGroup::Held));
     const std::string o = reopenNoticeText(order);
-    EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:44 UTC") != std::string::npos &&
-           o.find("2026-12-25 06:45 UTC") == std::string::npos);
-    EXPECT(o.size() >= 12 && o.substr(o.size() - 12) == "\n\nand 5 more");
+    EXPECT(o.find("2026-12-25 07:24 UTC") != std::string::npos && o.find("2026-12-25 06:45 UTC") != std::string::npos &&
+           o.find("2026-12-25 06:44 UTC") == std::string::npos);
+    EXPECT(o.size() >= 18 && o.substr(o.size() - 18) == "\nand 5 older ones");
+    OpenCallsRead hidden;
+    for (int i = 0; i < 20; ++i) hidden.calls.push_back(call(300 + i, t0 + (60 + i) * 60000, OpenCallGroup::Held));
+    for (int i = 0; i < 5; ++i) hidden.calls.push_back(call(400 + i, t0 + i * 60000, OpenCallGroup::NotInRecord));
+    const std::string h = reopenNoticeText(hidden);
+    EXPECT(h.find(kNotInRecordHead) != std::string::npos && h.find("\nand 5 older ones") != std::string::npos);
+    EXPECT(h.find("2026-12-25 06:40 UTC") == std::string::npos);
     // Ruling 329 (T046, T048): another window holds the song; only a booked call; not in the record; record unreadable.
     OpenCallsRead held;
     held.calls = {call(1, t0, OpenCallGroup::Held)};

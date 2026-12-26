@@ -30,9 +30,8 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 > `<time>` - `<model>` (key `<key label>`), reserved `<amount> USD`[, sent again by you `<time>`][, mock, never charged]
 >
 > [not-in-record group, when it has calls:]
-> These requests are not in the spending record.[ They may have been charged.] Their cost isn't in the spending record under
-> their own entry. If a new cost record was started, it counts them at their highest possible cost; otherwise they aren't
-> counted against your cost limit. The studio did not send them again and will not send them again by itself.
+> These requests are not in the spending record.[ They may have been charged.] The spending record has no entry of
+> their own for them, so their cost may not count against your cost limit. The studio did not send them again and will not send them again by itself.
 >
 > `<time>` - `<model>` (key `<key label>`)[, sent again by you `<time>`][, mock, never charged]
 >
@@ -66,7 +65,8 @@ Empty when nothing is to be shown (data-model.md). Otherwise exactly this text:
 "They may have been charged." appears in a group only when one of its calls is not a mock. "sent again by you `<time>`" appears
 only when the open line of the new call named by the `resend` line exists. Groups appear in the order shown (held, no known
 outcome, not in the spending record, entry can't be read, spending record can't be read, answered, no charge),
-oldest first within each; at most 20 call lines in all, taken in that order, then "and N more". The held-group sentences are
+newest first within each; every group with calls is named; at most 20 call lines in all, the newest calls, and a group
+with more ends "and N older ones" (RECHECK c 4). The held-group sentences are
 owner wording (OD-2) except its first sentence, which is the lead's ruling 377 for the owner's list; the other group sentences, "sent again by you" and "mock, never charged" are lead wording for the owner
 to confirm; ruling 329 (lead, reversible) gave the title and the record-unreadable sentence; ruling 377 the held first sentence and the not-in-record sentence.
 
