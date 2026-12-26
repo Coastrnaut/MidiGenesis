@@ -8,6 +8,7 @@
 #include <atomic>
 #include <QCoreApplication>
 #include <algorithm>
+#include <set>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -1195,9 +1196,10 @@ QString CliStudioRoute::oldUsageFolder() const {
 }
 
 // Beside the folder, so that it outlives an emptied folder.
-QString CliStudioRoute::usedMark() const {
-    return QDir::cleanPath(usageShareFolder()) + QStringLiteral("-used-") + QString::fromStdString(usageLoginKeyNow().substr(0, 16));
+static QString usedMarkOf(const QString& folder, const std::string& key) {
+    return QDir::cleanPath(folder) + QStringLiteral("-used-") + QString::fromStdString(key.substr(0, 16));
 }
+QString CliStudioRoute::usedMark() const { return usedMarkOf(usageShareFolder(), usageLoginKeyNow()); }
 
 bool CliStudioRoute::noteUsed() const {
     // The temporary folder itself is the place only while no live call is allowed; nothing is noted beside it.
@@ -1217,6 +1219,8 @@ Error CliStudioRoute::unreadableState(const QString& file, const std::string& wh
 
 bool CliStudioRoute::usedBefore() const {
     if (QFileInfo(usedMark()).isFile()) return true;
+    for (const std::string& key : usageEarlierLoginKeys(QString::fromStdString(loginFolderNamed())))  // MG-4944
+        if (QFileInfo(usedMarkOf(usageShareFolder(), key)).isFile()) return true;
     if (!QDir(usageShareFolder()).entryList({QFileInfo(usageStatePath()).fileName() + QStringLiteral(".taken-*")}, QDir::Files).isEmpty()) return true;
     if (state_.personalCallsStarted > 0) return true;
     if (dataDir_.isEmpty() || !QFileInfo::exists(usageLogFile())) return false;
@@ -1246,21 +1250,32 @@ Error CliStudioRoute::lostRecord() const {
 }
 
 std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
-    const QString from = oldUsageFolder();
-    if (usageShareFolder().isEmpty())
+    const QString share = usageShareFolder(), from = oldUsageFolder();
+    if (share.isEmpty())
         return Error{ai::kUsageStateUnreadableCode, "the system names no folder for your own data, so the usage holds cannot be looked up; no usage read "
                                                     "was started and nothing is sent"};
-    if (from.isEmpty() || QDir::cleanPath(from) == QDir::cleanPath(usageShareFolder())) return std::nullopt;
+    const bool elsewhere = !from.isEmpty() && QDir::cleanPath(from) != QDir::cleanPath(share);
+    if (elsewhere)
+        if (auto refused = takeOver(from, usageLoginKeyNow())) return refused;
+    for (const std::string& key : usageEarlierLoginKeys(QString::fromStdString(loginFolderNamed()))) {  // MG-4944
+        if (elsewhere)
+            if (auto refused = takeOver(from, key)) return refused;
+        if (auto refused = takeOver(share, key)) return refused;
+    }
+    return std::nullopt;
+}
+
+std::optional<Error> CliStudioRoute::takeOver(const QString& from, const std::string& fromKey) const {
     const std::string key = usageLoginKeyNow();
     const QString own = usageStatePath();
-    const QString takenFile = own + QStringLiteral(".taken-") + QString::fromStdString(sha256(QDir::cleanPath(from).toStdString()).substr(0, 8));
-    // Noted first: when the temporary folder is emptied, the usage is read before the next send.
-    const auto unreadable = [this](const OldUsage& o) {
-        return unreadableState(o.file, o.why + "; it is the usage record of an earlier MidiGenesis version in the temporary folder");
-    };
+    const std::string place = QDir::cleanPath(from).toStdString() + (fromKey == key ? std::string() : "|" + fromKey);
+    const QString takenFile = own + QStringLiteral(".taken-") + QString::fromStdString(sha256(place).substr(0, 8));
+    // Noted first: when that folder is emptied, the usage is read before the next send.
+    const bool same = QDir::cleanPath(from) == QDir::cleanPath(usageShareFolder());  // its oldest record is prepareOwnState's
+    const auto unreadable = [this](const OldUsage& o) { return unreadableState(o.file, o.why + "; it is the usage record of an earlier MidiGenesis version"); };
     {
         const bool ownThere = QFileInfo::exists(own);
-        const OldUsage old = readOldUsage(from, key, now(), holdSeconds_, ownThere);
+        const OldUsage old = readOldUsage(from, fromKey, now(), holdSeconds_, ownThere || same);
         if (!old.why.empty()) return unreadable(old);
         if (old.print.empty()) return std::nullopt;
         const auto taken = readTaken(takenFile);
@@ -1278,7 +1293,7 @@ std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
     // Read again under the lock: another lane may have taken it over meanwhile.
     SharedRead known = readSharedKnown(own, key, now(), holdSeconds_);
     if (known.unknown) return unreadableState(own, known.why);
-    OldUsage old = readOldUsage(from, key, now(), holdSeconds_, known.state.has_value());
+    OldUsage old = readOldUsage(from, fromKey, now(), holdSeconds_, known.state.has_value() || same);
     if (!old.why.empty()) return unreadable(old);
     const auto taken = readTaken(takenFile);
     if (old.print.empty() || (known.state && taken && taken->print == old.print)) return std::nullopt;
@@ -1300,7 +1315,7 @@ std::optional<Error> CliStudioRoute::takeOverOldUsage() const {
                                                 {"stop_at", Json(stop ? stop->at : std::int64_t{0})},
                                                 {"stop_lane", Json(stop ? stop->lane : std::int64_t{0})}})
                                         .dump() + "\n");
-    logReadStart(m, "the record of an earlier version taken over from the temporary folder");
+    logReadStart(m, "the record of an earlier version taken over");
     return std::nullopt;
 }
 
@@ -1423,12 +1438,55 @@ std::optional<Error> CliStudioRoute::testFolderRefusal() const {
     return std::nullopt;
 }
 
-std::string CliStudioRoute::usageLoginKeyNow() const {
+// MG-4944: one text for every spelling of a settings folder.
+static QString oneCase(const QString& path) {
+#ifdef _WIN32
+    return path.toLower();
+#else
+    return path;  // two folders can differ in letter case only
+#endif
+}
+QString claudeLoginFolder(const QString& named, const QString& home) {
+    if (named.isEmpty()) return QString();
+    const auto real = [](const QString& path) {
+        const QFileInfo f(QDir::cleanPath(QFileInfo(QDir::fromNativeSeparators(path)).absoluteFilePath()));
+        const QString target = f.canonicalFilePath();  // empty while the folder does not exist
+        return oneCase(target.isEmpty() ? f.filePath() : target);
+    };
+    const QString folder = real(named);
+#ifndef __APPLE__  // there it is not known whether both use one sign-in
+    if (folder == real(home + QStringLiteral("/.claude"))) return QString();
+#endif
+    return folder;
+}
+std::vector<std::string> usageEarlierLoginKeys(const QString& named, const QString& home) {
+    const QString login = claudeLoginFolder(named, home);
+    QString text = named;
+#ifndef __APPLE__
+    if (login.isEmpty() && named.isEmpty()) text = home + QStringLiteral("/.claude");
+#endif
+    if (text.isEmpty()) return {};
+    const QFileInfo folder(QDir::cleanPath(QFileInfo(QDir::fromNativeSeparators(text)).absoluteFilePath()));
+    std::set<std::string> keys;
+    for (QString path : {text, folder.filePath(), folder.canonicalFilePath(), oneCase(folder.filePath())}) {
+        while (path.size() > 1 && (path.endsWith(QLatin1Char('/')) || path.endsWith(QDir::separator()))) path.chop(1);
+        if (path.isEmpty()) continue;
+        for (const QString& spelling : {path, QDir::fromNativeSeparators(path), QDir::toNativeSeparators(path)})
+            for (const QString& end : {QString(), QStringLiteral("/"), QString(QDir::separator())}) keys.insert(ai::usageLoginKey((spelling + end).toStdString()));
+    }
+    keys.insert(ai::usageLoginKey(text.toStdString()));
+    keys.erase(ai::usageLoginKey(login.toStdString()));
+    return {keys.begin(), keys.end()};
+}
+
+std::string CliStudioRoute::usageLoginKeyNow() const { return ai::usageLoginKey(claudeLoginFolder(QString::fromStdString(loginFolderNamed())).toStdString()); }
+
+std::string CliStudioRoute::loginFolderNamed() const {
     // MG-4108: with no program (the clearing command) the key is the one a program with no extra settings would get.
     const EnvMap parent = program_ && program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
     const EnvMap env = buildCliEnvironment(parent, program_ ? program_->extraEnv : EnvMap{}, 0);
     const auto it = env.find("CLAUDE_CONFIG_DIR");
-    return ai::usageLoginKey(it == env.end() ? std::string() : it->second);
+    return it == env.end() ? std::string() : it->second;
 }
 
 // MG-4198: the login's own state file in the share folder.

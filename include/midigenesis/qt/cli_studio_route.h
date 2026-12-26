@@ -9,6 +9,7 @@
 // folder (never in the workspace database, so never in a portable archive) and never in the repository. Nothing here
 // falls back to the API, another provider or offline generation, retries or resends. Never reads Claude Code's stored
 // credentials or any variable value.
+#include <QDir>
 #include <QString>
 #include <QStringList>
 #include <atomic>
@@ -19,6 +20,7 @@
 #include <mutex>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
@@ -287,6 +289,8 @@ private:
     // Takes that record and its notes over when they are new to this folder; of each field the stricter value counts.
     // A refusal when it cannot be read or stored.
     std::optional<Error> takeOverOldUsage() const;
+    std::optional<Error> takeOver(const QString& from, const std::string& fromKey) const;  // one place and one key of it
+    std::string loginFolderNamed() const;  // MG-4944: CLAUDE_CONFIG_DIR as the program would get it
     bool makeShareFolder() const;
     QString usedMark() const;                           // beside the share folder: this login had a record
     bool noteUsed() const;                              // false: it could not be written
@@ -315,6 +319,11 @@ private:
 // every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
 // `check` is unset or holds nothing back.
 std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4944: the text that names a Claude Code login: the real path of its settings folder, one for every spelling; empty for the default
+// folder. `named` is CLAUDE_CONFIG_DIR (empty: not set).
+QString claudeLoginFolder(const QString& named, const QString& home = QDir::homePath());
+// The login keys that earlier versions made from the text itself, for the spellings that can be told from `named`; not the key of today.
+std::vector<std::string> usageEarlierLoginKeys(const QString& named, const QString& home = QDir::homePath());
 // MG-4104, MG-4279, MG-4379: what the stored network mode says about Claude Code. Offline and Local only hold it back, and so
 // does a mode that is lost or cannot be read. Only a window whose person never chose a mode keeps the old route (MG-4110).
 NetworkHold networkHoldFrom(QSettings& s);
