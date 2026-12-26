@@ -18,6 +18,8 @@ reproduced. Eight small places; each is its own user story so that they can be b
 3. **Remove key (MG-169)**: `src/qt/ai_account.cpp:54-61`: when the key could not be read before the delete (`had` false) a failed delete is
    reported as "No key was stored; nothing to remove." (`src/gui/ai_settings_page.cpp:312`); `removeLocalConnection` drops the result of the delete
    (`ai_account.cpp:68`, `(void)store_->remove(target)`).
+   A third Remove key, in the Models panel (`ModelManager::removeApiKey`, `src/gui/panels.cpp:1254` at c4f3744e99), drops the result of the delete and
+   says nothing (research, JPEND TT, 2026-12-25).
 4. **Batch export (MG-105)**: `runBatchExport` (`src/qt/library.cpp:178`) is called only by tests (`tests/qt/test_playback_library.cpp:120`,
    `tests/qt/test_mg2321_batch_take_origin.cpp:40`); no window, CLI or MCP route reaches it.
 5. **Factory 'sent' line (MG-3659, SPENDING)**: `appendEvent` (`src/orchestration/factory_record.cpp:515-519`) appends the event and calls
@@ -42,6 +44,20 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: What does the critique record say when no role spoke (US2)? → A: `role` keeps the asked role (it was asked for), a new `spoke` field is `false`, and the text line says "the role R did not speak: <fallback reason or dry run>". `spoke` is `true` only when `provenance.calls >= 1`.
 - Q: What is "a window test without a question" for MG-4077 (US8)? → A: A GUI test (offscreen) answers the first lock question with yes after changing the song, then checks that the status line holds the refusal text word for word and that the question function was called exactly once.
 
+### Session 2026-12-25
+
+Taken in from research's reading (JPEND TT); nobody was asked, each answer is the writer's default.
+
+- Q: Which places does US3 cover, and which are built here? → A: Three. The AI settings page is MG-4823 and the local connection is MG-4824; both are
+  built on their own branch. Here only the Models panel is built.
+- Q: What does the Models panel say when the delete fails? → A: MG-4823's sentence, "The key could not be removed: <reason>.", and, when the key can
+  still be read, "It is still stored in <store>." (MG-4824's words). A successful delete is shown by the state line "No API key stored", as before.
+- Q: The store reports success, but the key can still be read? → A: That counts as a failed delete.
+- Q: Which stories stay open? → A: US2, US6, US7 and US8 are not built. Whoever builds them first takes in the sentences of JPEND TT for them (US7: a third
+  place; US6: compare the request, not only its settings; US2: `spoke` and "used"). US1 and US4 are closed by the lead's ledger note of 2026-12-24.
+- Q: Is US5 still wanted? → A: Open, for the lead: research shows that the line is not written before a send, and that the attempt record is already on the
+  disk before one (MG-3659), so it proposes to strike US5. It is about spending, so the writer doesn't strike it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The allowance is shown or its absence is said (Priority: P2)
@@ -54,6 +70,12 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 ### User Story 3 - A failed Remove key says why (Priority: P1)
 1. **Given** a credential store whose delete fails, **When** the person presses Remove key or removes the local connection, **Then** the message
    names the reason and does not say that nothing was stored.
+2. **Given** a stored key and a store whose delete fails, **When** the person presses Remove key in the Models panel, **Then** its status line says "The key
+   could not be removed", the reason and that the key is still stored, and it shows no part of the key.
+3. **Given** the Models panel and a store that can't be read and refuses the delete, **When** the person presses Remove key, **Then** the status line gives the
+   reason and doesn't say that no key is stored.
+4. **Given** a store that deletes, **When** the person presses Remove key in the Models panel, **Then** the status line says that no key is stored, as before.
+5. **Given** the focus in the key field of the Models panel, **When** the person presses Enter or Escape, **Then** no key is deleted.
 
 ### User Story 4 - The batch export has a caller or its absence is said (Priority: P3)
 1. **Given** the library batch export, **Then** a route reaches it, or the ledger note of MG-105 says it has none.
@@ -84,7 +106,8 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 
 - **FR-001** (US1): the allowance MUST be shown when a role is skipped, or the MG-2980 note MUST say it has no user.
 - **FR-002** (US2): the critique record MUST NOT name a role as the speaker when no call was made.
-- **FR-003** (US3): every failed delete in Remove key and in removing the local connection MUST name its reason.
+- **FR-003** (US3): every failed delete in the three places (AI settings page, Models panel, local connection) MUST name its reason, taken from the delete
+  itself and not from a read before it, and MUST show no part of the key.
 - **FR-004** (US4): the batch export MUST have a caller, or the MG-105 note MUST say it has none.
 - **FR-005** (US5): the factory 'send' event MUST be on the disk before the send, and a failed flush MUST stop the send.
 - **FR-006** (US6): the replay message MUST name output limit, reasoning setting, grammar or cache mark when one of them differs.
@@ -98,7 +121,7 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 |-----|------|---------------|
 | FR-001 | header line and ledger note, checked by the lead at the gate (Clarifications Q1) | the note missing |
 | FR-002 | `studio.critique_role_spoke` | today's record |
-| FR-003 | `qt.remove_key_reason` (fake store) | the swallowed error |
+| FR-003 | Models panel: `backlog.mg_4362.*` (made-up store); the other two places: MG-4823, MG-4824 | the swallowed error; a delete that only claims to work |
 | FR-004 | ledger note check by the lead, or the route's test | none |
 | FR-005 | `orchestration.factory_send_line_durable` (a store that fails the flush) | flush only |
 | FR-006 | `ai.replay_names_setting` | today's message |
