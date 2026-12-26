@@ -671,6 +671,7 @@ Result<std::vector<LoopInfo>> recordedLoops(WorkspaceStore& store, std::string_v
                 auto p = Json::parse(e.payload);
                 if (!p.ok() || !p.value().isObject()) return R::fail("ws.toolloop.integrity", "tool-loop record: unreadable payload");
                 const std::string loop = p.value()["loop"].asString();
+                if (!validLoopId(loop)) return R::fail("ws.toolloop.integrity", "tool-loop record: no loop id");
                 if (loop.rfind(prefix, 0) == 0) loops.insert(loop);
             }
             for (const auto& l : loops) {

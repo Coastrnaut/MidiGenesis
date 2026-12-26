@@ -25,7 +25,7 @@ sentence from it, used both when no session was saved and behind a restored sess
 
 **Performance Goals**: one pass over the song's task events when a song with an unfinished run is opened; none otherwise
 
-**Constraints**: nothing is sent, resolved or written on opening; MG-4749's resume rules and texts are not edited
+**Constraints**: nothing is sent, resolved or written on opening; MG-4749's resume rules are not edited; of its texts only the endings that promise something about answers and the reason for a run from the brief
 
 **Scale/Scope**: up to 32 requests per run
 

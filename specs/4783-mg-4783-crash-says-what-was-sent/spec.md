@@ -54,10 +54,12 @@ answer and may have been charged, so that they can check the bill and decide whe
    requests are not sent again.
 4. **Given** either case and a run that can't be resumed (the song was changed since), **When** the song is opened, **Then** the counts are still named,
    with the reason why the run can't be resumed.
-5. **Given** a run that ended after an answer was stored and before the next request left, **When** the song is opened, **Then** the answered requests are named
-   as charged, and nothing is said about requests without an answer.
+5. **Given** a run that ended after an answer was stored and before the next request left, **When** the song is opened, **Then** the answered requests are named,
+   as charged for the Claude API and as possibly charged for another server, and nothing is said about requests without an answer.
 6. **Given** a song that can't store the run's record, **When** the person starts a paid run, or decides the plan of one, **Then** no (further) request leaves
    and the status says why.
+7. **Given** a run that used an AI model which can't be used now, **When** the person chooses Resume interrupted run, **Then** nothing is sent and nothing goes on
+   offline, the status names the model and says that the run is kept, and the next opening names the same requests.
 
 ---
 
@@ -72,7 +74,9 @@ answer and may have been charged, so that they can check the bill and decide whe
 1. **Given** a run that ended before its first request left, **When** the song is opened, **Then** the status says that nothing was sent.
 2. **Given** a request that was refused on this computer before it left, and no other, **When** the song is opened, **Then** the status says that nothing was
    sent.
-3. **Given** a restored session of an offline run, **When** the song is opened, **Then** the text is the one of today.
+3. **Given** a run that ended before its first request left and that can't be resumed (it was started from the brief), **When** the song is opened, **Then** the
+   status says that nothing was sent and why it can't be resumed.
+4. **Given** a restored session of an offline run, **When** the song is opened, **Then** the text is the one of today.
 
 ---
 
@@ -91,17 +95,21 @@ answer and may have been charged, so that they can check the bill and decide whe
 3. **Given** the same run with one recorded request, **When** the song is opened, **Then** the counts are named and that further requests may not be recorded.
 4. **Given** either of these runs and that it can be resumed, **When** the status is read, **Then** it says that answers that the song does not hold may be asked
    and paid for again.
+5. **Given** a run record that can't be read, **When** the song is opened, **Then** the status says so and that requests may have been sent and charged, and does not
+   say "nothing was sent".
+6. **Given** a run of a model that does not charge, started in the Session tab, that ended while a request was on its way, **When** the song is opened, **Then** the
+   status says that requests may have been sent, that the model does not charge and that the run has no Resume.
 
 ### User path
 
 ```
 PATH      studio (offscreen) > Session tab, AI run with a stand-in provider
 INPUT     the studio ends (a) before the first request, (b) with the first request on its way, (c) with the third on its way, after two answers; the song is opened again
-SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it." (b) "Requests answered: 0. Sent without a saved answer: 1 (may have been charged)." (c) the same with 2 and 1
+SEES      (a) "...nothing was sent. Choose Resume interrupted run to continue it." (b) "Requests answered: 0. Without a saved answer: 1 (may have been sent and charged)." (c) the same with 2 and 1
 STORED    nothing new: opening the song writes nothing
 KILL      the case itself; opening twice shows the same text, and no request leaves
 NOT       an offline run: today's text
-TEST      backlog.mg_4783.ac01 to ac14, gate tier, offscreen
+TEST      backlog.mg_4783.ac01 to ac19, gate tier, offscreen
 ```
 
 ### Edge Cases
@@ -110,6 +118,8 @@ TEST      backlog.mg_4783.ac01 to ac14, gate tier, offscreen
 - A request that the provider refused after it arrived counts as one without a saved answer: "may" stays true, and the person can check.
 - A run whose request changed on the way (a later generation of the same role's records): all its records count.
 - A finished run: its session is restored and the text claims nothing about sends except that opening the song sent nothing.
+- The program ends after a request was recorded and before it left (it may wait for its turn or a pause there): it counts as one without a saved answer,
+  "may have been sent".
 - A run with a model that does not charge: only its requests with tools are recorded. The text names those, or says that requests may have been sent, and
   that the model does not charge.
 - A run started from the brief keeps no plan and can't be resumed: what it sent is named with that reason, and for a paid run also that its
@@ -126,7 +136,7 @@ TEST      backlog.mg_4783.ac01 to ac14, gate tier, offscreen
 - **FR-001**: On opening a song with an interrupted AI run, the Session tab MUST take what it says about sent requests from the run's own stored send records.
 - **FR-002**: It MUST say "nothing was sent" about a run only when the run was offline, or when the records are complete, readable and hold no request that left.
 - **FR-003**: When at least one request left, it MUST name the number of answered requests and the number without a saved answer, say that the former were
-  charged and that the latter may have been, and leave out the latter when there are none.
+  charged by the Claude API, or may have been by another server, and that the latter may have been sent and charged, and leave out the latter when there are none.
 - **FR-004**: When the records can't be read or don't cover every request of the run, it MUST say so and that requests may have been sent and charged.
   When such a run has recorded requests all the same, their counts MUST be named together with the remark that more may not be recorded.
 - **FR-005**: An interrupted run that sent something MUST be named also when it can't be resumed, with the reason.
@@ -140,6 +150,10 @@ TEST      backlog.mg_4783.ac01 to ac14, gate tier, offscreen
   money it MUST say that answers that the song does not hold may be asked and paid for again.
 - **FR-012**: A run that can cost money MUST NOT start when its record can't be stored, and MUST send nothing more when that fails before it goes on after a
   decision. The status MUST name the reason. The record of an earlier run MUST stay the one that is named.
+- **FR-013**: Resume interrupted run MUST NOT go on offline for a run that used an AI model. When its model can't be used it MUST send nothing, name the model and
+  the reason, and leave the run's record as it is.
+- **FR-014**: When the run's own record can't be read, the text MUST say so and that requests may have been sent and charged, also after a restored session.
+- **FR-015**: Every run with an AI model in a song folder MUST have a run record from before its first request, also one that can't be resumed.
 
 ### Key Entities
 
@@ -161,4 +175,4 @@ TEST      backlog.mg_4783.ac01 to ac14, gate tier, offscreen
 - A run whose record doesn't say that every request is recorded counts as one of an earlier version. The record gets one optional field for this; older
   records stay readable.
 - "Request" is the word shown to the person; the records call it a turn.
-- Resuming, its conditions and the question about a lost answer are unchanged (MG-4749, MG-611). The wording is a default until the owner has read it.
+- Resuming, its conditions and the question about a lost answer are those of MG-4749, MG-611 and MG-4765; this feature contains MG-4765 and joins with it or after it. The wording is a default until the owner has read it.

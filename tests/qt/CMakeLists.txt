@@ -2284,7 +2284,10 @@ if(MIDIGENESIS_BUILD_QT)
                   "ac09_saved_session_unreadable;savedSessionUnreadable"
                   "ac10_older_program_reads_the_record;olderProgramReadsTheRecord"
                   "ac11_after_the_plan_decision;afterThePlanDecision" "ac12_another_kind_of_model;anotherKindOfModel"
-                  "ac13_start_not_stored;startNotStored" "ac14_going_on_not_stored;goingOnNotStored")
+                  "ac13_start_not_stored;startNotStored" "ac14_going_on_not_stored;goingOnNotStored"
+                  "ac15_claude_answers_are_charged;claudeAnswersAreCharged" "ac16_run_record_unreadable;runRecordUnreadable"
+                  "ac17_resume_without_connection;resumeWithoutConnection" "ac18_free_run_of_the_session_tab;freeRunOfTheSessionTab"
+                  "ac19_brief_before_the_first_request;briefBeforeTheFirstRequest")
         list(GET _said 0 _said_name)
         list(GET _said 1 _said_slot)
         add_test(NAME backlog.mg_4783.${_said_name} COMMAND mg_studio_tests test_mg4783_crash_says_sent ${_said_slot})
