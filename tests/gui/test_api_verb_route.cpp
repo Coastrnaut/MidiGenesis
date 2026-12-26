@@ -553,6 +553,7 @@ private slots:
             QVERIFY2(shown[3].second.contains(QStringLiteral("These requests were answered and booked, but their record was not closed. No amount is held for them.")),
                      qPrintable(shown[3].second));
             QVERIFY(shown[3].second.contains(QStringLiteral("These requests for this song were started, and nothing shows how they ended. The studio may have stopped while they were being sent, they may still be running in this or another window, or their end couldn't be saved.")));
+            QVERIFY(!shown[3].second.contains(QStringLiteral("ended without a charge")));  // it was charged
             QCOMPARE(w.openApiCallCount(), std::size_t(1));  // the booked call has a known outcome
             w.close();
         }

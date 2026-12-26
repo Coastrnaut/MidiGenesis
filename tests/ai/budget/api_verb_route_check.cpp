@@ -1663,7 +1663,8 @@ void costRecordLostAmountsCase() {
     {
         const fs::path journal = d / song / "budget-journal.jsonl";
         plantJournal(journal, 5000, true);
-        { std::ofstream(journal, std::ios::binary) << "#" + readAll(journal); }
+        const std::string damaged = "#" + readAll(journal);  // read first: opening the file for writing empties it
+        { std::ofstream(journal, std::ios::binary) << damaged; }
         auto p = std::make_shared<ScriptProvider>();
         p->script = {okReply("a")};
         auto r = make(p, options(d));

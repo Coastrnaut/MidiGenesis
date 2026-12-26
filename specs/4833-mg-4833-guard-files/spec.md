@@ -276,7 +276,7 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   Nothing was sent." When the decisions can't be read, without a question: "The Claude API is not used: the decisions about <the cost record of
   this song | the cost record of another song | the shared cost record of earlier versions>, <path>, can't be read (<reason>), so it is not
   known how much of the cost limit is left. Nothing was sent. Close other programs that may be using this file and try again, put back a copy
-  of it, or move it to another folder."
+  of it, or move it to another folder (earlier costs may then count twice)."
 - W7: withdrawn (MG-4776).
 - W8, batch, cap: "the cost cap in the plan <path> can't be read (it says <value>). Put back a copy of the file, or set the cap again with
   `factory plan` and --cap-usd-eq N --cell-worst-usd-eq N, then approve the plan again; nothing was sent"; without a cap: "the plan <path>
@@ -285,7 +285,8 @@ Sentences a person sees are marked in Owner texts and wait for the owner's yes.
   file, or check the account and approve the plan again with `factory consent --run DIR --plan-sha256 SHA` to go on without it (in the studio, press Make the plan and then
   Approve this plan on the batch page): a cost
   that can't be read then counts at the planned worst case, and this song is not sent again in this plan; look in <folder> first: if its
-  answer came, it is in reply.txt there. If not, make a new plan for it if you still need it; nothing was sent". For `events.log`: "the list of the started songs <path> <…>, so it is not known which songs were
+  answer came, it is in reply.txt there. If not, check the account for this song, then make a new plan for it if you still need it;
+  nothing was sent". For `events.log`: "the list of the started songs <path> <…>, so it is not known which songs were
   sent. <the same ways out> …, and a song without a folder is not sent again in this plan; make a new plan for the songs you still need;
   nothing was sent".
 - W10, batch, rerun: "cell <n>: <path> is missing or can't be read, so it is not known whether Claude's safety check stopped this song. It

@@ -259,7 +259,7 @@ std::string decisionsUnreadable(const CostRecord& record, const std::string& wha
     return "The Claude API is not used: the decisions about " + what + ", " + pathToUtf8(guard::decisionsFile(record.file).make_preferred()) +
            ", can't be read (" + reason +
            "), so it is not known how much of the cost limit is left. Nothing was sent. Close other programs that may be using this file and try "
-           "again, put back a copy of it, or move it to another folder.";
+           "again, put back a copy of it, or move it to another folder (earlier costs may then count twice).";
 }
 
 // A missing record was there when a call is booked in it, or when a person already decided about it. A song that never sent

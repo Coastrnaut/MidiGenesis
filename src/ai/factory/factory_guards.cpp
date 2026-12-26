@@ -390,7 +390,7 @@ Status checkRecords(const fs::path& runDir, const std::string& planSha256) {
                                 "batch page): a cost that can't be read then counts at the planned worst case, and " +
                                 (list ? "a song without a folder is not sent again in this plan; make a new plan for the songs you still need"
                                  : l.attempt > 0
-                                     ? "this song is not sent again in this plan; " + lookFirstText(l.file.parent_path()) + ". If not, make a new plan for it if you still need it"
+                                     ? "this song is not sent again in this plan; " + lookFirstText(l.file.parent_path()) + ". If not, check the account for this song, then make a new plan for it if you still need it"
                                      : "this song is not sent again in this plan; make a new plan for it if you still need it") +
                                 "; nothing was sent");
     }
