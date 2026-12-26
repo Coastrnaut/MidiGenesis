@@ -1260,8 +1260,8 @@ void ModelManager::removeApiKey() {
     // MG-4362: the reason is the delete's own; a read before it can't tell "no key" from a store that doesn't answer.
     const QString reason = removed.ok() ? tr("the stored key is still present after the delete")
                                         : qt::redactSecrets(QString::fromStdString(removed.error().message));
-    QString text = tr("The key could not be removed: %1.").arg(reason);
-    if (left) text += QLatin1Char(' ') + tr("It is still stored in %1.").arg(store_->backendName());
+    QString text = tr("The key could not be removed: %1").arg(reason);
+    if (left) text += (reason.endsWith(QLatin1Char('.')) ? QStringLiteral(" ") : QStringLiteral(". ")) + apiKeyStatus_->text();  // "API key stored in ..."
     apiKeyStatus_->setText(text);
 }
 bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {

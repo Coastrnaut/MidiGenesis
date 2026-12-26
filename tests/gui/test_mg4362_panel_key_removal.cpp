@@ -79,7 +79,7 @@ void TestMg4362PanelKeyRemoval::failedDeleteSaysWhy() {
     Panel p;
     p.store->fault = FaultyStore::Fault::RefusesDelete;
     p.removeButton()->click();
-    QCOMPARE(p.status(), QString("The key could not be removed: the test store is locked (error 5). It is still stored in the test store."));
+    QCOMPARE(p.status(), QString("The key could not be removed: the test store is locked (error 5). API key stored in the test store"));
     QVERIFY(p.w->models()->hasApiKey());
 }
 
@@ -89,7 +89,7 @@ void TestMg4362PanelKeyRemoval::unreadableStoreSaysWhy() {
     p.store->fault = FaultyStore::Fault::RefusesDelete;
     p.store->readable = false;
     p.removeButton()->click();
-    QCOMPARE(p.status(), QString("The key could not be removed: the test store is locked (error 5)."));
+    QCOMPARE(p.status(), QString("The key could not be removed: the test store is locked (error 5)"));
 }
 
 // Planted fault: 4362-panel-believes-the-claim.

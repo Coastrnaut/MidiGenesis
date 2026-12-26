@@ -148,10 +148,7 @@ void TestMg4965TranscriptsAskFirst::allAsksFirst() {
         s.button("studioDeleteTranscripts")->click();
         QCOMPARE(person.asked.size(), 1);
         const QString q = person.asked.front();
-        QVERIFY2(q.contains("3 transcript entries in 2 files"), qPrintable(q));
-        QVERIFY2(q.contains(QString("dated %1 to %2").arg(s.day(9), s.day(2))), qPrintable(q));
-        QVERIFY2(q.contains(QDir::toNativeSeparators(s.dir)), qPrintable(q));
-        QVERIFY2(q.contains("can't be brought back") && q.contains("Musical work is not touched"), qPrintable(q));
+        QCOMPARE(q, QString("Delete all 3 transcripts? The music, its history, candidates and the audit records are kept."));
         const QString note = s.page()->transcriptNoteText();
         if (a != Answer::Yes) {
             QVERIFY(s.files() == before);
@@ -185,10 +182,9 @@ void TestMg4965TranscriptsAskFirst::keptAsksFirst() {
         s.button("studioDeleteKeptTranscripts")->click();
         QCOMPARE(person.asked.size(), 1);
         const QString q = person.asked.front();
-        QVERIFY2(q.contains("3 transcript entries in 3 files"), qPrintable(q));
-        QVERIFY2(q.contains("1 of these files stays with its other entries"), qPrintable(q));
+        QVERIFY2(q.contains("deletes 2 transcript file(s) and shortens 1, removing 3 entr(y/ies)"), qPrintable(q));
         QVERIFY2(q.contains(QString("dated %1 to %2").arg(s.day(20), s.day(10))), qPrintable(q));
-        QVERIFY2(q.contains(QDir::toNativeSeparators(s.dir)) && q.contains("can't be brought back"), qPrintable(q));
+        QVERIFY2(q.contains(QDir::toNativeSeparators(s.dir)) && q.contains("Musical work is not touched"), qPrintable(q));
         const QSettings after = s.ini();
         if (a != Answer::Yes) {
             QVERIFY(s.files() == before);
@@ -238,8 +234,8 @@ void TestMg4965TranscriptsAskFirst::changeWhileOpenAsksAgain() {
         });
         s.button("studioDeleteTranscripts")->click();
         QCOMPARE(asked.size(), 2);
-        QVERIFY2(asked[0].contains("1 transcript entry in 1 file,"), qPrintable(asked[0]));
-        QVERIFY2(asked[1].contains("3 transcript entries in 3 files"), qPrintable(asked[1]));
+        QVERIFY2(asked[0].contains("Delete all 1 transcripts?"), qPrintable(asked[0]));
+        QVERIFY2(asked[1].contains("Delete all 3 transcripts?"), qPrintable(asked[1]));
         QCOMPARE(s.sessions(), second ? QStringList{} : (QStringList{"expired", "late", "one"}));
     }
 }

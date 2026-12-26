@@ -266,7 +266,8 @@ private:
     mg::ai::BudgetTotals openBatchWorst() const;
     // MG-4965: true when the person agreed to what `question` says at the end, or when it is empty (nothing would go).
     bool agreedToDelete(const std::function<QString()>& question);
-    QString deletionQuestion(const QString& what, int retentionDays) const;  // names what would go; empty = nothing
+    QString deletionQuestion(bool all, int retentionDays) const;  // names what would go; empty = nothing
+    QString retentionQuestion(int days, const mg::qt::TranscriptExpiry& plan) const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
 

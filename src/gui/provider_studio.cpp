@@ -987,15 +987,7 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         // unconfirmed setting remain) says first what it deletes, and deletes only after the person agrees.
         const auto plan = qt::TranscriptStore(transcriptDir_, days, qt::defaultPrivacyPolicy()).planExpiry(clock_());
         if (plan.filesDeleted > 0 || plan.filesShortened > 0 || plan.entriesRemoved > 0) {
-            const QString question =
-                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
-                   "dated %6 to %7. Musical work is not touched. Delete them?")
-                    .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
-                    .arg(plan.filesDeleted)
-                    .arg(plan.filesShortened)
-                    .arg(plan.entriesRemoved)
-                    .arg(QDir::toNativeSeparators(transcriptDir_))
-                    .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+            const QString question = retentionQuestion(days, plan);
             asking_ = true;  // while this box is open, the hourly check neither deletes nor asks
             const bool agreed = confirmDelete_ && confirmDelete_(question);
             asking_ = false;
@@ -1164,28 +1156,31 @@ bool ProviderStudio::agreedToDelete(const std::function<QString()>& question) {
     return true;
 }
 
-QString ProviderStudio::deletionQuestion(const QString& what, int retentionDays) const {
-    const auto plan = qt::TranscriptStore(transcriptDir_, retentionDays, qt::defaultPrivacyPolicy())
+QString ProviderStudio::retentionQuestion(int days, const qt::TranscriptExpiry& plan) const {
+    return tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
+              "dated %6 to %7. Musical work is not touched. Delete them?")
+        .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
+        .arg(plan.filesDeleted)
+        .arg(plan.filesShortened)
+        .arg(plan.entriesRemoved)
+        .arg(QDir::toNativeSeparators(transcriptDir_))
+        .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+}
+
+QString ProviderStudio::deletionQuestion(bool all, int retentionDays) const {
+    const auto plan = qt::TranscriptStore(transcriptDir_, all ? 0 : retentionDays, qt::defaultPrivacyPolicy())  // 0 days: every entry counts
                           .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
-    const int files = plan.filesDeleted + plan.filesShortened;
-    if (files == 0) return {};
-    QString text = what + QLatin1Char(' ') +
-                   tr("%1 in %2").arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved),
-                                      files == 1 ? tr("1 file") : tr("%1 files").arg(files));
-    if (plan.oldestRemoved.isValid()) text += tr(", dated %1 to %2,").arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
-    text += QLatin1Char(' ') + tr("will be deleted from %1.").arg(QDir::toNativeSeparators(transcriptDir_)) + QLatin1Char(' ');
-    if (plan.filesShortened > 0)
-        text += (plan.filesShortened == 1 ? tr("1 of these files stays with its other entries.")
-                                          : tr("%1 of these files stay with their other entries.").arg(plan.filesShortened)) +
-                QLatin1Char(' ');
-    return text + tr("They can't be brought back. Musical work is not touched.");
+    if (plan.filesDeleted + plan.filesShortened == 0) return {};
+    // Sentences the program already has: the transcripts window's for "all", the one for a changed setting for the kept ones.
+    return all ? tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.").arg(plan.entriesRemoved)
+               : retentionQuestion(retentionDays, plan);
 }
 
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
     // The person's own action on the kept entries: the setting counts as confirmed, and they expire as it says.
     const auto stored = readRetention();
     if (!stored.stored() || heldEntries_ <= 0) return {};
-    if (!agreedToDelete([this, days = stored.days] { return deletionQuestion(tr("Delete the kept transcripts?"), days); })) return {};
+    if (!agreedToDelete([this, days = stored.days] { return deletionQuestion(false, days); })) return {};
     {
         auto st = openSettings(settingsFile_);
         qt::saveRetentionAnswer(*st, stored.days, true);
@@ -1194,7 +1189,7 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 }
 
 int ProviderStudio::deleteAllTranscripts() {
-    if (!agreedToDelete([this] { return deletionQuestion(tr("Delete all transcripts?"), 0); })) return 0;  // 0 days: every entry counts
+    if (!agreedToDelete([this] { return deletionQuestion(true, 0); })) return 0;
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
