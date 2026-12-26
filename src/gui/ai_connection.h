@@ -101,6 +101,7 @@ public:
         Unchanged,      // "Local only" or Approved remote is stored: the model can be used as it is
         SetsLocalOnly,  // Offline is stored, or no mode: the model needs "Local only"
         AskWhich,       // the same, but the person has turned on Claude Code, which "Local only" refuses: they decide
+        AskWhichUnknown, // MG-4793: as AskWhich, but the settings file of Claude Code cannot be read, so it is not known
         EndsClaudeCode, // as SetsLocalOnly; Claude Code was turned off, but a song or request of it still runs and would end
     };
     LocalOfferMode localOfferMode() const;

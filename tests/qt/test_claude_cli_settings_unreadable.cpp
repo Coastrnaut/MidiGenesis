@@ -7,6 +7,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 #include <functional>
+#include <mutex>
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/privacy.h"
@@ -86,7 +87,12 @@ private slots:
         row("pause limit 100", "\"pause_limit_percent\": 95", "\"pause_limit_percent\": 100", "the five-hour pause limit");
         row("cap is a text", "\"personal_call_cap\": 5", "\"personal_call_cap\": \"5\"", "personal_call_cap");
         row("count is a text", "\"personal_calls_started\": 1", "\"personal_calls_started\": \"1\"", "personal_calls_started");
-        row("count is missing", "\"personal_calls_started\"", "\"personal_calls\"", "personal_calls_started");
+        // A value that guards money, or says whether Claude Code was chosen, is not guessed when it is missing.
+        row("count is missing", "\"personal_calls_started\"", "\"personal_calls\"", "the value of personal_calls_started is missing");
+        row("cap is missing", "\"personal_call_cap\"", "\"call_cap\"", "the value of personal_call_cap is missing");
+        row("proof run is missing", "\"proof_run\"", "\"proof\"", "the value of proof_run is missing");
+        row("pause limit is missing", "\"pause_limit_percent\"", "\"pause_limit\"", "the value of pause_limit_percent is missing");
+        row("chosen is missing", "\"chosen\"", "\"picked\"", "the value of chosen is missing");
         row("unknown proof run", "\"proof_run\": \"none\"", "\"proof_run\": \"Z\"", "proof_run");
         row("withdrawn is a text", "\"withdrawn\": false", "\"withdrawn\": \"no\"", "consents");
     }
@@ -170,6 +176,104 @@ private slots:
         QCOMPARE(codeOf(r.route->setSettings(s)), kUnreadable);
         QCOMPARE(readAll(r.file()), newer);
     }
+    // The money case with the window left open: after the refused send the person puts back a file whose cap is used up. The window
+    // still remembers fewer calls; the file counts, for a preview made before as for a new one, and its count is not lowered.
+    void aRepairedFileCountsInTheOpenWindow() {
+        for (const bool refusedSend : {true, false}) {
+            Rig r;
+            QVERIFY(r.setUp(5));
+            const auto p = r.prepare();
+            QVERIFY(p.ok() && r.send(p.value()).started);  // this window: 1 of 5
+            const QByteArray one = readAll(r.file());
+            const QByteArray usedUp = replaced(one, "\"personal_calls_started\": 1", "\"personal_calls_started\": 5");
+            QVERIFY(!usedUp.isEmpty());
+            r.t += 10;
+            if (refusedSend) {
+                QVERIFY(r.write(replaced(one, "mg.studio_cli_route/1", "mg.studio_cli_route/2")));
+                QCOMPARE(QString::fromStdString(r.send(p.value()).decision.code), kUnreadable);
+            }
+            QVERIFY(r.write(usedUp));
+            const auto out = r.send(p.value());
+            QVERIFY(!out.started);
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.calls.cap"));
+            QCOMPARE(readAll(r.file()), usedUp);
+            const auto again = r.prepare();
+            QVERIFY(again.ok());
+            QCOMPARE(QString::fromStdString(r.send(again.value()).decision.code), QString("cli.calls.cap"));
+            QCOMPARE(r.route->programStarts(), 1);
+            QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(5));
+        }
+    }
+    // An older copy put back while the window is open does not take calls back: the next call is counted from the higher number.
+    void theCountNeverGoesDown() {
+        Rig r;
+        QVERIFY(r.setUp(2));
+        const QByteArray none = readAll(r.file());
+        const auto p = r.prepare();
+        QVERIFY(p.ok() && r.send(p.value()).started);
+        QVERIFY(r.write(none));  // 0 calls
+        r.t += 10;
+        const auto second = r.send(p.value());
+        QVERIFY2(second.started, second.decision.code.c_str());
+        QCOMPARE(second.callNumber, std::int64_t(2));
+        QCOMPARE(readJson(r.file())["personal_calls_started"].asInt(), std::int64_t(2));
+        QVERIFY(r.write(none));
+        QVERIFY(r.route->choose(true).ok());
+        QCOMPARE(readJson(r.file())["personal_calls_started"].asInt(), std::int64_t(2));
+    }
+    // The file becomes unreadable after Send was pressed and before the program starts: the call cannot be counted, so nothing starts.
+    void unreadableBetweenSendAndStart() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const auto p = r.prepare();
+        QVERIFY(p.ok());
+        const QByteArray newer = replaced(readAll(r.file()), "mg.studio_cli_route/1", "mg.studio_cli_route/2");
+        std::mutex m;
+        int asked = 0;
+        r.route->setOfflineCheck([&] {  // asked at Send, right before the start, and by the watch on its own thread
+            const std::lock_guard lock(m);
+            if (++asked == 2) (void)r.write(newer);
+            return NetworkHold();
+        });
+        const auto out = r.send(p.value());
+        r.route->setOfflineCheck({});
+        QVERIFY(asked >= 2);
+        QCOMPARE(QString::fromStdString(out.decision.code), kUnreadable);
+        QVERIFY(!out.started && r.route->programStarts() == 0);
+        QVERIFY(!QFile::exists(r.tmp.filePath("record.json")));
+        QCOMPARE(readAll(r.file()), newer);
+    }
+    // Another program chose another model after the preview: the send does not start with a model the person was not shown.
+    void anotherModelThanThePreview() {
+        Rig r;
+        QVERIFY(r.setUp(5));
+        const auto p = r.prepare();
+        QVERIFY(p.ok());
+        {
+            CliStudioRoute second(r.file(), r.tmp.filePath("data"));
+            QVERIFY(second.load().ok());
+            CliRouteSettings s = second.state().settings;
+            s.model = "claude-sonnet-5";
+            QVERIFY(second.setSettings(s).ok());
+            second.setProgram(r.route->program());
+            QVERIFY(second.recordConsent("proj-1").ok());
+        }
+        const auto out = r.send(p.value());
+        QVERIFY(!out.started);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.preview_mismatch"));
+        QCOMPARE(r.route->programStarts(), 0);
+    }
+    // A file that cannot be opened (here a folder has its name) is named with its own way out.
+    void cannotBeOpened() {
+        Rig r;
+        QVERIFY(QDir().mkpath(r.file()));
+        const Status read = r.start();
+        QCOMPARE(codeOf(read), kUnreadable);
+        const QString text = QString::fromStdString(read.error().message);
+        QVERIFY2(text.contains("it can't be opened") && text.contains("Close other programs"), qPrintable(text));
+        QCOMPARE(codeOf(r.route->choose(true)), kUnreadable);
+        QVERIFY(QFileInfo(r.file()).isDir());
+    }
     // The values the person sees while the file cannot be read are defaults: Apply never writes them into the repaired file.
     void applyAfterARepairAsksAgain() {
         Rig r;
@@ -195,7 +299,8 @@ private slots:
         QVERIFY(!r.route->state().settings.personalCallCap && r.route->state().consents.empty());
         QCOMPARE(readAll(r.tmp.filePath("settings/old.json")), QByteArray("{"));
     }
-    // No other AI takes the place of a Claude Code that may be chosen; a file that says "off" holds nothing back.
+    // No other AI takes the place of a Claude Code that may be chosen. "Off" counts in a file of this version with one bad value; in
+    // a newer version's file it is not known what the word means, so it holds the others back too.
     void chosenOrUnknown() {
         Rig r;
         QVERIFY(r.setUp(5));
@@ -203,8 +308,12 @@ private slots:
         QVERIFY(r.write(newer));
         (void)r.start();
         QVERIFY(!r.route->state().chosen && r.route->chosenOrUnknown());
-        QVERIFY(r.write(replaced(newer, "\"chosen\": true", "\"chosen\": false")));
+        const QByteArray newerOff = replaced(newer, "\"chosen\": true", "\"chosen\": false");
+        QVERIFY(r.write(newerOff));
         (void)r.start();
+        QVERIFY(r.route->chosenOrUnknown());
+        QVERIFY(r.write(replaced(replaced(newerOff, "mg.studio_cli_route/2", "mg.studio_cli_route/1"), "\"proof_run\": \"none\"", "\"proof_run\": \"Z\"")));
+        QCOMPARE(codeOf(r.start()), kUnreadable);
         QVERIFY(!r.route->chosenOrUnknown());
     }
     // A stored consent counts only when it says "not withdrawn": without that value the next send asks again.

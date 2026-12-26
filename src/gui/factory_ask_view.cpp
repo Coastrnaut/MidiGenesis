@@ -414,7 +414,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
     env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
     env.arm = [route]() -> Result<fac::Arm> {
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
-        if (const auto& p = route->settingsProblem()) return Result<fac::Arm>::fail(p->code, p->message);  // MG-4793
+        if (const Status read = route->load(); !read) return read.error();  // MG-4793: the file as it is now
         if (!route->connected() || !route->program())
             return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
         const auto& s = route->state().settings;

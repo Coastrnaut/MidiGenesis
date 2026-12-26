@@ -5,6 +5,8 @@
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
+#include <QLabel>
+#include <QPlainTextEdit>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <algorithm>
@@ -13,9 +15,12 @@
 #include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
 #include "cli_route_settings_panel.h"
+#include "factory_ask_view.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/midi_devices.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -67,6 +72,14 @@ private slots:
             QVERIFY(wiring && wiring->cliRoute()->settingsProblem());
             QCOMPARE(QString::fromStdString(chosenVerbRoute()), QString("cli"));  // the API does not take its place
             QVERIFY(!currentVerbTransport());
+            // Create and a song batch refuse with the same words.
+            SimpleComposePage* page = w.studioShell()->composePage();
+            page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+            QVERIFY(!page->create());
+            QVERIFY2(page->stateLabel()->text().contains(QDir::toNativeSeparators(routeFile(d))), qPrintable(page->stateLabel()->text()));
+            const auto arm = FactoryAskView::cliEnv(wiring->cliRoute()).arm();
+            QVERIFY(!arm.ok());
+            QCOMPARE(QString::fromStdString(arm.error().code), QString("cli.settings.unreadable"));
             CliRouteSettingsPanel panel(wiring->cliRoute(), [](const QString&) -> std::optional<qt::CliProgram> { return std::nullopt; });
             QVERIFY(!panel.chosenBox()->isChecked());
             QVERIFY2(panel.announcementText().contains(QDir::toNativeSeparators(routeFile(d))), qPrintable(panel.announcementText()));

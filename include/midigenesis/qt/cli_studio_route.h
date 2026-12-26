@@ -116,7 +116,8 @@ public:
     Status load();  // a missing file is the default state (not chosen)
     // MG-4793: why the settings file cannot be read (cli.settings.unreadable: a newer version wrote it, damaged, cannot be opened, a
     // value that is not allowed). While it is set the route is off, choose(true), setSettings, recordConsent and the sends are refused
-    // with it, and nothing writes the file. Each of these actions reads the file again first, so a repaired file counts at once.
+    // with it, and nothing writes the file. Each of these actions reads the file again first, so a repaired file counts at once. A send
+    // reads it again right before the start and counts from there; the stored count of calls never goes down.
     const std::optional<Error>& settingsProblem() const { return problem_; }
     // Chosen, or perhaps chosen: the file cannot be read and does not say "off". Then no other AI takes its place (no silent switch).
     bool chosenOrUnknown() const { return state_.chosen || (problem_ && !problemSaysOff_); }
@@ -254,12 +255,14 @@ private:
     struct Stored {
         CliRouteState state;
         QStringList log;
-        bool saysOff = false;  // of an unreadable file: its text still holds "chosen": false
+        bool saysOff = false;  // of an unreadable file of this version: its text still holds "chosen": false
+        bool missing = false;
     };
     std::optional<Error> readStored(Stored& out) const;
-    Status ready();  // the settings file can be read now, so it may be written
+    std::optional<Error> storedNow(Stored& out) const;  // the file as it is now, or this window's settings when there is none
+    Status write(const CliRouteState& state, const QStringList& settingsLog) const;
     std::int64_t now() const;
-    mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
+    mg::ai::SendFacts facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
     void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
@@ -272,7 +275,9 @@ private:
     std::optional<CliProgram> program_;
     QStringList settingsLog_;
     std::optional<Error> problem_;  // MG-4793; set on the window's thread only
+    mutable std::mutex stateMutex_;  // MG-4793: a send reads state_ and problem_, and counts, beside the window's thread
     bool problemSaysOff_ = false;
+    bool shownIsOld_ = false;        // MG-4793: the settings page may still show values from while the file could not be read
     bool sessionStopped_ = false;
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;

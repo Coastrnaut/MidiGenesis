@@ -95,6 +95,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         return out;
     }
     const auto& r = *o;
+    if (r.decision.code == "cli.settings.unreadable") (void)route_->load();  // MG-4793: from now on the window shows it as off
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
