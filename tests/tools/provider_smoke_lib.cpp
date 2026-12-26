@@ -251,7 +251,7 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& usedMarker, const Q
     if (!used.open(QIODevice::WriteOnly | QIODevice::NewOnly) || used.write(QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toUtf8() + '\n') < 0 ||
         !used.flush()) {
         sec.status = "blocked";
-        sec.blockedReason = "auth.already_used: the approval record could not be marked as used; nothing was sent";
+        sec.blockedReason = "auth.used_folder: the approval could not be marked as used; nothing was sent";
         return;
     }
     Redactor redact;
