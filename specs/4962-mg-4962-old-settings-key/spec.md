@@ -12,12 +12,15 @@ outside reader of MG-4855.
 ## What is wrong today
 
 An old or hand-made settings file can hold a Claude key as plain text. At each start the studio moves such a key into the computer's key store and
-removes it from the file (MG-172). Two things can go wrong:
+removes it from the file (MG-172). Three things can go wrong:
 
 1. The studio asks for the stored key and gets nothing. It takes that for "no key is stored", although the store may only be locked. Then it writes the
    old key over the one the person uses.
 2. The store refuses the old key. The studio removes it from the file all the same. If that was the only copy, it is gone, and nothing on the screen
    says so.
+
+3. The store gives out something that isn't a usable key. The studio takes it for a stored key and removes the usable old key from the file: the person
+   has no working key left, and nothing says so.
 
 ## Clarifications
 
@@ -32,6 +35,8 @@ No person was asked; these defaults were taken and can be changed. The first one
 - Q: Is the key in the file used until then? → A: No. Only a stored key or a chosen key file is used, as before.
 - Q: What if a stored value is there but can't be read out? → A: It is treated as a stored key: never overwritten. The old key stays in the file, since it may
   be the only one that works.
+- Q: What if the store gives out a value that isn't a usable key? → A: The same: nothing is overwritten, the old key stays, and the panel says so. The studio can't
+  know what the value is for; saving a key in the panel replaces it. (Added 2026-12-26 after the outside reader's finding.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -55,9 +60,12 @@ A person's settings file still holds an old key. The key store is locked when th
 
 ### User Story 2 - The old key isn't lost either, and the person is told (Priority: P1)
 
+A person's settings file holds an old key. The key store can't take it when the studio starts: it is locked, refuses the key, or holds something that isn't a
+usable key. The person still has the old key afterwards, and the Models panel says where it is and what to do.
+
 **Why this priority**: it can be the only copy.
 
-**Independent Test**: the same start with a store that is empty or refuses the write.
+**Independent Test**: the same start with a store that is empty, refuses the write, or gives out an unusable value.
 
 **Acceptance Scenarios**:
 
@@ -67,9 +75,14 @@ A person's settings file still holds an old key. The key store is locked when th
 3. **Given** scenario 1, **When** the studio starts with a store that works and is empty, **Then** the key is moved, the file no longer holds it, and the
    message is gone.
 4. **Given** a value in the file that can't be a Claude key, **When** the studio starts, **Then** it is removed from the file as before, whatever the store does.
+5. **Given** a store that gives out a value that isn't a usable key, **When** the studio starts, **Then** the value is not overwritten, the usable old key stays in
+   the file, and the Models panel says so and asks for a key.
+6. **Given** scenario 5, **When** the person saves a key, or removes the stored value, and starts again, **Then** the store holds the saved key, or the old one, and
+   the file holds none.
 
 ### Edge Cases
 
+- No key store was given to the take-over: the old key is removed from the file, as before. The studio always gives one, so this can't happen to a person.
 - The store reports a refusal but has stored the key: it is still in the file; the next start finds the stored key and cleans the file.
 - Several keys in the file and a store that can't be used: all usable ones stay. When the store works again, the first is moved and the others are
   removed, as before.
@@ -81,20 +94,22 @@ A person's settings file still holds an old key. The key store is locked when th
 ### Functional Requirements
 
 - **FR-001**: Taking over a settings file MUST write a key to the store only when the store says that nothing is stored under that name.
-- **FR-002**: When the store can't say, holds a value it can't read out, or refuses the write, a usable key MUST stay in the settings file unchanged. Usable
+- **FR-002**: When the store can't say, holds a value that it can't read out or that isn't a usable key, or refuses the write, a usable key MUST stay in the settings file unchanged. Usable
   means that it passes the check that every new Claude key passes.
 - **FR-003**: While a usable key stays in the file for that reason and no usable key is stored, the state of the key in the Models panel MUST say so, with the reason and
   the next step.
 - **FR-004**: No message and no report line may hold any part of a key. A key that stays in the file is masked in all of the studio's texts like a loaded one.
-- **FR-005**: In every other case the result MUST be as before: a stored key wins, a moved key and an unusable value leave the file, a second start changes nothing.
+- **FR-005**: In every other case the result MUST be as before: a usable stored key wins, a moved key and an unusable value leave the file, a second start changes nothing.
 - **FR-006**: The privacy guide MUST name the case in which a key stays in the settings file.
 
 ### Owner texts
 
 - In the Models panel, below the state of the key: `A Claude key from older settings is still in the settings file as plain text, because the key store could
   not take it. Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start then removes it from the file.`
-- In the privacy guide: `If the key store can't be read or refuses the key, a usable key stays in the settings file until a later start can move it; the Models
-  panel says so. A stored key is never overwritten.`
+- The same place, when the store holds something that isn't a usable key: `A Claude key from older settings is still in the settings file as plain text, because
+  the stored value was not overwritten. Save a key here, or remove the stored value, and start MidiGenesis again. That start then removes it from the file.`
+- In the privacy guide: `If the key store can't be read, refuses the key or holds something that isn't a usable key, a usable key stays in the settings file until a
+  later start can move it or finds a usable stored key; the Models panel says so. Nothing stored is overwritten.`
 
 ### Key Entities
 
@@ -105,9 +120,9 @@ A person's settings file still holds an old key. The key store is locked when th
 
 ### Measurable Outcomes
 
-- **SC-001**: In the 4 tested faults (can't say with and without a stored key, stored value not readable, write refused), 0 stored keys change and 0 usable keys
+- **SC-001**: In the 5 tested faults (can't say with and without a stored key, stored value not readable, stored value not usable, write refused), 0 stored values change and 0 usable keys
   disappear.
-- **SC-002**: After a start with a working store, 0 keys are left in the settings file in all 4.
+- **SC-002**: After a start with a working store that holds a usable key or none, 0 keys are left in the settings file in all 5.
 - **SC-003**: Each repaired fault, planted again, turns a named test red.
 - **SC-004**: 0 characters of the test keys appear in the messages and report lines.
 

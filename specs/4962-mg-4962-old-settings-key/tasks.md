@@ -31,9 +31,12 @@ A box is ticked only when the thing is built and its test has passed.
 - [ ] T008 [US2] Test through the window that nothing is written, that the line is there, and that it is gone after a start with a working store, in `tests/gui/test_provider_panel.cpp`
 - [ ] T009 [P] [US2] Name the case in `docs/guides/privacy-security.md` (FR-006)
 
+- [ ] T013 [US2] Keep the usable old key when the stored value isn't a usable key, with a fitting line in the panel, in `src/qt/providersettings.cpp` and `src/gui/panels.cpp` (FR-002, FR-003)
+- [ ] T014 [US2] Test it, with both ways out (the person saves a key, or removes the stored value), in `tests/qt/test_provider_settings.cpp` and `tests/gui/test_provider_panel.cpp` (SC-001, SC-002, SC-004)
+
 ## Phase 5: Polish
 
-- [ ] T010 Plant each fault (patches outside the repository) and see the named test turn red: an unread store counts as empty; a kept key is erased; the panel says nothing (SC-003)
+- [ ] T010 Plant each fault (patches outside the repository) and see the named test turn red: an unread store counts as empty; a kept key is erased; the panel says nothing; an unusable stored value counts as a key (SC-003)
 - [ ] T011 Renew the generated lists in a separate last commit, when a list names something new
 - [ ] T012 Get the owner's choice between A and B in `specs/4962-mg-4962-old-settings-key/contracts/owner-choice.md`; no join before it. With B, change the code, tests, plants, spec and guide first
 

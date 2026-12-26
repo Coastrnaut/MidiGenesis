@@ -1150,9 +1150,13 @@ void ModelManager::refreshProvider() {
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
     if (migration_.secretsKept > 0 && !hasApiKey())  // MG-4962
         apiKeyStatus_->setText(apiKeyStatus_->text() + "\n" +
-                               tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
-                                  "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
-                                  "then removes it from the file."));
+                               (bad.isEmpty()
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
+                                         "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
+                                         "then removes it from the file.")
+                                    : tr("A Claude key from older settings is still in the settings file as plain text, because the stored value was not "
+                                         "overwritten. Save a key here, or remove the stored value, and start MidiGenesis again. That start then removes it from "
+                                         "the file.")));
     refreshAccounts();
     const QString why = providerGateReason();
     const QString limit = qt::localLimitProblem(prov_);  // MG-4430

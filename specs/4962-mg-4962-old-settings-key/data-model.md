@@ -5,11 +5,13 @@
 | Value | Store | Written to the store | In the file afterwards | Counted as |
 |---|---|---|---|---|
 | not usable | any | no | no | erased |
-| usable | gives out a key | no | no | erased |
+| usable | gives out a usable key | no | no | erased |
+| usable | gives out a value that isn't a usable key | no | yes | kept |
 | usable | says "nothing stored", takes the key | yes | no | moved and erased |
 | usable | says "nothing stored", refuses the key | tried | yes | kept |
 | usable | holds a value it can't read out | no | yes | kept |
 | usable | can't say | no | yes | kept |
+| usable | none was given (never in the studio) | no | no | erased |
 
 "Usable" is the check of MG-4060 for a new Claude key. The rows with "kept" are new; before, the value was written over what was there, or erased.
 

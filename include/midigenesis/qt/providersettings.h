@@ -105,13 +105,13 @@ struct ProviderMigrationReport {
     bool unsupported = false;  // a newer version than this build understands: nothing was written
     int secretsErased = 0;
     int secretsMoved = 0;
-    int secretsKept = 0;  // MG-4962: a usable key that stays in the file, because the store could not be read or did not take it
+    int secretsKept = 0;  // MG-4962: a usable key that stays in the file, because the store could not be read, holds an unusable value or did not take it
     QStringList actions;  // key names and verbs only, never values
 };
 // Idempotent. Maps legacy llm/endpoint, llm/model, claude/model; erases every key-like value from llm/*, claude/*
 // and providers/* (key name containing key/token/secret/password, or a value redactSecrets() recognises); a valid
 // one is first written to `store` under `target` when the store has no key there yet. MG-4962: when the store can't say, holds a
-// value it can't read out, or refuses the write, a valid key stays in the file until a later start, and nothing is overwritten.
+// value that it can't read out or that isn't a usable key, or refuses the write, a valid key stays in the file until a later start, and nothing is overwritten.
 ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* store, const QString& target);
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p);

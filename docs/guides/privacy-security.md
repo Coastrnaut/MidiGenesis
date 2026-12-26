@@ -665,8 +665,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
   for redaction, so diagnostics, audit records and transcripts show a placeholder instead.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings. A start-up migration
   moves any key found in old provider settings into Credential Manager and erases it from the settings file. If the key store
-  can't be read or refuses the key, a usable key stays in the settings file until a later start can move it; the Models panel
-  says so. A stored key is never overwritten.
+  can't be read, refuses the key or holds something that isn't a usable key, a usable key stays in the settings file until a
+  later start can move it or finds a usable stored key; the Models panel says so. Nothing stored is overwritten.
 
 ### Audit records
 

@@ -82,6 +82,7 @@ private slots:
     void consentAllowedSendsAndIsReused();
     void migrationRunsAtStartup();
     void aKeyLeftInTheSettingsFileIsNamed();
+    void aKeyLeftBesideAnUnusableStoredValueIsNamed();
     void everyButtonHasAnAccessibleName();
     void localProviderNeedsModel();
     void providerProfilesPersistWithoutSecrets();  // MG-483
@@ -344,6 +345,33 @@ void TestProviderPanel::aKeyLeftInTheSettingsFileIsNamed() {
     QCOMPARE(store->items["MidiGenesis/test-mg172-memory"], QString(kFakeKey));
     QVERIFY(!fileBytes(ini).contains(kFakeKey));
     QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
+}
+
+// MG-4962: the store works, but holds something that is no key. The old key stays, and the text fits: save a key here.
+void TestProviderPanel::aKeyLeftBesideAnUnusableStoredValueIsNamed() {
+    const QString target = "MidiGenesis/test-mg172-memory", unusable = "not a key", saved = "test-key-saved-later-0001";
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        s.setValue("claude/apiKey", kFakeKey);
+    }
+    auto store = std::make_shared<MemoryStore>();
+    store->items[target] = unusable;
+    const auto text = [](MainWindow& w) { return w.models()->findChild<QLabel*>("apiKeyStatus")->text(); };
+    {
+        MainWindow w(opts(d, store));
+        QCOMPARE(store->items[target], unusable);
+        QVERIFY(fileBytes(ini).contains(kFakeKey));
+        const QString said = text(w);
+        QVERIFY2(said.contains("still in the settings file") && said.contains("the stored value was not overwritten"), qPrintable(said));
+        QVERIFY2(!said.contains("unlock") && !said.contains(kFakeKey) && !said.contains(unusable), qPrintable(said));
+        QVERIFY(w.models()->saveApiKey(saved));
+        QVERIFY2(!text(w).contains("still in the settings file"), qPrintable(text(w)));
+    }
+    MainWindow w(opts(d, store));
+    QCOMPARE(store->items[target], saved);
+    QVERIFY(!fileBytes(ini).contains(kFakeKey));
 }
 
 void TestProviderPanel::everyButtonHasAnAccessibleName() {

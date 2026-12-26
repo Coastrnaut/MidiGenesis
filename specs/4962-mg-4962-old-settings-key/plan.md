@@ -6,7 +6,7 @@
 
 ## Summary
 
-The take-over of old settings asks the key store whether something is stored, not only whether a key can be read. It writes only after a clear "nothing". A usable
+The take-over of old settings asks the key store whether something is stored, not only whether a key can be read. It writes only after a clear "nothing", and only a usable stored key counts as one. A usable
 key that isn't moved stays in the file; the report counts it, and the Models panel says so.
 
 ## Technical Context
@@ -37,7 +37,7 @@ key that isn't moved stays in the file; the report counts it, and the Models pan
 | II Local-first, deterministic core | Pass: no request |
 | III Modular engines | Pass: the change is in the Qt layer; the core is untouched |
 | IV Verified MIDI | Not touched |
-| V Proportionate, honest verification | Pass: one test over the faults, one through the window, three plants |
+| V Proportionate, honest verification | Pass: one test over the faults, one through the window, four plants |
 | VI No unsupported claims | Pass |
 | VII Provenance, privacy | Pass with a named change: MG-172 always removed a key from the file; now a usable one stays while the store can't take it, and the person is told |
 
@@ -50,8 +50,8 @@ src/qt/providersettings.cpp                   the rule
 include/midigenesis/qt/providersettings.h     secretsKept in the report
 src/gui/panels.cpp                            the line below the state of the key
 docs/guides/privacy-security.md               the case in which a key stays in the file
-tests/qt/test_provider_settings.cpp           migrationLosesNoKeyWhenTheStoreFails
-tests/gui/test_provider_panel.cpp             aKeyLeftInTheSettingsFileIsNamed
+tests/qt/test_provider_settings.cpp           migrationLosesNoKeyWhenTheStoreFails, migrationLosesNoKeyWhenTheStoredValueIsUnusable
+tests/gui/test_provider_panel.cpp             aKeyLeftInTheSettingsFileIsNamed, aKeyLeftBesideAnUnusableStoredValueIsNamed
 ```
 
 **Structure Decision**: every change sits where the fault was; no new file.

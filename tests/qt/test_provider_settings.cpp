@@ -57,6 +57,7 @@ private slots:
     void migrationMapsLegacyKeys();
     void migrationMovesAndErasesSecrets();
     void migrationNeverOverwritesStoredKey();
+    void migrationLosesNoKeyWhenTheStoredValueIsUnusable();
     void migrationLosesNoKeyWhenTheStoreFails();
     void migrationLeavesFutureVersionUntouched();
     void migrationIsIdempotent();
@@ -268,6 +269,57 @@ void TestProviderSettings::migrationNeverOverwritesStoredKey() {
     QCOMPARE(rep2.secretsErased, 1);
     s2.sync();
     QVERIFY(!fileBytes(d.filePath("nostore.ini")).contains(kFakeKey));
+}
+
+// MG-4962: a stored value that isn't a usable key is no reason to erase the usable one in the file, and it isn't overwritten.
+void TestProviderSettings::migrationLosesNoKeyWhenTheStoredValueIsUnusable() {
+    class CountingStore : public MemoryStore {
+    public:
+        int writes = 0;
+        Result<bool> write(const QString& t, const QString& s) override {
+            ++writes;
+            return MemoryStore::write(t, s);
+        }
+    };
+    const QString unusable = "not a key", saved = "test-key-saved-later-0001";
+    QVERIFY(!validateClaudeApiKey(unusable).ok());
+    QVERIFY(validateClaudeApiKey(saved).ok());
+    for (const bool personSaves : {true, false}) {  // else the person removes the stored value
+        QTemporaryDir d;
+        const QString path = d.filePath("old.ini");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            s.setValue("claude/apiKey", kFakeKey);
+            s.setValue("llm/token", "short");  // not usable: erased as before
+        }
+        CountingStore store;
+        store.items["target"] = unusable;
+        for (int start = 0; start < 2; ++start) {  // it stays at every start until the person does something
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 1);
+            QCOMPARE(rep.secretsMoved, 0);
+            QCOMPARE(rep.secretsErased, start == 0 ? 1 : 0);
+            QCOMPARE(rep.actions.filter("left the secret in claude/apiKey").size(), 1);
+            const QString said = rep.actions.join('\n');
+            QVERIFY2(!said.contains(kFakeKey) && !said.contains(unusable), qPrintable(said));
+        }
+        QCOMPARE(store.writes, 0);
+        QCOMPARE(store.items["target"], unusable);
+        QVERIFY(fileBytes(path).contains(kFakeKey));
+        QVERIFY(!fileBytes(path).contains("short"));
+        if (personSaves) store.items["target"] = saved;
+        else store.items.erase("target");
+        {
+            QSettings s(path, QSettings::IniFormat);
+            const auto rep = migrateProviderSettings(s, &store, "target");
+            QCOMPARE(rep.secretsKept, 0);
+            QCOMPARE(rep.secretsMoved, personSaves ? 0 : 1);
+            QCOMPARE(rep.secretsErased, 1);
+        }
+        QCOMPARE(store.items["target"], personSaves ? saved : QString(kFakeKey));
+        QVERIFY(!fileBytes(path).contains(kFakeKey));
+    }
 }
 
 // MG-4962: whatever the store can't do, neither its key nor the one in the file is lost, and a later start finishes the move.
