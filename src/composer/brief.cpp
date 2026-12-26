@@ -916,6 +916,11 @@ std::vector<std::string> requestNotes(const SongBrief& b) {
     return out;
 }
 
+std::vector<std::string> meterNotes(const SongBrief& b) {
+    if (b.meter || briefReading(b) < ai::RequestReading::NoteValues) return {};
+    return ai::statedMeterInPrompt(b.prompt).conflicts;
+}
+
 std::string lengthNote(const SongBrief& b) {
     // any reading: no earlier reading reads a length, and when the newest finds one an unmarked brief's reading note speaks
     if (b.durationSeconds) return "";

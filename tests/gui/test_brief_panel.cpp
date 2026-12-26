@@ -246,6 +246,16 @@ private slots:
         QVERIFY2(shown.contains(QStringLiteral("Note: \"without drums\" is not understood")), qPrintable(shown));
         QVERIFY2(shown.contains(QStringLiteral("Note: \"not 140 bpm\" is refused, so it is not the tempo")), qPrintable(shown));
         QCOMPARE(panel.issueCount(), 0);
+        // MG-3952 (FR-004): an impossible metre is named once, in the whole sentence; a real one is not.
+        const QString metreLine = QStringLiteral("Note: metre 0/4 in the text is not used: a metre has 1 to 32 beats");
+        BriefPanel metre(&doc);
+        QTest::keyClicks(child<QPlainTextEdit>(metre, "briefPrompt"), "a song in 0/4");
+        const QString said = child<QLabel>(metre, "briefIssues")->text();
+        QVERIFY2(said.split('\n').count(metreLine) == 1 && said.count("0/4") == 1, qPrintable(said));
+        QCOMPARE(metre.issueCount(), 0);
+        child<QPlainTextEdit>(metre, "briefPrompt")->clear();
+        QTest::keyClicks(child<QPlainTextEdit>(metre, "briefPrompt"), "a song in 3/4 with 1/16 hats");
+        QVERIFY2(!child<QLabel>(metre, "briefIssues")->text().contains(QStringLiteral("is not used")), qPrintable(child<QLabel>(metre, "briefIssues")->text()));
     }
 
     // MG-4135 US1/US3: the brief's genre list is "Not set" and then every style of the program's list, in its order; a

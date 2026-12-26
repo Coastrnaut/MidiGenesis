@@ -175,6 +175,10 @@ StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = 
 // gives more than one; the owners "the whole song", "a part of the song", "a repeat or a form", "unclear", "outside 1 to 2048
 // bars or 1 second to 60 minutes"); else empty.
 std::string lengthNote(const SongBrief& b);
+// MG-3952 (FR-004): the lines of ai::statedMeterInPrompt for each fraction of the text that is no metre ("metre 0/4 in the
+// text is not used: a metre has 1 to 32 beats"). Empty for a brief with a metre field and for an earlier reading. The brief
+// panel shows them; the command line names the fraction among the words without effect instead.
+std::vector<std::string> meterNotes(const SongBrief& b);
 // MG-4134: the refusal and correction lines of the brief's text, read with the brief's reading (ai::requestNoteLines); a
 // correction only when the brief has no tempo field (the field wins). Empty for a brief read with an earlier reading,
 // whose reading note names what the newest reading would read.
