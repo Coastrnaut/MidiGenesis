@@ -81,3 +81,8 @@ US1 with Phase 2 alone would name every answer, kept or not; the smallest useful
 - [ ] T031 [US3] Refuse an answer line and a closing line when the record is gone or holds no opening line of the call, inside the record's lock, in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plants 21 and 22) per FR-010 (contradicts)
 - [ ] T032 [US3] Count a gone record with requests in its budget journal, and a record without a call's opening line, as not readable in full, in src/ai/api_verb_route.cpp; case `answers_without_closing_line` (plant 25) per FR-014 (missing)
 - [ ] T033 [US1] Use MG-4716's title whenever an open request is listed, keep MG-4716's "and N older ones" before the answers (this replaces the wording of T024), and mark only the listed answers as told, in src/ai/api_verb_route.cpp and src/gui/mainwindow.cpp; case `answers_notice` (plants 12 and 13) per FR-005, FR-006 (contradicts)
+
+## Phase 9: Convergence
+
+- [ ] T034 [US3] Refuse a resend of a call whose own reservation is booked in its cost record, also without a closing line, in src/ai/api_verb_route.cpp (`resendRefusal`); the last part of case `keyed_resend` in tests/ai/budget/api_verb_route_check.cpp (plant 26) per FR-007 (contradicts)
+- [ ] T035 [US1] Set back at the start of each Write whether its song and its brief are on the draft line, in src/orchestration/sentence_song.cpp (`sendWrite`); the reply without a chart in tests/core/test_proof_e_flow.cpp (plant 27) per FR-002 (partial)
