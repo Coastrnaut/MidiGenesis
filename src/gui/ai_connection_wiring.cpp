@@ -120,6 +120,13 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
                                               .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
+void AiConnectionWiring::claudeLimitReached(const QString& model) {
+    if (!indicator_) return;
+    constexpr auto claude = mg::ai::ProviderKind::Claude;
+    if (indicator_->status().provider != claude) indicator_->onConnectRequested(static_cast<int>(claude), providerLabel(claude), model);
+    indicator_->onBudgetStopped();
+}
+
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
     std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);

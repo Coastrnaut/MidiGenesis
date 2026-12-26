@@ -1,5 +1,6 @@
 // MG-3603 (proof E, the window): see brief_editor.h.
 #include "brief_editor.h"
+#include "accessible_alerts.h"
 #include "private_line.h"
 
 #include <QComboBox>
@@ -741,6 +742,7 @@ bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
     if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+        announce(this, AlertLevel::Assertive, statusText());  // MG-4866
         return false;
     }
     std::vector<AiAnswerBox*> lost = answerBoxes_;  // MG-4260: the paid replies that only this window holds
@@ -748,6 +750,7 @@ bool ProofEPanel::confirmSend() {
     for (AiAnswerBox* box : lost)
         if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
             setStatus(tr("Nothing was sent. The earlier reply is kept above."));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
@@ -793,6 +796,7 @@ bool ProofEPanel::confirmSend() {
         if (!flow.ok()) {
             sending_ = false;
             setStatus(tr("Write refused (%1): %2").arg(q(flow.error().code), q(flow.error().message)));
+            announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             updateButtons();
             emit sendEnded();
             return false;
@@ -829,6 +833,7 @@ bool ProofEPanel::confirmSend() {
     if (!repeatsNotes_.isEmpty()) setStatus(statusText() + QLatin1Char(' ') + repeatsNotes_.join(QLatin1Char(' ')));
     sending_ = false;
     updateButtons();
+    announce(this, ok || stopped_ ? AlertLevel::Polite : AlertLevel::Assertive, statusText());  // MG-4866: once, at the end of the send
     emit sendEnded();
     return ok;
 }

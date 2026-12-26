@@ -140,10 +140,10 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     accept_ = new QPushButton(tr("Accept part (Alt+A)"), this);
     accept_->setObjectName("candidateDecisionsAccept");
     accept_->setAccessibleName(tr("Accept exactly the previewed part into the active branch"));
-    reject_ = new QPushButton(tr("Reject (Alt+J)"), this);
+    reject_ = new QPushButton(tr("Reject (Alt+R)"), this);
     reject_->setObjectName("candidateDecisionsReject");
     reject_->setAccessibleName(tr("Reject the selected candidate; its music is kept and the rejection can be withdrawn"));
-    restore_ = new QPushButton(tr("Restore (Alt+R)"), this);
+    restore_ = new QPushButton(tr("Restore (Alt+Z)"), this);
     restore_->setObjectName("candidateDecisionsRestore");
     restore_->setAccessibleName(tr("Withdraw the rejection of the selected candidate"));
     export_ = new QPushButton(tr("Export (Alt+X)"), this);
@@ -171,8 +171,8 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     const std::pair<QPushButton*, QKeySequence> keys[] = {{keep_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {previewButton_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
-                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_J)},
-                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_Z)},
                                                           {export_, QKeySequence(Qt::ALT | Qt::Key_X)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
@@ -360,7 +360,7 @@ void CandidateDecisionsPanel::showOptions(const ws::RevisionId& candidate) {
     auto o = orch::rejectionOptions(*song_, candidate);
     if (!o.ok()) return;
     QString text = detail_->toPlainText();
-    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+R) withdraws the rejection") : tr("the candidate is open"));
+    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+Z) withdraws the rejection") : tr("the candidate is open"));
     text += o->materialRetained ? tr("; its music is kept") : tr("; its music is no longer stored");
     if (o->cleanupEligible && o->cleanupPreview)
         text += tr(".\nIt can be removed with History cleanup (explicit, confirmed): %1 version(s), %2 bytes, confirmation code %3.")

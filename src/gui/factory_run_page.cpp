@@ -158,7 +158,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     auto* privateNote = named(new QLabel(tr("A song batch sends no part of the open song."), this), QStringLiteral("factoryPrivateNote"), tr("Private parts"));  // MG-4341
     privateNote->setWordWrap(true);
     v->addWidget(privateNote);
-    approve_ = makeButton(this, tr("App&rove this plan"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
+    approve_ = makeButton(this, tr("Approve this plan (&W)"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
     approve_->setEnabled(false);
     v->addWidget(approve_);
 

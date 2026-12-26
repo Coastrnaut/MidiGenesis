@@ -1,5 +1,6 @@
 // MG-594 contextual AI action dialog. See context_action_dialog.h.
 #include "context_action_dialog.h"
+#include "accessible_alerts.h"
 #include "private_line.h"
 
 #include <filesystem>
@@ -358,6 +359,7 @@ void ContextActionDialog::reject() {
 
 // MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
 void ContextActionDialog::showUnfinished() {
+    candidatesStored_ = false;
     const QString said = unfinished_->listed
         ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
              "Open approvals records it when the song can be written.")
@@ -379,6 +381,7 @@ bool ContextActionDialog::listUnfinished() {
     }
     const std::string id = unfinished_->id;
     unfinished_.reset();
+    candidatesStored_ = true;
     if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()));
     emit created(QString::fromStdString(id));
     return true;
@@ -428,17 +431,19 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (asking_ || !preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
+    if (asking_ || !preview_) return false;
+    if (!listUnfinished()) return sayResult(false);  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
+    candidatesStored_ = false;
     asked_ = 0;
-    if (preview_->request.route != ContextRoute::Provider) return storeCandidates(provider_.seam);
+    if (preview_->request.route != ContextRoute::Provider) return sayResult(storeCandidates(provider_.seam));
     if (askingWindow) {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
-        return false;
+        return sayResult(false);
     }
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
-        return false;
+        return sayResult(false);
     }
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
@@ -456,9 +461,16 @@ bool ContextActionDialog::createCandidates() {
         };
         return provider_.seam(shown);
     });
+    (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
     closesWhenEnded_ = false;
+    return stored;
+}
+
+// MG-4866: said once, when the action has ended. That all candidates wait is said by the studio (`created`); everything else here.
+bool ContextActionDialog::sayResult(bool stored) {
+    if (!candidatesStored_) announce(this, stopped_ && answersKept_ && !unfinished_ ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     return stored;
 }
 
@@ -493,6 +505,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     } else {
         status_->setText(stopped_ ? cancelledText(view) : QString::fromStdString(view.stateText()));
     }
+    candidatesStored_ = view.state == ContextActionState::Stored && view.failure.empty() && answersKept_;
     emit created(QString::fromStdString(view.id));
     return view.state == ContextActionState::Stored;
 }

@@ -17,6 +17,7 @@
 #include <chrono>
 #include <thread>
 
+#include "accessible_alerts.h"
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/factory.h"
 #include "network_mode_link.h"
@@ -173,7 +174,7 @@ CliSendPreviewDialog::~CliSendPreviewDialog() {
 // Ruling 324: while a send runs, only Stop ends it.
 void CliSendPreviewDialog::reject() {
     if (sendRuns()) {
-        if (!stopAsked_) setStatus(tr("Claude Code is still working. Press Stop to stop it."));
+        if (!stopAsked_) sayStatus(tr("Claude Code is still working. Press Stop to stop it."), false);
         return;
     }
     QDialog::reject();
@@ -276,12 +277,12 @@ void CliSendPreviewDialog::usageCame(const Result<mg::ai::UsageReading>& r, bool
     send_->setEnabled(true);
     if (r) {
         reading_ = r.value();
-        if (pressed) setStatus(tr("Your usage is shown above. Nothing was sent yet; press Send to send."));
+        if (pressed) sayStatus(tr("Your usage is shown above. Nothing was sent yet; press Send to send."), false);
     } else {
         usageFailure_ = QString::fromStdString(r.error().code + ": " + r.error().message);
         if (pressed) {
             refusedCode_ = QString::fromStdString(r.error().code);
-            setStatus(usageFailure_ + QStringLiteral("; nothing was sent."));
+            sayStatus(usageFailure_ + QStringLiteral("; nothing was sent."), true);
         }
     }
     refreshReading();
@@ -302,7 +303,7 @@ QString CliSendPreviewDialog::pressSend() {
     // starts Claude Code); nothing is started or sent.
     if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
         refusedCode_ = QString::fromStdString(off->code);
-        setStatus(QString::fromStdString(off->code + ": " + off->message));
+        sayStatus(QString::fromStdString(off->code + ": " + off->message), true);
         return refusedCode_;
     }
     // Consent: once per project, for this CLI version and model.
@@ -322,11 +323,11 @@ QString CliSendPreviewDialog::pressSend() {
         }
         if (!accepted) {
             refusedCode_ = QStringLiteral("consent.required");
-            setStatus(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
+            sayStatus(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."), true);
             return QStringLiteral("consent.required");
         }
         if (auto c = route_.recordConsent(preview_.projectId); !c) {
-            setStatus(QString::fromStdString(c.error().code + ": " + c.error().message));
+            sayStatus(QString::fromStdString(c.error().code + ": " + c.error().message), true);
             return QString::fromStdString(c.error().code);
         }
     }
@@ -337,7 +338,7 @@ QString CliSendPreviewDialog::pressSend() {
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);
-        setStatus(QString::fromStdString(d.code + ": " + d.message));
+        sayStatus(QString::fromStdString(d.code + ": " + d.message), true);
         refreshReading();
         return QString::fromStdString(d.code);
     }
@@ -413,6 +414,12 @@ void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
 void CliSendPreviewDialog::setStatus(const QString& text) {
     status_->setText(text);
     openNetworkMode_->follow(text);
+}
+
+// MG-4866: why Send did nothing, or what to press. The result of a send is said by the window that asked for it.
+void CliSendPreviewDialog::sayStatus(const QString& text, bool interrupts) {
+    setStatus(text);
+    announce(this, interrupts ? AlertLevel::Assertive : AlertLevel::Polite, text);
 }
 
 QString CliSendPreviewDialog::outboundText() const { return text_->toPlainText(); }

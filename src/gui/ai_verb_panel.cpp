@@ -16,6 +16,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "accessible_alerts.h"
 #include "ai_answer_box.h"
 #include "ai_verb_preview.h"
 #include "midigenesis/workspace/transcripts.h"
@@ -203,8 +204,13 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
 
     watcher_ = new QFutureWatcher<VerbSendResult>(this);
     connect(watcher_, &QFutureWatcher<VerbSendResult>::finished, this, [this] {
+        const std::size_t before = outcomes_.size();
         reply(watcher_->result());
         awaitingReply_ = false;
+        // MG-4866: said once, when the result is complete. What failed or was refused interrupts; what the person stopped doesn't.
+        const bool bad = outcomes_.size() > before &&
+                         (outcomes_.back().kind == "refused" || (outcomes_.back().kind == "cancelled" && !outcomes_.back().code.empty()));
+        announce(this, bad ? AlertLevel::Assertive : AlertLevel::Polite, statusText());
         updateHeader();
         requestEnded();
     });
@@ -567,23 +573,23 @@ bool AiVerbPanel::answerQuestion(int choice) {
 
 bool AiVerbPanel::confirmSend() {
     if (!request_ || !transport_ || busy() || check_) return false;
-    if (!copyNotice_->stillTrue(transport_.get())) {  // MG-4260: nobody sends without knowing where a copy goes
-        setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
+    const auto notSent = [this](const QString& why) {  // MG-4866: a pressed Send that sends nothing is said
+        setStatus(why);
+        announce(this, AlertLevel::Assertive, statusText());
         return false;
-    }
+    };
+    if (!copyNotice_->stillTrue(transport_.get()))  // MG-4260: nobody sends without knowing where a copy goes
+        return notSent(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
     // MG-4260 (reader AA fault 3): the request was made from the song as the preview showed it. When the song changed
     // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview.
     if (song_ && headToken() != preparedToken_) {
         request_.reset();
         if (outbound_) outbound_->clear();
-        setStatus(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
         updateHeader();
-        return false;
+        return notSent(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
     }
-    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
-        setStatus(tr("Nothing was sent. The earlier reply is kept above."));
-        return false;
-    }
+    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send))  // the new answer takes its place
+        return notSent(tr("Nothing was sent. The earlier reply is kept above."));
     auto t = transport_;
     v::VerbRequest req = *request_;
     if (req.material.imported()) {
@@ -607,17 +613,15 @@ bool AiVerbPanel::confirmSend() {
             if (auto kept = rightsRecorder_(*song_, req.material.origin, yes); !kept.ok()) {
                 record("refused", kept.error().code);
                 request_.reset();
-                setStatus(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
                 updateHeader();
-                return false;
+                return notSent(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
             }
         }
         if (!yes) {
             record("refused", ai::sendrights::kDeclinedCode);
             request_.reset();
-            setStatus(tr("Nothing was sent: you did not confirm that you may send this imported song (%1).").arg(q(ai::sendrights::kDeclinedCode)));
             updateHeader();
-            return false;
+            return notSent(tr("Nothing was sent: you did not confirm that you may send this imported song (%1).").arg(q(ai::sendrights::kDeclinedCode)));
         }
         ai::sendrights::Confirmation c;
         c.requestTextSha256 = req.textSha256;

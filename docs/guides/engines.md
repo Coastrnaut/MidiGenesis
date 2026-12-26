@@ -672,7 +672,7 @@ default.
 | Alt+K / Alt+B | Keep as A / B |
 | Alt+A | Apply |
 | Alt+X | Export MIDI |
-| Alt+R | Reset parameters |
+| Alt+Z | Reset parameters |
 | Tab / Shift+Tab | Every control, in visual order |
 
 Every interactive control has an accessible name; action buttons also carry their shortcut in the label and in

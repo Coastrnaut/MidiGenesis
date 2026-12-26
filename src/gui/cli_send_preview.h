@@ -74,6 +74,7 @@ private:
     void endReading();                 // stops a running reading and waits for its end; its result is not used
     void finish(qt::CliSendOutcome out);
     void setStatus(const QString& text);
+    void sayStatus(const QString& text, bool interrupts);  // MG-4866: shown and announced
 
     qt::CliStudioRoute& route_;
     qt::CliSendPreview preview_;

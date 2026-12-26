@@ -45,6 +45,10 @@ QString rollRefusalAnnouncement(const QString& code, const QString& message, con
 // Composer session status texts that are provider, network or run errors (assertive); nullopt for other texts.
 std::optional<AlertLevel> composerAlertLevel(const QString& status);
 
+// MG-4866: raises `text` as an announcement on `source` while an accessibility client is active, for a status line that a
+// window shows itself. A source that isn't visible speaks through the window in use. Never moves the focus.
+void announce(QWidget* source, AlertLevel level, const QString& text);
+
 class AlertCenter : public QObject {
     Q_OBJECT
 public:
@@ -56,8 +60,9 @@ public:
     // Save badge transitions: Failed (from any other state) -> assertive; Saved after Failed -> polite.
     void onSaveBadge(const mg::ws::SaveBadge& badge);
     // Composer session: `providerNotice` (why a requested provider is not used), the status text (errors), and the
-    // number of changes awaiting approval (polite when it changes).
-    void onComposer(const QString& status, const QString& providerNotice, int awaitingApproval);
+    // number of changes awaiting approval (polite when it changes). MG-4866: `refusals` counts what the session refused so
+    // far; when it has grown, the status text is that refusal and is announced, whatever its first words are.
+    void onComposer(const QString& status, const QString& providerNotice, int awaitingApproval, int refusals = 0);
 
 private:
     QWidget* source_;
@@ -66,6 +71,7 @@ private:
     QString last_[6];
     mg::ws::BadgeState lastBadge_ = mg::ws::BadgeState::Clean;
     int lastAwaiting_ = 0;
+    int lastRefusals_ = 0;
     QString lastNotice_, lastStatus_;
 };
 

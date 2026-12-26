@@ -244,8 +244,8 @@ ConnectionTransition ConnectionStatusMachine::budgetStopped() {
     n.offlineFallback = true;
     n.retryAvailable = true;
     return apply(n, ConnectionAnnouncement{AnnouncementLevel::Assertive,
-                                           "The AI budget for this song is used up. MidiGenesis continues offline; nothing was resent. "
-                                           "Raise the budget, then choose Retry."});
+                                           "The AI request was stopped at your cost limit. MidiGenesis continues offline; nothing was resent. "
+                                           "Raise the limit, then choose Retry."});
 }
 
 ConnectionTransition ConnectionStatusMachine::retryRequested() {

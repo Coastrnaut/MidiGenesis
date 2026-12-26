@@ -1291,6 +1291,13 @@ void StudioAiConnection::installVerbApiRoute() {
                             [self](const mg::ai::apiroute::Preview& p, const QString& song) {
                                 if (self && self->verbApiConsent_) return self->verbApiConsent_(p, song);
                                 return askApiConsentBox(p, song);
+                            },
+                            [self](const std::string& model) {  // MG-4866, on the sending thread
+                                QMetaObject::invokeMethod(qApp, [self, model] {
+                                    MainWindow* w = self ? self->window_.data() : nullptr;
+                                    if (auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr)
+                                        wiring->claudeLimitReached(QString::fromStdString(model));
+                                }, Qt::QueuedConnection);
                             });
 }
 

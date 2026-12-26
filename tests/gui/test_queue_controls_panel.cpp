@@ -89,7 +89,7 @@ private slots:
         QTest::keyClick(ack, Qt::Key_Space);
         QVERIFY(ack->isChecked());
         list->setFocus();
-        QTest::keyClick(list, Qt::Key_R, Qt::AltModifier);
+        QTest::keyClick(list, Qt::Key_Y, Qt::AltModifier);
         QVERIFY2(panel.statusText().contains("Retried"), qPrintable(panel.statusText()));
         QVERIFY(!ack->isChecked());  // the acknowledgement is never kept for the next retry
 

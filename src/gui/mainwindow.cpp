@@ -822,7 +822,7 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::updated, alerts_, [this, svc] {
             int awaiting = 0;
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
-            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
+            alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting, svc->refusals());
         });
         connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
             if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430

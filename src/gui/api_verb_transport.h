@@ -24,7 +24,10 @@ public:
     // session, send() retires that session and refuses with route.api.retired before anything else, so a preview made
     // before a change of cap, price, model or connection never sends. Empty: no such check.
     using CurrentRoute = std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()>;
-    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {});
+    // MG-4866: a request was refused because the cost limit has no room for it; called on the sending thread with the model.
+    using LimitReached = std::function<void(const std::string& model)>;
+    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {},
+                          LimitReached limitReached = {});
 
     QString label() const override;
     bool isMock() const override;
@@ -43,6 +46,7 @@ private:
     std::shared_ptr<ai::apiroute::ApiVerbRoute> route_;
     ConsentRunner runner_;
     CurrentRoute current_;
+    LimitReached limitReached_;
     mutable std::mutex m_;
     std::string projectId_;
 };
@@ -53,6 +57,7 @@ bool askApiConsentBox(const ai::apiroute::Preview& preview, const QString& songN
 // The "api" verb route: chosen() says the person chose the Claude API; route() returns the current route session
 // (cached state only, null when not built or not available); probe() builds it on the person's click.
 void installApiVerbTransport(std::function<bool()> chosen, std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()> route,
-                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {});
+                             std::function<void()> probe, ApiRouteVerbTransport::ConsentRunner runner = {},
+                             ApiRouteVerbTransport::LimitReached limitReached = {});
 
 }  // namespace mg::gui

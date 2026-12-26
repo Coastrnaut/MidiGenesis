@@ -16,6 +16,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "accessible_alerts.h"
 #include "ai_connection_wiring.h"
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/arm_envelope.h"
@@ -80,7 +81,7 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
         return b;
     };
     approve_ = button("factoryAskApprove", tr("&Approve"), tr("Approve this plan once and make the pilot songs"));
-    release_ = button("factoryAskRelease", tr("&Release"), tr("Release the rest of the batch"));
+    release_ = button("factoryAskRelease", tr("R&elease"), tr("Release the rest of the batch"));
     pause_ = button("factoryAskPause", tr("&Pause"), tr("Pause the batch"));
     stop_ = button("factoryAskStop", tr("S&top"), tr("Stop the batch"));
     open_ = button("factoryAskOpen", tr("&Open song"), tr("Open the selected song as a new song"));
@@ -119,6 +120,7 @@ void FactoryAskView::setStatus(const QString& text) {
 
 void FactoryAskView::showError(const QString& code, const QString& message) {
     setStatus(tr("[%1] %2").arg(code, message));
+    announce(this, AlertLevel::Assertive, status_->text());  // MG-4866
 }
 
 bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
@@ -275,9 +277,12 @@ void FactoryAskView::finishStep() {
                                                  r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
         if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
         setStatus(text);
+        // MG-4866: said once. A limit or a fault interrupts; the pilot, the end, and the person's own Pause or Stop don't.
+        const bool own = code_ == QLatin1String("factory.stop_file") || code_ == QLatin1String("factory.pause_file");
+        announce(this, r.state == "waiting_for_release" || r.state == "done" || own ? AlertLevel::Polite : AlertLevel::Assertive, status_->text());
     }
     release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
-    pause_->setText(state_ == QLatin1String("paused") ? tr("&Resume") : tr("&Pause"));
+    pause_->setText(state_ == QLatin1String("paused") ? tr("Res&ume") : tr("&Pause"));
     pause_->setEnabled(state_ == QLatin1String("paused"));
     stop_->setEnabled(state_ == QLatin1String("paused") || state_ == QLatin1String("waiting_for_release"));
     refreshSongs();
