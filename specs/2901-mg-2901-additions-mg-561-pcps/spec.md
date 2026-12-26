@@ -8,6 +8,18 @@
 
 **Input**: MG-2901: "Every reopened state is either the old version with a waiting proposal or the new version with its decision, with no half-applied content, whatever the moment of the stop." The approval inbox already keeps this promise (MG-561). The composer session, `studio proposals accept` and the window's promotion don't.
 
+## Clarifications
+
+### Session 2026-12-26
+
+No person was asked; each answer is a reversible lead decision.
+
+- Q: Must version and decision be stored in one write? → A: No. The version already names its draft; the state is worked out from it when the song is opened. This also corrects songs that were stopped before this feature.
+- Q: What does the session show when the version took only a part of the draft? → A: Applied, because the version names the draft. The rest is reachable in Candidate decisions.
+- Q: Can an unknown proposal be rejected in the session? → A: No. A rejection could again store "rejected" for music in the song.
+- Q: Does a hand edit count as an approval without a draft? → A: No. Only an approval does.
+- Q: Which words does the unknown row show? → A: "It isn't known whether this change is in the song." New wording for the owner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The composer session knows what is in the song (Priority: P1)
@@ -78,7 +90,7 @@ An approval from an older program names no draft. If such a version follows the 
 - **FR-002**: The named draft MUST decide. The notes MUST NOT be compared, so later edits and an undo change nothing.
 - **FR-003**: A proposal shown as applied by FR-001 MUST be neither approvable nor rejectable, and trying MUST store nothing.
 - **FR-004**: The other waiting proposals made on the version that the approval replaced MUST be shown as withdrawn.
-- **FR-005**: When an approval on the same branch replaced the version a waiting proposal was made on, and that approval names no draft, the row MUST say that it isn't known whether the change is in the song. It MUST NOT say applied. The proposal MUST then be neither approvable nor rejectable in the session; Candidate decisions still offers it.
+- **FR-005**: When an approval on the same branch replaced the version a waiting proposal was made on, and that approval names no draft, the row MUST say "It isn't known whether this change is in the song." It MUST NOT say applied. The proposal MUST then be neither approvable nor rejectable in the session; Candidate decisions still offers it.
 - **FR-006**: `studio proposals` MUST show a proposal as accepted, with the version that holds it, when a version of the song is its promotion or its approval, also without the accepted record. This covers `studio proposals accept` and the window's promotion, whole or limited to tracks or bars.
 - **FR-007**: Opening a song MUST send no request. Working out the state MUST write nothing by itself; the next ordinary save of the session stores it.
 - **FR-008**: Before the new version is stored, nothing MUST say applied or accepted.
