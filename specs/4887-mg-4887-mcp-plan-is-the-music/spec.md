@@ -81,6 +81,7 @@ edits or exports the project, it learns what changed, and no call uses the old m
 - The file is gone: every call works; the answer says that the file is gone.
 - The changed file came from a song with private parts: refused as today, before anything about the difference is said.
 - The project is a song or a session project without a file: nothing is compared.
+- The file is saved while a call runs or half written: the call sees one state of it and answers for that one.
 - The person changes the file back: the calls work as before the change.
 - The project was opened again after a change: a draft from the earlier state still works and its answer still says so.
 - A part of the notes text asked for beyond its end: an empty part and the end mark.
@@ -100,7 +101,7 @@ edits or exports the project, it learns what changed, and no call uses the old m
 - **FR-006**: A call on a draft from another state of the file MUST work and MUST name the difference in its answer.
 - **FR-007**: Opening the project again MUST take the changed file and keep every draft.
 - **FR-008**: The difference MUST be named by kind: title, tempo, key, time signature, sections, chords, number of tracks, notes of how many
-  tracks; "the plan text" when none of these differ. No title, name, lyric, path or address from the file is quoted.
+  tracks, names or sounds of how many tracks; "the plan text" when none of these differ. No title, name, lyric, path or address from the file is quoted.
 - **FR-009**: A change of layout or comments alone MUST NOT count as a difference.
 - **FR-010**: Private marks MUST keep their refusal, before any comparison is reported.
 - **FR-011**: No existing description of a tool and no guide text changes; new text stands in the answers and their field descriptions.
