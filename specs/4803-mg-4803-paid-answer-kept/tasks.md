@@ -1,0 +1,65 @@
+# Tasks: A paid answer counts as kept only once it was kept (Claude API verbs)
+
+**Input**: Design documents from `specs/4803-mg-4803-paid-answer-kept/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/answer-line-and-notice.md
+
+**Tests**: asked for. Each test task names the plant (a patch file outside the repository) that must turn it red.
+
+## Phase 1: Setup
+
+- [ ] T001 Work in the MG-4716 base (3f3c5a8f05) and note the meeting points with MG-4776 in specs/4803-mg-4803-paid-answer-kept/research.md
+
+## Phase 2: Foundational
+
+- [ ] T002 Write the closing line's `answer` = `arrived` | `none` and the opening line's `unsaved_song` in src/ai/api_verb_route.cpp (FR-001, FR-013)
+- [ ] T003 Add `recordAnswer` (one durable line: schema, event `answer`, call, id, arm, way, at; refuses an unknown way or a malformed id) in src/ai/api_verb_route.cpp and include/midigenesis/ai/api_verb_route.h (FR-002, FR-008)
+- [ ] T004 Read `answersNotKept` in `openCallsOf`, and `newSongAnswersNotKept` over all projects, in src/ai/api_verb_route.cpp (FR-005, FR-009, FR-013)
+
+## Phase 3: User Story 1 - A lost paid answer is named (P1)
+
+**Goal**: the next opening names it once. **Independent test**: arrive, stop, open.
+
+- [ ] T005 [US1] Core cases `answers` in tests/ai/budget/api_verb_route_check.cpp: arrived without a line is read with its fields; none, an earlier version's line and another song are not; the resend stays refused; no text in the record (plant 1: the reader ignores `answer`; plant 2: the closing line says nothing)
+- [ ] T006 [US1] Window case `lostAnswerNamedOnce` in tests/gui/test_api_verb_route.cpp: Ask through the panel, the window lost without closing the question, the song opened again: title, line, 0 sends; OK; opened again: nothing; a window without questions gives the status line and marks nothing (plants 1 and 3: no `told` line)
+- [ ] T007 [US1] The notice's group, title and "and N more answers" in `reopenNoticeText`, src/ai/api_verb_route.cpp (FR-005)
+- [ ] T008 [US1] Status line, notice and `told` lines in `MainWindow::showOpenApiCalls`, src/gui/mainwindow.cpp (FR-006)
+- [ ] T009 [US1] Window case `lostNewSongNamedInItsWindow` in tests/gui/test_api_verb_route.cpp: Create in the New song with AI window, stop at the preview, next New song window names it once; the song windows do not (plant 4: no `unsaved_song`)
+- [ ] T010 [US1] `MainWindow::showNewSongAnswersNotKept` in src/gui/mainwindow.cpp, called by src/gui/studio_shell.cpp when it makes the window (FR-013)
+
+## Phase 4: User Story 2 - A kept answer is never named (P1)
+
+**Goal**: no false alarm. **Independent test**: each way to keep an answer, then open.
+
+- [ ] T011 [US2] Window cases `keptAnswersNotNamed` in tests/gui/test_api_verb_route.cpp: edit kept as a candidate, Create applied, saved as a file, discarded, deleted, transcript; each gives one line with its way and nothing is named (plant 5: the box tells nobody)
+- [ ] T012 [US2] `AiAnswerBox` tells its owner once (signal `kept(callId, way)`) in src/gui/ai_answer_box.h and src/gui/ai_answer_box.cpp (FR-002, FR-003)
+- [ ] T013 [US2] `VerbTransport::answerKept` and `setSongInMemory` in src/gui/ai_verb_transport.h; the API transport remembers each call's song and writes the line, src/gui/api_verb_transport.h and src/gui/api_verb_transport.cpp (FR-004)
+- [ ] T014 [US2] The panel passes the signal to the transport that sent the answer, and says when the song is in memory, src/gui/ai_verb_panel.h and src/gui/ai_verb_panel.cpp
+- [ ] T015 [US2] The same for the boxes of the brief part, with the transcript's copy, src/gui/brief_editor.h and src/gui/brief_editor.cpp
+
+## Phase 5: User Story 3 - The record stays truthful when something fails (P2)
+
+**Goal**: never a wrong "kept". **Independent test**: make each step fail, read the record.
+
+- [ ] T016 [US3] Cases `failedKeepIsNoLine` in tests/gui/test_api_verb_route.cpp: a file that can't be written, a song in memory that is applied but not stored, another transport chosen while the answer waits (plant 6: `in_song` also in memory; plant 7: the line goes to the current transport's song)
+- [ ] T017 [US3] Core case in tests/ai/budget/api_verb_route_check.cpp: an answer line that can't be written returns an error and the call is still read as not kept (plant 1)
+
+## Phase 6: Polish
+
+- [ ] T018 Register the cases as `backlog.mg_4803.*` in tests/qt/CMakeLists.txt and the core case beside the route's other cases
+- [ ] T019 Build, run the feature's tests, then the route, panel, new-song and notice area tests; each plant red, then green
+- [ ] T020 Say in docs/guides (the AI verbs page) what the notice about a lost answer means
+- [ ] T021 List the new wording for the owner in specs/4803-mg-4803-paid-answer-kept/contracts/answer-line-and-notice.md
+
+## Dependencies
+
+- Phase 2 before all stories. US1 and US2 can be built side by side after it; US3 needs US2.
+- Within a story the test is written before the code it checks. T018 to T021 last.
+
+## Parallel examples
+
+- US1: T007 (core) beside T008 (window). US2: T012 beside T013. All other tasks share files.
+
+## Implementation strategy
+
+US1 with Phase 2 alone would name every answer, kept or not; the smallest useful step is US1 and US2 together.
