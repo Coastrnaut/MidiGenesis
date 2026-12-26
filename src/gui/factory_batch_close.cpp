@@ -20,16 +20,17 @@ namespace {
 QString words(const char* text) { return QCoreApplication::translate("mg::gui::FactoryBatchClose", text); }
 
 QString leftText(const BatchLeft& l) {
+    const QString button = l.startsLater ? words("Continue") : words("Resume");  // the Run page and the batch window name it differently
     if (!l.known && l.held)
-        return words("How many songs of this batch are not made yet can't be read (%1). Pause was asked, so none is sent until you press Resume.").arg(l.code);
+        return words("How many songs of this batch are not made yet can't be read (%1). Pause was asked, so none is sent until you press %2.").arg(l.code, button);
     if (!l.known)
         return words("How many songs of this batch are not made yet can't be read (%1). They may go on being sent to Claude Code.").arg(l.code);
     const QString later = l.later == 0   ? QString()
                           : l.later == 1 ? words("1 more song waits for your Release.")
                                          : words("%1 more songs wait for your Release.").arg(l.later);
     if (l.held && l.waiting > 0) {
-        const QString waits = l.waiting == 1 ? words("1 song of this batch is not made yet. Pause was asked, so it isn't sent until you press Resume.")
-                                             : words("%1 songs of this batch are not made yet. Pause was asked, so they aren't sent until you press Resume.").arg(l.waiting);
+        const QString waits = l.waiting == 1 ? words("1 song of this batch is not made yet. Pause was asked, so it isn't sent until you press %1.").arg(button)
+                                             : words("%1 songs of this batch are not made yet. Pause was asked, so they aren't sent until you press %2.").arg(l.waiting).arg(button);
         return later.isEmpty() ? waits : waits + QLatin1Char(' ') + later;
     }
     const QString now = l.waiting == 0   ? words("No other song of this batch waits to be sent.")
