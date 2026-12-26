@@ -1,0 +1,91 @@
+# Feature Specification: MG-4999 a silent Claude Code call is not stopped before its wall limit
+
+**Feature Branch**: `feat/mg-4998-4999-claude-wait`
+**Created**: 2026-12-25
+**Status**: Draft
+**Input**: Ruling 359 (lead, 2026-12-25) and research's sentences for MG-4080 AC-3 (JPEND XII). The studio's Claude Code
+route stops a call that writes nothing for 120 s. A healthy answer can be silent longer: the studio allows 8,192 output
+tokens, which at the program's own planning figure of 40 tokens a second takes about 205 s, and the command line does
+not ask for partial messages, so a long answer can come as one piece at its end. When the call is stopped, the usage is
+spent and the answer is lost.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A long answer is not thrown away (Priority: P1)
+
+A person sends a request to Claude Code from the studio. The answer takes several minutes and Claude Code writes nothing
+until it is done. The studio waits up to the wall limit and shows the answer.
+
+**Why this priority**: today the person pays for the call and gets nothing.
+
+**Independent Test**: a stand-in program that is silent for longer than the old idle limit and then writes a whole
+reply; with the limits scaled down, the studio returns that reply, and the stand-in was started once.
+
+**Acceptance Scenarios**:
+
+1. **Given** the shipped settings, **When** the studio's Claude Code route is set up, **Then** its idle limit equals its
+   wall limit (600 s).
+2. **Given** a call that is silent for longer than the old idle limit and then writes a whole reply before the wall
+   limit, **When** it ends, **Then** the reply is the result, and the program was started once.
+3. **Given** a call that is still silent at the wall limit, **When** the wall limit passes, **Then** it is stopped and
+   recorded as today (code `cli.timeout`, the raw output kept), counted as a call, and never sent again by itself.
+4. **Given** a running call, **When** the person presses Stop, **Then** it stops as today.
+
+### User Story 2 - The person knows the studio is still waiting (Priority: P2)
+
+**Why this priority**: with no idle stop, a long silence must not look like a hang.
+
+**Independent Test**: with the notice time scaled down, a silent stand-in makes the send window show the waiting
+sentence once; the call goes on, and the window's final sentence is as today.
+
+**Acceptance Scenarios**:
+
+1. **Given** a call that has written nothing for 300 s since its start, **When** that time passes, **Then** the send
+   window says once that Claude Code has written nothing for that long since its start, that the request may have gone
+   out and that nothing is sent again by itself; the call goes on and Stop still works.
+2. **Given** output that comes before 300 s, **When** the call ends, **Then** no waiting sentence was shown.
+
+### Edge Cases
+
+- A call that writes a little and then stays silent: it is no longer stopped for the silence; the wall limit still
+  holds.
+- The notice and the end come together: the window's last sentence is the end's, as today.
+- The record of the started command line keeps holding only the hash of the system prompt, never its text.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The studio's Claude Code route MUST use an idle limit equal to its wall limit (shipped: 600 s for both).
+- **FR-002**: A call that writes its whole reply before the wall limit MUST give that reply, whatever its silences.
+- **FR-003**: After 300 s with no output since the start, the send window MUST say so once, with the time since the
+  start, using the factory's existing sentence ("Claude Code has written nothing for N min since its start. The request
+  may have gone out; nothing is sent again by itself."), adding that the call goes on and Stop stops it. It stops
+  nothing and starts nothing.
+- **FR-004**: A call stopped at the wall limit MUST be recorded as today, with its raw output kept, and MUST NOT be sent
+  again by itself.
+- **FR-005**: Stop (cancel) MUST work as today.
+- **FR-006**: The recorded command line MUST keep the system prompt out (its hash only), as today.
+- **FR-007**: No route may send a request again by itself because of this change.
+- **FR-008**: Each acceptance scenario MUST have a test and a plant; the planted fault for US1 is an idle limit below the
+  wall limit.
+
+### Key Entities
+
+- **Wall limit**: the longest a call may run (600 s).
+- **Idle limit**: the longest a call may write nothing before it is stopped; now equal to the wall limit.
+- **Waiting notice**: one sentence shown once after 300 s of silence since the start.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: 100% of tested calls that finish before the wall limit give their reply, with one start each.
+- **SC-002**: The waiting sentence appears exactly once in a silent call and never in a call with early output.
+- **SC-003**: No test shows a second start of the program for one send.
+
+## Assumptions
+
+- The factory route already uses its wall limit as its idle limit (MG-3668) and already tells about silence (MG-4200);
+  it is unchanged.
+- The experiment cell provider (research's lanes) keeps its lane's own limits; it is out of scope and named for the lead.
+- The waiting sentence is visible wording, a default listed for the owner; it reuses the factory's sentence.
+- Tests use a stand-in program and made-up replies only; no real `claude`, no provider.
