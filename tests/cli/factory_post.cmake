@@ -249,6 +249,11 @@ string(JSON snd_lane GET "${out}" sound lanes "01 Kick" silent)
 expect("a lane the kit does not sound fails and holds: ${out}" snd STREQUAL "fail" AND snd_lane GREATER 0 AND out MATCHES "factory.sound_silent")
 run(5 factory post "${DIR}/reply.txt" --dialect funk --song "${G}" --kind rebuild --reason r --require-sound --json)
 expect("no keymap with --require-sound holds: ${out}" out MATCHES "factory.sound_pending")
+# MG-4847: a map of the industrial lanes judges nothing in a funk song: no silent note, pending, and the reason is given.
+file(WRITE "${DIR}/kit-other.json" "{\"schema\":\"mg.kit.keymap/1\",\"lanes\":{\"02 Snare\":{\"keys\":[]},\"07 Metal hits\":{\"keys\":[]},\"09 Picked bass\":{\"keys\":[]},\"13 Guitar right chug\":{\"keys\":[]}}}")
+run(5 factory post "${DIR}/reply.txt" --dialect funk --song "${G}" --kind rebuild --reason r --keymap "${DIR}/kit-other.json" --require-sound --json)
+expect("a map of the other dialect holds as pending, not as silent: ${out}" out MATCHES "factory.sound_pending" AND NOT out MATCHES "factory.sound_silent"
+    AND out MATCHES "the key map is for the industrial lanes, and this song is funk: no key was checked against it")
 file(WRITE "${DIR}/kit-bad.json" "{\"schema\":\"mg.kit.keymap/1\",\"lanes\":{\"01\":{\"shift\":200}}}")
 run(2 factory post "${DIR}/reply.txt" --dialect funk --song "${G}" --kind rebuild --reason r --keymap "${DIR}/kit-bad.json")
 run(0 factory record check "${G}")

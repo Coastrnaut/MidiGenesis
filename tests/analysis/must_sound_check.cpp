@@ -67,7 +67,7 @@ std::vector<mg::midi::NoteEvent> smf(const std::vector<Bytes>& tracks) {
 }
 
 const char* kMap = R"({"schema": "mg.kit.keymap/1", "note": "synthetic two-lane map, no kit data",
-  "lanes": {"FX": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]}}})";
+  "lanes": {"23 FX hits": {"keys": [60]}, "09 Pad": {"shift": -12, "ranges": [[40, 72]], "probed": [[30, 90]]}}})";
 
 int keymaps() {
     // The hash is the review scripts' fingerprint: sha256 of json.dumps(sort_keys=True, separators=(",", ":"),
@@ -172,6 +172,47 @@ int absolute() {
     return 0;
 }
 
+// MG-4847: a track's lane in the map is its exact name, its exact code or its number, never a word of its name.
+int laneLookup() {
+    const auto song = smf({track("09 Synth bass", {{0, 40}}), track("11 Chord chops guitar", {{0, 80}, {480, 81}, {960, 85}}), track("20 Tenor sax", {{0, 60}})});
+    const auto check = [&](const std::string& lanes) {
+        const auto km = snd::readKeymap(R"({"schema":"mg.kit.keymap/1","lanes":{)" + lanes + "}}").value();
+        mg::Json j = mg::Json::object();
+        j["keymap_sha256"] = km.sha256;
+        j["absolute"] = snd::absoluteSound(km, song);
+        if (const auto unused = snd::keymapUnused(km, song); !unused.empty()) j["keymap_unused"] = unused;
+        return j;
+    };
+    const std::string guitar = R"({"ranges":[[40,80]],"probed":[[40,84]]})", all = R"({"ranges":[[0,127]]})", none = R"({"keys":[]})";
+    const auto count = [](const mg::Json& j, const char* lane, const char* state) { return j["absolute"]["lanes"][lane][state].asInt(); };
+    // By code: GTR is lane 11 of funk; the lanes "BASS" and "SAX" are not the synth bass and not the tenor sax.
+    auto j = check(R"("GTR":)" + guitar + R"(,"BASS":)" + none + R"(,"SAX":)" + none);
+    MS_CHECK(count(j, "11 Chord chops guitar", "silent") == 1 && count(j, "11 Chord chops guitar", "unknown") == 1);
+    MS_CHECK(count(j, "09 Synth bass", "unknown") == 1 && count(j, "09 Synth bass", "silent") == 0 && count(j, "20 Tenor sax", "silent") == 0);
+    // By number, whatever the words say.
+    j = check(R"("11 Made-up part":)" + guitar + R"(,"09 Tenor sax":)" + all + R"(,"20 Chord chops guitar":)" + none);
+    MS_CHECK(count(j, "11 Chord chops guitar", "silent") == 1 && !j["absolute"]["lanes"].contains("09 Synth bass") && count(j, "20 Tenor sax", "silent") == 1);
+    // An exact name goes before a number; without one, two entries with the same number give no lane.
+    j = check(R"("11 Other":)" + none + R"(,"11 Chord chops guitar":)" + guitar);
+    MS_CHECK(count(j, "11 Chord chops guitar", "silent") == 1);
+    j = check(R"("11 One":)" + none + R"(,"011 Two":)" + none);
+    MS_CHECK(count(j, "11 Chord chops guitar", "silent") == 0 && count(j, "11 Chord chops guitar", "unknown") == 3);
+    // A map of the industrial lanes judges nothing here: never silent, never a pass, and the reason is given.
+    j = check(R"("09 Picked bass":)" + none + R"(,"11 Sequenced synth bass":)" + none + R"(,"20 Stabs":)" + none);
+    MS_CHECK(j["absolute"]["silent"].asInt() == 0 && j["absolute"]["unknown"].asInt() == 5 && snd::soundStatus(j) == "pending");
+    MS_CHECK(j["keymap_unused"].asString() == "the key map is for the industrial lanes, and this song is funk: no key was checked against it");
+    MS_CHECK(!check(R"("GTR":)" + guitar).contains("keymap_unused"));
+    // The check against a parent song finds the lane by the same rule: by code here.
+    const auto chops = [&](int second) { return smf({track("11 Chord chops guitar", {{0, 80}, {480, second}})}); };
+    const auto byCode = snd::readKeymap(R"({"schema":"mg.kit.keymap/1","lanes":{"GTR":)" + guitar + "}}").value();
+    const auto against = snd::silentNew(byCode, chops(81), chops(80), nullptr, {}, false, {});
+    MS_CHECK(against["silent_new"].asInt() == 1 && against["unknown_new"].asInt() == 0);
+    // The same words, no number and no code: not the lane.
+    const auto km = snd::readKeymap(R"({"schema":"mg.kit.keymap/1","lanes":{"FX":{"keys":[]}}})").value();
+    MS_CHECK(snd::absoluteSound(km, smf({track("23 FX hits", {{0, 60}})}))["unknown"].asInt() == 1);
+    return 0;
+}
+
 // MG-3685 (amendment 001): the industrial profile's pinned map (kit full5, the album-1 render kit): 18 lanes, Storm's measured silent key 47 on the guitar lanes,
 // the lead lanes ok only on triggers 60..104, the drum lanes and 24 (Noire) unmapped; an unknown profile is refused.
 int profile() {
@@ -221,6 +262,7 @@ MG_TEST_MAIN_ARGS(must_sound_check, int argc, char** argv) {
     if (wanted == "lengths") failed = lengths();
     if (wanted == "absolute") failed = absolute();
     if (wanted == "profile") failed = profile();
+    if (wanted == "lane_lookup") failed = laneLookup();
     if (failed == 0) std::printf("must_sound_check %s: OK\n", wanted.c_str());
     return failed;
 }

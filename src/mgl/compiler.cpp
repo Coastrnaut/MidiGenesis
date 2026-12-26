@@ -330,7 +330,7 @@ std::string cadenceFault(const CadenceChecks& checks) {
 std::string cadenceAbout(const CadencePoint& cp, const Composition& c) {
     std::string type = cp.type;
     for (auto& ch : type) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-    return "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + " is declared but not realised";
+    return "CADENCE " + type + " at score bar " + std::to_string(c.timeMap.tickToBar(cp.start).bar + 1) + kCadenceNotRealised;
 }
 std::string voicingText(const HarmonyStmt& h) { return "harmony " + h.name + ": VOICING has no effect (no chord of three notes that start together has room for it)"; }
 
@@ -1524,6 +1524,19 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         error(ds, "mgl.compile.too_large", "the plan would produce more than " + std::to_string(options.limits.maxNotes) + " notes", "/patches", doc.loc,
               "shorten the plan or use fewer patches");
         return fail();
+    }
+
+    // MG-4839: one note for the song at its first mark. A mark is a label; the notes keep their length and velocity.
+    const auto marked = [&]() -> std::pair<std::size_t, const PatchOp*> {
+        for (std::size_t p = 0; p < doc.patches.size(); ++p)
+            for (const PatchOp& op : doc.patches[p].ops)
+                if (op.articulation && *op.articulation != "normal") return {p, &op};
+        return {0, nullptr};
+    }();
+    if (marked.second) {
+        std::string word = *marked.second->articulation;
+        for (char& ch : word) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        note(ds, kMarkOnlyCode, "ARTICULATION " + word + " is " + kMarkOnlyText, idx("patches", marked.first), marked.second->loc);
     }
 
     append(ds, trackPromiseDiagnostics(doc, c, tl));  // MG-1404

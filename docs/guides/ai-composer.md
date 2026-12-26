@@ -1592,7 +1592,8 @@ length against the loop and the section, bar sums and bar-line crossings, theme 
 chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
 exit 0; the lint never changes the plan. Each problem is listed once, and the run ends with one summary line whose
 counts cover the validation and lint lines above it. A directive that cannot change the notes (for example
-`ENERGY a TO a`) is reported as `lint.directive.no_effect`.
+`ENERGY a TO a`) is reported as `lint.directive.no_effect`, and a `CADENCE` that no track realises as
+`lint.harmony.cadence_not_realised`.
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis mgl validate examples/morning_canon.mgl --lint

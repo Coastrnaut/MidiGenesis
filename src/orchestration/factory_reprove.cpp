@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_judge.h"
+#include "midigenesis/analysis/must_sound.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -573,6 +574,12 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.binding = resolve(plan.base, it["binding"]);
         o.coverage = resolve(plan.base, it["coverage"]);
         o.keymap = resolve(plan.base, it["keymap"]);
+        o.laneRulesMark = post["sound"].contains("lane_rules");  // MG-4847
+        if (const std::string mark = post["sound"]["lane_rules"].asString(); o.laneRulesMark && mark != analysis::sound::kLaneRules) {
+            addCode(r, "reprove.input_mismatch", "post.json names the lane rules '" + mark + "', which this build does not know");
+            results.push(r);
+            continue;
+        }
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
         o.asked = mg::factory::AskedTempo{};  // MG-4204: what the archive knew of the request, not what a file says today
@@ -633,6 +640,7 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         if (cmp.decisionDiffers()) addCode(r, "reprove.decision_differs", "a decision, hash or field differs");
         putDifferences(r, cmp.differences);
         putDrift(r, cmp.drift);
+        if (const std::string note = olderLaneRulesNote(post, cmp); !note.empty()) r["lane_rules_note"] = note;
         reproveProvenance(plan, it, adir, fresh, computed.value().midiSha, r);  // MG-3686
         results.push(r);
     }
@@ -1237,6 +1245,12 @@ Comparison compareRecords(const Json& archived, const Json& reproved, double tol
     Comparison c;
     walk("", archived, reproved, tolerance, c);
     return c;
+}
+
+std::string olderLaneRulesNote(const Json& post, const Comparison& cmp) {
+    if (!post["sound"]["keymap_sha256"].isString() || post["sound"].contains("lane_rules")) return {};
+    if (std::none_of(cmp.differences.begin(), cmp.differences.end(), [](const Difference& d) { return d.path.rfind("/sound", 0) == 0; })) return {};
+    return "this song was checked before MG-4847, which finds a lane in the key map by its name, code or number and no longer by words; a different sound result can come from that alone";
 }
 
 Result<ReproveResult> reprove(const ReproveOptions& o) {

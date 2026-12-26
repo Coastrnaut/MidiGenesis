@@ -106,7 +106,7 @@ TEMPO 88.5 BPM AT BAR 5
 METER 4/4
 METER 7/8 AT BAR 5
 SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6; TENSION 0.3; HARMONY loop }
-SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
+SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4; HARMONY loop }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4 }
 PATCH TRACK PAD BAR 0 { NOTE C#4 AT BAR 0 BEAT 9/2 LENGTH 1/8 }
@@ -183,7 +183,7 @@ hitem   = "VOICING" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )
 ```
 
 The default harmony name is `main`. Bars are separated by `|`; several chords in one bar split it evenly.
-`[ ... ] x2` repeats a group (groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
+`[ ... ] x2` repeats a group (`x1` to `x64`; groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
 `CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
 
 - `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
@@ -199,7 +199,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
   leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
   HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
   the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
-  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track. A
+  track whose `REGISTER` has no room for the target misses it: `compile` and `validate --lint` then name the cadence
+  as declared but not realised (`lint.harmony.cadence_not_realised`); a wider `REGISTER` helps.
 - `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
   compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
   key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
@@ -213,7 +215,7 @@ SECTION A 6 BARS
 SECTION B 4 BARS { HARMONY turn }
 HARMONY main { [ C | Am ] x2 | F G | C; VOICING DROP2; CADENCE AUTHENTIC AT BAR 6; LOCK BAR 1; LOCK BARS 5..6 }
 HARMONY turn { I | vi | IV | V7; CADENCE HALF; MODULATE G_MAJOR AT BAR 3 }
-TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..G4 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..D5 }
 ```
 
 ## THEME
@@ -370,7 +372,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. `PRESSURE` writes channel pressure, or with a pitch the poly pressure of that key (0..127). A patch needs at least one operation.
 
 ```mgl
@@ -569,7 +573,7 @@ TEMPO 88.5 BPM AT BAR 5
 METER 4/4
 METER 7/8 AT BAR 5
 SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6; TENSION 0.3; HARMONY loop }
-SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
+SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4; HARMONY loop }
 HARMONY loop { F#m | E | D | C#m }
 TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C3..G4 }
 PATCH TRACK PAD BAR 0 { NOTE C#4 AT BAR 0 BEAT 9/2 LENGTH 1/8 }
@@ -618,10 +622,14 @@ hitem   = "VOICING" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )
 ```
 
 The default harmony name is `main`. Bars are separated by `|`; several chords in one bar split it evenly.
-`[ ... ] x2` repeats a group (groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
+`[ ... ] x2` repeats a group (`x1` to `x64`; groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
 `CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
 
-- `VOICING` is recorded; validation warns `mgl.compile.no_effect` because engines voice the chords.
+- `VOICING` shapes the chords of `ENGINE` tracks that play chords (not leads, winds, brass, bass or drums), counted from the
+  close position below the highest note: `CLOSE`; `OPEN` puts the second voice from the bottom an octave up; `DROP2` and
+  `DROP3` put the second or third voice from the top an octave down (on three voices `DROP3` puts both the second and the third voice from the top an octave down, MG-2035; before, it gave the `DROP2` notes); `SPREAD` puts the
+  lowest voice an octave down. A chord without room in the track's `REGISTER` stays as the engine played it. Without a
+  chord that follows it, `VOICING` warns `mgl.compile.no_effect`.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
   notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
   and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's
@@ -630,7 +638,9 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
   leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
   HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
   the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
-  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track. A
+  track whose `REGISTER` has no room for the target misses it: `compile` and `validate --lint` then name the cadence
+  as declared but not realised (`lint.harmony.cadence_not_realised`); a wider `REGISTER` helps.
 - `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
   compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
   key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
@@ -644,7 +654,7 @@ SECTION A 6 BARS
 SECTION B 4 BARS { HARMONY turn }
 HARMONY main { [ C | Am ] x2 | F G | C; VOICING DROP2; CADENCE AUTHENTIC AT BAR 6; LOCK BAR 1; LOCK BARS 5..6 }
 HARMONY turn { I | vi | IV | V7; CADENCE HALF; MODULATE G_MAJOR AT BAR 3 }
-TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..G4 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..D5 }
 ```
 
 ### THEME
@@ -755,7 +765,9 @@ art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
 
 A patch writes exact events into a bar region of a track after generation; locked material is never changed.
 `CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
-every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+every unlocked note of the region. `STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` are each a mark for the score and for
+instruments with key switches; it doesn't change length or velocity. For a short note write a shorter `LENGTH`, for an accent
+a higher `VELOCITY`. Compile says so in one note, `mgl.compile.mark_only`. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
 -8192..8191. A patch needs at least one operation.
 
 ```mgl

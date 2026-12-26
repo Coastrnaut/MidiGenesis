@@ -1,0 +1,37 @@
+# Guides Checklist: Shipped examples and guides are true
+
+**Purpose**: Tests whether the requirements on examples, texts and the lint finding are complete, clear and consistent
+**Created**: 2026-12-25
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: This checklist belongs to the reviewer. `[x]` means the reviewer found the requirement well written. It doesn't mean that work is done.
+
+## Requirement Completeness
+
+- [ ] CHK001 Is it stated which files count as examples and which are left out, with the reason? [Completeness, Spec §Words used, §Assumptions]
+- [ ] CHK002 Are the features named on which an example's truth still depends? [Completeness, Spec §Assumptions]
+- [ ] CHK003 Are the message's parts listed (cadence, bar, reason, way out)? [Completeness, Spec §FR-003]
+
+## Requirement Clarity
+
+- [ ] CHK004 Is "realised" defined? [Clarity, Spec §Words used]
+- [ ] CHK005 Is "the last chord sounds" expressed so that it can be decided by counting bars? [Clarity, Spec §FR-002]
+- [ ] CHK006 Is it stated which uses of the lint give the finding? [Clarity, Spec §FR-003, §Clarifications]
+
+## Requirement Consistency
+
+- [ ] CHK007 Do FR-006 and FR-003 agree that compile's own message stays? [Consistency, Spec §FR-006]
+- [ ] CHK008 Does FR-007 agree with the shared version of MG-4839 and MG-4867? [Consistency, Spec §FR-007, §Assumptions]
+
+## Scenario and Edge Case Coverage
+
+- [ ] CHK009 Is the case covered that a cadence depends on the seed? [Coverage, Spec §Clarifications]
+- [ ] CHK010 Is it excluded that one cadence is named twice? [Coverage, Spec §Edge Cases]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK011 Can SC-001 to SC-003 each be decided by a count or a search? [Measurability, Spec §SC-001 to SC-003]
+
+## Notes
+
+- `/speckit-implement` reads the state of this list and doesn't change it.
