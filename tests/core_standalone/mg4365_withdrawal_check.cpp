@@ -9,6 +9,8 @@
 //   in_doubt_asks                    damaged, missing, fewer than noted, unreadable: no old consent counts
 //   lock_has_an_owner                a writer whose lock was taken over writes and removes nothing
 //   readers_use_the_rule             every reader of a consent in the sources asks the record (research.md, section 5)
+//   command_withdraws_all            `studio consent withdraw` of the built program
+//   command_names_what_was_not_stored
 //   command_line_obeys               the built command line after a withdrawal made elsewhere
 // Planted faults: specs/4365-mg-4365-withdrawn-consent-stays-withdrawn/quickstart.md. Qt-free, no network.
 #include "mg_test_main.h"
@@ -742,7 +744,7 @@ int readersUseTheRule(const fs::path& root) {
         {"src/ai/api_verb_route.cpp", {"stillStands(o_.consentStore"}},
         {"src/ai/factory/factory_run.cpp", {"why = consentTakenBack("}},
         {"src/qt/cli_studio_route.cpp", {"withdrawals().read()"}},
-        {"src/cli/studio/studio_provider.cpp", {"ws::findSongConsent("}},
+        {"src/cli/studio/studio_provider.cpp", {"ws::findSongConsent(", "store.withdraw(ws::Withdrawal::all("}},
         {"src/cli/studio/studio_critique.cpp", {"store.findProvider("}},
         {"src/cli/studio/studio_critique_s5a.cpp", {"store.findProvider("}},
     };
@@ -804,6 +806,115 @@ private:
     fs::path dir_;
 };
 std::string describe(const Run& r) { return "exit " + std::to_string(r.code) + " " + r.out.substr(0, 600) + r.err.substr(0, 300); }
+void namesNothingPrivate(const Run& r, const fs::path& dir) {
+    for (const std::string& secret : {std::string(kSong), pathToUtf8(dir), pathToUtf8(dir.filename()), std::string("api.anthropic.com")})
+        EXPECT((r.out + r.err).find(secret) == std::string::npos, "the answer does not name " + secret + ": " + describe(r));
+}
+std::map<std::string, std::optional<std::int64_t>> kindsOf(const Run& r) {
+    std::map<std::string, std::optional<std::int64_t>> m;
+    const Json kinds = r.env["result"]["kinds"];
+    for (const auto& k : kinds.asArray()) m[k["kind"].asString()] = k.contains("count") ? std::optional<std::int64_t>(k["count"].asInt()) : std::nullopt;
+    return m;
+}
+
+int commandWithdrawsAll(const std::string& exe, const fs::path& work) {
+    const fs::path dir = fresh(work, "command_all");
+    const Command program(exe, dir);
+    const std::vector<std::string> withdraw{"studio", "consent", "withdraw", "--json"};
+    {
+        const Run none = program.run({"studio", "consent", "withdraw"});
+        EXPECT(none.code == 0 && none.out.find("There was no consent to withdraw. Approvals of song batches, if there are any, no longer count.") != std::string::npos,
+               "no consent: " + describe(none));
+        EXPECT(entriesOf(dir / kConsentStoreFileName).size() == 1, "the entry is written all the same");
+    }
+    Place p(dir);
+    Batch batch(p.store, dir / "run", 1);
+    p.sayYesToAll();
+    EXPECT(p.file.recordProvider("openai-compatible@one.example", "https://one.example:443", "m", "studio", at("2026-01-01T00:00:00.000Z")).ok(), "a second provider");
+    EXPECT(batch.approve().ok(), "the batch is approved");
+    fs::create_directories(dir / "claude-cli");
+    writeAll(dir / "claude-cli" / "cli-route.json", cliRouteText(1));
+    const std::string before = readAll(p.store);
+
+    const Run dry = program.run({"studio", "consent", "withdraw", "--dry-run", "--json"});
+    EXPECT(dry.code == 0 && !dry.env["result"]["withdrawn"].asBool(true) && kindsOf(dry).at("provider") == 2, "--dry-run shows what would go: " + describe(dry));
+    EXPECT(readAll(p.store) == before && entriesOf(p.store).size() == 1 && providerCounts(p.file) && p.verbs.sends(), "--dry-run writes nothing");
+
+    const Run done = program.run(withdraw);
+    EXPECT(done.code == 0 && done.env["result"]["withdrawn"].asBool(false) && done.env["result"]["not_stored"].asArray().empty(), "withdrawn: " + describe(done));
+    const std::map<std::string, std::optional<std::int64_t>> want{{"provider", 2}, {"mock_replay", 1}, {"ai_verbs", 1}, {"claude_code", 1}, {"song_batch", std::nullopt}};
+    EXPECT(kindsOf(done) == want, "each kind with its number: " + describe(done));
+    EXPECT(done.env["result"]["text"].asString() ==
+               "All consents were withdrawn: 2 for AI providers, 1 for mock and replay, 1 song for the AI verbs, 1 song for Claude Code, and every approved song batch. "
+               "The next request asks again. A request that is already on its way in another program is not stopped.",
+           "in these words: " + describe(done));
+    namesNothingPrivate(done, dir);
+    const auto entries = entriesOf(p.store);
+    const std::string last = entries.empty() ? std::string("{}") : entries.rbegin()->second;
+    EXPECT(entries.size() == 2 && Json::parse(last).value()["covers"].asString() == "all" && Json::parse(last).value()["actor"].asString() == "cli", "one entry for everything");
+    // This process is the window that was open all the time.
+    EXPECT(!providerCounts(p.file) && !mockCounts(p.file), "the open window asks for the provider");
+    EXPECT(!p.verbs.sends() && !batch.sends() && batch.code == "consent.stale", "and for the AI verbs and the batch");
+    EXPECT(countClaudeCodeConsents(dir / "claude-cli" / "cli-route.json", p.store) == 0, "and for Claude Code");
+    // `studio consent show` shows a withdrawn consent as not recorded (FR-012).
+    const std::string song = pathToUtf8(dir / "song");
+    EXPECT(program.run({"create", song, "--title", "Made up", "--json"}).code == 0, "a song folder");
+    EXPECT(program.run({"studio", "consent", "record", "--project", song, "--scope", "mock", "--i-agree", "--json"}).code == 0, "a new yes on the command line");
+    const auto shown = [&] {
+        const Run r = program.run({"studio", "consent", "show", "--project", song, "--json"});
+        EXPECT(r.code == 0, "consent show: " + describe(r));
+        const Json consents = r.env["result"]["consents"];
+        return std::any_of(consents.asArray().begin(), consents.asArray().end(), [](const Json& c) { return c["scope"].asString() == "mock" && c["recorded"].asBool(false); });
+    };
+    EXPECT(shown(), "it is shown as recorded");
+    EXPECT(program.run(withdraw).code == 0 && !shown(), "and after the withdrawal as not recorded");
+    return g_failures;
+}
+
+int commandNamesWhatWasNotStored(const std::string& exe, const fs::path& work) {
+    {  // the withdrawals can't be stored: a file stands where their folder belongs
+        const fs::path dir = fresh(work, "command_failed");
+        Place p(dir);
+        p.sayYesToAll();
+        writeAll(dir / kWithdrawalsFolderName, "in the way");
+        const Run r = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"});
+        const std::string said = r.env["error"]["message"].asString();
+        EXPECT(r.code == 8 && r.env["error"]["code"].asString() == "studio.consent.withdrawal_not_stored", "exit 8: " + describe(r));
+        EXPECT(said.rfind("The withdrawal was not stored: ", 0) == 0 &&
+                   said.find("The consents for AI providers and for mock and replay were removed; those for the AI verbs, for Claude Code and for song "
+                             "batches still count. When the cause is gone, run the command again.") != std::string::npos,
+               "in these words: " + said);
+        namesNothingPrivate(r, dir);
+        EXPECT(!providerCounts(p.file) && !mockCounts(p.file) && p.verbs.sends(), "and that is so");
+        const Run plain = Command(exe, dir).run({"studio", "consent", "withdraw"});
+        EXPECT(plain.code == 8 && (plain.out + plain.err).find("All consents were withdrawn") == std::string::npos, "it never says that they were withdrawn: " + describe(plain));
+        writeAll(dir / (std::string(kConsentStoreFileName) + ".lock"), "another program\n");  // now neither works
+        const Run neither = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"});
+        EXPECT(neither.code == 8 && neither.env["error"]["message"].asString().find("Your consents still count.") != std::string::npos, "both failures: " + describe(neither));
+        std::error_code ec;
+        fs::remove(dir / (std::string(kConsentStoreFileName) + ".lock"), ec);
+        fs::remove(dir / kWithdrawalsFolderName, ec);
+        EXPECT(Command(exe, dir).run({"studio", "consent", "withdraw", "--json"}).code == 0 && !p.verbs.sends(), "when the cause is gone, the command works");
+    }
+    {  // the entry is stored, the old consents can't be tidied away: another program holds the shared file
+        const fs::path dir = fresh(work, "command_leftover");
+        Place p(dir);
+        p.sayYesToAll();
+        writeAll(dir / (std::string(kConsentStoreFileName) + ".lock"), "another program\n");
+        const Run r = Command(exe, dir).run({"studio", "consent", "withdraw", "--json"});
+        EXPECT(r.code == 0 && r.env["result"]["withdrawn"].asBool(false), "exit 0: " + describe(r));
+        std::set<std::string> named;
+        const Json notStored = r.env["result"]["not_stored"];
+        for (const auto& e : notStored.asArray()) named.insert(e["what"].asString());
+        EXPECT(named == (std::set<std::string>{"provider", "mock_replay"}), "both kinds of old entries are named: " + describe(r));
+        const std::string text = r.env["result"]["text"].asString();
+        EXPECT(text.find("Old entries for AI providers could not be removed: consent-store.json: ") != std::string::npos &&
+                   text.find("This version no longer uses them; an older version of MidiGenesis might.") != std::string::npos, "in these words: " + text);
+        namesNothingPrivate(r, dir);
+        EXPECT(!providerCounts(p.file) && !mockCounts(p.file) && !p.verbs.sends(), "and nothing sends");
+    }
+    return g_failures;
+}
 
 // The window withdraws; the command line, another program, shows the consent as not recorded and sends nothing (FR-012).
 int commandLineObeys(const std::string& exe, const std::string& mockFile, const fs::path& work) {
@@ -854,6 +965,8 @@ MG_TEST_MAIN_ARGS(mg4365_withdrawal_check, int argc, char** argv) {
     if (which == "in_doubt_asks") failed = inDoubtAsks(work);
     if (which == "lock_has_an_owner") failed = lockHasAnOwner(self, work);
     if (which == "readers_use_the_rule" && a.size() == 3) failed = readersUseTheRule(pathFromUtf8(a[2]));
+    if (which == "command_withdraws_all" && a.size() == 3) failed = commandWithdrawsAll(a[2], work);
+    if (which == "command_names_what_was_not_stored" && a.size() == 3) failed = commandNamesWhatWasNotStored(a[2], work);
     if (which == "command_line_obeys" && a.size() == 4) failed = commandLineObeys(a[2], a[3], work);
     if (failed < 0) return 2;
     if (failed == 0) std::printf("%s: OK %s\n", kName, which.c_str());

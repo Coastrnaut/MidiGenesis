@@ -127,6 +127,12 @@ std::filesystem::path userSettingsFolder();
 // asked (the studio with a profile of its own). Called once at the start; empty = as above.
 void setUserSettingsFolder(std::optional<std::filesystem::path> folder);
 bool userSettingsFolderIsSet();
+// MG-4365: the studio's own data folder of this user (Qt's AppDataLocation), where the songs' consents for the AI verbs
+// (claude-api) and for Claude Code (claude-cli) lie. A window with a settings file of its own keeps them beside that file.
+std::filesystem::path studioDataFolder();
+// The songs whose consent in `cliRouteFile` (claude-cli/cli-route.json) nothing took back; nullopt: the file can't be read. For
+// counting only: whether such a consent fits today's text, version and model is the studio's question.
+std::optional<int> countClaudeCodeConsents(const std::filesystem::path& cliRouteFile, const std::filesystem::path& consentStoreFile);
 // An environment setting as a path; not set or empty = no value.
 std::optional<std::filesystem::path> environmentPath(const char* name);
 

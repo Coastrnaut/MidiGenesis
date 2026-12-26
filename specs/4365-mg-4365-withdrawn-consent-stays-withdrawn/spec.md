@@ -58,8 +58,6 @@ After an outside reading of the written code.
   that the next start doesn't bring it back (FR-006).
 - Q: Two programs wait at the lock of a program that died. What then? → A: One takes it over. The other writes after it, or says that the store is
   busy (MG-4642, FR-008).
-- Q: May the command `studio consent withdraw` join before the owner has read its words? → A: No (the lead). The command, its answers and the text
-  of the command line page wait on a branch of their own. **Revoke all** in the window works without it (FR-015, FR-016, FR-013).
 
 ### Session 2026-12-26
 
@@ -151,8 +149,6 @@ import.
 
 ### User Story 4 - Withdraw on the command line (Priority: P2)
 
-This story joins after the owner's yes to its words.
-
 A person works on the command line, or on a computer without a window. They take back every consent with one command and read what was withdrawn.
 
 **Why this priority**: today a consent can only be taken back in the window. The withdrawal itself is story 1.
@@ -215,8 +211,7 @@ A person works on the command line, or on a computer without a window. They take
 - **FR-010**: The person's answers about rights to imported material and the marks of old imports MUST stay as they are; a withdrawal does not cover
   them.
 - **FR-011**: An entry MUST NOT hold a key, an account, a song's name or a folder path.
-- **FR-012**: The command `studio consent show` MUST show a withdrawn consent as not recorded. The only new command is that of FR-015, which joins after the
-  owner's yes.
+- **FR-012**: The command `studio consent show` MUST show a withdrawn consent as not recorded. The only new command is that of FR-015.
 - **FR-013**: The documents that describe the consent place MUST name the record of withdrawals and what is done in doubt. The passages for
   the person MUST wait for the owner's yes and join together with the messages of MG-4353.
 - **FR-014**: The tests MUST use a place of their own, contact no provider and start no real Claude Code.

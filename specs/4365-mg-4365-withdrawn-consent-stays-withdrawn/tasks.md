@@ -59,7 +59,7 @@ own in a temporary folder.
 - [ ] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it; two writers at one dead lock, before and after the second look (MG-4642) (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp
 - [ ] T016 [US3] The owner's word in the lock, read before the replacement and before the removal; a look and a removal are one step for all programs, src/workspace/consent_store.cpp
 
-## Phase 5b: User Story 4 - Withdraw on the command line (P2), after the owner's yes to its words
+## Phase 5b: User Story 4 - Withdraw on the command line (P2)
 
 **Goal**: one command takes everything back and says what it did.
 
@@ -71,9 +71,9 @@ own in a temporary folder.
 
 ## Phase 6: Polish
 
-- [ ] T017 [P] The documents: the record, what is done in doubt, the limits that stay, the command to withdraw (FR-013), after the owner's yes with the messages of MG-4353 (its T023), docs/cli/README.md, docs/guides/privacy-security.md
+- [ ] T017 [P] The documents: the record, what is done in doubt, the limits that stay, the command to withdraw (FR-013), docs/cli/README.md; docs/guides/privacy-security.md with the messages of MG-4353 (its T023), after the owner's yes
 - [ ] T018 A test names the readers of consents (research.md, section 5) and fails when a new one does not use the rule, tests/core_standalone/mg4365_withdrawal_check.cpp
-- [ ] T019 The planted faults of quickstart.md (eleven, and the two of the command after the owner's yes): each turns exactly its test red, quickstart.md
+- [ ] T019 The planted faults of quickstart.md (thirteen, the two of the command included): each turns exactly its test red, quickstart.md
 - [ ] T020 The tests of the changed areas pass with current programs; no test contacts a provider or starts Claude Code (FR-014), tests/core_standalone/mg4365_withdrawal_check.cpp
 
 ## Dependencies & Execution Order
