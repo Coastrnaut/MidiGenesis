@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Work in the MG-4716 base (3f3c5a8f05) and note the meeting points with MG-4776 in specs/4803-mg-4803-paid-answer-kept/research.md
+- [ ] T001 Work on MG-4716 with MG-4776 merged in (first base 3f3c5a8f05) and note the meeting points in specs/4803-mg-4803-paid-answer-kept/research.md
 
 ## Phase 2: Foundational
 

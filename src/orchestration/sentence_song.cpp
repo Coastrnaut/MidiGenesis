@@ -262,6 +262,7 @@ Result<Json> sendWrite(ws::WorkspaceService& service, CandidateFlow& flow, Run& 
                        const std::function<bool(const std::string& request)>& confirmRepair) {
     using R = Result<Json>;
     if (send.step != "write") return R::fail("proof_e.step", "this is not a write send");
+    run.songOnDraft = run.briefStored = false;  // MG-4803: of this reply, not of an earlier one in the same run
     if (br::briefHash(approved) != send.briefHash)
         return R::fail("proof_e.stale_brief", "the brief changed after the preview; prepare the write again");
     auto prof = br::findProfile(approved.profile);

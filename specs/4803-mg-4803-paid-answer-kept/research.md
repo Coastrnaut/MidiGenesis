@@ -46,4 +46,5 @@ All points come from reading the code at 3f3c5a8f05; no outside source was neede
 
 - `openCalls`, `openCallsOf`, the resend check and the call counter read `open`, `close`, `resend` by name and skip others; the
   counter takes the highest `call`, which the new line repeats. `studio proof-d` reads the Claude Code folder only.
-- MG-4776 (not joined) counts an unknown kind as a damaged line; the answer kind must be added when the two meet.
+- MG-4776 and MG-4716 are merged into this branch; the answer line is one of the known kinds of line. The resend check also reads
+  the call's own reservation in the budget journal: a charged one means that it was answered (judge, 2026-12-26).

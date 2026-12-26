@@ -143,7 +143,8 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   again. A window that asks no questions shows a status line with the number and writes nothing. Reading the record writes
   nothing. Open calls keep MG-4716's rule: they are named at every opening and nothing is written about them.
 - **FR-007**: Nothing in this feature may send, resend, book, settle or close a call. A call with an answer that was not kept
-  is not an uncertain call: MG-1364's resend stays refused for it.
+  is not an uncertain call: MG-1364's resend MUST be refused for it, whether its closing line, its answer line or only its
+  charged reservation in the budget journal shows that it was answered (the same test as in FR-005).
 - **FR-008**: The record MUST NOT hold any text of the request or the answer, nor a file path: only the call's number and id,
   the way and the time.
 - **FR-009**: A closing line without the statement of FR-001 (earlier versions) MUST NOT be named.
@@ -152,6 +153,7 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
   written. The same holds for the closing line (ruling 367: only the opening line of a request may make the record).
 - **FR-011**: Every reader of the call record MUST accept the new line. An answer line proves that the answer arrived: such a call is
   no longer an open call, also without a closing line.
+- **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 - **FR-013**: The opening line of a call made for a song that is only in memory (the New song with AI window) MUST say so
   (`unsaved_song`). Such calls with an answer not kept MUST be named, with the same rules (one notice, OK marks them, a status
   line in a window that asks no questions), at the studio's next start or when the New song with AI window is next made, whichever comes first and whichever song they
@@ -162,7 +164,6 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - **FR-014**: A record that can't be read in full and may belong to such a song MUST be counted and said (Edge Cases); it is
   never repaired, and nothing is written about it. A record that is gone although the budget journal of the same song shows requests
   counts too, and so does one that holds a closing or an answer line without its opening line.
-- **FR-012**: Tests MUST use the scripted stand-in only and make no outbound connection.
 
 ### Key Entities
 
@@ -190,4 +191,5 @@ The person works normally: applies, keeps, saves or drops answers. Reopening the
 - The Claude Code route is outside (it saves the text in a file; MG-4610). AI actions that keep their answers in the song's
   own task record (Vary, selection edits) are outside.
 - Wording is listed for the owner in the contract; it can be changed without code changes elsewhere.
-- MG-4776 treats an unknown kind of line as damaged: whoever joins second adds the answer line to the known kinds.
+- MG-4776 treats an unknown kind of line as damaged; it is merged here, and the answer line is one of the known kinds.
+- MG-4666 (the person settles an open call) is outside: an open call can still be settled, a lost answer can't come back.

@@ -826,6 +826,12 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
                                   " may have been answered or sent again already; check your Claude account; nothing was sent");
     };
     if (!open && !closed && (damaged || newer)) return unknownRefusal();
+    if (open && !closed) {  // MG-4803 FR-007: booked in its cost record, so it was answered and paid, though no line says so
+        OpenCallsRead own;
+        const fs::path project = calls.parent_path();
+        addOpenCalls(own, project.parent_path().parent_path(), project.filename().string(), {{(*open)["call"].asInt(), *open}}, {}, {});
+        closed = !own.answersNotKept.empty() || (!own.calls.empty() && own.calls.front().group == OpenCallGroup::Booked);
+    }
     if (!open || closed)
         return std::make_pair(std::string("route.api.resend_not_uncertain"),
                               "call " + callId + " is not an uncertain call of this song (no open record, or it was answered); nothing was sent");

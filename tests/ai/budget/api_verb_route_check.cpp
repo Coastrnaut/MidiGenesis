@@ -467,7 +467,7 @@ void retireCase() {
 void keyedResendCase() {
     const fs::path d = freshDir("keyed_resend");
     auto p = std::make_shared<ScriptProvider>();
-    p->script = {okReply("first"), okReply("again"), okReply("answered")};
+    p->script = {failReply(FailureKind::Network, "net.uncertain_delivery", 0), okReply("again"), okReply("answered"), okReply("lost line")};
     auto r = make(p, options(d));
     EXPECT(r->grantConsent(kProject).ok());
     const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
@@ -515,6 +515,21 @@ void keyedResendCase() {
         << "\n";
     const SendOutcome old = r->resend(kProject, "api-call-77", key, kText, mg::ai::SongContent::noSong());
     EXPECT(old.failureCode == "route.api.resend_no_key" && p->seen.size() == 2);
+    // MG-4803 FR-007: answered and booked, but its closing line is lost: not uncertain, so its key pays for nothing again.
+    const SendOutcome third = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    r->failNextCloseForTest();
+    const SendOutcome paid = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(third.ok && paid.providerCalled && p->seen.size() == 4);
+    std::string paidKey;
+    bool paidClosed = false;
+    for (const auto& l : lines(calls)) {
+        if (l["id"].asString() != paid.callRecordId) continue;
+        if (l["event"].asString() == "open") paidKey = l["resend_key"].asString();
+        if (l["event"].asString() == "close") paidClosed = true;
+    }
+    EXPECT(paidKey.size() == 32 && !paidClosed);
+    const SendOutcome paidAgain = r->resend(kProject, paid.callRecordId, paidKey, kText, mg::ai::SongContent::noSong());
+    EXPECT(paidAgain.failureCode == "route.api.resend_not_uncertain" && !paidAgain.providerCalled && p->seen.size() == 4);
 }
 
 // Lines and files that several cases below plant or count.
@@ -559,6 +574,7 @@ void damagedRecordCase() {
     // One open (uncertain) call and its key; the resend that is recorded for it.
     std::string id, key;
     const auto openOne = [&](const std::shared_ptr<ApiVerbRoute>& r, const fs::path& d) {
+        p->script.insert(p->script.begin(), failReply(FailureKind::Network, "net.uncertain_delivery", 0));  // MG-4803: a booked answer isn't uncertain
         r->failNextCloseForTest();
         id = r->send(kProject, kText, mg::ai::SongContent::noSong()).callRecordId;
         std::istringstream in(readAll(file(d)));
@@ -581,7 +597,7 @@ void damagedRecordCase() {
             const SendOutcome o = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
             EXPECT(!o.providerCalled && o.failureCode == (n == line.size() ? "route.api.resend_used" : "route.api.resend_record_damaged"));
             const OpenCallsRead read = openCallsOf(d, kProject);
-            EXPECT(read.calls.empty() && read.answersNotKept.size() == 1 && read.damagedLines == (n == line.size() ? std::vector<std::size_t>{} : std::vector<std::size_t>{2}));
+            EXPECT(read.calls.size() == 1 && read.answersNotKept.empty() && read.damagedLines == (n == line.size() ? std::vector<std::size_t>{} : std::vector<std::size_t>{2}));
         }
         EXPECT(p->seen.size() == 1 && held(d) == heldBefore);  // nothing more sent or held
         // A new send after the half line: its records can be read, the half line stays, and its number isn't taken again.
@@ -594,7 +610,7 @@ void damagedRecordCase() {
         const std::size_t files = fileCount(d);
         const OpenCallsRead read = openCallsOf(d, kProject);
         EXPECT(readAll(file(d)) == whole && fileCount(d) == files);  // reading changes and creates nothing
-        EXPECT(read.answersNotKept.size() == 2 && (read.answersNotKept[0].id == id || read.answersNotKept[1].id == id) && read.damagedLines == std::vector<std::size_t>{2});
+        EXPECT(read.calls.size() == 1 && read.calls[0].id == id && read.answersNotKept.size() == 1 && read.damagedLines == std::vector<std::size_t>{2});
         EXPECT(reopenNoticeText(read).find("Line 2 of this song's record of Claude API requests is damaged. Requests may be missing here.") != std::string::npos);
         // The damaged line is no longer the last one: the resend is still refused, and the message names the line.
         const SendOutcome still = r->resend(kProject, id, key, kText, mg::ai::SongContent::noSong());
