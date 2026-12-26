@@ -327,8 +327,8 @@ A person opened Run controls before the run started, or has several sessions in 
   for the run's song, a refused approval that ends the run, a run after changed locks that cannot store, a text without the run, a
   failed record that does not stop the run, answer tasks that undo the approval, a pause that needs an approved plan, an older run that is
   resumed without the question, the last question not asked next to the connection, a
-  version from a branch switch taken for the run's song, a song opened later that only pauses the run, and a failed last record that is
-  not told.
+  version from a branch switch taken for the run's song, a song opened later that only pauses the run, a failed last record that is
+  not told, a lost answer that is not named, and a plan approval asked for a session that holds only answers.
 - **SC-007**: After a pause, a close or a forced end of the program, and Resume interrupted run, the requests before and after it add up to
   those of the same run without an interruption.
 

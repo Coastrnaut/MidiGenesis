@@ -102,7 +102,20 @@
 - [ ] T056 [US1] The last question in the `private_check` layer (src/ai/provider/provider.cpp, src/qt/provider_factory.cpp); test lastCheckNextToTheConnection in tests/gui/test_run_controls_stop_sends.cpp (FR-024)
 - [ ] T047 Plants, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a paid run without a stored place, a role that gets no task, a changed lock that is not named, the last question left out, and the five faults of J4749c and the four of J4749d (SC-006)
 
+## Phase 11: Repairs after research's rechecks
+
+- [ ] T057 [US3] `switchBranch` in src/gui/document.cpp says that a version it brings is not surely the run's song; row "another branch looked at first" of versionFromBeforeTheRestart in tests/gui/test_run_controls_stop_sends.cpp (FR-017)
+- [ ] T058 [US3] A song opened after the run began is another song: `runLastSong_` in src/gui/composer_session.cpp; test songOpenedOverAnOlderVersion in tests/gui/test_run_controls_stop_sends.cpp, with a line of its own in tests/qt/CMakeLists.txt (FR-017)
+- [ ] T059 [US1] The failed record is said after every run, with one text for a request and one for an answer, in src/gui/composer_session.cpp; rows "the last answer" and "the second request" of answerNotRecorded in tests/gui/test_run_controls_stop_sends.cpp (FR-016)
+- [ ] T060 [US3] The texts of a pause name the song or the version, and the row "an older version of the same song" of versionFromBeforeTheRestart holds them, in src/gui/composer_session.cpp and tests/gui/test_run_controls_stop_sends.cpp (FR-017)
+- [ ] T061 [US1] The role of a lost answer through `onNotRecorded` (src/orchestration/durable_role_loops.cpp) to the text at the end and the offer to resume in src/gui/composer_session.cpp; asserted in answerNotRecorded in tests/gui/test_run_controls_stop_sends.cpp (FR-016)
+- [ ] T062 [US2] A session of answer tasks asks for no plan approval (src/orchestration/approval_inbox.cpp) and its tasks are not counted (src/orchestration/session_controls.cpp); asserted in planStaysApproved in tests/gui/test_run_controls_stop_sends.cpp (FR-022)
+- [ ] T063 [US4] The question for an older run says "at least" before the roles in src/gui/composer_session.cpp (FR-022)
+- [ ] T064 Plants 26 to 30, one at a time, each red in tests/gui/test_run_controls_stop_sends.cpp and then restored: a version from a branch switch taken for the run's song, a song opened later that only pauses the run, a failed last record that is not told, a lost answer that is not named, a plan approval asked for a session of answer tasks (SC-006)
+
 ## Dependencies
+
+Phase 11 after Phase 10; T064 last.
 
 Phase 10 after Phase 9; T041 before T042 before T043 before T044; T045 before T046; T048 to T056 before T047, which is last.
 
