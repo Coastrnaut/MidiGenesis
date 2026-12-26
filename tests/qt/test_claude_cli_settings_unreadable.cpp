@@ -456,5 +456,5 @@ private slots:
     }
 };
 
-MG_QTEST_GUILESS_MAIN("test_claude_cli_settings_unreadable", TestClaudeCliSettingsUnreadable)
+MG_QTEST_GUILESS_MAIN(test_claude_cli_settings_unreadable, TestClaudeCliSettingsUnreadable)
 #include "test_claude_cli_settings_unreadable.moc"
