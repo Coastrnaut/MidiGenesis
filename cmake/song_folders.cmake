@@ -3,7 +3,7 @@
 # Contract: specs/4730-mg-4730-unindexed-songs-block-worktree-removal/contracts/guard.md.
 
 # Endings of song files, compared without letter case.
-set(MG_SONG_ENDINGS mid midi mgl mgchart mgproj)
+set(MG_SONG_ENDINGS mid midi mgl mgchart mgproj mgarchive)
 
 # Folders into which the tests write, directly in a build tree (build/<name> with a CMakeCache.txt of the same work folder).
 # Songs in them are test songs: running the tests writes them again. Everything else in a build tree is checked, because

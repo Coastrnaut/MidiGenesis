@@ -2,7 +2,7 @@
 
 | Entity | Fields | Rules |
 |---|---|---|
-| Found song | path below the worktree, in Git, indexed | endings `.mid`, `.midi`, `.mgl`, `.mgchart`, `.mgproj`, any letter case; no path with the closed word |
+| Found song | path below the worktree, in Git, indexed | endings `.mid`, `.midi`, `.mgl`, `.mgchart`, `.mgproj`, `.mgarchive`, any letter case; no path with the closed word |
 | Git's list | mode, object id, path | only ordinary files (mode 100644 or 100755) and SHA-1 ids; anything else doesn't count as in Git |
 | Closed entry | path | goes only into the `--closed-out` file; a path with a semicolon, bracket or line break is refused by the guard |
 | Verdict | in Git, confirmed, absent, sha256 differs | confirmed needs the same path, size and SHA-256 |

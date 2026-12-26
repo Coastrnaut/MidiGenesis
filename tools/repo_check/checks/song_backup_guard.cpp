@@ -43,7 +43,7 @@ namespace {
 bool hasHoldout(std::string_view s) { return asciiLower(s).find("holdout") != std::string::npos; }
 
 // The endings are also in cmake/song_folders.cmake (MG_SONG_ENDINGS).
-constexpr std::string_view kSongEndings[] = {".mid", ".midi", ".mgl", ".mgchart", ".mgproj"};
+constexpr std::string_view kSongEndings[] = {".mid", ".midi", ".mgl", ".mgchart", ".mgproj", ".mgarchive"};
 
 bool isSong(std::string_view name) {
     const std::string low = asciiLower(name);
@@ -505,20 +505,21 @@ void selfTest(Cases& c, const Context&) {
     {
         // Every ending, any letter case, an empty file; each is named once and in order.
         TempTree t("song_backup_no_index");
-        const std::vector<std::string> names = {"A.MID", "b.midi", "c.mgl", "d.MgChart", "e.mgproj", "f \xC3\xBC.mid"};
+        const std::vector<std::string> names = {"A.MID", "b.midi", "c.mgl", "d.MgChart", "e.mgproj", "f \xC3\xBC.mid",
+                                                "g.MGArchive"};
         for (const auto& n : names) t.write("wt/out/x/" + n, n == "c.mgl" ? "" : "song " + n);
         t.write("wt/out/x/notes.txt", "no song");
         t.write("wt/out/x/mid", "no song either");
         t.write("bk/README.txt", "backup");
         const auto none = runOn(t);
         bool all = none.exit == kExitDefects && count(none, "MISSING ") == static_cast<std::ptrdiff_t>(names.size()) &&
-                   none.contains("6 of 6 songs not confirmed in the backup; nothing may be removed");
+                   none.contains("7 of 7 songs not confirmed in the backup; nothing may be removed");
         for (const auto& n : names) all = all && none.contains("MISSING out/x/" + n + " absent");
         c.expect("unindexed-named", all, "every song in no index is named");
         c.expect("unindexed-no-backup", runWith(t, {"--no-backup"}, false).lines == none.lines, "no backup: all are absent");
         for (const auto& n : names) t.write("bk/out/x/" + n, n == "c.mgl" ? "" : "song " + n);
         const auto ok = runOn(t);
-        c.expect("unindexed-backed-up", ok.exit == kExitOk && ok.contains("OK 0 songs in 0 indexes, 6 songs in no index"));
+        c.expect("unindexed-backed-up", ok.exit == kExitOk && ok.contains("OK 0 songs in 0 indexes, 7 songs in no index"));
         t.write("bk/out/x/b.midi", "song B.midi");  // the same size
         t.write("bk/out/x/e.mgproj", "song");       // a copy that was broken off
         const auto differs = runOn(t);

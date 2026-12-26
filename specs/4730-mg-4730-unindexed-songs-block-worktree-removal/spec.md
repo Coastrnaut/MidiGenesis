@@ -12,7 +12,7 @@ neither Git nor the backup has with the same bytes. Never list or open the close
 
 ## Words
 
-- **Song file**: a file ending in `.mid`, `.midi`, `.mgl`, `.mgchart` or `.mgproj`, in any letter case.
+- **Song file**: a file ending in `.mid`, `.midi`, `.mgl`, `.mgchart`, `.mgproj` or `.mgarchive` (the whole song in one file), in any letter case.
 - **Index**: `songs/index.csv` of an experiment entry (MG-3456).
 - **Closed name**: a name that holds the sealed word of the project, in any letter case. **Closed folder**: a folder with a closed name. The guard never lists or opens one.
 - **Guard**: `mg_repo_check song-backup-guard` (MG-1836).
@@ -66,6 +66,7 @@ Answers 1 to 5 are the lead's rulings on the judge's six blocking points; the re
   else that is neither a file, a folder nor a symbolic link, stops the removal, because Git doesn't take it away; a symbolic link goes as a link. When unsure, refuse.
 - Q: Must the backup hold the file at the same place? → A: yes, the same path below the worktree, with the same SHA-256, as for indexed songs.
 - Q: Why also `.midi` and `.mgproj`? → A: the program reads and writes both as songs (src/cli/ws_cli.cpp). A song workspace (a folder with a database) isn't recognised by its
+- Q: Why also `.mgarchive`? → A: `midigenesis_ws export` writes the whole song into that one file, so losing it can lose the song (outside reader, 2026-12-26).
   ending and stays outside; see Assumptions.
 - Q: What about an index that is in Git? → A: Git keeps it, so its list isn't asked for in the backup. The songs beside it are checked like all others.
 - Q: What do the evidence tools do without a backup folder? → A: every song that isn't in Git is refused. They keep the worktree and name the files.
@@ -97,7 +98,7 @@ Someone tidies up old worktrees. In one lies a song that a test session wrote to
 1. **Given** one `.mid` in an ignored folder, no index and no backup of it, **When** the cleanup runs, **Then** it refuses, names the file, and the file is still there.
 2. **Given** the same file in the backup with the same bytes, **When** the cleanup runs, **Then** the worktree is removed.
 3. **Given** a backup file of the same size with other bytes, or a copy that was broken off, **When** the cleanup runs, **Then** it refuses and says that they differ.
-4. **Given** `.midi`, `.mgl`, `.mgchart`, `.mgproj` and `.MID` files, **When** the cleanup runs, **Then** each is treated the same.
+4. **Given** `.midi`, `.mgl`, `.mgchart`, `.mgproj`, `.mgarchive` and `.MID` files, **When** the cleanup runs, **Then** each is treated the same.
 5. **Given** several such files, **When** the cleanup runs, **Then** every one is named.
 6. **Given** a song that is in Git, **When** the cleanup runs, **Then** it needs no backup.
 7. **Given** a tracked song whose bytes were changed, also when Git was told not to look at it, **When** the cleanup or its check-only mode runs, **Then** it refuses and
@@ -221,7 +222,7 @@ Planted logs: `C:/GIT/MidiGenesis-tmp/w-4730/planted/`.
 | US1-1, FR-001 | `repo_check.cleanup_unindexed_songs` | The walk over song files left out (today's state) |
 | US1-2 | same | Every untracked song refused |
 | US1-3, FR-002 | same | Only the size compared |
-| US1-4 | `governance.song_backup_guard_selftest` | Endings compared with letter case; `.mgchart` left out |
+| US1-4 | `governance.song_backup_guard_selftest` | Endings compared with letter case; `.mgchart` left out; `.mgarchive` left out |
 | US1-5, FR-003 | same | Stop at the first |
 | US1-6 | `repo_check.cleanup_unindexed_songs` | Git's list ignored |
 | US1-7 | same | A tracked song counted as safe by its path alone |

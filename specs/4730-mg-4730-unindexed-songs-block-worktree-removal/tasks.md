@@ -7,7 +7,7 @@ Every test makes its own small git repository in a fresh temporary folder. No te
 
 ## Phase 1: Setup
 
-- [ ] T001 Create cmake/song_folders.cmake with `MG_TEST_OUTPUT_FOLDERS` exactly as listed in contracts/guard.md and `MG_SONG_ENDINGS` (`mid midi mgl mgchart mgproj`)
+- [ ] T001 Create cmake/song_folders.cmake with `MG_TEST_OUTPUT_FOLDERS` exactly as listed in contracts/guard.md and `MG_SONG_ENDINGS` (`mid midi mgl mgchart mgproj mgarchive`)
 
 ## Phase 2: Foundational
 
